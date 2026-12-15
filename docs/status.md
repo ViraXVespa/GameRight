@@ -1750,6 +1750,42 @@ at; a tree with no workflow files names that
 absence the same way. The verdict over the declared
 set is unchanged either way.
 
+The same refusal of silence extends to the build
+itself (issue #722). The coverage read asks whether
+CI's checks are covered by the declaration; it
+cannot ask whether **the build's own issue** is
+covered by the roadmap — and the roadmap check
+cannot ask it either, since it compares the
+roadmap's stored state against its derived state,
+and an issue absent from both sides of that
+comparison is invisible to it (the absence #713's
+and #663's missing roadmap lines stood in, while
+every check on their landings passed). So when a
+run names the build's issue (`--issue N`), the gate
+also reads the tree's roadmap
+(`design/roadmap.yaml`) for that issue's coverage:
+the item whose `issue:` field cites it, or whose
+prose cites it in the "also cites #N" form the
+derivation reads. An issue cited by no item prints
+an **uncovered** warning naming the remedy — add
+the item through the roadmap's own machinery
+(`gameright doc roadmap add`) in the same landing,
+or record the exemption — and a citing item whose
+stored status is `planned` (not started) prints a
+**disagreement** warning over a build that is
+landing: the record denies work the build's
+existence proves. Both ride the verdict as warning
+class, like the coverage line; the verdict over the
+declared set stands unchanged, covered or not. The
+read is local and narrow — the stored record
+against the build's existence, no board reads, no
+derivation; the full derivation stays
+`doc roadmap check`'s. A tree with no roadmap, or a
+roadmap whose items the scan cannot take, names
+that state instead of guessing, and a run that
+names no issue runs no such read and renders
+exactly the verdict it rendered before.
+
 Entries run in declaration order — **all of them**,
 even past a miss, because stopping at the first would
 rebuild the open → red → fix loop inside the gate.

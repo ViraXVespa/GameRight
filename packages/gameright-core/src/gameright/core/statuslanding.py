@@ -115,6 +115,46 @@ unchanged either way — the coverage read examines
 a universe the verdict does not stand on, and says
 so when it could not examine it.
 
+The same refusal of silence extends to the build
+itself (issue #722). The coverage read asks whether
+CI's checks are covered by the declaration; it
+cannot ask whether *the build's own issue* is
+covered by the roadmap — and the roadmap check
+cannot ask it either: it compares the roadmap's
+stored state against its derived state, and an
+issue absent from both sides of that comparison is
+invisible to it (the absence #713's and #663's
+missing lines stood in, while every check on their
+landings passed). So when a run names the build's
+issue (``--issue``), the gate also reads the tree's
+roadmap (``design/roadmap.yaml``) for that issue's
+coverage: the item whose ``issue:`` field cites it,
+or whose prose cites it in the "also cites #N" form
+the derivation reads. An issue cited by no item
+prints an **uncovered** warning naming the remedy
+— add the item through the roadmap's own machinery
+in the same landing, or record the exemption — and
+a citing item whose stored status is ``planned``
+(not started) prints a **disagreement** warning
+over a build that is landing: the record denies
+work the build's existence proves (the shape #583's
+line stood in, ``planned`` over a corpus at 14 of
+15 measured). Both are warning class, like the
+coverage line: the verdict over the declared set
+stands unchanged, covered or not. The read is
+local and narrow — the stored record against the
+build's existence, no board reads, no derivation;
+the full derivation stays ``doc roadmap check``'s.
+A tree with no roadmap, or a roadmap whose items
+the scan cannot take, names that state instead of
+guessing, and a run that names no issue runs no
+such read and renders exactly the verdict it
+rendered before. The citation grammar is read here
+in the narrow slice this read needs, because
+gameright-core carries no gameright-doc dependency
+(the statusrows precedent); the grammar's home
+stays gameright-doc's roadmap.
+
 Execution follows the statusmechanism substrate
 discipline: each ``run:`` is split with ``shlex`` and
 run **without a shell**, in the tree root as the
@@ -177,6 +217,7 @@ arbitrary code execution by declaration.
 from __future__ import annotations
 
 import os
+import re
 import shlex
 import subprocess
 import time
@@ -203,6 +244,7 @@ DEFAULT_TIMEOUT = 600
 TAIL_LINES = 10
 
 WORKFLOWS_REL = ".github/workflows"
+ROADMAP_REL = "design/roadmap.yaml"
 # The check surfaces that carry a CI job — the vocabulary
 # the coverage read compares a declaration against. deps
 # is detected by setup ci but deliberately given no job
@@ -559,6 +601,314 @@ def _coverage_lines(coverage: dict, uncovered: list[str]) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
+# the issue-coverage read — the build's issue against
+# the tree's roadmap (issue #722), in the coverage
+# read's warning-class shape.
+# ---------------------------------------------------------------------------
+
+# The citation grammar's narrow slice, read here
+# because gameright-core carries no gameright-doc
+# dependency (the statusrows precedent): an item
+# covers an issue when its `issue:` field names it,
+# or its title/want prose cites it in an "also
+# cites #N" clause — the two forms gameright-doc's
+# roadmap derivation reads (Item.cited_issues). Any
+# other number in prose is a mention, not a
+# citation, and is neither collected nor flagged.
+_ALSO_CITES_RE = re.compile(r"also\s+(?:cites?|citing)\b", re.IGNORECASE)
+_CITE_STEP_RE = re.compile(r"\s*(?:,|&|\band\b)?\s*#(\d+)")
+_CITE_BROKEN_RE = re.compile(r"\s*(?:,|&|\band\b)?\s*#")
+_PROSE_FIELDS = ("title", "want")
+_BLOCK_INDICATORS = (">", ">-", ">+", "|", "|-", "|+")
+
+
+def _consume_cites(rest: str) -> list[int]:
+    """The #N list an "also cites" clause names,
+    consumed from the start of `rest`. A clause whose
+    numbers cannot be consumed — none at all, or a
+    '#' with no digits once the list ends —
+    contributes nothing: naming it is doc roadmap
+    check's job (prose_citation_problems), not this
+    read's, exactly as the derivation's own collector
+    stands."""
+    nums: list[int] = []
+    pos = 0
+    while True:
+        m = _CITE_STEP_RE.match(rest, pos)
+        if m is None:
+            break
+        nums.append(int(m.group(1)))
+        pos = m.end()
+    if not nums or _CITE_BROKEN_RE.match(rest, pos) is not None:
+        return []
+    return nums
+
+
+def _prose_citations(text: str) -> list[int]:
+    """One prose field's "also cites" numbers, in
+    order, each once."""
+    out: list[int] = []
+    for m in _ALSO_CITES_RE.finditer(text):
+        for num in _consume_cites(text[m.end():]):
+            if num not in out:
+                out.append(num)
+    return out
+
+
+def _field_issues(value: str) -> list[int]:
+    """An `issue:` field's numbers: one number or a
+    comma-separated list. Malformed parts are
+    skipped — naming them is doc roadmap check's
+    job, not the reader's, as with the prose
+    collector."""
+    out: list[int] = []
+    for part in value.split(","):
+        part = part.strip()
+        if part.isdigit() and int(part) >= 1:
+            out.append(int(part))
+    return out
+
+
+def _roadmap_items(text: str) -> tuple[list[dict], str]:
+    """(items, problem) for one roadmap file's text:
+    the items: section's entries as {field: value}
+    dicts in file order, values squished to one line
+    — folded continuations joined with a space, the
+    way the file's own prose folds. The scan is a
+    line scan in the subset spirit, like
+    _workflow_jobs: the first entry line under
+    items: sets the entry level, the entry's fields
+    stand one level deeper (the first field may ride
+    the entry line), and deeper lines are the current
+    field's folded value. A line at no level the scan
+    can take is a problem in plain words and no items
+    are taken from the file — a drifted shape is
+    named, never guessed at."""
+    items: list[dict] = []
+    in_items = False
+    item_indent: int | None = None
+    field_indent: int | None = None
+    current: dict | None = None
+    field: str | None = None
+
+    def take_field(raw_field: str) -> str:
+        """Record one `key: value` line on the current
+        entry; a problem in plain words, or ""."""
+        nonlocal field
+        key, sep, value = raw_field.partition(":")
+        if not sep or not _yaml_scalar(key):
+            return (
+                f"the line {raw_field!r} stands inside "
+                "an item but is not a field"
+            )
+        field = _yaml_scalar(key)
+        value = value.strip()
+        if value in _BLOCK_INDICATORS:
+            value = ""
+        assert current is not None
+        current[field] = value
+        return ""
+
+    for raw in text.splitlines():
+        content = _content_line(raw)
+        if content is None:
+            continue
+        stripped, indent = content
+        if not in_items:
+            if indent != 0:
+                continue
+            key, sep, value = stripped.partition(":")
+            if not sep or _yaml_scalar(key) != "items":
+                continue
+            if value.strip() == "[]":
+                return [], ""
+            if value.strip():
+                return [], (
+                    "its items: section does not stand "
+                    "as a list of item entries"
+                )
+            in_items = True
+            continue
+        if indent == 0:
+            break
+        if item_indent is None:
+            if stripped != "-" and not stripped.startswith("- "):
+                return [], (
+                    f"the line {stripped!r} stands under "
+                    "items: but is not an item entry"
+                )
+            item_indent = indent
+            field_indent = indent + 2
+        if indent == item_indent:
+            if stripped != "-" and not stripped.startswith("- "):
+                return [], (
+                    f"the line {stripped!r} stands under "
+                    "items: but is not an item entry"
+                )
+            current = {}
+            items.append(current)
+            field = None
+            rest = stripped[1:].strip()
+            if rest:
+                problem = take_field(rest)
+                if problem:
+                    return [], problem
+            continue
+        if indent == field_indent:
+            problem = take_field(stripped)
+            if problem:
+                return [], problem
+            continue
+        if indent > field_indent:
+            if current is None or field is None:
+                return [], (
+                    f"the line {stripped!r} stands inside "
+                    "the items: section but inside no field"
+                )
+            current[field] = (
+                current[field] + " " + stripped
+            ).strip()
+            continue
+        return [], (
+            f"the line {stripped!r} stands inside the "
+            "items: section at no level the read can take"
+        )
+    if not in_items:
+        return [], "the file declares no items: section"
+    for item in items:
+        for key in item:
+            item[key] = _yaml_scalar(" ".join(item[key].split()))
+    return items, ""
+
+
+def read_issue_coverage(root: Path, issue: int) -> dict:
+    """The issue-coverage read for one tree and one
+    build issue: {state, items, item, via, status,
+    problem}. state is ``covered`` (an item cites the
+    issue and its stored status does not deny the
+    build), ``uncovered`` (no item cites it),
+    ``disagreeing`` (the citing item's stored status
+    is planned — not started — over a build that
+    exists and is landing), ``absent`` (no roadmap
+    stands in the tree) or ``unread`` (the roadmap
+    stands but its items could not be taken, with the
+    problem named). The field citation is the tie,
+    as in the derivation: where a field citation and
+    a prose citation both name the issue, the
+    field-citing item is the covering item."""
+    empty = {
+        "items": 0,
+        "item": "",
+        "via": "",
+        "status": "",
+        "problem": "",
+    }
+    path = root / ROADMAP_REL
+    if not path.is_file():
+        return {**empty, "state": "absent"}
+    try:
+        text = path.read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError):
+        return {
+            **empty,
+            "state": "unread",
+            "problem": "the file cannot be read as UTF-8 text",
+        }
+    items, problem = _roadmap_items(text)
+    if problem:
+        return {**empty, "state": "unread", "problem": problem}
+    field_hit: dict | None = None
+    prose_hit: dict | None = None
+    for item in items:
+        if issue in _field_issues(item.get("issue", "")):
+            field_hit = item
+            break
+        if prose_hit is None and any(
+            issue in _prose_citations(item.get(key, ""))
+            for key in _PROSE_FIELDS
+        ):
+            prose_hit = item
+    hit = field_hit if field_hit is not None else prose_hit
+    if hit is None:
+        return {**empty, "state": "uncovered", "items": len(items)}
+    status = hit.get("status", "") or "planned"
+    return {
+        "state": "disagreeing" if status == "planned" else "covered",
+        "items": len(items),
+        "item": hit.get("id", ""),
+        "via": "field" if field_hit is not None else "prose",
+        "status": status,
+        "problem": "",
+    }
+
+
+def _issue_coverage_lines(issue: int, cov: dict) -> list[str]:
+    """The verdict's issue-coverage lines: the build's
+    roadmap coverage named — covered, uncovered with
+    its remedy, disagreeing with its remedy, or the
+    read's own failure named — never silence over a
+    question the run was asked."""
+    state = cov["state"]
+    if state == "absent":
+        return [
+            f"issue coverage: no roadmap stands at "
+            f"{ROADMAP_REL}, so whether issue #{issue} "
+            "is covered by the roadmap could not be "
+            "read — the build's roadmap coverage is "
+            "unexamined on this run, and the verdict "
+            "above covers the declared set alone"
+        ]
+    if state == "unread":
+        return [
+            f"issue coverage: {ROADMAP_REL} could not "
+            f"be read ({cov['problem']}), so issue "
+            f"#{issue}'s roadmap coverage is unknown — "
+            "nothing is guessed from it"
+        ]
+    if state == "uncovered":
+        return [
+            f"issue coverage: uncovered — issue "
+            f"#{issue} is cited by no item in "
+            f"{ROADMAP_REL} ({cov['items']} item(s) "
+            "read), so this build lands untracked: "
+            "the roadmap check compares stored state "
+            "against derived state and cannot see an "
+            "absence from both. Remedy: add the item "
+            "through the roadmap's own machinery "
+            "(gameright doc roadmap add) in this same "
+            "landing, or record the exemption on the "
+            "PR. The line is a warning; the verdict "
+            "above stands on the declared set"
+        ]
+    item = cov["item"] or "(no id)"
+    if state == "disagreeing":
+        return [
+            f"issue coverage: roadmap item {item} "
+            f"cites issue #{issue} with stored status "
+            "planned — not started — but a build "
+            "naming the issue is landing, so the "
+            "record denies the work it tracks. "
+            "Remedy: set the item's stored status "
+            "through the roadmap's own machinery "
+            "(gameright doc roadmap set) in this same "
+            "landing. The line is a warning; the "
+            "verdict above stands on the declared set"
+        ]
+    via = (
+        "its issue: field"
+        if cov["via"] == "field"
+        else "an also-cites clause in its prose"
+    )
+    return [
+        f"issue coverage: covered — roadmap item "
+        f"{item} cites issue #{issue} in {via} with "
+        f"stored status {cov['status']}, and a "
+        "landing build contradicts no part of that "
+        "record"
+    ]
+
+
+# ---------------------------------------------------------------------------
 # the run — every declared entry, in declaration order.
 # ---------------------------------------------------------------------------
 
@@ -662,13 +1012,18 @@ def run_landing_check(
     root: Path,
     *,
     now: datetime | None = None,
+    issue: int | None = None,
 ) -> tuple[Found, dict]:
     """(Found, detail) for one gate run over one
     declaration file. A declaration that is not a file,
     or cannot be read as UTF-8 text, is ``unverified``
     with the problem named; a malformed declaration is
-    ``defective`` and runs nothing. Nothing is written
-    by the gate in any state."""
+    ``defective`` and runs nothing. When ``issue``
+    names the build's issue, the verdict also carries
+    the issue-coverage read over the tree's roadmap —
+    warning class only; the verdict's state is the
+    declared set's alone. Nothing is written by the
+    gate in any state."""
     moment = now if now is not None else datetime.now(timezone.utc)
     config = str(config_path)
     if not config_path.is_file():
@@ -704,6 +1059,7 @@ def run_landing_check(
             "outcomes": [],
             "problems": problems,
             "coverage": None,
+            "issue_coverage": None,
         }
     outcomes = [_run_entry(entry, root) for entry in entries]
     passed = sum(1 for o in outcomes if o["outcome"] == "passed")
@@ -737,6 +1093,10 @@ def run_landing_check(
         name for name in coverage["checks"] if name not in named
     ]
     lines.extend(_coverage_lines(coverage, uncovered))
+    issue_coverage = None
+    if issue is not None:
+        issue_coverage = read_issue_coverage(root, issue)
+        lines.extend(_issue_coverage_lines(issue, issue_coverage))
     lines.append(
         "provenance: "
         + PROVENANCE.format(path=config, at=_iso(moment), root=root)
@@ -753,6 +1113,9 @@ def run_landing_check(
         "uncovered": len(uncovered),
         "coverage": coverage["state"],
     }
+    if issue_coverage is not None:
+        fields["issue"] = issue
+        fields["issue_coverage"] = issue_coverage["state"]
     status = "PASS" if state == "clear" else "FAIL"
     return Found(lines=lines, status=status, fields=fields), {
         "entries": entries,
@@ -760,6 +1123,7 @@ def run_landing_check(
         "outcomes": outcomes,
         "problems": [],
         "coverage": {**coverage, "uncovered": uncovered},
+        "issue_coverage": issue_coverage,
     }
 
 
@@ -786,6 +1150,7 @@ def _unverified(
         "outcomes": [],
         "problems": [problem],
         "coverage": None,
+        "issue_coverage": None,
     }
 
 
@@ -803,13 +1168,16 @@ def landing_check(ctx) -> tuple[str, dict]:
     """Handler for ``gameright status landing-check``."""
     args = ctx.args
     config_arg = str(getattr(args, "config", "") or "")
+    issue = getattr(args, "issue", None)
+    if not isinstance(issue, int) or issue < 1:
+        issue = None
     root = _root(ctx)
     if config_arg:
         # The declaration is the run's only config input
         # (the gates-check --registry discipline): the
         # status config is not loaded at all.
         found, _detail = run_landing_check(
-            Path(config_arg).expanduser(), root
+            Path(config_arg).expanduser(), root, issue=issue
         )
         ctx.out.extend(found.lines)
         return found.status, dict(found.fields)
@@ -844,6 +1212,6 @@ def landing_check(ctx) -> tuple[str, dict]:
             ],
             "no-declaration",
         )
-    found, _detail = run_landing_check(declared, root)
+    found, _detail = run_landing_check(declared, root, issue=issue)
     ctx.out.extend(found.lines)
     return found.status, dict(found.fields)

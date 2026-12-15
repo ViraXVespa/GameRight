@@ -60,47 +60,59 @@
   ]
  },
  {
-  "path": "ROADMAP.md",
-  "bytes": 18750,
-  "raises": [
-   {
-    "from": null,
-    "to": 15474,
-    "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now tracks the whole completion programme (pillar P4, 25 items + 3 pen items, each with its want prose) \u2014 the growth is the deliverable of the rework, not new prose debt; the render's size follows the programme's size",
-    "issue": "#582"
-   },
-   {
-    "from": 15474,
-    "to": 16554,
-    "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now cites two more completion-programme items (#611 the flow re-entry loop, #613 the render stored-state silence) with their want prose, and the render refreshed the closed items' states \u2014 the growth is the tracked programme's size, as at the rework's own banking (#582)",
-    "issue": "#611"
-   },
-   {
-    "from": 16187,
-    "to": 16215,
-    "reason": "the roadmap surfaces re-rendered on their documented stored-state basis for #611's landing (the CI roadmap gate measures source-state); ROADMAP.md's recorded size follows the corrected render",
-    "issue": "#611"
-   },
-   {
-    "from": 16215,
-    "to": 18110,
-    "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
-    "issue": "#713"
-   },
-   {
-    "from": 16215,
-    "to": 16855,
-    "reason": "Issue #729: the pr-verify build's own growth \u2014 the status manual's pr-verify section and the roadmap render's new P4 line are the build itself",
-    "issue": "#729"
-   },
-   {
-    "from": 18110,
-    "to": 18750,
-    "reason": "Merge-in regeneration for #729's landing: the roadmap renders re-derived on the merged tree carry the union of the in-flight landings' lines (#713/#663's and #729's); the render's size follows the tracked programme's size",
-    "issue": "#729"
-   }
-  ]
- },
+    "path": "ROADMAP.md",
+    "bytes": 19349,
+    "raises": [
+      {
+        "from": null,
+        "to": 15474,
+        "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now tracks the whole completion programme (pillar P4, 25 items + 3 pen items, each with its want prose) \u2014 the growth is the deliverable of the rework, not new prose debt; the render's size follows the programme's size",
+        "issue": "#582"
+      },
+      {
+        "from": 15474,
+        "to": 16554,
+        "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now cites two more completion-programme items (#611 the flow re-entry loop, #613 the render stored-state silence) with their want prose, and the render refreshed the closed items' states \u2014 the growth is the tracked programme's size, as at the rework's own banking (#582)",
+        "issue": "#611"
+      },
+      {
+        "from": 16187,
+        "to": 16215,
+        "reason": "the roadmap surfaces re-rendered on their documented stored-state basis for #611's landing (the CI roadmap gate measures source-state); ROADMAP.md's recorded size follows the corrected render",
+        "issue": "#611"
+      },
+      {
+        "from": 16215,
+        "to": 18110,
+        "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
+        "issue": "#713"
+      },
+      {
+        "from": 16215,
+        "to": 16855,
+        "reason": "Issue #729: the pr-verify build's own growth \u2014 the status manual's pr-verify section and the roadmap render's new P4 line are the build itself",
+        "issue": "#729"
+      },
+      {
+        "from": 18110,
+        "to": 18750,
+        "reason": "Merge-in regeneration for #729's landing: the roadmap renders re-derived on the merged tree carry the union of the in-flight landings' lines (#713/#663's and #729's); the render's size follows the tracked programme's size",
+        "issue": "#729"
+      },
+      {
+        "from": 18750,
+        "to": 19310,
+        "reason": "issue #722: the landing-check section of docs/status.md gains the issue-coverage read",
+        "issue": "#722"
+      },
+      {
+        "from": 19310,
+        "to": 19349,
+        "reason": "issue #722: the landing-check section of docs/status.md gains the issue-coverage read; ROADMAP.md re-rendered on the source-state basis with this build's item",
+        "issue": "#722"
+      }
+    ]
+  },
  {
   "path": "docs/core.md",
   "bytes": 23017,
@@ -488,107 +500,113 @@
     ]
   },
  {
-  "path": "docs/status.md",
-  "bytes": 102626,
-  "raises": [
-   {
-    "from": 63392,
-    "to": 67926,
-    "reason": "Issue #538: docs/status.md gains the landing-check section",
-    "issue": "#538"
-   },
-   {
-    "from": 67926,
-    "to": 68797,
-    "reason": "Issue #551: docs/status.md gains the bot-status task-queue section",
-    "issue": "#551"
-   },
-   {
-    "from": 68797,
-    "to": 69893,
-    "reason": "Issue #566: docs/status.md gains the packet's tool section in its field-by-field account",
-    "issue": "#566"
-   },
-   {
-    "from": 69893,
-    "to": 73712,
-    "reason": "Issue #615: docs/status.md gains the orientation bundle section",
-    "issue": "#615"
-   },
-   {
-    "from": 73712,
-    "to": 75610,
-    "reason": "issue #659: docs/status.md documents the direct: section and the coverage read",
-    "issue": "#659"
-   },
-   {
-    "from": 75610,
-    "to": 79272,
-    "reason": "docs/status.md grows by the bullets-gather section the new command's manual account requires",
-    "issue": "#665"
-   },
-   {
-    "from": 79272,
-    "to": 80759,
-    "reason": "issue #680: docs/status.md documents the per-repo claims mode in the claims ledger section",
-    "issue": "#680"
-   },
-   {
-    "from": 80759,
-    "to": 85403,
-    "reason": "issue #681: docs/status.md gains the release grammar and the claim act section beside the claims ledger it extends",
-    "issue": "#681"
-   },
-   {
-    "from": 85403,
-    "to": 88959,
-    "reason": "issue #675 adds the scripture-check command: docs/status.md gains the check's account",
-    "issue": "#675"
-   },
-   {
-    "from": 80759,
-    "to": 82827,
-    "reason": "docs/status.md growth is the receipts-draft section, the new status command's manual account (issue #677)",
-    "issue": "#677"
-   },
-   {
-    "from": 85403,
-    "to": 87471,
-    "reason": "The merged tree carries both landings' manual growth: the claim act's section (issue #681, landed on main) and the receipts-draft section (issue #677)",
-    "issue": "#677"
-   },
-   {
-    "from": 88959,
-    "to": 91027,
-    "reason": "the merged meeting of issues #675 and #677: docs/status.md carries both landings' accounts",
-    "issue": "#675"
-   },
-   {
-    "from": 91027,
-    "to": 95122,
-    "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
-    "issue": "#639"
-   },
-   {
-    "from": 91027,
-    "to": 95181,
-    "reason": "Issue #638: docs/status.md gains the closure-sweep section \u2014 the new command's manual account, the feature's own documentation, no slack to cut",
-    "issue": "#638"
-   },
-   {
-    "from": 95181,
-    "to": 99276,
-    "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
-    "issue": "#639"
-   },
-   {
-    "from": 99276,
-    "to": 102626,
-    "reason": "Issue #729: the pr-verify build's own growth \u2014 the status manual's pr-verify section and the roadmap render's new P4 line are the build itself",
-    "issue": "#729"
-   }
-  ]
- },
+    "path": "docs/status.md",
+    "bytes": 104298,
+    "raises": [
+      {
+        "from": 63392,
+        "to": 67926,
+        "reason": "Issue #538: docs/status.md gains the landing-check section",
+        "issue": "#538"
+      },
+      {
+        "from": 67926,
+        "to": 68797,
+        "reason": "Issue #551: docs/status.md gains the bot-status task-queue section",
+        "issue": "#551"
+      },
+      {
+        "from": 68797,
+        "to": 69893,
+        "reason": "Issue #566: docs/status.md gains the packet's tool section in its field-by-field account",
+        "issue": "#566"
+      },
+      {
+        "from": 69893,
+        "to": 73712,
+        "reason": "Issue #615: docs/status.md gains the orientation bundle section",
+        "issue": "#615"
+      },
+      {
+        "from": 73712,
+        "to": 75610,
+        "reason": "issue #659: docs/status.md documents the direct: section and the coverage read",
+        "issue": "#659"
+      },
+      {
+        "from": 75610,
+        "to": 79272,
+        "reason": "docs/status.md grows by the bullets-gather section the new command's manual account requires",
+        "issue": "#665"
+      },
+      {
+        "from": 79272,
+        "to": 80759,
+        "reason": "issue #680: docs/status.md documents the per-repo claims mode in the claims ledger section",
+        "issue": "#680"
+      },
+      {
+        "from": 80759,
+        "to": 85403,
+        "reason": "issue #681: docs/status.md gains the release grammar and the claim act section beside the claims ledger it extends",
+        "issue": "#681"
+      },
+      {
+        "from": 85403,
+        "to": 88959,
+        "reason": "issue #675 adds the scripture-check command: docs/status.md gains the check's account",
+        "issue": "#675"
+      },
+      {
+        "from": 80759,
+        "to": 82827,
+        "reason": "docs/status.md growth is the receipts-draft section, the new status command's manual account (issue #677)",
+        "issue": "#677"
+      },
+      {
+        "from": 85403,
+        "to": 87471,
+        "reason": "The merged tree carries both landings' manual growth: the claim act's section (issue #681, landed on main) and the receipts-draft section (issue #677)",
+        "issue": "#677"
+      },
+      {
+        "from": 88959,
+        "to": 91027,
+        "reason": "the merged meeting of issues #675 and #677: docs/status.md carries both landings' accounts",
+        "issue": "#675"
+      },
+      {
+        "from": 91027,
+        "to": 95122,
+        "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
+        "issue": "#639"
+      },
+      {
+        "from": 91027,
+        "to": 95181,
+        "reason": "Issue #638: docs/status.md gains the closure-sweep section \u2014 the new command's manual account, the feature's own documentation, no slack to cut",
+        "issue": "#638"
+      },
+      {
+        "from": 95181,
+        "to": 99276,
+        "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
+        "issue": "#639"
+      },
+      {
+        "from": 99276,
+        "to": 102626,
+        "reason": "Issue #729: the pr-verify build's own growth \u2014 the status manual's pr-verify section and the roadmap render's new P4 line are the build itself",
+        "issue": "#729"
+      },
+      {
+        "from": 102626,
+        "to": 104298,
+        "reason": "issue #722: the landing-check section of docs/status.md gains the issue-coverage read",
+        "issue": "#722"
+      }
+    ]
+  },
  {
   "path": "docs/watch.md",
   "bytes": 16196,
