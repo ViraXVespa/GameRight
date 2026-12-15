@@ -343,7 +343,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 138117,
+    "bytes": 141447,
     "raises": [
       {
         "from": 110355,
@@ -386,6 +386,12 @@
         "to": 138117,
         "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
         "issue": "#556"
+      },
+      {
+        "from": 138117,
+        "to": 141447,
+        "reason": "Issue #548: the starter's refactor recipe text grows to the demo recipe's rule level (the no-new-code enumeration and wiring list, placement and naming rules, line-multiset proof) inside starter.py's template, plus the pinning test in test_starter.py \u2014 the growth is the fix itself",
+        "issue": "#548"
       }
     ]
   },
@@ -695,7 +701,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_starter.py",
-    "bytes": 43248,
+    "bytes": 44366,
     "raises": [
       {
         "from": 28198,
@@ -714,6 +720,12 @@
         "to": 43248,
         "reason": "the #557 S2 branch merged with #567's starter change (PR #575, landed on main mid-flight) and the #573 flow-S2 landing: starter.py, definitions.py and test_starter.py now carry the union of the route generation and the self-created root \u2014 each file grew past both sides' banked sizes by exactly the other change's addition, nothing else",
         "issue": "#557"
+      },
+      {
+        "from": 43248,
+        "to": 44366,
+        "reason": "Issue #548: the starter's refactor recipe text grows to the demo recipe's rule level (the no-new-code enumeration and wiring list, placement and naming rules, line-multiset proof) inside starter.py's template, plus the pinning test in test_starter.py \u2014 the growth is the fix itself",
+        "issue": "#548"
       }
     ]
   },
