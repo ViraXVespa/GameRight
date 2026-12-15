@@ -222,6 +222,27 @@ standing within noise of each other on the
 self-naming species the fixture exercised, and the
 runs stand in the corpus below.
 
+## Attaching and verifying the MCP server
+
+**attach-and-verify-mcp** carries the MCP attachment's
+verification: launch `gameright doc mcp`, read the
+`gameright_server` root's `server_info` answer for what
+it actually says — name, version, surface, roots —
+compare its version against the tree's own, check the
+served catalogue (`tools/list` and `orient`'s per-root
+op counts) against the tree's generated
+`generated/mcp_tools.json`, and prove dispatch with one
+read-class call, never a write-class probe. The surface
+must read `roots-actions`; a version or catalogue
+mismatch is named as the version lag it is, never
+reconciled by trusting one side silently, and the
+server's read-only-by-default posture is part of what
+the report states. It ships unmeasured: under the
+prompt-sweep programme's sequencing a skill is swept
+for coherence before it is acceptance-measured, so its
+measurement batch follows the sweeps rather than riding
+this landing.
+
 ## Where skills live
 
 One Markdown file per skill, in gameright-core's package
