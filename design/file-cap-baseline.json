@@ -1,13 +1,19 @@
 [
   {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
-    "bytes": 45890,
+    "bytes": 51562,
     "raises": [
       {
         "from": 43454,
         "to": 45890,
         "reason": "Issue #565: the batched base read (git cat-file --batch) replaces the per-file git show loop in changelog.py \u2014 the batch reader, its byte-decoding contract and its tests are the fix itself",
         "issue": "#565"
+      },
+      {
+        "from": 45890,
+        "to": 51562,
+        "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
+        "issue": "#564"
       }
     ]
   },
@@ -49,7 +55,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 58412,
+    "bytes": 58535,
     "raises": [
       {
         "from": 35011,
@@ -140,6 +146,12 @@
         "to": 58412,
         "reason": "GUIP S5 (issue #552): the new flowprove step-runner module and its test rig land at their working size, beside flowsteps.py's banked precedent; the command registration grows definitions.py and the surface pins grow their test files",
         "issue": "#552"
+      },
+      {
+        "from": 58412,
+        "to": 58535,
+        "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
+        "issue": "#564"
       }
     ]
   },
@@ -519,13 +531,31 @@
   },
   {
     "path": "packages/gameright-core/tests/test_changelog.py",
-    "bytes": 68264,
+    "bytes": 74300,
     "raises": [
       {
         "from": 61772,
         "to": 68264,
         "reason": "Issue #565: the batched base read (git cat-file --batch) replaces the per-file git show loop in changelog.py \u2014 the batch reader, its byte-decoding contract and its tests are the fix itself",
         "issue": "#565"
+      },
+      {
+        "from": 68264,
+        "to": 74300,
+        "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
+        "issue": "#564"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_changelog_modes.py",
+    "bytes": 10679,
+    "raises": [
+      {
+        "from": null,
+        "to": 10679,
+        "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
+        "issue": "#564"
       }
     ]
   },
