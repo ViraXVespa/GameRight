@@ -15,7 +15,7 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 | install-and-adopt | — | none |
 | re-save-baseline | re-save-baseline | measured |
 | read-roadmap-staleness | read-roadmap-staleness | measured |
-| render-status-report | — | none |
+| render-status-report | render-status-report | measured |
 | resolve-dupes | resolve-dupes | measured |
 | run-landing-check | run-landing-check | measured |
 | split-oversized-file | oversized-files | measured |
@@ -55,6 +55,11 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 
 - with-skill (route: local): 1 run(s); 1 of 1 runs complete.
 - without-skill (route: local): 1 run(s); 1 of 1 runs complete.
+
+### render-status-report
+
+- with-skill (route: local): 3 run(s); median total tokens 252427 over 3 completed runs.
+- without-skill (route: local): 3 run(s); median total tokens 362325 over 3 completed runs.
 
 ### resolve-dupes
 
