@@ -197,6 +197,79 @@ class RoutineActTests(ActFixture):
         self.assertFalse(any(e.get("transition") == watchverdict.FLAG_TRANSITION for e in fired))
 
 
+class RegistryRegenActTests(ActFixture):
+    """Issue #732: a conflict in the registry surfaces is not a
+    content conflict — the act regenerates the surfaces from the
+    merged tree and reconciles. A regeneration refusal flags
+    the conflict it could not resolve."""
+
+    def _registry_conflict(self):
+        seed = self.tmp / "seed"
+        _git(seed, "checkout", "feature")
+        _write(seed, "generated/catalog.md", "feature's catalog\n")
+        _write(seed, "generated/mcp_tools.json", "feature's tools\n")
+        _git(seed, "add", "-A")
+        _git(seed, "commit", "-m", "feature regenerates")
+        _git(seed, "push", "origin", "feature")
+        self.feature_sha = _git(seed, "rev-parse", "HEAD")
+        _git(seed, "checkout", "main")
+        _write(seed, "generated/catalog.md", "main's catalog\n")
+        _write(seed, "generated/mcp_tools.json", "main's tools\n")
+        _git(seed, "add", "-A")
+        _git(seed, "commit", "-m", "main regenerates")
+        _git(seed, "push", "origin", "main")
+        # Re-fire the green at the new head and re-read the PR.
+        self.state = watchverdict.new_state()
+        self.entry = watchverdict.register(self.state, REPO, PR, "desk", "feature")
+        watchverdict.apply_check_runs(self.state, REPO, PR, _runs(self.feature_sha, "success"))
+        self.pr_read = dict(self.pr_read)
+        self.pr_read["head"] = {"ref": "feature", "sha": self.feature_sha}
+
+    def test_a_registry_conflict_reconciles_by_regeneration(self):
+        self._registry_conflict()
+        calls = []
+
+        def regenerate(checkout):
+            calls.append(checkout)
+            _write(checkout, "generated/catalog.md", "regenerated catalog\n")
+            _write(checkout, "generated/mcp_tools.json", "regenerated tools\n")
+            return ["generated/catalog.md", "generated/mcp_tools.json"], None
+
+        events, outcome = self.act(regenerate=regenerate)
+        self.assertTrue(outcome["acted"], outcome)
+        self.assertEqual(calls, [self.work])
+        self.assertEqual(self._remote_head("feature"), outcome["head"])
+        reconciled = [e for e in events if e.get("transition") == "reconciled"]
+        self.assertEqual(
+            reconciled[0]["regenerated"],
+            ["generated/catalog.md", "generated/mcp_tools.json"],
+        )
+        self.assertIn("registry surfaces regenerated at landing", self.records[0])
+        self.assertEqual(
+            (self.work / "generated" / "catalog.md").read_text(encoding="utf-8"),
+            "regenerated catalog\n",
+        )
+
+    def test_a_regeneration_refusal_flags_the_content_conflict(self):
+        self._registry_conflict()
+        refusal = (
+            "the registry regeneration at landing refused: "
+            "the tree does not carry the registry's source"
+        )
+
+        def regenerate_refusing(checkout):
+            return None, refusal
+
+        events, outcome = self.act(regenerate=regenerate_refusing)
+        self.assertFalse(outcome["acted"])
+        self.assertEqual(outcome["flag"], watchverdict.FLAG_CONTENT_CONFLICT)
+        flags = [e for e in events if e.get("transition") == watchverdict.FLAG_TRANSITION]
+        self.assertEqual(len(flags), 1)
+        self.assertIn("refused", flags[0]["issue"])
+        self.assertEqual(self._remote_head("feature"), self.feature_sha)
+        self.assertEqual(self.records, [])
+
+
 class FlagTests(ActFixture):
     def test_a_content_conflict_flags_and_pushes_nothing(self):
         seed = self.tmp / "seed"
@@ -379,6 +452,19 @@ class DefaultRederiveTests(unittest.TestCase):
         self.assertIsNotNone(refusal)
         self.assertIn("docs-size", refusal)
         self.assertIn("RESULT FAIL", refusal)
+
+
+class DefaultRegenerateTests(unittest.TestCase):
+    def test_a_tree_without_the_source_comes_back_as_the_refusal(self):
+        # The default seam runs the tree's own generator; a tree
+        # that does not carry it refuses in plain words, and the
+        # refusal is the seam's return, never an exception.
+        with tempfile.TemporaryDirectory() as tmp:
+            files, refusal = watchact.default_regenerate(Path(tmp))
+        self.assertEqual(files, [])
+        self.assertIn(
+            "the registry regeneration at landing refused", refusal
+        )
 
 
 class BaselineUnionTests(unittest.TestCase):

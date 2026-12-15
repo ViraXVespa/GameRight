@@ -1,9 +1,14 @@
 """Triage integration test (issue #728): the corpus
 fixture's two species, planted in a real tree — a file-cap
-baseline gone stale on a shrunk baselined file, and a
-hand-edited generated catalog — speciated over the
+baseline gone stale on a shrunk baselined file, and a doc
+reference to a retired command — speciated over the
 umbrella's own run, the way `gameright prove triage`
-composes it.
+composes it. (The second species was a hand-edited
+generated catalog until issue #732 denominated the
+surfaces' freshness as a regeneration note: a stale
+surface is no longer a failure for triage to speciate,
+so the catalogs species planted here is its remaining
+failure, the authored defect.)
 """
 import json
 import subprocess
@@ -69,16 +74,14 @@ class TriageIntegrationTests(unittest.TestCase):
             write(self.root, f"generated/{name}", text)
         git(self.root, "add", "-A")
         git(self.root, "commit", "-q", "-m", "fixture base")
-        # The change set: shrink the baselined file, hand-edit
-        # the catalog's header line.
+        # The change set: shrink the baselined file, and add
+        # a doc whose command reference names a retired
+        # command — catalogs' authored defect.
         text = big.read_text(encoding="utf-8")
         big.write_text(text[:11000], encoding="utf-8")
-        catalog = self.root / "generated" / "catalog.md"
-        catalog.write_text(
-            catalog.read_text(encoding="utf-8").replace(
-                "# Command catalog", "# Command catalog, edited"
-            ),
-            encoding="utf-8",
+        write(
+            self.root, "guide.md",
+            "Run `gameright prove nosuchcheck` to see it.\n",
         )
 
     def test_both_planted_species_are_named(self):
@@ -90,10 +93,10 @@ class TriageIntegrationTests(unittest.TestCase):
         )
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["banking"], 1, found.lines)
-        self.assertEqual(found.fields["stale_surface"], 1, found.lines)
+        self.assertEqual(found.fields["real_defect"], 1, found.lines)
         text = "\n".join(found.lines)
         self.assertIn("check file-cap: baseline banking", text)
-        self.assertIn("check catalogs: stale generated surface", text)
+        self.assertIn("check catalogs: real defect", text)
 
 
 if __name__ == "__main__":

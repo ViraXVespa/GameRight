@@ -5,6 +5,7 @@ Split from test_cisetup.py (issue #337's file-cap extract).
 """
 import contextlib
 import io
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -15,10 +16,15 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from gameright.core import cisetup, cli
+from gameright.core import cisetup, cli, generate
 from gameright.core.cisetup import COMMIT_MESSAGE, auto_render_run
 from gameright.core.registry import load_registry
 from test_cisetup import FULL_TREE_FILES
+
+CORE_SRC = (
+    Path(__file__).resolve().parents[3]
+    / "packages" / "gameright-core" / "src"
+)
 
 
 ROADMAP_YAML = (
@@ -209,6 +215,81 @@ class AutoRenderRunTests(unittest.TestCase):
         self.assertEqual(code, 0, stream.getvalue())
         self.assertIn("RESULT PASS", stream.getvalue())
         self.assertEqual(tree.remote_subject(), COMMIT_MESSAGE)
+
+
+class RegistryRenderRunTests(unittest.TestCase):
+    """Issue #732: in the registry's own source tree, the
+    auto-render regenerates the registry surfaces at landing —
+    from the tree's own code — and commits them back; a second
+    run no-ops (the regeneration is idempotent). The fixture
+    carries the real core sources, copied and committed the way
+    the real tree carries them, with the surfaces starting
+    stale."""
+
+    def setUp(self):
+        self._trees = []
+        self.addCleanup(self._close_trees)
+
+    def _close_trees(self):
+        for tree in self._trees:
+            tree.close()
+
+    def registry_tree(self):
+        tree = GitTree(
+            {
+                ".gitignore": "__pycache__/\n",
+                "deps.toml": FULL_TREE_FILES["deps.toml"],
+                "generated/catalog.md": "stale catalog\n",
+                "generated/mcp_tools.json": "stale tools\n",
+            }
+        )
+        self._trees.append(tree)
+        shutil.copytree(
+            CORE_SRC, tree.work / "packages" / "gameright-core" / "src"
+        )
+        git(tree.work, "add", "-A")
+        git(
+            tree.work,
+            "-c", "user.name=Fixture", "-c", "user.email=fixture@localhost",
+            "commit", "-m", "Carry the registry source",
+        )
+        git(tree.work, "push", "origin", "main")
+        return tree
+
+    def test_stale_registry_surfaces_are_regenerated_and_committed(self):
+        tree = self.registry_tree()
+        found = auto_render_run(tree.work, branch="main")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["renders"], "registry")
+        self.assertEqual(found.fields["committed"], 1)
+        self.assertEqual(tree.remote_subject(), COMMIT_MESSAGE)
+        # The committed surfaces are the tree's own generator's
+        # render of this environment's registry, verified clean:
+        # nothing stale remains, and the stamp names the
+        # registry they were generated from.
+        self.assertEqual(generate.stale_files(tree.work, load_registry()), [])
+        stamp = generate.file_stamp(
+            generate.CATALOG_FILE,
+            (tree.work / "generated" / generate.CATALOG_FILE).read_text(
+                encoding="utf-8"
+            ),
+        )
+        self.assertEqual(
+            stamp["registry_sha256"],
+            generate.registry_fingerprint(load_registry()),
+        )
+        self.assertEqual(cisetup._changed_paths(tree.work), [])
+
+    def test_second_run_noops_the_regeneration_is_idempotent(self):
+        tree = self.registry_tree()
+        first = auto_render_run(tree.work, branch="main")
+        self.assertEqual(first.fields["committed"], 1)
+        count = tree.remote_count()
+        second = auto_render_run(tree.work, branch="main")
+        self.assertEqual(second.status, "PASS", second.lines)
+        self.assertEqual(second.fields["committed"], 0)
+        self.assertEqual(tree.remote_count(), count)
+
 
 
 CODE_MAP_STALE = (

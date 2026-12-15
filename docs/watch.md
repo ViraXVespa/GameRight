@@ -113,13 +113,19 @@ checkout of the PR's branch:
 3. correct a claimed changelog label the chain has taken — the
    corrections are read from the landing step's own plan
    (`doc changelog land`'s machinery) against the live chain;
-4. reconcile the code map, when the merge conflicts on it — the
+4. regenerate the registry surfaces when the merge conflicts on
+   them — `generated/catalog.md` and `generated/mcp_tools.json`
+   are derived from the registry, so a conflict in them is
+   resolved by regenerating them from the merged tree's own code,
+   never by hand-merging generated text; a regeneration the
+   tree's generator refuses flags the conflict as a valid issue;
+5. reconcile the code map, when the merge conflicts on it — the
    two sides' rows are unioned where their text outside the ticks
    agrees, and `doc code-map sync` re-derives the ticks over the
    merged tree (issue #734); what the sync leaves standing is
    named on the record, and a union the rows' prose cannot
    support is a content conflict, flagged like any other;
-5. re-emit the shot protocol artifact (issue #737) — the
+6. re-emit the shot protocol artifact (issue #737) — the
    godot-shot package's generated artifact is derived content,
    so a merge conflict on it is taken by neither side, and on
    every act the artifact is re-emitted over the merged tree by
@@ -128,9 +134,19 @@ checkout of the PR's branch:
    own protocol), emitted twice and verified idempotent, then
    read clean by the tree's own check; a generator that cannot
    emit or settle is flagged like any other valid issue;
-6. push, and let CI re-settle on the reconciled head;
-7. record the act on the PR — the merge-in, what was re-derived or
-   corrected, the new head — and emit a `reconciled` event record.
+7. push, and let CI re-settle on the reconciled head;
+8. record the act on the PR — the merge-in, what was re-derived,
+   corrected, regenerated, re-synced or re-emitted, the new
+   head — and emit a `reconciled` event record.
+
+The registry surfaces' place in this act is the standing rule
+for derived content (issue #731): programmatically determined
+content carries no decisions, so it pays no adjudication — no
+gate taxes a PR for its committed copies' freshness, and no
+landing hand-merges them. The auto-render regenerates them on
+the landed tree after every landing, and this act regenerates
+them when a merge conflicts on them; the checks verify the
+regeneration is clean and idempotent on the landed tree instead.
 
 The routine main-moved case never reaches a human. The endpoint
 (`watch serve`) still never grows hands: it detects and records;
@@ -191,10 +207,13 @@ not the state:
 ```
 
 The classes: `content-conflict` (a conflict outside the baselines,
-the changelog entries' names, and the code map's tick coverage —
-prose and code are a human's to merge; a code-map conflict whose
-rows' prose outside the ticks differs lands here too, as does a
-landing sync that refuses), `baseline-beyond-growth` (a landing re-derivation the owning
+the changelog entries' names, the registry surfaces and the
+code map's tick coverage — prose and code are a human's to
+merge; a conflict in the registry surfaces joins this class
+only when the landing regeneration refuses it, and a code-map
+conflict whose rows' prose outside the ticks differs lands
+here too, as does a landing sync that refuses),
+`baseline-beyond-growth` (a landing re-derivation the owning
 check's save refused), `red-on-reconciled` (checks settling red on a
 head the reconciler produced), and
 `repeated-reconciliation-failure` (the act has failed twice on the
