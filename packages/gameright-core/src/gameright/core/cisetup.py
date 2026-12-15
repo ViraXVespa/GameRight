@@ -162,6 +162,23 @@ needs both halves, as the showcase's does: recorders alone
 render nothing anyone committed, and summaries without their
 recorders cannot be re-derived.
 
+The CI workflows themselves (issue #738) are the same shape
+turned on the generator: a tree carrying the auto-render
+workflow earns the workflows surface, whose render
+regenerates the pair — the checks workflow and the
+auto-render workflow — from the landed tree's own
+generator, so a check-set change carries the generator's
+inputs (the surface declarations, the job shapes) and
+never its output. The regeneration runs the tree's own
+code where the tree carries the generator's source, the
+registry render's dispatch shape, and the running code
+where it does not: an adopter tree carries the generated
+pair, never the generator, and there the installed tool
+is the generator of record. No job judges the pair's
+freshness on a PR; the drift read is ``--check`` on the
+landed tree, and the landing verification is the same
+double-render idempotence every surface here answers to.
+
 The workflow text itself — what a job looks like, the step
 ordering inside it (the CI direction, issue #259), and the
 literal-block-scalar discipline for run steps (issue #272) —
@@ -174,6 +191,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import io
+import os
 import subprocess
 import sys
 import tempfile
@@ -228,6 +246,7 @@ SURFACE_TITLES = {
     "prove": "diff-driven prove (prove prove)",
     "registry": "registry surfaces (regenerated at landing, no check)",
     "benchmark-summaries": "benchmark summaries (regenerated at landing, no check)",
+    "workflows": "CI workflows (regenerated at landing, no check)",
 }
 
 DEPS_NOTE = (
@@ -258,6 +277,20 @@ BENCHMARK_SUMMARIES_NOTE = (
     "freshness; the auto-render and the watcher's reconcile "
     "act regenerate them at landing from the landed rows, so "
     "a measurement batch PR carries rows only."
+)
+
+WORKFLOWS_NOTE = (
+    "workflows: the tree carries the generated CI workflows "
+    "(.github/workflows/gameright.yml and the auto-render "
+    "workflow beside it), and no job was wired for them "
+    "(issue #738) — the workflows are derived from the checks "
+    "the tree carries, so no PR-time job judges the committed "
+    "copies' freshness; the auto-render and the watcher's "
+    "reconcile act regenerate them at landing from the "
+    "landed tree's own generator, so a check-set change "
+    "carries the generator's inputs, not its output, and "
+    "`gameright setup ci --check` is the drift read on the "
+    "landed tree."
 )
 
 # The surfaces whose generated files an auto-render can keep fresh:
@@ -308,6 +341,16 @@ SCRIPT_RENDER_COMMANDS = {
 # carries, in name order, with the running interpreter, the
 # same double-render idempotence law applying to the set.
 BENCHMARK_RENDER_SURFACES = ("benchmark-summaries",)
+
+# The renderable surface whose render is the generator's
+# own output (issue #738): the CI workflows pair. Detection
+# is the auto-render workflow's presence — the pair's
+# landing regeneration exists only where the landing
+# machinery stands, and that file's presence is the tree's
+# opt-in to the machinery, the reading the drift check
+# already gives the file. The regeneration itself is
+# run_tree_workflows below.
+WORKFLOWS_RENDER_SURFACES = ("workflows",)
 
 
 def benchmark_render_scripts(root: Path) -> list[str]:
@@ -372,6 +415,8 @@ def render_display(key: str) -> str:
         return f"python3 {SCRIPT_RENDER_COMMANDS[key]}"
     if key in BENCHMARK_RENDER_SURFACES:
         return "the tree's benchmark recorders (benchmarks/runner/*record.py render)"
+    if key in WORKFLOWS_RENDER_SURFACES:
+        return "gameright.core.cisetup (the tree's own generator)"
     return " ".join(RENDER_COMMANDS[key])
 
 
@@ -384,9 +429,152 @@ def render_invocation(key: str) -> str:
         key in TREE_RENDER_SURFACES
         or key in SCRIPT_RENDER_COMMANDS
         or key in BENCHMARK_RENDER_SURFACES
+        or key in WORKFLOWS_RENDER_SURFACES
     ):
         return render_display(key)
     return f"gameright {render_display(key)}"
+
+
+def regenerate_workflows(root: Path) -> Found:
+    """Regenerate a tree's generated CI workflows, and verify
+    the regeneration clean.
+
+    The landing regeneration for the workflows surface
+    (issue #738): the checks workflow is rewritten from the
+    tree's detected surfaces with this generator, and the
+    auto-render workflow beside it whenever one stands —
+    its presence is the tree's opt-in, and creating one is
+    the setup command's office, never the regeneration's.
+    The verification is the property the landing checks:
+    after the write, the standing files are read back
+    against a fresh generation, so a PASS says the pair is
+    clean (the committed copies equal a fresh generation)
+    and settled (a further generation would change
+    nothing). A tree whose declarations cannot be read
+    regenerates nothing, in plain words."""
+    if not root.is_dir():
+        return _missing_root(root, "a tree to regenerate CI workflows for")
+    surfaces, problems = detect_surfaces(root)
+    if problems:
+        lines = [
+            "The tree's check surfaces could not be read, so no "
+            "workflow was regenerated:"
+        ]
+        lines += [f"  problem: {problem}" for problem in problems]
+        lines.append("Nothing was written.")
+        return Found(
+            lines=lines,
+            status="FAIL",
+            fields={"error": "surfaces-unreadable", "surfaces": 0},
+        )
+    expected = [
+        (WORKFLOW_REL, render_workflow(surfaces, __version__)),
+    ]
+    if (root / AUTORENDER_WORKFLOW_REL).is_file():
+        expected.append(
+            (AUTORENDER_WORKFLOW_REL, render_autorender_workflow(__version__))
+        )
+    fields = {
+        "workflow": WORKFLOW_REL,
+        "autorender_workflow": AUTORENDER_WORKFLOW_REL,
+        "surfaces": ",".join(surfaces),
+        "version": __version__,
+        "changed": 0,
+    }
+    lines: list[str] = []
+    changed = 0
+    for rel, text in expected:
+        if _read_existing(root / rel) == text:
+            lines.append(
+                f"{rel} is already what this tree and gameright "
+                f"{__version__} generate — no drift."
+            )
+            continue
+        try:
+            target = root / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(text.encode("utf-8"))
+        except OSError as exc:
+            return Found(
+                lines=[
+                    f"The workflow could not be written to {root / rel}: "
+                    f"{exc.strerror or exc}. The regeneration stopped "
+                    "partway; re-run to complete it."
+                ],
+                status="FAIL",
+                fields={**fields, "error": "write-failed", "changed": changed},
+            )
+        changed += 1
+        lines.append(
+            f"Regenerated {rel} from this tree's check surfaces "
+            f"(gameright {__version__})."
+        )
+    for rel, text in expected:
+        if _read_existing(root / rel) != text:
+            lines.append(
+                f"{rel} still differs from a fresh generation after "
+                "regeneration, so the regeneration did not settle."
+            )
+            return Found(
+                lines=lines,
+                status="FAIL",
+                fields={**fields, "error": "regeneration-not-clean", "changed": changed},
+            )
+    lines.append(
+        "Verified clean: the standing workflows are a fresh "
+        "generation of this tree's check surfaces."
+    )
+    return Found(lines=lines, status="PASS", fields={**fields, "changed": changed})
+
+
+def run_tree_workflows(root: Path) -> tuple[bool, list[str]]:
+    """Regenerate the CI workflows from a tree's own
+    generator, the landing machinery's dispatch (issue
+    #738).
+
+    Where the tree carries the generator's source, the
+    regeneration runs the tree's own code as a subprocess
+    with the tree's source dirs on PYTHONPATH — the
+    registry render's invocation shape — so the workflows
+    a landing produces are the landed tree's generator's,
+    stamped with its version: an installed gameright
+    generating them would stamp its own version in the
+    header and render its own job shapes. Where the tree
+    carries no generator source — an adopter tree carries
+    the generated pair, never the generator — the running
+    code is the generator of record and the regeneration
+    runs in process. Returns (True, the runs' output
+    lines) on success; (False, plain-words problem lines)
+    when the regeneration fails or does not verify
+    clean."""
+    source_dirs = [
+        path
+        for path in generate.tree_source_paths(root)
+        if (path / "gameright" / "core" / "cisetup.py").is_file()
+    ]
+    if not source_dirs:
+        found = regenerate_workflows(root)
+        return found.status == "PASS", list(found.lines)
+    env = dict(os.environ)
+    paths = [str(path) for path in source_dirs]
+    if env.get("PYTHONPATH"):
+        paths.append(env["PYTHONPATH"])
+    env["PYTHONPATH"] = os.pathsep.join(paths)
+    proc = subprocess.run(
+        [
+            sys.executable, "-m", "gameright.core.cisetup",
+            "workflows", "--root", str(root),
+        ],
+        capture_output=True, text=True, env=env, cwd=root,
+    )
+    lines = [
+        line
+        for line in (proc.stdout + proc.stderr).splitlines()
+        if line.strip()
+    ]
+    return proc.returncode == 0, lines
+
+
 # The auto-render commit, in plain words, and the identity it is
 # made under: the commit is the tool's, whoever's CI runs it.
 COMMIT_MESSAGE = "Regenerate surfaces (gameright setup ci)"
@@ -425,6 +613,14 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         # so detection and the render never disagree about
         # which scripts the surface runs.
         surfaces.add("benchmark-summaries")
+    if (root / AUTORENDER_WORKFLOW_REL).is_file():
+        # The workflows surface (issue #738): the tree
+        # carries the landing machinery — the auto-render
+        # workflow's presence is the tree's opt-in to it,
+        # the reading the drift check gives the file — so
+        # the generated pair is the machinery's to keep
+        # fresh at landing.
+        surfaces.add("workflows")
     if (root / TASKS_REL).is_dir():
         surfaces.add("tasks")
     if (root / DEPS_REL).is_file():
@@ -539,6 +735,7 @@ def renderable_surfaces(surfaces: list[str]) -> list[str]:
             or key in TREE_RENDER_SURFACES
             or key in SCRIPT_RENDER_COMMANDS
             or key in BENCHMARK_RENDER_SURFACES
+            or key in WORKFLOWS_RENDER_SURFACES
         )
     ]
 
@@ -638,6 +835,17 @@ def build_ci(
                 "them), then run `gameright setup ci` again. "
                 "Nothing was written.",
             ]
+        elif "workflows" in surfaces:
+            lines = [
+                f"The only check surface found under {root} is the "
+                f"tree's generated CI workflows ({WORKFLOW_REL} and "
+                f"{AUTORENDER_WORKFLOW_REL}).",
+                WORKFLOWS_NOTE,
+                "There is nothing else to wire into CI yet. Adopt "
+                "another surface (docs/adopting.md walks through "
+                "them), then run `gameright setup ci` again. "
+                "Nothing was written.",
+            ]
         else:
             lines = [
                 f"No GameRight check surfaces found under {root}: no "
@@ -654,6 +862,23 @@ def build_ci(
             status="FAIL",
             fields={"error": "no-surfaces", "surfaces": len(surfaces)},
         )
+
+    if (
+        auto_render
+        and not check
+        and renderable_surfaces(surfaces)
+        and "workflows" not in surfaces
+    ):
+        # Generating the pair establishes the landing
+        # machinery the workflows surface denominates
+        # (issue #738): the checks workflow this run writes
+        # is born carrying the surface, so the generation
+        # agrees with the drift read from the tree's first
+        # landing — the generator's own output owes no
+        # settle commit for its scoping comment.
+        surfaces = [
+            key for key in SURFACE_ORDER if key in surfaces or key == "workflows"
+        ]
 
     renderable = renderable_surfaces(surfaces)
     fields = {
@@ -711,6 +936,8 @@ def build_ci(
             lines.append(SHOWCASE_NOTE)
         if "benchmark-summaries" in surfaces:
             lines.append(BENCHMARK_SUMMARIES_NOTE)
+        if "workflows" in surfaces:
+            lines.append(WORKFLOWS_NOTE)
         return Found(lines=lines, status="PASS", fields=fields)
 
     written: list[tuple[str, bool]] = []  # (rel, overwrote an existing file)
@@ -751,6 +978,8 @@ def build_ci(
                 lines.append(SHOWCASE_NOTE)
             if "benchmark-summaries" in surfaces:
                 lines.append(BENCHMARK_SUMMARIES_NOTE)
+            if "workflows" in surfaces:
+                lines.append(WORKFLOWS_NOTE)
         else:
             lines.append(
                 f"{verb} {AUTORENDER_WORKFLOW_REL}: on every push to the "
@@ -767,9 +996,10 @@ def build_ci(
         lines.append(
             "Auto-render: this tree carries no surface with a render "
             "to keep fresh (the roadmap render, the code-map sync, "
-            "the showcase script and the benchmark recorders are "
-            "the ones today, and the registry render in the "
-            "registry's own source tree), "
+            "the showcase script, the benchmark recorders and the "
+            "CI workflows' regeneration are the ones today, and "
+            "the registry render in the registry's own source "
+            "tree), "
             f"so no {AUTORENDER_WORKFLOW_REL} was generated."
         )
     lines.append(
@@ -861,6 +1091,8 @@ def _check_ci(
         lines.append(SHOWCASE_NOTE)
     if "benchmark-summaries" in fields["surfaces"].split(","):
         lines.append(BENCHMARK_SUMMARIES_NOTE)
+    if "workflows" in fields["surfaces"].split(","):
+        lines.append(WORKFLOWS_NOTE)
     if error:
         return Found(lines=lines, status="FAIL", fields={**fields, "error": error})
     return Found(lines=lines, status="PASS", fields=fields)
@@ -887,9 +1119,12 @@ def render_autorender_workflow(version: str) -> str:
         "# reconciled by `doc code-map sync`, the showcase site in site/,",
         "# regenerated by the tree's own tools/showcase.py, the benchmark",
         "# summaries in benchmarks/results/, regenerated by the tree's own",
-        "# benchmarks/runner recorders — and, in the registry's own source",
-        "# tree, the registry surfaces generated/catalog.md and",
-        "# generated/mcp_tools.json, regenerated from the tree's own code)",
+        "# benchmarks/runner recorders, the CI workflows themselves",
+        "# (.github/workflows/gameright.yml and this file), regenerated",
+        "# by the tree's own setup ci generator — and, in the registry's",
+        "# own source tree, the registry surfaces generated/catalog.md",
+        "# and generated/mcp_tools.json, regenerated from the tree's own",
+        "# code)",
         "# and commits any changes back; a run",
         "# that changes nothing no-ops, which is also what stops the",
         "# workflow's own push from looping. Each run renders twice and",
@@ -1053,9 +1288,10 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
             lines=[
                 "This tree carries no surface with a render to keep "
                 "fresh (the roadmap render, the code-map sync, the "
-                "showcase script and the benchmark recorders are "
-                "the ones today, and the registry render in the "
-                "registry's own source tree), so the auto-render "
+                "showcase script, the benchmark recorders and the "
+                "CI workflows' regeneration are the ones today, "
+                "and the registry render in the registry's own "
+                "source tree), so the auto-render "
                 "has nothing to do here. Nothing was rendered or "
                 "committed."
             ],
@@ -1093,7 +1329,7 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
     # code path `gameright doc roadmap render` takes — so what CI
     # runs is what a user runs. Imported here: the CLI is resolved
     # when the run happens, never at this module's import time.
-    # Three renders take no CLI path. A TREE_RENDER_SURFACES render's
+    # Four renders take no CLI path. A TREE_RENDER_SURFACES render's
     # input is the running code's registry itself, so it dispatches
     # through the tree's own generator instead
     # (generate.run_tree_generate), which also verifies the
@@ -1104,13 +1340,20 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
     # runs where no toolset is installed, so there is no CLI path
     # for it to take. The benchmark-summaries render is a set of
     # the tree's own tools on the same terms — every recorder
-    # under benchmarks/runner, run by run_benchmark_renders.
+    # under benchmarks/runner, run by run_benchmark_renders. The
+    # workflows render is the generator's own output: it
+    # dispatches through the tree-regeneration entry above,
+    # which runs the tree's own generator where the tree
+    # carries its source and verifies the pair clean.
     from . import cli
 
     def run_one_render(key: str) -> tuple[int, str]:
         """One surface's render: (exit code, its output)."""
         if key in TREE_RENDER_SURFACES:
             ok, out_lines = generate.run_tree_generate(root)
+            return (0 if ok else 1), "\n".join(out_lines)
+        if key in WORKFLOWS_RENDER_SURFACES:
+            ok, out_lines = run_tree_workflows(root)
             return (0 if ok else 1), "\n".join(out_lines)
         if key in BENCHMARK_RENDER_SURFACES:
             return run_benchmark_renders(root)
@@ -1319,10 +1562,12 @@ def ci(ctx) -> tuple[str, dict]:
 def main(argv: list[str] | None = None) -> int:
     """``python3 -m gameright.core.cisetup``: the module as a script.
 
-    One subcommand — the auto-render workflow's step. The workflow
-    YAML the command generates installs the latest gameright and
-    invokes this, so everything the workflow does beyond plumbing
-    is :func:`auto_render_run`, under the usual RESULT contract.
+    Two subcommands: the auto-render workflow's step, and the
+    workflows regeneration the landing machinery dispatches
+    into a tree's own generator. The workflow YAML the command
+    generates installs the latest gameright and invokes this,
+    so everything the workflow does beyond plumbing is
+    :func:`auto_render_run`, under the usual RESULT contract.
     """
     parser = argparse.ArgumentParser(
         prog="gameright.core.cisetup",
@@ -1340,10 +1585,20 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Branch to push the commit to (default: the checked-out branch).",
     )
+    regen = sub.add_parser(
+        "workflows",
+        help="Regenerate the tree's generated CI workflows from "
+        "its own generator and verify the regeneration clean "
+        "(the landing regeneration for the workflows surface).",
+    )
+    regen.add_argument("--root", default=".", help="Tree to regenerate the workflows for (default: this directory).")
     args = parser.parse_args(argv)
 
     def body(out: contract.Reporter) -> tuple[str, dict]:
-        found = auto_render_run(Path(args.root), branch=args.branch)
+        if args.action == "workflows":
+            found = regenerate_workflows(Path(args.root))
+        else:
+            found = auto_render_run(Path(args.root), branch=args.branch)
         for line in found.lines:
             out.line(line)
         return found.status, dict(found.fields)

@@ -16,8 +16,15 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from gameright.core import cisetup, cli, generate
-from gameright.core.cisetup import COMMIT_MESSAGE, auto_render_run
+from gameright.core import __version__, cisetup, cli, generate
+from gameright.core.cisetup import (
+    COMMIT_MESSAGE,
+    WORKFLOW_REL,
+    auto_render_run,
+    build_ci,
+    detect_surfaces,
+    render_workflow,
+)
 from gameright.core.registry import load_registry
 from test_cisetup import FULL_TREE_FILES
 
@@ -551,6 +558,89 @@ class BenchmarkRenderRunTests(unittest.TestCase):
         joined = "\n".join(found.lines)
         self.assertIn("did not succeed", joined)
         self.assertIn("names a fixture the tree does not carry", joined)
+        self.assertEqual(tree.remote_count(), count)
+
+
+class WorkflowsRenderRunTests(unittest.TestCase):
+    """Issue #738: the auto-render regenerates the generated
+    CI workflows at landing — from the tree's own generator —
+    and commits them back; a second run no-ops (the
+    regeneration is idempotent). The fixture carries the real
+    core sources, copied and committed the way the real tree
+    carries them, with the checks workflow starting stale."""
+
+    def setUp(self):
+        self._trees = []
+        self.addCleanup(self._close_trees)
+
+    def _close_trees(self):
+        for tree in self._trees:
+            tree.close()
+
+    def workflows_tree(self):
+        # The fixture rides the registry fixture's shape —
+        # core-native surfaces only, so the run's renders
+        # (the registry's tree-code render, the workflows'
+        # tree-generator render) succeed in every install
+        # leg, the core-only one included.
+        tree = GitTree(
+            {
+                ".gitignore": "__pycache__/\n",
+                "CHANGELOG.md": FULL_TREE_FILES["CHANGELOG.md"],
+                "deps.toml": FULL_TREE_FILES["deps.toml"],
+                "generated/catalog.md": "stale catalog\n",
+                "generated/mcp_tools.json": "stale tools\n",
+            }
+        )
+        self._trees.append(tree)
+        shutil.copytree(
+            CORE_SRC, tree.work / "packages" / "gameright-core" / "src"
+        )
+        found = build_ci(tree.work, auto_render=True)
+        self.assertEqual(found.status, "PASS", found.lines)
+        git(tree.work, "add", "-A")
+        git(
+            tree.work,
+            "-c", "user.name=Fixture", "-c", "user.email=fixture@localhost",
+            "commit", "-m", "Carry the generated pair",
+        )
+        git(tree.work, "push", "origin", "main")
+        checks = tree.work / WORKFLOW_REL
+        checks.write_text("name: Stale\n", encoding="utf-8")
+        git(tree.work, "add", "-A")
+        git(
+            tree.work,
+            "-c", "user.name=Fixture", "-c", "user.email=fixture@localhost",
+            "commit", "-m", "A check-set change, workflows left stale",
+        )
+        git(tree.work, "push", "origin", "main")
+        return tree
+
+    def test_stale_workflows_are_regenerated_and_committed(self):
+        tree = self.workflows_tree()
+        found = auto_render_run(tree.work, branch="main")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertIn("workflows", found.fields["renders"].split(","))
+        self.assertEqual(found.fields["committed"], 1)
+        self.assertEqual(tree.remote_subject(), COMMIT_MESSAGE)
+        # The committed checks workflow is the tree's own
+        # generator's fresh generation of the tree's check
+        # surfaces, verified clean: nothing stale remains.
+        surfaces, _ = detect_surfaces(tree.work)
+        self.assertEqual(
+            (tree.work / WORKFLOW_REL).read_text(encoding="utf-8"),
+            render_workflow(surfaces, __version__),
+        )
+        self.assertEqual(cisetup._changed_paths(tree.work), [])
+
+    def test_second_run_noops_the_regeneration_is_idempotent(self):
+        tree = self.workflows_tree()
+        first = auto_render_run(tree.work, branch="main")
+        self.assertEqual(first.fields["committed"], 1)
+        count = tree.remote_count()
+        second = auto_render_run(tree.work, branch="main")
+        self.assertEqual(second.status, "PASS", second.lines)
+        self.assertEqual(second.fields["committed"], 0)
         self.assertEqual(tree.remote_count(), count)
 
 
