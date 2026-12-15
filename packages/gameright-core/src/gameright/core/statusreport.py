@@ -88,6 +88,7 @@ from . import (
     statusgauges,
     statusmechanism,
     statuspacket,
+    statustool,
 )
 from .found import Found, _root
 
@@ -262,9 +263,17 @@ def _render(
     lines = [
         f"Time Remaining Until Deadline: {deadline['remaining']}",
         f"Time Since Last Report: {since['elapsed']}",
-        "",
-        "Active Work:",
     ]
+    tool = packet.get("tool")
+    if tool:
+        # The producing tool names itself and its distance
+        # from current (issue #566), in the packet section's
+        # own sentence, so the report and the packet summary
+        # say the same words. A packet built before the
+        # section existed carries none, and no line is
+        # printed for it here.
+        lines.append(statustool.section_line(tool))
+    lines += ["", "Active Work:"]
     for number, (name, work) in enumerate(entries, 1):
         lines.append(f"{number} - {name} - {work}")
     active = packet.get("active_work")

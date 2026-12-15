@@ -465,13 +465,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 99882,
+    "bytes": 100668,
     "raises": [
       {
         "from": 98532,
         "to": 99882,
         "reason": "Issue #538: the landing-check module and its tests join the status family at family size, and the plumbing edits grow statuspacket/definitions/mcp and test_federation",
         "issue": "#538"
+      },
+      {
+        "from": 99882,
+        "to": 100668,
+        "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
+        "issue": "#566"
       }
     ]
   },
@@ -489,7 +495,15 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusreport.py",
-    "bytes": 22064
+    "bytes": 22496,
+    "raises": [
+      {
+        "from": 22064,
+        "to": 22496,
+        "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
+        "issue": "#566"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusrows.py",
@@ -761,11 +775,27 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusactive.py",
-    "bytes": 16326
+    "bytes": 16870,
+    "raises": [
+      {
+        "from": 16326,
+        "to": 16870,
+        "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
+        "issue": "#566"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_statusclaims.py",
-    "bytes": 25072
+    "bytes": 25640,
+    "raises": [
+      {
+        "from": 25072,
+        "to": 25640,
+        "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
+        "issue": "#566"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_statusdecisions.py",
@@ -781,7 +811,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusgauges.py",
-    "bytes": 24355
+    "bytes": 24864,
+    "raises": [
+      {
+        "from": 24355,
+        "to": 24864,
+        "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
+        "issue": "#566"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_statuslanding.py",
@@ -803,11 +841,27 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusmechanism.py",
-    "bytes": 25285
+    "bytes": 25901,
+    "raises": [
+      {
+        "from": 25285,
+        "to": 25901,
+        "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
+        "issue": "#566"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 55822
+    "bytes": 56251,
+    "raises": [
+      {
+        "from": 55822,
+        "to": 56251,
+        "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
+        "issue": "#566"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_statusreceipts.py",
@@ -823,7 +877,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusreport.py",
-    "bytes": 22716
+    "bytes": 23295,
+    "raises": [
+      {
+        "from": 22716,
+        "to": 23295,
+        "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
+        "issue": "#566"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_statusrows.py",
