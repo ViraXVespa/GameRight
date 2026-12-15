@@ -67,7 +67,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 11616,
+    "bytes": 12228,
     "raises": [
       {
         "from": 10995,
@@ -80,6 +80,12 @@
         "to": 11616,
         "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
         "issue": "#556"
+      },
+      {
+        "from": 11616,
+        "to": 12228,
+        "reason": "ciworkflow.py and its tests grow with the dispatch door's gate and base-fallback lines",
+        "issue": "#689"
       }
     ]
   },
@@ -973,7 +979,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 34002
+    "bytes": 34527,
+    "raises": [
+      {
+        "from": 34002,
+        "to": 34527,
+        "reason": "ciworkflow.py and its tests grow with the dispatch door's gate and base-fallback lines",
+        "issue": "#689"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_cli.py",
