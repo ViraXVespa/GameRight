@@ -18,7 +18,12 @@ What core carries:
   you get is exactly the toolsets you installed.
 - The **tool contract kit**: bounded stdout, the
   machine-readable `RESULT` line every command ends with, and
-  the exit-code convention.
+  the exit-code convention. Behind the bounded surface stands
+  the **output store**: a body that exceeds the budget is kept
+  whole under `_logs/output-store`, the caller is served the
+  head, the denominated verdict lines and the tail, and
+  `gameright look output` (see [look.md](look.md)) pages the
+  whole by its handle.
 - The **external-deps machinery** behind `gameright prove deps`
   (below): external programs are declared per toolset, in each
   toolset's own `deps.toml`, and checked in plain words.
