@@ -13,12 +13,19 @@ independent semver:
 - The version is **derived, never stamped**, under the repo's
   derivation mode (``gameright.core.changelogpool``): **sequential**
   by default — each entry names the pending chain's next step, so
-  the pool reads as a sequence and the release takes its end — or
+  the pool reads as a sequence and the release takes its end —
   **pooled**, declared in ``changelog/mode``, where every entry
   names the one version the newest heading in ``CHANGELOG.md``
   (the reviewed, ordered record of releases; the ``v*`` tags are
   placed from it, and are the fallback while the changelog has no
-  version heading yet) raised by the largest pending bump makes.
+  version heading yet) raised by the largest pending bump makes —
+  or **labelled**, also declared in ``changelog/mode``, where the
+  repo's standing convention names every entry for a version
+  label, its own landing position in the version line, but the
+  label is the landing step's assignment, never the author's
+  claim: an entry in flight carries the working name or a
+  provisional label, and what its pool derives is its chain's
+  end, as a sequential pool's is (issue #761).
   Headings are recognized in the common shapes — ``## 1.2.3``,
   ``## v1.2.3``, ``## [1.2.3]``, ``## [v1.2.3]`` — read as written,
   never rewritten; a heading that looks like a version but parses as
@@ -49,7 +56,12 @@ Four actions:
   change set's new entry may carry the versionless working name
   (``next-<slug>.md``): it claims no number, so the check judges it
   by its position-to-be — the step the landing step assigns if the
-  chain stands as read — and prints that position.
+  chain stands as read — and prints that position. A labelled
+  change set's new entry is judged the same way whatever name it
+  carries — the working name or a provisional label — because in
+  that mode no authoring label is a claim; the mode's labels are
+  judged instead on a landed tree (the local check, no change
+  set), against the chain the standing entries themselves form.
 - ``next`` — print the derived next version and whether it ships.
   The derivation is anchored to the base the change check judges
   a change set against: with ``--base-ref``, that ref; without
@@ -71,7 +83,12 @@ Four actions:
   versionless entry its chain number from the live chain at the
   base ref, and verify-and-correct any claimed label the chain's
   movement has taken — mechanically, as one commit — then the
-  merge proceeds (issue #655).
+  merge proceeds (issue #655). In a labelled repo the same step
+  assigns each entry the next label in the repo's own line,
+  derived from the standing entries at the base ref: a working
+  entry is named, a provisional label is replaced by the
+  assignment — the rename is the landing's act, never a
+  correction of an author's claim (issue #761).
 - ``assemble`` — build a release in the tree (``--dry-run`` previews).
 
 The pure functions (entry parsing, version arithmetic, change-set
@@ -96,6 +113,7 @@ from .changelogpool import (
     apply_bump,
     declared_reset,
     declared_version,
+    is_working_name,
     largest_bump,
     load_entries,
     next_version,
@@ -281,8 +299,11 @@ def derive_version(
     base: Version, entries: list[Entry], mode: str
 ) -> Version | None:
     """The version a pool releases as, under a derivation mode:
-    pooled is ``next_version``; sequential is the chain's end. A
-    declared reset wins in both modes."""
+    pooled is ``next_version``; sequential and labelled are the
+    chain's end — in a labelled pool each entry's label is its
+    own landing position, so the line the pool stands on ends
+    at its highest label, as a sequential chain does. A declared
+    reset wins in every mode."""
     if mode == "pooled":
         return next_version(base, entries)
     return sequential_version(entries)
@@ -318,7 +339,7 @@ def _derivation_scope(
     derive against the base ref the change check judges."""
     consequence = (
         "renumber the chain — and a label derived here with it"
-        if mode == "sequential"
+        if mode in ("sequential", "labelled")
         else "move the derived version"
     )
     if base_ref:
@@ -445,7 +466,8 @@ class Verdict:
     tolerated: int = 0  # release leftovers labelled for a later version (#152)
     positions: dict[str, Version] = field(default_factory=dict)  # working
     # entries' positions-to-be: entry name -> the label the landing step
-    # assigns if the chain stands as read (#655)
+    # assigns if the chain stands as read (#655); a labelled repo's new
+    # entries ride the same field, whatever name they carry (#761)
 
 
 def _is_entry_path(path: str) -> bool:
@@ -530,7 +552,12 @@ def check_changeset(cs: ChangeSet) -> Verdict:
     or the restart target a consumed entry declares with ``reset:`` —
     and the package version file must match it. In a sequential repo a
     new entry must also carry the chain's next-step label (see
-    ``expected_label``); a pooled repo's names are labels only.
+    ``expected_label``); a pooled repo's names are labels only. In a
+    labelled repo a new entry's name is no claim at all — the working
+    name or a provisional label — so the check judges it by its
+    position-to-be, as it judges a sequential working entry, and
+    records that position on the verdict; the mode's labels are
+    judged on landed trees instead (see ``standing_label_problems``).
     """
     problems = list(cs.problems)
     if cs.removed and cs.changelog_changed:
@@ -653,12 +680,117 @@ def check_changeset(cs: ChangeSet) -> Verdict:
                     f"the entry must be named {expected}-{entry.slug}.md."
                     + scope
                 )
+    if cs.derivation == "labelled":
+        for entry in cs.touched:
+            if entry.name not in cs.added_names:
+                continue  # a standing entry keeps its landed label
+            # A labelled repo's new entry claims no number, whatever
+            # name it carries — the versionless working name or a
+            # label the authoring hand set down provisionally — so
+            # there is nothing to refuse: the check judges it by its
+            # position-to-be, the label the landing step assigns
+            # from the standing chain when it lands (issue #761),
+            # and records that position on the verdict for the
+            # handler to print. A chain that moves before landing
+            # moves the position; the assignment is computed at
+            # landing, from the chain standing then, so no rename
+            # cycle can arise from it — the cycle was the tax this
+            # mode exists to end.
+            positions[entry.name] = expected_label(
+                cs.base, cs.base_pending, entry
+            )
     version = derive_version(cs.base, cs.pending, cs.derivation)
     ships = any(entry.ship for entry in cs.pending) if cs.pending else None
     return Verdict(
         not problems, mode, problems, version, ships, len(cs.migrated),
         0, positions,
     )
+
+
+def standing_label_problems(entries: list[Entry]) -> list[str]:
+    """Judge a labelled pool's standing labels on a landed tree.
+
+    The local check's half of the labelled mode (issue #761): in
+    flight no label is judged, so the standing record is judged
+    here, where it stands. The walk reads the labelled entries
+    in label order and holds each distinct label against the
+    chain the entries standing before it form: a label is lawful
+    when some entry carrying it takes the step into it — its own
+    bump raising the head the earlier entries stand at, or its
+    declared ``reset:`` target, which a restart entry's label
+    must equal. The pool's first standing label stands free: its
+    provenance is the repo's own history (entries consumed
+    before this scheme read them, a pool re-based), which no
+    landed tree can re-derive. A label repeated at the head is
+    the standing record of two landings authored against one
+    head — history, judged as history; the machinery's own
+    assignments never repeat one. A label no step reaches is a
+    hand-carried number standing where an assignment belongs,
+    and is named with the step the chain makes it. A versionless
+    working entry standing in the pool was merged without its
+    landing step, and is named the same way the release scope
+    names one. Pure: entries in, problem strings out.
+    """
+    problems: list[str] = []
+    for entry in entries:
+        if entry.unlabelled:
+            problems.append(
+                f"{entry.name}: a versionless working entry standing "
+                "in the pool — its number is assigned by its landing "
+                "step (doc changelog land) before it merges; one "
+                "standing in the pool was merged without it"
+            )
+    ordered = sorted(
+        (entry for entry in entries if not entry.unlabelled),
+        key=lambda e: (e.label.major, e.label.minor, e.label.patch, e.name),
+    )
+    # The head standing before each distinct label, and whether
+    # the step into that label is one the machinery assigns.
+    head_before: dict[Version, Version | None] = {}
+    lawful: dict[Version, bool] = {}
+    head: Version | None = None
+    index = 0
+    while index < len(ordered):
+        label = ordered[index].label
+        group: list[Entry] = []
+        while index < len(ordered) and ordered[index].label == label:
+            group.append(ordered[index])
+            index += 1
+        head_before[label] = head
+        if head is None:
+            lawful[label] = True
+            head = label
+            continue
+        lawful[label] = any(
+            entry.reset == label
+            or (entry.reset is None and apply_bump(head, entry.bump) == label)
+            for entry in group
+        )
+        if lawful[label]:
+            head = label
+    for entry in ordered:
+        label = entry.label
+        if entry.reset is not None and entry.reset != label:
+            problems.append(
+                f"{entry.name}: the entry declares reset: {entry.reset} "
+                f"but is named for {label} — a restart entry's label "
+                "is its declared target, the one label the machinery "
+                "never assigns over"
+            )
+        elif not lawful[label]:
+            before = head_before[label]
+            expected = apply_bump(before, entry.bump)
+            problems.append(
+                f"{entry.name}: a landed entry's label is the landing "
+                f"step's assignment, not a hand-carried number — the "
+                f"standing chain before this entry stands at {before}, "
+                f"and this entry's {entry.bump} bump makes {expected} "
+                f"the step it takes, so the entry is named "
+                f"{expected}-{entry.slug}.md. Rename it to its step: "
+                "the rename is the correction's whole content, its "
+                "prose and bump byte-identical"
+            )
+    return problems
 
 
 def render_section(version: Version, entries: list[Entry], date_str: str) -> str:
@@ -1363,6 +1495,11 @@ def changelog(ctx) -> tuple[str, dict]:
         entries, problems = load_entries(unreleased, _derivation)
         if mode_problem:
             problems = [*problems, mode_problem]
+        if _derivation == "labelled":
+            # A landed tree is where a labelled repo's labels are
+            # judged (issue #761): in flight they are provisional,
+            # so the standing record answers for them here.
+            problems = [*problems, *standing_label_problems(entries)]
         for problem in problems:
             ctx.out.line(f"problem: {problem}")
         ctx.out.line(f"pending entries: {len(entries)} (all well-formed)"
@@ -1394,12 +1531,21 @@ def changelog(ctx) -> tuple[str, dict]:
             "leave pending (issue #152)"
         )
     for name, position in sorted(verdict.positions.items()):
-        ctx.out.line(
-            f"{name}: versionless working entry — judged by its "
-            f"position-to-be, {position}: the label the landing step "
-            "assigns if the chain stands as read. The assignment is "
-            "computed at landing, from the chain standing then."
-        )
+        if is_working_name(name):
+            ctx.out.line(
+                f"{name}: versionless working entry — judged by its "
+                f"position-to-be, {position}: the label the landing step "
+                "assigns if the chain stands as read. The assignment is "
+                "computed at landing, from the chain standing then."
+            )
+        else:
+            ctx.out.line(
+                f"{name}: provisional label — judged by its "
+                f"position-to-be, {position}: the label the landing "
+                "step assigns if the chain stands as read, whatever "
+                "label the entry carries in flight. The assignment "
+                "is computed at landing, from the chain standing then."
+            )
     for problem in verdict.problems:
         ctx.out.line(f"problem: {problem}")
     fields: dict = {"action": "check", "mode": verdict.mode, "derivation": cs.derivation}

@@ -5,7 +5,8 @@ so the change-set machinery stays within its size baseline: what
 an entry file is, the version arithmetic, and what a pending
 pool derives as.
 
-Derivation has two modes (Vira's ruling, 2026-12-11 — #390).
+Derivation has three modes (Vira's ruling, 2026-12-11 — #390;
+the third shape is issue #761's).
 **Sequential** (the default): each entry names the chain's next
 step — the pending chain's end raised by its own bump — so a
 pool reads as a sequence (0.3.0, 0.3.1, 0.3.2…) and the release
@@ -13,6 +14,18 @@ takes the last; the increment rides in the PR, so no bot commit
 follows a merge and the version is right however the PR merged.
 **Pooled** (a per-repo opt-in): every entry names the one derived
 version — the base raised by the largest pending bump.
+**Labelled** (a per-repo opt-in): the repo's standing convention
+names every entry for a version label — its pool is the standing
+record of the version line itself, each entry's label its own
+landing position — but the label is the machinery's assignment,
+not the author's claim: in flight an entry's label is provisional
+(or it carries the sequential working name), the change check
+judges it by its position-to-be, and the landing step assigns
+the true label from the standing chain when the entry lands.
+What a labelled pool derives as is its chain's end, as a
+sequential pool's is; what differs is where a label is judged —
+never in flight, and on a landed tree against the chain the
+standing entries themselves form.
 
 The mode is declared in ``changelog/mode`` beside the changelog
 (one ``mode: pooled`` line); no declaration means sequential. An
@@ -195,10 +208,11 @@ def load_entries(
     Returns (entries, problems): files that are not entries (README,
     .gitkeep) are skipped; files that look like entries but do not parse
     come back as problem strings, never an exception. A versionless
-    working name is an entry only under the sequential mode — the
-    default, declared above the mode section because this signature
-    is evaluated before it; in a pooled pool, whose entries name the
-    derived version, a working name comes back as a problem instead.
+    working name is an entry only under the sequential and labelled
+    modes — the default, declared above the mode section because this
+    signature is evaluated before it; in a pooled pool, whose entries
+    name the derived version, a working name comes back as a problem
+    instead.
     """
     entries: list[Entry] = []
     problems: list[str] = []
@@ -272,10 +286,10 @@ def next_version(base: Version, entries: list[Entry]) -> Version | None:
 
 # --- derivation modes -------------------------------------------------
 
-MODES = ("sequential", "pooled")
+MODES = ("sequential", "pooled", "labelled")
 DEFAULT_MODE = "sequential"
 MODE_NAME = "mode"  # the declaration file, in the changelog folder
-_MODE_SHAPE = "'mode: sequential' or 'mode: pooled'"
+_MODE_SHAPE = "'mode: sequential', 'mode: pooled' or 'mode: labelled'"
 
 
 def parse_mode_declaration(text: str) -> str:
@@ -306,8 +320,8 @@ def parse_mode_declaration(text: str) -> str:
         )
     if declared not in MODES:
         raise EntryError(
-            f"changelog/mode: mode must be 'sequential' or 'pooled', "
-            f"not {declared!r}"
+            f"changelog/mode: mode must be 'sequential', 'pooled' "
+            f"or 'labelled', not {declared!r}"
         )
     return declared
 

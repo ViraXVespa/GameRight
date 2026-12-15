@@ -537,11 +537,14 @@ def _landing_plan(git: Git, base_ref: str, branch_entries: list[str]):
     label corrections and the label-staleness read
     judge from this one plan, so the name the watcher
     reports stale is the name the landing step assigns,
-    derived once, by the machinery that owns it."""
+    derived once, by the machinery that owns it. The
+    labelled mode (#761) plans here too: its steps are
+    assignments, the renames the act performs as the
+    landing's own act for that shape."""
     if not branch_entries:
         return None
     mode, problem = changelogpool.read_mode(git.root / "changelog")
-    if problem or mode != "sequential":
+    if problem or mode not in ("sequential", "labelled"):
         return None
     _names, base_entries, base_text, problems = changelog._base_pool(
         git.root, base_ref
@@ -564,7 +567,7 @@ def _landing_plan(git: Git, base_ref: str, branch_entries: list[str]):
         if name in by_name and name in carried
     ]
     base, _source = changelog.base_from(changelog.git_tags(git.root), base_text)
-    plan = changelogland.plan_landing(base, base_entries, added)
+    plan = changelogland.plan_landing(base, base_entries, added, mode=mode)
     if plan.problems:
         return None
     return plan, by_name
@@ -580,12 +583,14 @@ def plan_label_corrections(git: Git, base_ref: str, branch_entries: list[str]) -
     taken), read from ``changelogland.plan_landing``
     against the live chain anchored at the base ref
     (#564). Returns {old path: landing path}.
-    Sequential repos only: pooled mode derives one
-    version for the whole pool, so no label can go
-    stale (#655's boundary). The act's shape is
-    unchanged; only the seam's composition moved, from
-    a transitional per-entry re-derivation to the
-    landing step's plan itself."""
+    Sequential and labelled repos: pooled mode derives
+    one version for the whole pool, so no label can go
+    stale (#655's boundary); in a labelled repo every
+    step is an assignment (#761), the rename the act
+    performs as that shape's landing act. The act's
+    shape is unchanged; only the seam's composition
+    moved, from a transitional per-entry re-derivation
+    to the landing step's plan itself."""
     landed = _landing_plan(git, base_ref, branch_entries)
     if landed is None:
         return {}
@@ -607,10 +612,13 @@ def label_staleness(git: Git, base_ref: str, branch_entries: list[str]) -> list[
     Versionless entries plan as assignments, never
     corrections: they claim nothing, so the chain can
     take nothing from them, and they never appear here.
-    None when no plan stands (a pooled pool, an
-    unreadable chain) — the condition has nothing to
-    fire on; an empty list when the plan stands and
-    every claimed label still stands free."""
+    A labelled repo's entries plan as assignments too
+    (#761): a provisional label is never denominated
+    stale, so the read stands empty there. None when no
+    plan stands (a pooled pool, an unreadable chain) —
+    the condition has nothing to fire on; an empty list
+    when the plan stands and every claimed label still
+    stands free."""
     landed = _landing_plan(git, base_ref, branch_entries)
     if landed is None:
         return None
