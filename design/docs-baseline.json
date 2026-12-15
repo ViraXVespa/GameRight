@@ -349,7 +349,7 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 73712,
+    "bytes": 75610,
     "raises": [
       {
         "from": 63392,
@@ -374,6 +374,12 @@
         "to": 73712,
         "reason": "Issue #615: docs/status.md gains the orientation bundle section",
         "issue": "#615"
+      },
+      {
+        "from": 73712,
+        "to": 75610,
+        "reason": "issue #659: docs/status.md documents the direct: section and the coverage read",
+        "issue": "#659"
       }
     ]
   }
