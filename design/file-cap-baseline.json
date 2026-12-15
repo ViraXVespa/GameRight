@@ -55,7 +55,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 51557,
+    "bytes": 51562,
     "raises": [
       {
         "from": 36981,
@@ -108,6 +108,12 @@
       {
         "from": 48323,
         "to": 51557,
+        "reason": "merge-in union growth joined at landing",
+        "issue": "#732"
+      },
+      {
+        "from": 51557,
+        "to": 51562,
         "reason": "merge-in union growth joined at landing",
         "issue": "#732"
       }
