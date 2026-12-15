@@ -1,4 +1,4 @@
-# gameright-media — clip edits, frame sampling, an audio sync verifier, the verification group, the animatic assembler, the panel-book lettering engine and composer, panel composition, and placeholder SFX
+# gameright-media — clip edits, frame sampling, an audio sync verifier, the verification group, the animatic assembler, the panel-book lettering engine and composer, panel composition, the standing visual-review capture, and placeholder SFX
 
 Part of [GameRight](../README.md). The media group —
 `gameright-media` (PyPI) — holds the non-generative media
@@ -8,7 +8,7 @@ DepthDriver's remit, not GameRight's.) Neither command fits a
 phase group, so media is a small group of its own, registered
 the same way as everything else.
 
-## The media group: `gameright media <animatic|audiocheck|book|clip|composite|frames|freezescan|joincheck|letter|seqextract|sfx|about>`
+## The media group: `gameright media <animatic|audiocheck|book|capture-review-media|clip|composite|frames|freezescan|joincheck|letter|seqextract|sfx|about>`
 
 The two halves of the demo's `media.py` that stay in the tools repo
 (audit decision 13; the generative half is DepthDriver's). They fit
@@ -207,6 +207,33 @@ this scan there is follow-on work (issue #458).
 gameright media seqextract final.mp4 --at f111 --at f2500 --out stills/
 gameright media joincheck final.mp4 seg-head.mp4 seg-body.mp4 seg-tail.mp4
 gameright media freezescan clips/*.mp4 --max-worst 2.5
+```
+
+`gameright media capture-review-media --build <head>` is the
+standing visual-review capture (issue #641): every HTML page
+under the build tree (`--root`), photographed full-page at
+both widths — wide 1440x900 and narrow 390x844, the house's
+witness pair (`--widths` also takes either alone) — in a
+headless browser over a local serving of the tree, and filed
+as one set per build head under `--out` (default
+`<root>/_logs/capture-review-media`): `<page>--<width>.png`
+per page and width, each stamped with the head in its PNG
+text metadata, plus the set's `manifest.json`. The head is
+verified where it can be: when the build tree is a git
+checkout, a head given as a sha must match the tree's HEAD,
+and a state name the tree cannot verify is recorded in the
+manifest as caller-declared. A run stages its set and swaps
+it in only when complete, so re-running per head produces a
+fresh, complete set and a failed run leaves the last good
+set untouched. The engine is Playwright (declared in the
+media deps, not required); without it the command refuses
+in plain words and writes nothing. It is artefact-generic —
+any build whose pages go up for visual review — with the
+theoviralogy build's media-by-lot step as its first
+consumer.
+
+```
+gameright media capture-review-media --build b8cab19 --root ../theoviralogy-pub --out review/
 ```
 
 **Convention — the caps-file text-source pattern.** Caption

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 141 commands · sha256: 388797b77b0d5e8c3cf7e5becf09d7b2bbb52cdc121906557a3bac87ea7f50c5 -->
+<!-- producer: gameright 0.3.2 · registry: 142 commands · sha256: d847ecd004974f4da1407d46820cd4183c703bc9b70b513f474f9122fee7ceef -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -54,6 +54,16 @@ RESULT INFO group=media</pre>
 <p>Compose a panel book: panels paginated into comic pages (borders, gutters, page numbers) plus a PDF, text cards materialised, and the shared data model (manifest / pages / dwells) written back out in the shapes media animatic consumes.</p>
 <p class="label">What it produces</p>
 <p>The composed book: one page image per page — panels stacked at the page width between margins and gutters, black borders, the page number in the footer — a PDF of the pages, and the shared data model written beside them (the manifest naming every panel image, the pages map, the dwell map when given): a complete input set for media animatic.</p>
+<p class="label">Who it is for</p>
+<p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-media</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/media.md">the media docs</a> · <a href="https://pypi.org/project/gameright-media/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-media-capture-review-media" data-command="media capture-review-media">
+<h3><code>gameright media capture-review-media</code></h3>
+<p>Capture a build&#x27;s pages for visual review: every HTML page under the build tree, photographed full-page at both widths (wide 1440x900, narrow 390x844) in a headless browser over a local serving, filed as one stamped set per build head — the standing capture a review step invokes instead of staffing screenshots by hand.</p>
+<p class="label">What it produces</p>
+<p>The build&#x27;s review set: one folder per build head holding a full-page PNG of every HTML page in the build tree at both witness widths (1440x900 and 390x844), each capture stamped with the head it was taken from, plus the set&#x27;s manifest — the fresh, complete evidence a visual-review step reads instead of screenshots staffed by hand.</p>
 <p class="label">Who it is for</p>
 <p class="who">For game projects that need quick clip edits and placeholder sound inside the same harness — every edit lands as a file with a checkable result line.</p>
 <p class="label">Try it</p>

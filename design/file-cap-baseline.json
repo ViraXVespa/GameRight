@@ -407,7 +407,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 36351,
+    "bytes": 36490,
     "raises": [
       {
         "from": 31698,
@@ -552,6 +552,12 @@
         "to": 36351,
         "reason": "Issue #640: the caption-correspondence registration (prove definitions), its handler and layout entry (prove.py), and its MCP read classification line (core mcp.py) \u2014 additive growth on the three composition files this command must touch",
         "issue": "#640"
+      },
+      {
+        "from": 36351,
+        "to": 36490,
+        "reason": "media capture-review-media registration, re-saved on the merged tree after main moved (PRs #705/#706/#707 landed mid-flight): the MCP access entry grows core/mcp.py and the media registry pin grows tests/test_media.py",
+        "issue": "#641"
       }
     ]
   },
@@ -2031,13 +2037,19 @@
   },
   {
     "path": "packages/gameright-media/tests/test_media.py",
-    "bytes": 119177,
+    "bytes": 119214,
     "raises": [
       {
         "from": 119166,
         "to": 119177,
         "reason": "issue #698: the seqframes stderr close and the get_flattened_data migration lengthen these files; growth is the fix itself, banked at landing",
         "issue": "#698"
+      },
+      {
+        "from": 119177,
+        "to": 119214,
+        "reason": "media capture-review-media registration, re-saved on the merged tree after main moved (PRs #705/#706/#707 landed mid-flight): the MCP access entry grows core/mcp.py and the media registry pin grows tests/test_media.py",
+        "issue": "#641"
       }
     ]
   },

@@ -69,7 +69,8 @@ class TestRegistryExtensions(unittest.TestCase):
         self.assertIn("media", dict(registry.groups()))
         self.assertEqual(
             [c.name for c in registry.commands("media")],
-            ["about", "animatic", "audiocheck", "book", "clip", "composite",
+            ["about", "animatic", "audiocheck", "book", "capture-review-media",
+             "clip", "composite",
              "frames", "freezescan", "joincheck", "letter", "seqextract", "sfx"],
         )
 

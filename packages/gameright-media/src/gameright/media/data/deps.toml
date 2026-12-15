@@ -35,5 +35,12 @@ get = "Install fontconfig (apt: `sudo apt-get install fontconfig`). Only caption
 kind = "python-module"
 required = false
 module = "PIL"
-needed_by = "gameright media clip mark — draws its overlay with Pillow; gameright media composite — keys, stages, shades and verifies its panels with Pillow; gameright media letter — letters panels with Pillow; gameright media book — composes the pages and PDF with Pillow; the media test suite also uses it when present"
+needed_by = "gameright media clip mark — draws its overlay with Pillow; gameright media composite — keys, stages, shades and verifies its panels with Pillow; gameright media letter — letters panels with Pillow; gameright media book — composes the pages and PDF with Pillow; gameright media capture-review-media — stamps the head into each capture's PNG text metadata; the media test suite also uses it when present"
 get = "Install it into the Python running gameright: `python3 -m pip install Pillow`."
+
+[playwright]
+kind = "python-module"
+required = false
+module = "playwright"
+needed_by = "gameright media capture-review-media — drives headless Chromium over the build's pages; without it that one command refuses in plain words and every other media command is unaffected"
+get = "Install it into the Python running gameright: `python3 -m pip install playwright`, then fetch its Chromium: `python3 -m playwright install chromium`."

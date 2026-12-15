@@ -1,4 +1,4 @@
-"""The media group's command definitions."""
+"""The media group's definitions."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from gameright.core.registry import Arg, Command, Registry
 from gameright.core.definitions import register_about
 
 from .definitions_book import register_panelbook
+from .definitions_capture import register_capture
 
 root_arg = Arg("root", help="Tree to look in (default: the working directory's project tree).")
 
@@ -116,7 +117,7 @@ def register(registry: Registry) -> None:
         root_arg,
     )))
 
-    register_panelbook(registry)
+    register_capture(registry); register_panelbook(registry)
 
     from gameright.media.definitions_verify import register_verify
 
