@@ -1483,12 +1483,23 @@ class ConfigExampleTests(unittest.TestCase):
         # line paid for the merged meeting of the
         # receipts-draft and scripture-check entries,
         # issues #677 and #675; the manual carries the
-        # checkouts shape in full).
-        for key in ("mode", "read", "repos", "requesters"):
+        # checkouts shape in full). The mode key's
+        # explanation rides the read line the same
+        # way (its dedicated line paid for the
+        # friction-scrape entry, issue #639; the
+        # manual carries the mode's shape in full).
+        for key in ("read", "repos", "requesters"):
             self.assertTrue(
                 any(line.startswith(f"{key} —") for line in out.buffered),
                 f"about output explains {key}",
             )
+        self.assertTrue(
+            any(
+                "rolling keeps one status-packet.json" in line
+                for line in out.buffered
+            ),
+            "about output states the mode key's point in words",
+        )
         # The whole about output must fit the contract's stdout
         # budget: a block that overflowed would be silently
         # truncated in the field, example and all.

@@ -292,6 +292,12 @@ ACCESS: dict[str, object] = {
     # (its changelog, its landing declaration, its prove
     # records) and writes nothing either — the bundle is
     # served, not stored.
+    # The friction-scrape run reads the friction pool
+    # and the consumed set and writes nothing; its
+    # --record act writes the consumed set and its
+    # --record-fired act the append hook's fired set,
+    # so it classifies by its arguments, like the
+    # packet.
     # The landing-check run is the family's one
     # execution surface: it runs the commands the
     # tree's own declaration names, and a declared
@@ -321,6 +327,7 @@ ACCESS: dict[str, object] = {
     "status receipts-draft": "read",
     "status rows-check": "read",
     "status orient": "read",
+    "status friction-scrape": lambda a: bool(a.get("record")) or _flag(a, "record_fired"),
     "status verify-check": "read",
     "status packet": lambda a: not _flag(a, "dry_run"),
     "status report": "write",

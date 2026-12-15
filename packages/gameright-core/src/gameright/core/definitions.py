@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch serve``, ``sweep surface``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch serve``, ``sweep surface``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -538,7 +538,7 @@ def register(registry: Registry) -> None:
         Command(
             name="claim",
             group="status",
-            help="The §3 claims protocol's acting half, on one issue (--repo owner/name, --issue N, --agent NAME): post the /claim grammar block — its Row keyed from the issue's derivation record, never typed — and apply the board's claimed label in the same act. Another agent's live claim refuses, naming the holder; an off board (claims_mode) refuses, naming the mode. With --release, post the /release block instead and remove the label when no live claim remains. Verified against the ledger's re-read; a half-act is named. Writes to the board.",
+            help="The §3 claims protocol's acting half, on one issue (--repo owner/name, --issue N, --agent NAME): post the /claim grammar block and apply the board's claimed label in the same act. Another agent's live claim refuses, naming the holder; an off board (claims_mode) refuses, naming the mode. With --release, post the /release block instead and remove the label when no live claim remains. Verified against the ledger's re-read; a half-act is named. Writes to the board.",
             handler="gameright.core.statusclaim:claim",
             args=(
                 Arg(
@@ -582,7 +582,7 @@ def register(registry: Registry) -> None:
         Command(
             name="decisions-check",
             group="status",
-            help="Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation and an Open entry whose subject stands decided is stale. --issue owner/repo#N answers for one card. An unread register or source is unverified, never a pass. Reads only.",
+            help="Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation and an Open entry whose subject stands decided is stale. An unread register or source is unverified, never a pass. Reads only.",
             handler="gameright.core.statusdecisions:decisions_check",
             args=(
                 Arg(
@@ -697,7 +697,7 @@ def register(registry: Registry) -> None:
         Command(
             name="gates-check",
             group="status",
-            help="Verify the Author's approval-gates registry: the registry (--registry, the gates: path, or gates.md at the root) read fresh. Every entry must carry its held work, its gate and a state; a RELEASED gate must cite its releasing event. Malformed entries, unknown states and uncited releases are defects; an unread registry is unverified, never an empty pass. Reads only.",
+            help="Verify the Author's approval-gates registry: the registry (--registry, the gates: path, or gates.md at the root) read fresh. Every entry must carry its held work, its gate and a state; a RELEASED gate must cite its releasing event. An unread registry is unverified, never an empty pass. Reads only.",
             handler="gameright.core.statusgates:gates_check",
             args=(
                 Arg(
@@ -719,7 +719,7 @@ def register(registry: Registry) -> None:
         Command(
             name="scripture-check",
             group="status",
-            help="Verify the ruling records' quoted spans against their cited sources (--surface PATH, repeatable; defaults: the gates and decisions registers, MEMORY.md): a span the source does not carry, a span standing in a longer sentence, and a record with no cited span are candidates. An unread surface is unverified, never a pass. Reads only.",
+            help="Verify the ruling records' quoted spans against their cited sources: a span the source does not carry, a span standing in a longer sentence, and a record with no cited span are candidates. An unread surface is unverified, never a pass. Reads only.",
             handler="gameright.core.statusscripture:scripture_check",
             args=(
                 Arg(
@@ -804,7 +804,7 @@ def register(registry: Registry) -> None:
         Command(
             name="landing-check",
             group="status",
-            help="Run the tree's declared preventable checks before a PR opens: PASS, or MISS with each miss's declared fix printed verbatim. The set is the tree's own declaration (--config, the landing: path, or design/landing.yaml); an entry that cannot run is named unrunnable, never skipped. Local only: it executes declared commands, and MCP refuses it.",
+            help="Run the tree's declared preventable checks before a PR opens: PASS, or MISS with each miss's declared fix printed verbatim. The set is the tree's own declaration (--config, the landing: path, or design/landing.yaml); an entry that cannot run is named unrunnable, never skipped.",
             handler="gameright.core.statuslanding:landing_check",
             args=(
                 Arg(
@@ -845,6 +845,44 @@ def register(registry: Registry) -> None:
                     "json",
                     kind="flag",
                     help="Print the bundle as JSON instead of the prose rendering — the machine form a packet assembly embeds.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="friction-scrape",
+            group="status",
+            help="The friction scrape's ledger: name the pool entries no scrape has dispositioned (--pool against the consumed set, --state), or record dispositions in the set (--record, --run); either path's consumption hides an entry from the other. The append hook fires on the --fired set. Writes only on the acts.",
+            handler="gameright.core.statusfrictionact:friction_scrape",
+            args=(
+                Arg(
+                    "pool",
+                    required=True,
+                    help="The friction pool: the house file the desks append entries to, read fresh.",
+                ),
+                Arg(
+                    "state",
+                    required=True,
+                    help="The consumed-set state file: the headings of entries a scrape has dispositioned, in its run sections. Absent means nothing consumed yet; the consume act creates it.",
+                ),
+                Arg(
+                    "fired",
+                    help="The append hook's fired-set file (a JSON list of headings): the read names the fire set — pending entries not yet in it — beside the pending set.",
+                ),
+                Arg(
+                    "record-fired",
+                    kind="flag",
+                    help="Record this run's fire set into the fired-set file. The hook's real runs pass it; a dry run never does, so a dry run consumes no detection.",
+                ),
+                Arg(
+                    "record",
+                    many=True,
+                    help="A disposition to record in the consumed set: HEADING — NOTE, the heading verbatim from the pool. Repeatable. With --run, the run is the consume act and no pending read prints.",
+                ),
+                Arg(
+                    "run",
+                    help="The consume act's run label: the state file's new section heading (e.g. \"2026-12-15 scrape (append trigger)\"). Required with --record.",
                 ),
             ),
         )

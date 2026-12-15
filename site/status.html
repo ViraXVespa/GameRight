@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 138 commands · sha256: 76632e1e4b2433c8cf0803f1cf1c705a53aa4624814e8066d33bcbf39a2f02b7 -->
+<!-- producer: gameright 0.3.2 · registry: 139 commands · sha256: 6aba59e8cf0045d1d1abc14a3ac78fe9f93e24fdaa2c685cdc9a4da67a98a6de -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -87,7 +87,7 @@ RESULT INFO group=status</pre>
 </article>
 <article class="card" id="cmd-status-claim" data-command="status claim">
 <h3><code>gameright status claim</code></h3>
-<p>The §3 claims protocol&#x27;s acting half, on one issue (--repo owner/name, --issue N, --agent NAME): post the /claim grammar block — its Row keyed from the issue&#x27;s derivation record, never typed — and apply the board&#x27;s claimed label in the same act. Another agent&#x27;s live claim refuses, naming the holder; an off board (claims_mode) refuses, naming the mode. With --release, post the /release block instead and remove the label when no live claim remains. Verified against the ledger&#x27;s re-read; a half-act is named. Writes to the board.</p>
+<p>The §3 claims protocol&#x27;s acting half, on one issue (--repo owner/name, --issue N, --agent NAME): post the /claim grammar block and apply the board&#x27;s claimed label in the same act. Another agent&#x27;s live claim refuses, naming the holder; an off board (claims_mode) refuses, naming the mode. With --release, post the /release block instead and remove the label when no live claim remains. Verified against the ledger&#x27;s re-read; a half-act is named. Writes to the board.</p>
 <p class="label">What it produces</p>
 <p>The acting half of the §3 claims protocol, as one atomic act on one issue: the /claim grammar block posted by construction — its Row keyed from the issue&#x27;s own derivation record, never typed by hand (a row record yields the batch form, a door record the door form, and a record settling no key refuses in plain words) — with the board&#x27;s claimed label applied in the same act, and the whole verified by re-reading the issue through the claims ledger, a half-act named with its remedy. Another agent&#x27;s live claim refuses, naming the holder; a board declared off in the status config refuses, naming the mode. With --release it posts the /release block the ledger now parses, ending the named agent&#x27;s own hold, and removes the label when no live claim remains.</p>
 <p class="label">Who it is for</p>
@@ -117,7 +117,7 @@ RESULT INFO group=status</pre>
 </article>
 <article class="card" id="cmd-status-decisions-check" data-command="status decisions-check">
 <h3><code>gameright status decisions-check</code></h3>
-<p>Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation and an Open entry whose subject stands decided is stale. --issue owner/repo#N answers for one card. An unread register or source is unverified, never a pass. Reads only.</p>
+<p>Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation and an Open entry whose subject stands decided is stale. An unread register or source is unverified, never a pass. Reads only.</p>
 <p class="label">What it produces</p>
 <p>The open-decisions register verified against the record: every Decided entry must carry its citation — a date, and the ruling&#x27;s verbatim or a pointer that resolves (a GitHub issue, pull or comment URL, a file: citation, or a comment id whose repo the entry names) — and every Open entry is checked against the register and the boards it cites. The named classes: uncited-decision, unresolvable-citation (a bare #N names a subject on no board the check will guess at), unresolved-quote, already-decided, and stale-decided; a source that cannot be read leaves its entry unverified, never a pass, and a register the grammar reads no entries from is defective. With --issue owner/repo#N it answers for one proposed decision card whether a ruling already stands — already-decided, registered-open, undecided, or unverified — the gate a deck passes before it presents an item as open. The check writes nothing and moves no watermark.</p>
 <p class="label">Who it is for</p>
@@ -145,9 +145,19 @@ RESULT INFO group=status</pre>
 <p class="label">Try it</p>
 <p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
 </article>
+<article class="card" id="cmd-status-friction-scrape" data-command="status friction-scrape">
+<h3><code>gameright status friction-scrape</code></h3>
+<p>The friction scrape&#x27;s ledger: name the pool entries no scrape has dispositioned (--pool against the consumed set, --state), or record dispositions in the set (--record, --run); either path&#x27;s consumption hides an entry from the other. The append hook fires on the --fired set. Writes only on the acts.</p>
+<p class="label">What it produces</p>
+<p>The friction scrape&#x27;s shared ledger over the house pool: the entries no scrape has dispositioned (the pool&#x27;s entries against the state file&#x27;s consumed set, matched against the pool&#x27;s own headings), the append hook&#x27;s fire set beside them, and — on the consume act — dispositions recorded in the consumed set in its own form, validated before any write and never recorded twice, so the append trigger and the cadence backstop convert each entry exactly once.</p>
+<p class="label">Who it is for</p>
+<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
 <article class="card" id="cmd-status-gates-check" data-command="status gates-check">
 <h3><code>gameright status gates-check</code></h3>
-<p>Verify the Author&#x27;s approval-gates registry: the registry (--registry, the gates: path, or gates.md at the root) read fresh. Every entry must carry its held work, its gate and a state; a RELEASED gate must cite its releasing event. Malformed entries, unknown states and uncited releases are defects; an unread registry is unverified, never an empty pass. Reads only.</p>
+<p>Verify the Author&#x27;s approval-gates registry: the registry (--registry, the gates: path, or gates.md at the root) read fresh. Every entry must carry its held work, its gate and a state; a RELEASED gate must cite its releasing event. An unread registry is unverified, never an empty pass. Reads only.</p>
 <p class="label">What it produces</p>
 <p>The approval-gates registry verified fresh at signal time: the registry (named by --registry, by design/status.yaml&#x27;s gates: path, or gates.md at the watching tree&#x27;s root) is read and never edited, and every entry must carry its held work, its gate and a state in the registry&#x27;s own vocabulary (WAITING, RELEASED, PARKED) — a gate marked RELEASED must cite its releasing event, a date and a source, on its State line. A malformed entry, an unknown state and an uncited release are named defects; a registry that cannot be read is unverified, never an empty pass — so the verdict names every gate&#x27;s state in one result, and a go-signal can gate on the exit. The check writes nothing and moves no watermark.</p>
 <p class="label">Who it is for</p>
@@ -177,7 +187,7 @@ RESULT INFO group=status</pre>
 </article>
 <article class="card" id="cmd-status-landing-check" data-command="status landing-check">
 <h3><code>gameright status landing-check</code></h3>
-<p>Run the tree&#x27;s declared preventable checks before a PR opens: PASS, or MISS with each miss&#x27;s declared fix printed verbatim. The set is the tree&#x27;s own declaration (--config, the landing: path, or design/landing.yaml); an entry that cannot run is named unrunnable, never skipped. Local only: it executes declared commands, and MCP refuses it.</p>
+<p>Run the tree&#x27;s declared preventable checks before a PR opens: PASS, or MISS with each miss&#x27;s declared fix printed verbatim. The set is the tree&#x27;s own declaration (--config, the landing: path, or design/landing.yaml); an entry that cannot run is named unrunnable, never skipped.</p>
 <p class="label">What it produces</p>
 <p>The done-before-open verdict over the tree&#x27;s own declared landing checks: the declaration (--config, the landing: path in design/status.yaml, or design/landing.yaml) names each preventable check&#x27;s command and the fix its miss prints, every entry runs in declaration order, and the verdict is PASS, or MISS with each miss&#x27;s fix printed verbatim beside the bounded tail of its output. An entry that cannot run is named unrunnable, never skipped; a malformed declaration runs nothing; no declaration anywhere is unverified, never a pass. Test suites are excluded by design and the verdict says so on its face. The gate writes nothing itself, and it is a local CLI surface — MCP dispatch refuses it outright, because it executes config-declared commands.</p>
 <p class="label">Who it is for</p>
@@ -263,7 +273,7 @@ RESULT PASS requester=default repos=3 read=3 failed=0 mode=rolling packet=/tmp/s
 </article>
 <article class="card" id="cmd-status-scripture-check" data-command="status scripture-check">
 <h3><code>gameright status scripture-check</code></h3>
-<p>Verify the ruling records&#x27; quoted spans against their cited sources (--surface PATH, repeatable; defaults: the gates and decisions registers, MEMORY.md): a span the source does not carry, a span standing in a longer sentence, and a record with no cited span are candidates. An unread surface is unverified, never a pass. Reads only.</p>
+<p>Verify the ruling records&#x27; quoted spans against their cited sources: a span the source does not carry, a span standing in a longer sentence, and a record with no cited span are candidates. An unread surface is unverified, never a pass. Reads only.</p>
 <p class="label">What it produces</p>
 <p>The ruling records&#x27; verbatim, verified against the sources it cites: the gates registry, the decisions register and MEMORY.md are parsed in their own grammars, every quoted span is paired with the citation its record carries (a file citation resolves to that file, a date citation to that date&#x27;s daily note), and the span is tested for exact presence — whitespace layout the only normalization, on both sides alike, so every wording character, punctuation mark and transmission mark must match as written. The named candidates: not-found (the span does not stand in its source, or stands far from the line its citation names), truncated (the span stands as only part of the source&#x27;s quoted sentence, with what the source carries beyond it printed), gloss-only (a ruling record carrying no cited quoted span — a record declaring itself gloss-only on its face is named declared, not counted), and unresolved-source (the cited source cannot be read). The candidates are candidates for judgement, never verdicts: whether a gloss&#x27;s word is load-bearing and whether rulings were fused stay agentic, and the check claims nothing about them. An unread surface is unverified, never an empty pass, and the run fails on any state but sound. The check writes nothing.</p>
 <p class="label">Who it is for</p>

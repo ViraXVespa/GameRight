@@ -379,7 +379,7 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 91027,
+    "bytes": 95122,
     "raises": [
       {
         "from": 63392,
@@ -452,6 +452,12 @@
         "to": 91027,
         "reason": "the merged meeting of issues #675 and #677: docs/status.md carries both landings' accounts",
         "issue": "#675"
+      },
+      {
+        "from": 91027,
+        "to": 95122,
+        "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
+        "issue": "#639"
       }
     ]
   },
