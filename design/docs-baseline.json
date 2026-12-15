@@ -358,6 +358,12 @@
         "to": 41662,
         "reason": "the prove triage section in docs/prove.md (issue #728); docs/skills.md shrank on the retirement, re-derived on the merged tree after #769 landed",
         "issue": "#728"
+      },
+      {
+        "from": 41662,
+        "to": 42989,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
       }
     ]
   },
@@ -411,7 +417,7 @@
   },
  {
     "path": "docs/skills.md",
-    "bytes": 29004,
+    "bytes": 29081,
     "raises": [
       {
         "from": null,
@@ -538,6 +544,12 @@
         "to": 29004,
         "reason": "Issue #778: the registration paragraph in docs/skills.md's Adding-a-skill section denominates the new standing check \u2014 deliberate growth of the skills doc by the build that adds the law, re-derived at landing on the merged tree",
         "issue": "#778"
+      },
+      {
+        "from": 29004,
+        "to": 29081,
+        "reason": "docs/skills.md carries the anchored-derivation wording of the #783 fix",
+        "issue": "#783"
       }
     ]
   },

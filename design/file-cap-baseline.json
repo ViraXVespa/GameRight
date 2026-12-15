@@ -1,28 +1,34 @@
 [
  {
-  "path": "packages/gameright-core/src/gameright/core/changelog.py",
-  "bytes": 57816,
-  "raises": [
-   {
-    "from": 43454,
-    "to": 45890,
-    "reason": "Issue #565: the batched base read (git cat-file --batch) replaces the per-file git show loop in changelog.py \u2014 the batch reader, its byte-decoding contract and its tests are the fix itself",
-    "issue": "#565"
-   },
-   {
-    "from": 45890,
-    "to": 51562,
-    "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
-    "issue": "#564"
-   },
-   {
-    "from": 51562,
-    "to": 57816,
-    "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
-    "issue": "#655"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/changelog.py",
+    "bytes": 61399,
+    "raises": [
+      {
+        "from": 43454,
+        "to": 45890,
+        "reason": "Issue #565: the batched base read (git cat-file --batch) replaces the per-file git show loop in changelog.py \u2014 the batch reader, its byte-decoding contract and its tests are the fix itself",
+        "issue": "#565"
+      },
+      {
+        "from": 45890,
+        "to": 51562,
+        "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
+        "issue": "#564"
+      },
+      {
+        "from": 51562,
+        "to": 57816,
+        "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
+        "issue": "#655"
+      },
+      {
+        "from": 57816,
+        "to": 61399,
+        "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
+        "issue": "#783"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/changelogland.py",
   "bytes": 10008,
@@ -97,7 +103,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 87214,
+    "bytes": 87410,
     "raises": [
       {
         "from": 35011,
@@ -332,6 +338,12 @@
         "to": 87368,
         "reason": "issue #722: the issue-coverage read lands in statuslanding, the module that owns both coverage reads; its suite grows with it",
         "issue": "#722"
+      },
+      {
+        "from": 87214,
+        "to": 87410,
+        "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
+        "issue": "#783"
       }
     ]
   },
@@ -894,29 +906,35 @@
     "bytes": 37684
   },
  {
-  "path": "packages/gameright-core/src/gameright/core/statusorient.py",
-  "bytes": 22690,
-  "raises": [
-   {
-    "from": null,
-    "to": 22482,
-    "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
-    "issue": "#615"
-   },
-   {
-    "from": 22482,
-    "to": 22491,
-    "reason": "issue #659: the landing coverage read and the direct: grammar land in statuslanding.py, with their fixtures in its test file",
-    "issue": "#659"
-   },
-   {
-    "from": 22491,
-    "to": 22690,
-    "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
-    "issue": "#655"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/statusorient.py",
+    "bytes": 24720,
+    "raises": [
+      {
+        "from": null,
+        "to": 22482,
+        "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
+        "issue": "#615"
+      },
+      {
+        "from": 22482,
+        "to": 22491,
+        "reason": "issue #659: the landing coverage read and the direct: grammar land in statuslanding.py, with their fixtures in its test file",
+        "issue": "#659"
+      },
+      {
+        "from": 22491,
+        "to": 22690,
+        "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
+        "issue": "#655"
+      },
+      {
+        "from": 22690,
+        "to": 24720,
+        "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
+        "issue": "#783"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
   "bytes": 114052,
@@ -1128,23 +1146,29 @@
   ]
  },
  {
-  "path": "packages/gameright-core/tests/test_changelog.py",
-  "bytes": 74300,
-  "raises": [
-   {
-    "from": 61772,
-    "to": 68264,
-    "reason": "Issue #565: the batched base read (git cat-file --batch) replaces the per-file git show loop in changelog.py \u2014 the batch reader, its byte-decoding contract and its tests are the fix itself",
-    "issue": "#565"
-   },
-   {
-    "from": 68264,
-    "to": 74300,
-    "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
-    "issue": "#564"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_changelog.py",
+    "bytes": 80455,
+    "raises": [
+      {
+        "from": 61772,
+        "to": 68264,
+        "reason": "Issue #565: the batched base read (git cat-file --batch) replaces the per-file git show loop in changelog.py \u2014 the batch reader, its byte-decoding contract and its tests are the fix itself",
+        "issue": "#565"
+      },
+      {
+        "from": 68264,
+        "to": 74300,
+        "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
+        "issue": "#564"
+      },
+      {
+        "from": 74300,
+        "to": 80455,
+        "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
+        "issue": "#783"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_changelog_landing.py",
   "bytes": 15673,
@@ -1722,17 +1746,23 @@
   ]
  },
  {
-  "path": "packages/gameright-core/tests/test_statusorient.py",
-  "bytes": 13649,
-  "raises": [
-   {
-    "from": null,
-    "to": 13649,
-    "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
-    "issue": "#615"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_statusorient.py",
+    "bytes": 17844,
+    "raises": [
+      {
+        "from": null,
+        "to": 13649,
+        "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
+        "issue": "#615"
+      },
+      {
+        "from": 13649,
+        "to": 17844,
+        "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
+        "issue": "#783"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_statuspacket.py",
   "bytes": 58784,
@@ -2156,17 +2186,23 @@
     "bytes": 10835
   },
  {
-  "path": "packages/gameright-godot/src/gameright/godot/prove.py",
-  "bytes": 31079,
-  "raises": [
-   {
-    "from": 28027,
-    "to": 31079,
-    "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
-    "issue": "#661"
-   }
-  ]
- },
+    "path": "packages/gameright-godot/src/gameright/godot/prove.py",
+    "bytes": 31079,
+    "raises": [
+      {
+        "from": 28027,
+        "to": 31079,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
+      },
+      {
+        "from": 31079,
+        "to": 31569,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-godot/src/gameright/godot/ship.py",
     "bytes": 67592
@@ -2312,35 +2348,41 @@
   ]
  },
  {
-  "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
-  "bytes": 64189,
-  "raises": [
-   {
-    "from": 40614,
-    "to": 41794,
-    "reason": "issue #561: the refusal remedy helper in baselines.py, the remedy field on filecap.py's refusal path, and the tests pinning the refusal's RESULT fields",
-    "issue": "#561"
-   },
-   {
-    "from": 41794,
-    "to": 48938,
-    "reason": "issue #562: baselines.py gains the entry-form preservation section and the two writers route through it; test_file_cap.py gains the FileCapBaselineFormTests class; test_prove.py gains the two size-writer form tests",
-    "issue": "#562"
-   },
-   {
-    "from": 48938,
-    "to": 63402,
-    "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
-    "issue": "#661"
-   },
-   {
-    "from": 63402,
-    "to": 64189,
-    "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
-    "issue": "#701"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
+    "bytes": 64189,
+    "raises": [
+      {
+        "from": 40614,
+        "to": 41794,
+        "reason": "issue #561: the refusal remedy helper in baselines.py, the remedy field on filecap.py's refusal path, and the tests pinning the refusal's RESULT fields",
+        "issue": "#561"
+      },
+      {
+        "from": 41794,
+        "to": 48938,
+        "reason": "issue #562: baselines.py gains the entry-form preservation section and the two writers route through it; test_file_cap.py gains the FileCapBaselineFormTests class; test_prove.py gains the two size-writer form tests",
+        "issue": "#562"
+      },
+      {
+        "from": 48938,
+        "to": 63402,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
+      },
+      {
+        "from": 63402,
+        "to": 64189,
+        "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
+        "issue": "#701"
+      },
+      {
+        "from": 64189,
+        "to": 70401,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-prove/src/gameright/prove/botstatus.py",
   "bytes": 38279,
@@ -2498,6 +2540,12 @@
         "to": 18818,
         "reason": "the prove triage command's handler, registration, MCP classification and pack pin (issue #728), re-derived on the merged tree after #769 landed",
         "issue": "#728"
+      },
+      {
+        "from": 18818,
+        "to": 19943,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
       }
     ]
   },
@@ -2538,35 +2586,47 @@
   ]
  },
  {
-  "path": "packages/gameright-prove/src/gameright/prove/docssize.py",
-  "bytes": 21374,
-  "raises": [
-   {
-    "from": 19304,
-    "to": 21374,
-    "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
-    "issue": "#661"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/src/gameright/prove/docssize.py",
+    "bytes": 21374,
+    "raises": [
+      {
+        "from": 19304,
+        "to": 21374,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
+      },
+      {
+        "from": 21374,
+        "to": 21864,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
+      }
+    ]
+  },
  {
-  "path": "packages/gameright-prove/src/gameright/prove/filecap.py",
-  "bytes": 18748,
-  "raises": [
-   {
-    "from": 16143,
-    "to": 16458,
-    "reason": "issue #561: the refusal remedy helper in baselines.py, the remedy field on filecap.py's refusal path, and the tests pinning the refusal's RESULT fields",
-    "issue": "#561"
-   },
-   {
-    "from": 16458,
-    "to": 18748,
-    "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
-    "issue": "#661"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/src/gameright/prove/filecap.py",
+    "bytes": 18748,
+    "raises": [
+      {
+        "from": 16143,
+        "to": 16458,
+        "reason": "issue #561: the refusal remedy helper in baselines.py, the remedy field on filecap.py's refusal path, and the tests pinning the refusal's RESULT fields",
+        "issue": "#561"
+      },
+      {
+        "from": 16458,
+        "to": 18748,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
+      },
+      {
+        "from": 18748,
+        "to": 19249,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-prove/src/gameright/prove/loadgraph.py",
     "bytes": 54837
@@ -2736,33 +2796,39 @@
     "bytes": 11746
   },
  {
-  "path": "packages/gameright-prove/tests/test_prove.py",
-  "bytes": 122548,
-  "raises": [
-   {
-    "from": 105595,
-    "to": 106262,
-    "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
-    "issue": "#546"
-   },
-   {
-    "from": 106262,
-    "to": 108262,
-    "reason": "issue #562: baselines.py gains the entry-form preservation section and the two writers route through it; test_file_cap.py gains the FileCapBaselineFormTests class; test_prove.py gains the two size-writer form tests",
-    "issue": "#562"
-   },
-   {
-    "from": 108262,
-    "to": 122129,
-    "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
-    "issue": "#661"
-   },
-   {
-    "from": 122129,
-    "to": 122548,
-    "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
-    "issue": "#701"
-   }
-  ]
- }
+    "path": "packages/gameright-prove/tests/test_prove.py",
+    "bytes": 122548,
+    "raises": [
+      {
+        "from": 105595,
+        "to": 106262,
+        "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
+        "issue": "#546"
+      },
+      {
+        "from": 106262,
+        "to": 108262,
+        "reason": "issue #562: baselines.py gains the entry-form preservation section and the two writers route through it; test_file_cap.py gains the FileCapBaselineFormTests class; test_prove.py gains the two size-writer form tests",
+        "issue": "#562"
+      },
+      {
+        "from": 108262,
+        "to": 122129,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
+      },
+      {
+        "from": 122129,
+        "to": 122548,
+        "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
+        "issue": "#701"
+      },
+      {
+        "from": 122548,
+        "to": 125438,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
+      }
+    ]
+  }
 ]
