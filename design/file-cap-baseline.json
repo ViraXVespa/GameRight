@@ -835,7 +835,15 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 177294
+    "bytes": 179702,
+    "raises": [
+      {
+        "from": 177294,
+        "to": 179702,
+        "reason": "Issue #563: the roadmap check's stale-cause discrimination \u2014 the _stale_problem helper, the per-surface stored-state comparisons in _do_check, and the three pinning tests are the fix itself; docstring duplication was cut first (roadmap.py trimmed back ~500 bytes before banking)",
+        "issue": "#563"
+      }
+    ]
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap_doors.py",
@@ -883,7 +891,15 @@
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap.py",
-    "bytes": 107507
+    "bytes": 110626,
+    "raises": [
+      {
+        "from": 107507,
+        "to": 110626,
+        "reason": "Issue #563: the roadmap check's stale-cause discrimination \u2014 the _stale_problem helper, the per-surface stored-state comparisons in _do_check, and the three pinning tests are the fix itself; docstring duplication was cut first (roadmap.py trimmed back ~500 bytes before banking)",
+        "issue": "#563"
+      }
+    ]
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap_doors.py",
