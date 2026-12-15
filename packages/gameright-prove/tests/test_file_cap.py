@@ -1249,6 +1249,16 @@ class FileCapRaiseRatchetTests(unittest.TestCase):
             ),
             found.lines,
         )
+        # Issue #701: the refusal line names the check's
+        # expected remedy — trim or split — with the raise
+        # standing beside it as the named exception.
+        self.assertTrue(
+            any(
+                "trim or split" in line and "the exception" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
         self.assertEqual(self._baseline_text(), before)
 
     def test_new_entry_is_refused(self):
@@ -1283,6 +1293,11 @@ class FileCapRaiseRatchetTests(unittest.TestCase):
         remedy = found.fields["remedy"]
         self.assertIn("--allow-raise", remedy)
         self.assertIn("--raise-issue", remedy)
+        # Issue #701: the RESULT remedy carries the same
+        # naming as the refusal lines — trim or split is
+        # the remedy, the raise the exception.
+        self.assertIn("trim or split", remedy)
+        self.assertIn("the exception", remedy)
         result = format_result(found.status, **found.fields)
         self.assertIn("--allow-raise", result)
         self.assertIn("--raise-issue", result)
