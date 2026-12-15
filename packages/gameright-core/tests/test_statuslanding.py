@@ -32,6 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from gameright.core import definitions, mcp, statuslanding
+from gameright.core.ciworkflow import render_workflow
 from gameright.core.contract import Reporter
 from gameright.core.registry import Context, Registry, load_registry
 from gameright.core.statuslanding import parse_declaration, run_landing_check
@@ -91,7 +92,7 @@ def script_run(root: Path, script: str, extra: str = "") -> str:
 
 class ParseTests(unittest.TestCase):
     def test_entries_parse_in_declaration_order_with_defaults(self):
-        entries, problems = parse_declaration(
+        entries, _direct, problems = parse_declaration(
             declaration(
                 [
                     ("changelog", "gameright doc changelog check", "Add the entry.", None),
@@ -105,20 +106,20 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(entries[1]["timeout"], 45)
 
     def test_a_missing_fix_is_a_problem_and_parses_no_entries(self):
-        entries, problems = parse_declaration(
+        entries, _direct, problems = parse_declaration(
             "checks:\n  changelog:\n    run: gameright doc changelog check\n"
         )
         self.assertEqual(entries, [])
         self.assertTrue(any("no fix:" in p for p in problems), problems)
 
     def test_a_missing_run_is_a_problem(self):
-        _entries, problems = parse_declaration(
+        _entries, _direct, problems = parse_declaration(
             "checks:\n  changelog:\n    fix: Add the entry.\n"
         )
         self.assertTrue(any("no run:" in p for p in problems), problems)
 
     def test_unknown_keys_at_either_level_are_problems(self):
-        _e, problems = parse_declaration(
+        _e, _direct, problems = parse_declaration(
             "checks:\n  a:\n    run: x\n    fix: y\n    speedy: yes\nother: 1\n"
         )
         self.assertTrue(any("unknown key 'speedy'" in p for p in problems), problems)
@@ -126,7 +127,7 @@ class ParseTests(unittest.TestCase):
 
     def test_a_bad_timeout_is_a_problem(self):
         for bad in ("soon", "0", "-3"):
-            _e, problems = parse_declaration(
+            _e, _direct, problems = parse_declaration(
                 f"checks:\n  a:\n    run: x\n    fix: y\n    timeout: {bad}\n"
             )
             self.assertTrue(
@@ -136,7 +137,7 @@ class ParseTests(unittest.TestCase):
 
     def test_no_checks_declared_is_a_problem(self):
         for text in ("checks: {}\n", "checks:\n", ""):
-            _e, problems = parse_declaration(text)
+            _e, _direct, problems = parse_declaration(text)
             self.assertTrue(problems, text)
 
     def test_the_docstring_example_parses_cleanly(self):
@@ -152,7 +153,7 @@ class ParseTests(unittest.TestCase):
             block.append(line[4:])
             if not line.strip():
                 break
-        entries, problems = parse_declaration("\n".join(block) + "\n")
+        entries, _direct, problems = parse_declaration("\n".join(block) + "\n")
         self.assertEqual(problems, [])
         self.assertEqual(len(entries), 1)
         self.assertEqual(entries[0]["name"], "changelog")
@@ -165,7 +166,7 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(entries[0]["timeout"], 120)
 
     def test_a_wrapped_value_is_refused_with_the_single_line_remedy(self):
-        entries, problems = parse_declaration(
+        entries, _direct, problems = parse_declaration(
             "checks:\n"
             "  changelog:\n"
             "    run: gameright doc changelog check\n"
@@ -178,6 +179,219 @@ class ParseTests(unittest.TestCase):
         self.assertIn("has no 'key:' shape", problems[0])
         self.assertIn("values are single-line", problems[0])
         self.assertIn("the whole value belongs on its key's line", problems[0])
+
+
+class DirectParseTests(unittest.TestCase):
+    def test_direct_steps_parse_with_and_without_notes(self):
+        _entries, direct, problems = parse_declaration(
+            "checks:\n"
+            "  changelog:\n"
+            "    run: gameright doc changelog check\n"
+            "    fix: Add the entry.\n"
+            "direct:\n"
+            "  code-map: runs as its own CI job; the gate does not repeat it\n"
+            "  demo-freshness:\n"
+        )
+        self.assertEqual(problems, [])
+        self.assertEqual(
+            direct,
+            [
+                {
+                    "name": "code-map",
+                    "note": "runs as its own CI job; the gate does not repeat it",
+                },
+                {"name": "demo-freshness", "note": ""},
+            ],
+        )
+
+    def test_an_absent_direct_section_is_empty_never_a_problem(self):
+        _entries, direct, problems = parse_declaration(
+            declaration([("one", "run it", "Fix it.", None)])
+        )
+        self.assertEqual(problems, [])
+        self.assertEqual(direct, [])
+
+    def test_a_direct_section_that_is_not_a_mapping_is_a_problem(self):
+        _e, _d, problems = parse_declaration(
+            "checks:\n  a:\n    run: x\n    fix: y\ndirect: [code-map]\n"
+        )
+        self.assertTrue(any("direct must be a mapping" in p for p in problems), problems)
+
+    def test_a_direct_step_with_a_nested_mapping_is_a_problem(self):
+        _e, _d, problems = parse_declaration(
+            "checks:\n  a:\n    run: x\n    fix: y\n"
+            "direct:\n  code-map:\n    why: nested\n"
+        )
+        self.assertTrue(
+            any("single-line note or nothing" in p for p in problems), problems
+        )
+
+    def test_a_step_named_both_declared_and_direct_is_a_problem(self):
+        entries, _d, problems = parse_declaration(
+            "checks:\n  code-map:\n    run: x\n    fix: y\n"
+            "direct:\n  code-map: runs in CI\n"
+        )
+        self.assertEqual(entries, [])
+        self.assertTrue(any("both as a declared check" in p for p in problems), problems)
+
+    def test_the_unknown_key_message_names_both_sections(self):
+        _e, _d, problems = parse_declaration(
+            "checks:\n  a:\n    run: x\n    fix: y\nother: 1\n"
+        )
+        self.assertTrue(
+            any("declares only checks and direct" in p for p in problems), problems
+        )
+
+
+class WorkflowJobsTests(unittest.TestCase):
+    def test_the_generated_workflow_yields_its_jobs_in_order(self):
+        jobs, problem = statuslanding._workflow_jobs(
+            render_workflow(["changelog", "code-map", "prove"], "0.3.2")
+        )
+        self.assertEqual(problem, "")
+        self.assertEqual(jobs, ["changelog", "code-map", "prove"])
+
+    def test_an_empty_jobs_section_reads_as_no_jobs(self):
+        jobs, problem = statuslanding._workflow_jobs("name: X\njobs: {}\n")
+        self.assertEqual((jobs, problem), ([], ""))
+
+    def test_a_file_with_no_jobs_section_is_a_problem(self):
+        jobs, problem = statuslanding._workflow_jobs("name: X\non:\n  push:\n")
+        self.assertEqual(jobs, [])
+        self.assertIn("no jobs: section", problem)
+
+    def test_a_non_job_line_at_the_job_level_is_a_problem(self):
+        _jobs, problem = statuslanding._workflow_jobs(
+            "jobs:\n  - just-a-list-item\n"
+        )
+        self.assertIn("not a job entry", problem)
+
+
+class CoverageTests(unittest.TestCase):
+    """The coverage read over fixture trees: the workflow
+    files are text fixtures in the generated shape (via
+    ciworkflow.render_workflow) or hand shapes; only the
+    declared checks run."""
+
+    def setUp(self):
+        self.tmp, self.root = make_tree(SCRIPTS)
+        self.addCleanup(self.tmp.cleanup)
+        self.config = self.root / "landing.yaml"
+
+    def run_gate(self, text: str, files: dict[str, str] | None = None):
+        write_files(self.root, files or {})
+        self.config.write_text(text, encoding="utf-8")
+        return run_landing_check(self.config, self.root, now=NOW)
+
+    def declared(self, *names: str) -> str:
+        return declaration(
+            [(name, script_run(self.root, "ok.py"), f"Fix {name}.", None) for name in names]
+        )
+
+    def test_an_uncovered_ci_check_is_printed_and_the_verdict_stands(self):
+        workflow = render_workflow(["changelog", "code-map", "prove"], "0.3.2")
+        found, detail = self.run_gate(
+            self.declared("changelog", "prove"),
+            {".github/workflows/gameright.yml": workflow},
+        )
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["state"], "clear")
+        self.assertEqual(found.fields["ci_checks"], 3)
+        self.assertEqual(found.fields["uncovered"], 1)
+        self.assertEqual(found.fields["coverage"], "read")
+        text = "\n".join(found.lines)
+        self.assertIn("coverage: uncovered — CI runs code-map", text)
+        self.assertIn("neither declares it nor names it direct", text)
+        self.assertEqual(detail["coverage"]["uncovered"], ["code-map"])
+
+    def test_naming_the_check_direct_empties_the_uncovered_set(self):
+        workflow = render_workflow(["changelog", "code-map", "prove"], "0.3.2")
+        text_decl = self.declared("changelog", "prove") + (
+            "direct:\n  code-map: runs as its own CI job\n"
+        )
+        found, _detail = self.run_gate(
+            text_decl, {".github/workflows/gameright.yml": workflow}
+        )
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["uncovered"], 0)
+        text = "\n".join(found.lines)
+        self.assertIn("every check CI runs is declared or named direct", text)
+        self.assertIn("the uncovered set is empty", text)
+
+    def test_no_direct_section_still_prints_the_uncovered_set(self):
+        # Acceptance: a declaration with no direct section
+        # at all reads the section as empty, not as an
+        # error — and its uncovered set prints.
+        workflow = render_workflow(["code-map"], "0.3.2")
+        found, _detail = self.run_gate(
+            self.declared("changelog"),
+            {".github/workflows/gameright.yml": workflow},
+        )
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["uncovered"], 1)
+        self.assertIn("code-map", "\n".join(found.lines))
+
+    def test_no_workflows_names_the_absent_read(self):
+        found, _detail = self.run_gate(self.declared("changelog"))
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["coverage"], "absent")
+        self.assertEqual(found.fields["ci_checks"], 0)
+        self.assertIn(
+            "no CI workflow stands under", "\n".join(found.lines)
+        )
+
+    def test_a_drifted_workflow_is_named_unread_never_guessed(self):
+        found, _detail = self.run_gate(
+            self.declared("changelog"),
+            {".github/workflows/gameright.yml": "name: Hand-kept\non:\n  push:\n"},
+        )
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["coverage"], "unread")
+        text = "\n".join(found.lines)
+        self.assertIn(".github/workflows/gameright.yml could not be read", text)
+        self.assertIn("no jobs: section", text)
+        self.assertIn("nothing is guessed from it", text)
+
+    def test_a_partial_read_still_names_the_uncovered_set(self):
+        workflow = render_workflow(["code-map"], "0.3.2")
+        found, _detail = self.run_gate(
+            self.declared("changelog"),
+            {
+                ".github/workflows/gameright.yml": workflow,
+                ".github/workflows/extra.yml": "name: Drifted\n",
+            },
+        )
+        self.assertEqual(found.fields["coverage"], "partial")
+        self.assertEqual(found.fields["uncovered"], 1)
+        text = "\n".join(found.lines)
+        self.assertIn("extra.yml could not be read", text)
+        self.assertIn("coverage: uncovered — CI runs code-map", text)
+
+    def test_jobs_that_are_not_harness_checks_are_not_the_gate_universe(self):
+        workflow = (
+            "name: Hand CI\non:\n  push:\njobs:\n"
+            "  tests:\n    runs-on: ubuntu-latest\n"
+            "  code-map:\n    runs-on: ubuntu-latest\n"
+        )
+        found, _detail = self.run_gate(
+            self.declared("changelog"),
+            {".github/workflows/ci.yml": workflow},
+        )
+        self.assertEqual(found.fields["ci_checks"], 1)
+        self.assertEqual(found.fields["uncovered"], 1)
+        self.assertIn("CI runs code-map", "\n".join(found.lines))
+
+    def test_a_miss_still_carries_the_coverage_line(self):
+        workflow = render_workflow(["code-map"], "0.3.2")
+        found, _detail = self.run_gate(
+            declaration(
+                [("bad", script_run(self.root, "bad.py"), "Fix it.", None)]
+            ),
+            {".github/workflows/gameright.yml": workflow},
+        )
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["state"], "missed")
+        self.assertIn("coverage: uncovered", "\n".join(found.lines))
 
 
 class RunTests(unittest.TestCase):
