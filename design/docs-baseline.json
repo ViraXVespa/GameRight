@@ -339,7 +339,7 @@
  },
  {
     "path": "docs/skills.md",
-    "bytes": 26340,
+    "bytes": 27193,
     "raises": [
       {
         "from": null,
@@ -418,6 +418,12 @@
         "to": 26340,
         "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
         "issue": "#713"
+      },
+      {
+        "from": 26340,
+        "to": 27193,
+        "reason": "docs/skills.md grows by the pack programme's measuring section \u2014 the #663 fixtures build's own documentation",
+        "issue": "#663"
       }
     ]
   },

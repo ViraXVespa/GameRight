@@ -132,6 +132,24 @@ not stand together: the pack's configuration is the route
 authority for its members, and two authorities over one
 load would apply a configuration in part.
 
+### Measuring a pack
+
+A pack is measured the way it is loaded: in conjunction.
+The pack programme's fixtures (benchmarks/fixtures/packs/)
+are composite jobs — one tree, planted states crossing
+operation boundaries — that decompose into the singles'
+fixtures on the same ground truth, so a pack's figures
+stand against the sum of its singles' figures per dimension
+(tokens, steps, graded quality, stops), never as one
+blended score. Every pack row denominates its
+configuration from the load record above — the pack, its
+version, and per member the modifications applied or
+"unmodified" — so a configured run and an unmodified run
+are never silently the same cell, and a configuration's
+effect is measured apart from the conjunction's. The
+recorder is `benchmarks/runner/packrecord.py`; the drain
+measure runs on the fixed probe set it carries.
+
 ## The flow's step languages
 
 The store also carries the GUIP flow's step languages
