@@ -295,7 +295,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 17136,
+    "bytes": 17592,
     "raises": [
       {
         "from": null,
@@ -323,8 +323,8 @@
       },
       {
         "from": 16585,
-        "to": 17136,
-        "reason": "docs/skills.md carries the merged sections of the landed sibling skills plus add-shot-flow; re-derived on the merged tree",
+        "to": 17592,
+        "reason": "docs/skills.md gains the author-code-map-row section, the skill's own documentation",
         "issue": "#583"
       }
     ]
