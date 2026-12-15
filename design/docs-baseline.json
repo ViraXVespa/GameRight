@@ -61,7 +61,7 @@
  },
  {
     "path": "ROADMAP.md",
-    "bytes": 21423,
+    "bytes": 21922,
     "raises": [
       {
         "from": null,
@@ -133,6 +133,12 @@
         "from": 20840,
         "to": 21423,
         "reason": "the #737 build's own growth: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
+        "issue": "#737"
+      },
+      {
+        "from": 21423,
+        "to": 21922,
+        "reason": "the #737 build's own growth, re-derived over the merged tree after PR #791 landed mid-flight: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
         "issue": "#737"
       }
     ]
@@ -585,7 +591,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 105538,
+    "bytes": 106682,
     "raises": [
       {
         "from": 63392,

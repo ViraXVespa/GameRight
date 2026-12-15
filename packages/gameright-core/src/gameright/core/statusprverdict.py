@@ -5,6 +5,8 @@ Each verdict states its halves separately before
 their conjunction, names every reason it rests on,
 and passes only on the state its name claims — no
 vacuous pass over an unread or unsettled half.
+Both verdicts carry the body-scan section (issue
+#787, ``statusprscan``): it flags, never moves state.
 """
 from __future__ import annotations
 
@@ -19,7 +21,8 @@ _GREEN = GREEN_CONCLUSIONS
 _MERGEABLE_STATES = ("clean", "unstable", "behind", "blocked", "has_hooks")
 
 
-def merge_verdict(kept: list[dict], pr: dict | None) -> Found:
+def merge_verdict(kept: list[dict], pr: dict | None,
+                  scan_lines=None, scan_fields=None) -> Found:
     if pr is not None and pr["state"] == "closed":
         # Closed without a merge instant (the merged
         # case is the landing verdict, judged before
@@ -30,9 +33,11 @@ def merge_verdict(kept: list[dict], pr: dict | None) -> Found:
                 "PR verify: the PR read stands closed with no "
                 "merge instant — the PR was closed unmerged, and "
                 "there is nothing to merge."
-            ],
+            ]
+            + list(scan_lines or []),
             status="FAIL",
-            fields={"state": "closed-unmerged", "runs": len(kept)},
+            fields={"state": "closed-unmerged", "runs": len(kept),
+                    **(scan_fields or {})},
         )
     lines: list[str] = []
     settled = [fact for fact in kept if fact["status"] == "completed"]
@@ -128,6 +133,8 @@ def merge_verdict(kept: list[dict], pr: dict | None) -> Found:
             "verdict can certify; re-read the PR before "
             "concluding."
         )
+    # The body-scan section (issue #787).
+    lines.extend(scan_lines or [])
     # The conjunction.
     if check_state == "green" and mergeable == "mergeable":
         state = "mergeable"
@@ -185,13 +192,15 @@ def merge_verdict(kept: list[dict], pr: dict | None) -> Found:
             "stands uncertified, named above; re-read and re-run."
         )
         status = "FAIL"
+    fields.update(scan_fields or {})
     fields["state"] = state
     fields["checks"] = check_state
     fields["mergeability"] = mergeable
     return Found(lines=lines, status=status, fields=fields)
 
 
-def landing_verdict(pr: dict, issue_payload: object | None) -> Found:
+def landing_verdict(pr: dict, issue_payload: object | None,
+                    scan_lines=None, scan_fields=None) -> Found:
     lines = [
         f"PR verify: the PR read stands closed with a merge "
         f"instant ({pr['merged_at']}) — the PR stands merged"
@@ -201,7 +210,8 @@ def landing_verdict(pr: dict, issue_payload: object | None) -> Found:
             else "."
         )
     ]
-    fields: dict = {"state": "landed", "merged_at": pr["merged_at"]}
+    fields: dict = {"state": "landed", "merged_at": pr["merged_at"],
+                    **(scan_fields or {})}
     status = "PASS"
     if issue_payload is not None:
         if not isinstance(issue_payload, dict) or not isinstance(
@@ -238,6 +248,9 @@ def landing_verdict(pr: dict, issue_payload: object | None) -> Found:
             "issue half stands unread; hand it (--issue-read) to "
             "verify the closure from the record."
         )
+    # The body-scan section (issue #787), as on
+    # the merge verdict.
+    lines.extend(scan_lines or [])
     lines.append(
         "PR verify: the remote branch's deletion is no connector "
         "read's field — it is verified through gh, the fallback "

@@ -52,6 +52,14 @@ The derivation is the skill's fixed rules, unchanged:
   stated separately and the merge verdict is their
   conjunction — settled green AND mergeable, or not
   mergeable, with every reason named;
+- the PR read's own text is body-scanned for the
+  phrases GitHub's auto-close parser acts on (issue
+  #787, ``statusprscan``): a closing keyword beside
+  an issue reference — negated or not, the parser
+  reads the keyword — is flagged on the verdict as
+  a named section, before merge; the scan flags and
+  never blocks, and where the read carries no body
+  it denominates itself unrun;
 - after the merge, the same command judges the
   landing from fresh reads: a PR read standing
   closed with a merge instant is the PR merged; an
