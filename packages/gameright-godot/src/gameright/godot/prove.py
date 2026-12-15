@@ -55,7 +55,9 @@ from gameright.prove.baselines import (
     _dupe_split,
     _load_cap_baseline,
     _write_cap_baseline,
+    _write_cap_baseline_at_landing,
     baseline_base_problems,
+    landing_claims,
 )
 
 # The demo's Bot script floor (BOT.md, via bot_gate_lib.SHIP_BYTES): a
@@ -103,6 +105,7 @@ def script_cap(
     save_baseline: str | None = None,
     allow_raise: tuple[str, str] | None = None,
     baseline_base: str | None = None,
+    landing_with: str | None = None,
 ) -> Found:
     """Duplicate .gd basenames, stray .gd files, oversize scripts.
 
@@ -145,6 +148,15 @@ def script_cap(
     also judged against — the base check of the same issue:
     upward moves since the ref must be covered by the raise
     records standing on the entries.
+
+    With `landing_with` naming the incoming ref of a merge,
+    the save is a landing derivation instead (issue #661),
+    file-cap's shape carried to this check through the shared
+    cap writer: the baseline is recomputed from this tree's
+    measurements judged against the union of the two
+    landings' recorded claims, so a sibling landing that
+    moved the same baseline is an ordinary event, not a
+    conflict to resolve by hand.
     """
     if limit < 0:
         return Found(
@@ -262,9 +274,30 @@ def script_cap(
     dupe_map = {name: list(paths) for name, paths in dupes}
     sliced = limit != SCRIPT_CAP_BYTES
     if save_baseline:
-        refused = _write_cap_baseline(
-            root, save_baseline, over_map, dupe_map, allowance=allow_raise
-        )
+        if landing_with is not None:
+            claims, problem = landing_claims(
+                root, save_baseline, landing_with
+            )
+            if problem:
+                return Found(
+                    lines=lines + [problem],
+                    status="FAIL",
+                    fields={
+                        **fields,
+                        "error": "landing-claims-unreadable",
+                        "baseline": save_baseline,
+                        "landing_with": landing_with,
+                    },
+                )
+            refused = _write_cap_baseline_at_landing(
+                root, save_baseline, over_map, dupe_map, claims,
+                allowance=allow_raise,
+            )
+        else:
+            refused = _write_cap_baseline(
+                root, save_baseline, over_map, dupe_map,
+                allowance=allow_raise,
+            )
         if refused:
             return Found(
                 lines=lines + refused + ["Nothing was written."],
@@ -275,25 +308,38 @@ def script_cap(
                     "baseline": save_baseline,
                 },
             )
-        lines.append(
-            f"baseline: wrote {len(over_map)} standing oversize "
-            f"script(s) and {len(dupe_map)} duplicate basename(s) "
-            f"to {save_baseline}"
-        )
+        if landing_with is not None:
+            lines.append(
+                f"baseline: re-derived at landing with "
+                f"{landing_with} — wrote {len(over_map)} standing "
+                f"oversize script(s) and {len(dupe_map)} duplicate "
+                f"basename(s) to {save_baseline} from the merged "
+                "tree's measurements, judged against the two "
+                "landings' recorded claims"
+            )
+        else:
+            lines.append(
+                f"baseline: wrote {len(over_map)} standing oversize "
+                f"script(s) and {len(dupe_map)} duplicate basename(s) "
+                f"to {save_baseline}"
+            )
         if stray:
             lines.append(
                 "The baseline does not cover stray files; the strays "
                 "above are not baselined and still fail."
             )
+        save_fields = {
+            **fields,
+            "baseline": save_baseline,
+            "baselined": len(over_map),
+            "dupes_baselined": len(dupe_map),
+        }
+        if landing_with is not None:
+            save_fields["landing_with"] = landing_with
         return Found(
             lines=lines,
             status="FAIL" if stray else "PASS",
-            fields={
-                **fields,
-                "baseline": save_baseline,
-                "baselined": len(over_map),
-                "dupes_baselined": len(dupe_map),
-            },
+            fields=save_fields,
         )
     baseline_rel = SCRIPT_CAP_BASELINE if baseline is None else baseline
     if baseline_base is not None and not baseline_rel:
@@ -632,10 +678,39 @@ def _raise_allowance(
     return (reason, issue), None
 
 
+def _landing_ref(
+    ctx, save_baseline: str | None
+) -> tuple[str | None, Found | None]:
+    """(ref, refusal) — the #661 landing flag, validated at the
+    command boundary: --landing-with names the incoming side
+    of the merge a baseline save lands with, and it only means
+    anything with --save-baseline (the derivation it selects
+    is a save). The generic half carries the same helper in
+    gameright.prove; the packages stay independent."""
+    ref = getattr(ctx.args, "landing_with", None) or None
+    if ref is None:
+        return None, None
+    if not save_baseline:
+        return None, Found(
+            lines=[
+                "--landing-with names the incoming ref a "
+                "baseline save is derived at landing with; "
+                "without --save-baseline there is no save for "
+                "it to derive. Nothing was written."
+            ],
+            status="FAIL",
+            fields={"error": "landing-without-save"},
+        )
+    return ref, None
+
+
 def script_cap_cmd(ctx) -> tuple[str, dict]:
     limit = int(getattr(ctx.args, "limit", SCRIPT_CAP_BYTES) or SCRIPT_CAP_BYTES)
     save_baseline = getattr(ctx.args, "save_baseline", None) or None
     allowance, refused = _raise_allowance(ctx, save_baseline)
+    if refused is not None:
+        return _emit(ctx, refused)
+    landing_with, refused = _landing_ref(ctx, save_baseline)
     if refused is not None:
         return _emit(ctx, refused)
     if save_baseline and limit != SCRIPT_CAP_BYTES:
@@ -663,6 +738,7 @@ def script_cap_cmd(ctx) -> tuple[str, dict]:
             save_baseline=save_baseline,
             allow_raise=allowance,
             baseline_base=getattr(ctx.args, "baseline_base", None) or None,
+            landing_with=landing_with,
         ),
     )
 

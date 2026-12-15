@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 131 commands · sha256: bc8cd8e7b225057f90a76895762fb6317680843d3e3d641fc591b66a24bd372d
+Producer: gameright 0.3.2 · registry: 131 commands · sha256: 0b458733648f3445bcfbbf02f7bebf11955f917fdfb0dc99cafd5cab969bf7e8
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -192,6 +192,7 @@ Arguments:
 - `--all` (flag) — List every doc, not only those at or over the limit.
 - `--baseline` (option, str) — Size baseline the tier judgement ratchets against (default design/docs-baseline.json when it stands; an empty value disables the ratchet).
 - `--save-baseline` (option, str) — Write the current over-budget docs, judged under the tree's prove-ruleset tiers, as a size baseline JSON here.
+- `--landing-with` (option, str) — With --save-baseline: derive the baseline at landing — the named ref is the incoming side of the merge (a branch, origin/main, MERGE_HEAD while a merge stands uncommitted); the baseline is recomputed from this tree's measurements judged against the union of the two landings' recorded claims, so a sibling landing that moved the same baseline is an ordinary event, not a conflict.
 - `--allow-raise` (option, str) — With --save-baseline: authorise the re-save's upward moves (a raised entry, a new entry) as deliberate; the reason is recorded on each raised entry beside its --raise-issue.
 - `--raise-issue` (option, str) — With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry.
 - `--baseline-base` (option, str) — Also judge the standing baseline against its version at this git ref: an entry that rose since the ref without a raise record standing on it fails the run.
@@ -244,6 +245,7 @@ Arguments:
 - `--limit` (option, int) — Override the cap in bytes for the --type type (requires --type).
 - `--baseline` (option, str) — Size baseline the verdict ratchets against (default design/file-cap-baseline.json when it stands; an empty value disables the ratchet).
 - `--save-baseline` (option, str) — Write the current over-cap files as a size baseline JSON here (the whole standing debt; takes no --type/--limit slice).
+- `--landing-with` (option, str) — With --save-baseline: derive the baseline at landing — the named ref is the incoming side of the merge (a branch, origin/main, MERGE_HEAD while a merge stands uncommitted); the baseline is recomputed from this tree's measurements judged against the union of the two landings' recorded claims, so a sibling landing that moved the same baseline is an ordinary event, not a conflict.
 - `--allow-raise` (option, str) — With --save-baseline: authorise the re-save's upward moves (a raised entry, a new entry, a dupe at more paths) as deliberate; the reason is recorded on each raised entry beside its --raise-issue.
 - `--raise-issue` (option, str) — With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry.
 - `--baseline-base` (option, str) — Also judge the standing baseline against its version at this git ref: an entry that rose since the ref without a raise record standing on it fails the run.
@@ -302,6 +304,7 @@ Arguments:
 - `--limit` (option, int, default 10000) — Size cap in bytes; a script at or over it fails (default 10000).
 - `--baseline` (option, str) — Cap baseline the verdict ratchets against (default design/script-cap-baseline.json when it stands; an empty value disables the ratchet).
 - `--save-baseline` (option, str) — Write the current oversize scripts and duplicate basenames as a cap baseline JSON here (the whole standing debt; takes no --limit override).
+- `--landing-with` (option, str) — With --save-baseline: derive the baseline at landing — the named ref is the incoming side of the merge (a branch, origin/main, MERGE_HEAD while a merge stands uncommitted); the baseline is recomputed from this tree's measurements judged against the union of the two landings' recorded claims, so a sibling landing that moved the same baseline is an ordinary event, not a conflict.
 - `--allow-raise` (option, str) — With --save-baseline: authorise the re-save's upward moves (a raised entry, a new entry, a dupe at more paths) as deliberate; the reason is recorded on each raised entry beside its --raise-issue.
 - `--raise-issue` (option, str) — With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry.
 - `--baseline-base` (option, str) — Also judge the standing baseline against its version at this git ref: an entry that rose since the ref without a raise record standing on it fails the run.
