@@ -295,7 +295,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 15015,
+    "bytes": 15566,
     "raises": [
       {
         "from": null,
@@ -313,6 +313,12 @@
         "from": 13627,
         "to": 15015,
         "reason": "merged tree: docs/skills.md carries both the install-and-adopt and triage-prove-failures sections",
+        "issue": "#583"
+      },
+      {
+        "from": 15015,
+        "to": 15566,
+        "reason": "docs/skills.md carries the merged sections of the landed sibling skills plus add-shot-flow; re-derived on the merged tree",
         "issue": "#583"
       }
     ]
