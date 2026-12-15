@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 145 commands · sha256: 202c6ca6face2edd5240078a0fde819d20a579b174dce2f354661ea4cb86d13e -->
+<!-- producer: gameright 0.3.2 · registry: 146 commands · sha256: 31848bf11c1bcc6ebe826abe0e6a2694f2da8dbd42da9a8f93ebd102e310b20f -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -268,6 +268,16 @@ RESULT INFO checked=0 roots=scripts,tools/data</pre>
 <p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
 <p class="label">Try it</p>
 <p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md">the godot docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-prove-triage" data-command="prove triage">
+<h3><code>gameright prove triage</code></h3>
+<p>Speciate a red prove umbrella (issue #728): run the umbrella the way the failure arrived, read each failing check&#x27;s own lines, and name every failure&#x27;s species over the closed four — real defect (the check names something the change set itself broke; a failed case likewise), baseline banking (a size check&#x27;s ratchet moved: stale entries bank on a plain re-save through the owning check&#x27;s --save-baseline, new and grown debt is unbaselined and banks only as a deliberate raise with --allow-raise/--raise-issue recorded), a stale generated surface (regenerate with the owning command, never hand-edit), or registry divergence (the tree&#x27;s generated catalog denominates commands this build&#x27;s registry does not carry, so this build lags the tree&#x27;s registry and its verdict cannot judge the change set — the tree build&#x27;s verdict judges). A failure no tell names is reported indeterminate with its lines carried and no remedy invented. Triage performs no remedy: it names the species and the remedy each prescribes, and the close-out is a whole-umbrella re-run.</p>
+<p class="label">What it produces</p>
+<p>The speciation of a red prove umbrella: the umbrella run the way the failure arrived, each failing check&#x27;s own lines read, and every failure named over the closed four species — real defect, baseline banking, stale generated surface, registry divergence (the tree&#x27;s catalog denominating commands this build does not carry, so its verdict cannot judge) — each with the remedy that species names, a failure no tell names reported indeterminate with its lines carried, and the close-out a whole-umbrella re-run.</p>
+<p class="label">Who it is for</p>
+<p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/prove.md">the prove docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
 </article>
 <article class="card" id="cmd-prove-unused" data-command="prove unused">
 <h3><code>gameright prove unused</code></h3>
