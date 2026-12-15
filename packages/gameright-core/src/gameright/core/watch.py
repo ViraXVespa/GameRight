@@ -53,7 +53,7 @@ def load_state(path: Path) -> tuple[dict, str]:
         return watchverdict.new_state(), f"the watch state at {path} cannot be read ({exc})"
     if not isinstance(data, dict) or not isinstance(data.get("registrations"), list):
         return watchverdict.new_state(), f"the watch state at {path} is not a watch state (no registrations list)"
-    for key, kind in (("runs", dict), ("suites", dict), ("fired", list)):
+    for key, kind in (("runs", dict), ("suites", dict), ("fired", list), ("mergeable", dict)):
         if not isinstance(data.get(key), kind):
             data[key] = kind()
     return data, ""
@@ -164,7 +164,11 @@ def reconcile(ctx) -> tuple[str, dict]:
     one saved check-runs read (the canonical
     ``get_check_runs`` output) for one registered PR and
     fire what it settles into the sink — the fallback for
-    a missed delivery or a down endpoint."""
+    a missed delivery or a down endpoint. A saved PR
+    read (--pr-read) rides along: its mergeable state
+    judges the event record's mergeable field, and a
+    settled-green PR standing conflicting fires the
+    named green-unmergeable transition here too."""
     repo, pr, problem = _repo_pr(ctx)
     if problem:
         return _refusal(ctx, [f"watch reconcile: {problem} Nothing was written."], "bad-registration")
@@ -183,13 +187,28 @@ def reconcile(ctx) -> tuple[str, dict]:
         payload = json.loads(Path(read_arg).expanduser().read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         return _refusal(ctx, [f"watch reconcile: the check-runs read at {read_arg} cannot be read ({exc})."], "bad-read")
-    events = watchverdict.apply_check_runs(state, repo, pr, payload)
+    pr_read = None
+    pr_arg = str(getattr(ctx.args, "pr_read", "") or "")
+    if pr_arg:
+        try:
+            pr_read = json.loads(Path(pr_arg).expanduser().read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            return _refusal(ctx, [f"watch reconcile: the PR read at {pr_arg} cannot be read ({exc})."], "bad-read")
+        if not isinstance(pr_read, dict):
+            return _refusal(ctx, [f"watch reconcile: the PR read at {pr_arg} is not a pull-request read (no object at its head)."], "bad-read")
+    events = watchverdict.apply_check_runs(state, repo, pr, payload, pr_read=pr_read)
     save_state(path, state)
     sink = str(getattr(ctx.args, "sink", "") or "")
     if events and sink:
         append_events(Path(sink).expanduser(), events)
     for event in events:
-        ctx.out.line(f"fires: {event['verdict']} for {repo} #{pr} at {event['head_sha']} (source: reconcile).")
+        if event.get("transition"):
+            ctx.out.line(
+                f"fires: {event['title']} for {repo} #{pr} at {event['head_sha']} "
+                f"(source: reconcile) — remedy: {event['remedy']}."
+            )
+        else:
+            ctx.out.line(f"fires: {event['verdict']} for {repo} #{pr} at {event['head_sha']} (source: reconcile).")
     if not events:
         ctx.out.line(
             f"watch reconcile: the read for {repo} #{pr} settles nothing new — "
@@ -198,4 +217,6 @@ def reconcile(ctx) -> tuple[str, dict]:
     fields = {"repo": repo, "pr": pr, "events": len(events)}
     if events:
         fields["verdict"] = events[-1]["verdict"]
+    if any(event.get("transition") for event in events):
+        fields["transition"] = watchverdict.UNMERGEABLE
     return "PASS", fields
