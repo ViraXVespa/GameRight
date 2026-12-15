@@ -417,7 +417,7 @@
   },
  {
     "path": "docs/skills.md",
-    "bytes": 29380,
+    "bytes": 29457,
     "raises": [
       {
         "from": null,
@@ -547,9 +547,21 @@
       },
       {
         "from": 29004,
+        "to": 29081,
+        "reason": "docs/skills.md carries the anchored-derivation wording of the #783 fix",
+        "issue": "#783"
+      },
+      {
+        "from": 29004,
         "to": 29380,
         "reason": "issue #734: the code-map landing sync's doc passages (docs/skills.md's reduced skill section, docs/watch.md's reconcile-act step and flag classes), banked at landing",
         "issue": "#734"
+      },
+      {
+        "from": 29380,
+        "to": 29457,
+        "reason": "docs/skills.md carries the anchored-derivation wording of the #783 fix",
+        "issue": "#783"
       }
     ]
   },
