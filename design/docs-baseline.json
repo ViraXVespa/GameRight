@@ -275,7 +275,7 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 68797,
+    "bytes": 69893,
     "raises": [
       {
         "from": 63392,
@@ -288,6 +288,12 @@
         "to": 68797,
         "reason": "Issue #551: docs/status.md gains the bot-status task-queue section",
         "issue": "#551"
+      },
+      {
+        "from": 68797,
+        "to": 69893,
+        "reason": "Issue #566: docs/status.md gains the packet's tool section in its field-by-field account",
+        "issue": "#566"
       }
     ]
   }
