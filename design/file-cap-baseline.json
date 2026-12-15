@@ -407,7 +407,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 36307,
+    "bytes": 36351,
     "raises": [
       {
         "from": 31698,
@@ -546,6 +546,12 @@
         "to": 36307,
         "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
         "issue": "#639"
+      },
+      {
+        "from": 36307,
+        "to": 36351,
+        "reason": "Issue #640: the caption-correspondence registration (prove definitions), its handler and layout entry (prove.py), and its MCP read classification line (core mcp.py) \u2014 additive growth on the three composition files this command must touch",
+        "issue": "#640"
       }
     ]
   },
@@ -2149,7 +2155,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 13601,
+    "bytes": 15264,
     "raises": [
       {
         "from": 10352,
@@ -2186,6 +2192,12 @@
         "to": 13601,
         "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
         "issue": "#661"
+      },
+      {
+        "from": 13601,
+        "to": 15264,
+        "reason": "Issue #640: the caption-correspondence registration (prove definitions), its handler and layout entry (prove.py), and its MCP read classification line (core mcp.py) \u2014 additive growth on the three composition files this command must touch",
+        "issue": "#640"
       }
     ]
   },
@@ -2261,7 +2273,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 18144,
+    "bytes": 18761,
     "raises": [
       {
         "from": 13871,
@@ -2298,6 +2310,12 @@
         "to": 18144,
         "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
         "issue": "#661"
+      },
+      {
+        "from": 18144,
+        "to": 18761,
+        "reason": "Issue #640: the caption-correspondence registration (prove definitions), its handler and layout entry (prove.py), and its MCP read classification line (core mcp.py) \u2014 additive growth on the three composition files this command must touch",
+        "issue": "#640"
       }
     ]
   },

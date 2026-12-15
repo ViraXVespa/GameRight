@@ -13,11 +13,13 @@ never a vacuous pass.
 """
 from __future__ import annotations
 
+import io
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
+from gameright.core import cli
 from gameright.prove.captioncorr import caption_correspondence
 
 
@@ -153,6 +155,40 @@ class CaptionCorrTests(unittest.TestCase):
         refused = caption_correspondence(self.page, bad)
         self.assertEqual(refused.status, "FAIL")
         self.assertEqual(refused.fields["error"], "denominations-unreadable")
+
+
+class DispatchTests(unittest.TestCase):
+    """The command dispatches through the CLI: the same surface
+    the shell and the build pipeline see."""
+
+    def run_cli(self, argv):
+        with tempfile.TemporaryDirectory() as log_root:
+            stream = io.StringIO()
+            code = cli.main(argv, stream=stream, log_root=Path(log_root))
+        return code, stream.getvalue().splitlines()
+
+    def test_caption_correspondence_dispatches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            page = write(root, "page.html", PAGE)
+            denom = write(root, "denom.json", json.dumps([
+                {"card": "a", "text": "Heading Body text over lines."},
+                {"card": "b", "text": "Inline bold word."},
+                {"card": "c", "text": ""},
+            ]))
+            code, lines = self.run_cli(
+                ["prove", "caption-correspondence", "--artefact", str(page),
+                 "--denominations", str(denom)])
+            self.assertEqual(code, 0)
+            self.assertTrue(lines[-1].startswith("RESULT PASS"))
+            failing = write(root, "fail.json", json.dumps(
+                [{"card": "c", "text": "The caption that should stand here"}]))
+            code, lines = self.run_cli(
+                ["prove", "caption-correspondence", "--artefact", str(page),
+                 "--denominations", str(failing), "--population"])
+            self.assertEqual(code, 1)
+            self.assertTrue(lines[-1].startswith("RESULT FAIL"))
+            self.assertIn("blank=1", lines[-1])
 
 
 if __name__ == "__main__":
