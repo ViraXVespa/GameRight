@@ -473,7 +473,7 @@
   },
  {
     "path": "docs/roadmaps.md",
-    "bytes": 26195,
+    "bytes": 26895,
     "raises": [
       {
         "from": 23840,
@@ -492,6 +492,12 @@
         "to": 26195,
         "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
         "issue": "#733"
+      },
+      {
+        "from": 26195,
+        "to": 26895,
+        "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
+        "issue": "#757"
       }
     ]
   },

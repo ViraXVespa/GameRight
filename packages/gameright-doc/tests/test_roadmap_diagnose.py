@@ -300,5 +300,142 @@ class DiagnoseTests(DiagnoseCase):
         self.assertIn("after the fix:", joined)
 
 
+# #757: the disagreement report names two classes distinctly —
+# the board-moved divergence (a lag, the sync bridge its
+# remedy, the diagnosis's one freshness-side failure) and the
+# denominated divergence (a standing lead on named evidence,
+# never a verdict input).
+AHEAD_SOURCE = """\
+milestones:
+  M1: Core
+
+items:
+  - id: programme-piece
+    title: Programme piece
+    milestone: M1
+    issue: 21
+    ahead: >-
+      two of the three batches stand landed; the issue
+      closes when the last batch lands
+    status: in-progress
+  - id: twin-piece
+    title: Twin piece
+    milestone: M1
+    issue: 22
+    status: in-progress
+"""
+
+DENOMINATED_ONLY_SOURCE = """\
+milestones:
+  M1: Core
+
+items:
+  - id: programme-piece
+    title: Programme piece
+    milestone: M1
+    issue: 21
+    ahead: >-
+      two of the three batches stand landed; the issue
+      closes when the last batch lands
+    status: in-progress
+"""
+
+
+def ahead_gh():
+    """AHEAD_SOURCE's board: both issues open — the
+    denominated item stands ahead on its mark, the unmarked
+    twin diverges the board-moved way."""
+    return FakeGh(
+        labelled={"milestone:M1": []},
+        views={
+            21: gh_issue(21, "OPEN", [], "Programme"),
+            22: gh_issue(22, "OPEN", [], "Twin"),
+        },
+    )
+
+
+class DenominatedDiagnoseTests(DiagnoseCase):
+    def setUp(self):
+        super().setUp()
+        self.write("design/roadmap.yaml", AHEAD_SOURCE)
+
+    def run_board(self, action, **opts):
+        opts.setdefault("repo", "Owner/Repo")
+        with mock.patch.object(
+            found_mod, "_gh", ahead_gh()
+        ), mock.patch.object(roadmap_mod, "_gh_on_path", lambda: True):
+            return self.roadmap(action, **opts)
+
+    def test_the_two_classes_are_named_distinctly(self):
+        self.run_board("render")
+        found = self.run_board("diagnose")
+        # The unmarked twin's divergence still fails the
+        # diagnosis, in the board-moved class's own words.
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["divergence"], 1)
+        self.assertEqual(found.fields["denominated"], 1)
+        self.assertEqual(found.fields["problems"], 0)
+        joined = "\n".join(found.lines)
+        self.assertIn(
+            "stored-vs-derived divergence — 1 item(s) store "
+            "a status the board has moved past:",
+            joined,
+        )
+        self.assertIn(
+            "- item twin-piece: stored 'in-progress' -> "
+            "derived 'planned'",
+            joined,
+        )
+        # The denominated item stands in its own section,
+        # with its evidence printed — and never in the
+        # divergence's.
+        self.assertIn(
+            "denominated divergence — 1 item(s) stand ahead "
+            "of the board on their denomination (standing, "
+            "named, not a defect):",
+            joined,
+        )
+        self.assertIn(
+            "- item programme-piece: stored 'in-progress' "
+            "stands ahead of the board's derived 'planned' "
+            "on its denomination: two of the three batches "
+            "stand landed; the issue closes when the last "
+            "batch lands",
+            joined,
+        )
+        self.assertNotIn(
+            "- item programme-piece: stored 'in-progress' -> "
+            "derived",
+            joined,
+        )
+
+    def test_a_denominated_tree_passes_and_fix_leaves_it(self):
+        self.write("design/roadmap.yaml", DENOMINATED_ONLY_SOURCE)
+        self.run_board("render")
+        found = self.run_board("diagnose")
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["divergence"], 0)
+        self.assertEqual(found.fields["denominated"], 1)
+        joined = "\n".join(found.lines)
+        self.assertIn(
+            "diagnosis: denominated divergence — 1 item(s) "
+            "stand ahead of the board on their denomination "
+            "(standing, named, not a defect)",
+            joined,
+        )
+        self.assertNotIn("the board has moved past", joined)
+        # No remedy this command performs is owed for a
+        # denominated state: --fix applies nothing and the
+        # stored status stands.
+        fixed = self.run_board("diagnose", fix=True)
+        self.assertEqual(fixed.status, "PASS")
+        self.assertIn(
+            "fix: nothing to apply", "\n".join(fixed.lines)
+        )
+        self.assertEqual(
+            self.stored_status("programme-piece"), "in-progress"
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
