@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 122 commands · sha256: b51b4493fb6f0db48d72909a251215cf5b1eeca8c0bd2a836e4cd34869135e6a
+Producer: gameright 0.3.2 · registry: 122 commands · sha256: 9a96962595a6d54ec31d766f5efe0fe28e6800fecbf97cfd3ab68e0134f8b696
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1242,7 +1242,7 @@ Arguments:
 
 ### `gameright status bot-status`
 
-The Refactorer's standing worklist for a tree: read the job table its constitution (protocol/refactorer.md) lays down, measure every job's punch list with the checks the table names (over-floor files and the sweep band, unconfessed duplicates, unmapped files, over-budget docs, the warnscan baseline), report whether main moved since the last measurement, and name the next job — one job, one change, then stop.
+The Refactorer's standing worklist for a tree: read the job table its constitution (protocol/refactorer.md) lays down, measure every job's punch list with the checks the table names (over-floor files and the sweep band, unconfessed duplicates, unmapped files, over-budget docs, the warnscan baseline), surface the tree's open task queue (design/tasks/) beside the jobs, report whether main moved since the last measurement, and name the next job — one job, one change, then stop.
 
 Arguments:
 

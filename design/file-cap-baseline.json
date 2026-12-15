@@ -1115,7 +1115,15 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/botstatus.py",
-    "bytes": 31198
+    "bytes": 38279,
+    "raises": [
+      {
+        "from": 31198,
+        "to": 38279,
+        "reason": "Issue #551: bot-status gains the task-queue section (the queue measure, its docstring record and the staged-brief disposition) and its tests",
+        "issue": "#551"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/casecoverage.py",
@@ -1207,7 +1215,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 12677,
+    "bytes": 12745,
     "raises": [
       {
         "from": 10352,
@@ -1232,6 +1240,12 @@
         "to": 12677,
         "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
         "issue": "#545"
+      },
+      {
+        "from": 12677,
+        "to": 12745,
+        "reason": "Issue #551: bot-status gains the task-queue section (the queue measure, its docstring record and the staged-brief disposition) and its tests",
+        "issue": "#551"
       }
     ]
   },
@@ -1309,7 +1323,15 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_botstatus.py",
-    "bytes": 18638
+    "bytes": 24910,
+    "raises": [
+      {
+        "from": 18638,
+        "to": 24910,
+        "reason": "Issue #551: bot-status gains the task-queue section (the queue measure, its docstring record and the staged-brief disposition) and its tests",
+        "issue": "#551"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/tests/test_casederive.py",

@@ -263,13 +263,19 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 67926,
+    "bytes": 68797,
     "raises": [
       {
         "from": 63392,
         "to": 67926,
         "reason": "Issue #538: docs/status.md gains the landing-check section",
         "issue": "#538"
+      },
+      {
+        "from": 67926,
+        "to": 68797,
+        "reason": "Issue #551: docs/status.md gains the bot-status task-queue section",
+        "issue": "#551"
       }
     ]
   }
