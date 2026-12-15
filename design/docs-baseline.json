@@ -357,7 +357,7 @@
  },
  {
     "path": "docs/skills.md",
-    "bytes": 27016,
+    "bytes": 27551,
     "raises": [
       {
         "from": null,
@@ -442,6 +442,12 @@
         "to": 27193,
         "reason": "docs/skills.md grows by the pack programme's measuring section \u2014 the #663 fixtures build's own documentation",
         "issue": "#663"
+      },
+      {
+        "from": 27016,
+        "to": 27551,
+        "reason": "docs/skills.md stacked growth at this merge: main's recorded claim (27,016, after #726/#729's docs work) plus #723's flow-gather-assembly contract paragraph (+535) \u2014 the merged file exceeds either side's claim by construction",
+        "issue": "#723"
       }
     ]
   },
