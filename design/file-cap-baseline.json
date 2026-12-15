@@ -309,7 +309,15 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/session.py",
-    "bytes": 13696
+    "bytes": 15090,
+    "raises": [
+      {
+        "from": 13696,
+        "to": 15090,
+        "reason": "Issue #550: session.py grows by the slice.py disposition recorded in its module docstring \u2014 the record is the change's deliverable",
+        "issue": "#550"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/setupproof.py",
@@ -833,7 +841,15 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 177294
+    "bytes": 179702,
+    "raises": [
+      {
+        "from": 177294,
+        "to": 179702,
+        "reason": "Issue #563: the roadmap check's stale-cause discrimination \u2014 the _stale_problem helper, the per-surface stored-state comparisons in _do_check, and the three pinning tests are the fix itself; docstring duplication was cut first (roadmap.py trimmed back ~500 bytes before banking)",
+        "issue": "#563"
+      }
+    ]
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap_doors.py",
@@ -881,7 +897,15 @@
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap.py",
-    "bytes": 107507
+    "bytes": 110626,
+    "raises": [
+      {
+        "from": 107507,
+        "to": 110626,
+        "reason": "Issue #563: the roadmap check's stale-cause discrimination \u2014 the _stale_problem helper, the per-surface stored-state comparisons in _do_check, and the three pinning tests are the fix itself; docstring duplication was cut first (roadmap.py trimmed back ~500 bytes before banking)",
+        "issue": "#563"
+      }
+    ]
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap_doors.py",
@@ -941,17 +965,31 @@
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/definitions/prove.py",
-    "bytes": 10216
+    "bytes": 11204,
+    "raises": [
+      {
+        "from": 10216,
+        "to": 11204,
+        "reason": "Issue #549: warnscan's run-selection surface (areas/list/repeat/out-md, scoped-save merge) lands in gates.py with its pins in test_gates.py and the new args in definitions/prove.py \u2014 the growth is the feature itself, in the files that already carry warnscan",
+        "issue": "#549"
+      }
+    ]
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/gates.py",
-    "bytes": 46284,
+    "bytes": 58209,
     "raises": [
       {
         "from": 46156,
         "to": 46284,
         "reason": "#580: the not-a-project token fix (2-line comment + longer field key in gates.py; the distinctness test pins in test_gates.py)",
         "issue": "#580"
+      },
+      {
+        "from": 46284,
+        "to": 58209,
+        "reason": "Issue #549: warnscan's run-selection surface (areas/list/repeat/out-md, scoped-save merge) lands in gates.py with its pins in test_gates.py and the new args in definitions/prove.py \u2014 the growth is the feature itself, in the files that already carry warnscan",
+        "issue": "#549"
       }
     ]
   },
@@ -993,13 +1031,19 @@
   },
   {
     "path": "packages/gameright-godot/tests/test_gates.py",
-    "bytes": 33000,
+    "bytes": 46204,
     "raises": [
       {
         "from": 32377,
         "to": 33000,
         "reason": "#580: the not-a-project token fix (2-line comment + longer field key in gates.py; the distinctness test pins in test_gates.py)",
         "issue": "#580"
+      },
+      {
+        "from": 33000,
+        "to": 46204,
+        "reason": "Issue #549: warnscan's run-selection surface (areas/list/repeat/out-md, scoped-save merge) lands in gates.py with its pins in test_gates.py and the new args in definitions/prove.py \u2014 the growth is the feature itself, in the files that already carry warnscan",
+        "issue": "#549"
       }
     ]
   },
@@ -1085,7 +1129,15 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
-    "bytes": 40614
+    "bytes": 41794,
+    "raises": [
+      {
+        "from": 40614,
+        "to": 41794,
+        "reason": "issue #561: the refusal remedy helper in baselines.py, the remedy field on filecap.py's refusal path, and the tests pinning the refusal's RESULT fields",
+        "issue": "#561"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/botstatus.py",
@@ -1251,7 +1303,15 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/filecap.py",
-    "bytes": 16143
+    "bytes": 16458,
+    "raises": [
+      {
+        "from": 16143,
+        "to": 16458,
+        "reason": "issue #561: the refusal remedy helper in baselines.py, the remedy field on filecap.py's refusal path, and the tests pinning the refusal's RESULT fields",
+        "issue": "#561"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/loadgraph.py",
@@ -1369,7 +1429,15 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_file_cap.py",
-    "bytes": 59172
+    "bytes": 61713,
+    "raises": [
+      {
+        "from": 59172,
+        "to": 61713,
+        "reason": "issue #561: the refusal remedy helper in baselines.py, the remedy field on filecap.py's refusal path, and the tests pinning the refusal's RESULT fields",
+        "issue": "#561"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/tests/test_parser_equivalence.py",

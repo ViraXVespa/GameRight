@@ -2437,6 +2437,73 @@ class DerivationSurfaceTests(TreeCase):
             found.lines,
         )
 
+    def test_check_names_board_movement_as_the_stale_cause(self):
+        # #563: artefacts rendered from the source as stored,
+        # then the board moves (here it simply becomes
+        # readable, with states the stored fallback disagrees
+        # with). The surfaces still agree with the source as
+        # stored, so the stale line names the board as the
+        # cause — the branch did nothing wrong, and rebase +
+        # re-render is the whole remedy.
+        with mock.patch.object(roadmap_mod, "_gh_on_path", lambda: False):
+            self.roadmap("render", repo="Owner/Repo")
+        found = self.run_action("check", derive_gh())
+        self.assertEqual(found.status, "FAIL")
+        joined = "\n".join(found.lines)
+        self.assertIn(
+            "ROADMAP.md is stale — the board moved under your branch",
+            joined,
+        )
+        self.assertIn("this change did not stale it", joined)
+        self.assertNotIn("your change staled the render", joined)
+
+    def test_check_names_own_source_change_as_the_stale_cause(self):
+        # #563: render live, then the branch's own source moves
+        # (an item's title — carried by the source under both
+        # the stored and the derived render). The surfaces now
+        # disagree with the source itself, so the stale line
+        # names the change as the cause.
+        self.run_action("render", derive_gh())
+        self.write(
+            "design/roadmap.yaml",
+            DERIVE_SOURCE.replace(
+                "title: Open piece", "title: Open piece renamed"
+            ),
+        )
+        found = self.run_action("check", derive_gh())
+        self.assertEqual(found.status, "FAIL")
+        joined = "\n".join(found.lines)
+        self.assertIn(
+            "ROADMAP.md is stale — your change staled the render",
+            joined,
+        )
+        self.assertIn("review the refreshed surfaces", joined)
+        self.assertNotIn("the board moved under your branch", joined)
+
+    def test_check_offline_stale_line_names_no_cause(self):
+        # #563: with the board unreadable the two causes cannot
+        # be told apart, so the stale line stays plain and the
+        # source-state note names the state the surfaces were
+        # judged against.
+        with mock.patch.object(roadmap_mod, "_gh_on_path", lambda: False):
+            self.roadmap("render", repo="Owner/Repo")
+            doc_path = self.root / "ROADMAP.md"
+            doc_path.write_text(
+                doc_path.read_text(encoding="utf-8") + "hand edit\n",
+                encoding="utf-8",
+            )
+            found = self.roadmap("check", repo="Owner/Repo")
+        self.assertEqual(found.status, "FAIL")
+        joined = "\n".join(found.lines)
+        self.assertIn(
+            "ROADMAP.md is stale: run `gameright doc roadmap render`",
+            joined,
+        )
+        self.assertNotIn("the board moved under your branch", joined)
+        self.assertNotIn("your change staled the render", joined)
+        self.assertIn("the derivation pass did not run", joined)
+        self.assertIn("UNMEASURED against the board", joined)
+
     def test_gh_unavailable_degrades_check_to_info(self):
         with mock.patch.object(roadmap_mod, "_gh_on_path", lambda: False):
             self.roadmap("render", repo="Owner/Repo")

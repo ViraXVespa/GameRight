@@ -753,6 +753,322 @@ class WarnscanScopedBaselineTests(unittest.TestCase):
             any("never diffed" in line for line in found.lines), found.lines)
 
 
+class WarnscanRunSelectionTests(unittest.TestCase):
+    """The run-selection surface (issue #549, the demo's --areas /
+    --list / --repeat / --out-md in this scan's own terms): the
+    scan's areas are its runs (import, boot) — selectable, listable,
+    repeatable — and the document output writes the findings as
+    Markdown. The scoped-baseline edge is pinned too: a partial
+    scan refreshes the areas it ran and keeps an existing
+    baseline's rows for the areas it did not. Runs are faked at
+    the _run_godot seam, like the scoped-baseline tests."""
+
+    IMPORT_WARN = (
+        "WARNING: unused local 'x' in function\n"
+        "   at: GDScript::reload (res://scripts/a.gd:12)\n"
+    )
+    IMPORT_WARN_2 = (
+        "WARNING: a different import warning\n"
+        "   at: GDScript::reload (res://scripts/b.gd:3)\n"
+    )
+    BOOT_WARN = "WARNING: boot-time wobble\n   at: f (res://main.gd:7)\n"
+    BOOT_ERROR = "ERROR: boot-time boom\n   at: f (res://main.gd:7)\n"
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.fake_exe = str(Path(__file__).resolve())
+
+    def _project(self, name="proj", *, main=True):
+        return make_project(Path(self._tmp.name) / name, main=main)
+
+    @staticmethod
+    def _run(text, exit_code=0):
+        return GodotRun(exit_code, False, 1, text, "")
+
+    def _scan(self, root, queue, **kw):
+        results = list(queue)
+        calls = []
+
+        def fake_run(exe, root_, argv, timeout):
+            calls.append(argv)
+            return results.pop(0)
+
+        with mock.patch.object(gates_mod, "_run_godot", side_effect=fake_run):
+            found = warnscan(root, godot=self.fake_exe, timeout=10, **kw)
+        return found, calls
+
+    def _no_run_scan(self, root, **kw):
+        with mock.patch.object(
+            gates_mod, "_run_godot", side_effect=AssertionError("ran Godot")
+        ):
+            return warnscan(root, godot=self.fake_exe, timeout=10, **kw)
+
+    # --list ------------------------------------------------------
+
+    def test_list_areas_names_both_and_runs_nothing(self):
+        root = self._project()
+        found = self._no_run_scan(root, list_areas=True)
+        self.assertEqual(found.status, "INFO", found.lines)
+        self.assertTrue(any(line.startswith("import —") for line in found.lines))
+        self.assertTrue(any(line.startswith("boot —") for line in found.lines))
+        self.assertFalse(any("will not run" in line for line in found.lines))
+
+    def test_list_areas_names_boot_unavailable_without_a_main_scene(self):
+        root = self._project(main=False)
+        found = self._no_run_scan(root, list_areas=True)
+        self.assertEqual(found.status, "INFO", found.lines)
+        self.assertTrue(
+            any("boot will not run on this tree" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_list_areas_via_the_cli(self):
+        root = self._project()
+        stream = io.StringIO()
+        rc = cli.main(
+            ["prove", "warnscan", "--list", "--root", str(root)],
+            stream=stream,
+            log_root=Path(self._tmp.name) / "_logs",
+        )
+        self.assertEqual(rc, 0, stream.getvalue())
+        self.assertIn("RESULT INFO", stream.getvalue())
+        self.assertIn("import —", stream.getvalue())
+
+    # --areas -----------------------------------------------------
+
+    def test_unknown_area_refuses_before_any_run(self):
+        root = self._project()
+        found = self._no_run_scan(root, areas="p3")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields["error"], "unknown-area")
+        self.assertTrue(any("p3" in line and "--list" in line
+                            for line in found.lines), found.lines)
+
+    def test_empty_areas_spec_refuses_before_any_run(self):
+        root = self._project()
+        found = self._no_run_scan(root, areas="")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields["error"], "unknown-area")
+
+    def test_areas_boot_only_never_runs_import(self):
+        root = self._project()
+        found, calls = self._scan(
+            root, [self._run(self.BOOT_WARN)], areas="boot")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(len(calls), 1)
+        self.assertNotIn("--import", calls[0])
+        self.assertEqual(found.fields["areas"], "boot")
+        self.assertEqual(found.fields["findings"], 1)
+        self.assertTrue(
+            any(line.startswith("areas: boot") for line in found.lines),
+            found.lines,
+        )
+
+    def test_areas_import_only_never_runs_boot(self):
+        root = self._project()
+        found, calls = self._scan(
+            root, [self._run(self.IMPORT_WARN)], areas="import")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(len(calls), 1)
+        self.assertIn("--import", calls[0])
+        self.assertEqual(found.fields["findings"], 1)
+
+    def test_boot_selected_without_a_main_scene_is_named_not_silent(self):
+        root = self._project(main=False)
+        found, calls = self._scan(root, [], areas="boot")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(calls, [])
+        self.assertTrue(
+            any("area boot did not run" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_scoped_diff_leaves_the_unrun_areas_rows_unjudged(self):
+        root = self._project()
+        baseline = root / "baseline.json"
+        baseline.write_text(json.dumps([
+            {"area": "import", "kind": "warning",
+             "norm": "WARNING: unused local 'x' in function",
+             "site": "res://scripts/a.gd:12"},
+            {"area": "boot", "kind": "warning",
+             "norm": "WARNING: boot-time wobble", "site": "res://main.gd:7"},
+        ]), encoding="utf-8")
+        found, _ = self._scan(
+            root, [self._run(self.IMPORT_WARN)],
+            areas="import", baseline=str(baseline))
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["fixed"], 0)
+        self.assertTrue(
+            any("not judged" in line and "boot" in line for line in found.lines),
+            found.lines,
+        )
+
+    # --repeat ----------------------------------------------------
+
+    def test_repeat_zero_refuses_before_any_run(self):
+        root = self._project()
+        found = self._no_run_scan(root, repeat=0)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields["error"], "bad-repeat")
+
+    def test_repeat_merges_and_tags_intermittent_findings(self):
+        root = self._project()
+        queue = [
+            self._run(""), self._run(self.BOOT_WARN),
+            self._run(""), self._run(""),
+            self._run(""), self._run(self.BOOT_WARN),
+        ]
+        found, calls = self._scan(root, queue, repeat=3)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(len(calls), 6)
+        self.assertEqual(found.fields["repeat"], 3)
+        self.assertEqual(found.fields["findings"], 1)
+        self.assertTrue(
+            any("intermittent: in 2 of 3 sweeps" in line for line in found.lines),
+            found.lines,
+        )
+        self.assertTrue(
+            any("0 finding(s) in every sweep, 1 intermittent" in line
+                for line in found.lines),
+            found.lines,
+        )
+
+    def test_repeat_hard_finding_in_one_sweep_fails(self):
+        root = self._project()
+        queue = [
+            self._run(""), self._run(""),
+            self._run(""), self._run(self.BOOT_ERROR),
+        ]
+        found, _ = self._scan(root, queue, repeat=2)
+        self.assertEqual(found.status, "FAIL", found.lines)
+
+    def test_repeat_fixed_only_when_absent_from_every_sweep(self):
+        root = self._project()
+        baseline = root / "baseline.json"
+        saved, _ = self._scan(
+            root, [self._run(""), self._run(self.BOOT_WARN)],
+            save_baseline=str(baseline))
+        self.assertEqual(saved.status, "PASS", saved.lines)
+        still_there, _ = self._scan(
+            root,
+            [self._run(""), self._run(self.BOOT_WARN),
+             self._run(""), self._run(""),
+             self._run(""), self._run("")],
+            repeat=3, baseline=str(baseline))
+        self.assertEqual(still_there.status, "PASS", still_there.lines)
+        self.assertEqual(still_there.fields["fixed"], 0)
+        self.assertEqual(still_there.fields["new"], 0)
+        gone, _ = self._scan(
+            root,
+            [self._run(""), self._run(""),
+             self._run(""), self._run("")],
+            repeat=2, baseline=str(baseline))
+        self.assertEqual(gone.status, "PASS", gone.lines)
+        self.assertEqual(gone.fields["fixed"], 1)
+
+    def test_repeat_save_unions_and_names_intermittent_rows(self):
+        root = self._project()
+        baseline = root / "baseline.json"
+        found, _ = self._scan(
+            root,
+            [self._run(""), self._run(self.BOOT_WARN),
+             self._run(""), self._run("")],
+            repeat=2, save_baseline=str(baseline))
+        self.assertEqual(found.status, "PASS", found.lines)
+        rows = json.loads(baseline.read_text(encoding="utf-8"))
+        self.assertTrue(any(r["area"] == "boot" for r in rows), rows)
+        self.assertTrue(
+            any("intermittent" in line and "stand in the baseline" in line
+                for line in found.lines),
+            found.lines,
+        )
+
+    # scoped --save-baseline --------------------------------------
+
+    def test_scoped_save_keeps_the_uncovered_areas_rows(self):
+        root = self._project()
+        baseline = root / "baseline.json"
+        saved, _ = self._scan(
+            root, [self._run(self.IMPORT_WARN), self._run(self.BOOT_WARN)],
+            save_baseline=str(baseline))
+        self.assertEqual(saved.status, "PASS", saved.lines)
+        found, _ = self._scan(
+            root, [self._run(self.IMPORT_WARN_2)],
+            areas="import", save_baseline=str(baseline))
+        self.assertEqual(found.status, "PASS", found.lines)
+        rows = json.loads(baseline.read_text(encoding="utf-8"))
+        boot_rows = [r for r in rows if r["area"] == "boot"]
+        import_rows = [r for r in rows if r["area"] == "import"]
+        self.assertEqual(len(boot_rows), 1, rows)
+        self.assertIn("boot-time wobble", boot_rows[0]["norm"])
+        self.assertEqual(len(import_rows), 1, rows)
+        self.assertIn("a different import warning", import_rows[0]["norm"])
+        self.assertTrue(
+            any("scoped save" in line and "kept from the existing baseline" in line
+                for line in found.lines),
+            found.lines,
+        )
+
+    def test_scoped_save_to_a_fresh_path_names_the_missing_areas(self):
+        root = self._project()
+        baseline = root / "baseline.json"
+        found, _ = self._scan(
+            root, [self._run(self.IMPORT_WARN)],
+            areas="import", save_baseline=str(baseline))
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertTrue(
+            any("scoped save" in line and "count as new" in line
+                for line in found.lines),
+            found.lines,
+        )
+
+    def test_scoped_save_over_an_unreadable_baseline_refuses(self):
+        root = self._project()
+        baseline = root / "baseline.json"
+        baseline.write_text("not json {", encoding="utf-8")
+        found, _ = self._scan(
+            root, [self._run(self.IMPORT_WARN)],
+            areas="import", save_baseline=str(baseline))
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertTrue(
+            any("Nothing was written" in line for line in found.lines),
+            found.lines,
+        )
+        self.assertEqual(
+            baseline.read_text(encoding="utf-8"), "not json {")
+
+    # --out-md ----------------------------------------------------
+
+    def test_out_md_writes_the_findings_document(self):
+        root = self._project()
+        doc = root / "findings.md"
+        found, _ = self._scan(
+            root, [self._run(""), self._run(self.BOOT_WARN)],
+            out_md=str(doc))
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["document"], str(doc))
+        text = doc.read_text(encoding="utf-8")
+        self.assertIn("# warnscan findings", text)
+        self.assertIn("verdict: PASS", text)
+        self.assertIn("boot-time wobble", text)
+
+    def test_out_md_through_a_file_fails_plainly(self):
+        root = self._project()
+        blocker = root / "blocker"
+        blocker.write_text("a file, not a folder", encoding="utf-8")
+        found, _ = self._scan(
+            root, [self._run(""), self._run("")],
+            out_md=str(blocker / "findings.md"))
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertTrue(
+            any("findings document could not be written" in line
+                for line in found.lines),
+            found.lines,
+        )
+        self.assertFalse(any("Traceback" in line for line in found.lines))
+
+
 class NegativeTimeoutTests(unittest.TestCase):
     """Round-14 audit F1 sweep: a negative --timeout was accepted
     and expired instantly, so a gate reported a timeout that never
