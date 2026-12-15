@@ -30,7 +30,6 @@ written from the packet, not from memory and re-derivation.
 style, two-space indents, no YAML library involved:
 
 ```yaml
-read: github
 repos:
   - acme/widgets
 requesters:
@@ -1339,6 +1338,91 @@ execution by declaration.
 
 ```
 gameright status landing-check --root ~/workspace/GameRight
+```
+
+## The orientation bundle: `gameright status orient`
+
+A worker briefed onto a tree it has never seen grounds
+itself the same way every time: what version is this,
+what must the next changelog entry be named against,
+which checks gate a landing here, and which prove
+rules are in force. Left to explore, it spends its
+first stretch of the run on `head`/`ls`/`cat` chains
+re-deriving facts the tree already declares — and the
+flow family's measurement (issue #552) is that a
+packet-fed agent runs zero exploratory reads beyond
+its packet. `gameright status orient` is the read that
+serves those facts as one bundle, derived fresh at
+brief time from the tree's own declared sources, each
+fact naming the source it stands on — the status
+packet's provenance discipline applied to the tree
+itself. The bundle is a read, never a file: it is
+derived at the run that asks, so it cannot freeze the
+way a hand-maintained copy does.
+
+The bundle carries three sections, each in one of
+three states. A section is **read** when its declared
+source stands and parses; **undeclared** when the
+tree declares no such source — a named absence, never
+an invented fact and never a failure on its own; and
+**unreadable** when a source the tree does declare
+cannot be read or parsed, its problems named. The
+run's own state follows: **served** (at least one
+section read, none unreadable) passes; **defective**
+(any declared source unreadable) fails; and a tree
+declaring none of the three sources is **refused**
+outright — there is no orientation to serve, and an
+empty bundle never passes vacuously.
+
+- **The version line and changelog state**, from the
+  changelog toolset's own machinery over the tree's
+  declared changelog: the current version (the newest
+  tag the changelog's base derivation accepts), the
+  declared mode (pooled or sequential), the pending
+  pool's count, and the label the pool derives —
+  which is the label the next entry must be named
+  against. The derivation's scope line prints with
+  it, so a label derived over fewer entries than the
+  pool holds says so on its face. Entry problems, or
+  a mode line that does not parse, withhold the
+  derived label: no derivation is served over a
+  partial pool.
+- **The landing declaration's check set**, resolved
+  exactly as `landing-check` resolves it — a
+  `--config` path first, then the `landing:` path in
+  `design/status.yaml`, then `design/landing.yaml` —
+  and parsed by the gate's own declaration parser.
+  The bundle serves each check's name and declared
+  command, in declaration order; the checks' fix
+  text is the gate's business, not the bundle's.
+  GameRight's own tree declares no landing set, so
+  its bundle names that absence rather than
+  inventing one.
+- **The prove rules in force**, from
+  `design/prove_rules.yaml` read by the prove
+  family's own ruleset reader: the declared checks
+  in declaration order, each with its enabled state
+  and classes; the docs-size limit and its per-kind
+  tiers; and the two standing baselines'
+  banked-entry counts — `design/file-cap-baseline.json`
+  (under the file cap the found module declares) and
+  `design/docs-baseline.json` — plus the declared
+  prove cases' count from `design/prove_cases.yaml`
+  when it stands. A tree with no declared ruleset
+  names the built-in defaults' home instead: the
+  rules in force are the prove package's own, cited
+  to their module, never copied into the bundle —
+  a copy would drift from the rules it cites.
+
+`--json` prints the bundle itself as JSON instead of
+the prose rendering, for a brief or a packet to carry
+verbatim. The command is classified **read** in the
+MCP access table: it executes nothing the tree
+declares, writes nothing anywhere, and is safe to
+serve to any briefed worker.
+
+```
+gameright status orient --root ~/workspace/GameRight
 ```
 
 ## The coordination project: the watching tree as a declared project

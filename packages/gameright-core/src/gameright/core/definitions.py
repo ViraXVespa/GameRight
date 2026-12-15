@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status lag-check``, ``status landing-check``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch serve``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch serve``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -402,7 +402,7 @@ def register(registry: Registry) -> None:
         Command(
             name="dispatch",
             group="status",
-            help="Render the brief for one dispatch record (--entry PATH): its authority quote resolves verbatim against its cited source in this run, and only then does the brief print — her words first, under their citation, then main's gloss under its own label. An own-direction entry (authority: none) renders labelled as such; an unresolved quote refuses, and no brief exists. Reads only.",
+            help="Render the brief for one dispatch record (--entry PATH): its authority quote resolves verbatim against its cited source in this run, and only then does the brief print. An own-direction entry (authority: none) renders labelled as such; an unresolved quote refuses, and no brief exists. Reads only.",
             handler="gameright.core.statusdispatch:dispatch_render",
             args=(
                 Arg(
@@ -446,7 +446,7 @@ def register(registry: Registry) -> None:
         Command(
             name="verify-check",
             group="status",
-            help="Verify the evidence records behind map-moving claims in the named sources (--claims, the claims: list, or the checkpoint): each claim must carry its evidence block (substrate, kind, provenance, instant). No block: unrecorded; partial: malformed. A re-readable substrate is re-read and its figures compared (mismatch: disagrees); an unreadable one leaves the claim unresolved, an unreachable one unreached. A flag-read claim where a rendered read exists is weak, labelled permanently. No claims: unverified, never a vacuous pass. Reads only.",
+            help="Verify the evidence records behind map-moving claims in the named sources (--claims, the claims: list, or the checkpoint): each claim must carry its evidence block (substrate, kind, provenance, instant). No block: unrecorded; partial: malformed. A re-readable substrate is re-read and its figures compared (mismatch: disagrees); an unreadable one leaves the claim unresolved, an unreachable one unreached. No claims: unverified, never a vacuous pass. Reads only.",
             handler="gameright.core.statusverify:verify_check",
             args=(
                 Arg(
@@ -492,7 +492,7 @@ def register(registry: Registry) -> None:
         Command(
             name="claims-check",
             group="status",
-            help="Read the claims ledger across the watched repos: every contributor-protocol §3 claim on every open issue, parsed in the §3 grammar, its liveness computed over 48 hours. No issue may stand under two live claims: a collision is named with both claimants and fails the run. A lapsed claim is flagged, never a failure; a malformed claim is named with its defect. Reads only.",
+            help="Read the claims ledger across the watched repos: every contributor-protocol §3 claim on every open issue, parsed in the §3 grammar, its liveness computed over 48 hours. A lapsed claim is flagged, never a failure; a malformed claim is named with its defect. Reads only.",
             handler="gameright.core.statusclaims:claims_check",
             args=(
                 Arg(
@@ -515,7 +515,7 @@ def register(registry: Registry) -> None:
         Command(
             name="decisions-check",
             group="status",
-            help="Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation — a date, and the ruling's verbatim or a pointer that resolves — and an Open entry whose subject stands decided, or whose cited issue stands closed, is stale. --issue owner/repo#N answers whether a ruling stands for one proposed card. An unread register or source is unverified, never a pass. Reads only.",
+            help="Verify the open-decisions register (--register PATH, or the decisions: path in design/status.yaml, or open-decisions.md at the root): a Decided entry must carry its citation and an Open entry whose subject stands decided, or whose cited issue stands closed, is stale. --issue owner/repo#N answers whether a ruling stands for one proposed card. An unread register or source is unverified, never a pass. Reads only.",
             handler="gameright.core.statusdecisions:decisions_check",
             args=(
                 Arg(
@@ -580,7 +580,7 @@ def register(registry: Registry) -> None:
         Command(
             name="receipts-check",
             group="status",
-            help="Check a receipts batch's coverage against the board it reports: the merges on the named repo(s) in the window (--since to --until, both inclusive) are derived from the board through gh, and every one must appear in the batch (--batch PATH, or - for stdin) in the checkable form — its PR number named as a PR. A merge the batch never names is missing; one it names only bare is ambiguous; one the board does not confirm is unconfirmed; an unread board leaves the run unverified, never complete. Reads only.",
+            help="Check a receipts batch's coverage against the board it reports: the merges on the named repo(s) in the window (--since to --until, both inclusive) are derived from the board through gh, and every one must appear in the batch (--batch PATH, or - for stdin) in the checkable form — its PR number named as a PR. An unread board leaves the run unverified, never complete. Reads only.",
             handler="gameright.core.statusreceipts:receipts_check",
             args=(
                 Arg(
@@ -629,7 +629,7 @@ def register(registry: Registry) -> None:
         Command(
             name="signal",
             group="status",
-            help="Print the go-signal for gated work, or refuse it in plain words: the registry is read fresh, and every gate naming the work (--work) must stand RELEASED with its releasing event cited, or carry the Author's cited Override — a WAITING or PARKED gate refuses, as does a defective registry. Shadow (the default) advises; binding makes the printed text the signal. Reads only.",
+            help="Print the go-signal for gated work, or refuse it in plain words: the registry is read fresh, and every gate naming the work (--work) must stand RELEASED with its releasing event cited, or carry the Author's cited Override — a WAITING or PARKED gate refuses, as does a defective registry. Reads only.",
             handler="gameright.core.statussignal:signal",
             args=(
                 Arg(
@@ -700,6 +700,33 @@ def register(registry: Registry) -> None:
                 Arg(
                     "config",
                     help="The landing declaration to run, named directly: overrides the configured landing: path and the design/landing.yaml default, and the status config is not loaded at all.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="orient",
+            group="status",
+            help="Serve the tree's orientation bundle: the facts a worker grounding itself needs, derived fresh from the tree's declared sources, each naming its source — the version line and changelog state (mode, pending pool, the derived label the next entry must carry), the landing declaration's check set, and the prove rules in force (ruleset, baselines, cases' count). An undeclared source is a named absence; an unreadable one fails the run; a tree declaring none is refused. --json prints the bundle as JSON. Reads only.",
+            handler="gameright.core.statusorient:orient",
+            args=(
+                Arg(
+                    "root",
+                    help="The tree to orient by (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "requester",
+                    help="Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its landing: path wins over the top-level one. Unused when --config names the declaration directly.",
+                ),
+                Arg(
+                    "config",
+                    help="The landing declaration to read, named directly: overrides the configured landing: path and the design/landing.yaml default, and the status config is not loaded at all.",
+                ),
+                Arg(
+                    "json",
+                    kind="flag",
+                    help="Print the bundle as JSON instead of the prose rendering — the machine form a packet assembly embeds.",
                 ),
             ),
         )

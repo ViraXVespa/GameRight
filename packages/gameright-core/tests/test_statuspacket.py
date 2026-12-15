@@ -1425,7 +1425,12 @@ class ConfigExampleTests(unittest.TestCase):
         # for rows-check's about entry, issue #522); the watch
         # still resolves to the rolling default below.
         self.assertEqual(config.mode, "")
-        self.assertEqual(config.read, "github")
+        # The example declares no top-level read either (its
+        # line paid for orient's about entry, issue #615);
+        # either level may declare it, stated in words on
+        # the about output's read line, and the watch below
+        # resolves to the checkout default.
+        self.assertEqual(config.read, "")
         self.assertEqual(config.read_repos, {})
         self.assertEqual(config.repos, ["acme/widgets"])
         # The example carries one profile (its second,
@@ -1447,13 +1452,13 @@ class ConfigExampleTests(unittest.TestCase):
         watch = statuspacket.resolve_watch(config, "hub", None, "")
         self.assertEqual(watch.mode, "rolling")
         self.assertEqual(watch.repos, hub.repos)
-        self.assertEqual(watch.read_for("acme/widgets"), "github")
+        self.assertEqual(watch.read_for("acme/widgets"), "checkout")
         # An unconfigured requester name watches the
         # default pool under the same defaults.
         watch = statuspacket.resolve_watch(config, "gadget-watch", None, "")
         self.assertEqual(watch.mode, "rolling")
         self.assertEqual(watch.repos, ["acme/widgets"])
-        self.assertEqual(watch.read_for("acme/widgets"), "github")
+        self.assertEqual(watch.read_for("acme/widgets"), "checkout")
 
     def test_about_prints_the_example_and_the_key_lines(self):
         registry = Registry()
