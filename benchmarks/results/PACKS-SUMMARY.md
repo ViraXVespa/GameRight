@@ -4,6 +4,35 @@ Rendered by `runner/packrecord.py render` from `packs.jsonl`. Do not edit by han
 
 Rows from tree builds are programme evidence only; public claims wait for released-version measurements (the #110/#188 bar). Medians are over completed runs at n>=3; below that the runs are listed, not summarised. The conjunction denomination (pack against the sum of its singles, per dimension) is `packrecord.py compare` over these rows.
 
+## Pack: full-flow
+
+### full-flow-composite — configuration: full-flow-modified
+
+- with-pack: 3 run(s); 0 of 3 runs complete.
+- singles: flow-gather-agent: 3 run(s); median total tokens 775246 over 3 completed runs.
+- singles: flow-gather-assembly: 3 run(s); 2 of 3 runs complete.
+- singles: flow-implement: 3 run(s); median total tokens 609273 over 3 completed runs.
+- singles: flow-prove: 3 run(s); median total tokens 414867 over 3 completed runs.
+- singles: flow-understand: 3 run(s); 2 of 3 runs complete.
+- singles: re-save-baseline: 3 run(s); median total tokens 463289 over 3 completed runs.
+- singles: run-landing-check: 3 run(s); median total tokens 250138 over 3 completed runs.
+- singles: verify-and-merge: 3 run(s); 1 of 3 runs complete.
+- singles: write-changelog-entry: 3 run(s); median total tokens 413508 over 3 completed runs.
+
+### full-flow-composite — configuration: unmodified
+
+- with-pack: 3 run(s); 0 of 3 runs complete.
+- without-pack: 3 run(s); 0 of 3 runs complete.
+- singles: flow-gather-agent: 3 run(s); median total tokens 812838 over 3 completed runs.
+- singles: flow-gather-assembly: 3 run(s); median total tokens 357207 over 3 completed runs.
+- singles: flow-implement: 3 run(s); median total tokens 663450 over 3 completed runs.
+- singles: flow-prove: 3 run(s); median total tokens 362044 over 3 completed runs.
+- singles: flow-understand: 3 run(s); median total tokens 415250 over 3 completed runs.
+- singles: re-save-baseline: 3 run(s); median total tokens 175951 over 3 completed runs.
+- singles: run-landing-check: 3 run(s); median total tokens 247553 over 3 completed runs.
+- singles: verify-and-merge: 3 run(s); 1 of 3 runs complete.
+- singles: write-changelog-entry: 3 run(s); 0 of 3 runs complete.
+
 ## Pack: landing
 
 ### landing-composite — configuration: landing-modified
@@ -44,6 +73,8 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 
 ## Drain (fixed probe set v1)
 
+- full-flow (resident): median total tokens 52462 over 6 runs; bleed incidents 0.
+- full-flow (absent): median total tokens 47669 over 3 runs; bleed incidents 0.
 - landing (resident): median total tokens 262980 over 6 runs; bleed incidents 0.
 - landing (absent): median total tokens 199521 over 3 runs; bleed incidents 0.
 - prove (resident): median total tokens 195361 over 6 runs; bleed incidents 0.
