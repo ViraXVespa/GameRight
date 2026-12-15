@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 122 commands · sha256: ba87bc442ca5c60211e405f4d5c3446259cfbf79a465fd9f06361d2607035a41
+Producer: gameright 0.3.2 · registry: 129 commands · sha256: 91145498d03f2226b4b8b71a0a5c1b6dcc37a7711e26dcadf3c9521b565da294
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1504,3 +1504,78 @@ Arguments:
 - `--task-file` (option, str) — A file holding the task text, read instead of --task.
 - `--run` (option, str) — The run's id: the run stands under flow-runs/<id>/ — continue that run (an awaiting understand is completed by naming its run with --approach), or start a new run under the id. Default: a fresh id from the instant.
 - `--approach` (option, str) — The approach file the agent session produced, deposited as the run's approach artefact and validated against the step's contract (present at the contracted path, non-empty).
+
+## watch — The PR watcher: register a PR and receive one event when its CI settles green or red, instead of polling.
+
+### `gameright watch about`
+
+Describe the watch phase group and list its commands.
+
+Arguments: none.
+
+### `gameright watch list`
+
+List the PR watcher's standing registrations and how many settled transitions stand fired on record, read from the watch state (--state). Reads only.
+
+Arguments:
+
+- `--state` (option, str) — The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory).
+
+### `gameright watch reconcile`
+
+The watcher's fallback: judge one saved check-runs read (--check-runs FILE, the canonical get_check_runs output) for one registered PR (--repo, --pr) through the same verdict core the webhook path uses, and append any settled event to the sink (--sink). For a missed delivery or a down endpoint, on the desk's own slow cadence — no part of the watcher polls. A read that settles nothing new (unsettled, or its verdict already fired) fires nothing and says so. Writes the watch state (--state) and the sink.
+
+Arguments:
+
+- `--repo` (option, str) — The repo, as OWNER/REPO.
+- `--pr` (option, int) — The registered PR the read belongs to.
+- `--check-runs` (option, str) — A file holding the check-runs read (JSON, the get_check_runs shape: a check_runs list).
+- `--state` (option, str) — The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory).
+- `--sink` (option, str) — The event sink file to append settled events to (JSON lines).
+
+### `gameright watch register`
+
+Register a PR with the PR watcher: repo (--repo OWNER/REPO), PR number (--pr) and the event's destination (--destination — the desk, chat or queue that will act on the settled event); --branch records the PR's head branch, the fallback the watcher resolves a delivery by when its payload names no PR. Registration is part of the flow: an agent that opens or takes up a PR registers its watch, and the settled event — green, or red naming the failing runs — goes to the destination exactly once per settled transition. Writes the watch state (--state, or $GAMERIGHT_WATCH_STATE, or the default under the user's state directory).
+
+Arguments:
+
+- `--repo` (option, str) — The repo, as OWNER/REPO.
+- `--pr` (option, int) — The PR number to watch.
+- `--destination` (option, str) — Where the settled event goes: the owning desk, chat or queue, named as the destination's consumer names it.
+- `--branch` (option, str) — The PR's head branch: the fallback resolution when a delivery's payload names no PR.
+- `--state` (option, str) — The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory).
+
+### `gameright watch serve`
+
+Run the PR watcher's webhook endpoint until stopped: a stdlib HTTP service (--host, --port) that verifies each delivery's signature against the watch secret ($GAMERIGHT_WATCH_SECRET, or --secret-file outside the repo — never the state file, never printed, and the service refuses to start without one), folds check_run/check_suite payloads into the watch state (--state), and appends each settled transition's event record to the sink (--sink, default watch-events.jsonl beside the state). Expose it through a public HTTPS front door (Tailscale Funnel in the documented setup, docs/watch.md) and point the repo's GitHub webhook at it. Local only: it executes a server and writes state and sink, and MCP refuses it.
+
+Arguments:
+
+- `--host` (option, str) — Interface to bind (default: 127.0.0.1 — the front door is the public face).
+- `--port` (option, int, default 8765) — Port to listen on (default: 8765).
+- `--state` (option, str) — The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory).
+- `--sink` (option, str) — The event sink file (default: watch-events.jsonl beside the state file).
+- `--secret-file` (option, str) — A file holding the webhook secret, read when $GAMERIGHT_WATCH_SECRET is unset. Keep it outside the repo.
+
+### `gameright watch unregister`
+
+Remove a PR's registration from the PR watcher (--repo, --pr): no further events fire for it. A PR that was never registered refuses in plain words. Writes the watch state (--state).
+
+Arguments:
+
+- `--repo` (option, str) — The repo, as OWNER/REPO.
+- `--pr` (option, int) — The PR number to stop watching.
+- `--state` (option, str) — The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory).
+
+### `gameright watch verdict`
+
+Replay one recorded webhook payload (--payload FILE, --event check_run|check_suite) at the watcher's verdict core over a throwaway state seeded from --repo/--pr, and print what it settles: held, or the event record it fires. The debugging door the fixture tests use; a single delivery rarely carries a whole settled state, so replay a sequence to see the fire. With --signature (the delivery's X-Hub-Signature-256 value), the payload's raw bytes are verified against $GAMERIGHT_WATCH_SECRET first. Writes nothing.
+
+Arguments:
+
+- `--payload` (option, str) — A file holding one recorded webhook payload (JSON).
+- `--event` (option, str) — The delivery's event type: check_run or check_suite.
+- `--repo` (option, str) — The repo to seed the throwaway registration with, as OWNER/REPO.
+- `--pr` (option, int) — The PR number to seed the throwaway registration with.
+- `--destination` (option, str) — The seeded registration's destination (default: 'verdict').
+- `--signature` (option, str) — The delivery's X-Hub-Signature-256 header value; when given, the payload is verified against $GAMERIGHT_WATCH_SECRET before it is judged.

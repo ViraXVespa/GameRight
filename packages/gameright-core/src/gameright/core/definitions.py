@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status lag-check``, ``status landing-check``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status gauges-check``, ``status receipts-check``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status decisions-check``, ``status lag-check``, ``status landing-check``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch serve``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -900,6 +900,92 @@ def register(registry: Registry) -> None:
                     default=120,
                     help="Seconds allowed per prove case (default 120).",
                 ),
+            ),
+        )
+    )
+    register_about(registry, "watch")
+    registry.register(
+        Command(
+            name="register",
+            group="watch",
+            help="Register a PR with the PR watcher: repo (--repo OWNER/REPO), PR number (--pr) and the event's destination (--destination — the desk, chat or queue that will act on the settled event); --branch records the PR's head branch, the fallback the watcher resolves a delivery by when its payload names no PR. Registration is part of the flow: an agent that opens or takes up a PR registers its watch, and the settled event — green, or red naming the failing runs — goes to the destination exactly once per settled transition. Writes the watch state (--state, or $GAMERIGHT_WATCH_STATE, or the default under the user's state directory).",
+            handler="gameright.core.watch:register",
+            args=(
+                Arg("repo", help="The repo, as OWNER/REPO."),
+                Arg("pr", type="int", help="The PR number to watch."),
+                Arg("destination", help="Where the settled event goes: the owning desk, chat or queue, named as the destination's consumer names it."),
+                Arg("branch", help="The PR's head branch: the fallback resolution when a delivery's payload names no PR."),
+                Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="unregister",
+            group="watch",
+            help="Remove a PR's registration from the PR watcher (--repo, --pr): no further events fire for it. A PR that was never registered refuses in plain words. Writes the watch state (--state).",
+            handler="gameright.core.watch:unregister",
+            args=(
+                Arg("repo", help="The repo, as OWNER/REPO."),
+                Arg("pr", type="int", help="The PR number to stop watching."),
+                Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="list",
+            group="watch",
+            help="List the PR watcher's standing registrations and how many settled transitions stand fired on record, read from the watch state (--state). Reads only.",
+            handler="gameright.core.watch:registrations",
+            args=(
+                Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="verdict",
+            group="watch",
+            help="Replay one recorded webhook payload (--payload FILE, --event check_run|check_suite) at the watcher's verdict core over a throwaway state seeded from --repo/--pr, and print what it settles: held, or the event record it fires. The debugging door the fixture tests use; a single delivery rarely carries a whole settled state, so replay a sequence to see the fire. With --signature (the delivery's X-Hub-Signature-256 value), the payload's raw bytes are verified against $GAMERIGHT_WATCH_SECRET first. Writes nothing.",
+            handler="gameright.core.watchserve:verdict",
+            args=(
+                Arg("payload", help="A file holding one recorded webhook payload (JSON)."),
+                Arg("event", help="The delivery's event type: check_run or check_suite."),
+                Arg("repo", help="The repo to seed the throwaway registration with, as OWNER/REPO."),
+                Arg("pr", type="int", help="The PR number to seed the throwaway registration with."),
+                Arg("destination", help="The seeded registration's destination (default: 'verdict')."),
+                Arg("signature", help="The delivery's X-Hub-Signature-256 header value; when given, the payload is verified against $GAMERIGHT_WATCH_SECRET before it is judged."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="reconcile",
+            group="watch",
+            help="The watcher's fallback: judge one saved check-runs read (--check-runs FILE, the canonical get_check_runs output) for one registered PR (--repo, --pr) through the same verdict core the webhook path uses, and append any settled event to the sink (--sink). For a missed delivery or a down endpoint, on the desk's own slow cadence — no part of the watcher polls. A read that settles nothing new (unsettled, or its verdict already fired) fires nothing and says so. Writes the watch state (--state) and the sink.",
+            handler="gameright.core.watch:reconcile",
+            args=(
+                Arg("repo", help="The repo, as OWNER/REPO."),
+                Arg("pr", type="int", help="The registered PR the read belongs to."),
+                Arg("check-runs", help="A file holding the check-runs read (JSON, the get_check_runs shape: a check_runs list)."),
+                Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
+                Arg("sink", help="The event sink file to append settled events to (JSON lines)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="serve",
+            group="watch",
+            help="Run the PR watcher's webhook endpoint until stopped: a stdlib HTTP service (--host, --port) that verifies each delivery's signature against the watch secret ($GAMERIGHT_WATCH_SECRET, or --secret-file outside the repo — never the state file, never printed, and the service refuses to start without one), folds check_run/check_suite payloads into the watch state (--state), and appends each settled transition's event record to the sink (--sink, default watch-events.jsonl beside the state). Expose it through a public HTTPS front door (Tailscale Funnel in the documented setup, docs/watch.md) and point the repo's GitHub webhook at it. Local only: it executes a server and writes state and sink, and MCP refuses it.",
+            handler="gameright.core.watchserve:serve",
+            args=(
+                Arg("host", help="Interface to bind (default: 127.0.0.1 — the front door is the public face)."),
+                Arg("port", type="int", default=8765, help="Port to listen on (default: 8765)."),
+                Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
+                Arg("sink", help="The event sink file (default: watch-events.jsonl beside the state file)."),
+                Arg("secret-file", help="A file holding the webhook secret, read when $GAMERIGHT_WATCH_SECRET is unset. Keep it outside the repo."),
             ),
         )
     )
