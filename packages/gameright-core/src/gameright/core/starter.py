@@ -1392,6 +1392,11 @@ def _prove_rules_text() -> str:
 #                    verdict line carries them
 #   limit: N         docs-size only: its byte limit for
 #                    this tree
+#   allow: [...]     diff-drift only: file|symbol pairs the
+#                    check does not report — a surviving
+#                    naming the tree knows is deliberate (a
+#                    test fixture naming the old form to
+#                    reject it)
 #   tiers:           docs-size only: named budgets by kind
 #                    of doc — each tier a mapping with its
 #                    own limit and the path patterns (when:)
@@ -1422,6 +1427,12 @@ checks:
   file-cap:
   script-cap:
   gd-load:
+  diff-drift:
+    classes: [drift]
+  diff-claim:
+    classes: [claim]
+  diff-stale:
+    classes: [stale]
   selftests:
 """
 
