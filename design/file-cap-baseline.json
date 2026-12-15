@@ -312,10 +312,9 @@
   ]
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/deps.py",
-  "bytes": 22055,
-  "raises": []
- },
+    "path": "packages/gameright-core/src/gameright/core/deps.py",
+    "bytes": 22055
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/flowcheck.py",
   "bytes": 48527,
@@ -791,25 +790,21 @@
   ]
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/statusdecisions.py",
-  "bytes": 56536,
-  "raises": []
- },
+    "path": "packages/gameright-core/src/gameright/core/statusdecisions.py",
+    "bytes": 56536
+  },
  {
-  "path": "packages/gameright-core/src/gameright/core/statusdispatch.py",
-  "bytes": 37889,
-  "raises": []
- },
+    "path": "packages/gameright-core/src/gameright/core/statusdispatch.py",
+    "bytes": 37889
+  },
  {
-  "path": "packages/gameright-core/src/gameright/core/statusgates.py",
-  "bytes": 19976,
-  "raises": []
- },
+    "path": "packages/gameright-core/src/gameright/core/statusgates.py",
+    "bytes": 19976
+  },
  {
-  "path": "packages/gameright-core/src/gameright/core/statusgauges.py",
-  "bytes": 30954,
-  "raises": []
- },
+    "path": "packages/gameright-core/src/gameright/core/statusgauges.py",
+    "bytes": 30954
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/statuslanding.py",
   "bytes": 31361,
@@ -835,10 +830,9 @@
   ]
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/statusmechanism.py",
-  "bytes": 37684,
-  "raises": []
- },
+    "path": "packages/gameright-core/src/gameright/core/statusmechanism.py",
+    "bytes": 37684
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/statusorient.py",
   "bytes": 22690,
@@ -984,10 +978,9 @@
   ]
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/statusrows.py",
-  "bytes": 25732,
-  "raises": []
- },
+    "path": "packages/gameright-core/src/gameright/core/statusrows.py",
+    "bytes": 25732
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/statusscripture.py",
   "bytes": 31693,
@@ -1001,15 +994,13 @@
   ]
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/statussignal.py",
-  "bytes": 13251,
-  "raises": []
- },
+    "path": "packages/gameright-core/src/gameright/core/statussignal.py",
+    "bytes": 13251
+  },
  {
-  "path": "packages/gameright-core/src/gameright/core/statusverify.py",
-  "bytes": 26214,
-  "raises": []
- },
+    "path": "packages/gameright-core/src/gameright/core/statusverify.py",
+    "bytes": 26214
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/watch.py",
   "bytes": 10200,
@@ -1425,20 +1416,17 @@
   ]
  },
  {
-  "path": "packages/gameright-core/tests/test_found.py",
-  "bytes": 37498,
-  "raises": []
- },
+    "path": "packages/gameright-core/tests/test_found.py",
+    "bytes": 37498
+  },
  {
-  "path": "packages/gameright-core/tests/test_generate.py",
-  "bytes": 15593,
-  "raises": []
- },
+    "path": "packages/gameright-core/tests/test_generate.py",
+    "bytes": 15593
+  },
  {
-  "path": "packages/gameright-core/tests/test_mcp.py",
-  "bytes": 19157,
-  "raises": []
- },
+    "path": "packages/gameright-core/tests/test_mcp.py",
+    "bytes": 19157
+  },
  {
   "path": "packages/gameright-core/tests/test_routedrift.py",
   "bytes": 15667,
@@ -1566,20 +1554,17 @@
   ]
  },
  {
-  "path": "packages/gameright-core/tests/test_statusdecisions.py",
-  "bytes": 21492,
-  "raises": []
- },
+    "path": "packages/gameright-core/tests/test_statusdecisions.py",
+    "bytes": 21492
+  },
  {
-  "path": "packages/gameright-core/tests/test_statusdispatch.py",
-  "bytes": 20851,
-  "raises": []
- },
+    "path": "packages/gameright-core/tests/test_statusdispatch.py",
+    "bytes": 20851
+  },
  {
-  "path": "packages/gameright-core/tests/test_statusgates.py",
-  "bytes": 15066,
-  "raises": []
- },
+    "path": "packages/gameright-core/tests/test_statusgates.py",
+    "bytes": 15066
+  },
  {
   "path": "packages/gameright-core/tests/test_statusgauges.py",
   "bytes": 24864,
@@ -1719,10 +1704,9 @@
   ]
  },
  {
-  "path": "packages/gameright-core/tests/test_statusrows.py",
-  "bytes": 17430,
-  "raises": []
- },
+    "path": "packages/gameright-core/tests/test_statusrows.py",
+    "bytes": 17430
+  },
  {
   "path": "packages/gameright-core/tests/test_statusscripture.py",
   "bytes": 12055,
@@ -1742,15 +1726,13 @@
   ]
  },
  {
-  "path": "packages/gameright-core/tests/test_statussignal.py",
-  "bytes": 12857,
-  "raises": []
- },
+    "path": "packages/gameright-core/tests/test_statussignal.py",
+    "bytes": 12857
+  },
  {
-  "path": "packages/gameright-core/tests/test_statusverify.py",
-  "bytes": 14553,
-  "raises": []
- },
+    "path": "packages/gameright-core/tests/test_statusverify.py",
+    "bytes": 14553
+  },
  {
   "path": "packages/gameright-core/tests/test_watch.py",
   "bytes": 14948,
@@ -1830,15 +1812,13 @@
   ]
  },
  {
-  "path": "packages/gameright-doc/src/gameright/doc/patch.py",
-  "bytes": 19910,
-  "raises": []
- },
+    "path": "packages/gameright-doc/src/gameright/doc/patch.py",
+    "bytes": 19910
+  },
  {
-  "path": "packages/gameright-doc/src/gameright/doc/prune.py",
-  "bytes": 12294,
-  "raises": []
- },
+    "path": "packages/gameright-doc/src/gameright/doc/prune.py",
+    "bytes": 12294
+  },
  {
   "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
   "bytes": 189410,
@@ -1870,35 +1850,29 @@
   ]
  },
  {
-  "path": "packages/gameright-doc/src/gameright/doc/roadmap_doors.py",
-  "bytes": 13563,
-  "raises": []
- },
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap_doors.py",
+    "bytes": 13563
+  },
  {
-  "path": "packages/gameright-doc/src/gameright/doc/roadmap_labels.py",
-  "bytes": 11857,
-  "raises": []
- },
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap_labels.py",
+    "bytes": 11857
+  },
  {
-  "path": "packages/gameright-doc/src/gameright/doc/roadmap_rows.py",
-  "bytes": 11735,
-  "raises": []
- },
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap_rows.py",
+    "bytes": 11735
+  },
  {
-  "path": "packages/gameright-doc/src/gameright/doc/scaffold.py",
-  "bytes": 25773,
-  "raises": []
- },
+    "path": "packages/gameright-doc/src/gameright/doc/scaffold.py",
+    "bytes": 25773
+  },
  {
-  "path": "packages/gameright-doc/src/gameright/doc/tasks.py",
-  "bytes": 28745,
-  "raises": []
- },
+    "path": "packages/gameright-doc/src/gameright/doc/tasks.py",
+    "bytes": 28745
+  },
  {
-  "path": "packages/gameright-doc/src/gameright/doc/tunables.py",
-  "bytes": 21780,
-  "raises": []
- },
+    "path": "packages/gameright-doc/src/gameright/doc/tunables.py",
+    "bytes": 21780
+  },
  {
   "path": "packages/gameright-doc/tests/test_codemap.py",
   "bytes": 42496,
@@ -1912,15 +1886,13 @@
   ]
  },
  {
-  "path": "packages/gameright-doc/tests/test_doc.py",
-  "bytes": 52476,
-  "raises": []
- },
+    "path": "packages/gameright-doc/tests/test_doc.py",
+    "bytes": 52476
+  },
  {
-  "path": "packages/gameright-doc/tests/test_prune.py",
-  "bytes": 10075,
-  "raises": []
- },
+    "path": "packages/gameright-doc/tests/test_prune.py",
+    "bytes": 10075
+  },
  {
   "path": "packages/gameright-doc/tests/test_roadmap.py",
   "bytes": 117070,
@@ -1946,75 +1918,61 @@
   ]
  },
  {
-  "path": "packages/gameright-doc/tests/test_roadmap_doors.py",
-  "bytes": 16499,
-  "raises": []
- },
+    "path": "packages/gameright-doc/tests/test_roadmap_doors.py",
+    "bytes": 16499
+  },
  {
-  "path": "packages/gameright-doc/tests/test_roadmap_labels.py",
-  "bytes": 16208,
-  "raises": []
- },
+    "path": "packages/gameright-doc/tests/test_roadmap_labels.py",
+    "bytes": 16208
+  },
  {
-  "path": "packages/gameright-doc/tests/test_roadmap_packet_parity.py",
-  "bytes": 11013,
-  "raises": []
- },
+    "path": "packages/gameright-doc/tests/test_roadmap_packet_parity.py",
+    "bytes": 11013
+  },
  {
-  "path": "packages/gameright-doc/tests/test_roadmap_rows.py",
-  "bytes": 17026,
-  "raises": []
- },
+    "path": "packages/gameright-doc/tests/test_roadmap_rows.py",
+    "bytes": 17026
+  },
  {
-  "path": "packages/gameright-doc/tests/test_scaffold.py",
-  "bytes": 19503,
-  "raises": []
- },
+    "path": "packages/gameright-doc/tests/test_scaffold.py",
+    "bytes": 19503
+  },
  {
-  "path": "packages/gameright-godot-shot/src/gameright/godot_shot/definitions.py",
-  "bytes": 11914,
-  "raises": []
- },
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/definitions.py",
+    "bytes": 11914
+  },
  {
-  "path": "packages/gameright-godot-shot/src/gameright/godot_shot/driver.py",
-  "bytes": 19637,
-  "raises": []
- },
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/driver.py",
+    "bytes": 19637
+  },
  {
-  "path": "packages/gameright-godot-shot/src/gameright/godot_shot/flows.py",
-  "bytes": 37259,
-  "raises": []
- },
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/flows.py",
+    "bytes": 37259
+  },
  {
-  "path": "packages/gameright-godot-shot/src/gameright/godot_shot/images.py",
-  "bytes": 50630,
-  "raises": []
- },
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/images.py",
+    "bytes": 50630
+  },
  {
-  "path": "packages/gameright-godot-shot/src/gameright/godot_shot/imgops.py",
-  "bytes": 14081,
-  "raises": []
- },
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/imgops.py",
+    "bytes": 14081
+  },
  {
-  "path": "packages/gameright-godot-shot/src/gameright/godot_shot/pngimg.py",
-  "bytes": 10523,
-  "raises": []
- },
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/pngimg.py",
+    "bytes": 10523
+  },
  {
-  "path": "packages/gameright-godot-shot/src/gameright/godot_shot/record.py",
-  "bytes": 55387,
-  "raises": []
- },
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/record.py",
+    "bytes": 55387
+  },
  {
-  "path": "packages/gameright-godot-shot/tests/test_shot.py",
-  "bytes": 37719,
-  "raises": []
- },
+    "path": "packages/gameright-godot-shot/tests/test_shot.py",
+    "bytes": 37719
+  },
  {
-  "path": "packages/gameright-godot-shot/tests/test_shot2.py",
-  "bytes": 139581,
-  "raises": []
- },
+    "path": "packages/gameright-godot-shot/tests/test_shot2.py",
+    "bytes": 139581
+  },
  {
   "path": "packages/gameright-godot/src/gameright/godot/definitions/prove.py",
   "bytes": 11632,
@@ -2052,15 +2010,13 @@
   ]
  },
  {
-  "path": "packages/gameright-godot/src/gameright/godot/lint.py",
-  "bytes": 65309,
-  "raises": []
- },
+    "path": "packages/gameright-godot/src/gameright/godot/lint.py",
+    "bytes": 65309
+  },
  {
-  "path": "packages/gameright-godot/src/gameright/godot/look.py",
-  "bytes": 10835,
-  "raises": []
- },
+    "path": "packages/gameright-godot/src/gameright/godot/look.py",
+    "bytes": 10835
+  },
  {
   "path": "packages/gameright-godot/src/gameright/godot/prove.py",
   "bytes": 31079,
@@ -2074,35 +2030,29 @@
   ]
  },
  {
-  "path": "packages/gameright-godot/src/gameright/godot/ship.py",
-  "bytes": 67592,
-  "raises": []
- },
+    "path": "packages/gameright-godot/src/gameright/godot/ship.py",
+    "bytes": 67592
+  },
  {
-  "path": "packages/gameright-godot/src/godot_qa/dupes.py",
-  "bytes": 14748,
-  "raises": []
- },
+    "path": "packages/gameright-godot/src/godot_qa/dupes.py",
+    "bytes": 14748
+  },
  {
-  "path": "packages/gameright-godot/src/godot_qa/extract.py",
-  "bytes": 14346,
-  "raises": []
- },
+    "path": "packages/gameright-godot/src/godot_qa/extract.py",
+    "bytes": 14346
+  },
  {
-  "path": "packages/gameright-godot/src/godot_qa/graph.py",
-  "bytes": 80693,
-  "raises": []
- },
+    "path": "packages/gameright-godot/src/godot_qa/graph.py",
+    "bytes": 80693
+  },
  {
-  "path": "packages/gameright-godot/src/godot_qa/unused.py",
-  "bytes": 25625,
-  "raises": []
- },
+    "path": "packages/gameright-godot/src/godot_qa/unused.py",
+    "bytes": 25625
+  },
  {
-  "path": "packages/gameright-godot/tests/test_extract.py",
-  "bytes": 12131,
-  "raises": []
- },
+    "path": "packages/gameright-godot/tests/test_extract.py",
+    "bytes": 12131
+  },
  {
   "path": "packages/gameright-godot/tests/test_gates.py",
   "bytes": 46204,
@@ -2122,50 +2072,41 @@
   ]
  },
  {
-  "path": "packages/gameright-godot/tests/test_lint.py",
-  "bytes": 29032,
-  "raises": []
- },
+    "path": "packages/gameright-godot/tests/test_lint.py",
+    "bytes": 29032
+  },
  {
-  "path": "packages/gameright-godot/tests/test_prove.py",
-  "bytes": 25058,
-  "raises": []
- },
+    "path": "packages/gameright-godot/tests/test_prove.py",
+    "bytes": 25058
+  },
  {
-  "path": "packages/gameright-godot/tests/test_ship.py",
-  "bytes": 46206,
-  "raises": []
- },
+    "path": "packages/gameright-godot/tests/test_ship.py",
+    "bytes": 46206
+  },
  {
-  "path": "packages/gameright-img/src/gameright/img/img.py",
-  "bytes": 21806,
-  "raises": []
- },
+    "path": "packages/gameright-img/src/gameright/img/img.py",
+    "bytes": 21806
+  },
  {
-  "path": "packages/gameright-img/src/imglib/geom.py",
-  "bytes": 13415,
-  "raises": []
- },
+    "path": "packages/gameright-img/src/imglib/geom.py",
+    "bytes": 13415
+  },
  {
-  "path": "packages/gameright-img/src/imglib/key.py",
-  "bytes": 12615,
-  "raises": []
- },
+    "path": "packages/gameright-img/src/imglib/key.py",
+    "bytes": 12615
+  },
  {
-  "path": "packages/gameright-img/src/imglib/look.py",
-  "bytes": 13403,
-  "raises": []
- },
+    "path": "packages/gameright-img/src/imglib/look.py",
+    "bytes": 13403
+  },
  {
-  "path": "packages/gameright-img/src/imglib/matte.py",
-  "bytes": 13292,
-  "raises": []
- },
+    "path": "packages/gameright-img/src/imglib/matte.py",
+    "bytes": 13292
+  },
  {
-  "path": "packages/gameright-img/tests/test_img.py",
-  "bytes": 23732,
-  "raises": []
- },
+    "path": "packages/gameright-img/tests/test_img.py",
+    "bytes": 23732
+  },
  {
   "path": "packages/gameright-look/src/gameright/look/context.py",
   "bytes": 13390,
@@ -2179,15 +2120,13 @@
   ]
  },
  {
-  "path": "packages/gameright-look/src/gameright/look/look.py",
-  "bytes": 33263,
-  "raises": []
- },
+    "path": "packages/gameright-look/src/gameright/look/look.py",
+    "bytes": 33263
+  },
  {
-  "path": "packages/gameright-look/tests/test_look.py",
-  "bytes": 18534,
-  "raises": []
- },
+    "path": "packages/gameright-look/tests/test_look.py",
+    "bytes": 18534
+  },
  {
   "path": "packages/gameright-media/src/gameright/media/clip.py",
   "bytes": 50030,
@@ -2201,25 +2140,21 @@
   ]
  },
  {
-  "path": "packages/gameright-media/src/gameright/media/compose.py",
-  "bytes": 41809,
-  "raises": []
- },
+    "path": "packages/gameright-media/src/gameright/media/compose.py",
+    "bytes": 41809
+  },
  {
-  "path": "packages/gameright-media/src/gameright/media/promo.py",
-  "bytes": 15021,
-  "raises": []
- },
+    "path": "packages/gameright-media/src/gameright/media/promo.py",
+    "bytes": 15021
+  },
  {
-  "path": "packages/gameright-media/src/gameright/media/sfx.py",
-  "bytes": 17270,
-  "raises": []
- },
+    "path": "packages/gameright-media/src/gameright/media/sfx.py",
+    "bytes": 17270
+  },
  {
-  "path": "packages/gameright-media/src/gameright/media/track.py",
-  "bytes": 25190,
-  "raises": []
- },
+    "path": "packages/gameright-media/src/gameright/media/track.py",
+    "bytes": 25190
+  },
  {
   "path": "packages/gameright-media/tests/test_media.py",
   "bytes": 119214,
@@ -2365,10 +2300,9 @@
   ]
  },
  {
-  "path": "packages/gameright-prove/src/gameright/prove/clusterreport.py",
-  "bytes": 15371,
-  "raises": []
- },
+    "path": "packages/gameright-prove/src/gameright/prove/clusterreport.py",
+    "bytes": 15371
+  },
  {
   "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
   "bytes": 15264,
@@ -2484,10 +2418,9 @@
   ]
  },
  {
-  "path": "packages/gameright-prove/src/gameright/prove/loadgraph.py",
-  "bytes": 54837,
-  "raises": []
- },
+    "path": "packages/gameright-prove/src/gameright/prove/loadgraph.py",
+    "bytes": 54837
+  },
  {
   "path": "packages/gameright-prove/src/gameright/prove/prove.py",
   "bytes": 18761,
@@ -2603,10 +2536,9 @@
   ]
  },
  {
-  "path": "packages/gameright-prove/tests/test_clusterreport.py",
-  "bytes": 10353,
-  "raises": []
- },
+    "path": "packages/gameright-prove/tests/test_clusterreport.py",
+    "bytes": 10353
+  },
  {
   "path": "packages/gameright-prove/tests/test_diffsemantics.py",
   "bytes": 12205,
@@ -2644,10 +2576,9 @@
   ]
  },
  {
-  "path": "packages/gameright-prove/tests/test_parser_equivalence.py",
-  "bytes": 11746,
-  "raises": []
- },
+    "path": "packages/gameright-prove/tests/test_parser_equivalence.py",
+    "bytes": 11746
+  },
  {
   "path": "packages/gameright-prove/tests/test_prove.py",
   "bytes": 122548,
