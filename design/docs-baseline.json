@@ -199,7 +199,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 24722,
+    "bytes": 25020,
     "raises": [
       {
         "from": 15484,
@@ -284,6 +284,12 @@
         "to": 24722,
         "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
         "issue": "#739"
+      },
+      {
+        "from": 24722,
+        "to": 25020,
+        "reason": "issue #744 adds the output store module and its tests (both over the file cap by design of their subject), grows the contract with the stored presentation, and registers the look output command",
+        "issue": "#744"
       }
     ]
   },
