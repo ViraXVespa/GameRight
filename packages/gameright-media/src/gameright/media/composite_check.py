@@ -72,7 +72,7 @@ def shade_predict(base: Image.Image, target: Image.Image,
     # the ratio x128, as an L grid (the clip bounds keep it under 255).
     field = Image.new("L", (gw, gh))
     field.putdata([round(128 * min(hi, max(lo, t / b)))
-                   for b, t in zip(bf.getdata(), tf.getdata())])
+                   for b, t in zip(bf.get_flattened_data(), tf.get_flattened_data())])
     field = field.resize(base.size, Image.BILINEAR).filter(
         ImageFilter.GaussianBlur(6))
     out = []

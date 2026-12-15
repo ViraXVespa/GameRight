@@ -72,7 +72,7 @@ class PackageLayout(unittest.TestCase):
         )["project"]["version"]
         self.assertEqual(data["project"]["version"], root_version)
         self.assertEqual(
-            data["project"]["dependencies"], ["gameright-core", "Pillow>=10"]
+            data["project"]["dependencies"], ["gameright-core", "Pillow>=12.1"]
         )
         entry_points = data["project"]["entry-points"]["gameright.commands"]
         self.assertEqual(entry_points, {"media": "gameright.media.definitions:register"})

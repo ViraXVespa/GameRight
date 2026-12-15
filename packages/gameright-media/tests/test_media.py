@@ -2312,7 +2312,7 @@ def _mean_rgb(path: Path) -> tuple[float, float, float]:
     from PIL import Image
 
     with Image.open(path) as im:
-        px = list(im.convert("RGB").getdata())
+        px = list(im.convert("RGB").get_flattened_data())
     n = len(px)
     return tuple(sum(p[i] for p in px) / n for i in range(3))
 

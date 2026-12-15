@@ -1925,7 +1925,15 @@
   },
   {
     "path": "packages/gameright-media/src/gameright/media/clip.py",
-    "bytes": 50019
+    "bytes": 50030,
+    "raises": [
+      {
+        "from": 50019,
+        "to": 50030,
+        "reason": "issue #698: the seqframes stderr close and the get_flattened_data migration lengthen these files; growth is the fix itself, banked at landing",
+        "issue": "#698"
+      }
+    ]
   },
   {
     "path": "packages/gameright-media/src/gameright/media/compose.py",
@@ -1945,7 +1953,15 @@
   },
   {
     "path": "packages/gameright-media/tests/test_media.py",
-    "bytes": 119166
+    "bytes": 119177,
+    "raises": [
+      {
+        "from": 119166,
+        "to": 119177,
+        "reason": "issue #698: the seqframes stderr close and the get_flattened_data migration lengthen these files; growth is the fix itself, banked at landing",
+        "issue": "#698"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
