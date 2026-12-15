@@ -11,8 +11,14 @@ derivation have all landed.
 The design (§3) names P a **harness** step: its verdicts
 come from the judging harness, so they stay comparable and
 stamped — the agent's judgement inside P is limited to the
-corrective edit its language names, which is a later
-programme's re-entry, not this binding. Two registered
+corrective edit its language names. That re-entry is built
+(issue #611, in flowsteps and the run record): a prove
+step completed with a FAIL verdict opens the run's one
+corrective edit — an implement re-entry — and this binding
+then runs its second attempt over the re-entered diff,
+under the same binding and the same selection rule; a
+second FAIL is terminal for the run. The binding itself
+does not change for the loop. Two registered
 implementations stand behind the contract, and the record
 names which one ran (the flow-prove language's first
 point):
@@ -66,8 +72,12 @@ their failure classes; a run whose judged cases all stand
 PASS (skips recorded beside them) reads **PASS**.
 
 The step runs in one invocation — a harness step has no
-session to await — and a prove entry in a run's record is
-terminal, as its neighbours' are. A disabled prove is
+session to await — and a prove attempt in a run's record
+is terminal, as its neighbours' are: the one second
+attempt is the corrective edit's rerun (#611), admitted
+only when the sealed re-entered implement stands in the
+record, and denominated attempt 2 with its own verdicts
+artefact (`verdicts.2.md`) beside attempt 1's. A disabled prove is
 recorded as skipped with its why, and the finish reads
 unproved on its face: a pipeline that ends at implement
 never reads as proved.
@@ -97,8 +107,12 @@ from .flowcheck import (
 )
 from .flowrun import (
     _RUN_ID_RE,
+    _attempt_artefact_name,
+    _attempt_of,
+    _diff_change_set,
     _record_path,
     _set_entry,
+    _standing_entry,
     _step_entry,
     _task,
     _write_record,
@@ -147,50 +161,11 @@ def _prove_toolset() -> tuple[dict | None, str]:
     }, ""
 
 
-def _diff_change_set(text: str) -> tuple[list[str], set[str]]:
-    """(changed paths, status letters) read out of a
-    unified diff — the change the prove step selects over.
-    Paths come from the file headers (``--- a/…`` /
-    ``+++ b/…`` and the rename lines); a file whose new
-    side is /dev/null is a deletion (status D), a rename
-    carries its old path under R — the triggers a path
-    pattern cannot see, in the letters the router reads."""
-    changed: list[str] = []
-    statuses: set[str] = set()
-
-    def note(path: str) -> None:
-        if path and path != "/dev/null" and path not in changed:
-            changed.append(path)
-
-    pending_old: str | None = None
-    for raw in text.splitlines():
-        if raw.startswith("--- "):
-            pending_old = raw[4:].strip()
-        elif raw.startswith("+++ "):
-            new = raw[4:].strip()
-            if new == "/dev/null":
-                if pending_old and pending_old != "/dev/null":
-                    old = pending_old[2:] if pending_old.startswith(
-                        ("a/", "b/")
-                    ) else pending_old
-                    note(old)
-                    statuses.add("D")
-            else:
-                note(new[2:] if new.startswith(("a/", "b/")) else new)
-            pending_old = None
-        elif raw.startswith("rename from "):
-            note(raw[len("rename from "):].strip())
-            statuses.add("R")
-        elif raw.startswith("rename to "):
-            note(raw[len("rename to "):].strip())
-    return changed, statuses
-
-
 def _step_entry_in(record: dict, name: str) -> dict | None:
-    for item in record["steps"]:
-        if item.get("step") == name:
-            return item
-    return None
+    """A step's standing entry in the record — its
+    highest-attempt entry (flowrun's selection, shared
+    with the step runners)."""
+    return _standing_entry(record, name)
 
 
 def _refusal(lines: list[str], fields: dict) -> tuple[str, list[str], dict, None]:
@@ -204,6 +179,7 @@ def _fail_step(
     moment: datetime,
     problem: str,
     inputs: dict | None = None,
+    attempt: int = 1,
 ) -> tuple[str, list[str], dict, dict]:
     """Record a failed prove step and render it: a step
     that cannot complete is a failed step in the record —
@@ -213,7 +189,8 @@ def _fail_step(
     _set_entry(
         record,
         _step_entry(
-            step, step["impl"], "failed", moment, problem, None, extra
+            step, step["impl"], "failed", moment, problem, None,
+            extra, attempt=attempt,
         ),
     )
     write_problem = _write_record(root, record)
@@ -267,17 +244,26 @@ def _verdicts_text(
     case_lines: list[str],
     coverage_line: str,
     outcome: str,
+    attempt: int = 1,
 ) -> str:
     """The verdicts artefact's text: the run's facts — the
     binding that ran, the change selected over, every
     case's verdict as read back from the ledger, the
     coverage state, and the outcome word. No instant and
     no digest stand in the text; those are the record's
-    facts."""
+    facts. A rerun's artefact names its attempt and what
+    it answers, on its face."""
     lines = [
         "# Prove verdicts",
         f"task: {record['task'].strip()}",
         f"binding: {binding}",
+    ]
+    if attempt >= 2:
+        lines.append(
+            f"attempt: {attempt} — the corrective edit's "
+            "rerun, answering attempt 1's FAIL verdict"
+        )
+    lines += [
         change_line,
         "",
         *case_lines,
@@ -355,6 +341,7 @@ def execute_prove(
                 {"state": "unverified", "error": "record-unreadable",
                  "step": "prove", "run": run_id},
             )
+    attempt = 1
     if record is not None:
         if record.get("task") != task:
             return _refusal(
@@ -370,19 +357,68 @@ def execute_prove(
             )
         existing = _step_entry_in(record, "prove")
         if existing is not None:
-            return _refusal(
-                [
-                    f"flow prove refused — run {run_id} "
-                    "already records its prove as "
-                    f"{existing['state']}: the prove step "
-                    "runs in one invocation and its entry "
-                    "is terminal under the run, as its "
-                    "neighbours' are. Start a new run to "
-                    "prove again."
-                ],
-                {"state": "unverified", "error": "already-recorded",
-                 "step": "prove", "run": run_id},
+            implement = _step_entry_in(record, "implement")
+            reentered = (
+                implement is not None and _attempt_of(implement) >= 2
             )
+            if (
+                _attempt_of(existing) == 1
+                and existing["state"] == "done"
+                and reentered
+                and implement["state"] == "done"
+                and not plan_entry["skipped"]
+            ):
+                # The corrective edit's rerun (issue #611):
+                # attempt 1 stands closed, the re-entered
+                # implement stands sealed — prove runs its
+                # second attempt over the new diff.
+                attempt = 2
+            elif reentered and implement["state"] == "awaiting":
+                return _refusal(
+                    [
+                        f"flow prove refused — run {run_id} "
+                        "stands inside its corrective edit: "
+                        "the re-entered implement (attempt "
+                        "2) is still awaiting its diff, so "
+                        "the rerun has no change to judge. "
+                        "Complete the re-entered implement "
+                        "first (gameright flow implement "
+                        f"--run {run_id} --diff <file>), "
+                        "then prove."
+                    ],
+                    {"state": "unverified",
+                     "error": "input-not-standing",
+                     "step": "prove", "run": run_id},
+                )
+            elif reentered and implement["state"] == "failed":
+                return _refusal(
+                    [
+                        f"flow prove refused — run {run_id} "
+                        "already records its prove as "
+                        f"{existing['state']}, and the "
+                        "re-entered implement (attempt 2) "
+                        "stands failed: the run's one "
+                        "corrective edit produced no edit "
+                        "to judge, and the loop is over. "
+                        "Start a new run to prove again."
+                    ],
+                    {"state": "unverified", "error": "already-recorded",
+                     "step": "prove", "run": run_id},
+                )
+            else:
+                return _refusal(
+                    [
+                        f"flow prove refused — run {run_id} "
+                        "already records its prove as "
+                        f"{existing['state']}: the prove step "
+                        "runs in one invocation and its entry "
+                        "is terminal under the run, as its "
+                        "neighbours' are. Start a new run to "
+                        "prove again."
+                    ],
+                    {"state": "unverified", "error": "already-recorded",
+                     "step": "prove", "run": run_id},
+                )
     if not plan_entry["skipped"] and (
         step["kind"] != "harness" or step["impl"] not in PROVE_IMPLS
     ):
@@ -443,7 +479,7 @@ def execute_prove(
             "step's input does not stand in the tree any "
             "more — the record and the tree disagree, and "
             "the step does not run on a vanished input",
-            inputs,
+            inputs, attempt=attempt,
         )
     if plan_entry["skipped"]:
         detail_text = "the declaration disables the prove step"
@@ -455,7 +491,10 @@ def execute_prove(
         )
         _set_entry(
             record,
-            _step_entry(step, step["impl"], "skipped", moment, detail_text),
+            _step_entry(
+                step, step["impl"], "skipped", moment, detail_text,
+                attempt=attempt,
+            ),
         )
         problem = _write_record(root, record)
         if problem:
@@ -483,7 +522,7 @@ def execute_prove(
     return _run_prove(
         root, record, step, moment, inputs,
         registry=registry, judge=judge, timeout=timeout,
-        toolset=toolset,
+        toolset=toolset, attempt=attempt,
     )
 
 
@@ -498,21 +537,26 @@ def _run_prove(
     judge,
     timeout: int,
     toolset: dict | None,
+    attempt: int = 1,
 ) -> tuple[str, list[str], dict, dict]:
     binding = step["impl"]
     tools = toolset
     if tools is None:
         tools, problem = _prove_toolset()
         if tools is None:
-            return _fail_step(root, record, step, moment, problem, inputs)
+            return _fail_step(
+                root, record, step, moment, problem, inputs,
+                attempt=attempt,
+            )
     if binding == "prove-umbrella":
         return _run_umbrella(
             root, record, step, moment, inputs, tools,
-            registry=registry, timeout=timeout,
+            registry=registry, timeout=timeout, attempt=attempt,
         )
     return _run_cases(
         root, record, step, moment, inputs, tools,
         registry=registry, judge=judge, timeout=timeout,
+        attempt=attempt,
     )
 
 
@@ -532,17 +576,24 @@ def _finish(
     counts: dict,
     failed_classes: list[str],
     extra_lines: list[str] | None = None,
+    attempt: int = 1,
 ) -> tuple[str, list[str], dict, dict]:
     """Seal the verdicts artefact and the record entry:
     the step ran its binding, and the outcome word is the
     run's prove verdict — PASS, FAIL (with its classes),
-    or UNPROVED."""
+    or UNPROVED. A rerun (attempt 2, the corrective
+    edit's) seals its own artefact beside attempt 1's and
+    carries the reentry denomination: the attempt-1
+    verdicts artefact it answers."""
     run_id = record["run"]
     text = _verdicts_text(
-        record, binding, change_line, case_lines, coverage_line, outcome
+        record, binding, change_line, case_lines, coverage_line,
+        outcome, attempt=attempt,
     )
     data = text.encode("utf-8")
-    artefact_path = run_dir(root, run_id) / VERDICTS_NAME
+    artefact_path = run_dir(root, run_id) / _attempt_artefact_name(
+        VERDICTS_NAME, attempt
+    )
     try:
         artefact_path.parent.mkdir(parents=True, exist_ok=True)
         artefact_path.write_bytes(data)
@@ -551,7 +602,7 @@ def _finish(
             root, record, step, moment,
             f"the verdicts artefact ({_rel(root, artefact_path)}) "
             f"cannot be written: {exc.strerror or exc}",
-            inputs,
+            inputs, attempt=attempt,
         )
     digest = hashlib.sha256(data).hexdigest()
     artefact_rel = _rel(root, artefact_path)
@@ -569,6 +620,11 @@ def _finish(
     )
     if failed_classes:
         detail += f" (failed classes: {', '.join(failed_classes)})"
+    if attempt >= 2 and outcome == "FAIL":
+        detail += (
+            "; the run's one corrective edit is spent — "
+            "this failure is terminal for the run"
+        )
     extra = {
         "inputs": _inputs_summary(inputs),
         "binding": binding,
@@ -579,9 +635,31 @@ def _finish(
         extra["coverage"] = zeros
     if failed_classes:
         extra["failed_classes"] = failed_classes
+    if attempt >= 2:
+        first = next(
+            (
+                item for item in record["steps"]
+                if item.get("step") == "prove" and _attempt_of(item) == 1
+            ),
+            None,
+        )
+        first_verdicts = (
+            (first.get("artefacts") or {}).get("verdicts")
+            if first else None
+        )
+        if first_verdicts:
+            extra["reentry"] = {
+                "answers": {
+                    "path": first_verdicts["path"],
+                    "sha256": first_verdicts["sha256"],
+                }
+            }
     _set_entry(
         record,
-        _step_entry(step, binding, "done", moment, detail, artefacts, extra),
+        _step_entry(
+            step, binding, "done", moment, detail, artefacts, extra,
+            attempt=attempt,
+        ),
     )
     write_problem = _write_record(root, record)
     if write_problem:
@@ -600,6 +678,8 @@ def _finish(
         "FAIL": "the prove step ran and its verdict is FAIL",
         "UNPROVED": "the prove step ran and the run stands unproved",
     }[outcome]
+    if attempt >= 2:
+        headline += " on its second attempt (the corrective edit's rerun)"
     lines = [
         f"flow prove: {status} — {headline} "
         f"(run {run_id}, tree {root})",
@@ -613,10 +693,19 @@ def _finish(
         *(extra_lines or []),
         f"  verdicts: {artefact_rel} ({len(data)} bytes, "
         f"sha256 {digest})",
+    ]
+    if attempt >= 2 and outcome == "FAIL":
+        lines.append(
+            "  the run's one corrective edit is spent: still "
+            "red, the run stops here and reports — a second "
+            "failure is terminal for the run, and a new run "
+            "is the next move."
+        )
+    lines.append(
         f"record: {_rel(root, _record_path(root, run_id))} "
         "— the verdicts stand as the run's verdicts "
-        "artefact for the steps that need them.",
-    ]
+        "artefact for the steps that need them."
+    )
     fields = {
         "state": "done", "run": run_id, "step": "prove",
         "binding": binding, "outcome": outcome,
@@ -628,6 +717,8 @@ def _finish(
     }
     if failed_classes:
         fields["failed_classes"] = failed_classes
+    if attempt >= 2:
+        fields["attempt"] = attempt
     return status, lines, fields, record
 
 
@@ -642,6 +733,7 @@ def _run_cases(
     registry,
     judge,
     timeout: int,
+    attempt: int = 1,
 ) -> tuple[str, list[str], dict, dict]:
     universe, _declared, problem = tools["case_universe"](root)
     if problem:
@@ -649,7 +741,7 @@ def _run_cases(
             root, record, step, moment,
             f"the tree's prove cases could not be used: "
             f"{problem} — no case was run",
-            inputs,
+            inputs, attempt=attempt,
         )
     rules, rules_problem = tools["prove_ruleset"](root)
     if rules_problem:
@@ -657,7 +749,7 @@ def _run_cases(
             root, record, step, moment,
             f"the tree's prove ruleset could not be used: "
             f"{rules_problem} — no case was run",
-            inputs,
+            inputs, attempt=attempt,
         )
     diff_state = inputs["diff"][0]
     if universe is None:
@@ -680,6 +772,7 @@ def _run_cases(
             outcome="UNPROVED",
             counts={"run": 0, "skipped": 0, "cases": 0},
             failed_classes=[],
+            attempt=attempt,
         )
     if diff_state == "stands":
         changed, statuses = _diff_change_set(inputs["diff"][1]["text"])
@@ -721,7 +814,7 @@ def _run_cases(
             f"{run_problem} — verdicts that cannot be "
             "recorded are not verdicts, and the step does "
             "not dress them as an outcome",
-            inputs,
+            inputs, attempt=attempt,
         )
     rows, ledger_problem = tools["read_ledger"](root)
     if outcomes and (ledger_problem or rows is None):
@@ -731,7 +824,7 @@ def _run_cases(
             f"after the run ({ledger_problem or 'no ledger stands'}) "
             "— the step's outcome is read from the ledger, "
             "and an outcome it cannot read back does not stand",
-            inputs,
+            inputs, attempt=attempt,
         )
     latest = tools["latest_by_case"](rows or [])
     case_lines: list[str] = []
@@ -749,7 +842,7 @@ def _run_cases(
                 "read-back found no verdict for it, and the "
                 "step does not report a verdict the ledger "
                 "does not carry",
-                inputs,
+                inputs, attempt=attempt,
             )
         line = f"case {row.case}: {row.verdict}"
         if row.verdict == "FAIL" and row.classes:
@@ -791,6 +884,7 @@ def _run_cases(
         outcome=outcome,
         counts={"run": ran, "skipped": skipped, "cases": len(universe)},
         failed_classes=failed_classes,
+        attempt=attempt,
     )
 
 
@@ -804,6 +898,7 @@ def _run_umbrella(
     *,
     registry,
     timeout: int,
+    attempt: int = 1,
 ) -> tuple[str, list[str], dict, dict]:
     code, _out, _err = _git(root, "rev-parse", "--git-dir")
     if code != 0:
@@ -813,7 +908,7 @@ def _run_umbrella(
             "change set from git, and this tree is not a "
             "git working tree — no checks were run and no "
             "verdicts stand",
-            inputs,
+            inputs, attempt=attempt,
         )
     found = tools["prove_diff"](root, registry=registry, timeout=timeout)
     fields = found.fields
@@ -823,7 +918,7 @@ def _run_umbrella(
             "the interim binding's umbrella refused: "
             + "; ".join(found.lines[:2])
             + " — no checks were run and no verdicts stand",
-            inputs,
+            inputs, attempt=attempt,
         )
     outcome = (
         "PASS" if found.status == "PASS"
@@ -860,6 +955,7 @@ def _run_umbrella(
             "declaration naming prove-cases binds to it "
             "directly"
         ],
+        attempt=attempt,
     )
 
 
