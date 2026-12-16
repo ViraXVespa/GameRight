@@ -126,10 +126,13 @@ class LiveRegistrationTests(unittest.TestCase):
         # opened), and as #743's select-briefing joins
         # the doc-named standalones (three when this
         # build opened; the store stands at twenty-one
+        # skills), and as #751's scope-work-item joins
+        # them in its turn (four when this build
+        # opened; the store stands at twenty-two
         # skills).
         self.assertEqual(counts[PACK_MEMBER], 13)
         self.assertEqual(counts[CORPUS_MEASURED], 4)
-        self.assertEqual(counts[DOC_STANDALONE], 4)
+        self.assertEqual(counts[DOC_STANDALONE], 5)
         self.assertNotIn(None, counts)
 
 

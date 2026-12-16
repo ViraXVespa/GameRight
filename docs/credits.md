@@ -92,3 +92,14 @@ surfaces carry pointers to this page.
   vocabulary, the flow check proves coverage over every
   outcome the enabled steps can return, and the
   recurrence rule stands as the table's own built-in row.
+  Its card draft act — a sentence of intent drafted into
+  a card, under a card grammar that refuses a card
+  without paths and a done line — is the prior art for
+  the bundled scope-work-item skill (issue #751): the
+  drafting is a model's judgement inside a mechanism's
+  frame there, and the skill carries that judgement
+  here, deriving the paths from the tree's code map
+  and adding the two parts
+  ADE's grammar leaves to habit — the proof the item
+  owes, named from the tree's own checks, and the
+  sentence's exclusions stated on the card's face.
