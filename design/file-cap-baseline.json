@@ -877,7 +877,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 37709,
+    "bytes": 37734,
     "raises": [
       {
         "from": 31698,
@@ -1124,6 +1124,12 @@
         "to": 37709,
         "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
         "issue": "#838"
+      },
+      {
+        "from": 37709,
+        "to": 37734,
+        "reason": "the drift guard's own growth: the new doc drift module and its tests, plus the registry and definitions growth the new command itself carries (issue #842)",
+        "issue": "#842"
       }
     ]
   },
@@ -3087,7 +3093,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
-    "bytes": 17488,
+    "bytes": 18095,
     "raises": [
       {
         "from": 14614,
@@ -3124,6 +3130,24 @@
         "to": 17488,
         "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
         "issue": "#836"
+      },
+      {
+        "from": 17488,
+        "to": 18095,
+        "reason": "the drift guard's own growth: the new doc drift module and its tests, plus the registry and definitions growth the new command itself carries (issue #842)",
+        "issue": "#842"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-doc/src/gameright/doc/drift.py",
+    "bytes": 21171,
+    "raises": [
+      {
+        "from": null,
+        "to": 21171,
+        "reason": "the drift guard's own growth: the new doc drift module and its tests, plus the registry and definitions growth the new command itself carries (issue #842)",
+        "issue": "#842"
       }
     ]
   },
@@ -3240,6 +3264,18 @@
  {
     "path": "packages/gameright-doc/tests/test_doc.py",
     "bytes": 52476
+  },
+ {
+    "path": "packages/gameright-doc/tests/test_drift.py",
+    "bytes": 10404,
+    "raises": [
+      {
+        "from": null,
+        "to": 10404,
+        "reason": "the drift guard's own growth: the new doc drift module and its tests, plus the registry and definitions growth the new command itself carries (issue #842)",
+        "issue": "#842"
+      }
+    ]
   },
  {
     "path": "packages/gameright-doc/tests/test_prune.py",

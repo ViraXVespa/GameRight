@@ -39,7 +39,7 @@ registry = Registry()
 definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
 assert ids == [
-    "doc about", "doc code-map", "doc new", "doc patch", "doc prune",
+    "doc about", "doc code-map", "doc drift", "doc new", "doc patch", "doc prune",
     "doc roadmap", "doc task", "doc tunable",
 ], ids
 
