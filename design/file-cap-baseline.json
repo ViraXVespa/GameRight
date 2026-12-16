@@ -787,7 +787,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 37530,
+    "bytes": 37596,
     "raises": [
       {
         "from": 31698,
@@ -1016,6 +1016,12 @@
         "to": 37530,
         "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
         "issue": "#836"
+      },
+      {
+        "from": 37530,
+        "to": 37596,
+        "reason": "Issue #844: the affected-tests registration, its MCP classification in core's mcp.py, and the prove.py handler growth are the new command's own growth",
+        "issue": "#844"
       }
     ]
   },
@@ -3233,7 +3239,15 @@
   },
  {
     "path": "packages/gameright-godot/tests/test_prove.py",
-    "bytes": 25058
+    "bytes": 25570,
+    "raises": [
+      {
+        "from": 25058,
+        "to": 25570,
+        "reason": "Issue #844: the affected-tests registration, its MCP classification in core's mcp.py, and the prove.py handler growth are the new command's own growth",
+        "issue": "#844"
+      }
+    ]
   },
  {
     "path": "packages/gameright-godot/tests/test_ship.py",
@@ -3527,7 +3541,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 23686,
+    "bytes": 23111,
     "raises": [
       {
         "from": 10352,
