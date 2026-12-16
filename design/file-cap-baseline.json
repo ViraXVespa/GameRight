@@ -3527,7 +3527,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 21319,
+    "bytes": 23686,
     "raises": [
       {
         "from": 10352,
@@ -3600,6 +3600,12 @@
         "to": 21319,
         "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
         "issue": "#828"
+      },
+      {
+        "from": 21319,
+        "to": 23686,
+        "reason": "Issue #844: the affected-tests command registration in definitions.py and its handler/re-exports in prove.py are the new command's own growth",
+        "issue": "#844"
       }
     ]
   },
@@ -3729,7 +3735,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 20424,
+    "bytes": 21880,
     "raises": [
       {
         "from": 13871,
@@ -3796,6 +3802,12 @@
         "to": 20424,
         "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
         "issue": "#828"
+      },
+      {
+        "from": 20424,
+        "to": 21880,
+        "reason": "Issue #844: the affected-tests command registration in definitions.py and its handler/re-exports in prove.py are the new command's own growth",
+        "issue": "#844"
       }
     ]
   },

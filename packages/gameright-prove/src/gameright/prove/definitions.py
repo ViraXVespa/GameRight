@@ -120,6 +120,26 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="affected-tests",
+            group="prove",
+            help="Affected-test selection for adopter CI (issue #844), the coupled form of a tree's tools/affected_tests.py placeholder: given a change set (from git against --base, or named with --files), select the tests the change touches, derived from the tree's own import graph and the declaration in design/affected.yaml (test roots, full triggers, always-run set, no-tests patterns, e2e patterns, guard inputs) — each selected test named with its derivation (the changed file and the import chain reaching it). A full trigger or an unmapped change selects the whole suite (the safe default: a new module with no test must not pass by running nothing); words-only changes select nothing of their own. --pr unions the always-run set; --all selects the whole suite; --run runs the selection with unittest; --guard NAME / --guards answer which cross-cutting guards the change can stale; --e2e-needed answers the e2e gate; --emit-ci PATH writes the generated GitHub Actions workflow (the affected job plus one gated job per declared guard) an adopter's CI runs instead of a copied selector.",
+            handler="gameright.prove.prove:affected_cmd",
+            args=(
+                prove_root,
+                Arg("base", help="Diff base for the change set (default: the merge-base of HEAD with origin/main)."),
+                Arg("files", help="Name the change set explicitly instead of reading it from git: comma-separated repo-relative paths."),
+                Arg("pr", kind="flag", help="Select what the PR path runs: the affected tests plus the declaration's always-run set."),
+                Arg("all", kind="flag", help="Select the whole suite."),
+                Arg("run", kind="flag", help="Run the selected tests with unittest instead of only listing them."),
+                Arg("guard", help="Print true/false: does the change touch this declared guard's inputs?"),
+                Arg("guards", kind="flag", help="Print the guards the change can stale, one per line."),
+                Arg("e2e-needed", kind="flag", help="Print true/false: does the change touch the declaration's e2e patterns?"),
+                Arg("emit-ci", help="Write the generated CI workflow to this repo-relative path and stop."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="selftests",
             group="prove",
             help="Run a target repo's own selftests: its unittest suite and its --selftest scripts.",
