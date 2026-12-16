@@ -270,8 +270,10 @@ jobs:
       # so the suites still report when a step above them fails.
       # Each suite's invocation is the shipped suite runner
       # (gameright.core.suiterun, issue #854): the same unittest
-      # discovery over the same directory, run through unittest's
-      # own API so that a failing suite's output ENDS with a
+      # discovery over the same directory, run in a fresh child
+      # interpreter — never in the runner's own process, whose
+      # gameright imports would poison the suite's import
+      # resolution — so that a failing suite's output ENDS with a
       # failure summary — every failing test's name and assertion —
       # instead of leaving its FAIL lines buried wherever the
       # suite's own output dropped them. The runner also appends

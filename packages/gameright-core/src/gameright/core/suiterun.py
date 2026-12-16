@@ -7,65 +7,108 @@ PR #848 two jobs failed on one test and neither job's log tail said
 which test or what assertion — the failing line sat far up the
 aggregated output under a corpus-state dump, and the repo's owner
 read the CI without learning what had failed. This runner runs the
-same discovery through unittest's own API, so the suite's output is
-byte-for-byte the runner's own, and then — only when the suite
-failed — prints a failure summary LAST: every failing or erroring
-test's name and the exception line that ends its traceback (the
-line carrying the assertion), never the whole stack dump. The same
-summary is appended to ``$GITHUB_STEP_SUMMARY`` when that variable
-is set, so the checks surface answers "what failed" without opening
-the log at all, and to the file ``$GAMERIGHT_FAILURE_SUMMARY`` names
-when a caller (the aggregated CI step) collects every suite's
-summary to re-print at the very end of a multi-suite job.
+same discover in a fresh child interpreter — the exact invocation it
+replaces — streams the child's output through as it comes, and
+then, only when the suite failed, prints a failure summary LAST:
+every failing or erroring test's name and the exception line that
+ends its block in unittest's own output (the line carrying the
+assertion), never the whole stack dump. The same summary is
+appended to ``$GITHUB_STEP_SUMMARY`` when that variable is set, so
+the checks surface answers "what failed" without opening the log at
+all, and to the file ``$GAMERIGHT_FAILURE_SUMMARY`` names when a
+caller (the aggregated CI step) collects every suite's summary to
+re-print at the very end of a multi-suite job.
 
-Exit codes are unittest's own: 0 when the suite passes, 1 when it
-does not. A passing suite emits no summary. The module lives in
-gameright-core because every suite-running context already carries
-core: the CI tests job installs every package, and each
-package-independence venv installs its package's declared deps,
-core among them for every package in the tree.
+The child process is the design, not an implementation detail: an
+in-process runner is imported as ``gameright.core.*`` before
+discovery starts, and that pre-import poisons the suite it runs —
+the suites' test files put the checkout's ``src/`` on ``sys.path``
+to test the checkout's code, but an already-imported parent package
+wins, so the suite silently tests the installed copy instead (this
+module's first form failed PR #855's CI on exactly that: one
+control test in both red jobs). A fresh ``python -m unittest
+discover`` child carries no import state of the runner's, so the
+suite runs under the same semantics as the bare invocation.
+
+Exit codes are the child's own: 0 when the suite passes, discover's
+code when it does not (a child killed by a signal reports as 1 — the
+summary names that case). A passing suite emits no summary. The
+module lives in gameright-core because every suite-running context
+already carries core: the CI tests job installs every package, and
+each package-independence venv installs its package's declared
+deps, core among them for every package in the tree.
 """
 from __future__ import annotations
 
 import argparse
 import os
+import re
+import subprocess
 import sys
-import unittest
 from pathlib import Path
 
+_HEADER_RE = re.compile(r"^(FAIL|ERROR): (.+)$")
+_SEPARATOR_RE = re.compile(r"^={10,}$")
+_RAN_RE = re.compile(r"^Ran \d+ tests?")
 
-def _exception_line(traceback_text: str) -> str:
-    """The exception line ending a unittest traceback — the last
-    non-empty line, which is where the assertion (or the error's own
-    name) stands. The stack frames above it are the suite output's
-    business; the summary carries only this line."""
-    lines = [line for line in traceback_text.splitlines() if line.strip()]
+
+def _exception_line(block_lines: list[str]) -> str:
+    """The exception line ending a FAIL/ERROR block — its last
+    non-empty, non-separator line (a block's tail carries the
+    ``------`` line that stands before the ``Ran N tests`` footer),
+    which is where the assertion (or the error's own name) stands.
+    The stack frames above it are the suite output's business; the
+    summary carries only this line."""
+    lines = [
+        line
+        for line in block_lines
+        if line.strip() and not re.fullmatch(r"[-=]+", line.strip())
+    ]
     return lines[-1].strip() if lines else ""
 
 
-def failure_entries(result: unittest.TestResult) -> list[tuple[str, str, str]]:
-    """(kind, test id, exception line) for every failure and error in
-    a finished result, failures first, each in run order. The test
-    is named by its id (module.Class.method): unambiguous on one
-    line, where str(test) repeats the method around the class."""
+def parse_failure_blocks(text: str) -> list[tuple[str, str, str]]:
+    """(kind, test, exception line) for every FAIL/ERROR block in
+    unittest's text output, in output order.
+
+    A block opens with a line of ``=`` separators followed by the
+    ``FAIL: <test>`` / ``ERROR: <test>`` header unittest prints —
+    requiring the separator keeps a suite's own printed lookalike
+    lines from being read as blocks. A block runs until the next
+    separator line or the ``Ran N tests`` footer.
+    """
     entries: list[tuple[str, str, str]] = []
-    for kind, rows in (("FAIL", result.failures), ("ERROR", result.errors)):
-        for test, traceback_text in rows:
-            entries.append((kind, test.id(), _exception_line(traceback_text)))
+    lines = text.splitlines()
+    i = 0
+    while i < len(lines):
+        header = _HEADER_RE.match(lines[i])
+        if header and i > 0 and _SEPARATOR_RE.match(lines[i - 1]):
+            block: list[str] = []
+            j = i + 1
+            while (
+                j < len(lines)
+                and not _SEPARATOR_RE.match(lines[j])
+                and not _RAN_RE.match(lines[j])
+            ):
+                block.append(lines[j])
+                j += 1
+            entries.append(
+                (header.group(1), header.group(2).strip(), _exception_line(block))
+            )
+            i = j
+        else:
+            i += 1
     return entries
 
 
 def plain_summary(
-    label: str, entries: list[tuple[str, str, str]], tests_run: int
+    label: str, entries: list[tuple[str, str, str]], detail: str
 ) -> str:
     """The summary as it stands at the end of a job's output."""
     lines = [f"---- failure summary: {label} ----"]
     for kind, test, exception in entries:
         lines.append(f"{kind}: {test} — {exception}" if exception else f"{kind}: {test}")
-    lines.append(
-        f"{len(entries)} of {tests_run} tests failed or errored; "
-        "this summary stands last in the suite's output."
-    )
+    lines.append(detail)
     return "\n".join(lines)
 
 
@@ -85,6 +128,24 @@ def _append(path: str, text: str) -> None:
         fh.write(text)
 
 
+def _emit_summary(
+    label: str,
+    entries: list[tuple[str, str, str]],
+    detail: str,
+    stream,
+    environ: dict[str, str],
+) -> None:
+    text = plain_summary(label, entries, detail)
+    print(text, file=stream)
+    stream.flush()
+    collected = environ.get("GAMERIGHT_FAILURE_SUMMARY")
+    if collected:
+        _append(collected, text + "\n")
+    step_summary = environ.get("GITHUB_STEP_SUMMARY")
+    if step_summary and entries:
+        _append(step_summary, markdown_summary(label, entries))
+
+
 def run_suite(
     start_dir: str,
     *,
@@ -94,51 +155,67 @@ def run_suite(
     stream=None,
     environ: dict[str, str] | None = None,
 ) -> int:
-    """Discover and run one suite; on failure, emit the summary last.
-
-    Returns unittest's own verdict as an exit code: 0 pass, 1 fail.
-    """
+    """Run one suite in a fresh discover child; on failure, emit
+    the summary last. Returns the child's exit code (0 pass; a
+    signal death reports as 1)."""
     if stream is None:
         stream = sys.stderr
     if environ is None:
         environ = os.environ
     label = label if label is not None else start_dir
-    suite = unittest.TestLoader().discover(
-        start_dir, pattern=pattern, top_level_dir=top_level_dir
+    argv = [
+        sys.executable,
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        start_dir,
+        "-p",
+        pattern,
+    ]
+    if top_level_dir is not None:
+        argv += ["-t", top_level_dir]
+    proc = subprocess.Popen(
+        argv,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        stdin=subprocess.DEVNULL,
+        text=True,
+        errors="replace",
     )
-    result = unittest.TextTestRunner(stream=stream, verbosity=1).run(suite)
-    if result.wasSuccessful():
-        return 0
-    entries = failure_entries(result)
-    text = plain_summary(label, entries, result.testsRun)
-    # The suite's own prints ride stdout, buffered when it is a pipe
-    # or a file, while unittest and this summary ride the runner's
-    # stream: flush stdout first, or a suite that prints after its
-    # failure lands its dump AFTER the summary in the merged job
-    # output — the burial this runner exists to end.
-    try:
-        sys.stdout.flush()
-    except (OSError, ValueError):
-        pass
-    print(text, file=stream)
+    captured: list[str] = []
+    assert proc.stdout is not None
+    for line in proc.stdout:
+        stream.write(line)
+        captured.append(line)
     stream.flush()
-    collected = environ.get("GAMERIGHT_FAILURE_SUMMARY")
-    if collected:
-        _append(collected, text + "\n")
-    step_summary = environ.get("GITHUB_STEP_SUMMARY")
-    if step_summary:
-        _append(step_summary, markdown_summary(label, entries))
-    return 1
+    rc = proc.wait()
+    if rc == 0:
+        return 0
+    entries = parse_failure_blocks("".join(captured))
+    if entries:
+        detail = (
+            f"{len(entries)} test(s) failed or errored; "
+            "this summary stands last in the suite's output."
+        )
+    else:
+        detail = (
+            f"the suite exited {rc} with no FAIL/ERROR blocks in its "
+            "output to name — the failure stands in the output above, "
+            "not in any test's assertion."
+        )
+    _emit_summary(label, entries, detail, stream, environ)
+    return rc if rc > 0 else 1
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="gameright.core.suiterun",
         description=(
-            "Run one unittest suite (discover semantics, like "
-            "python -m unittest discover) and, when it fails, end the "
-            "output with a failure summary naming each failing test "
-            "and its assertion (issue #854)."
+            "Run one unittest suite (a fresh python -m unittest "
+            "discover child) and, when it fails, end the output with "
+            "a failure summary naming each failing test and its "
+            "assertion (issue #854)."
         ),
     )
     parser.add_argument(
