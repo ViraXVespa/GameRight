@@ -2635,6 +2635,28 @@ def _stamp_reuse(
     since: datetime | None,
     moment: datetime,
 ) -> tuple[dict, dict[int, str]] | None:
+    """The stamp reuse, guarded: the probes are an evidence
+    layer over the full read, never a new way for a run to
+    fail — any probe that raises or misanswers declines to
+    the full read, exactly as a probe that answers *changed*
+    does."""
+    try:
+        return _stamp_reuse_probed(
+            root, config, watch, repo, stamp, since, moment
+        )
+    except Exception:
+        return None
+
+
+def _stamp_reuse_probed(
+    root: Path,
+    config: Config,
+    watch: Watch,
+    repo: str,
+    stamp: dict,
+    since: datetime | None,
+    moment: datetime,
+) -> tuple[dict, dict[int, str]] | None:
     """(section, issue_states) reusing the repo's run stamp, or
     None to read in full (issue #875).
 
@@ -2661,7 +2683,13 @@ def _stamp_reuse(
     stamp's stored section: the new window's delta lists are
     empty by the activity probe's own evidence, the counts
     and the roadmap are the stamp's, and the derivation names
-    the stamp it rests on."""
+    the stamp it rests on. The reuse is only ever attempted
+    over a window that starts at or after the stamp's run
+    time — the probes cover (stamp, now], so a window
+    reaching back before the stamp could hide deltas the
+    probes never saw."""
+    if since is None or _iso(since) < stamp["run_at"]:
+        return None
     if not _gh_on_path():
         return None
     info = _gh_json("api", f"repos/{repo}")
@@ -2729,6 +2757,16 @@ def _stamp_reuse(
         "until": _iso(moment),
         "baseline": since is None,
     }
+    # The stored section's delta lists are the stamp run's
+    # window, not this one: this window's are empty, by the
+    # activity probe's evidence above. The open lists and
+    # counts are the stamp's, probed unchanged.
+    section["issues"]["new"] = []
+    section["issues"]["closed"] = []
+    section["issues"]["new_count"] = 0
+    section["issues"]["closed_count"] = 0
+    section["prs"]["merged"] = []
+    section["prs"]["merged_count"] = 0
     roadmap = section["roadmap"]
     derivation = roadmap.get("derivation")
     if isinstance(derivation, dict):
