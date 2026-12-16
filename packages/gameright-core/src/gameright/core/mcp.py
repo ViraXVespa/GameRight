@@ -239,6 +239,7 @@ ACCESS: dict[str, object] = {
     and not _flag(a, "dry_run"),
     "doc code-map": lambda a: _value(a, "action") in ("patch", "sweep", "sync")
     and not _flag(a, "dry_run"),
+    "doc drift": "read",
     "doc mcp": "write",  # the server itself; dispatch refuses it outright
     "doc mcp-verify": "write",  # launches a server and probes it; its own probe is read-class
     "doc new": lambda a: not _flag(a, "dry_run"),
