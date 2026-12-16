@@ -1853,8 +1853,8 @@ def roadmap_summary(
                     "reason": (
                         f"the issue(s) cited by {names} could not "
                         "be read in this run's GitHub read of the "
-                        "repo's issues — the issue(s) may not "
-                        "exist; a partial read is no read"
+                        "repo's issues — the read failed to cover "
+                        "them; a partial read is no read"
                     ),
                 }
             else:
@@ -2172,6 +2172,57 @@ def _brief(rec: dict) -> dict:
     return {"number": rec["number"], "title": str(rec.get("title") or "")}
 
 
+# The list read's opening window and its growth ceiling
+# (issue #876): a `gh` list call answers the NEWEST `--limit`
+# records, so a read that comes back exactly full may be a
+# truncation rather than the whole set. The read quadruples
+# its window while reads come back full; a short read is the
+# proof the set is whole. A window still full at the ceiling
+# is a problem, never a partial board.
+_LIST_WINDOW = 1000
+_LIST_WINDOW_CEILING = 1_000_000
+
+
+def _gh_list(
+    repo: str, verb: str, noun: str, fields: str
+) -> tuple[list | None, str]:
+    """(records, problem): one repo's whole `gh <verb> list`
+    read, its window grown until the read proves itself
+    complete (issue #876).
+
+    The packet's issue read once stood on a single 1000-record
+    window: on any repo past 1000 issues the older tail was
+    silently absent, and every roadmap citation into the tail
+    degraded as though the issue did not exist. This read
+    starts at the standing window and quadruples it while a
+    read comes back exactly full, so the records it returns
+    are the repo's whole set — or the read is a problem: a
+    failed call in the caller's plain failure words, and a
+    window still full at the growth ceiling in words naming
+    the window as the reason."""
+    limit = _LIST_WINDOW
+    while True:
+        records = _gh_json(
+            verb, "list", "--repo", repo, "--state", "all",
+            "--limit", str(limit), "--json", fields,
+        )
+        if not isinstance(records, list):
+            return None, (
+                f"could not read {noun} from {repo} through `gh` "
+                "(no network, or `gh` is not signed in)"
+            )
+        if len(records) < limit:
+            return records, ""
+        if limit >= _LIST_WINDOW_CEILING:
+            return None, (
+                f"could not read {noun} from {repo} through "
+                f"`gh`: the list read still fills a {limit}-record "
+                "window at the growth ceiling, so the read cannot "
+                "prove it covers the repo whole"
+            )
+        limit *= 4
+
+
 def _read_repo(
     repo: str, since: datetime | None
 ) -> tuple[dict, str, dict[int, str]]:
@@ -2184,34 +2235,29 @@ def _read_repo(
     baseline run on. Any failed read is a problem and no section:
     never a fabricated zero. ``issue_states`` is the read's
     {number: state} map over every issue it returned — the board
-    the roadmap derivation stands on; a cited issue absent from
-    it is a partial read, and the summary degrades accordingly."""
+    the roadmap derivation stands on; the list reads grow their
+    windows until a short read proves the set whole (see
+    :func:`_gh_list`), so the board is the repo's full issue
+    set, and a cited issue absent from it is a partial read,
+    and the summary degrades accordingly."""
     if not _gh_on_path():
         return {}, (
             "the GitHub CLI (`gh`) is not on PATH; the packet reads "
             "issues and PRs through it. Install gh from "
             "https://cli.github.com and run `gh auth login` once"
         ), {}
-    issues = _gh_json(
-        "issue", "list", "--repo", repo, "--state", "all",
-        "--limit", "1000",
-        "--json", "number,title,state,createdAt,closedAt",
+    issues, problem = _gh_list(
+        repo, "issue", "issues",
+        "number,title,state,createdAt,closedAt",
     )
-    if not isinstance(issues, list):
-        return {}, (
-            f"could not read issues from {repo} through `gh` "
-            "(no network, or `gh` is not signed in)"
-        ), {}
-    prs = _gh_json(
-        "pr", "list", "--repo", repo, "--state", "all",
-        "--limit", "1000",
-        "--json", "number,title,state,createdAt,mergedAt",
+    if issues is None:
+        return {}, problem, {}
+    prs, problem = _gh_list(
+        repo, "pr", "PRs",
+        "number,title,state,createdAt,mergedAt",
     )
-    if not isinstance(prs, list):
-        return {}, (
-            f"could not read PRs from {repo} through `gh` "
-            "(no network, or `gh` is not signed in)"
-        ), {}
+    if prs is None:
+        return {}, problem, {}
     issue_records = _entries(issues)
     pr_records = _entries(prs)
 
