@@ -431,7 +431,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 56231,
+    "bytes": 58286,
     "raises": [
       {
         "from": 22672,
@@ -558,6 +558,12 @@
         "to": 56231,
         "reason": "issue #901: the --emit-ci provenance discipline is documented where the command's modes are described; docs/prove.md grows by the change's own words",
         "issue": "#901"
+      },
+      {
+        "from": 56231,
+        "to": 58286,
+        "reason": "The floor-check change's documentation: prove.md's floor-check section, composed at the merge with main's landed documentation growth in the same file.",
+        "issue": "#843"
       }
     ]
   },

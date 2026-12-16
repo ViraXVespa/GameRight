@@ -133,7 +133,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 96365,
+    "bytes": 97704,
     "raises": [
       {
         "from": 36981,
@@ -260,6 +260,12 @@
         "to": 96365,
         "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
         "issue": "#902"
+      },
+      {
+        "from": 96365,
+        "to": 97704,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
       }
     ]
   },
@@ -283,7 +289,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 56508,
+    "bytes": 56704,
     "raises": [
       {
         "from": 10995,
@@ -392,6 +398,12 @@
         "to": 56508,
         "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
         "issue": "#902"
+      },
+      {
+        "from": 56508,
+        "to": 56704,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
       }
     ]
   },
@@ -877,7 +889,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 37734,
+    "bytes": 37809,
     "raises": [
       {
         "from": 31698,
@@ -1130,6 +1142,12 @@
         "to": 37734,
         "reason": "the drift guard's own growth: the new doc drift module and its tests, plus the registry and definitions growth the new command itself carries (issue #842)",
         "issue": "#842"
+      },
+      {
+        "from": 37734,
+        "to": 37809,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
       }
     ]
   },
@@ -2031,7 +2049,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 48891,
+    "bytes": 50411,
     "raises": [
       {
         "from": 34002,
@@ -2068,6 +2086,12 @@
         "to": 48891,
         "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
         "issue": "#902"
+      },
+      {
+        "from": 48891,
+        "to": 50411,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
       }
     ]
   },
@@ -3859,7 +3883,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 25794,
+    "bytes": 26548,
     "raises": [
       {
         "from": 10352,
@@ -3950,12 +3974,18 @@
         "to": 25794,
         "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
         "issue": "#873"
+      },
+      {
+        "from": 25794,
+        "to": 26548,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
       }
     ]
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
-    "bytes": 28273,
+    "bytes": 28865,
     "raises": [
       {
         "from": 12726,
@@ -4004,6 +4034,12 @@
         "to": 28273,
         "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
         "issue": "#873"
+      },
+      {
+        "from": 28273,
+        "to": 28865,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
       }
     ]
   },
@@ -4092,6 +4128,18 @@
     ]
   },
  {
+    "path": "packages/gameright-prove/src/gameright/prove/floorcheck.py",
+    "bytes": 18283,
+    "raises": [
+      {
+        "from": null,
+        "to": 18283,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-prove/src/gameright/prove/loadgraph.py",
     "bytes": 54837
   },
@@ -4109,7 +4157,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 23075,
+    "bytes": 23747,
     "raises": [
       {
         "from": 13871,
@@ -4194,12 +4242,18 @@
         "to": 23075,
         "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
         "issue": "#873"
+      },
+      {
+        "from": 23075,
+        "to": 23747,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
       }
     ]
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/ruleset.py",
-    "bytes": 23598,
+    "bytes": 23653,
     "raises": [
       {
         "from": 13965,
@@ -4230,6 +4284,12 @@
         "to": 23598,
         "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
         "issue": "#873"
+      },
+      {
+        "from": 23598,
+        "to": 23653,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
       }
     ]
   },
@@ -4405,7 +4465,7 @@
   },
  {
     "path": "packages/gameright-prove/tests/test_prove.py",
-    "bytes": 129926,
+    "bytes": 129988,
     "raises": [
       {
         "from": 105595,
@@ -4454,6 +4514,12 @@
         "to": 129926,
         "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
         "issue": "#873"
+      },
+      {
+        "from": 129926,
+        "to": 129988,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
       }
     ]
   },

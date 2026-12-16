@@ -174,7 +174,7 @@ SURFACE_ORDER = (
     "changelog", "roadmap", "registry", "code-map", "showcase",
     "benchmark-summaries", "baselines",
     "contracts", "load-graph", "routes", "claims", "decisions",
-    "gates", "tasks", "file-cap", "script-cap", "deps", "prove",
+    "gates", "tasks", "file-cap", "floor-check", "script-cap", "deps", "prove",
     "affected-tests", "workflows", "pr-sweep",
 )
 
@@ -940,6 +940,10 @@ _PLAIN_JOBS = {
         "file-cap", "Check the file caps",
         "gameright prove file-cap --root .", False,
     ),
+    "floor-check": (
+        "floor-check", "Check the language-version floors",
+        "gameright prove floor-check --root .", False,
+    ),
     "script-cap": (
         "script-cap", "Check the script caps",
         "gameright prove script-cap --root .", False,
@@ -968,6 +972,7 @@ SURFACE_TOOLSETS = {
     "gates": "gameright-core",
     "tasks": "gameright-doc",
     "file-cap": "gameright-prove",
+    "floor-check": "gameright-prove",
     "script-cap": "gameright-godot",
     "prove": "gameright-prove",
     "affected-tests": "gameright-prove",

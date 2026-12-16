@@ -1002,6 +1002,40 @@ class WorkflowsSurfaceTests(unittest.TestCase):
             self.assertEqual(again.status, "PASS", again.lines)
             self.assertEqual(again.fields["changed"], 0)
 
+    def test_floor_check_surface_detected_from_a_declared_floor(self):
+        # Issue #843: a pyproject whose requires-python
+        # names a >= floor earns the surface; a tree
+        # declaring no floor does not.
+        files = dict(FULL_TREE_FILES)
+        files["pyproject.toml"] = (
+            '[project]\nname = "x"\nrequires-python = ">=3.11"\n'
+        )
+        with make_tree(files) as root:
+            surfaces, problems = detect_surfaces(Path(root))
+            self.assertEqual(problems, [])
+            self.assertIn("floor-check", surfaces)
+        with make_tree(FULL_TREE_FILES) as root:
+            surfaces, _ = detect_surfaces(Path(root))
+            self.assertNotIn("floor-check", surfaces)
+
+    def test_floor_check_surface_detected_from_a_project_godot(self):
+        files = dict(FULL_TREE_FILES)
+        files["project.godot"] = 'config/features=PackedStringArray("4.2")\n'
+        with make_tree(files) as root:
+            surfaces, _ = detect_surfaces(Path(root))
+            self.assertIn("floor-check", surfaces)
+
+    def test_floor_check_job_is_wired(self):
+        files = dict(FULL_TREE_FILES)
+        files["pyproject.toml"] = (
+            '[project]\nname = "x"\nrequires-python = ">=3.11"\n'
+        )
+        with make_tree(files) as root:
+            surfaces, _ = detect_surfaces(Path(root))
+            text = render_workflow(surfaces, __version__)
+            self.assertIn("floor-check", job_names(text))
+            self.assertIn("gameright prove floor-check", text)
+
     def test_pr_sweep_surface_detected_from_its_settings_file(self):
         # Issue #838: the sweep's settings file is the
         # tree's opt-in — its presence earns the surface,
