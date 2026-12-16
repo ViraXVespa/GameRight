@@ -450,6 +450,7 @@ def docs_size_cmd(ctx) -> tuple[str, dict]:
                 _root(ctx),
                 limit=entry["limit"],
                 tiers=entry["tiers"],
+                components=entry["components"],
                 save_baseline=save_baseline,
                 allow_raise=allowance,
                 landing_with=landing_with,

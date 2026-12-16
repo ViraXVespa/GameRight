@@ -19,6 +19,8 @@ from .baselines import (
     _baseline_fields,
     _baseline_lines,
     _baseline_split,
+    _component_baseline_fields,
+    _component_baseline_lines,
     _load_size_baseline,
     _write_size_baseline,
     _write_size_baseline_at_landing,
@@ -70,6 +72,7 @@ def docs_size(
     *,
     limit: int = DOCS_SIZE_BYTES,
     tiers: tuple = (),
+    components: tuple = (),
     list_all: bool = False,
     baseline: str | None = None,
     save_baseline: str | None = None,
@@ -106,6 +109,21 @@ def docs_size(
     also judged against — the base check of the same issue:
     upward moves since the ref must be covered by the raise
     records standing on the entries.
+
+    The component tier (issue #748) rides the same ratchet in
+    tiers mode: `components` names declared subsystems — each
+    a (name, path patterns) pair from the tree's prove
+    ruleset, beside its tiers — and the sweep totals the
+    bytes of each component's docs, printed as COMPONENT
+    rows. With a baseline standing, each total is banked in
+    the same file as a component record and judged by the
+    same standing / new / grown / stale split, so a doc
+    subsystem's growth is judged as a whole while every doc
+    stays under its own tier budget. A component carries no
+    declared limit: the banked total is the budget, and
+    raising it takes the same deliberate raise as any entry.
+    The flat sweep totals nothing — it carries no baseline,
+    so there is no verdict for a total to join.
 
     With `landing_with` naming the incoming ref of a merge,
     the save is a landing derivation instead (issue #661):
@@ -202,6 +220,24 @@ def docs_size(
         "tiers": [name for name, _tier_limit, _patterns in tiers],
         "over_by_tier": over_by_tier,
     }
+    # The component tier's totals (issue #748): each declared
+    # component's docs summed whole, from the same rows the
+    # tiers judged — a doc in several components counts toward
+    # each, as components are independent totals.
+    component_totals: dict[str, int] = {}
+    for name, patterns in components:
+        matched = [
+            (size, rel)
+            for size, rel in rows
+            if any(fnmatch.fnmatchcase(rel, pattern) for pattern in patterns)
+        ]
+        component_totals[name] = sum(size for size, _rel_path in matched)
+        lines.append(
+            f"COMPONENT\t{component_totals[name]}\t{name} "
+            f"({len(matched)} doc(s))"
+        )
+    if components:
+        fields["components"] = len(component_totals)
     over_map = {rel: size for size, rel, _tier_name, _budget in over_rows}
     if save_baseline:
         defect: list[str] = []
@@ -223,10 +259,13 @@ def docs_size(
             refused, defect = _write_size_baseline_at_landing(
                 root, save_baseline, over_map, claims,
                 allowance=allow_raise,
+                components=component_totals,
             )
         else:
             refused = _write_size_baseline(
-                root, save_baseline, over_map, allowance=allow_raise
+                root, save_baseline, over_map,
+                allowance=allow_raise,
+                components=component_totals,
             )
         if defect:
             return Found(
@@ -257,6 +296,12 @@ def docs_size(
                 "merged tree's measurements, judged against the "
                 "two landings' recorded claims, and verified "
                 "idempotent before writing"
+                + (
+                    f"; {len(component_totals)} component "
+                    "total(s) banked with them"
+                    if component_totals
+                    else ""
+                )
             )
             return Found(
                 lines=lines,
@@ -271,6 +316,12 @@ def docs_size(
         lines.append(
             f"baseline: wrote {len(over_map)} standing over-budget "
             f"doc(s) to {save_baseline}"
+            + (
+                f"; {len(component_totals)} component total(s) "
+                "banked with them"
+                if component_totals
+                else ""
+            )
         )
         return Found(
             lines=lines,
@@ -291,8 +342,11 @@ def docs_size(
             fields={"error": "baseline-base-without-baseline"},
         )
     recorded = None
+    recorded_components = None
     if baseline_rel:
-        recorded, problem = _load_size_baseline(root, baseline_rel)
+        recorded, recorded_components, problem = _load_size_baseline(
+            root, baseline_rel
+        )
         if problem:
             return Found(
                 lines=[
@@ -322,15 +376,45 @@ def docs_size(
     lines += _baseline_lines(
         "docs-size", baseline_rel, recorded, standing, new, grown, stale, over_map
     )
+    c_standing: dict[str, int] = {}
+    c_new: dict[str, int] = {}
+    c_grown: dict[str, int] = {}
+    c_stale: dict[str, int] = {}
+    if recorded_components or component_totals:
+        c_standing, c_new, c_grown, c_stale = _baseline_split(
+            component_totals, recorded_components or {}
+        )
+        lines += _component_baseline_lines(
+            "docs-size",
+            baseline_rel,
+            recorded_components or {},
+            c_standing,
+            c_new,
+            c_grown,
+            c_stale,
+            component_totals,
+        )
     lines += base_problems
     judged_fields = _baseline_fields(
         fields, baseline_rel, standing, new, grown, stale
     )
+    if recorded_components or component_totals:
+        judged_fields = _component_baseline_fields(
+            judged_fields, c_standing, c_new, c_grown, c_stale
+        )
     if base_problems:
         judged_fields["baseline_base_problems"] = len(base_problems)
     return Found(
         lines=lines,
-        status="FAIL" if (new or grown or stale or base_problems) else "PASS",
+        status=(
+            "FAIL"
+            if (
+                new or grown or stale
+                or c_new or c_grown or c_stale
+                or base_problems
+            )
+            else "PASS"
+        ),
         fields=judged_fields,
     )
 

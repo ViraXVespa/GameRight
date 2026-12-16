@@ -297,7 +297,12 @@ def prove_diff(
             entry = rules["docs-size"]
             run(
                 "docs-size",
-                docs_size(root, limit=entry["limit"], tiers=entry["tiers"]),
+                docs_size(
+                    root,
+                    limit=entry["limit"],
+                    tiers=entry["tiers"],
+                    components=entry["components"],
+                ),
             )
     if _selected("contracts", tools_trigger):
         run("contracts", contracts_check(registry))

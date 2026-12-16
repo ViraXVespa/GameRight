@@ -382,8 +382,12 @@ def script_cap(
     recorded = None
     recorded_dupes = None
     if baseline_rel and not sliced:
-        recorded, recorded_dupes, problem = _load_cap_baseline(
-            root, baseline_rel
+        # script-cap judges no component tier of its own; the
+        # loader's component map is read and set aside — the
+        # writers carry any standing component records forward
+        # untouched (issue #748).
+        recorded, recorded_dupes, _recorded_components, problem = (
+            _load_cap_baseline(root, baseline_rel)
         )
         if problem:
             return Found(

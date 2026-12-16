@@ -82,7 +82,10 @@ def _member_lines(check: str, rel: str, found: Found, verdict: str, counts) -> l
         lines += [
             line
             for line in found.lines
-            if line.startswith(("baseline: ", "baseline dupes: ") + _judge_mod.MOVEMENT_PREFIXES)
+            if line.startswith(
+                ("baseline: ", "baseline dupes: ", "baseline components: ")
+                + _judge_mod.MOVEMENT_PREFIXES
+            )
         ]
     return lines
 
