@@ -300,6 +300,26 @@ drift read — PASS while the installed file is what the current
 tree and version would generate, FAIL when it is stale or
 missing, never a write.
 
+A tree's declared form varies the generation (issue #806). A
+**coupled consumer** — its `coupling.toml` names a gameright
+partner it consumes — gets the coupling's CI form instead of
+the published install: every job checks the partner out beside
+the tree and installs its toolsets editable from that checkout
+through the tree's own `tools/coupling.py`, so CI judges with
+the partner's live main, exactly as a coupled workstation
+does, and the version report names the partner's core dist.
+The declaration's optional `[ci]` table names the interpreter
+version the jobs run. A tree that **declares its guards** —
+a guard registry in its `tools/affected_tests.py` — gets the
+guard-gated shape for the plain jobs the registry names: a
+gate step asks the guard tool whether the change touches the
+surface's inputs, and a not-touched job reports a skip
+verdict (a summary section, a warning, and a companion check
+run) instead of running its check, so its green reads as a
+skip, not a pass. Either declaration standing unreadable is a
+plain-words refusal, like any broken declaration the command
+stands on. [setup.md](setup.md) gives the full account.
+
 `--auto-render` adds the other half. The checks judge authored
 content only — a generated surface behind its source is a note,
 never a failure — so freshness belongs to the landing: a second,

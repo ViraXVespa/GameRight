@@ -236,6 +236,80 @@ generated workflow carries a comment saying so where the job
 would have stood. Run the check on a set-up machine instead —
 it is the setup gate this page opened with.
 
+### The coupled form, and guard-gated jobs
+
+The generation also reads the form the tree declares for
+itself (issue #806), so a regeneration carries the tree's
+denominated decisions instead of reverting them.
+
+A tree coupled to the harness — its `coupling.toml` names a
+gameright partner it *consumes* (a partner entry carrying
+`packages`) — generates the coupling's CI form. Every job
+checks the partner out at its declared branch under
+`.coupling/<dir>` and installs its toolsets editable from
+that checkout by running the tree's own coupling tool
+(`tools/coupling.py setup --partner-path … --current
+--no-config`): CI judges with the partner's live main, the
+same tree a coupled workstation judges with, and no job
+installs a published copy. Setup-python caches pip keyed on
+the coupling tool, and the version report names the
+partner's core dist — the partner's packages release
+together, so its version is the coupled tree's. The
+diff-driven jobs (changelog, prove) take the coupled shape:
+the full checkout, the base ref read from the pull request
+directly, pull requests only, and no second-judge fallback
+(the fallback's premise is a published judge; the coupled
+form has none). The declaration's optional `[ci]` table
+carries the one CI fact no other declaration names:
+
+```toml
+[ci]
+python = "3.13"   # the interpreter the generated jobs run
+```
+
+Absent, the jobs run the generator's standing default. The
+auto-render workflow, when generated, installs in the same
+form — its runner is the tree's tooling too.
+
+A tree that declares its guards — a `GUARD_INPUTS` registry
+in its `tools/affected_tests.py`, naming which surfaces a
+change can stale — generates the guard-gated shape for
+every plain job whose surface the registry names (the
+surface key's spelling in the registry is its own:
+`code-map` is guarded as `code_map`). The job checks out at
+depth 2, a gate step asks the guard tool whether this
+change touches the surface's inputs, and everything after
+the gate carries its verdict as a condition. A not-touched
+job runs a skip-verdict step instead: a SKIPPED section in
+the job summary, a warning annotation, and a companion
+check run named `<job> — SKIPPED (not run)` with the
+skipped conclusion, so the job's green reads as a skip in
+the checks list, not a pass. Non-PR events always run the
+check in full — the scoping is a pull-request property, and
+the default branch stays the place the whole tree is
+verified. The changelog and prove jobs are never gated: the
+changelog check is diff-scoped by its own tooling, and the
+prove umbrella is itself the selection. Where any job is
+gated, the workflow also carries a concurrency block — a
+pull request's superseded runs cancel; pushes to the
+default branch never do.
+
+Either declaration standing but unreadable — an unparseable
+`coupling.toml`, a consuming partner missing its URL,
+branch or directory, a coupling tool the tree does not
+carry, a guard tool with no readable registry — is a
+plain-words problem and the command writes nothing: the
+generation stands on those declarations, so it reports a
+broken one rather than defaulting past it. Before this
+form existed, a coupled consumer's regeneration at landing
+could not stand at all: the generated file carried none of
+its denominated shapes, so committing the render would
+have reverted them, and the consumer's landing carry
+judged the standing workflow's *correspondence* to the
+generation instead. With the form generated, the pair is
+the generator's render there too, and the landing
+regeneration (below) commits it like any other tree's.
+
 ### Keeping generated surfaces fresh: the auto-render
 
 Generated surfaces are derived content, and derived content
