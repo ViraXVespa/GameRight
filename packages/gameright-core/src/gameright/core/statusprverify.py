@@ -36,7 +36,17 @@ The derivation is the skill's fixed rules, unchanged:
   the latest ``started_at``, and read every run
   standing in the newest cluster — two workflow
   families can carry one name in the same second, so
-  a per-name latest alone can hide a run;
+  a per-name latest alone can hide a run. The
+  cluster is per check suite (issue #865): one head
+  can carry two Actions runs under different events
+  (a push run and a pull_request run on the same
+  commit), the read carries no event field, and
+  where two suites' standing runs for a name
+  disagree — one settled and failing, another
+  green — the failure dominates and the green run
+  is set aside, named in the verdict beside the
+  judged run; the newest cluster alone never
+  carries a name over a failure in another suite;
 - only settled runs count as verdicts: status
   ``completed``, conclusion read. A run still in
   progress — including the glitch shape, a conclusion
