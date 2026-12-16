@@ -453,12 +453,23 @@ class ChangeSet:
     derivation: str = "sequential"  # the repo's declared derivation mode
     base_pending: list[Entry] = field(default_factory=list)  # entries pending at the base
     base_ref: str | None = None  # the ref base_pending was read from, if any
+    entry_pairs: list[tuple[str, str]] = field(default_factory=list)  # the
+    # diff's entry-path (status, path) pairs, renames already split into
+    # delete + add — the raw accounting a pure rename change set (a pool
+    # assignment) is judged against
+    other_paths: list[str] = field(default_factory=list)  # diff paths that
+    # are neither entry files nor CHANGELOG.md
+    base_entry_texts: dict[str, str] = field(default_factory=dict)  # base
+    # entries' raw texts by name, for the deleted entries — a rename's
+    # byte-exactness is judged on these, never on the parsed projection
+    pending_entry_texts: dict[str, str] = field(default_factory=dict)  # the
+    # new tree's raw texts by name, for the entries this change touches
 
 
 @dataclass
 class Verdict:
     ok: bool
-    mode: str  # "entry" | "release" | "invalid"
+    mode: str  # "entry" | "release" | "assignment" | "invalid"
     problems: list[str]
     version: Version | None = None
     ships: bool | None = None
@@ -468,6 +479,9 @@ class Verdict:
     # entries' positions-to-be: entry name -> the label the landing step
     # assigns if the chain stands as read (#655); a labelled repo's new
     # entries ride the same field, whatever name they carry (#761)
+    assigned: int = 0  # standing entries a pool assignment numbered
+    # (#857) — declared last: standing Verdict constructions are
+    # positional through positions
 
 
 def _is_entry_path(path: str) -> bool:
@@ -539,11 +553,149 @@ def _release_pending_scope(
     return len(cs.pending) - len(blocking) - len(unlabelled)
 
 
+def _pool_assignment_verdict(cs: ChangeSet) -> Verdict | None:
+    """Judge a pure pool-assignment change set (issue #857).
+
+    The third change-set shape, beside a change and a release: a repo
+    whose entries merged under their versionless working names —
+    their landing steps skipped — has no route to number the standing
+    pool afterwards. The landing step plans only a branch's own added
+    entries, and a rename of the standing pool reads to this check as
+    deletions, refused before any name is judged. The assignment is
+    therefore its own change set, confined to an assignment-only PR:
+    every change a rename of a standing working entry to the numbered
+    name the machinery's own planner computes over the merge-base's
+    standing chain, contents byte-exact, no other file touched,
+    CHANGELOG.md unchanged.
+
+    The verdict is a recomputation, never a reading of the diff's own
+    claims: the planner (``plan_landing``, the landing step's own
+    derivation) runs over the base chain as gathered, and the diff
+    must be that assignment whole — the same renames, each carrying
+    its entry's bytes unchanged. A wrong number, an altered byte, a
+    missing or extra rename is named against the recomputation. A
+    change set outside the shape's outline at all — a labelled entry
+    among the deleted, a modification among the entry pairs, any path
+    outside the entry files, no base ref to recompute against —
+    returns None, and the standing refusals speak for it: the learned
+    shape certifies one exact diff, and everything else is judged as
+    it always was. A stale-base assignment fails the same comparison
+    (its numbers are no longer the planner's over the moved base) and
+    is cured by re-running the planner on the moved base, inside an
+    assignment-only PR.
+    """
+    if cs.base_ref is None or cs.derivation == "pooled" or cs.migrated:
+        return None
+    if cs.other_paths or not cs.removed:
+        return None
+    if any(not entry.unlabelled for entry in cs.removed):
+        return None
+    if any(status not in ("D", "A") for status, _path in cs.entry_pairs):
+        return None
+    deleted_names = {
+        path.rsplit("/", 1)[-1]
+        for status, path in cs.entry_pairs
+        if status == "D"
+    }
+    added_names = {
+        path.rsplit("/", 1)[-1]
+        for status, path in cs.entry_pairs
+        if status == "A"
+    }
+    if deleted_names != {entry.name for entry in cs.removed}:
+        return None
+    if added_names != cs.added_names:
+        return None
+    if any(entry.name not in cs.added_names for entry in cs.touched):
+        return None
+    if len(cs.entry_pairs) != len(deleted_names) + len(added_names):
+        return None
+
+    from .changelogland import plan_landing
+
+    problems = list(cs.problems)
+    pool = sorted(
+        (entry for entry in cs.base_pending if entry.unlabelled),
+        key=lambda entry: entry.name,
+    )
+    plan = plan_landing(cs.base, cs.base_pending, pool, mode=cs.derivation)
+    problems.extend(plan.problems)
+    expected: set[tuple[str, str]] = set()
+    for step in plan.steps:
+        expected.add(("D", f"{UNRELEASED_REL}/{step.old_name}"))
+        expected.add(("A", f"{UNRELEASED_REL}/{step.new_name}"))
+    actual = set(cs.entry_pairs)
+    for status, path in sorted(expected - actual):
+        name = path.rsplit("/", 1)[-1]
+        if status == "D":
+            problems.append(
+                f"{name}: the pool assignment the planner computes over "
+                f"the base chain renames this standing entry, but this "
+                "change does not carry the rename — a pool assignment "
+                "numbers the whole standing pool or none of it"
+            )
+        else:
+            step = next(s for s in plan.steps if s.new_name == name)
+            problems.append(
+                f"{step.old_name}: the pool assignment names it "
+                f"{step.new_name}, but this change does not carry the "
+                "rename under that name — a pool assignment numbers "
+                "the whole standing pool or none of it"
+            )
+    for status, path in sorted(actual - expected):
+        name = path.rsplit("/", 1)[-1]
+        if status == "A":
+            problems.append(
+                f"{name}: this change renames an entry to a name the "
+                "planner's assignment over the base chain does not "
+                "compute — the assignment is the recomputation over "
+                f"{cs.base_ref}, never the diff's own claim; re-run "
+                "the planner on the moved base if the base has moved"
+            )
+        else:
+            problems.append(
+                f"{name}: this change deletes a standing entry the "
+                "pool assignment does not rename — a pool assignment "
+                "renames the standing pool, it deletes nothing else"
+            )
+    if not problems:
+        for step in plan.steps:
+            before = cs.base_entry_texts.get(step.old_name)
+            after = cs.pending_entry_texts.get(step.new_name)
+            if before is None or after is None:
+                problems.append(
+                    f"{step.old_name}: the rename to {step.new_name} "
+                    "cannot be certified byte-exact — one side's text "
+                    "could not be read; an assignment is certified on "
+                    "the entries' bytes, never on their names alone"
+                )
+            elif before != after:
+                problems.append(
+                    f"{step.old_name}: its contents changed under the "
+                    f"rename to {step.new_name} — an assignment "
+                    "renames an entry, it never edits one; the prose "
+                    "and bump stand byte-identical"
+                )
+    version = derive_version(cs.base, cs.pending, cs.derivation)
+    ships = any(entry.ship for entry in cs.pending) if cs.pending else None
+    return Verdict(
+        ok=not problems,
+        mode="assignment",
+        problems=problems,
+        version=version,
+        ships=ships,
+        assigned=len(plan.steps) if not problems else 0,
+    )
+
+
 def check_changeset(cs: ChangeSet) -> Verdict:
     """Validate one change set against the scheme's rules.
 
     A normal change set carries exactly one new (or corrected) entry and
-    deletes none. A release change set deletes pending entries and
+    deletes none. A pool assignment deletes standing working entries
+    and adds their numbered names — renames only, judged against the
+    landing planner's recomputation over the base chain (see
+    ``_pool_assignment_verdict``). A release change set deletes pending entries and
     changes CHANGELOG.md; it may leave pending only entries labelled
     for a later version — the labelled next pool (issue #152; a
     restart, which redraws the version line, still consumes the whole
@@ -616,6 +768,9 @@ def check_changeset(cs: ChangeSet) -> Verdict:
             len(cs.migrated), tolerated,
         )
     if cs.removed:
+        assignment = _pool_assignment_verdict(cs)
+        if assignment is not None:
+            return assignment
         problems.append(
             "entries were deleted but CHANGELOG.md did not change — "
             "that is neither a change nor a release"
@@ -984,6 +1139,12 @@ def gather_changeset(
     silently stand in as an empty base.
     """
     pairs = parse_diff(diff_text)
+    entry_pairs = [(status, path) for status, path in pairs if _is_entry_path(path)]
+    other_paths = [
+        path
+        for _status, path in pairs
+        if not _is_entry_path(path) and path != CHANGELOG_REL
+    ]
     unreleased = root / UNRELEASED_REL
     # The mode is the new tree's declaration: a change that switches
     # the repo's mode is judged under the mode it leaves standing.
@@ -1057,6 +1218,33 @@ def gather_changeset(
                 kept.append(entry)
         touched = kept
 
+    # The raw texts a pool assignment's byte-exactness is judged on
+    # (#857): the deleted entries' texts at the base (one batched read,
+    # paid only when a change deletes entries at all) and the touched
+    # entries' texts in the new tree. A text git or the disk cannot
+    # produce is simply absent — the assignment judge reads an absent
+    # text as an uncertifiable rename and refuses, never as a match.
+    base_entry_texts: dict[str, str] = {}
+    if base_ref and removed:
+        removed_texts = _git_show_batch(
+            root,
+            base_ref,
+            [f"{UNRELEASED_REL}/{entry.name}" for entry in removed],
+        )
+        base_entry_texts = {
+            entry.name: removed_texts[f"{UNRELEASED_REL}/{entry.name}"]
+            for entry in removed
+            if removed_texts[f"{UNRELEASED_REL}/{entry.name}"] is not None
+        }
+    pending_entry_texts: dict[str, str] = {}
+    for entry in touched:
+        try:
+            pending_entry_texts[entry.name] = (unreleased / entry.name).read_text(
+                encoding="utf-8"
+            )
+        except (OSError, UnicodeDecodeError):
+            continue
+
     changelog_path = root / CHANGELOG_REL
     new_text = _read_changelog(changelog_path) if changelog_path.is_file() else ""
     base, _source = base_from(git_tags(root), base_changelog)
@@ -1076,6 +1264,10 @@ def gather_changeset(
         derivation=derivation,
         base_pending=base_entries,
         base_ref=base_ref,
+        entry_pairs=entry_pairs,
+        other_paths=other_paths,
+        base_entry_texts=base_entry_texts,
+        pending_entry_texts=pending_entry_texts,
     )
 
 
@@ -1530,6 +1722,14 @@ def changelog(ctx) -> tuple[str, dict]:
             "for a later version — the next pool, which a release may "
             "leave pending (issue #152)"
         )
+    if verdict.assigned:
+        ctx.out.line(
+            f"note: {verdict.assigned} standing "
+            f"entr{'y' if verdict.assigned == 1 else 'ies'} took the "
+            "landing step's assignments — a pool assignment, judged "
+            "against the planner's recomputation over the base chain "
+            "(issue #857)"
+        )
     for name, position in sorted(verdict.positions.items()):
         if is_working_name(name):
             ctx.out.line(
@@ -1560,4 +1760,6 @@ def changelog(ctx) -> tuple[str, dict]:
         fields["ships"] = "yes" if verdict.ships else "no"
     if verdict.tolerated:
         fields["tolerated"] = verdict.tolerated
+    if verdict.assigned:
+        fields["assigned"] = verdict.assigned
     return ("PASS" if verdict.ok else "FAIL"), fields
