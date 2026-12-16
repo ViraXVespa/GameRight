@@ -17,9 +17,9 @@ from gameright.core import changelog as cl
 from gameright.core import changelogland as land_mod
 from gameright.core import cli
 
-PATCH = "bump: patch\nship: no\n\nA small fix.\n"
-PATCH_SHIP = "bump: patch\nship: yes\n\nA shipped fix.\n"
-MINOR = "bump: minor\nship: yes\n\nA new thing.\n"
+PATCH = "bump: patch\nship: no\nkind: fixed\n\nA small fix.\n"
+PATCH_SHIP = "bump: patch\nship: yes\nkind: fixed\n\nA shipped fix.\n"
+MINOR = "bump: minor\nship: yes\nkind: added\n\nA new thing.\n"
 CHANGELOG_TEXT = "# Changelog\n\n## 0.1.0 — 2026-12-07\n\nFoundation.\n"
 
 
@@ -148,7 +148,7 @@ class PlanTests(unittest.TestCase):
     def test_a_landing_name_already_pending_is_a_problem(self):
         standing = entry("0.1.2-foo.md", PATCH)
         reset_entry = entry(
-            "next-foo.md", "bump: patch\nship: no\nreset: 0.1.2\n\nRestart.\n"
+            "next-foo.md", "bump: patch\nship: no\nkind: changed\nreset: 0.1.2\n\nRestart.\n"
         )
         plan = land_mod.plan_landing(cl.Version(0, 1, 0), [standing], [reset_entry])
         self.assertEqual(plan.steps, [])

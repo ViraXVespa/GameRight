@@ -275,12 +275,14 @@ learned the night slack.
 
 STANDING_FEATURE = """bump: minor
 ship: yes
+kind: added
 
 The ferry routes themselves: the game gains its crossings.
 """
 
 STANDING_FIX = """bump: patch
 ship: no
+kind: fixed
 
 The tide book's misprints, corrected on the harbour page.
 """

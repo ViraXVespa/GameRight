@@ -276,6 +276,7 @@ table took its soundings.
 
 STANDING_FIX = """bump: patch
 ship: no
+kind: fixed
 
 The tide book's misprints, corrected on the harbour page.
 """

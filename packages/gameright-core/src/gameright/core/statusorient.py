@@ -140,7 +140,9 @@ def _changelog_section(root: Path) -> dict:
     )
     if mode_problem:
         section["problems"].append(mode_problem)
-    entries, entry_problems = load_entries(root / UNRELEASED_REL, mode)
+    entries, entry_problems = load_entries(
+        root / UNRELEASED_REL, mode, require_kind=False
+    )
     section["pending"] = [
         {
             "name": entry.name,

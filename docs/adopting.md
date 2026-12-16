@@ -314,20 +314,23 @@ changelog/unreleased/0.3.1-cockpit-view.md
 ```markdown
 bump: patch
 ship: yes
+kind: added
 
 Added the cockpit view.
 ```
 
-`bump` is `patch` for routine work (`minor`/`major` only on
-demand — the rules are in the mechanics spec); `ship` says
-whether the change affects the project's consumers.
+`bump` declares the change's compatibility (`major` breaking,
+`minor` additive, `patch` a fix — the rules are in the
+mechanics spec); `ship` says whether the change affects the
+project's consumers; `kind` is its Keep a Changelog category,
+the group its summary stands under in the assembled file.
 
 **The scheme's local record: `changelog/README.md`.** The
 folder gets one more file, written once at this step: a
 short `changelog/README.md` in your repo recording the
 entry scheme and the version anchor for your repo — that
 every change lands as one entry file under
-`changelog/unreleased/` carrying the two header lines
+`changelog/unreleased/` carrying the three header lines
 above, that `gameright doc changelog` assembles the
 entries into `CHANGELOG.md` at release time, and the
 version the derivation starts from (your current release;

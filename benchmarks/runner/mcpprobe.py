@@ -86,7 +86,7 @@ def _scratch_tree(root: Path) -> None:
         encoding="utf-8",
     )
     (root / "changelog" / "unreleased" / "0.1.1-probe-entry.md").write_text(
-        "bump: patch\nship: no\n\nA probe entry, checked by check-env.\n",
+        "bump: patch\nship: no\nkind: fixed\n\nA probe entry, checked by check-env.\n",
         encoding="utf-8",
     )
 

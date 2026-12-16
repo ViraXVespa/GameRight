@@ -875,11 +875,14 @@ the folder.
 
 - Every change lands as one entry file in
   `changelog/unreleased/`, named for the version it will
-  release as (`<version>-<slug>.md`), carrying two header
-  lines — `bump:` (`patch` for routine work; `minor` and
-  `major` only on demand) and `ship:` (whether the change
-  affects the project's consumers) — a blank line, and a
-  plain-words summary of the change.
+  release as (`<version>-<slug>.md`), carrying three header
+  lines — `bump:` (the compatibility the change declares:
+  `major` breaking, `minor` additive, `patch` a fix),
+  `ship:` (whether the change affects the project's
+  consumers), and `kind:` (its Keep a Changelog category —
+  added, changed, deprecated, removed, fixed, or security,
+  the group its summary stands under when a release assembles
+  it) — a blank line, and a plain-words summary of the change.
 - A release assembles the pending entries into
   `CHANGELOG.md` as one new version section
   (`gameright doc changelog assemble`), stamps the version
@@ -906,6 +909,7 @@ the first entry's header reads:
 ```
 bump: patch
 ship: yes
+kind: added
 reset: {STARTING_VERSION}
 ```
 
@@ -1799,8 +1803,10 @@ mechanics are `gameright doc changelog`'s and are not
 restated here.
 
 - Every change carries one entry in
-  `changelog/unreleased/`, declaring its bump (patch / minor
-  / major) and whether it ships. No exemptions.
+  `changelog/unreleased/`, declaring its bump (the
+  compatibility it claims: major / minor / patch), whether
+  it ships, and its kind (its Keep a Changelog category).
+  No exemptions.
 - The version is derived from the entries and the last
   release — never hand-written, never a date or a week
   number.

@@ -1,14 +1,22 @@
 # Changelog
 
-Plain semver, this repo's own cadence (see CONVENTIONS.md).
+All notable changes to GameRight, in Keep a Changelog form.
+Versions are SemVer: a change declares its compatibility in its
+entry's `bump:` header (breaking → major, additive → minor,
+fix → patch), and below 1.0 the deriver applies SemVer §4's
+reading (see CONVENTIONS.md).
 
 Pending changes are not written here. Each change carries one entry
-file in `changelog/unreleased/`, and a release assembles the pending
-entries into this file under the new version's heading. The format
-and mechanics are documented in `changelog/README.md`; the tooling is
+file in `changelog/unreleased/` — its `kind:` header is the
+Keep-a-Changelog category its summary stands under — and a release
+assembles the pending entries into this file under the new
+version's heading, grouped by category. The format and mechanics
+are documented in `changelog/README.md`; the tooling is
 `gameright doc changelog`.
 
-## 0.3.2 — 2026-12-14
+## [Unreleased]
+
+## [0.3.2] - 2026-12-14
 
 - GameRight gains the agent-route model (issue #557, slice S1): a route is a capability vector, not an agent's name — reach (local / hosted / none), code access (write / propose / emit / none), execution (full / host-mediated / none) and persistence (workspace / session) — with three presets, Local, Cloud and Web, resolving to their exact vectors. A project declares its routes and agent profiles under the boot section of design/routes.yaml: a preset by name, a custom route as its four values, a profile riding a named route or carrying its own vector; the declaration is validated against the closed vocabularies and refused in plain words outside them. The new `gameright doc routes` command (also the `routes` op of the MCP `gameright_doc` root, read-only) renders a tree's declared routes and profiles, and classifies a described agent by its four capability answers — an exact match takes the preset; no match is a custom vector, reported with its nearest preset (fewest differing capabilities, ties named together). The model is documented in docs/routes.md, with Grok named as the worked-example profile; generation from the declarations is the programme's next slice.
 
@@ -264,7 +272,7 @@ and mechanics are documented in `changelog/README.md`; the tooling is
 
 - `gameright setup starter` creates its own root (issue #567): run bare in an empty directory — the documented clean case — it no longer fails `error=no-root`. Root resolution demands a project marker, and the starter is the command that creates the markers, so when no `--root` is given and no root resolves from the working directory's ancestors, the working directory itself is the root and the run says so on its face (the RESULT line carries `root_source=working-directory`). Root resolution for every other command is unchanged — a missing root there remains a plain-words refusal. The exception is the starter handler's alone, it anchors on the caller's own directory (never an invented parent), and it changes only where the lay-down anchors, never what it writes.
 
-## 0.3.1 — 2026-12-14
+## [0.3.1] - 2026-12-14
 
 - Incorporation slice 0 (issue #526): the coordination
   tree — the watching tree the status family runs from —
@@ -434,7 +442,7 @@ and mechanics are documented in `changelog/README.md`; the tooling is
   sources is unverified, never a vacuous pass. The run
   reads only and is classified read on the MCP surface.
 
-## 0.3.0 — 2026-12-13
+## [0.3.0] - 2026-12-13
 
 - The status report's Active Work block is now cross-checked
   against the watched boards (issue #493 — step 1 of the
@@ -909,7 +917,7 @@ and mechanics are documented in `changelog/README.md`; the tooling is
   evidence bundles, and the recorder requires it on new verified
   rows.
 
-## 0.2.5 — 2026-12-13
+## [0.2.5] - 2026-12-13
 
 - The size-baseline writers behind `prove file-cap`, `prove
   docs-size` and `prove script-cap` no longer eat the user's own
@@ -1723,7 +1731,7 @@ and mechanics are documented in `changelog/README.md`; the tooling is
   tests/test_shot2.py 140022 → 139581), recorded here rather
   than hidden.
 
-## 0.2.4 — 2026-12-12
+## [0.2.4] - 2026-12-12
 
 - The MCP read/write classification catches up with the
   cap baselines (issue #442). `gameright.core.mcp.ACCESS`
@@ -3506,7 +3514,7 @@ and mechanics are documented in `changelog/README.md`; the tooling is
 
 - ci.yml's aggregated suites step derives its membership and order from the tree (#378): a suite is the root tests/ plus every packages/*/tests, sorted shortest-first by the duration each suite declares in its own pyproject ([tool.gameright] suite_seconds, the PR #258 measured medians). A tests directory with no declaration — or a declaration with no tests directory — fails the step loudly naming the package, so a new package joins by existing and declaring, and is never silently skipped. The aggregation from #331 stands unchanged: every suite reports, the job fails at the end with the full failing list.
 
-## 0.2.3 — 2026-12-11
+## [0.2.3] - 2026-12-11
 
 - CI stops re-paying the same downloads on every run (issue
   #332, CI audit S5). Before this change no workflow in the
@@ -3909,7 +3917,7 @@ and mechanics are documented in `changelog/README.md`; the tooling is
     naming the old arrangement are the record of their time and
     are not rewritten.
 
-## 0.2.2 — 2026-12-10
+## [0.2.2] - 2026-12-10
 
 - `gameright media clip` no longer silently overrides an
   explicitly passed option whose value equals the shared flag's
@@ -4594,7 +4602,7 @@ and mechanics are documented in `changelog/README.md`; the tooling is
     counts scoped rows (a finding standing in two areas
     is two rows — the baseline's own accounting).
 
-## 0.2.1 — 2026-12-10
+## [0.2.1] - 2026-12-10
 
 - The adoption guide (docs/adopting.md) now asks for the two
   artifacts the benchmark setup yardstick requires but the guide
@@ -5128,7 +5136,7 @@ and mechanics are documented in `changelog/README.md`; the tooling is
   declared systems after, alphabetically, so demo-shaped trees see
   no change (#202).
 
-## 0.2.0 — 2026-12-09
+## [0.2.0] - 2026-12-09
 
 - The benchmark provability program (#110) gets its durable
   machinery and its first replicated current-version cell.
@@ -5723,7 +5731,7 @@ and mechanics are documented in `changelog/README.md`; the tooling is
   release check honors a reset declaration only among the
   entries pending at the base. No tool behavior changes.
 
-## 0.1.6 — 2026-12-09
+## [0.1.6] - 2026-12-09
 
 - Issue #139: the design/protocol starter. A new core command,
   `gameright setup starter`, lays down the design-documentation
@@ -5912,7 +5920,7 @@ and mechanics are documented in `changelog/README.md`; the tooling is
   packet and moves watermarks — except `--dry-run`, which writes
   nothing. The registry grows to 78 commands.
 
-## 0.1.5 — 2026-12-09
+## [0.1.5] - 2026-12-09
 
 - Issue #127: `gameright setup ci` learns to prevent the staleness
   it could only detect. A new `--auto-render` flag generates a
@@ -6121,7 +6129,7 @@ and mechanics are documented in `changelog/README.md`; the tooling is
   stay purely local and deterministic — sync is the deliberate
   act in the loop the docs now teach: tag → sync → render.
 
-## 0.1.4 — 2026-12-09
+## [0.1.4] - 2026-12-09
 
 - Issue #122: the checks get their wiring. A new core command,
   `gameright setup ci` (a new `setup` group; the registry grows
@@ -6239,7 +6247,7 @@ and mechanics are documented in `changelog/README.md`; the tooling is
   (74 total). Ship stays in src/wdbtools for this change; the
   #98 extraction follows and carries this generalized shape.
 
-## 0.1.3 — 2026-12-09
+## [0.1.3] - 2026-12-09
 
 - Issue #93: `doc code-map check`'s live-file universe is no
   longer .gd-only. The assessment behind it found the code-map's
@@ -6305,7 +6313,7 @@ and mechanics are documented in `changelog/README.md`; the tooling is
 
 - The repo's own roadmap records the code-map Python work (issue #93, PR #100) as done: `doc roadmap set` flipped the item and `doc roadmap render` refreshed the README block and ROADMAP.md — 12 of 13 pieces done. The dogfood keeping itself true, through the shipped commands.
 
-## 0.1.2 — 2026-12-08
+## [0.1.2] - 2026-12-08
 
 - The token-benchmark recorder (`benchmarks/runner/record.py`) gains
   an honest third MCP environment state: `env_mcp` now accepts
@@ -6848,7 +6856,7 @@ and mechanics are documented in `changelog/README.md`; the tooling is
   instead of an unmarked PASS, with the prove doc's wording corrected
   to match.
 
-## 0.1.1 — 2026-12-08
+## [0.1.1] - 2026-12-08
 
 - A new adoption guide for existing game projects
   (docs/adopting.md, indexed from the docs index and linked from
@@ -7760,7 +7768,7 @@ and mechanics are documented in `changelog/README.md`; the tooling is
   `version = "0.1.0"` derives the expected version from the root
   pyproject instead.
 
-## 0.1.0 — 2026-12-07
+## [0.1.0] - 2026-12-07
 
 - The repo is renamed: WhatDwellsBelow-tools becomes **GameRight** (the
   old name redirects to the new one). The README and conventions are
@@ -8330,3 +8338,21 @@ Foundation scaffold:
 - The tool-contract kit (`wdbtools.contract`): RESULT-line emission,
   hard stdout budgets (lines and bytes) with overflow to a log file,
   and the exit-code conventions (0 ok / 1 findings / 2 usage).
+
+[Unreleased]: https://github.com/ViraXVespa/GameRight/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/ViraXVespa/GameRight/compare/v0.3.1...v0.3.2
+[0.3.1]: https://github.com/ViraXVespa/GameRight/compare/v0.3.0...v0.3.1
+[0.3.0]: https://github.com/ViraXVespa/GameRight/compare/v0.2.5...v0.3.0
+[0.2.5]: https://github.com/ViraXVespa/GameRight/compare/v0.2.4...v0.2.5
+[0.2.4]: https://github.com/ViraXVespa/GameRight/compare/v0.2.3...v0.2.4
+[0.2.3]: https://github.com/ViraXVespa/GameRight/compare/v0.2.2...v0.2.3
+[0.2.2]: https://github.com/ViraXVespa/GameRight/compare/v0.2.1...v0.2.2
+[0.2.1]: https://github.com/ViraXVespa/GameRight/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/ViraXVespa/GameRight/compare/v0.1.6...v0.2.0
+[0.1.6]: https://github.com/ViraXVespa/GameRight/compare/v0.1.5...v0.1.6
+[0.1.5]: https://github.com/ViraXVespa/GameRight/compare/v0.1.4...v0.1.5
+[0.1.4]: https://github.com/ViraXVespa/GameRight/compare/v0.1.3...v0.1.4
+[0.1.3]: https://github.com/ViraXVespa/GameRight/compare/v0.1.2...v0.1.3
+[0.1.2]: https://github.com/ViraXVespa/GameRight/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/ViraXVespa/GameRight/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/ViraXVespa/GameRight/releases/tag/v0.1.0

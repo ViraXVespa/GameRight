@@ -22,9 +22,9 @@ from gameright.core import changelog as cl
 from gameright.core import changelogland as land_mod
 from gameright.core import cli
 
-PATCH = "bump: patch\nship: yes\n\nA change.\n"
-PATCH_INTERNAL = "bump: patch\nship: no\n\nAn internal change.\n"
-MINOR = "bump: minor\nship: yes\n\nA bigger change.\n"
+PATCH = "bump: patch\nship: yes\nkind: fixed\n\nA change.\n"
+PATCH_INTERNAL = "bump: patch\nship: no\nkind: fixed\n\nAn internal change.\n"
+MINOR = "bump: minor\nship: yes\nkind: added\n\nA bigger change.\n"
 CHANGELOG_TEXT = "# Changelog\n\n## 0.2.0 — 2026-12-08\n\nFoundation.\n"
 
 # The standing pool of the fixture's landed tree, DepthDriver's
@@ -385,7 +385,7 @@ class StandingLabelTests(unittest.TestCase):
         self.assertIn("merged without it", problems[0])
 
     def test_a_reset_entry_restarts_the_walk_at_its_target(self):
-        restart = "bump: patch\nship: no\nreset: 0.5.0\n\nA new line.\n"
+        restart = "bump: patch\nship: no\nkind: changed\nreset: 0.5.0\n\nA new line.\n"
         pool = [
             entry("0.2.1-a.md", PATCH),
             entry("0.5.0-r.md", restart),
@@ -396,7 +396,7 @@ class StandingLabelTests(unittest.TestCase):
             entry("0.2.1-a.md", PATCH),
             entry(
                 "0.5.0-r.md",
-                "bump: patch\nship: no\nreset: 0.6.0\n\nA new line.\n",
+                "bump: patch\nship: no\nkind: changed\nreset: 0.6.0\n\nA new line.\n",
             ),
         ]
         problems = cl.standing_label_problems(mismatched)

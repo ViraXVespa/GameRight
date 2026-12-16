@@ -62,7 +62,7 @@ assert [dep.name for dep in manifest] == ["git"]
 from gameright.core import changelog
 
 entry = changelog.parse_entry(
-    "0.1.1-core.md", "bump: patch\nship: no\n\nCore moves.\n"
+    "0.1.1-core.md", "bump: patch\nship: no\nkind: changed\n\nCore moves.\n"
 )
 assert entry.bump == "patch" and not entry.ship
 

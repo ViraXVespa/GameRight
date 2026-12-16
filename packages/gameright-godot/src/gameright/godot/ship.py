@@ -1378,7 +1378,9 @@ def _ship_version(root: Path) -> tuple[str, str, str]:
             text = changelog_path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError) as exc:
             return "", "", f"CHANGELOG.md cannot be read ({exc})"
-    entries, problems = load_entries(root / "changelog" / "unreleased")
+    entries, problems = load_entries(
+        root / "changelog" / "unreleased", require_kind=False
+    )
     if problems:
         return "", "", (
             f"the pending changelog entries cannot be read: {problems[0]}"

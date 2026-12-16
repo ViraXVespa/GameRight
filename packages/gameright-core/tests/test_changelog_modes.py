@@ -14,8 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 from gameright.core import changelog as cl
 from gameright.core import cli
 
-PATCH = "bump: patch\nship: no\n\nA small fix.\n"
-MINOR = "bump: minor\nship: yes\n\nA new thing.\n"
+PATCH = "bump: patch\nship: no\nkind: fixed\n\nA small fix.\n"
+MINOR = "bump: minor\nship: yes\nkind: added\n\nA new thing.\n"
 CHANGELOG_TEXT = "# Changelog\n\n## 0.1.0 — 2026-12-07\n\nFoundation.\n"
 
 

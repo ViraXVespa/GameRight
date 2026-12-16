@@ -16,9 +16,9 @@ from gameright.core import changelog as cl
 from gameright.core import cli
 from gameright.core.found import RootRefusal
 
-ENTRY_MINOR_SHIP = "bump: minor\nship: yes\n\nA new thing landed.\n"
-ENTRY_PATCH_QUIET = "bump: patch\nship: no\n\nA small internal fix.\n"
-ENTRY_RESET = "bump: patch\nship: no\nreset: 0.1.0\n\nThe version line restarts.\n"
+ENTRY_MINOR_SHIP = "bump: minor\nship: yes\nkind: added\n\nA new thing landed.\n"
+ENTRY_PATCH_QUIET = "bump: patch\nship: no\nkind: fixed\n\nA small internal fix.\n"
+ENTRY_RESET = "bump: patch\nship: no\nkind: changed\nreset: 0.1.0\n\nThe version line restarts.\n"
 
 CHANGELOG_TEXT = (
     "# Changelog\n"
@@ -95,7 +95,7 @@ class ParseEntryTests(unittest.TestCase):
 
     def test_empty_summary(self):
         with self.assertRaises(cl.EntryError):
-            entry("0.2.0-x.md", "bump: patch\nship: no\n\n")
+            entry("0.2.0-x.md", "bump: patch\nship: no\nkind: fixed\n\n")
 
     def test_reset_header_parses(self):
         parsed = entry("0.1.0-gameright-rename.md", ENTRY_RESET)
@@ -104,7 +104,7 @@ class ParseEntryTests(unittest.TestCase):
 
     def test_reset_header_bad_version(self):
         with self.assertRaises(cl.EntryError):
-            entry("0.1.0-x.md", "bump: patch\nship: no\nreset: soon\n\nRestart.\n")
+            entry("0.1.0-x.md", "bump: patch\nship: no\nkind: changed\nreset: soon\n\nRestart.\n")
 
     def test_load_entries_skips_non_entries_and_reports_bad_ones(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -130,7 +130,10 @@ class VersionTests(unittest.TestCase):
         base = cl.Version(0, 1, 0)
         self.assertEqual(cl.apply_bump(base, "patch"), cl.Version(0, 1, 1))
         self.assertEqual(cl.apply_bump(base, "minor"), cl.Version(0, 2, 0))
-        self.assertEqual(cl.apply_bump(base, "major"), cl.Version(1, 0, 0))
+        # Below 1.0 a breaking declaration steps the minor position
+        # too (SemVer §4's reading, issue #851 — the full table
+        # stands in CompatibilityBumpTests).
+        self.assertEqual(cl.apply_bump(base, "major"), cl.Version(0, 2, 0))
 
     def test_largest_bump_wins(self):
         self.assertEqual(cl.largest_bump(["patch", "minor", "patch"]), "minor")
@@ -241,7 +244,7 @@ class VersionTests(unittest.TestCase):
     def test_conflicting_resets_raise(self):
         entries = [
             entry("0.1.0-a.md", ENTRY_RESET),
-            entry("0.3.0-b.md", "bump: patch\nship: no\nreset: 0.3.0\n\nAnother.\n"),
+            entry("0.3.0-b.md", "bump: patch\nship: no\nkind: changed\nreset: 0.3.0\n\nAnother.\n"),
         ]
         with self.assertRaises(cl.EntryError):
             cl.declared_reset(entries)
@@ -251,7 +254,7 @@ class VersionTests(unittest.TestCase):
         self.assertEqual(cl.declared_version(labelled), cl.Version(0, 2, 1))
         declaring = entry(
             "0.3.0-b.md",
-            "bump: patch\nship: no\nreset: 0.2.0\n\nA declared restart.\n",
+            "bump: patch\nship: no\nkind: changed\nreset: 0.2.0\n\nA declared restart.\n",
         )
         self.assertEqual(cl.declared_version(declaring), cl.Version(0, 2, 0))
 
@@ -312,6 +315,105 @@ class CheckChangesetTests(unittest.TestCase):
         )
         self.assertFalse(verdict.ok)
         self.assertTrue(any("collides" in p for p in verdict.problems))
+
+    def test_format_only_corrections_ride_beside_the_changes_entry(self):
+        # The kind: migration's shape (issue #850): the base pool's
+        # entries carry no category; the change classifies them —
+        # a header line added, every declaration and the summary
+        # byte-identical — and adds its own one entry. The
+        # classifications are not the change's entries.
+        base_a = cl.parse_entry(
+            "0.3.3-a.md", "bump: patch\nship: no\n\nA standing fix.\n",
+            require_kind=False,
+        )
+        base_b = cl.parse_entry(
+            "0.3.3-b.md", "bump: minor\nship: yes\n\nA standing feature.\n",
+            require_kind=False,
+        )
+        fixed_a = entry(
+            "0.3.3-a.md", "bump: patch\nship: no\nkind: fixed\n\nA standing fix.\n"
+        )
+        fixed_b = entry(
+            "0.3.3-b.md",
+            "bump: minor\nship: yes\nkind: added\n\nA standing feature.\n",
+        )
+        new = entry("0.4.0-new.md", ENTRY_MINOR_SHIP)
+        verdict = cl.check_changeset(
+            changeset(
+                touched=[fixed_a, fixed_b, new],
+                added_names={new.name},
+                pending=[fixed_a, fixed_b, new],
+                base_pending=[base_a, base_b],
+                base_entry_names={base_a.name, base_b.name},
+                derivation="pooled",
+            )
+        )
+        self.assertTrue(verdict.ok, verdict.problems)
+
+    def test_a_correction_that_changes_the_summary_counts(self):
+        base_a = cl.parse_entry(
+            "0.3.3-a.md", "bump: patch\nship: no\n\nA standing fix.\n",
+            require_kind=False,
+        )
+        rewritten = entry(
+            "0.3.3-a.md",
+            "bump: patch\nship: no\nkind: fixed\n\nA rewritten summary.\n",
+        )
+        new = entry("0.4.0-new.md", ENTRY_MINOR_SHIP)
+        verdict = cl.check_changeset(
+            changeset(
+                touched=[rewritten, new],
+                added_names={new.name},
+                pending=[rewritten, new],
+                base_pending=[base_a],
+                base_entry_names={base_a.name},
+                derivation="pooled",
+            )
+        )
+        self.assertFalse(verdict.ok)
+        self.assertTrue(
+            any("more than one" in p for p in verdict.problems),
+            verdict.problems,
+        )
+
+    def test_a_correction_that_redeclares_the_category_counts(self):
+        base_a = entry(
+            "0.3.3-a.md", "bump: patch\nship: no\nkind: fixed\n\nA standing fix.\n"
+        )
+        regrouped = entry(
+            "0.3.3-a.md", "bump: patch\nship: no\nkind: added\n\nA standing fix.\n"
+        )
+        new = entry("0.4.0-new.md", ENTRY_MINOR_SHIP)
+        verdict = cl.check_changeset(
+            changeset(
+                touched=[regrouped, new],
+                added_names={new.name},
+                pending=[regrouped, new],
+                base_pending=[base_a],
+                base_entry_names={base_a.name},
+                derivation="pooled",
+            )
+        )
+        self.assertFalse(verdict.ok)
+
+    def test_format_corrections_alone_need_no_entry_of_their_own(self):
+        base_a = cl.parse_entry(
+            "0.3.3-a.md", "bump: patch\nship: no\n\nA standing fix.\n",
+            require_kind=False,
+        )
+        fixed_a = entry(
+            "0.3.3-a.md", "bump: patch\nship: no\nkind: fixed\n\nA standing fix.\n"
+        )
+        verdict = cl.check_changeset(
+            changeset(
+                touched=[fixed_a],
+                pending=[fixed_a],
+                base_pending=[base_a],
+                base_entry_names={base_a.name},
+                derivation="pooled",
+            )
+        )
+        self.assertTrue(verdict.ok, verdict.problems)
 
     def test_correcting_a_pending_entry_is_not_a_collision(self):
         fixed = entry("0.2.0-context-command.md", ENTRY_MINOR_SHIP)
@@ -500,7 +602,7 @@ class CheckChangesetTests(unittest.TestCase):
         consumed = entry("0.2.0-a.md", ENTRY_MINOR_SHIP)
         leftover = entry(
             "0.3.0-b.md",
-            "bump: patch\nship: no\nreset: 0.2.0\n\nA restart at 0.2.0.\n",
+            "bump: patch\nship: no\nkind: changed\nreset: 0.2.0\n\nA restart at 0.2.0.\n",
         )
         verdict = cl.check_changeset(
             changeset(
@@ -560,11 +662,11 @@ class CheckChangesetTests(unittest.TestCase):
         leftovers = [
             entry(
                 "0.3.0-b.md",
-                "bump: patch\nship: no\nreset: 0.3.0\n\nOne restart.\n",
+                "bump: patch\nship: no\nkind: changed\nreset: 0.3.0\n\nOne restart.\n",
             ),
             entry(
                 "0.4.0-c.md",
-                "bump: patch\nship: no\nreset: 0.4.0\n\nAnother.\n",
+                "bump: patch\nship: no\nkind: changed\nreset: 0.4.0\n\nAnother.\n",
             ),
         ]
         verdict = cl.check_changeset(
@@ -628,9 +730,15 @@ class AssembleTests(unittest.TestCase):
             self.assertEqual(count, 2)
             text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
             self.assertLess(
-                text.index("## 0.2.0 — 2026-12-07"), text.index("## 0.1.0")
+                text.index("## [0.2.0] - 2026-12-07"), text.index("## 0.1.0")
             )
+            self.assertLess(
+                text.index("## [Unreleased]"), text.index("## [0.2.0]")
+            )
+            self.assertIn("### Added", text)
             self.assertIn("- A new thing landed.", text)
+            self.assertIn("### Fixed", text)
+            self.assertIn("- A small internal fix.", text)
             unreleased = root / "changelog" / "unreleased"
             self.assertEqual(
                 [p.name for p in unreleased.iterdir()], [".gitkeep"]
@@ -657,7 +765,11 @@ class AssembleTests(unittest.TestCase):
             self.assertEqual(version, cl.Version(0, 1, 0))
             self.assertEqual(count, 2)
             text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
-            self.assertEqual(text.count("## 0.1.0 — 2026-12-07"), 2)
+            # The restart's new section stands in the assembled
+            # Keep-a-Changelog form; the superseded lineage's own
+            # 0.1.0 section keeps its historical heading, unrewritten.
+            self.assertEqual(text.count("## [0.1.0] - 2026-12-07"), 1)
+            self.assertEqual(text.count("## 0.1.0 — 2026-12-07"), 1)
             self.assertIn("- The version line restarts.", text)
             init_text = (root / "src" / "wdbtools" / "__init__.py").read_text("utf-8")
             self.assertIn('__version__ = "0.1.0"', init_text)
@@ -670,7 +782,7 @@ class AssembleTests(unittest.TestCase):
             )
             self.assertEqual(version, cl.Version(0, 1, 1))
             self.assertFalse(ships)
-            self.assertIn("## 0.1.1 — 2026-12-07", section)
+            self.assertIn("## [0.1.1] - 2026-12-07", section)
             self.assertTrue((root / "changelog" / "unreleased" / "0.1.1-small-fix.md").exists())
             self.assertNotIn("0.1.1", (root / "CHANGELOG.md").read_text("utf-8"))
 
@@ -707,7 +819,7 @@ class AssembleTests(unittest.TestCase):
             root = make_repo(Path(tmp), {"0.1.1-small-fix.md": ENTRY_PATCH_QUIET})
             version, _ships, _count, section = cl.assemble(root, "2026-02-28")
             self.assertEqual(version, cl.Version(0, 1, 1))
-            self.assertIn("## 0.1.1 — 2026-02-28", section)
+            self.assertIn("## [0.1.1] - 2026-02-28", section)
 
     def test_assemble_on_bracketed_changelog_inserts_at_the_top(self):
         # Issue #65's placement symptom: on a Keep-a-Changelog file
@@ -725,7 +837,7 @@ class AssembleTests(unittest.TestCase):
             self.assertEqual(version, cl.Version(0, 3, 1))
             text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
             self.assertLess(
-                text.index("## 0.3.1 — 2026-12-08"), text.index("## [0.3.0]")
+                text.index("## [0.3.1] - 2026-12-08"), text.index("## [0.3.0]")
             )
             self.assertIn("## [0.3.0] - 2026-11-20", text)
             self.assertIn("## [Unreleased]", text)
@@ -1017,7 +1129,7 @@ class HandlerTests(unittest.TestCase):
                 Path(tmp),
                 {
                     "0.2.0-context-command.md": ENTRY_MINOR_SHIP,
-                    "0.3.0-changelog-mechanics.md": "bump: minor\nship: no\n\nMechanics.\n",
+                    "0.3.0-changelog-mechanics.md": "bump: minor\nship: no\nkind: added\n\nMechanics.\n",
                 },
             )
             diff = Path(tmp) / "change.diff"
@@ -1270,11 +1382,11 @@ class MigrationTests(unittest.TestCase):
                 {
                     # Summary matches the legacy bullet (normalized).
                     "0.2.0-context-command.md": (
-                        "bump: minor\nship: yes\n\n"
+                        "bump: minor\nship: yes\nkind: added\n\n"
                         "A new thing landed.\nIt spans two lines.\n"
                     ),
                     "0.2.0-changelog-mechanics.md": (
-                        "bump: minor\nship: no\n\nMechanics.\n"
+                        "bump: minor\nship: no\nkind: added\n\nMechanics.\n"
                     ),
                 },
             )
@@ -1741,11 +1853,11 @@ class GitBatchReadTests(unittest.TestCase):
                     b"Windows line endings.\r\n"
                 ),
                 "0.2.0-unicode.md": (
-                    "bump: patch\nship: yes\n\n"
+                    "bump: patch\nship: yes\nkind: fixed\n\n"
                     "Ünïcode — «quoted» summary.\n"
                 ).encode(),
                 "0.2.0-notrail.md": (
-                    b"bump: minor\nship: yes\n\nNo trailing newline."
+                    b"bump: minor\nship: yes\nkind: added\n\nNo trailing newline."
                 ),
                 "0.2.0-broken.md": (
                     b"bump: enormous\nship: maybe\n\nBroken on purpose.\n"
@@ -1853,6 +1965,181 @@ class GitBatchReadTests(unittest.TestCase):
                 cl._git_show(root, "HEAD", "changelog/unreleased"),
             )
             self.assertIsNotNone(texts["changelog/unreleased"])
+
+
+class KindHeaderTests(unittest.TestCase):
+    """The kind: category (issue #850): required of a judged entry,
+    tolerated — and named — in a standing record."""
+
+    def test_kind_parses(self):
+        parsed = entry(
+            "0.2.0-x.md", "bump: patch\nship: no\nkind: security\n\nA hole closed.\n"
+        )
+        self.assertEqual(parsed.kind, "security")
+
+    def test_missing_kind_refuses_and_names_the_migration(self):
+        with self.assertRaises(cl.EntryError) as caught:
+            entry("0.2.0-x.md", "bump: patch\nship: no\n\nNo category.\n")
+        self.assertIn("kind:", str(caught.exception))
+        self.assertIn("classification", str(caught.exception))
+
+    def test_unknown_kind_refuses(self):
+        with self.assertRaises(cl.EntryError):
+            entry(
+                "0.2.0-x.md",
+                "bump: patch\nship: no\nkind: miscellaneous\n\nWrong shelf.\n",
+            )
+
+    def test_tolerant_read_yields_kind_none(self):
+        parsed = cl.parse_entry(
+            "0.2.0-x.md",
+            "bump: patch\nship: no\n\nWritten before the category.\n",
+            require_kind=False,
+        )
+        self.assertIsNone(parsed.kind)
+
+    def test_tolerant_read_still_refuses_an_unknown_kind(self):
+        with self.assertRaises(cl.EntryError):
+            cl.parse_entry(
+                "0.2.0-x.md",
+                "bump: patch\nship: no\nkind: miscellaneous\n\nWrong shelf.\n",
+                require_kind=False,
+            )
+
+    def test_standing_label_problems_name_an_unclassified_entry(self):
+        standing = [
+            cl.parse_entry(
+                "0.2.0-x.md",
+                "bump: patch\nship: no\n\nWritten before the category.\n",
+                require_kind=False,
+            )
+        ]
+        problems = cl.standing_label_problems(standing)
+        self.assertTrue(
+            any("kind:" in problem for problem in problems), problems
+        )
+
+
+class CompatibilityBumpTests(unittest.TestCase):
+    """The deriver's compatibility reading (issue #851): a bump
+    declares breaking / additive / fix; SemVer's arithmetic at
+    1.0+, SemVer §4's reading below it."""
+
+    def test_at_1_0_and_beyond_the_declared_bump_steps_its_position(self):
+        base = cl.Version(1, 2, 3)
+        self.assertEqual(cl.apply_bump(base, "major"), cl.Version(2, 0, 0))
+        self.assertEqual(cl.apply_bump(base, "minor"), cl.Version(1, 3, 0))
+        self.assertEqual(cl.apply_bump(base, "patch"), cl.Version(1, 2, 4))
+
+    def test_below_1_0_the_minor_position_carries_the_significance(self):
+        base = cl.Version(0, 3, 2)
+        # A breaking declaration cannot step a major position the
+        # 0.x line does not carry; it steps the minor, as an
+        # additive declaration does. A fix steps the patch.
+        self.assertEqual(cl.apply_bump(base, "major"), cl.Version(0, 4, 0))
+        self.assertEqual(cl.apply_bump(base, "minor"), cl.Version(0, 4, 0))
+        self.assertEqual(cl.apply_bump(base, "patch"), cl.Version(0, 3, 3))
+
+    def test_on_a_0_0_line_every_declaration_steps_the_patch(self):
+        base = cl.Version(0, 0, 3)
+        for bump in ("major", "minor", "patch"):
+            self.assertEqual(cl.apply_bump(base, bump), cl.Version(0, 0, 4))
+
+    def test_the_standing_pool_shape_still_derives_its_minor(self):
+        # The pooled derivation the 0.4.0 line stands on: a pool of
+        # fixes carrying one additive declaration derives the minor
+        # step under the compatibility reading, exactly as it did
+        # when the declaration was a calendar act.
+        entries = [
+            entry("0.3.3-a.md", ENTRY_PATCH_QUIET),
+            entry("0.3.3-b.md", ENTRY_MINOR_SHIP),
+        ]
+        self.assertEqual(
+            cl.next_version(cl.Version(0, 3, 2), entries), cl.Version(0, 4, 0)
+        )
+
+
+class KeepAChangelogRenderTests(unittest.TestCase):
+    """The assembled form (issue #850): bracketed dated headings,
+    entries grouped under the six categories, compare links."""
+
+    def test_render_section_groups_under_the_categories_in_order(self):
+        entries = [
+            entry(
+                "0.4.0-z-fix.md",
+                "bump: patch\nship: yes\nkind: fixed\n\nA repair.\n",
+            ),
+            entry(
+                "0.4.0-a-feature.md",
+                "bump: minor\nship: yes\nkind: added\n\nA new surface.\n",
+            ),
+            entry(
+                "0.4.0-m-change.md",
+                "bump: patch\nship: yes\nkind: changed\n\nA behaviour moves.\n",
+            ),
+        ]
+        section = cl.render_section(cl.Version(0, 4, 0), entries, "2026-12-16")
+        self.assertTrue(section.startswith("## [0.4.0] - 2026-12-16\n"))
+        self.assertLess(section.index("### Added"), section.index("### Changed"))
+        self.assertLess(section.index("### Changed"), section.index("### Fixed"))
+        self.assertLess(
+            section.index("### Added"), section.index("- A new surface.")
+        )
+        self.assertLess(section.index("### Fixed"), section.index("- A repair."))
+        self.assertNotIn("### Removed", section)
+
+    def test_render_section_refuses_an_unclassified_entry(self):
+        standing = cl.parse_entry(
+            "0.4.0-x.md",
+            "bump: patch\nship: no\n\nWritten before the category.\n",
+            require_kind=False,
+        )
+        with self.assertRaises(cl.EntryError):
+            cl.render_section(cl.Version(0, 4, 0), [standing], "2026-12-16")
+
+    def test_ensure_unreleased_inserts_above_the_newest_heading(self):
+        text = "# Changelog\n\n## 0.1.0 — 2026-12-07\n\nFoundation.\n"
+        out = cl.ensure_unreleased(text)
+        self.assertLess(
+            out.index("## [Unreleased]"), out.index("## 0.1.0")
+        )
+        self.assertEqual(cl.ensure_unreleased(out), out)
+
+    def test_ensure_unreleased_appends_to_a_headingless_changelog(self):
+        out = cl.ensure_unreleased("# Changelog\n")
+        self.assertIn("## [Unreleased]", out)
+
+    def test_link_block_compares_each_version_to_its_predecessor(self):
+        block = cl.render_link_block(
+            [cl.Version(0, 3, 2), cl.Version(0, 3, 1), cl.Version(0, 3, 0)],
+            "ViraXVespa/GameRight",
+            unreleased=True,
+        )
+        lines = block.splitlines()
+        self.assertEqual(
+            lines[0],
+            "[Unreleased]: https://github.com/ViraXVespa/GameRight"
+            "/compare/v0.3.2...HEAD",
+        )
+        self.assertIn(
+            "[0.3.2]: https://github.com/ViraXVespa/GameRight"
+            "/compare/v0.3.1...v0.3.2",
+            lines,
+        )
+        # The oldest recorded release links to its own tag page:
+        # there is no earlier tag to compare against.
+        self.assertIn(
+            "[0.3.0]: https://github.com/ViraXVespa/GameRight"
+            "/releases/tag/v0.3.0",
+            lines,
+        )
+
+    def test_link_block_defines_a_restarted_version_once(self):
+        block = cl.render_link_block(
+            [cl.Version(0, 2, 0), cl.Version(0, 1, 0), cl.Version(0, 1, 0)],
+            "ViraXVespa/GameRight",
+        )
+        self.assertEqual(block.count("[0.1.0]:"), 1)
 
 
 if __name__ == "__main__":

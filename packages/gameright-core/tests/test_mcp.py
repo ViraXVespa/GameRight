@@ -60,7 +60,7 @@ class ScratchTree:
         )
         self.entry = root / "changelog" / "unreleased" / "0.1.1-scratch-entry.md"
         self.entry.write_text(
-            "bump: patch\nship: no\n\nA scratch entry, assembled by the MCP test.\n",
+            "bump: patch\nship: no\nkind: fixed\n\nA scratch entry, assembled by the MCP test.\n",
             encoding="utf-8",
         )
 
@@ -161,8 +161,8 @@ class DispatchTests(ServerTestCase):
         self.assertNotIn("isError", result)
         self.assertFalse(self.tree.entry.exists())
         text = self.tree.changelog.read_text(encoding="utf-8")
-        self.assertIn("## 0.1.1", text)
-        self.assertIn("A scratch entry", text)
+        self.assertIn("## [0.1.1] - ", text)
+        self.assertIn("### Fixed\n\n- A scratch entry", text)
 
     def test_read_action_of_a_writer_is_allowed_read_only(self):
         # doc changelog check/next read; only assemble writes. A dry-run
