@@ -15,11 +15,11 @@ tests: every change-set shape the check names — entry, release,
 assignment, correction — is driven through ``gather_changeset``
 + ``check_changeset`` over a real git repo and a real branch
 diff, and the verdict is read off the composed system, never off
-a hand-built ChangeSet. The assignment shape's gather witnesses
-stand in test_changelog_landing.py (issues #857 and #861, the
-latter over a pool written before the kind: header existed);
-this module carries the other three shapes and the
-previous-rules corpus below.
+a hand-built ChangeSet. The assignment shape already carries
+its gather witnesses (issues #857 and #861, the latter over a
+pool written before the kind: header existed); this module
+carries the other three shapes and the previous-rules corpus
+below.
 
 A change that touches the gather, the parse rules, or the check
 carries witnesses at this level for the shapes it moves — that
