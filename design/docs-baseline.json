@@ -551,7 +551,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 19111,
+    "bytes": 19965,
     "raises": [
       {
         "from": null,
@@ -606,6 +606,12 @@
         "to": 19111,
         "reason": "setup ci generation carries the coupled-tree form: the new ciform module and its tests, the form-aware rendering in cisteps/ciworkflow/cisetup, and the docs that document the form",
         "issue": "#806"
+      },
+      {
+        "from": 19111,
+        "to": 19965,
+        "reason": "Issue #826's build: the coupled generator's surface audit adds report fields and generation-time words; any baseline movement is the merged tree's own measurements under the landing derivation.",
+        "issue": "#826"
       }
     ]
   },
