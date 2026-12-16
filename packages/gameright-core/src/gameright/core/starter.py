@@ -1406,6 +1406,12 @@ def _prove_rules_text() -> str:
 #                    (the default tier). Declaring tiers
 #                    makes docs-size a budget: it fails
 #                    while a doc stands over its tier
+#   baseline-base:   docs-size / file-cap / script-cap only:
+#     REF              the git ref the check's standing size
+#                    baseline is judged against (its
+#                    --baseline-base, issue #828) — under the
+#                    umbrella and in the CI jobs `gameright
+#                    setup ci` generates for the plain checks
 #
 # This file declares the default selection: every check on
 # its built-in trigger, the docs-size limit the caps have

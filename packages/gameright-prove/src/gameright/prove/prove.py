@@ -237,6 +237,7 @@ from .ruleset import (
     DEFAULT_PROVE_RULES,
     _RULE_ENTRY_KEYS,
     _ALLOW_CHECKS,
+    _BASELINE_BASE_CHECKS,
     _prove_rules_problem,
     _rules_entry,
     _rules_tiers,
@@ -543,6 +544,7 @@ def prove(ctx) -> tuple[str, dict]:
             registry=ctx.registry,
             gates=bool(getattr(ctx.args, "gates", False)),
             case_id=getattr(ctx.args, "case", None) or None,
+            baseline_base=getattr(ctx.args, "baseline_base", None) or None,
         ),
     )
 

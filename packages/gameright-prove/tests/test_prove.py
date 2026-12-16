@@ -2953,6 +2953,60 @@ class ProveRulesetTests(unittest.TestCase):
         found = prove_diff(self.root, timeout=60)
         self.assertIn("check docs-size: PASS", found.lines)
 
+    def test_baseline_base_declared_per_baseline_check(self):
+        # Issue #828: the declaration surface — a per-check
+        # baseline-base ref beside limit/tiers, on exactly the
+        # checks that take the flag.
+        self._rules(
+            "checks:\n"
+            "  file-cap:\n"
+            '    baseline-base: "origin/main"\n'
+            "  docs-size:\n"
+            '    baseline-base: "origin/main"\n'
+            "  script-cap:\n"
+            '    baseline-base: "HEAD~1"\n'
+        )
+        rules, problem = prove_ruleset(self.root)
+        self.assertEqual(problem, "")
+        self.assertEqual(rules["file-cap"]["baseline_base"], "origin/main")
+        self.assertEqual(rules["docs-size"]["baseline_base"], "origin/main")
+        self.assertEqual(rules["script-cap"]["baseline_base"], "HEAD~1")
+        self.assertIsNone(rules["contracts"]["baseline_base"])
+
+    def test_baseline_base_refused_where_no_check_takes_it(self):
+        for text, needle in (
+            (
+                "checks:\n  contracts:\n    baseline-base: \"origin/main\"\n",
+                "only docs-size, file-cap and script-cap take --baseline-base",
+            ),
+            (
+                "checks:\n  file-cap:\n    baseline-base: \"two refs\"\n",
+                "write one git ref",
+            ),
+        ):
+            with self.subTest(needle=needle):
+                self._rules(text)
+                rules, problem = prove_ruleset(self.root)
+                self.assertIsNone(rules)
+                self.assertIn(needle, problem)
+
+    def test_umbrella_carries_declared_baseline_base(self):
+        # The declared ref reaches the selected check: this
+        # tree stands no file-cap baseline, so a baseline-base
+        # judgement fails in the check's own words (the ref
+        # resolves to nothing) — the umbrella carried the
+        # flag, it did not drop it.
+        self._rules(
+            "checks:\n"
+            "  file-cap:\n"
+            '    baseline-base: "no-such-ref"\n'
+        )
+        found = prove_diff(self.root, timeout=60)
+        self.assertIn("check file-cap: FAIL", found.lines)
+        self.assertTrue(
+            any("baseline base" in line for line in found.lines), found.lines
+        )
+
     def test_malformed_rulesets_refuse_in_plain_words(self):
         cases = {
             "unknown check": (

@@ -162,6 +162,7 @@ def prove_diff(
     registry: Registry | None = None,
     gates: bool = False,
     case_id: str | None = None,
+    baseline_base: str | None = None,
 ) -> Found:
     """Select the checks a change set needs, run them, one verdict.
 
@@ -207,7 +208,16 @@ def prove_diff(
     rerun is probed in a scratch checkout of the change
     set's base — red there too, it is carried, marked
     red-on-main on its row and counted apart, never in
-    the run's failure tally or its classes."""
+    the run's failure tally or its classes.
+
+    The baseline-base judgement (issue #828): each baseline
+    check the selection runs — script-cap, file-cap,
+    docs-size — judges its standing baseline against a ref.
+    The ref is the run's own ``baseline_base`` where one is
+    given (the generated prove job's flag, say), else the
+    check's ruleset entry's declared `baseline-base`, else
+    no base judgement stands for that check, exactly as
+    before this surface existed."""
     if (bad := _negative_timeout(timeout)) is not None:
         return bad
     if not root.is_dir():
@@ -273,6 +283,13 @@ def prove_diff(
                 "error": "prove-cases-unusable",
             },
         )
+
+    def _base_for(name: str) -> str | None:
+        if baseline_base is not None:
+            return baseline_base
+        if rules is not None:
+            return rules[name]["baseline_base"]
+        return None
 
     registry = registry if registry is not None else load_registry()
     has_gd = any(path.endswith(".gd") for path in changed)
@@ -359,7 +376,7 @@ def prove_diff(
         if script_cap is None:
             run("script-cap", _godot_missing("script-cap"))
         else:
-            run("script-cap", script_cap(root))
+            run("script-cap", script_cap(root, baseline_base=_base_for("script-cap")))
     if _selected("gd-load", has_gd) and gates:
         gd_load = _godot_tool("gameright.godot.gates", "gd_load")
         if gd_load is None:
@@ -370,12 +387,15 @@ def prove_diff(
                 gd_load(root, base=range_spec, timeout=timeout),
             )
     if _selected("file-cap", has_cap):
-        run("file-cap", file_cap(root))
+        run("file-cap", file_cap(root, baseline_base=_base_for("file-cap")))
     if _selected("load-graph", has_docs):
         run("load-graph", load_graph(root))
     if _selected("docs-size", has_docs):
         if rules is None:
-            run("docs-size", docs_size(root))
+            run(
+                "docs-size",
+                docs_size(root, baseline_base=_base_for("docs-size")),
+            )
         else:
             entry = rules["docs-size"]
             run(
@@ -385,6 +405,7 @@ def prove_diff(
                     limit=entry["limit"],
                     tiers=entry["tiers"],
                     components=entry["components"],
+                    baseline_base=_base_for("docs-size"),
                 ),
             )
     if _selected("contracts", tools_trigger):

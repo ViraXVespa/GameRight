@@ -82,6 +82,27 @@ never do — because gated jobs answer run for every
 non-PR event the trigger admits, and the workflow's
 shape around them is part of the form.
 
+A tree may declare a baseline base per baseline check in
+its prove ruleset (issue #828: `baseline-base` on the
+docs-size / file-cap / script-cap entries — the checks
+that take --baseline-base, issue #472). The generator
+emits the flag where a job runs such a check directly:
+the file-cap and script-cap plain jobs carry their
+check's declared ref, and — because a ref must resolve in
+the job's checkout on pull requests and on pushes alike,
+where no merge base stands of its own — those jobs check
+out the full history when a base is declared, so the
+declared ref (origin/main, say) resolves on every event
+the job runs on; on a default-branch push the ref names
+the pushed tree itself, so the base judgement stands
+vacuously and the cap itself still runs. docs-size has
+no job of its own: its declaration rides the prove job,
+whose umbrella reads the ruleset's per-check declaration
+itself — and where every baseline check present declares
+one common ref, the prove job carries that ref as its
+own --baseline-base flag as well, so the wiring stands
+visible in the workflow.
+
 The coupled form also stands each job on the install that
 must run it (issue #826): a coupled install carries
 exactly the toolsets the coupling declaration names, so a
@@ -227,6 +248,7 @@ def _plain_job(
     guards: frozenset[str] = frozenset(),
     *,
     board_read: bool = False,
+    full_history: bool = False,
 ) -> list[str]:
     # A plain tree check: it runs on pull_request and dispatch
     # events as before, and — the issue #334 addition — on pushes
@@ -237,12 +259,15 @@ def _plain_job(
     # tree that declares its guards, a job whose surface the
     # registry names takes the gated shape instead (issue #806).
     if guard_name(job) in guards:
-        return _gated_job(job, step_name, command, form, board_read=board_read)
+        return _gated_job(
+            job, step_name, command, form,
+            board_read=board_read, full_history=full_history,
+        )
     return [
         f"  {job}:",
         "    if: github.event_name != 'push' || "
         "github.ref_name == github.event.repository.default_branch",
-        *_job_setup_steps(form),
+        *_job_setup_steps(form, full_history=full_history),
         f"      - name: {step_name}",
         *_run_lines(command),
     ]
@@ -325,6 +350,7 @@ def _gated_job(
     form: CoupledForm | None,
     *,
     board_read: bool = False,
+    full_history: bool = False,
 ) -> list[str]:
     """A plain job under the tree's guard gate (issue #806).
 
@@ -372,10 +398,22 @@ def _gated_job(
         ]
     lines += [
         "    steps:",
-        "      # Depth 2 on purpose: the checks read the tree; the",
-        "      # gate's three-dot diff needs the merge commit and",
-        "      # its first parent, which depth 2 carries.",
-        *_checkout_step(2),
+        *(
+            [
+                "      # Full history on purpose: this job's check",
+                "      # judges its standing baseline against a declared",
+                "      # baseline base (issue #828), so the ref must",
+                "      # resolve in this checkout (the gate's three-dot",
+                "      # diff stands on it as well).",
+            ]
+            if full_history
+            else [
+                "      # Depth 2 on purpose: the checks read the tree; the",
+                "      # gate's three-dot diff needs the merge commit and",
+                "      # its first parent, which depth 2 carries.",
+            ]
+        ),
+        *_checkout_step(0 if full_history else 2),
         "      - id: gate",
         "        name: Is this surface touched by this change?",
         *_run_lines(_gate_script(guard)),
@@ -494,7 +532,9 @@ def _changelog_job(form: CoupledForm | None = None) -> list[str]:
     ]
 
 
-def _prove_job(form: CoupledForm | None = None) -> list[str]:
+def _prove_job(
+    form: CoupledForm | None = None, baseline_base: str | None = None
+) -> list[str]:
     # The changelog job's shape: the umbrella is diff-driven,
     # so it reads the range against the fetched base ref. The
     # published prove step is continue-on-error with its
@@ -524,7 +564,13 @@ def _prove_job(form: CoupledForm | None = None) -> list[str]:
             "        env:",
             "          BASE_REF: origin/${{ github.base_ref }}",
             *_run_lines(
-                'gameright prove prove --root . --range "$BASE_REF...HEAD"'
+                "gameright prove prove --root . "
+                '--range "$BASE_REF...HEAD"'
+                + (
+                    f" --baseline-base {baseline_base}"
+                    if baseline_base
+                    else ""
+                )
             ),
         ]
     return [
@@ -538,7 +584,9 @@ def _prove_job(form: CoupledForm | None = None) -> list[str]:
         "        env:",
         "          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}",
         *_run_lines(
-            'gameright prove prove --root . --range "$BASE_REF...HEAD"'
+            "gameright prove prove --root . "
+            '--range "$BASE_REF...HEAD"'
+            + (f" --baseline-base {baseline_base}" if baseline_base else "")
         ),
         *_prove_fallback_step(),
     ]
@@ -751,11 +799,41 @@ CONCURRENCY_BLOCK = [
 ]
 
 
+# The checks that take --baseline-base (issue #472), whose
+# ruleset entries may declare it (issue #828). Of these,
+# file-cap and script-cap run as plain jobs; docs-size
+# rides the prove umbrella.
+BASELINE_BASE_CHECKS = ("docs-size", "file-cap", "script-cap")
+_PLAIN_BASELINE_CHECKS = ("file-cap", "script-cap")
+
+
+def _common_baseline_base(
+    baseline_bases: dict[str, str] | None, surfaces: list[str]
+) -> str | None:
+    """The one ref every baseline check among ``surfaces``
+    (docs-size riding prove counts where prove stands)
+    declares, or None: the prove job carries a single
+    --baseline-base flag only where the declarations agree;
+    differing per-check refs ride the umbrella's own
+    ruleset read instead, which carries each check's own.
+    """
+    if not baseline_bases:
+        return None
+    refs = {
+        baseline_bases[key]
+        for key in BASELINE_BASE_CHECKS
+        if key in baseline_bases
+        and (key in surfaces or (key == "docs-size" and "prove" in surfaces))
+    }
+    return refs.pop() if len(refs) == 1 else None
+
+
 def render_workflow(
     surfaces: list[str],
     version: str,
     form: CoupledForm | None = None,
     guards: frozenset[str] = frozenset(),
+    baseline_bases: dict[str, str] | None = None,
 ) -> str:
     """The workflow text for a surface set, as `version` generates it.
 
@@ -810,11 +888,26 @@ def render_workflow(
         elif key == "changelog":
             lines += _changelog_job(form)
         elif key == "prove":
-            lines += _prove_job(form)
+            lines += _prove_job(
+                form, _common_baseline_base(baseline_bases, surfaces)
+            )
         else:
             job, step_name, command, board_read = _PLAIN_JOBS[key]
+            base = (
+                (baseline_bases or {}).get(key)
+                if key in _PLAIN_BASELINE_CHECKS
+                else None
+            )
+            if base:
+                command = f"{command} --baseline-base {base}"
             lines += _plain_job(
-                job, step_name, command, form, guards, board_read=board_read
+                job,
+                step_name,
+                command,
+                form,
+                guards,
+                board_read=board_read,
+                full_history=bool(base),
             )
         lines.append("")
     return "\n".join(lines).rstrip("\n") + "\n"
