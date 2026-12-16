@@ -84,12 +84,16 @@ class CoupledForm:
     the jobs check out; ``checkout_path`` where the partner
     stands beside the tree in CI (``.coupling/<dir>``);
     ``version_dist`` the distribution whose version the
-    report step names — the first declared package's own
-    name, the partner's core dist, whose version is the
-    tree's because the partner's packages release together;
-    ``packages`` the declared packages' own names — the
-    toolsets the tree's coupled install carries, the list
-    generation stands each job surface on (issue #826);
+    report step names — the first declared package's
+    distribution name (see :func:`_package_dist`: a package
+    path's last component, or, for the root entry, the
+    partner's declared name), the partner's core dist,
+    whose version is the tree's because the partner's
+    packages release together;
+    ``packages`` the declared packages' distribution
+    names — the toolsets the tree's coupled install
+    carries, the list generation stands each job surface
+    on (issue #826);
     ``python`` the interpreter version the jobs run.
     """
 
@@ -104,6 +108,24 @@ class CoupledForm:
 def guard_name(surface: str) -> str:
     """A surface key's spelling in a guard registry."""
     return surface.replace("-", "_")
+
+
+def _package_dist(entry: object, partner_name: str) -> str:
+    """One declared package's distribution name.
+
+    A package path's last component — the partner's package
+    trees are named for their distributions — except the
+    root entry (``.``): the package at the partner's root is
+    the partner itself, and its distribution carries the
+    partner's declared name. The root entry denominated by
+    its path alone would name ``.`` — a distribution no
+    install carries, so a version report standing on it
+    names nothing (issue #849).
+    """
+    path = str(entry).rstrip("/")
+    if path == ".":
+        return partner_name
+    return path.split("/")[-1]
 
 
 def _repository_slug(url: str) -> str | None:
@@ -180,6 +202,16 @@ def _read_coupling(root: Path) -> tuple[CoupledForm | None, list[str]]:
                 f"{key}, so the coupled CI form cannot name what "
                 "its jobs check out."
             )
+    partner_name = str(consumer.get("name", "")).strip()
+    if not partner_name and any(
+        str(entry).rstrip("/") == "." for entry in consumer["packages"]
+    ):
+        problems.append(
+            f"{COUPLING_REL}'s gameright partner declares its "
+            "root package ('.') but no name, so the coupled CI "
+            "form cannot name the partner's own distribution — "
+            "the one its version report stands on."
+        )
     slug = _repository_slug(url) if isinstance(url, str) else None
     if isinstance(url, str) and url.strip() and slug is None:
         problems.append(
@@ -222,9 +254,9 @@ def _read_coupling(root: Path) -> tuple[CoupledForm | None, list[str]]:
         return None, problems
     packages = consumer["packages"]
     declared = frozenset(
-        str(entry).rstrip("/").split("/")[-1] for entry in packages
+        _package_dist(entry, partner_name) for entry in packages
     )
-    version_dist = str(packages[0]).rstrip("/").split("/")[-1]
+    version_dist = _package_dist(packages[0], partner_name)
     return (
         CoupledForm(
             repository=slug,
