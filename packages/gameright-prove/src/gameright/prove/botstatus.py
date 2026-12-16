@@ -620,6 +620,7 @@ def _measure_docs_sweep(tree: _Tree) -> JobMeasure:
     rules, problem = prove_ruleset(tree.root)
     limit = DOCS_SIZE_BYTES
     tiers: tuple = ()
+    components: tuple = ()
     note = ""
     if problem:
         note = (
@@ -631,7 +632,8 @@ def _measure_docs_sweep(tree: _Tree) -> JobMeasure:
         if declared is not None:
             limit = int(declared)
         tiers = tuple(rules.get("docs-size", {}).get("tiers") or ())
-    found = docs_size(tree.root, limit=limit, tiers=tiers)
+        components = tuple(rules.get("docs-size", {}).get("components") or ())
+    found = docs_size(tree.root, limit=limit, tiers=tiers, components=components)
     if not found.fields.get("files"):
         return JobMeasure(
             "unmeasured",

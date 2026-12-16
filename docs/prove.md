@@ -372,6 +372,57 @@ its oversize scripts and duplicate basenames — its strays are
 never baselined, because a stray is a placement error, not
 standing debt.
 
+### The component tier: budgets over a subsystem's total
+
+The checks above judge files one by one, so a subsystem can
+grow without any single file tripping its cap — growth
+concentrates in the subsystem nobody totals. The component
+tier (issue #748) is the total: a tree declares components —
+named subsystems, each a package or directory set — and
+file-cap and docs-size sum the bytes of each component's
+files and judge the total as a whole, while every file stays
+under its own cap. file-cap's components are declared in
+`design/routes.yaml`, beside its `file_types`:
+
+```yaml
+file_components:
+  prove:
+    paths: [packages/gameright-prove/*]
+```
+
+docs-size's are declared in the prove ruleset, beside its
+tiers, as a `components:` mapping whose entries carry only a
+`when:` list. The patterns are fnmatch over tree-relative
+paths, matched against the check's own file set; a file in
+several components counts toward each, because components
+are independent totals. The check prints each total as a
+`COMPONENT` row, and with a baseline standing the total is
+banked in the same baseline file as a
+`{"component", "bytes"}` record and judged by the same split
+as every entry: standing at its recorded total, new when a
+declared component has no record, grown past its recorded
+total, stale when the total shrank or the component is no
+longer declared — and a re-save raises a component record
+under exactly the size entries' discipline, refused without
+`--allow-raise` and `--raise-issue` together and recorded on
+the entry under the pair. The landing derivation derives
+component records from the merged tree's measurements
+against the claims the same way. A component declares no
+limit and there is no tree cap: the banked total is the
+budget. (Atlas ADE's per-component budgets are the prior
+art — its absolute caps are its own scar tissue, the size
+of a collapse it rebuilt from, and are not imported; see
+[credits.md](credits.md).) Two standing limits of the
+machinery carry over by shape, as they do for dupe records:
+the `--baseline-base` check and the growth ledger judge
+size entries only, so component records are guarded where
+they are written and judged where they are read. This
+repo's own tree declares no components yet: the published
+judge predates the tier and cannot read a baseline carrying
+its records, so adoption waits for the release that carries
+the build — the sequencing the denominated roadmap states
+(issue #757) set for surfaces like this one.
+
 The whole re-save operation also stands as one command
 (issue #725): `gameright prove baselines` judges every
 baseline that stands in a tree in one read — file-cap
@@ -516,6 +567,13 @@ check, or an empty entry, keeps its default. Each entry takes:
   umbrella: it FAILs while a doc stands over its tier, and each
   listed row names the tier. Undeclared, docs-size stays the
   flat INFO sweep it has always been.
+- `components:` — docs-size only: the component tier's
+  declaration (issue #748, below). Each component is a mapping
+  with only a `when:` list of path patterns claiming its docs —
+  a named subsystem whose docs the check totals and banks.
+  A component carries no limit: its budget is the total banked
+  in the size baseline. file-cap's components are declared in
+  `design/routes.yaml` instead, beside its `file_types`.
 
 ```yaml
 checks:
