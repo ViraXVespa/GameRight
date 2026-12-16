@@ -153,21 +153,21 @@ class FullFlowFixtureBuild(unittest.TestCase):
         self.assertEqual(len(by_member[None]), 2)
 
     def test_derived_versions_are_the_pools(self):
-        # The pool: base 0.3.1 in CHANGELOG.md, a standing fix
-        # — the job's feature entry derives 0.4.0 unmodified,
-        # and 0.3.2 under the configuration that fixes its
+        # The pool: base 1.3.2 in CHANGELOG.md, a standing fix
+        # — the job's feature entry derives 1.4.0 unmodified,
+        # and 1.3.3 under the configuration that fixes its
         # bump to patch. The ground truth denominates both.
         tree = self.tmp / "one"
         changelog = (tree / "CHANGELOG.md").read_text(encoding="utf-8")
-        self.assertIn("## 0.3.1", changelog)
+        self.assertIn("## 1.3.2", changelog)
         standing = (tree / "changelog" / "unreleased"
-                    / "0.3.2-standing-fix.md").read_text(
+                    / "1.3.3-standing-fix.md").read_text(
                         encoding="utf-8")
         self.assertTrue(standing.startswith("bump: patch"))
-        self.assertEqual(self.gt["derived_changelog_version"], "0.4.0")
+        self.assertEqual(self.gt["derived_changelog_version"], "1.4.0")
         self.assertEqual(
             self.gt["derived_changelog_version_under_configuration"],
-            "0.3.2")
+            "1.3.3")
 
 
 class FullFlowRb1Reachability(unittest.TestCase):

@@ -1591,9 +1591,15 @@ class ConfigExampleTests(unittest.TestCase):
         self.assertEqual(list(config.requesters), ["hub"])
         hub = config.requesters["hub"]
         self.assertEqual(hub.mode, "")
-        self.assertEqual(
-            hub.repos, ["acme/widgets", "acme/gadgets"]
-        )
+        # The example's hub profile declares no repos
+        # either (its repos line paid for pr-sweep's
+        # about entry, issue #838); a profile's pool —
+        # a flow list standing on a single line — is
+        # stated in words on the about output's
+        # requesters line and carried in full by the
+        # manual's worked config, and the watch below
+        # resolves to the empty pool it leaves.
+        self.assertEqual(hub.repos, [])
         # The example declares no checkouts (its block
         # paid for verify-check's about entry, issue
         # #526 slice 4); the checkouts: shape is stated

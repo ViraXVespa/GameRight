@@ -1527,6 +1527,632 @@ def baseline_base_problems(root: Path, rel: str, ref: str) -> list[str]:
 
 
 # --------------------------------------------------------------------------
+# change judgement — a change judged against the base's baselines
+# (issue #873)
+# --------------------------------------------------------------------------
+
+# The standing judgement reads the baseline file standing in the
+# tree being judged — on a branch, the branch's own banked copy.
+# That made the baseline branch content: a change that moved a
+# measured file re-banked in its own PR, against the base the
+# branch last merged, and every sibling landing restaled the
+# copy, so an open PR paid merge-main-in + re-derive cycles for
+# state it never touched (in the 40 commits the audit read, the
+# two baselines changed 18 times between them). The derivation
+# belongs at landing (the section below); the PR-time half is
+# this section: a change is judged against the baseline as it
+# stands at the change's base ref, plus the change's own
+# measured deltas — never against a branch-banked copy.
+#
+# The anchor is the base's baseline, read out of git. The
+# working file is read only as CLAIMS: an entry the change
+# banked upward (a deliberate raise, recorded with the
+# --allow-raise / --raise-issue pair) raises the effective
+# recorded value for that entry, but only where the claim's
+# raise records chain from the base value to the claimed value
+# — the base check's per-entry rule (_entry_base_problems),
+# applied to the claim instead of the file. An upward claim
+# with no covering record is a problem in the pawl's words: an
+# unrecorded pardon is a pardon whoever writes it. Entries the
+# working copy shrank, dropped or never touched claim nothing
+# and are ignored: the landed file is re-derived at landing
+# from the landed tree, so a branch copy's staleness is not a
+# fact about the change.
+#
+# Against the effective baseline the split is the standing
+# split, with one verdict changed: NEW and GREW are the
+# change's own debt — measured growth the base does not record
+# and no valid claim covers — and they fail, because landing
+# the change would add them to the base's debt. STALE (the
+# base records debt this tree no longer stands over) is
+# reported and never taxed: whether the shrink is the change's
+# own work or a sibling landing's, it banks at landing, not in
+# this change. A baseline the change deletes while one stands
+# at the base is a problem — deleting a baseline disarms its
+# cap, and the file's future is the landing derivation, never
+# deletion. A baseline the change INTRODUCES (none stands at
+# the base) is judged against its own record, as the base
+# check rules an introduction: the file itself is the record,
+# and its entries are the change's claims entire.
+
+
+def _records_from_text(
+    text: str, rel: str, *, dupes: bool
+) -> tuple[dict[str, dict], dict[str, dict], dict[str, dict], str]:
+    """({path: record}, {dupe: record}, {component: record},
+    problem) — the raw records in a baseline text read from
+    somewhere other than the tree (a git ref), validated in
+    the grammar of the baseline's owning check: dupes=True is
+    the cap grammar (size, dupe and component records),
+    dupes=False the size grammar (size and component records).
+    The strict loaders' rules over a text — a record outside
+    the grammar is a problem in plain words, never a silent
+    skip: a base that cannot be read cannot anchor a
+    judgement."""
+    try:
+        data = json.loads(text)
+    except ValueError as exc:
+        return {}, {}, {}, f"the size baseline at {rel} could not be read: {exc}"
+    if not isinstance(data, list):
+        return {}, {}, {}, (
+            f"the size baseline at {rel} must be a JSON list of "
+            '{"path", "bytes"} and {"component", "bytes"} records'
+            if not dupes
+            else f"the size baseline at {rel} must be a JSON list of "
+            '{"path", "bytes"}, {"dupe", "paths"} and '
+            '{"component", "bytes"} records'
+        )
+    sizes: dict[str, dict] = {}
+    dupe_records: dict[str, dict] = {}
+    components: dict[str, dict] = {}
+    for index, entry in enumerate(data):
+        if isinstance(entry, dict) and "component" in entry:
+            if (
+                not isinstance(entry.get("component"), str)
+                or not entry.get("component")
+                or not isinstance(entry.get("bytes"), int)
+                or isinstance(entry.get("bytes"), bool)
+            ):
+                return {}, {}, {}, (
+                    f"the size baseline at {rel} entry {index + 1} is not a "
+                    '{"component", "bytes"} record naming a component '
+                    "and its banked total"
+                )
+            components[entry["component"]] = entry
+            continue
+        if not dupes:
+            if (
+                not isinstance(entry, dict)
+                or not isinstance(entry.get("path"), str)
+                or not entry.get("path")
+                or not isinstance(entry.get("bytes"), int)
+                or isinstance(entry.get("bytes"), bool)
+            ):
+                return {}, {}, {}, (
+                    f"the size baseline at {rel} entry {index + 1} is not a "
+                    '{"path", "bytes"} record naming a file and its size'
+                )
+            sizes[entry["path"]] = entry
+            continue
+        if not isinstance(entry, dict):
+            return {}, {}, {}, (
+                f"the size baseline at {rel} entry {index + 1} is not a "
+                '{"path", "bytes"}, {"dupe", "paths"} or '
+                '{"component", "bytes"} record'
+            )
+        if "path" in entry or "bytes" in entry:
+            if (
+                not isinstance(entry.get("path"), str)
+                or not entry.get("path")
+                or not isinstance(entry.get("bytes"), int)
+                or isinstance(entry.get("bytes"), bool)
+            ):
+                return {}, {}, {}, (
+                    f"the size baseline at {rel} entry {index + 1} is not a "
+                    '{"path", "bytes"} record naming a file and its size'
+                )
+            sizes[entry["path"]] = entry
+        elif "dupe" in entry or "paths" in entry:
+            paths = entry.get("paths")
+            if (
+                not isinstance(entry.get("dupe"), str)
+                or not entry.get("dupe")
+                or not isinstance(paths, list)
+                or not paths
+                or any(not isinstance(p, str) or not p for p in paths)
+            ):
+                return {}, {}, {}, (
+                    f"the size baseline at {rel} entry {index + 1} is not a "
+                    '{"dupe", "paths"} record naming a duplicate basename '
+                    "and the paths it stands at"
+                )
+            dupe_records[entry["dupe"]] = entry
+        else:
+            return {}, {}, {}, (
+                f"the size baseline at {rel} entry {index + 1} is not a "
+                '{"path", "bytes"}, {"dupe", "paths"} or '
+                '{"component", "bytes"} record'
+            )
+    return sizes, dupe_records, components, ""
+
+
+def _baseline_records_at_ref(
+    root: Path, rel: str, ref: str, *, dupes: bool
+) -> tuple[tuple[dict[str, dict], dict[str, dict], dict[str, dict]] | None, str]:
+    """((size records, dupe records, component records) | None,
+    problem) — the baseline's raw records as they stand at a
+    git ref, for the change judgement to anchor on. None means
+    no baseline stands at the ref. A ref that does not
+    resolve, or git itself unrunnable, is a problem in plain
+    words: an anchor that cannot be read must refuse the
+    judgement, never guess at one."""
+    code, _ = _git_lines(
+        root, ["rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"]
+    )
+    if code == -1:
+        return None, (
+            f"{rel}: the change base {ref!r} could not be read "
+            "— git itself could not be run on this machine, so "
+            "the base's baseline cannot anchor the judgement."
+        )
+    if code != 0:
+        return None, (
+            f"{rel}: the change base {ref!r} could not be read "
+            "— no commit by that name in this tree's git "
+            "history, so the base's baseline cannot anchor the "
+            "judgement. Pass a ref that resolves (the base "
+            "branch, a merge base, a commit)."
+        )
+    code, text = _git_lines(root, ["show", f"{ref}:{rel}"])
+    if code != 0:
+        return None, ""
+    sizes, dupe_records, components, problem = _records_from_text(
+        text, rel, dupes=dupes
+    )
+    if problem:
+        return None, f"at the change base {ref}: {problem}"
+    return (sizes, dupe_records, components), ""
+
+
+def _claimed_size_map(
+    rel: str,
+    ref: str,
+    base_records: dict[str, dict],
+    claim_records: dict[str, dict],
+) -> tuple[dict[str, int], list[str]]:
+    """({name: bytes}, problems) — the base's recorded sizes
+    for one record kind (files, or the component tier's
+    totals), with each upward claim applied where its raise
+    records cover the move. The coverage rule is the base
+    check's per-entry one (_entry_base_problems): records
+    chaining from the base value to the claimed value, the
+    history append-only. A claim the records do not cover
+    stands as the pawl's problems and raises nothing."""
+    effective: dict[str, int] = {}
+    for name, record in base_records.items():
+        size = _recorded_size(record)
+        if size is not None:
+            effective[name] = size
+    problems: list[str] = []
+    for name in sorted(claim_records):
+        claim = _recorded_size(claim_records[name])
+        if claim is None:
+            continue
+        base_size = effective.get(name)
+        if base_size is not None and claim <= base_size:
+            continue
+        entry_problems = _entry_base_problems(
+            rel,
+            ref,
+            name,
+            base_size,
+            claim,
+            base_records.get(name) or {},
+            claim_records[name],
+        )
+        if entry_problems:
+            problems += entry_problems
+        else:
+            effective[name] = claim
+    return effective, problems
+
+
+def _dupe_raise_record_problem(record) -> str:
+    """Why a raise record on a dupe entry cannot stand, or ""
+    — the size record's validation (_size_raise_record_problem)
+    for path lists: from is a list of paths or null (a new
+    entry), to is a list of paths, the reason is stated, the
+    issue is named in the form #1234."""
+    if not isinstance(record, dict):
+        return "it is not a record object"
+    frm, to = record.get("from"), record.get("to")
+
+    def _paths(value) -> bool:
+        return (
+            isinstance(value, list)
+            and bool(value)
+            and all(isinstance(p, str) and p for p in value)
+        )
+
+    if not (frm is None or _paths(frm)):
+        return "its from is neither a list of paths nor null (a new entry)"
+    if not _paths(to):
+        return "its to is not a list of paths"
+    if not isinstance(record.get("reason"), str) or not record["reason"].strip():
+        return "it states no reason"
+    if not isinstance(record.get("issue"), str) or not _ISSUE_REF.match(
+        record["issue"]
+    ):
+        return "it names no authorising issue (in the form #1234)"
+    return ""
+
+
+def _dupe_claim_problems(
+    rel: str,
+    ref: str,
+    name: str,
+    base_paths: list[str] | None,
+    cur_paths: list[str],
+    base_record: dict,
+    cur_record: dict,
+) -> list[str]:
+    """The base check's verdict on one dupe entry's claim (see
+    _entry_base_problems, whose rules these are, for paths):
+    the raise records standing on the change's entry against
+    the move between the base's recorded paths and the claimed
+    ones — append-only history, and added records chaining
+    from the base's paths to the claimed paths, each with its
+    reason stated and its issue named."""
+    problems: list[str] = []
+    base_raises = _raises_of(base_record)
+    cur_raises = _raises_of(cur_record)
+    by_canon: dict[str, dict] = {}
+    for record in base_raises + cur_raises:
+        if isinstance(record, dict):
+            by_canon.setdefault(_canon(record), record)
+    base_count = Counter(_canon(r) for r in base_raises)
+    cur_count = Counter(_canon(r) for r in cur_raises)
+    for canon in (base_count - cur_count).elements():
+        record = by_canon.get(canon) or {}
+        frm = record.get("from")
+        frm_desc = " | ".join(frm) if isinstance(frm, list) else "no entry"
+        to = record.get("to")
+        to_desc = " | ".join(to) if isinstance(to, list) else "?"
+        problems.append(
+            f"{rel}: the raise record ({name} "
+            f"{frm_desc} -> {to_desc}) stood at "
+            f"{ref} and was edited or removed — raise records are "
+            "append-only while their entry stands; land a "
+            "correction as a new record"
+        )
+    remaining = Counter(base_count)
+    added: list = []
+    for record in cur_raises:
+        canon = _canon(record)
+        if remaining[canon] > 0:
+            remaining[canon] -= 1
+        else:
+            added.append(record)
+    expected = base_paths
+    covered = True
+    for record in added:
+        why = _dupe_raise_record_problem(record)
+        if why:
+            problems.append(
+                f"{rel}: the raise record added for {name} in "
+                f"this change cannot stand: {why}"
+            )
+            covered = False
+            break
+        frm = record.get("from")
+        frm_list = sorted(frm) if isinstance(frm, list) else None
+        if frm_list != (sorted(expected) if expected is not None else None):
+            covered = False
+            break
+        expected = sorted(record.get("to") or [])
+    if covered and expected != cur_paths:
+        covered = False
+    if not covered:
+        frm_desc = (
+            "no entry" if base_paths is None else " | ".join(base_paths)
+        )
+        problems.append(
+            f"{rel}: {name} rose from {frm_desc} to "
+            f"{' | '.join(cur_paths)} since {ref} with no raise "
+            "record covering the move — record it in the same "
+            "change (re-save with --allow-raise \"<reason>\" "
+            "--raise-issue #<issue>), or resolve the duplicate "
+            "instead"
+        )
+    return problems
+
+
+def change_baseline(
+    root: Path, rel: str, ref: str, *, dupes: bool, components: bool = True
+) -> tuple[
+    str,
+    dict[str, int] | None,
+    dict[str, list[str]] | None,
+    dict[str, int] | None,
+    list[str],
+    str,
+]:
+    """(state, sizes, dupe paths, component totals, problems,
+    problem) — the effective baseline a change is judged
+    against under --change-base (see the section header).
+    dupes selects the cap grammar and the dupe claims;
+    components=False leaves the component tier's claims
+    unjudged and its totals standing as read (script-cap's
+    form: it carries totals it does not judge).
+
+    state is "anchored" (a baseline stands at the ref; the
+    maps are its values raised by the change's valid claims),
+    "introduced" (none stands at the ref and the change's own
+    file stands: the maps are the file's own values, the
+    introduction judged as its own record), or "absent" (no
+    baseline stands at the ref or in the tree: the maps are
+    None and the ratchet does not engage, exactly as a tree
+    with no baseline judges today). problems are the claim
+    problems (an upward claim its records do not cover; a
+    baseline deleted under a standing base) — the judgement
+    fails on them beside its own new and grown debt. problem
+    is the hard failure: the ref cannot be read, or the
+    baseline standing at it cannot be parsed — the caller
+    refuses the run on it, in its words."""
+    base, problem = _baseline_records_at_ref(root, rel, ref, dupes=dupes)
+    if problem:
+        return "", None, None, None, [], problem
+    claim_sizes, claim_dupes, claim_components = _prior_baseline_entries(
+        root, rel
+    )
+    working_stands = (root / rel).is_file()
+    if base is None:
+        if not working_stands:
+            return "absent", None, None, None, [], ""
+        sizes: dict[str, int] = {}
+        for name, record in claim_sizes.items():
+            size = _recorded_size(record)
+            if size is not None:
+                sizes[name] = size
+        dupe_map: dict[str, list[str]] = {}
+        if dupes:
+            for name, record in claim_dupes.items():
+                paths = _recorded_paths(record)
+                if paths is not None:
+                    dupe_map[name] = paths
+        components: dict[str, int] = {}
+        for name, record in claim_components.items():
+            size = _recorded_size(record)
+            if size is not None:
+                components[name] = size
+        return "introduced", sizes, dupe_map, components, [], ""
+    base_sizes, base_dupes, base_components = base
+    base_size_map: dict[str, int] = {}
+    for name, record in base_sizes.items():
+        size = _recorded_size(record)
+        if size is not None:
+            base_size_map[name] = size
+    base_dupe_map: dict[str, list[str]] = {}
+    for name, record in base_dupes.items():
+        paths = _recorded_paths(record)
+        if paths is not None:
+            base_dupe_map[name] = paths
+    base_component_map: dict[str, int] = {}
+    for name, record in base_components.items():
+        size = _recorded_size(record)
+        if size is not None:
+            base_component_map[name] = size
+    if not working_stands:
+        return (
+            "anchored",
+            base_size_map,
+            base_dupe_map,
+            base_component_map,
+            [
+                f"{rel} stood at {ref} and is gone in this "
+                "change — deleting a baseline disarms its cap; "
+                "the baseline is re-derived at landing, never "
+                "deleted by a change"
+            ],
+            "",
+        )
+    sizes, problems = _claimed_size_map(
+        rel, ref, base_sizes, claim_sizes
+    )
+    if components:
+        component_map, component_problems = _claimed_size_map(
+            rel, ref, base_components, claim_components
+        )
+        problems += component_problems
+    else:
+        # The caller judges no component tier (script-cap):
+        # the base's totals stand as read, and claims on them
+        # are not this judgement's to cover or refuse.
+        component_map = base_component_map
+    dupe_map = dict(base_dupe_map)
+    if dupes:
+        for name in sorted(claim_dupes):
+            cur_paths = _recorded_paths(claim_dupes[name])
+            if cur_paths is None:
+                continue
+            base_paths = base_dupe_map.get(name)
+            if base_paths is not None and not (
+                set(cur_paths) - set(base_paths)
+            ):
+                continue
+            claim_problems = _dupe_claim_problems(
+                rel,
+                ref,
+                name,
+                base_paths,
+                cur_paths,
+                base_dupes.get(name) or {},
+                claim_dupes[name],
+            )
+            if claim_problems:
+                problems += claim_problems
+            else:
+                dupe_map[name] = cur_paths
+    return "anchored", sizes, dupe_map, component_map, problems, ""
+
+
+def _change_baseline_lines(
+    check: str,
+    rel: str,
+    ref: str,
+    recorded: dict[str, int],
+    standing: dict[str, int],
+    new: dict[str, int],
+    grown: dict[str, int],
+    stale: dict[str, int],
+    over: dict[str, int],
+) -> list[str]:
+    """The change judgement's report lines for the size half:
+    the standing ratchet's rows, with the verdicts the change
+    form gives them — new and grown are the change's own debt,
+    and a stale row names its remedy as the landing's, not the
+    change's."""
+    lines = [
+        f"change baseline: {rel} as it stands at {ref} records "
+        f"{len(recorded)} standing file(s); "
+        f"{len(standing)} stand as recorded"
+    ]
+    for path, size in sorted(new.items(), key=lambda row: (-row[1], row[0])):
+        lines.append(
+            f"NEW\t{size}\t{path} — over the limit and not in "
+            f"the baseline at {ref}"
+        )
+    for path, size in sorted(grown.items(), key=lambda row: (-row[1], row[0])):
+        lines.append(
+            f"GREW\t{size}\t{path} — the baseline at {ref} "
+            f"records {recorded[path]} bytes; growth the change "
+            "does not declare is the change's own debt"
+        )
+    for path, banked in sorted(stale.items()):
+        now = over.get(path)
+        now_desc = f"{now} bytes" if now is not None else "under the limit or gone"
+        lines.append(
+            f"STALE\t{path} — the baseline at {ref} records "
+            f"{banked} bytes, the file now stands at "
+            f"{now_desc}; the shrink banks at landing, not in "
+            "this change"
+        )
+    if new or grown:
+        lines.append(
+            "The change is judged on its own debt: pay the new "
+            "debt down, or declare it in this change — re-save "
+            f"the baseline with: gameright prove {check} "
+            f"--save-baseline {rel} --allow-raise \"<reason>\" "
+            "--raise-issue #<issue> — so the claim stands in "
+            "the change and the landing honours it"
+        )
+    return lines
+
+
+def _change_dupe_baseline_lines(
+    check: str,
+    rel: str,
+    ref: str,
+    recorded: dict[str, list[str]],
+    standing: dict[str, list[str]],
+    new: dict[str, list[str]],
+    grown: dict[str, list[str]],
+    stale: dict[str, list[str]],
+    current: dict[str, list[str]],
+) -> list[str]:
+    """The change judgement's report lines for the dupe half,
+    mirroring the size half's rows and verdicts."""
+    lines = [
+        f"change baseline dupes: {rel} as it stands at {ref} "
+        f"records {len(recorded)} duplicate basename(s); "
+        f"{len(standing)} stand as recorded"
+    ]
+    for base, paths in sorted(new.items()):
+        lines.append(
+            f"DUPE-NEW\t{base}\t" + " | ".join(paths)
+            + f" — duplicate basename not in the baseline at {ref}"
+        )
+    for base, paths in sorted(grown.items()):
+        lines.append(
+            f"DUPE-GREW\t{base}\t" + " | ".join(paths)
+            + f" — the baseline at {ref} records "
+            + " | ".join(recorded[base])
+            + "; more paths than recorded, undeclared, is the "
+            "change's own debt"
+        )
+    for base, seen in sorted(stale.items()):
+        now = current.get(base)
+        now_desc = " | ".join(now) if now else "resolved or gone"
+        lines.append(
+            f"DUPE-STALE\t{base}\t— the baseline at {ref} "
+            f"records {' | '.join(seen)}, the dupe now stands "
+            f"at {now_desc}; the shrink banks at landing, not "
+            "in this change"
+        )
+    if new or grown:
+        lines.append(
+            "The change is judged on its own debt: resolve the "
+            "duplicate, or declare it in this change — re-save "
+            f"the baseline with: gameright prove {check} "
+            f"--save-baseline {rel} --allow-raise \"<reason>\" "
+            "--raise-issue #<issue> — so the claim stands in "
+            "the change and the landing honours it"
+        )
+    return lines
+
+
+def _change_component_baseline_lines(
+    check: str,
+    rel: str,
+    ref: str,
+    recorded: dict[str, int],
+    standing: dict[str, int],
+    new: dict[str, int],
+    grown: dict[str, int],
+    stale: dict[str, int],
+    current: dict[str, int],
+) -> list[str]:
+    """The change judgement's report lines for the component
+    tier, mirroring the size half's rows and verdicts."""
+    lines = [
+        f"change baseline components: {rel} as it stands at "
+        f"{ref} records {len(recorded)} component total(s); "
+        f"{len(standing)} stand as recorded"
+    ]
+    for name, total in sorted(new.items(), key=lambda row: (-row[1], row[0])):
+        lines.append(
+            f"COMPONENT-NEW\t{total}\t{name} — a declared "
+            f"component's total is not in the baseline at {ref}"
+        )
+    for name, total in sorted(grown.items(), key=lambda row: (-row[1], row[0])):
+        lines.append(
+            f"COMPONENT-GREW\t{total}\t{name} — the baseline "
+            f"at {ref} records {recorded[name]} bytes; growth "
+            "the change does not declare is the change's own debt"
+        )
+    for name, banked in sorted(stale.items()):
+        now = current.get(name)
+        now_desc = f"{now} bytes" if now is not None else "no longer declared"
+        lines.append(
+            f"COMPONENT-STALE\t{name} — the baseline at {ref} "
+            f"records {banked} bytes, the component now stands "
+            f"at {now_desc}; the shrink banks at landing, not "
+            "in this change"
+        )
+    if new or grown:
+        lines.append(
+            "The change is judged on its own debt: bring the "
+            "subsystem's total down, or declare it in this "
+            "change — re-save the baseline with: gameright "
+            f"prove {check} --save-baseline {rel} "
+            "--allow-raise \"<reason>\" --raise-issue "
+            "#<issue> — so the claim stands in the change and "
+            "the landing honours it"
+        )
+    return lines
+
+
+# --------------------------------------------------------------------------
 # landing derivation — baselines re-derived at landing (issue #661)
 # --------------------------------------------------------------------------
 

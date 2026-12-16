@@ -402,6 +402,24 @@ Other CI systems: the runner is one command (above). Run it from
 a job that fires on pushes to the default branch, in a checkout
 with push credentials, and the same freshness holds.
 
+### The PR sweep's workflow
+
+A third generated workflow stands apart from the pair: a tree
+that carries the PR sweep's settings file, `.github/pr-sweep.yml`,
+earns `.github/workflows/gameright-pr-sweep.yml` from the same
+`setup ci` generation — written, drift-read by `--check`, and
+regenerated at landing on the same terms. It is not a check on
+the tree's changes, so no job for it stands in the checks
+workflow (a comment there says why, where its job would have
+stood): `gameright status pr-sweep` is a scheduled actor over
+the repo's open pull requests. The workflow runs it hourly and
+on manual dispatch (with a dry-run input) — triggers no commit
+message can suppress — under the least permissions its acts
+need, installing the latest published gameright and reporting
+the version it resolved before the sweep runs, like every
+generated job. What the sweep judges, and the settings it
+reads, stand in docs/status.md.
+
 It prints one line per declared dep — found (with version and where)
 or MISSING with how to get it — and **fails** while any required dep
 is absent. Run it after installing, and run it first when a tool

@@ -962,6 +962,67 @@ class WorkflowsSurfaceTests(unittest.TestCase):
             self.assertEqual(again.status, "PASS", again.lines)
             self.assertEqual(again.fields["changed"], 0)
 
+    def test_pr_sweep_surface_detected_from_its_settings_file(self):
+        # Issue #838: the sweep's settings file is the
+        # tree's opt-in — its presence earns the surface,
+        # and nothing else does.
+        files = dict(FULL_TREE_FILES)
+        files[cisetup.SWEEP_CONFIG_REL] = "label: ci-suppressed\n"
+        with make_tree(files) as root:
+            surfaces, problems = detect_surfaces(Path(root))
+            self.assertEqual(problems, [])
+            self.assertIn("pr-sweep", surfaces)
+        with make_tree(FULL_TREE_FILES) as root:
+            surfaces, _ = detect_surfaces(Path(root))
+            self.assertNotIn("pr-sweep", surfaces)
+
+    def test_pr_sweep_earns_no_job_in_the_checks_workflow(self):
+        # The sweep is a scheduled actor, not a check: the
+        # checks workflow carries the named comment where
+        # its job would have stood, and no sweep job.
+        files = dict(FULL_TREE_FILES)
+        files[cisetup.SWEEP_CONFIG_REL] = "label: ci-suppressed\n"
+        with make_tree(files) as root:
+            surfaces, _ = detect_surfaces(Path(root))
+            text = render_workflow(surfaces, __version__)
+            self.assertIn("No pr-sweep job, deliberately", text)
+            self.assertNotIn("pr-sweep:", job_names(text))
+
+    def test_pr_sweep_workflow_is_generated_and_drift_read(self):
+        files = dict(FULL_TREE_FILES)
+        files[cisetup.SWEEP_CONFIG_REL] = "label: ci-suppressed\n"
+        with make_tree(files) as root:
+            found = build_ci(Path(root))
+            self.assertEqual(found.status, "PASS", found.lines)
+            sweep_file = Path(root) / cisetup.SWEEP_WORKFLOW_REL
+            self.assertTrue(sweep_file.is_file())
+            text = sweep_file.read_text(encoding="utf-8")
+            self.assertEqual(
+                text, cisetup.render_sweep_workflow(__version__)
+            )
+            self.assertIn('cron: "15 * * * *"', text)
+            self.assertIn("gameright status pr-sweep", text)
+            checked = build_ci(Path(root), check=True)
+            self.assertEqual(checked.status, "PASS", checked.lines)
+            sweep_file.write_text("name: Stale\n", encoding="utf-8")
+            drifted = build_ci(Path(root), check=True)
+            self.assertEqual(drifted.status, "FAIL")
+            self.assertEqual(drifted.fields["error"], "sweep-stale")
+
+    def test_pr_sweep_workflow_regenerates_at_landing(self):
+        files = dict(FULL_TREE_FILES)
+        files[cisetup.SWEEP_CONFIG_REL] = "label: ci-suppressed\n"
+        with make_tree(files) as root:
+            build_ci(Path(root))
+            sweep_file = Path(root) / cisetup.SWEEP_WORKFLOW_REL
+            sweep_file.write_text("name: Stale\n", encoding="utf-8")
+            found = regenerate_workflows(Path(root))
+            self.assertEqual(found.status, "PASS", found.lines)
+            self.assertEqual(
+                sweep_file.read_text(encoding="utf-8"),
+                cisetup.render_sweep_workflow(__version__),
+            )
+
     def test_regeneration_creates_no_autorender_file(self):
         # Creating the auto-render workflow is the setup
         # command's office; the regeneration only keeps the

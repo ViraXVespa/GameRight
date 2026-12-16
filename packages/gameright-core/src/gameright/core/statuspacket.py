@@ -968,7 +968,6 @@ def resolve_watch(
 CONFIG_EXAMPLE = """\
 requesters:
   hub:
-    repos: [acme/widgets, acme/gadgets]
 """
 
 
@@ -1278,6 +1277,29 @@ def about_lines() -> list[str]:
     decisions-check's source gloss, gauges-check's
     read-time clause, gates-check's empty-pass
     tail, lag-check's unverified tail).
+    The line and bytes ``pr-sweep``'s entry costs
+    (issue #838) are paid from the example's hub
+    ``repos:`` line — the example now declares the
+    hub profile alone, a profile's pool (a flow
+    list standing on a single line) stated in
+    words on the ``requesters`` line below and
+    carried in full by the manual's worked
+    config — from the new entry's own compressed
+    help (the manual carries the sweep's full
+    account), from the status group line's trim,
+    and from sibling helps whose detail the
+    manual carries in full (claim's derivation-
+    record parenthetical and release tail,
+    receipts-check's derivation clause, friction-
+    scrape's consumption clause, dispatch's and
+    dispatch-check's resolution clauses, packet's
+    poll enumeration, receipts-draft's landing
+    enumeration, the report's generation clause,
+    and short conjunction trims on decisions-
+    check, gates-check, gauges-check, lag-check,
+    landing-check, orient, scripture-check,
+    verify-check, rows-check, signal, claims-
+    check and mechanism-check).
     The budget is spent deliberately, never silently."""
     return [
         *CONFIG_EXAMPLE.splitlines(),

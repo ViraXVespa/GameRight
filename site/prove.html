@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 147 commands · sha256: 7f27eb98f06abbfb4a64fbf2fb6ff693ca005ba74903b75d56705ff3a9d98689 -->
+<!-- producer: gameright 0.3.2 · registry: 153 commands · sha256: cc7f392730c37ac6bcc19452f4e07564d18556a8e7344fc0dbdc22a1010b43b9 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -43,9 +43,19 @@ RESULT INFO group=prove</pre>
 <p class="label">Try it</p>
 <p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/prove.md">the prove docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
 </article>
+<article class="card" id="cmd-prove-affected-tests" data-command="prove affected-tests">
+<h3><code>gameright prove affected-tests</code></h3>
+<p>Affected-test selection for adopter CI (issue #844), the coupled form of a tree&#x27;s tools/affected_tests.py placeholder: select the tests a change set touches, derived from the tree&#x27;s own import graph and its design/affected.yaml declaration, each selected test named with its derivation. A full trigger or an unmapped change selects the whole suite; --pr unions the always-run set; --run runs the selection; --guard/--guards and --e2e-needed answer the gates; --emit-ci writes the generated CI workflow.</p>
+<p class="label">What it produces</p>
+<p>The tests a change set touches, selected from the tree&#x27;s own import graph and its design/affected.yaml declaration, each selected test named with its derivation: a full trigger or an unmapped change selects the whole suite, --pr unions the declaration&#x27;s always-run set, --run runs the selection instead of only listing it, and --guard, --guards and --e2e-needed answer the gates. --emit-ci writes the selection as the generated CI workflow.</p>
+<p class="label">Who it is for</p>
+<p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/prove.md">the prove docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
+</article>
 <article class="card" id="cmd-prove-baselines" data-command="prove baselines">
 <h3><code>gameright prove baselines</code></h3>
-<p>Judge a tree&#x27;s standing prove size baselines in one read (issue #725): for each baseline that stands — file-cap&#x27;s design/file-cap-baseline.json, docs-size&#x27;s design/docs-baseline.json (judged under the tree&#x27;s prove-ruleset tiers, the way its own command runs), script-cap&#x27;s design/script-cap-baseline.json — run the owning check&#x27;s own judgement and classify every entry: CURRENT (stands as recorded), BANKABLE (shrunk or vanished, none grew; a plain re-save banks them), RAISE (grew or unrecorded; a re-save refuses them without the raise pair), DEFECT (the check could not judge), UNJUDGED (the check examined nothing, or its toolset is not installed — named, never acquitted). With --save, perform the protocol: bankable baselines are re-saved through each owning check&#x27;s own --save-baseline path, raise baselines are saved only under --allow-raise/--raise-issue (without the pair the owning save runs so its own refusal is the report), and every saved baseline is re-judged before it is called banked. With --save --landing-with REF the saves are landing derivations (issue #735): every judged baseline — current, bankable, raise, even one whose working copy the merge left unreadable — is re-derived from the merged tree against the union of the two landings&#x27; recorded claims, so the re-derivation stands on the ordinary landing path and not only on the watcher&#x27;s reconcile path; beyond-claim growth refuses without the raise pair, or is recorded on its entries under it. A tree with no standing baselines is an INFO, never a vacuous PASS.</p>
+<p>Judge a tree&#x27;s standing prove size baselines in one read (issue #725): for each baseline that stands — file-cap&#x27;s, docs-size&#x27;s (judged under the tree&#x27;s prove-ruleset tiers) and script-cap&#x27;s — run the owning check&#x27;s own judgement and classify every entry: CURRENT (stands as recorded), BANKABLE (shrunk or vanished, none grew; a plain re-save banks them), RAISE (grew or unrecorded; a re-save refuses them without the raise pair), DEFECT (the check could not judge), UNJUDGED (the check examined nothing, or its toolset is not installed — named, never acquitted). With --save, perform the protocol: bankable baselines are re-saved through each owning check&#x27;s own save, raise baselines only under --allow-raise/--raise-issue (without the pair the owning save runs so its own refusal is the report), and every saved baseline is re-judged before it is called banked. With --save --landing-with REF the saves are landing derivations (issue #735): every judged baseline — even one whose working copy the merge left unreadable — is re-derived from the merged tree against the union of the two landings&#x27; recorded claims, on the ordinary landing path; beyond-claim growth refuses without the raise pair, or is recorded on its entries under it. A tree with no standing baselines is an INFO, never a vacuous PASS. A growth ledger (design/baseline-growth.json, issue #760) declared by the tree adds two modes, each its own act: --ledger-base REF judges it against the ref; --assemble-ledger REF assembles its records at landing. No ledger, nothing owed.</p>
 <p class="label">What it produces</p>
 <p>The re-save operation as one read: every standing prove size baseline (file-cap&#x27;s, docs-size&#x27;s under the prove ruleset&#x27;s tiers, script-cap&#x27;s) judged by its owning check and classified CURRENT, BANKABLE, RAISE, DEFECT or UNJUDGED in the check&#x27;s own words — and with --save, the bankable ones re-saved through the owning checks&#x27; own saves, a raise saved only under its authorizing pair, and every save re-judged before it is called banked.</p>
 <p class="label">Who it is for</p>
@@ -121,7 +131,7 @@ RESULT PASS commands=80 problems=0</pre>
 </article>
 <article class="card" id="cmd-prove-deps" data-command="prove deps">
 <h3><code>gameright prove deps</code></h3>
-<p>Check this machine against the installed toolsets&#x27; deps.toml manifests: every external dep they need, found or missing.</p>
+<p>Check this machine against the toolsets&#x27; and the tree&#x27;s deps.toml manifests: every dep they need, found or missing.</p>
 <p class="label">What it looks like when it works</p>
 <pre>ok       fc-match 2.15.0 — PATH: /usr/bin/fc-match
 ok       ffmpeg 8.1.2 — PATH: /usr/bin/ffmpeg
@@ -224,6 +234,16 @@ RESULT INFO checked=0 roots=scripts,tools/data</pre>
 <p>Check design/routes.yaml against the design docs: routed docs exist, design docs are routed, and the declared routes buckets (conflicts_with, boot_max, fetch_ban, boot_budgets) hold; the design/protocol indexes against the filesystem: index rows resolve, docs carry rows; and no doc declared with the index vocabulary&#x27;s not-started word carries a filled-in Decided record.</p>
 <p class="label">What it produces</p>
 <p>Checks design/routes.yaml against the design docs both ways — routed docs exist, design docs are routed — and lists every mismatch it finds.</p>
+<p class="label">Who it is for</p>
+<p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/prove.md">the prove docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-prove-message-scan" data-command="prove message-scan">
+<h3><code>gameright prove message-scan</code></h3>
+<p>Scan commit messages in a git range for armed strings (issue #839): the built-in classes refuse the CI-skip directive in its bracketed and trailer forms, and a tree&#x27;s own classes stand in design/message-scan.toml — a needle may be a literal or a list of fragments joined at load, so a public tree carries a class without the literal standing in it. The verdict is named per commit, a hit names its class only (never the string), and a carrying subject is quoted redacted. Default range: HEAD, the head commit alone — the pre-PR gate shape; a PR range (origin/main...HEAD) judges the whole change, and the same command judges a landing range.</p>
+<p class="label">What it produces</p>
+<p>The verdict over a git range&#x27;s commit messages, named per commit and judged against the armed classes: the built-in classes refuse the CI-skip directive in its bracketed and trailer forms, and a tree&#x27;s own classes stand in design/message-scan.toml — a needle may be a literal or a list of fragments joined at load, so a public tree carries a class without the literal standing in it. A hit names its class only, never the string, and a carrying subject is quoted redacted. The default range is the head commit alone — the pre-PR gate shape; a PR range judges the whole change, and the same command judges a landing range.</p>
 <p class="label">Who it is for</p>
 <p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
 <p class="label">Try it</p>

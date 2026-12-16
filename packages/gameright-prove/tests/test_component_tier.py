@@ -566,5 +566,90 @@ class ComponentLandingTests(unittest.TestCase):
         )
 
 
+class DocsSizeChangeBaseTests(unittest.TestCase):
+    """Issue #873: docs-size's change judgement. The tiered
+    judgement anchors on the baseline as it stands at the
+    base ref; the working file is claims only, and stale
+    banks at landing instead of failing the change."""
+
+    TIERS = (("guide", 12_000, ("docs/*.md",)),)
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        self._git("init", "-q")
+        self._git("config", "user.email", "test@example.com")
+        self._git("config", "user.name", "Test")
+
+    def _git(self, *args):
+        result = subprocess.run(
+            ["git", "-C", str(self.root), *args],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result
+
+    def _commit_all(self, message):
+        self._git("add", "-A")
+        self._git("commit", "-qm", message)
+
+    def _write_baseline(self, records):
+        write(self.root, DOCS, json.dumps(records, indent=2) + "\n")
+
+    def _base_with_debt(self):
+        sized(self.root, "docs/guide.md", 13_000)
+        self._write_baseline([{"path": "docs/guide.md", "bytes": 13_000}])
+        self._commit_all("standing debt, baselined")
+
+    def test_growth_without_a_claim_fails(self):
+        self._base_with_debt()
+        sized(self.root, "docs/guide.md", 14_000)
+        self._write_baseline([{"path": "docs/guide.md", "bytes": 14_000}])
+        found = docs_size(self.root, tiers=self.TIERS, change_base="HEAD")
+        self.assertEqual(found.status, "FAIL", found.lines)
+
+    def test_growth_with_a_chained_claim_stands(self):
+        self._base_with_debt()
+        sized(self.root, "docs/guide.md", 14_000)
+        self._write_baseline(
+            [
+                {
+                    "path": "docs/guide.md",
+                    "bytes": 14_000,
+                    "raises": [
+                        {
+                            "from": 13_000,
+                            "to": 14_000,
+                            "reason": "recorded growth",
+                            "issue": "#873",
+                        }
+                    ],
+                }
+            ]
+        )
+        found = docs_size(self.root, tiers=self.TIERS, change_base="HEAD")
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_shrink_is_reported_and_never_taxed(self):
+        self._base_with_debt()
+        sized(self.root, "docs/guide.md", 9_000)
+        found = docs_size(self.root, tiers=self.TIERS, change_base="HEAD")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertTrue(
+            any("banks at landing" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_the_change_form_refuses_the_flat_sweep(self):
+        self._base_with_debt()
+        found = docs_size(self.root, change_base="HEAD")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(
+            found.fields.get("error"), "change-base-without-tiers"
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

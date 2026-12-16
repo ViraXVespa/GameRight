@@ -58,7 +58,7 @@ class JudgeTests(unittest.TestCase):
 
     def test_ahead_install_is_stated_not_failed(self):
         found = setupinstall.judge(
-            _planted(**{"gameright-core": "0.4.0"}), "0.3.2"
+            _planted(**{"gameright-core": "0.5.0"}), "0.3.2"
         )
         self.assertEqual(found.status, "PASS")
         self.assertIn("ahead of the expected 0.3.2",
