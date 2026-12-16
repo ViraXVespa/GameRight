@@ -11,7 +11,7 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 | add-prove-case | add-prove-case | measured |
 | add-shot-flow | add-shot-flow | measured |
 | attach-and-verify-mcp | attach-and-verify-mcp | measured |
-| author-code-map-row | author-code-map-row | unmeasured |
+| author-code-map-row | author-code-map-row | measured |
 | install-and-adopt | install-and-adopt | measured |
 | re-save-baseline | re-save-baseline | measured |
 | read-roadmap-staleness | read-roadmap-staleness | measured |
@@ -43,8 +43,8 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 
 ### author-code-map-row
 
-- with-skill (route: local): 1 run(s); 1 of 1 runs complete.
-- without-skill (route: local): 1 run(s); 1 of 1 runs complete.
+- with-skill (route: local): 4 run(s); median total tokens 403712 over 4 completed runs.
+- without-skill (route: local): 4 run(s); median total tokens 588952 over 4 completed runs.
 
 ### install-and-adopt
 
