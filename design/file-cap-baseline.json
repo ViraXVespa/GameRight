@@ -2079,7 +2079,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_skills.py",
-    "bytes": 10934,
+    "bytes": 11593,
     "raises": [
       {
         "from": null,
@@ -2092,6 +2092,12 @@
         "to": 10934,
         "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
         "issue": "#725"
+      },
+      {
+        "from": 10934,
+        "to": 11593,
+        "reason": "the review-seat skill's doc section and its content pin",
+        "issue": "#750"
       }
     ]
   },

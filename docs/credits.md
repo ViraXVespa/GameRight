@@ -78,4 +78,12 @@ surfaces carry pointers to this page.
   named flaky, and reds that are red on main too carried
   rather than taxed — rebuilt here over the tree's own
   derived code map in place of ADE's hand-kept header
-  graph, and with no fixed-step climb.
+  graph, and with no fixed-step climb. Its reviewer role
+  is the prior art for the review-seat skill
+  (issue #750): ADE carries the review as a role — a
+  per-role voice, files outside the card's paths named
+  for the reviewer to judge, one light round and none
+  for prose — and GameRight carries the same judgement
+  as a bundled skill, review-the-diff, since the seat's
+  inputs are judgement all the way down: the done line
+  read first, strays weighed, the verdict in its grammar.

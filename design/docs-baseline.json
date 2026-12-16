@@ -593,7 +593,7 @@
   },
  {
     "path": "docs/skills.md",
-    "bytes": 31030,
+    "bytes": 32365,
     "raises": [
       {
         "from": null,
@@ -750,6 +750,12 @@
         "to": 31030,
         "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
         "issue": "#743"
+      },
+      {
+        "from": 31030,
+        "to": 32365,
+        "reason": "the review-seat skill's doc section and its content pin",
+        "issue": "#750"
       }
     ]
   },
