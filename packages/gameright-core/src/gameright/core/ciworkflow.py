@@ -51,21 +51,30 @@ diff-driven jobs on the same terms: its selection reads the
 change set against the base ref, so it runs on PRs only —
 beside manual dispatch in the published form.
 
-The published form carries one more step the other jobs do
-not (issue #897): a carry probe between the version report
-and the base fetch, asking the installed build whether it
-carries the selection command at all. The command entered
-the tree ahead of the release that carries it, and the job
-installs the latest published build — so until that release
-publishes, an unprobed run step dies on argument parsing,
-in seconds, on every PR. The probe names the stand-down on
-the job's face (the log, a warning annotation, the step
-summary) and the fetch and run steps stand down on its
+The published form's prove-subcommand jobs carry one more
+step (issue #902, generalizing the affected-tests probe of
+issue #897): a carry probe between the version report and
+the job's own work, asking the installed build whether it
+carries the job's prove subcommand at all. A prove command
+enters the tree ahead of the release that carries it, and
+the published form installs the latest published build —
+so until that release publishes, an unprobed run step dies
+on argument parsing, in seconds, on every PR. The
+generator derives the probe from the job's own command, so
+a subcommand wired as a job tomorrow carries its probe by
+construction: the probe names the stand-down on the job's
+face (the log, a warning annotation, the step summary) and
+the steps the command's run needs stand down on its
 output; the first run whose installed release carries the
-command runs the selection with no further change — the
-surface activates with its release. The coupled form needs
-no probe: its install is the tree itself, which carries
-the command by construction.
+command runs the check with no further change — the
+surface activates with its release. Two shapes stand
+outside the rule. The coupled form needs no probe: its
+install is the tree itself, which carries the command by
+construction. And the prove umbrella job carries none: its
+published step is already paired with the tree-build
+fallback as second judge (issue #502) — the stronger form
+of the same discipline, in which a published build that
+cannot judge changes judges instead of standing down.
 
 The prove job alone carries a second step past its check
 (issue #502): the registry-divergence fallback emitted by
@@ -337,14 +346,26 @@ def _plain_job(
             job, step_name, command, form,
             board_read=board_read, full_history=full_history,
         )
-    return [
+    lines = [
         f"  {job}:",
         "    if: github.event_name != 'push' || "
         "github.ref_name == github.event.repository.default_branch",
         *_job_setup_steps(form, full_history=full_history),
-        f"      - name: {step_name}",
-        *_run_lines(command),
     ]
+    # The published form's carry probe (issue #902): a job
+    # whose command is a prove subcommand asks the installed
+    # build whether it carries that subcommand before its
+    # check runs, and the check stands down on the verdict.
+    # The coupled form's install is the tree itself, which
+    # carries the command by construction — no probe.
+    subcommand = _prove_subcommand(command) if form is None else None
+    if subcommand is not None:
+        lines += _carry_step(job, subcommand)
+    lines.append(f"      - name: {step_name}")
+    if subcommand is not None:
+        lines.append(_carried_if(subcommand))
+    lines += _run_lines(command)
+    return lines
 
 
 def _gate_script(guard: str) -> str:
@@ -497,9 +518,26 @@ def _gated_job(
         "          GH_TOKEN: ${{ github.token }}",
         *_run_lines(_skip_script(job, guard, display)),
         *_post_gate_steps(form),
-        f"      - name: {step_name}",
-        GATE_IF,
     ]
+    # The published form's carry probe (issue #902), under
+    # the gate like every post-gate step: a job whose command
+    # is a prove subcommand asks the installed build whether
+    # it carries that subcommand, and the check below stands
+    # only when the gate and the probe both release it. The
+    # coupled form's install is the tree itself, which
+    # carries the command by construction — no probe.
+    subcommand = _prove_subcommand(command) if form is None else None
+    if subcommand is not None:
+        probe = _carry_step(job, subcommand)
+        lines += [probe[0], GATE_IF, *probe[1:]]
+    lines.append(f"      - name: {step_name}")
+    if subcommand is not None:
+        lines.append(
+            "        if: steps.gate.outputs.run == 'true' && "
+            f"steps.{_carry_step_id(subcommand)}.outputs.carried == 'true'"
+        )
+    else:
+        lines.append(GATE_IF)
     if board_read:
         lines += [
             "        env:",
@@ -670,51 +708,76 @@ def _prove_job(
     ]
 
 
-# The condition the published affected-tests job's fetch
-# and run steps carry: they stand only when the carry probe
-# found the selection command in the installed build.
-_AFFECTED_TESTS_CARRIED_IF = (
-    "        if: steps.affected_tests_carry.outputs.carried == 'true'"
-)
+def _prove_subcommand(command: str) -> str | None:
+    """The prove subcommand a job's command invokes, or
+    None: the generator derives a published-form job's
+    carry probe from the job's own command (issue #902),
+    so the probe a job carries is a function of the command
+    it runs, never a per-job wiring. Only the command's
+    head matters — its tree arguments (and a declared
+    baseline base appended to them) ride after the
+    subcommand.
+    """
+    words = command.split()
+    if len(words) >= 3 and words[0] == "gameright" and words[1] == "prove":
+        return words[2]
+    return None
 
 
-def _affected_tests_carry_step() -> list[str]:
-    # The carry probe (issue #897): the selection command
-    # stands in the tree ahead of the release that carries
-    # it, and the published form installs the latest
-    # published build — so until that release publishes, the
-    # run step would die on argument parsing, in seconds, on
-    # every PR, a standing red that teaches its readers to
-    # ignore reds. The probe asks the installed build the
-    # very question the run would answer — the command's own
-    # --help, against the very install the version report
-    # just named — and on a build without the command it
-    # names the stand-down on the job's face: the log, a
-    # warning annotation, and the step summary carry the
-    # installed build, the missing command, and this issue.
-    # The step itself passes either way; the fetch and run
-    # steps stand down on its output. The first run whose
-    # installed release carries the command runs the
-    # selection with no further change: the surface
-    # activates with its release.
+def _carry_step_id(subcommand: str) -> str:
+    """The carry probe step's id for a subcommand: the
+    output the job's later steps stand down on."""
+    return f"{subcommand.replace('-', '_')}_carry"
+
+
+def _carried_if(subcommand: str) -> str:
+    """The condition a step carries when it stands only
+    when the carry probe found the job's subcommand in the
+    installed build."""
+    return (
+        f"        if: steps.{_carry_step_id(subcommand)}"
+        ".outputs.carried == 'true'"
+    )
+
+
+def _carry_step(job: str, subcommand: str) -> list[str]:
+    # The carry probe (issue #902, generalizing the
+    # affected-tests probe of issue #897): a prove
+    # subcommand stands in the tree ahead of the release
+    # that carries it, and the published form installs the
+    # latest published build — so until that release
+    # publishes, the job's run step would die on argument
+    # parsing, in seconds, on every PR, a standing red that
+    # teaches its readers to ignore reds. The probe asks
+    # the installed build the very question the run would
+    # answer — the command's own --help, against the very
+    # install the version report just named — and on a
+    # build without the command it names the stand-down on
+    # the job's face: the log, a warning annotation, and
+    # the step summary carry the installed build, the
+    # missing command, and this issue. The step itself
+    # passes either way; the job's later steps stand down
+    # on its output. The first run whose installed release
+    # carries the command runs the check with no further
+    # change: the surface activates with its release.
     script = "\n".join(
         [
-            "if gameright prove affected-tests --help >/dev/null 2>&1; then",
+            f"if gameright prove {subcommand} --help >/dev/null 2>&1; then",
             '  echo "carried=true" >> "$GITHUB_OUTPUT"',
-            '  echo "The installed build ($(gameright --version)) carries prove affected-tests: the selection runs below."',
+            f'  echo "The installed build ($(gameright --version)) carries prove {subcommand}: the check runs below."',
             "else",
             '  echo "carried=false" >> "$GITHUB_OUTPUT"',
-            '  echo "::warning::affected-tests stands down: the installed build ($(gameright --version)) does not carry prove affected-tests yet (issue #897) — the selection does not run on this change."',
+            f'  echo "::warning::{job} stands down: the installed build ($(gameright --version)) does not carry prove {subcommand} yet (issue #902) — the check does not run on this change."',
             "  {",
-            '    echo "## affected-tests: standing down"',
-            '    echo "The build this job installed at run time — $(gameright --version), the latest published release, named in the version report above — does not carry \\`prove affected-tests\\` yet: the command stands in the tree, ahead of the release that carries it, so the selection cannot run and does not pretend to. The job activates itself, with no further change, on the first run whose installed release carries the command (issue #897)."',
+            f'    echo "## {job}: standing down"',
+            f'    echo "The build this job installed at run time — $(gameright --version), the latest published release, named in the version report above — does not carry \\`prove {subcommand}\\` yet: the command stands in the tree, ahead of the release that carries it, so the check cannot run and does not pretend to. The job activates itself, with no further change, on the first run whose installed release carries the command (issue #902)."',
             '  } >> "$GITHUB_STEP_SUMMARY"',
             "fi",
         ]
     )
     return [
-        "      - name: Ask the installed build whether it carries the selection",
-        "        id: affected_tests_carry",
+        f"      - name: Ask the installed build whether it carries prove {subcommand}",
+        f"        id: {_carry_step_id(subcommand)}",
         *_run_lines(script),
     ]
 
@@ -755,23 +818,23 @@ def _affected_tests_job(form: CoupledForm | None = None) -> list[str]:
                 '--base "$BASE_REF" --pr --run'
             ),
         ]
-    # The published form carries the carry probe (issue
-    # #897, _affected_tests_carry_step): the fetch and the
-    # run stand down on its verdict, so a build without the
-    # command ends the job at the probe's named stand-down
-    # instead of at the run's argument parsing. The coupled
-    # form above needs no probe: its install is the tree
-    # itself, which carries the command by construction.
+    # The published form carries the generated carry probe
+    # (issue #902, _carry_step): the fetch and the run stand
+    # down on its verdict, so a build without the command
+    # ends the job at the probe's named stand-down instead
+    # of at the run's argument parsing. The coupled form
+    # above needs no probe: its install is the tree itself,
+    # which carries the command by construction.
     fetch = _fetch_base_step(with_tags=False)
-    fetch = [fetch[0], _AFFECTED_TESTS_CARRIED_IF, *fetch[1:]]
+    fetch = [fetch[0], _carried_if("affected-tests"), *fetch[1:]]
     return [
         "  affected-tests:",
         "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
         *_job_setup_steps(),
-        *_affected_tests_carry_step(),
+        *_carry_step("affected-tests", "affected-tests"),
         *fetch,
         "      - name: Run the affected tests",
-        _AFFECTED_TESTS_CARRIED_IF,
+        _carried_if("affected-tests"),
         "        env:",
         "          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}",
         *_run_lines(

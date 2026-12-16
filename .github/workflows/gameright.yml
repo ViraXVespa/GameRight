@@ -209,7 +209,22 @@ jobs:
             echo "## gameright $resolved"
             echo "This job installed the latest published gameright at run time and proves against $resolved (issue #392: provenance replaces the pin)."
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Ask the installed build whether it carries prove contracts
+        id: contracts_carry
+        run: |
+          if gameright prove contracts --help >/dev/null 2>&1; then
+            echo "carried=true" >> "$GITHUB_OUTPUT"
+            echo "The installed build ($(gameright --version)) carries prove contracts: the check runs below."
+          else
+            echo "carried=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::contracts stands down: the installed build ($(gameright --version)) does not carry prove contracts yet (issue #902) — the check does not run on this change."
+            {
+              echo "## contracts: standing down"
+              echo "The build this job installed at run time — $(gameright --version), the latest published release, named in the version report above — does not carry \`prove contracts\` yet: the command stands in the tree, ahead of the release that carries it, so the check cannot run and does not pretend to. The job activates itself, with no further change, on the first run whose installed release carries the command (issue #902)."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Check the CLI contracts
+        if: steps.contracts_carry.outputs.carried == 'true'
         run: |
           gameright prove contracts
 
@@ -243,7 +258,22 @@ jobs:
             echo "## gameright $resolved"
             echo "This job installed the latest published gameright at run time and proves against $resolved (issue #392: provenance replaces the pin)."
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Ask the installed build whether it carries prove load-graph
+        id: load_graph_carry
+        run: |
+          if gameright prove load-graph --help >/dev/null 2>&1; then
+            echo "carried=true" >> "$GITHUB_OUTPUT"
+            echo "The installed build ($(gameright --version)) carries prove load-graph: the check runs below."
+          else
+            echo "carried=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::load-graph stands down: the installed build ($(gameright --version)) does not carry prove load-graph yet (issue #902) — the check does not run on this change."
+            {
+              echo "## load-graph: standing down"
+              echo "The build this job installed at run time — $(gameright --version), the latest published release, named in the version report above — does not carry \`prove load-graph\` yet: the command stands in the tree, ahead of the release that carries it, so the check cannot run and does not pretend to. The job activates itself, with no further change, on the first run whose installed release carries the command (issue #902)."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Check the routing graph
+        if: steps.load_graph_carry.outputs.carried == 'true'
         run: |
           gameright prove load-graph --root .
 
@@ -277,7 +307,22 @@ jobs:
             echo "## gameright $resolved"
             echo "This job installed the latest published gameright at run time and proves against $resolved (issue #392: provenance replaces the pin)."
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Ask the installed build whether it carries prove file-cap
+        id: file_cap_carry
+        run: |
+          if gameright prove file-cap --help >/dev/null 2>&1; then
+            echo "carried=true" >> "$GITHUB_OUTPUT"
+            echo "The installed build ($(gameright --version)) carries prove file-cap: the check runs below."
+          else
+            echo "carried=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::file-cap stands down: the installed build ($(gameright --version)) does not carry prove file-cap yet (issue #902) — the check does not run on this change."
+            {
+              echo "## file-cap: standing down"
+              echo "The build this job installed at run time — $(gameright --version), the latest published release, named in the version report above — does not carry \`prove file-cap\` yet: the command stands in the tree, ahead of the release that carries it, so the check cannot run and does not pretend to. The job activates itself, with no further change, on the first run whose installed release carries the command (issue #902)."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Check the file caps
+        if: steps.file_cap_carry.outputs.carried == 'true'
         run: |
           gameright prove file-cap --root .
 
@@ -311,7 +356,22 @@ jobs:
             echo "## gameright $resolved"
             echo "This job installed the latest published gameright at run time and proves against $resolved (issue #392: provenance replaces the pin)."
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Ask the installed build whether it carries prove script-cap
+        id: script_cap_carry
+        run: |
+          if gameright prove script-cap --help >/dev/null 2>&1; then
+            echo "carried=true" >> "$GITHUB_OUTPUT"
+            echo "The installed build ($(gameright --version)) carries prove script-cap: the check runs below."
+          else
+            echo "carried=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::script-cap stands down: the installed build ($(gameright --version)) does not carry prove script-cap yet (issue #902) — the check does not run on this change."
+            {
+              echo "## script-cap: standing down"
+              echo "The build this job installed at run time — $(gameright --version), the latest published release, named in the version report above — does not carry \`prove script-cap\` yet: the command stands in the tree, ahead of the release that carries it, so the check cannot run and does not pretend to. The job activates itself, with no further change, on the first run whose installed release carries the command (issue #902)."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Check the script caps
+        if: steps.script_cap_carry.outputs.carried == 'true'
         run: |
           gameright prove script-cap --root .
 
@@ -501,18 +561,18 @@ jobs:
             echo "## gameright $resolved"
             echo "This job installed the latest published gameright at run time and proves against $resolved (issue #392: provenance replaces the pin)."
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Ask the installed build whether it carries the selection
+      - name: Ask the installed build whether it carries prove affected-tests
         id: affected_tests_carry
         run: |
           if gameright prove affected-tests --help >/dev/null 2>&1; then
             echo "carried=true" >> "$GITHUB_OUTPUT"
-            echo "The installed build ($(gameright --version)) carries prove affected-tests: the selection runs below."
+            echo "The installed build ($(gameright --version)) carries prove affected-tests: the check runs below."
           else
             echo "carried=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::affected-tests stands down: the installed build ($(gameright --version)) does not carry prove affected-tests yet (issue #897) — the selection does not run on this change."
+            echo "::warning::affected-tests stands down: the installed build ($(gameright --version)) does not carry prove affected-tests yet (issue #902) — the check does not run on this change."
             {
               echo "## affected-tests: standing down"
-              echo "The build this job installed at run time — $(gameright --version), the latest published release, named in the version report above — does not carry \`prove affected-tests\` yet: the command stands in the tree, ahead of the release that carries it, so the selection cannot run and does not pretend to. The job activates itself, with no further change, on the first run whose installed release carries the command (issue #897)."
+              echo "The build this job installed at run time — $(gameright --version), the latest published release, named in the version report above — does not carry \`prove affected-tests\` yet: the command stands in the tree, ahead of the release that carries it, so the check cannot run and does not pretend to. The job activates itself, with no further change, on the first run whose installed release carries the command (issue #902)."
             } >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Fetch the base ref for the diff
