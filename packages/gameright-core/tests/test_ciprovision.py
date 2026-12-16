@@ -320,28 +320,27 @@ class EmittedScriptTests(unittest.TestCase):
         return job_steps(text)["affected-tests"]
 
     def run_script(self, script: str, stubs: dict[str, str],
-                   env_extra: dict[str, str]) -> tuple[subprocess.CompletedProcess, Path]:
-        tmp = tempfile.mkdtemp()
-        bin_dir = Path(tmp) / "bin"
+                   tmp: Path,
+                   env_extra: dict[str, str]) -> subprocess.CompletedProcess:
+        bin_dir = tmp / "bin"
         bin_dir.mkdir()
         for name, body in stubs.items():
             path = bin_dir / name
             path.write_text(body, encoding="utf-8")
             path.chmod(0o755)
-        script_path = Path(tmp) / "step.sh"
+        script_path = tmp / "step.sh"
         script_path.write_text(script, encoding="utf-8")
-        proc = subprocess.run(
+        return subprocess.run(
             ["bash", str(script_path)],
             env={
                 **os.environ,
                 **env_extra,
                 "PATH": str(bin_dir) + os.pathsep + os.environ["PATH"],
-                "HOME": tmp,
+                "HOME": str(tmp),
             },
             capture_output=True,
             text=True,
         )
-        return proc, Path(tmp)
 
     def test_the_apt_step_installs_the_derived_set(self):
         steps = self.home_steps()
@@ -353,9 +352,11 @@ class EmittedScriptTests(unittest.TestCase):
             "sudo": "#!/bin/sh\n"
                     f'echo "sudo $@" >> "$HOME/{log}"\n',
         }
-        proc, tmp = self.run_script(
+        tmp = Path(tempfile.mkdtemp())
+        proc = self.run_script(
             step_script(apt),
             stubs,
+            tmp,
             {"GITHUB_WORKSPACE": str(tmp)},
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
@@ -408,9 +409,11 @@ class EmittedScriptTests(unittest.TestCase):
             ),
         }
         env_file = "github_env"
-        proc, tmp = self.run_script(
+        tmp = Path(tempfile.mkdtemp())
+        proc = self.run_script(
             step_script(godot),
             stubs,
+            tmp,
             {
                 "RUNNER_TEMP": str(tmp / "runner"),
                 "GITHUB_ENV": str(tmp / env_file),
