@@ -120,6 +120,39 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="message-scan",
+            group="prove",
+            help="Scan commit messages in a git range for armed strings (issue #839): the built-in classes refuse the CI-skip directive in its bracketed and trailer forms, and a tree's own classes stand in design/message-scan.toml — a needle may be a literal or a list of fragments joined at load, so a public tree carries a class without the literal standing in it. The verdict is named per commit, a hit names its class only (never the string), and a carrying subject is quoted redacted. Default range: HEAD, the head commit alone — the pre-PR gate shape; a PR range (origin/main...HEAD) judges the whole change, and the same command judges a landing range.",
+            handler="gameright.prove.prove:message_scan_cmd",
+            args=(
+                prove_root,
+                Arg("range", help="Git log revwalk spec whose commit messages are judged, used verbatim (e.g. origin/main...HEAD for a PR range); default: the head commit alone, the pre-PR gate shape."),
+                Arg("config", help="Armed-class config (default: design/message-scan.toml when it stands; a named config that cannot be read judges nothing)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="affected-tests",
+            group="prove",
+            help="Affected-test selection for adopter CI (issue #844), the coupled form of a tree's tools/affected_tests.py placeholder: select the tests a change set touches, derived from the tree's own import graph and its design/affected.yaml declaration, each selected test named with its derivation. A full trigger or an unmapped change selects the whole suite; --pr unions the always-run set; --run runs the selection; --guard/--guards and --e2e-needed answer the gates; --emit-ci writes the generated CI workflow.",
+            handler="gameright.prove.prove:affected_cmd",
+            args=(
+                prove_root,
+                Arg("base", help="Diff base for the change set (default: the merge-base of HEAD with origin/main)."),
+                Arg("files", help="Name the change set explicitly instead of reading it from git: comma-separated repo-relative paths."),
+                Arg("pr", kind="flag", help="Select what the PR path runs: the affected tests plus the declaration's always-run set."),
+                Arg("all", kind="flag", help="Select the whole suite."),
+                Arg("run", kind="flag", help="Run the selected tests with unittest instead of only listing them."),
+                Arg("guard", help="Print true/false: does the change touch this declared guard's inputs?"),
+                Arg("guards", kind="flag", help="Print the guards the change can stale, one per line."),
+                Arg("e2e-needed", kind="flag", help="Print true/false: does the change touch the declaration's e2e patterns?"),
+                Arg("emit-ci", help="Write the generated CI workflow to this repo-relative path and stop."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="selftests",
             group="prove",
             help="Run a target repo's own selftests: its unittest suite and its --selftest scripts.",

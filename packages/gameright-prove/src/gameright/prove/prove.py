@@ -23,7 +23,23 @@ tree, with no Godot runtime:
                 ``file_types`` section in design/routes.yaml (or the
                 python + gdscript defaults) — the generic answer to
                 the Godot toolset's script-cap (issue #101)
+    message-scan
+                commit messages in a git range judged for armed
+                strings (issue #839): the built-in classes refuse
+                the CI-skip directive's bracketed and trailer
+                forms, a tree's own classes stand in
+                design/message-scan.toml, a hit names its class
+                only and a carrying subject is quoted redacted —
+                the generic answer to DepthDriver's local
+                tools/message_scan.py
     selftests   run a target repo's own selftests (demo: selftests)
+    affected    affected-test selection for adopter CI (issue #844):
+                the tests a change set touches, derived from the
+                tree's own import graph and its design/affected.yaml
+                declaration, each selected test named with its
+                derivation; the guard and e2e gates the placeholder
+                tools/affected_tests.py answered, and the generated
+                CI surface (--emit-ci) that replaces the copied tool
     cases       the tree's own prove cases — declared in
                 design/prove_cases.yaml and derived from the
                 shot flows on disk (issue #545, slice S4) —
@@ -100,6 +116,8 @@ mode), ``filecap``, ``loadgraph``, ``contracts``, ``catalogs``,
 ``captioncorr`` / ``captionparse`` (caption-correspondence,
 the rendered-vs-denominated equality check over a built
 artefact and its rendered-text extraction half, issue #640),
+``messagescan`` (message-scan, the armed-string judgement over
+commit messages, issue #839),
 ``cases`` (the prove-cases declaration and its validation),
 ``casecoverage`` (the cases listing and the coverage read),
 ``caseledger`` (the verdict ledger, the case fingerprints
@@ -305,6 +323,28 @@ from .diffsemantics import (
     diff_stale,
 )
 from .captioncorr import caption_correspondence
+from .messagescan import (
+    MESSAGE_SCAN_CONFIG,
+    Refusal,
+    default_classes,
+    load_config_classes,
+    message_scan,
+    redact,
+    scan_message,
+)
+from .affected import (
+    AFFECTED_FILE,
+    Declaration,
+    Selection,
+    all_test_files,
+    e2e_needed,
+    guard_needed,
+    load_declaration,
+    needed_guards,
+    select_affected,
+)
+from .affectedmap import module_name, test_module
+from .affectedrun import affected, changed_files, render_ci_workflow
 from .triage import surface_commands
 from .triagereport import triage_report
 
@@ -387,6 +427,17 @@ def contracts(ctx) -> tuple[str, dict]:
 
 def catalogs(ctx) -> tuple[str, dict]:
     return _emit(ctx, catalogs_check(_root(ctx), ctx.registry))
+
+
+def message_scan_cmd(ctx) -> tuple[str, dict]:
+    return _emit(
+        ctx,
+        message_scan(
+            _root(ctx),
+            getattr(ctx.args, "range", None),
+            getattr(ctx.args, "config", None),
+        ),
+    )
 
 
 def load_graph_cmd(ctx) -> tuple[str, dict]:
@@ -568,6 +619,24 @@ def cases_cmd(ctx) -> tuple[str, dict]:
 
 def coverage_cmd(ctx) -> tuple[str, dict]:
     return _emit(ctx, prove_coverage(_root(ctx)))
+
+
+def affected_cmd(ctx) -> tuple[str, dict]:
+    return _emit(
+        ctx,
+        affected(
+            _root(ctx),
+            base=getattr(ctx.args, "base", None) or None,
+            files_arg=getattr(ctx.args, "files", None) or None,
+            pr=bool(getattr(ctx.args, "pr", False)),
+            all_tests=bool(getattr(ctx.args, "all", False)),
+            run=bool(getattr(ctx.args, "run", False)),
+            guard=getattr(ctx.args, "guard", None) or None,
+            guards=bool(getattr(ctx.args, "guards", False)),
+            e2e=bool(getattr(ctx.args, "e2e_needed", False)),
+            emit_ci=getattr(ctx.args, "emit_ci", None) or None,
+        ),
+    )
 
 
 def caption_correspondence_cmd(ctx) -> tuple[str, dict]:

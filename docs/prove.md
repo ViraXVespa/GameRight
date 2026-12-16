@@ -10,7 +10,7 @@ godot-qa bridges) ships in the Godot toolset and is covered in
 [godot.md](godot.md); `gameright prove deps` is core's and is
 covered in [core.md](core.md) and [setup.md](setup.md).
 
-## The prove static checks: `gameright prove <contracts|catalogs|load-graph|docs-size|file-cap|selftests|prove>`
+## The prove static checks: `gameright prove <contracts|catalogs|load-graph|docs-size|file-cap|selftests|affected-tests|prove>`
 
 The first batch of the prove group: the demo's `check.py` static checks
 rebuilt as one verification surface. Each takes `--root <tree>` the
@@ -657,6 +657,46 @@ selection down for a new adoption (issue #274), so an
 adopting tree runs the umbrella under a declared ruleset
 from its first day.
 
+## Affected-test selection: `gameright prove affected-tests`
+
+Given a change set, select the tests the change actually touches
+(issue #844) — the coupled form of the placeholder every coupled
+tree carries as its local `tools/affected_tests.py`, whose
+answers (one tree's test tree, always-run set and guard registry,
+hard-coded) every adopter copies and drifts.
+
+```
+gameright prove affected-tests [--root <tree>] [--base <ref> | --files <a,b,...>]
+    [--pr] [--all] [--run] [--guard <name> | --guards] [--e2e-needed]
+    [--emit-ci <path>]
+```
+
+- **The declaration** is the tree's `design/affected.yaml`, in
+  the routes subset shape: `test_roots`, `full_triggers` (paths
+  whose change selects the whole suite), `always_run` (tests
+  whose verdict depends on the tree as a whole), `no_tests`
+  (words and generated surfaces), `e2e` patterns, and `guards`
+  (each guard's name mapped to the inputs that can stale it).
+  No declaration: the test roots are discovered on disk and the
+  standing defaults stand. A declaration that cannot be read is
+  refused in plain words, never silently defaulted past.
+- **The derivation** is the tree's own import graph: a changed
+  module selects the tests that reach it through the graph,
+  transitively, and every selected test is named with its
+  derivation — the changed file and the import chain reaching
+  it — so the selection can be judged, not trusted.
+- **The safe default:** a full trigger, an unmapped path, or a
+  code change no test imports selects the whole suite; a new
+  module with no test must not pass by running nothing.
+  Words-only changes select nothing of their own.
+- **The modes** mirror the placeholder's: `--pr` unions the
+  always-run set, `--run` runs the selection with unittest,
+  `--guard`/`--guards` answer the guard gates, `--e2e-needed`
+  the e2e gate, and `--emit-ci` writes the generated GitHub
+  Actions workflow (the affected job plus one gated job per
+  declared guard) an adopter's CI runs instead of a copied
+  selector.
+
 ## Caption correspondence: `gameright prove caption-correspondence`
 
 Exhaustive rendered-vs-denominated text equality over a built
@@ -971,3 +1011,62 @@ failure is unproved, with the reason printed. The ledger
 is append-only and machine-written; a line the reader
 cannot use refuses the coverage read in plain words rather
 than judging cases against a partial record.
+
+## Armed strings in commit messages: `gameright prove message-scan`
+
+A commit message is a public surface with one armed reader:
+the CI host reads the head commit's message for skip
+directives — the bracketed verb/target forms and the checks
+trailer — and suppresses every workflow run when one stands
+there, while the suppressed state reads green. The directive
+is an unauthenticated off-switch that travels in ordinary
+prose, so `message-scan` (issue #839) refuses it before the
+history lands or publishes, alongside whatever private
+strings an adopter's own history must not carry. It is the
+coupled form of DepthDriver's local `tools/message_scan.py`.
+
+The check judges the commit messages of a git range, and the
+verdict is named per commit: each commit in the range reads
+PASS, or FAIL with the refused classes it carries named
+beneath it. With `--range` unnamed, the head commit alone is
+judged — the pre-PR gate shape, since the armed reader reads
+exactly that message; a PR range (`origin/main...HEAD`)
+judges the whole change, and the same command judges a
+landing range. An empty range is an INFO, never a vacuous
+pass, and a range git cannot read refuses in plain words.
+
+A refused class is a name plus what it matches: needles,
+substrings matched case-insensitively, and line patterns for
+the forms that only count standing as a line. The built-in
+registry carries the CI-skip directive in its bracketed and
+trailer forms. An adopter adds its own classes in
+`design/message-scan.toml`:
+
+```toml
+include_defaults = true        # optional; the built-ins judge
+
+[[class]]
+name = "the freeze word"
+needles = [["fr", "eeze"]]
+line_patterns = ["^signed-off-by:"]
+```
+
+A needle given as a list is joined from its fragments at
+load, so a public tree can carry a class without the literal
+ever standing in it; a needle given as a string stands as
+written, for configs an adopter keeps private. Setting
+`include_defaults = false` leaves only the adopter's own
+classes judging. A malformed config — a class with no name,
+a needle of no usable shape, a pattern that does not
+compile — refuses in plain words and judges nothing: a
+partial armed list silently at work is worse than no
+verdict, and a `--config` naming a file that cannot be read
+refuses the same way.
+
+The refused strings are never written literally in the
+check, its tests, these docs, or its output: the built-in
+needles are assembled at runtime from fragments, a hit names
+its class only — never the string — and a carrying commit
+subject is quoted redacted, its refused spans replaced by
+their class names, so the report does not become a fresh
+carrier of the string it names.

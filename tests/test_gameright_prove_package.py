@@ -31,7 +31,7 @@ MODULES = (
     # module per check family, prove.py the thin composition.
     "baselines", "docssize", "filecap", "loadgraph", "contracts",
     "catalogs", "selftests", "ruleset", "diffprove",
-    "captioncorr", "captionparse",
+    "captioncorr", "captionparse", "affected", "affectedmap", "affectedrun",
 )
 
 STANDALONE_SCRIPT = r"""
@@ -52,9 +52,9 @@ ids = sorted(c.id for c in registry.commands())
 assert ids == [
     "doc changelog", "doc mcp", "doc mcp-verify", "doc routes", "doc skills", "flow about", "flow check",
     "flow gather", "flow implement", "flow prove", "flow review", "flow steps",
-    "flow understand", "prove about", "prove baselines", "prove caption-correspondence", "prove cases", "prove catalogs",
+    "flow understand", "prove about", "prove affected-tests", "prove baselines", "prove caption-correspondence", "prove cases", "prove catalogs",
     "prove contracts", "prove coverage", "prove deps", "prove docs-size",
-    "prove file-cap", "prove load-graph",
+    "prove file-cap", "prove load-graph", "prove message-scan",
     "prove prove", "prove selftests", "prove triage", "setup about", "setup ci", "setup install-check", "setup proof", "setup starter", "status about", "status active-check", "status bot-status", "status bullets-gather", "status claim", "status claims-check", "status closure-sweep", "status cluster-report", "status decisions-check", "status dispatch", "status dispatch-check", "status friction-scrape", "status gates-check", "status gauges-check", "status lag-check", "status landing-check", "status mechanism-check", "status orient", "status packet", "status pr-verify", "status receipts-check", "status receipts-draft", "status report", "status rows-check", "status scripture-check", "status signal", "status verify-check", "sweep about", "sweep surface",
     "watch about", "watch label-check", "watch list", "watch queue", "watch reconcile", "watch reconcile-act", "watch register",
     "watch serve", "watch unregister", "watch verdict",
