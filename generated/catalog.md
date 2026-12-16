@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 154 commands · sha256: 7bade6a2b401b1e2e5a0796a027c69036e1414e8aa3c4d3cfed6246bbfdffbaa
+Producer: gameright 0.3.2 · registry: 155 commands · sha256: 561c2ecf60978ea12bf45c4caafe071e8b3ed6471d1d6e6913400f214296b2a6
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -307,6 +307,14 @@ Arguments:
 - `--raise-issue` (option, str) — With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry.
 - `--baseline-base` (option, str) — Also judge the standing baseline against its version at this git ref: an entry that rose since the ref without a raise record standing on it fails the run.
 - `--change-base` (option, str) — Judge the change against the baseline as it stands at this git ref instead of the working file (issue #873): the working file is read only as claims — an upward claim applies where its raise records chain from the ref's value to the claimed value — new and grown debt against the ref's baseline fails, and stale is reported, never taxed, because it banks at landing. The change judgement joins no save, no --baseline-base and no --type/--limit slice.
+
+### `gameright prove floor-check`
+
+Judge a tree's declared language-version floors (issue #843): each pyproject's requires-python floor judges its subtree's Python (parsed on the floor's grammar, scanned for the catalogued stdlib names and kwargs added after the floor), project.godot feature floors are reported, and the workflow files' Python and Godot version pins are judged against the lowest declared floor of their language. Violations are named per surface (python / ci / godot); a tree declaring no floor stands INFO, never a vacuous pass. Reads only.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 
 ### `gameright prove gd-load`
 

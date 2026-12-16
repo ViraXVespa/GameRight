@@ -423,6 +423,7 @@ SURFACE_TITLES = {
     "gates": "gates registry check (status gates-check)",
     "tasks": "task check (doc task check)",
     "file-cap": "file cap check (prove file-cap)",
+    "floor-check": "language-version floor check (prove floor-check)",
     "script-cap": "script cap check (prove script-cap)",
     "prove": "diff-driven prove (prove prove)",
     "affected-tests": "affected-test selection (prove affected-tests)",
@@ -1034,6 +1035,14 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         for name in filenames
     ):
         surfaces.add("script-cap")
+    if _declares_floor(root):
+        # The floor-check surface (issue #843): the tree
+        # declares a language-version floor — a pyproject
+        # requires-python naming a >= floor, or a
+        # project.godot — the declaration the check itself
+        # reads, so detection and the check agree on what
+        # earns the job.
+        surfaces.add("floor-check")
     if (root / PROVE_RULES_REL).is_file():
         surfaces.add("prove")
     if (root / SWEEP_CONFIG_REL).is_file():
@@ -1154,6 +1163,29 @@ def job_surfaces(
         for key in surfaces
         if key not in NO_JOB_SURFACES and key not in unwired
     ]
+
+
+def _declares_floor(root: Path) -> bool:
+    """Whether the tree declares a language-version floor
+    (issue #843): any project.godot (its feature version
+    is a declaration by standing), or any pyproject.toml
+    whose requires-python names a ``>=`` floor. The scan
+    is textual — the check itself parses the declarations
+    properly when it runs; detection only answers whether
+    the declaration stands."""
+    import re as _re
+
+    for dirpath, filenames in _walk(root):
+        if "project.godot" in filenames:
+            return True
+        if "pyproject.toml" in filenames:
+            try:
+                text = (dirpath / "pyproject.toml").read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                continue
+            if _re.search(r"requires-python\s*=\s*\"[^\"]*>=\s*\d+\.\d+", text):
+                return True
+    return False
 
 
 def _has_typed_files(root: Path, roots: list[str], extensions: tuple[str, ...]) -> bool:

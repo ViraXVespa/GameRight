@@ -39,6 +39,7 @@ from .contracts import contracts_check
 from .diffsemantics import diff_claim, diff_drift, diff_stale
 from .docssize import docs_size
 from .filecap import file_cap
+from .floorcheck import floor_check
 from .loadgraph import load_graph
 from .ruleset import PROVE_RULES_FILE, prove_ruleset
 from .selftests import _negative_timeout, selftests_run
@@ -415,6 +416,18 @@ def prove_diff(
         if _change_for("file-cap") is not None:
             _fc_kw["change_base"] = _change_for("file-cap")
         run("file-cap", file_cap(root, **_fc_kw))
+    # floor-check (issue #843) judges the tree's declared
+    # language-version floors: selected by the code it judges
+    # (a .py change), by a floor declaration's own change (a
+    # pyproject or project.godot), and by the CI surface it
+    # judges (a workflow file).
+    has_floor_surface = any(
+        Path(path).name in ("pyproject.toml", "project.godot")
+        or path.startswith(".github/workflows/")
+        for path in changed
+    )
+    if _selected("floor-check", has_py or has_floor_surface):
+        run("floor-check", floor_check(root))
     if _selected("load-graph", has_docs):
         run("load-graph", load_graph(root))
     if _selected("docs-size", has_docs):

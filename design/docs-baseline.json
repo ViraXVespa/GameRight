@@ -431,7 +431,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 56231,
+    "bytes": 58286,
     "raises": [
       {
         "from": 22672,
@@ -875,7 +875,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 112117,
+    "bytes": 113167,
     "raises": [
       {
         "from": 63392,

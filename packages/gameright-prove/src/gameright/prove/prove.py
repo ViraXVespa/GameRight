@@ -32,6 +32,15 @@ tree, with no Godot runtime:
                 only and a carrying subject is quoted redacted —
                 the generic answer to DepthDriver's local
                 tools/message_scan.py
+    floor-check the tree's declared language-version floors
+                honored (issue #843): pyproject requires-python
+                floors judge their subtrees' code (the floor's
+                grammar plus the catalogued post-floor stdlib
+                names and kwargs), project.godot feature floors
+                are reported, and the workflow files' version
+                pins are judged against the lowest declared
+                floors — the generic answer to DepthDriver's
+                local tools/floor_check.py
     selftests   run a target repo's own selftests (demo: selftests)
     affected    affected-test selection for adopter CI (issue #844):
                 the tests a change set touches, derived from the
@@ -332,6 +341,7 @@ from .messagescan import (
     redact,
     scan_message,
 )
+from .floorcheck import floor_check
 from .affected import (
     AFFECTED_FILE,
     Declaration,
@@ -438,6 +448,10 @@ def message_scan_cmd(ctx) -> tuple[str, dict]:
             getattr(ctx.args, "config", None),
         ),
     )
+
+
+def floor_check_cmd(ctx) -> tuple[str, dict]:
+    return _emit(ctx, floor_check(_root(ctx)))
 
 
 def load_graph_cmd(ctx) -> tuple[str, dict]:

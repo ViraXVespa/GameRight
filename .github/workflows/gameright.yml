@@ -322,6 +322,45 @@ jobs:
         run: |
           gameright prove file-cap --root .
 
+  floor-check:
+    if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Restore the pip download cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-gameright-${{ github.run_id }}
+          restore-keys: |
+            pip-${{ runner.os }}-gameright-
+      - name: Install gameright (this checkout)
+        run: |
+          src="$RUNNER_TEMP/gameright-checkout"
+          mkdir -p "$src"
+          cp -r packages "$src/"
+          cp pyproject.toml README.md LICENSE "$src/"
+          ( cd "$src" && python3 -m pip install ./packages/gameright-*/ . )
+      - name: Report the installed gameright version
+        run: |
+          resolved="$(python3 -m pip show gameright | grep '^Version:' | cut -d ' ' -f 2)"
+          head="$(git rev-parse HEAD)"
+          if [ -z "$resolved" ] || [ -z "$head" ]; then
+            echo "The checkout's version or head could not be named, so this run proves against nothing it can cite." >&2
+            exit 1
+          fi
+          echo "gameright $resolved — built from this checkout at $head"
+          {
+            echo "## gameright $resolved (this checkout)"
+            echo "This job installed gameright from this checkout at $head and proves against that build (issue #902: in the harness's own tree the judge and the judged are the same product, so the judge's source is the checkout itself)."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Check the language-version floors
+        run: |
+          gameright prove floor-check --root .
+
   script-cap:
     if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest

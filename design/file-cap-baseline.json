@@ -132,20 +132,8 @@
     ]
   },
  {
-    "path": "packages/gameright-core/src/gameright/core/ciprovision.py",
-    "bytes": 15394,
-    "raises": [
-      {
-        "from": null,
-        "to": 15394,
-        "reason": "Issue #907: the affected-tests provisioning \u2014 the new ciprovision module and its witnesses, the generator wiring in ciworkflow/cisetup, and the step-table and fixture growth the change carries",
-        "issue": "#907"
-      }
-    ]
-  },
- {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 97847,
+    "bytes": 97704,
     "raises": [
       {
         "from": 36981,
@@ -278,12 +266,6 @@
         "to": 97704,
         "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
-      },
-      {
-        "from": 97704,
-        "to": 97847,
-        "reason": "Issue #907: the affected-tests provisioning \u2014 the new ciprovision module and its witnesses, the generator wiring in ciworkflow/cisetup, and the step-table and fixture growth the change carries",
-        "issue": "#907"
       }
     ]
   },
@@ -307,7 +289,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 58747,
+    "bytes": 56704,
     "raises": [
       {
         "from": 10995,
@@ -422,12 +404,6 @@
         "to": 56704,
         "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
-      },
-      {
-        "from": 56704,
-        "to": 58747,
-        "reason": "Issue #907: the affected-tests provisioning \u2014 the new ciprovision module and its witnesses, the generator wiring in ciworkflow/cisetup, and the step-table and fixture growth the change carries",
-        "issue": "#907"
       }
     ]
   },
@@ -913,7 +889,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 37734,
+    "bytes": 37809,
     "raises": [
       {
         "from": 31698,
@@ -1515,7 +1491,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 116956,
+    "bytes": 139484,
     "raises": [
       {
         "from": 98532,
@@ -1881,7 +1857,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_autorender_run.py",
-    "bytes": 24956,
+    "bytes": 24446,
     "raises": [
       {
         "from": null,
@@ -1930,12 +1906,6 @@
         "to": 24930,
         "reason": "the workflows run tests re-pinned to core-native surfaces (issue #738)",
         "issue": "#738"
-      },
-      {
-        "from": 24446,
-        "to": 24956,
-        "reason": "Issue #907: the affected-tests provisioning \u2014 the new ciprovision module and its witnesses, the generator wiring in ciworkflow/cisetup, and the step-table and fixture growth the change carries",
-        "issue": "#907"
       }
     ]
   },
@@ -2084,20 +2054,8 @@
     ]
   },
  {
-    "path": "packages/gameright-core/tests/test_ciprovision.py",
-    "bytes": 17879,
-    "raises": [
-      {
-        "from": null,
-        "to": 17879,
-        "reason": "Issue #907: the affected-tests provisioning \u2014 the new ciprovision module and its witnesses, the generator wiring in ciworkflow/cisetup, and the step-table and fixture growth the change carries",
-        "issue": "#907"
-      }
-    ]
-  },
- {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 49232,
+    "bytes": 50411,
     "raises": [
       {
         "from": 34002,
@@ -2163,31 +2121,13 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup_carry.py",
-    "bytes": 14708,
+    "bytes": 14532,
     "raises": [
       {
         "from": null,
         "to": 14532,
         "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
         "issue": "#902"
-      },
-      {
-        "from": 14532,
-        "to": 14708,
-        "reason": "Issue #907: the affected-tests provisioning \u2014 the new ciprovision module and its witnesses, the generator wiring in ciworkflow/cisetup, and the step-table and fixture growth the change carries",
-        "issue": "#907"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/tests/test_cisetup_steps.py",
-    "bytes": 10185,
-    "raises": [
-      {
-        "from": null,
-        "to": 10185,
-        "reason": "Issue #907: the affected-tests provisioning \u2014 the new ciprovision module and its witnesses, the generator wiring in ciworkflow/cisetup, and the step-table and fixture growth the change carries",
-        "issue": "#907"
       }
     ]
   },
@@ -2895,7 +2835,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 64378,
+    "bytes": 80046,
     "raises": [
       {
         "from": 55822,
@@ -3955,7 +3895,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 25794,
+    "bytes": 26548,
     "raises": [
       {
         "from": 10352,
@@ -4057,7 +3997,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
-    "bytes": 28273,
+    "bytes": 28865,
     "raises": [
       {
         "from": 12726,
@@ -4200,6 +4140,18 @@
     ]
   },
  {
+    "path": "packages/gameright-prove/src/gameright/prove/floorcheck.py",
+    "bytes": 18283,
+    "raises": [
+      {
+        "from": null,
+        "to": 18283,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-prove/src/gameright/prove/loadgraph.py",
     "bytes": 54837
   },
@@ -4217,7 +4169,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 23075,
+    "bytes": 23747,
     "raises": [
       {
         "from": 13871,
@@ -4313,7 +4265,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/ruleset.py",
-    "bytes": 23598,
+    "bytes": 23653,
     "raises": [
       {
         "from": 13965,
@@ -4525,7 +4477,7 @@
   },
  {
     "path": "packages/gameright-prove/tests/test_prove.py",
-    "bytes": 129926,
+    "bytes": 129988,
     "raises": [
       {
         "from": 105595,

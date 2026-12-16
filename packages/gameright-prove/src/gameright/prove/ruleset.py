@@ -58,6 +58,7 @@ PROVE_CHECK_NAMES = (
     "script-cap",
     "gd-load",
     "file-cap",
+    "floor-check",
     "load-graph",
     "docs-size",
     "contracts",
@@ -85,6 +86,7 @@ DEFAULT_PROVE_RULES: dict[str, dict] = {
     "script-cap": {"classes": ()},
     "gd-load": {"classes": ()},
     "file-cap": {"classes": ()},
+    "floor-check": {"classes": ()},
     "load-graph": {"classes": ("claim", "drift")},
     "docs-size": {
         "classes": (),

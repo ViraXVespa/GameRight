@@ -90,6 +90,24 @@ successful run began. The packet's per-repo `window` names the
   the report's *Roadmap Progress* delta measures from. State
   version 2 carries both halves; a version-1 state (watermarks
   alone) still reads, as an empty memory.
+- **The run stamp.** Beside both, the state carries each
+  repo's run stamp (`stamps`, from state version 3): the run
+  time, the head identity the roadmap was read at, the
+  citation fingerprint the derivation stood on, each cited
+  item's derivation outcome, the derivation entry as a whole,
+  the run's board map, and the section the run built. A later
+  run whose light probes find every input unchanged — the
+  roadmap source identity, no issue or PR record touched
+  since the stamp, the repo's open count, and the cited
+  issues' states re-read directly — reuses the stamped
+  section instead of repeating the full read, and the packet
+  names the stamp it reused (time + sha) wherever it reuses
+  one; a run that does read in full still reuses the stamped
+  derivation when the head and the citation fingerprint
+  match its own. A derivation failure stamps like any other
+  outcome, so it is paid once per change, not once per run.
+  A probe that cannot answer counts as *changed*, never
+  *unchanged*, and a malformed stamp is no stamp.
 - `--dry-run` builds the packet and prints the summary but
   writes nothing — no packet file, no watermark movement.
 
