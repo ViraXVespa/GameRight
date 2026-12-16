@@ -259,10 +259,20 @@ class ClassesOnVerdictsTests(unittest.TestCase):
 
     def test_umbrella_aggregates_case_failure_classes(self):
         root = make_tree(CLASSES_DECL)
+        # The script passes as committed; the change set
+        # below is what breaks it. (A red already standing
+        # at the base is carried, not taxed — issue #747 —
+        # and its classes stay out of the run's aggregate;
+        # that half is pinned in test_prove_selection.)
+        write(root, "tools/fail_result.py", "print('RESULT PASS')\n")
         git(root, "init", "-q", ".")
         git(root, "add", "-A")
         git(root, "commit", "-qm", "baseline")
         write(root, "src/combat/guard.gd", "extends Node\n# touched\n")
+        write(
+            root, "tools/fail_result.py",
+            "import sys\nprint('RESULT FAIL the thing broke')\nsys.exit(1)\n",
+        )
         found = prove_diff(root)
         self.assertEqual(found.fields["cases_failed"], 1)
         self.assertEqual(found.fields["failed_classes"], ["drift", "stale"])
@@ -282,6 +292,7 @@ class ClassesOnVerdictsTests(unittest.TestCase):
         assert rows is not None
         self.assertEqual(rows[0].origin, "declared")
         self.assertEqual(rows[0].classes, "")
+        self.assertEqual(rows[0].mark, "")
 
     def test_forged_origin_refuses_the_ledger(self):
         root = Path(tempfile.mkdtemp())

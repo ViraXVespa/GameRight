@@ -401,7 +401,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 47373,
+    "bytes": 50171,
     "raises": [
       {
         "from": 22672,
@@ -498,6 +498,12 @@
         "to": 47373,
         "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
         "issue": "#748"
+      },
+      {
+        "from": 47373,
+        "to": 50171,
+        "reason": "prove selection discipline (issue #747) on the tree merged with the component tier (issue #748): baselines re-derived over the merged tree",
+        "issue": "#747"
       }
     ]
   },

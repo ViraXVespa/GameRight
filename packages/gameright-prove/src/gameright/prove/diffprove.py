@@ -7,8 +7,12 @@ unchanged.
 """
 from __future__ import annotations
 
+import contextlib
 import fnmatch
 import importlib
+import shutil
+import tempfile
+from collections.abc import Iterator
 from pathlib import Path
 
 from gameright.core.found import (
@@ -21,6 +25,7 @@ from gameright.core.found import (
 from gameright.core.registry import Registry, load_registry
 
 from .casederive import case_universe
+from .casereach import code_map_coverage, reached_cases
 from .caserunner import (
     CaseOutcome,
     changed_statuses,
@@ -92,6 +97,63 @@ def _changed_paths(root: Path, range_spec: str | None) -> list[str] | None:
     return sorted(paths)
 
 
+def _base_sha(root: Path, range_spec: str | None) -> str | None:
+    """The commit a change set stands on: the merge-base
+    for an A...B range, A for an A..B range, the named
+    commit for a bare ref, HEAD for the working tree.
+    None when git cannot resolve it — the red-on-main
+    probe then has no base to stand on and carries
+    nothing."""
+    if range_spec and "..." in range_spec:
+        left, _, right = range_spec.partition("...")
+        code, out, _err = _git(
+            root, "merge-base", left or "HEAD", right or "HEAD"
+        )
+    elif range_spec and ".." in range_spec:
+        left = range_spec.split("..", 1)[0]
+        code, out, _err = _git(root, "rev-parse", left or "HEAD")
+    else:
+        code, out, _err = _git(root, "rev-parse", range_spec or "HEAD")
+    if code != 0:
+        return None
+    lines = [line.strip() for line in out.splitlines() if line.strip()]
+    return lines[0] if lines else None
+
+
+@contextlib.contextmanager
+def _base_tree(root: Path, range_spec: str | None) -> Iterator[Path | None]:
+    """A scratch checkout of the change set's base, or
+    None when git cannot produce one. A git worktree in
+    a temp folder beside the tree — never inside it, so
+    the judged tree's own walks never see it — removed
+    on exit, its registration pruned with it. A worktree
+    rather than an archive export: the red-on-main probe
+    (caserunner) runs a still-failing case there, and a
+    case's own git reads must answer there as they do in
+    any checkout. A base that cannot be checked out
+    degrades the probe to the pre-discipline behaviour —
+    the failure stands taxed — never the run itself."""
+    sha = _base_sha(root, range_spec)
+    if sha is None:
+        yield None
+        return
+    scratch = Path(tempfile.mkdtemp(prefix="gameright-prove-base-"))
+    target = scratch / "tree"
+    code, _out, _err = _git(
+        root, "worktree", "add", "--detach", "--quiet", str(target), sha
+    )
+    if code != 0:
+        shutil.rmtree(scratch, ignore_errors=True)
+        yield None
+        return
+    try:
+        yield target
+    finally:
+        _git(root, "worktree", "remove", "--force", str(target))
+        _git(root, "worktree", "prune")
+        shutil.rmtree(scratch, ignore_errors=True)
+
+
 def prove_diff(
     root: Path,
     *,
@@ -131,7 +193,21 @@ def prove_diff(
     verdict's failure classes joining the run's aggregate
     beside the ruleset checks' own. With ``case_id``, only
     that one named case runs — no change set is read and no
-    built-in check is selected."""
+    built-in check is selected.
+
+    The run discipline (issue #747, the borrowable core of
+    Atlas ADE's test stage) stands over the whole
+    selection: a ruleset entry's `always` denomination
+    puts its check in the tree's always-run set, beside
+    the cases whose route is the always class; the code
+    map reaches the cases covering the areas the change
+    set touches (casereach), beside their routes; a failed
+    case is rerun once identically, a pass on the rerun
+    recorded marked flaky; and a failure standing the
+    rerun is probed in a scratch checkout of the change
+    set's base — red there too, it is carried, marked
+    red-on-main on its row and counted apart, never in
+    the run's failure tally or its classes."""
     if (bad := _negative_timeout(timeout)) is not None:
         return bad
     if not root.is_dir():
@@ -249,15 +325,22 @@ def prove_diff(
     # entry disables its check outright, or replaces the built-in
     # trigger above with `when` path patterns matched against the
     # changed paths (fnmatch, * spans folders — the demo's rule).
+    # An entry's `always` denomination (issue #747) stands the
+    # check in the tree's always-run set: it runs on every change
+    # set, the trigger — built-in or `when` — no longer deciding.
     # gd-load keeps its --gates switch on top of either trigger:
     # the flag is the operator's say-so for a runtime gate, not a
-    # path condition, so a ruleset cannot switch it on by itself.
+    # path condition, so a ruleset cannot switch it on by itself
+    # — nor can `always`, which is a selection denomination, not
+    # the operator's say-so.
     def _selected(name: str, builtin: bool) -> bool:
         if rules is None:
             return builtin
         entry = rules[name]
         if not entry["enabled"]:
             return False
+        if entry["always"]:
+            return True
         if entry["when"] is not None:
             return any(
                 fnmatch.fnmatchcase(path, pattern)
@@ -336,24 +419,54 @@ def prove_diff(
     # The case universe (issue #545, slices S2/S4): declared
     # cases plus derived ones, selected by their own routes
     # over the same change set, run after the built-in
-    # checks, every verdict recorded in the ledger.
+    # checks, every verdict recorded in the ledger. The
+    # reached set (issue #747) selects beside the routes:
+    # the cases the tree's code map reaches from the same
+    # change set, derived here where the map stands and
+    # handed to the planner as ids.
     case_outcomes: list[CaseOutcome] = []
     case_problem = ""
     derived_count = len(universe) - len(declared) if universe is not None else 0
+    reached_ids: set[str] = set()
+    reached_area_names: list[str] = []
+    reached_selected: list[str] = []
     if universe is not None:
-        to_run, to_record = plan_cases(
-            universe, changed, changed_statuses(root, range_spec)
-        )
-        if to_run or to_record:
-            case_outcomes, case_problem = execute_cases(
-                root,
-                to_run,
-                to_record,
-                registry=registry,
-                rules=rules,
-                timeout=timeout,
-                range_spec=range_spec,
+        coverage, _map_present = code_map_coverage(root)
+        if coverage is not None:
+            reached_list, reached_area_names = reached_cases(
+                universe, coverage, changed
             )
+            reached_ids = {case.id for case in reached_list}
+        to_run, to_record = plan_cases(
+            universe,
+            changed,
+            changed_statuses(root, range_spec),
+            reached=reached_ids,
+        )
+        selected_ids = {case.id for case in to_run} | {
+            case.id for case in to_record
+        }
+        reached_selected = [
+            case.id
+            for case in universe
+            if case.id in reached_ids & selected_ids
+        ]
+        if to_run or to_record:
+            # The base checkout stands only while cases
+            # run: the red-on-main probe is the discipline's
+            # last step over a standing failure, and a run
+            # with nothing to probe never pays for it.
+            with _base_tree(root, range_spec) as main_root:
+                case_outcomes, case_problem = execute_cases(
+                    root,
+                    to_run,
+                    to_record,
+                    registry=registry,
+                    rules=rules,
+                    timeout=timeout,
+                    range_spec=range_spec,
+                    main_root=main_root if to_run else None,
+                )
     if case_problem and not case_outcomes:
         return Found(
             lines=[
@@ -427,6 +540,15 @@ def prove_diff(
             "classes are the tree's own; a failing check's line "
             "carries its classes"
         )
+        always_names = [
+            name for name, _found in plan if rules[name]["always"]
+        ]
+        if always_names:
+            lines.append(
+                f"always-run: {', '.join(always_names)} — the tree's "
+                "ruleset denominates these checks to run on every "
+                "change set"
+            )
     failed = 0
     saw_pass = False
     failed_classes: set[str] = set()
@@ -447,6 +569,8 @@ def prove_diff(
             saw_pass = True
     case_failed = 0
     case_skipped = 0
+    case_carried = 0
+    case_flaky = 0
     case_failed_classes: set[str] = set()
     if universe is not None:
         ran = [o for o in case_outcomes if o.verdict != "SKIPPED"]
@@ -462,12 +586,28 @@ def prove_diff(
                 f"cases: {len(ran)} run, {case_skipped} recorded "
                 f"skipped, of {len(declared)} declared"
             )
+        if reached_selected:
+            lines.append(
+                "code map: "
+                f"{', '.join(reached_selected)} reached through "
+                f"their areas ({', '.join(reached_area_names)}) — "
+                "the change set carries paths inside them"
+            )
         for outcome in case_outcomes:
             lines += outcome_lines(outcome)
+            if outcome.mark == "flaky":
+                case_flaky += 1
             if outcome.verdict in ("FAIL", "UNRUNNABLE"):
-                case_failed += 1
-                if outcome.verdict == "FAIL":
-                    case_failed_classes.update(outcome.case.classes)
+                if outcome.mark == "red-on-main":
+                    # Carried, not taxed (issue #747): the
+                    # failure stands at the base too, so it
+                    # counts apart — never in the run's
+                    # failure tally, never in its classes.
+                    case_carried += 1
+                else:
+                    case_failed += 1
+                    if outcome.verdict == "FAIL":
+                        case_failed_classes.update(outcome.case.classes)
             elif outcome.verdict == "PASS":
                 saw_pass = True
         if case_problem:
@@ -483,6 +623,10 @@ def prove_diff(
         fields["cases_run"] = len(case_outcomes) - case_skipped
         fields["cases_failed"] = case_failed
         fields["cases_skipped"] = case_skipped
+        if case_carried:
+            fields["cases_carried"] = case_carried
+        if case_flaky:
+            fields["cases_flaky"] = case_flaky
         if derived_count:
             fields["cases_derived"] = derived_count
     if rules is not None:
