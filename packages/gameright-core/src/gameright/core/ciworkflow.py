@@ -81,6 +81,18 @@ superseded runs cancel, pushes to the default branch
 never do — because gated jobs answer run for every
 non-PR event the trigger admits, and the workflow's
 shape around them is part of the form.
+
+The coupled form also stands each job on the install that
+must run it (issue #826): a coupled install carries
+exactly the toolsets the coupling declaration names, so a
+surface whose check an unconsumed toolset registers earns
+no job — the job would run a command its own install does
+not carry, red from its first run without saying anything
+about the tree, the deps shape (issue #361) on the toolset
+axis. The surface is still detected and reported, and a
+comment stands in the workflow where its job would have
+stood; the published form, whose install carries every
+toolset, wires every surface as it always has.
 """
 from __future__ import annotations
 
@@ -587,20 +599,110 @@ _PLAIN_JOBS = {
 }
 
 
+# The package whose registry carries each job surface's
+# check command — the toolset a coupled consumer's install
+# must carry for the surface's job to run its command at
+# all (issue #826). Core's own surfaces stand on
+# gameright-core, the partner's core dist; the doc, prove
+# and godot toolsets are optional consumptions, and a
+# coupling declaration names exactly the ones the tree
+# takes. The map binds only the coupled form's wiring: the
+# published form's install carries every toolset.
+SURFACE_TOOLSETS = {
+    "changelog": "gameright-core",
+    "roadmap": "gameright-doc",
+    "code-map": "gameright-doc",
+    "contracts": "gameright-prove",
+    "load-graph": "gameright-prove",
+    "routes": "gameright-core",
+    "claims": "gameright-core",
+    "decisions": "gameright-core",
+    "gates": "gameright-core",
+    "tasks": "gameright-doc",
+    "file-cap": "gameright-prove",
+    "script-cap": "gameright-godot",
+    "prove": "gameright-prove",
+}
+
+
+def surface_command(key: str) -> str:
+    """The command a job surface's job runs, without its
+    tree arguments — the denomination the generation-time
+    words name. The plain jobs carry theirs in _PLAIN_JOBS;
+    the two diff-driven jobs name theirs here."""
+    if key in _PLAIN_JOBS:
+        return _PLAIN_JOBS[key][2].partition(" --")[0]
+    if key == "changelog":
+        return "gameright doc changelog check"
+    return "gameright prove prove"
+
+
+def unwired_surfaces(
+    surfaces: list[str], form: CoupledForm | None
+) -> list[str]:
+    """The job surfaces among ``surfaces`` the coupled form
+    does not wire, in workflow order (issue #826).
+
+    A coupled consumer's install carries exactly the
+    toolsets its coupling declaration names, so a job whose
+    check an unconsumed toolset registers would run a
+    command its own install does not carry — red from its
+    first run, saying nothing about the tree (the deps
+    shape, issue #361, on the toolset axis). Such a surface
+    is detected and reported, and a comment stands in the
+    workflow where its job would have stood, but no job is
+    wired. The published form wires every surface: its
+    install carries every toolset.
+    """
+    if form is None:
+        return []
+    return [
+        key
+        for key in SURFACE_ORDER
+        if key in surfaces
+        and key in SURFACE_TOOLSETS
+        and SURFACE_TOOLSETS[key] not in form.packages
+    ]
+
+
+def _unwired_comment(key: str) -> list[str]:
+    """The comment the generated workflow carries where an
+    unwired surface's job would have stood (issue #826):
+    the scoping, named in place, in the no-job comments'
+    shape."""
+    package = SURFACE_TOOLSETS[key]
+    return [
+        f"  # No {key} job, deliberately (issue #826): the tree carries",
+        f"  # the {key} surface, but its check (`{surface_command(key)}`)",
+        f"  # is registered by the {package} toolset, which this tree's",
+        "  # coupling declaration does not consume — the job's own",
+        "  # install would not carry the command, so the job would be",
+        "  # red from its first run without saying anything about this",
+        "  # tree. The job is wired when the declaration consumes",
+        f"  # {package}.",
+    ]
+
+
 def gated_surfaces(
-    surfaces: list[str], guards: frozenset[str]
+    surfaces: list[str],
+    guards: frozenset[str],
+    form: CoupledForm | None = None,
 ) -> list[str]:
     """The plain surfaces among ``surfaces`` the guard
     registry gates, in workflow order: a surface is gated
     when it is a plain job and the registry names its guard.
     The diff-driven jobs and the jobless surfaces are never
-    gated (the module docstring tells why).
+    gated (the module docstring tells why). An unwired
+    surface (issue #826) has no job to gate, so it never
+    stands here.
     """
+    unwired = unwired_surfaces(surfaces, form)
     return [
         key
         for key in SURFACE_ORDER
         if key in surfaces
         and key in _PLAIN_JOBS
+        and key not in unwired
         and guard_name(key) in guards
     ]
 
@@ -664,7 +766,8 @@ def render_workflow(
     tree the tree's coupling declaration names, whose version
     the jobs report from its core dist.
     """
-    gated = gated_surfaces(surfaces, guards)
+    gated = gated_surfaces(surfaces, guards, form)
+    unwired = unwired_surfaces(surfaces, form)
     lines = [
         f"# Generated by `gameright setup ci` (gameright {version}): the checks",
         "# this tree carries, wired for GitHub Actions. Generated once, owned",
@@ -702,6 +805,8 @@ def render_workflow(
             continue
         if key in NO_JOB_SURFACES:
             lines += NO_JOB_COMMENTS[key]
+        elif key in unwired:
+            lines += _unwired_comment(key)
         elif key == "changelog":
             lines += _changelog_job(form)
         elif key == "prove":

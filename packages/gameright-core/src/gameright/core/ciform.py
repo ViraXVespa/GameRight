@@ -21,6 +21,12 @@ Two declarations, both the tree's own:
   has every coupled tree carry), so CI judges with the
   partner's live main — the same tree a coupled workstation
   judges with — and no job keeps a published-copy route.
+  The entry's ``packages`` name the toolsets the tree
+  consumes — the whole of its coupled install — and
+  generation stands each job surface on that list (issue
+  #826): a surface whose check a toolset the declaration
+  does not consume registers is not wired, because the
+  job's own install would not carry the command.
   The declaration's optional ``[ci]`` table carries the one
   CI fact no other declaration names: ``python``, the
   interpreter version the tree's jobs run (the version its
@@ -81,6 +87,9 @@ class CoupledForm:
     report step names — the first declared package's own
     name, the partner's core dist, whose version is the
     tree's because the partner's packages release together;
+    ``packages`` the declared packages' own names — the
+    toolsets the tree's coupled install carries, the list
+    generation stands each job surface on (issue #826);
     ``python`` the interpreter version the jobs run.
     """
 
@@ -89,6 +98,7 @@ class CoupledForm:
     checkout_path: str
     version_dist: str
     python: str
+    packages: frozenset[str] = frozenset()
 
 
 def guard_name(surface: str) -> str:
@@ -211,8 +221,10 @@ def _read_coupling(root: Path) -> tuple[CoupledForm | None, list[str]]:
     if problems:
         return None, problems
     packages = consumer["packages"]
-    first = str(packages[0]).rstrip("/")
-    version_dist = first.split("/")[-1]
+    declared = frozenset(
+        str(entry).rstrip("/").split("/")[-1] for entry in packages
+    )
+    version_dist = str(packages[0]).rstrip("/").split("/")[-1]
     return (
         CoupledForm(
             repository=slug,
@@ -220,6 +232,7 @@ def _read_coupling(root: Path) -> tuple[CoupledForm | None, list[str]]:
             checkout_path=f".coupling/{str(directory).strip('/')}",
             version_dist=version_dist,
             python=python,
+            packages=declared,
         ),
         [],
     )
