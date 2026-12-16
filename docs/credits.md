@@ -61,4 +61,13 @@ surfaces carry pointers to this page.
   degrades to a same-engine review quietly, GameRight
   chooses the seat by route distance over the declared
   roster and names the same-engine disposition on the
-  record when no opposite seat stands.
+  record when no opposite seat stands. Its per-component
+  budgets are the prior art for the size checks' component
+  tier (issue #748): the component tier is the
+  wound-evidence worth heeding — growth concentrates in
+  the subsystem nobody totals — while its absolute caps
+  are scar tissue, the size of the collapse ADE rebuilt
+  from, and are not imported: GameRight's tier banks each
+  subsystem's total in the size baselines and judges it
+  under the baselines' own ratchet, with no declared
+  component limit and no tree cap.

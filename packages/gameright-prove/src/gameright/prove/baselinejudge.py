@@ -62,6 +62,9 @@ MOVEMENT_PREFIXES = (
     "DUPE-NEW\t",
     "DUPE-GREW\t",
     "DUPE-STALE\t",
+    "COMPONENT-NEW\t",
+    "COMPONENT-GREW\t",
+    "COMPONENT-STALE\t",
 )
 
 
@@ -110,11 +113,17 @@ def docs_judge(
             root,
             limit=entry["limit"],
             tiers=entry["tiers"],
+            components=entry["components"],
             save_baseline=DOCS_BASELINE,
             allow_raise=allowance,
             landing_with=landing_with,
         )
-    return docs_size(root, limit=entry["limit"], tiers=entry["tiers"])
+    return docs_size(
+        root,
+        limit=entry["limit"],
+        tiers=entry["tiers"],
+        components=entry["components"],
+    )
 
 
 def judge(check: str, root: Path) -> Found:
@@ -165,14 +174,18 @@ def save(check: str, root: Path, allowance, landing_with=None) -> Found:
 def classify(found: Found) -> tuple[str, dict]:
     """(verdict, counts) of one judged baseline, from the owning
     check's own fields: growth is the new and grown entries of
-    both halves, stale the shrunk, vanished and resolved."""
+    every part (sizes, dupes, and the component tier's totals),
+    stale the shrunk, vanished and resolved."""
     counts = {
         "standing": int(found.fields.get("baselined", 0))
-        + int(found.fields.get("dupes_baselined", 0)),
+        + int(found.fields.get("dupes_baselined", 0))
+        + int(found.fields.get("components_baselined", 0)),
         "growth": int(found.fields.get("unbaselined", 0))
-        + int(found.fields.get("dupes_unbaselined", 0)),
+        + int(found.fields.get("dupes_unbaselined", 0))
+        + int(found.fields.get("components_unbaselined", 0)),
         "stale": int(found.fields.get("stale", 0))
-        + int(found.fields.get("dupes_stale", 0)),
+        + int(found.fields.get("dupes_stale", 0))
+        + int(found.fields.get("components_stale", 0)),
     }
     if "unjudged" in found.fields:
         return "unjudged", counts

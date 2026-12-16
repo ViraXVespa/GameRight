@@ -5,6 +5,7 @@ Split out of ``prove.py`` along the check boundaries (issue
 """
 from __future__ import annotations
 
+import fnmatch
 from pathlib import Path
 
 from gameright.core.found import (
@@ -15,6 +16,7 @@ from gameright.core.found import (
     _walk,
     band_floor,
     code_roots,
+    file_components,
     file_types,
 )
 
@@ -23,6 +25,8 @@ from .baselines import (
     _baseline_fields,
     _baseline_lines,
     _baseline_split,
+    _component_baseline_fields,
+    _component_baseline_lines,
     _dupe_baseline_fields,
     _dupe_baseline_lines,
     _dupe_split,
@@ -140,6 +144,21 @@ def file_cap(
     upward moves since the ref must be covered by the raise
     records standing on the entries.
 
+    The component tier (issue #748) rides the same ratchet:
+    a tree may declare components — named subsystems, each a
+    package or directory set — as a ``file_components``
+    section in design/routes.yaml, and the check totals the
+    bytes of each component's cap-checked files, printed as
+    COMPONENT rows. With a baseline standing, each total is
+    banked in the same file as a component record and judged
+    by the same standing / new / grown / stale split, so a
+    subsystem's growth is judged as a whole while every file
+    stays under its own cap. A component carries no declared
+    limit and there is no tree cap: the banked total is the
+    budget, and raising it takes the same deliberate raise
+    as any entry. A sliced run totals nothing — the baseline
+    records the whole tree's totals, not a slice's.
+
     With `landing_with` naming the incoming ref of a merge,
     the save is a landing derivation instead (issue #661):
     the baseline is recomputed from this tree's measurements
@@ -201,6 +220,20 @@ def file_cap(
             status="FAIL",
             fields={"error": "code-roots-unreadable", "checked": 0},
         )
+    components, problem = file_components(root)
+    if problem:
+        return Found(
+            lines=[
+                "design/routes.yaml declares the components "
+                f"file-cap totals, but they could not be read: {problem}",
+                "Fix the declaration (a top-level file_components "
+                "mapping of component name to its path patterns) "
+                "or remove it to run without the component tier. "
+                "Nothing was checked.",
+            ],
+            status="FAIL",
+            fields={"error": "file-components-unreadable", "checked": 0},
+        )
     if type_name:
         selected = [entry for entry in types if entry.name == type_name]
         if not selected:
@@ -222,6 +255,7 @@ def file_cap(
     over_rows: list[tuple[int, str, str, int]] = []
     band_rows: list[tuple[int, str, str, int]] = []
     dupe_rows: list[tuple[str, str, list[str]]] = []
+    sized: dict[str, int] = {}
     checked = 0
     for entry in types:
         files = _typed_files(root, roots, entry.extensions)
@@ -235,6 +269,7 @@ def file_cap(
         by_key: dict[tuple[str, str], list[str]] = {}
         for path in files:
             size = path.stat().st_size
+            sized[_rel(root, path)] = size
             if size >= entry.limit:
                 over_rows.append((size, _rel(root, path), entry.name, entry.limit))
             elif size >= floor:
@@ -299,6 +334,32 @@ def file_cap(
     for base, _name, paths in dupe_rows:
         dupe_map[base] = sorted(set(dupe_map.get(base, [])) | set(paths))
     sliced = type_name is not None or limit is not None
+    # The component tier's totals (issue #748): each declared
+    # component's files summed whole, from the same walk the
+    # caps judged — a file in several components counts toward
+    # each, as components are independent totals. A sliced run
+    # totals nothing: its walk covers a slice of the types, so
+    # its totals would denominate a part as if it were the
+    # subsystem.
+    component_totals: dict[str, int] = {}
+    if components and not sliced:
+        for component in components:
+            matched = [
+                (rel, size)
+                for rel, size in sized.items()
+                if any(
+                    fnmatch.fnmatchcase(rel, pattern)
+                    for pattern in component.patterns
+                )
+            ]
+            component_totals[component.name] = sum(
+                size for _rel_path, size in matched
+            )
+            lines.append(
+                f"COMPONENT\t{component_totals[component.name]}\t"
+                f"{component.name} ({len(matched)} file(s))"
+            )
+        fields["components"] = len(component_totals)
     if save_baseline:
         defect: list[str] = []
         if landing_with is not None:
@@ -319,11 +380,13 @@ def file_cap(
             refused, defect = _write_cap_baseline_at_landing(
                 root, save_baseline, over_map, dupe_map, claims,
                 allowance=allow_raise,
+                components=None if sliced else component_totals,
             )
         else:
             refused = _write_cap_baseline(
                 root, save_baseline, over_map, dupe_map,
                 allowance=allow_raise,
+                components=None if sliced else component_totals,
             )
         if defect:
             return Found(
@@ -356,6 +419,12 @@ def file_cap(
                 "tree's measurements, judged against the two "
                 "landings' recorded claims, and verified "
                 "idempotent before writing"
+                + (
+                    f"; {len(component_totals)} component "
+                    "total(s) banked with them"
+                    if component_totals
+                    else ""
+                )
             )
             return Found(
                 lines=[header] + lines,
@@ -372,6 +441,12 @@ def file_cap(
             f"baseline: wrote {len(over_map)} standing over-cap "
             f"file(s) and {len(dupe_map)} duplicate basename(s) "
             f"to {save_baseline}"
+            + (
+                f"; {len(component_totals)} component total(s) "
+                "banked with them"
+                if component_totals
+                else ""
+            )
         )
         return Found(
             lines=[header] + lines,
@@ -409,9 +484,10 @@ def file_cap(
         )
     recorded = None
     recorded_dupes = None
+    recorded_components = None
     if baseline_rel and not sliced:
-        recorded, recorded_dupes, problem = _load_cap_baseline(
-            root, baseline_rel
+        recorded, recorded_dupes, recorded_components, problem = (
+            _load_cap_baseline(root, baseline_rel)
         )
         if problem:
             return Found(
@@ -460,14 +536,37 @@ def file_cap(
             d_stale,
             dupe_map,
         )
+    c_standing: dict[str, int] = {}
+    c_new: dict[str, int] = {}
+    c_grown: dict[str, int] = {}
+    c_stale: dict[str, int] = {}
+    if recorded_components or component_totals:
+        c_standing, c_new, c_grown, c_stale = _baseline_split(
+            component_totals, recorded_components or {}
+        )
+        lines += _component_baseline_lines(
+            "file-cap",
+            baseline_rel,
+            recorded_components or {},
+            c_standing,
+            c_new,
+            c_grown,
+            c_stale,
+            component_totals,
+        )
     lines += base_problems
     problems = (
         len(new) + len(grown) + len(stale)
         + len(d_new) + len(d_grown) + len(d_stale)
+        + len(c_new) + len(c_grown) + len(c_stale)
         + len(base_problems)
     )
     fields = _baseline_fields(fields, baseline_rel, standing, new, grown, stale)
     fields = _dupe_baseline_fields(fields, d_standing, d_new, d_grown, d_stale)
+    if recorded_components or component_totals:
+        fields = _component_baseline_fields(
+            fields, c_standing, c_new, c_grown, c_stale
+        )
     if base_problems:
         fields["baseline_base_problems"] = len(base_problems)
     return Found(

@@ -604,17 +604,23 @@
   ]
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/found.py",
-  "bytes": 58736,
-  "raises": [
-   {
-    "from": 58290,
-    "to": 58736,
-    "reason": "issue #597: the subset scan's per-reader remedy parameter and its docstring, the landing docstring correction, and the two regression tests",
-    "issue": "#597"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/found.py",
+    "bytes": 64319,
+    "raises": [
+      {
+        "from": 58290,
+        "to": 58736,
+        "reason": "issue #597: the subset scan's per-reader remedy parameter and its docstring, the landing docstring correction, and the two regression tests",
+        "issue": "#597"
+      },
+      {
+        "from": 58736,
+        "to": 64319,
+        "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
+        "issue": "#748"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/src/gameright/core/generate.py",
     "bytes": 25497,
@@ -2807,7 +2813,7 @@
   },
  {
     "path": "packages/gameright-godot/src/gameright/godot/prove.py",
-    "bytes": 31569,
+    "bytes": 31815,
     "raises": [
       {
         "from": 28027,
@@ -2820,6 +2826,12 @@
         "to": 31569,
         "reason": "the #735 build's own growth on the baselined surfaces it extends",
         "issue": "#735"
+      },
+      {
+        "from": 31569,
+        "to": 31815,
+        "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
+        "issue": "#748"
       }
     ]
   },
@@ -2969,19 +2981,25 @@
  },
  {
     "path": "packages/gameright-prove/src/gameright/prove/baselinereport.py",
-    "bytes": 11700,
+    "bytes": 11771,
     "raises": [
       {
         "from": null,
         "to": 11700,
         "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
         "issue": "#760"
+      },
+      {
+        "from": 11700,
+        "to": 11771,
+        "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
+        "issue": "#748"
       }
     ]
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
-    "bytes": 90983,
+    "bytes": 108218,
     "raises": [
       {
         "from": 40614,
@@ -3018,21 +3036,33 @@
         "to": 90983,
         "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
         "issue": "#760"
+      },
+      {
+        "from": 90983,
+        "to": 108218,
+        "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
+        "issue": "#748"
       }
     ]
   },
  {
-  "path": "packages/gameright-prove/src/gameright/prove/botstatus.py",
-  "bytes": 38279,
-  "raises": [
-   {
-    "from": 31198,
-    "to": 38279,
-    "reason": "Issue #551: bot-status gains the task-queue section (the queue measure, its docstring record and the staged-brief disposition) and its tests",
-    "issue": "#551"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/src/gameright/prove/botstatus.py",
+    "bytes": 38408,
+    "raises": [
+      {
+        "from": 31198,
+        "to": 38279,
+        "reason": "Issue #551: bot-status gains the task-queue section (the queue measure, its docstring record and the staged-brief disposition) and its tests",
+        "issue": "#551"
+      },
+      {
+        "from": 38279,
+        "to": 38408,
+        "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
+        "issue": "#748"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-prove/src/gameright/prove/casecoverage.py",
   "bytes": 21117,
@@ -3194,29 +3224,35 @@
     ]
   },
  {
-  "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
-  "bytes": 19635,
-  "raises": [
-   {
-    "from": 12726,
-    "to": 16712,
-    "reason": "Prove programme S2 (issue #545): the case runner's umbrella integration and the ledger-fed coverage read grow diffprove, casecoverage, prove, definitions and test_cases at family size; the new runner modules and their tests land under the floor",
-    "issue": "#545"
-   },
-   {
-    "from": 16712,
-    "to": 18043,
-    "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
-    "issue": "#545"
-   },
-   {
-    "from": 18043,
-    "to": 19635,
-    "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
-    "issue": "#546"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
+    "bytes": 19766,
+    "raises": [
+      {
+        "from": 12726,
+        "to": 16712,
+        "reason": "Prove programme S2 (issue #545): the case runner's umbrella integration and the ledger-fed coverage read grow diffprove, casecoverage, prove, definitions and test_cases at family size; the new runner modules and their tests land under the floor",
+        "issue": "#545"
+      },
+      {
+        "from": 16712,
+        "to": 18043,
+        "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
+        "issue": "#545"
+      },
+      {
+        "from": 18043,
+        "to": 19635,
+        "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
+        "issue": "#546"
+      },
+      {
+        "from": 19635,
+        "to": 19766,
+        "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
+        "issue": "#748"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-prove/src/gameright/prove/diffsemantics.py",
   "bytes": 28043,
@@ -3231,7 +3267,7 @@
  },
  {
     "path": "packages/gameright-prove/src/gameright/prove/docssize.py",
-    "bytes": 21864,
+    "bytes": 25002,
     "raises": [
       {
         "from": 19304,
@@ -3244,12 +3280,18 @@
         "to": 21864,
         "reason": "the #735 build's own growth on the baselined surfaces it extends",
         "issue": "#735"
+      },
+      {
+        "from": 21864,
+        "to": 25002,
+        "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
+        "issue": "#748"
       }
     ]
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/filecap.py",
-    "bytes": 19249,
+    "bytes": 23342,
     "raises": [
       {
         "from": 16143,
@@ -3268,6 +3310,12 @@
         "to": 19249,
         "reason": "the #735 build's own growth on the baselined surfaces it extends",
         "issue": "#735"
+      },
+      {
+        "from": 19249,
+        "to": 23342,
+        "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
+        "issue": "#748"
       }
     ]
   },
@@ -3277,7 +3325,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 19457,
+    "bytes": 19505,
     "raises": [
       {
         "from": 13871,
@@ -3326,18 +3374,30 @@
         "to": 19457,
         "reason": "the prove triage command's handler, registration, MCP classification and pack pin (issue #728), re-derived on the merged tree after #769 landed",
         "issue": "#728"
+      },
+      {
+        "from": 19457,
+        "to": 19505,
+        "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
+        "issue": "#748"
       }
     ]
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/ruleset.py",
-    "bytes": 16092,
+    "bytes": 19988,
     "raises": [
       {
         "from": 13965,
         "to": 16100,
         "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
         "issue": "#546"
+      },
+      {
+        "from": 16092,
+        "to": 19988,
+        "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
+        "issue": "#748"
       }
     ]
   },
@@ -3410,6 +3470,18 @@
  {
     "path": "packages/gameright-prove/tests/test_clusterreport.py",
     "bytes": 10353
+  },
+ {
+    "path": "packages/gameright-prove/tests/test_component_tier.py",
+    "bytes": 21252,
+    "raises": [
+      {
+        "from": null,
+        "to": 21252,
+        "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
+        "issue": "#748"
+      }
+    ]
   },
  {
   "path": "packages/gameright-prove/tests/test_diffsemantics.py",

@@ -130,7 +130,12 @@ def _run_check(
     if name == "docs-size":
         if rules is not None:
             entry = rules["docs-size"]
-            return docs_size(root, limit=entry["limit"], tiers=entry["tiers"])
+            return docs_size(
+                root,
+                limit=entry["limit"],
+                tiers=entry["tiers"],
+                components=entry["components"],
+            )
         return docs_size(root)
     if name == "contracts":
         return contracts_check(registry)

@@ -75,13 +75,21 @@ PROVE_CHECK_NAMES = (
 # limit and its tiers. A tree's ruleset overrides entries per
 # check — it can disable a check, replace its trigger with `when`
 # path patterns, reclass its failures, retune the docs-size
-# limit, and declare docs-size tiers (issue #279).
+# limit, declare docs-size tiers (issue #279), and declare
+# docs-size components for the size checks' component tier
+# (issue #748; file-cap's components live in design/routes.yaml,
+# beside its file types).
 DEFAULT_PROVE_RULES: dict[str, dict] = {
     "script-cap": {"classes": ()},
     "gd-load": {"classes": ()},
     "file-cap": {"classes": ()},
     "load-graph": {"classes": ("claim", "drift")},
-    "docs-size": {"classes": (), "limit": DOCS_SIZE_BYTES, "tiers": ()},
+    "docs-size": {
+        "classes": (),
+        "limit": DOCS_SIZE_BYTES,
+        "tiers": (),
+        "components": (),
+    },
     "contracts": {"classes": ("drift",)},
     "catalogs": {"classes": ("drift",)},
     "diff-drift": {"classes": ("drift",)},
@@ -90,7 +98,15 @@ DEFAULT_PROVE_RULES: dict[str, dict] = {
     "selftests": {"classes": ()},
 }
 
-_RULE_ENTRY_KEYS = ("enabled", "when", "classes", "limit", "tiers", "allow")
+_RULE_ENTRY_KEYS = (
+    "enabled",
+    "when",
+    "classes",
+    "limit",
+    "tiers",
+    "allow",
+    "components",
+)
 
 # The checks whose ruleset entry may carry an `allow` list
 # (issue #546): diff-drift's confessed file|symbol pairs — a
@@ -126,13 +142,15 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
         "limit": DEFAULT_PROVE_RULES[name].get("limit"),
         "tiers": tuple(DEFAULT_PROVE_RULES[name].get("tiers", ())),
         "allow": (),
+        "components": tuple(DEFAULT_PROVE_RULES[name].get("components", ())),
     }
     if not isinstance(spec, dict):
         return None, (
             f"{PROVE_RULES_FILE}: the entry for check {name!r} is "
             f"{spec!r}, not a mapping of settings — write it as a "
             "mapping (enabled / when / classes / limit / tiers / "
-            "allow), or as an empty entry to keep the defaults"
+            "allow / components), or as an empty entry to keep "
+            "the defaults"
         )
     for key in spec:
         if key not in _RULE_ENTRY_KEYS:
@@ -140,7 +158,7 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
                 f"{PROVE_RULES_FILE}: check {name!r} declares "
                 f"{key!r}, which is not a prove-rules setting (the "
                 "settings are enabled, when, classes, limit, tiers, "
-                "allow)"
+                "allow, components)"
             )
     if "enabled" in spec:
         raw = str(spec["enabled"]).strip().lower()
@@ -228,7 +246,82 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
         if tiers_problem:
             return None, tiers_problem
         entry["tiers"] = tiers
+    if "components" in spec:
+        if "components" not in DEFAULT_PROVE_RULES[name]:
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} declares "
+                "components, but docs-size is the only check "
+                "whose components live here, beside its tiers; "
+                "file-cap's components live in "
+                "design/routes.yaml's file_components, beside "
+                "its file types"
+            )
+        components, components_problem = _rules_components(spec["components"])
+        if components_problem:
+            return None, components_problem
+        entry["components"] = components
     return entry, ""
+
+
+def _rules_components(spec: object) -> tuple[tuple | None, str]:
+    """docs-size's declared components, validated, or a
+    plain-words problem. Each component is (name, patterns)
+    in declaration order: a named subsystem — a package or
+    directory set of docs — whose total size the component
+    tier banks and judges as a whole (issue #748). A
+    component carries no limit: its budget is the total
+    banked in the size baseline, under the baseline's raise
+    discipline, so the declaration is only the name and the
+    path patterns that claim its docs."""
+    if not isinstance(spec, dict) or not spec:
+        return None, (
+            f"{PROVE_RULES_FILE}: docs-size declares components "
+            f"as {spec!r} — write a mapping of component names "
+            "to their settings (when), or no components key at "
+            "all for no component tier"
+        )
+    components = []
+    for name, comp_spec in spec.items():
+        if not isinstance(name, str) or not name.strip():
+            return None, (
+                f"{PROVE_RULES_FILE}: docs-size declares a "
+                f"component named {name!r} — write each "
+                "component's name as a plain word (e.g. manuals, "
+                "guides, records)"
+            )
+        name = name.strip()
+        if not isinstance(comp_spec, dict):
+            return None, (
+                f"{PROVE_RULES_FILE}: docs-size component "
+                f"{name!r} is {comp_spec!r}, not a mapping of "
+                "settings — write it as a mapping (when)"
+            )
+        for key in comp_spec:
+            if key != "when":
+                return None, (
+                    f"{PROVE_RULES_FILE}: docs-size component "
+                    f"{name!r} declares {key!r}, which is not a "
+                    "component setting (the only setting is "
+                    "when — a component's budget is the total "
+                    "banked in the size baseline, not a number "
+                    "declared here)"
+                )
+        when = comp_spec.get("when")
+        if (
+            not isinstance(when, list)
+            or not when
+            or not all(isinstance(item, str) and item.strip() for item in when)
+        ):
+            return None, (
+                f"{PROVE_RULES_FILE}: docs-size component "
+                f"{name!r} sets when to {when!r} — write a "
+                "non-empty list of path patterns naming the "
+                'docs the component totals (e.g. when: '
+                '["docs/*.md"]); a component that names no '
+                "paths totals no docs"
+            )
+        components.append((name, tuple(item.strip() for item in when)))
+    return tuple(components), ""
 
 
 def _rules_tiers(spec: object) -> tuple[tuple | None, str]:
@@ -312,11 +405,14 @@ def prove_ruleset(root: Path) -> tuple[dict | None, str]:
 
     The ruleset is the default ruleset with the file's per-check
     overrides merged over it, keyed by check name; each entry is
-    {enabled, when, classes, limit, tiers, allow} (when/limit
+    {enabled, when, classes, limit, tiers, allow, components}
+    (when/limit
     None when the check or the file does not set them; tiers is
     docs-size's declared tier tuple, empty when undeclared;
     allow is diff-drift's confessed file|symbol pairs, empty
-    when undeclared). ruleset is None
+    when undeclared; components is docs-size's declared
+    component tuple for the component tier, empty when
+    undeclared). ruleset is None
     when the tree
     carries no ruleset file — the umbrella then runs the defaults
     with exactly its long-standing behaviour and output. A present

@@ -10,6 +10,10 @@ The cap checks (file-cap, and the Godot toolset's script-cap)
 record duplicate basenames in the same file (issue #338): a
 ``{"dupe", "paths"}`` record beside the ``{"path", "bytes"}``
 ones, judged by the same standing / new / grown / stale split.
+Since issue #748 the size checks' baselines also carry the
+component tier's records — a ``{"component", "bytes"}`` record
+banking a declared subsystem's total — judged by the same
+split and guarded by the same never-up discipline.
 
 A baseline is the user's committed record, not the writer's
 schema: an entry may carry keys beyond the ones the check
@@ -76,29 +80,49 @@ DOCS_BASELINE = "design/docs-baseline.json"
 SCRIPT_CAP_BASELINE = "design/script-cap-baseline.json"
 
 
-def _load_size_baseline(root: Path, rel: str) -> tuple[dict[str, int] | None, str]:
-    """({path: bytes} | None, problem) for a size baseline file.
+def _load_size_baseline(
+    root: Path, rel: str
+) -> tuple[dict[str, int] | None, dict[str, int] | None, str]:
+    """({path: bytes} | None, {component: bytes} | None, problem)
+    for a size baseline file.
 
-    None entries means no baseline file stands at rel — the
+    None maps mean no baseline file stands at rel — the
     ratchet simply does not engage. A file that stands but cannot
-    be read as a list of {"path", "bytes"} records is a problem
-    in plain words: a broken baseline must never silently read
-    as no baseline, or the ratchet would acquit nothing and the
-    failure would look like new debt everywhere."""
+    be read as a list of {"path", "bytes"} records (and, since
+    issue #748, {"component", "bytes"} records — a declared
+    component's banked total, judged by the same split) is a
+    problem in plain words: a broken baseline must never
+    silently read as no baseline, or the ratchet would acquit
+    nothing and the failure would look like new debt everywhere."""
     path = root / rel
     if not path.is_file():
-        return None, ""
+        return None, None, ""
     try:
         data = json.loads(path.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError) as exc:
-        return None, f"the size baseline at {rel} could not be read: {exc}"
+        return None, None, f"the size baseline at {rel} could not be read: {exc}"
     if not isinstance(data, list):
-        return None, (
+        return None, None, (
             f"the size baseline at {rel} must be a JSON list of "
-            '{"path", "bytes"} records, one per standing file'
+            '{"path", "bytes"} and {"component", "bytes"} records'
         )
     entries: dict[str, int] = {}
+    components: dict[str, int] = {}
     for index, entry in enumerate(data):
+        if isinstance(entry, dict) and "component" in entry:
+            if (
+                not isinstance(entry.get("component"), str)
+                or not entry.get("component")
+                or not isinstance(entry.get("bytes"), int)
+                or isinstance(entry.get("bytes"), bool)
+            ):
+                return None, None, (
+                    f"the size baseline at {rel} entry {index + 1} is not a "
+                    '{"component", "bytes"} record naming a component '
+                    "and its banked total"
+                )
+            components[entry["component"]] = entry["bytes"]
+            continue
         if (
             not isinstance(entry, dict)
             or not isinstance(entry.get("path"), str)
@@ -106,28 +130,32 @@ def _load_size_baseline(root: Path, rel: str) -> tuple[dict[str, int] | None, st
             or not isinstance(entry.get("bytes"), int)
             or isinstance(entry.get("bytes"), bool)
         ):
-            return None, (
+            return None, None, (
                 f"the size baseline at {rel} entry {index + 1} is not a "
                 '{"path", "bytes"} record naming a file and its size'
             )
         entries[entry["path"]] = entry["bytes"]
-    return entries, ""
+    return entries, components, ""
 
 
-def _prior_records_from_text(text: str) -> tuple[dict[str, dict], dict[str, dict]]:
-    """({path: record}, {dupe: record}) — the raw records in one
-    baseline text, keyed as _prior_baseline_entries keys them.
+def _prior_records_from_text(
+    text: str,
+) -> tuple[dict[str, dict], dict[str, dict], dict[str, dict]]:
+    """({path: record}, {dupe: record}, {component: record}) —
+    the raw records in one baseline text, keyed as
+    _prior_baseline_entries keys them.
 
     The lenient parse both readers share: a text that cannot be
     read as a list of records carries nothing forward."""
     try:
         data = json.loads(text)
     except ValueError:
-        return {}, {}
+        return {}, {}, {}
     if not isinstance(data, list):
-        return {}, {}
+        return {}, {}, {}
     sizes: dict[str, dict] = {}
     dupes: dict[str, dict] = {}
+    components: dict[str, dict] = {}
     for entry in data:
         if not isinstance(entry, dict):
             continue
@@ -138,28 +166,34 @@ def _prior_records_from_text(text: str) -> tuple[dict[str, dict], dict[str, dict
         name = entry.get("dupe")
         if isinstance(name, str) and name:
             dupes[name] = entry
-    return sizes, dupes
+            continue
+        name = entry.get("component")
+        if isinstance(name, str) and name:
+            components[name] = entry
+    return sizes, dupes, components
 
 
 def _prior_baseline_entries(
     root: Path, rel: str
-) -> tuple[dict[str, dict], dict[str, dict]]:
-    """({path: record}, {dupe: record}) — the raw records standing
-    at rel, for a re-save to carry forward (issue #463).
+) -> tuple[dict[str, dict], dict[str, dict], dict[str, dict]]:
+    """({path: record}, {dupe: record}, {component: record}) —
+    the raw records standing at rel, for a re-save to carry
+    forward (issue #463).
 
     Lenient where the loaders are strict: a file that stands but
     cannot be read as a list of records carries nothing forward,
     because a re-save is also the remedy for a broken baseline
     and must never refuse to write. Records are keyed by their
-    "path" / "dupe" when it names one; a later record for the
-    same name stands over an earlier one, as in the loaders."""
+    "path" / "dupe" / "component" when it names one; a later
+    record for the same name stands over an earlier one, as in
+    the loaders."""
     path = root / rel
     if not path.is_file():
-        return {}, {}
+        return {}, {}, {}
     try:
         text = path.read_text(encoding="utf-8-sig")
     except OSError:
-        return {}, {}
+        return {}, {}, {}
     return _prior_records_from_text(text)
 
 
@@ -202,9 +236,10 @@ _FORM_GAP = re.compile(r",\s*")
 
 def _entry_key(record) -> tuple[str, str] | None:
     """The (kind, name) a baseline record is keyed by — its
-    "path" for a size record, its "dupe" for a dupe record —
+    "path" for a size record, its "dupe" for a dupe record,
+    its "component" for a component record (issue #748) —
     the _prior_baseline_entries keying; None when the record
-    names neither and so stands outside the writers' payload
+    names none and so stands outside the writers' payload
     entirely."""
     if isinstance(record, dict):
         name = record.get("path")
@@ -213,6 +248,9 @@ def _entry_key(record) -> tuple[str, str] | None:
         name = record.get("dupe")
         if isinstance(name, str) and name:
             return "dupe", name
+        name = record.get("component")
+        if isinstance(name, str) and name:
+            return "component", name
     return None
 
 
@@ -345,6 +383,7 @@ def _write_size_baseline(
     rel: str,
     over: dict[str, int],
     allowance: tuple[str, str] | None = None,
+    components: dict[str, int] | None = None,
 ) -> list[str]:
     """Write the standing over map as a baseline file: the records
     sorted by path, so the file diffs cleanly as debt is paid down.
@@ -358,20 +397,36 @@ def _write_size_baseline(
     byte, so the file's diff is exactly the save's own deltas
     (issue #562; see the entry-form section above).
 
+    `components` is the component tier's measured totals map
+    (issue #748): a dict means this save owns the component
+    records — they are written after the size records, sorted
+    by name, under the same never-up discipline — and None
+    means the caller judges no components, so any standing
+    component records are carried forward whole, untouched:
+    a save that does not own a record kind never eats it.
+
     Returns the refusal lines when the re-save is refused under
     the never-up ratchet (issue #472; see the raise-records
     section below): an empty list means the file was written."""
-    prior, _prior_dupes = _prior_baseline_entries(root, rel)
+    prior, _prior_dupes, prior_components = _prior_baseline_entries(root, rel)
     moves: list[tuple[str, int | None, int]] = []
+    component_moves: list[tuple[str, int | None, int]] = []
     if _baseline_file_state(root, rel) == "stands":
         moves = _size_raise_moves(prior, over)
-    if moves:
+        if components is not None:
+            component_moves = _component_raise_moves(
+                prior_components, components
+            )
+    if moves or component_moves:
         if allowance is None:
-            return _raise_refusal_lines(rel, moves, [])
+            return _raise_refusal_lines(
+                rel, moves, []
+            ) + _component_refusal_lines(rel, component_moves)
         problem = _allowance_problem(allowance)
         if problem:
             return [problem]
     moved = {path: (frm, to) for path, frm, to in moves}
+    moved_components = {name: (frm, to) for name, frm, to in component_moves}
     payload = []
     for path in sorted(over):
         record = dict(prior.get(path) or {"path": path})
@@ -384,8 +439,42 @@ def _write_size_baseline(
                 _raise_record(frm, to, allowance),
             ]
         payload.append(record)
+    payload += _component_payload(
+        prior_components, components, moved_components, allowance
+    )
     _store_baseline(root, rel, payload)
     return []
+
+
+def _component_payload(
+    prior_components: dict[str, dict],
+    components: dict[str, int] | None,
+    moved: dict[str, tuple[int | None, int]],
+    allowance: tuple[str, str] | None,
+) -> list[dict]:
+    """The component records a baseline write carries, sorted
+    by name (issue #748): the measured totals the save owns,
+    each standing record carried forward whole with only its
+    "bytes" updated and any authorised raise recorded on it
+    (the size records' #463/#472 discipline, for totals) — or,
+    when the save owns no components (components is None),
+    every standing component record carried forward exactly
+    as it stands."""
+    if components is None:
+        return [dict(prior_components[name]) for name in sorted(prior_components)]
+    payload = []
+    for name in sorted(components):
+        record = dict(prior_components.get(name) or {"component": name})
+        record["component"] = name
+        record["bytes"] = components[name]
+        if name in moved:
+            frm, to = moved[name]
+            record[RAISES_KEY] = [
+                *_raises_of(record),
+                _raise_record(frm, to, allowance),
+            ]
+        payload.append(record)
+    return payload
 
 
 def _baseline_split(
@@ -499,43 +588,68 @@ def _baseline_lines(
 
 def _load_cap_baseline(
     root: Path, rel: str
-) -> tuple[dict[str, int] | None, dict[str, list[str]] | None, str]:
-    """({path: bytes} | None, {basename: [paths]} | None, problem).
+) -> tuple[
+    dict[str, int] | None,
+    dict[str, list[str]] | None,
+    dict[str, int] | None,
+    str,
+]:
+    """({path: bytes} | None, {basename: [paths]} | None,
+    {component: bytes} | None, problem).
 
     None maps mean no baseline file stands at rel — the ratchet
     simply does not engage. A file that stands but cannot be
-    read as a list of {"path", "bytes"} and {"dupe", "paths"}
-    records is a problem in plain words, on the size loader's
-    reasoning: a broken baseline must never silently read as no
-    baseline."""
+    read as a list of {"path", "bytes"}, {"dupe", "paths"} and
+    {"component", "bytes"} records (the component tier's banked
+    totals, issue #748) is a problem in plain words, on the
+    size loader's reasoning: a broken baseline must never
+    silently read as no baseline."""
     path = root / rel
     if not path.is_file():
-        return None, None, ""
+        return None, None, None, ""
     try:
         data = json.loads(path.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError) as exc:
-        return None, None, f"the size baseline at {rel} could not be read: {exc}"
+        return None, None, None, (
+            f"the size baseline at {rel} could not be read: {exc}"
+        )
     if not isinstance(data, list):
-        return None, None, (
+        return None, None, None, (
             f"the size baseline at {rel} must be a JSON list of "
-            '{"path", "bytes"} and {"dupe", "paths"} records'
+            '{"path", "bytes"}, {"dupe", "paths"} and '
+            '{"component", "bytes"} records'
         )
     sizes: dict[str, int] = {}
     dupes: dict[str, list[str]] = {}
+    components: dict[str, int] = {}
     for index, entry in enumerate(data):
         if not isinstance(entry, dict):
-            return None, None, (
+            return None, None, None, (
                 f"the size baseline at {rel} entry {index + 1} is not a "
-                '{"path", "bytes"} or {"dupe", "paths"} record'
+                '{"path", "bytes"}, {"dupe", "paths"} or '
+                '{"component", "bytes"} record'
             )
-        if "path" in entry or "bytes" in entry:
+        if "component" in entry:
+            if (
+                not isinstance(entry.get("component"), str)
+                or not entry.get("component")
+                or not isinstance(entry.get("bytes"), int)
+                or isinstance(entry.get("bytes"), bool)
+            ):
+                return None, None, None, (
+                    f"the size baseline at {rel} entry {index + 1} is not a "
+                    '{"component", "bytes"} record naming a component '
+                    "and its banked total"
+                )
+            components[entry["component"]] = entry["bytes"]
+        elif "path" in entry or "bytes" in entry:
             if (
                 not isinstance(entry.get("path"), str)
                 or not entry.get("path")
                 or not isinstance(entry.get("bytes"), int)
                 or isinstance(entry.get("bytes"), bool)
             ):
-                return None, None, (
+                return None, None, None, (
                     f"the size baseline at {rel} entry {index + 1} is not a "
                     '{"path", "bytes"} record naming a file and its size'
                 )
@@ -549,18 +663,19 @@ def _load_cap_baseline(
                 or not paths
                 or any(not isinstance(p, str) or not p for p in paths)
             ):
-                return None, None, (
+                return None, None, None, (
                     f"the size baseline at {rel} entry {index + 1} is not a "
                     '{"dupe", "paths"} record naming a duplicate basename '
                     "and the paths it stands at"
                 )
             dupes[entry["dupe"]] = sorted(paths)
         else:
-            return None, None, (
+            return None, None, None, (
                 f"the size baseline at {rel} entry {index + 1} is not a "
-                '{"path", "bytes"} or {"dupe", "paths"} record'
+                '{"path", "bytes"}, {"dupe", "paths"} or '
+                '{"component", "bytes"} record'
             )
-    return sizes, dupes, ""
+    return sizes, dupes, components, ""
 
 
 def _write_cap_baseline(
@@ -569,36 +684,50 @@ def _write_cap_baseline(
     over: dict[str, int],
     dupes: dict[str, list[str]],
     allowance: tuple[str, str] | None = None,
+    components: dict[str, int] | None = None,
 ) -> list[str]:
     """Write the standing over map and dupe map as one baseline
     file: size records sorted by path, then dupe records sorted
-    by basename with their paths sorted, so the file diffs
-    cleanly as debt is paid down.
+    by basename with their paths sorted, then the component
+    tier's records sorted by name (issue #748), so the file
+    diffs cleanly as debt is paid down.
 
     As in the size writer, a record that already stands — for a
     path, or for a duplicate basename — is carried forward whole
     with only the judged value ("bytes" / "paths") updated, so
     a "note" or any other extra key survives the re-save
     untouched (issue #463), in its standing text form as well
-    as its content (issue #562).
+    as its content (issue #562). `components` is the component
+    tier's measured totals map: a dict means this save owns the
+    component records, under the same never-up discipline; None
+    means it judges no components, and standing component
+    records are carried forward whole (see _component_payload).
 
     Returns the refusal lines when the re-save is refused under
-    the never-up ratchet (issue #472), for either half of the
+    the never-up ratchet (issue #472), for any part of the
     file: an empty list means the file was written."""
-    prior, prior_dupes = _prior_baseline_entries(root, rel)
+    prior, prior_dupes, prior_components = _prior_baseline_entries(root, rel)
     size_moves: list[tuple[str, int | None, int]] = []
     dupe_moves: list[tuple[str, list[str] | None, list[str]]] = []
+    component_moves: list[tuple[str, int | None, int]] = []
     if _baseline_file_state(root, rel) == "stands":
         size_moves = _size_raise_moves(prior, over)
         dupe_moves = _dupe_raise_moves(prior_dupes, dupes)
-    if size_moves or dupe_moves:
+        if components is not None:
+            component_moves = _component_raise_moves(
+                prior_components, components
+            )
+    if size_moves or dupe_moves or component_moves:
         if allowance is None:
-            return _raise_refusal_lines(rel, size_moves, dupe_moves)
+            return _raise_refusal_lines(
+                rel, size_moves, dupe_moves
+            ) + _component_refusal_lines(rel, component_moves)
         problem = _allowance_problem(allowance)
         if problem:
             return [problem]
     moved_sizes = {path: (frm, to) for path, frm, to in size_moves}
     moved_dupes = {base: (frm, to) for base, frm, to in dupe_moves}
+    moved_components = {name: (frm, to) for name, frm, to in component_moves}
     payload = []
     for path in sorted(over):
         record = dict(prior.get(path) or {"path": path})
@@ -622,6 +751,9 @@ def _write_cap_baseline(
                 _raise_record(frm, to, allowance),
             ]
         payload.append(record)
+    payload += _component_payload(
+        prior_components, components, moved_components, allowance
+    )
     _store_baseline(root, rel, payload)
     return []
 
@@ -714,6 +846,160 @@ def _dupe_baseline_lines(
         lines.append(
             f"DUPE-STALE\t{base}\t— the baseline records "
             f"{' | '.join(seen)}, the dupe now stands at {now_desc}"
+        )
+    if new or grown or stale:
+        lines.append(
+            "The baseline is the standing debt, not a pardon: pay the "
+            "new debt down, or — after a deliberate change — re-save "
+            f"it with: gameright prove {check} --save-baseline {rel}"
+        )
+    return lines
+
+
+# --------------------------------------------------------------------------
+# component records — the size checks' component tier (issue #748)
+# --------------------------------------------------------------------------
+
+# The cap checks judge files one by one, so a subsystem can grow
+# without any single file tripping its cap — growth concentrates
+# in the subsystem nobody totals (the wound-evidence in Atlas
+# ADE's per-component budgets, the prior art this tier borrows;
+# ADE's absolute caps are its own scar tissue and are not
+# imported: there is no tree cap and no declared component limit
+# here). A tree declares components — a package or directory
+# set, named in file-cap's routes declaration or docs-size's
+# ruleset tiers' home — and the check totals the bytes of the
+# files in each set. The total is banked in the check's own
+# baseline as a {"component", "bytes"} record and judged by
+# the size ratchet's exact shape: the split below is
+# _baseline_split over the totals map, so a recorded total
+# standing as measured is standing, a declared component the
+# baseline never recorded is new, a total grown past its
+# recorded bytes is grown, and a recorded total that shrank —
+# or whose component is no longer declared — is stale until
+# the baseline is re-saved. The save path guards component
+# records under the same never-up discipline as size records
+# (a rise or a new record is refused without the --allow-raise
+# / --raise-issue pair, and an authorised rise records itself
+# on the entry). Two standing limits of the machinery carry
+# over by shape, as they do for dupe records: the base check
+# and the growth ledger judge size entries only, so component
+# records are guarded where they are written and judged where
+# they are read, not re-judged against a ref.
+
+
+def _component_raise_moves(
+    prior: dict[str, dict], totals: dict[str, int]
+) -> list[tuple[str, int | None, int]]:
+    """[(name, from, to)] — the upward moves a re-save would
+    make in the component records: every declared component
+    the baseline never recorded (from is None — a new total
+    entering the record) and every recorded component whose
+    measured total stands above its recorded total. The size
+    half's rule (_size_raise_moves), for totals."""
+    moves: list[tuple[str, int | None, int]] = []
+    for name in sorted(totals):
+        record = prior.get(name)
+        if record is None:
+            moves.append((name, None, totals[name]))
+            continue
+        before = _recorded_size(record)
+        if before is not None and totals[name] > before:
+            moves.append((name, before, totals[name]))
+    return moves
+
+
+def _component_refusal_lines(
+    rel: str,
+    moves: list[tuple[str, int | None, int]],
+) -> list[str]:
+    """The never-up refusal for component records, one
+    plain-words line per upward move: the remedy first (bring
+    the subsystem's total within its recorded claim — split
+    the subsystem, or move files out of its set), and the
+    deliberate raise standing beside it as the named
+    exception, its mechanics unchanged."""
+    lines: list[str] = []
+    for name, frm, to in moves:
+        if frm is None:
+            lines.append(
+                f"{rel}: the component {name} is a new baseline "
+                f"entry at {to} bytes — a new entry is an upward "
+                "move, and baselines only ever move down. The "
+                "remedy is to bring the subsystem's total down "
+                "(split the subsystem, or move files out of its "
+                "set); the exception is a deliberate raise, "
+                "recorded in this same save with --allow-raise "
+                "\"<reason>\" --raise-issue #<issue>."
+            )
+        else:
+            lines.append(
+                f"{rel}: the component {name} would rise "
+                f"{frm} -> {to} bytes in this re-save — "
+                "baselines only ever move down. The remedy is "
+                "to bring the subsystem's total within its "
+                "recorded claim (split the subsystem, or move "
+                "files out of its set); the exception is a "
+                "deliberate raise, recorded in this same save "
+                "with --allow-raise \"<reason>\" "
+                "--raise-issue #<issue>."
+            )
+    return lines
+
+
+def _component_baseline_fields(
+    fields: dict,
+    standing: dict,
+    new: dict,
+    grown: dict,
+    stale: dict,
+) -> dict:
+    """The component tier's baseline fields: the standing
+    totals counted, the new and grown counted together as
+    unbaselined, the stale records counted — the dupe half's
+    field shape, for totals."""
+    return {
+        **fields,
+        "components_baselined": len(standing),
+        "components_unbaselined": len(new) + len(grown),
+        "components_stale": len(stale),
+    }
+
+
+def _component_baseline_lines(
+    check: str,
+    rel: str,
+    recorded: dict[str, int],
+    standing: dict[str, int],
+    new: dict[str, int],
+    grown: dict[str, int],
+    stale: dict[str, int],
+    current: dict[str, int],
+) -> list[str]:
+    """The ratchet's report lines for a baseline's component
+    records, mirroring the dupe half's rows: the component is
+    named, never a path — the total is the entry."""
+    lines = [
+        f"baseline components: {rel} records {len(recorded)} "
+        f"component total(s); {len(standing)} stand as recorded"
+    ]
+    for name, total in sorted(new.items(), key=lambda row: (-row[1], row[0])):
+        lines.append(
+            f"COMPONENT-NEW\t{total}\t{name} — a declared "
+            "component's total is not in the baseline"
+        )
+    for name, total in sorted(grown.items(), key=lambda row: (-row[1], row[0])):
+        lines.append(
+            f"COMPONENT-GREW\t{total}\t{name} — the baseline "
+            f"records {recorded[name]} bytes; growth on a "
+            "banked total is new debt"
+        )
+    for name, banked in sorted(stale.items()):
+        now = current.get(name)
+        now_desc = f"{now} bytes" if now is not None else "no longer declared"
+        lines.append(
+            f"COMPONENT-STALE\t{name} — the baseline records "
+            f"{banked} bytes, the component now stands at {now_desc}"
         )
     if new or grown or stale:
         lines.append(
@@ -1049,10 +1335,10 @@ def _parse_size_records_text(
 ) -> tuple[dict[str, int] | None, dict[str, dict] | None, str]:
     """({path: bytes} | None, {path: record} | None, problem)
     for baseline text read from somewhere other than the tree
-    (a git ref, for the base check). Dupe records are skipped
-    — the base check judges size entries only, as the pawl
-    did; anything else unreadable is a problem in plain
-    words, on the loaders' reasoning."""
+    (a git ref, for the base check). Dupe and component
+    records are skipped — the base check judges size entries
+    only, as the pawl did; anything else unreadable is a
+    problem in plain words, on the loaders' reasoning."""
     try:
         data = json.loads(text)
     except ValueError as exc:
@@ -1065,7 +1351,9 @@ def _parse_size_records_text(
     entries: dict[str, int] = {}
     records: dict[str, dict] = {}
     for index, entry in enumerate(data):
-        if isinstance(entry, dict) and "path" not in entry and "dupe" in entry:
+        if isinstance(entry, dict) and "path" not in entry and (
+            "dupe" in entry or "component" in entry
+        ):
             continue
         if (
             not isinstance(entry, dict)
@@ -1316,29 +1604,33 @@ def _git_lines(root: Path, args: list[str]) -> tuple[int, str]:
 
 def _baseline_records_at(
     root: Path, ref: str, rel: str
-) -> tuple[dict[str, dict], dict[str, dict]]:
+) -> tuple[dict[str, dict], dict[str, dict], dict[str, dict]]:
     """The raw baseline records standing at one git ref — no
     records when the file does not stand at the ref."""
     code, text = _git_lines(root, ["show", f"{ref}:{rel}"])
     if code != 0:
-        return {}, {}
+        return {}, {}, {}
     return _prior_records_from_text(text)
 
 
 def landing_claims(
     root: Path, rel: str, ref: str
-) -> tuple[list[tuple[dict[str, dict], dict[str, dict]]] | None, str]:
+) -> tuple[
+    list[tuple[dict[str, dict], dict[str, dict], dict[str, dict]]] | None,
+    str,
+]:
     """(claims, problem) for a landing derivation of the
     baseline at rel against the incoming ref: claims is the
-    three (size records, dupe records) pairs a merge is made
-    of, in base / ours / theirs order — the baseline at the
-    merge base of HEAD and ref, at HEAD, and at ref. A
-    version where the baseline does not stand contributes no
-    records. A problem means the derivation cannot read its
-    claims and must refuse rather than guess: git unrunnable,
-    the ref or HEAD unresolvable, or no merge base standing
-    between them (two histories that share no ancestor have
-    no claims in common to derive from)."""
+    three (size records, dupe records, component records)
+    triples a merge is made of, in base / ours / theirs
+    order — the baseline at the merge base of HEAD and ref,
+    at HEAD, and at ref. A version where the baseline does
+    not stand contributes no records. A problem means the
+    derivation cannot read its claims and must refuse rather
+    than guess: git unrunnable, the ref or HEAD unresolvable,
+    or no merge base standing between them (two histories
+    that share no ancestor have no claims in common to derive
+    from)."""
     code, _ = _git_lines(
         root, ["rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"]
     )
@@ -1387,7 +1679,7 @@ def landing_claims(
 
 
 def _landing_size_moves(
-    claims: list[tuple[dict[str, dict], dict[str, dict]]],
+    claims: list[tuple[dict[str, dict], dict[str, dict], dict[str, dict]]],
     over: dict[str, int],
 ) -> list[tuple[str, int | None, int]]:
     """[(path, from, to)] — the upward moves a landing
@@ -1401,7 +1693,7 @@ def _landing_size_moves(
     moves: list[tuple[str, int | None, int]] = []
     for path in sorted(over):
         records = [
-            sizes[path] for sizes, _dupes in claims if path in sizes
+            sizes[path] for sizes, _dupes, _comps in claims if path in sizes
         ]
         if not records:
             moves.append((path, None, over[path]))
@@ -1415,8 +1707,53 @@ def _landing_size_moves(
     return moves
 
 
+def _landing_component_moves(
+    claims: list[tuple[dict[str, dict], dict[str, dict], dict[str, dict]]],
+    totals: dict[str, int],
+) -> list[tuple[str, int | None, int]]:
+    """[(name, from, to)] — the component tier's landing
+    moves (issue #748): the size moves' shape over the
+    claims' component records — every measured total no
+    version recorded, and every total measured above the
+    greatest total any version recorded for it."""
+    moves: list[tuple[str, int | None, int]] = []
+    for name in sorted(totals):
+        records = [
+            comps[name] for _sizes, _dupes, comps in claims if name in comps
+        ]
+        if not records:
+            moves.append((name, None, totals[name]))
+            continue
+        recorded = [_recorded_size(record) for record in records]
+        if any(size is None for size in recorded):
+            continue
+        claimed = max(size for size in recorded if size is not None)
+        if totals[name] > claimed:
+            moves.append((name, claimed, totals[name]))
+    return moves
+
+
+def _claims_component_totals(
+    claims: list[tuple[dict[str, dict], dict[str, dict], dict[str, dict]]],
+) -> dict[str, int]:
+    """{component: bytes} — the totals a landing derivation
+    carries forward when the save owns no components (a
+    caller that judges none, as the Godot cap does): each
+    component any version recorded, at the greatest total
+    any version recorded for it. A record whose size cannot
+    be read carries nothing — the strict loaders refuse
+    such a file before any derivation stands on it."""
+    totals: dict[str, int] = {}
+    for _sizes, _dupes, comps in claims:
+        for name, record in comps.items():
+            size = _recorded_size(record)
+            if size is not None:
+                totals[name] = max(size, totals.get(name, size))
+    return totals
+
+
 def _landing_dupe_moves(
-    claims: list[tuple[dict[str, dict], dict[str, dict]]],
+    claims: list[tuple[dict[str, dict], dict[str, dict], dict[str, dict]]],
     dupes: dict[str, list[str]],
 ) -> list[tuple[str, list[str] | None, list[str]]]:
     """[(basename, from, to)] — the dupe half of the landing
@@ -1427,7 +1764,7 @@ def _landing_dupe_moves(
     for base in sorted(dupes):
         records = [
             dupe_records[base]
-            for _sizes, dupe_records in claims
+            for _sizes, dupe_records, _comps in claims
             if base in dupe_records
         ]
         if not records:
@@ -1446,7 +1783,7 @@ def _landing_dupe_moves(
 
 
 def _landing_carry(
-    claims: list[tuple[dict[str, dict], dict[str, dict]]],
+    claims: list[tuple[dict[str, dict], dict[str, dict], dict[str, dict]]],
     kind: str,
     name: str,
 ) -> tuple[dict, list]:
@@ -1457,31 +1794,42 @@ def _landing_carry(
 
     The fullest claim's record is the operative one — the
     record standing at the greatest judged value (a size
-    entry's recorded bytes, a dupe's recorded path count;
-    ties break toward ours, the branch being landed, over
-    theirs, over the base) — so its value wins where two
-    records set the same key; a key standing on only one
-    side's record is kept regardless. Raise records ride in
-    base / ours / theirs order, deduped by their canonical
-    form: every landing's record survives, once."""
+    entry's recorded bytes, a dupe's recorded path count, a
+    component's recorded total; ties break toward ours, the
+    branch being landed, over theirs, over the base) — so
+    its value wins where two records set the same key; a key
+    standing on only one side's record is kept regardless.
+    Raise records ride in base / ours / theirs order, deduped
+    by their canonical form: every landing's record
+    survives, once."""
     indexed: list[tuple[int, int, dict]] = []
-    for order, (sizes, dupe_records) in enumerate(claims):
-        source = sizes if kind == "path" else dupe_records
+    for order, (sizes, dupe_records, comp_records) in enumerate(claims):
+        source = (
+            sizes
+            if kind == "path"
+            else dupe_records
+            if kind == "dupe"
+            else comp_records
+        )
         record = source.get(name)
         if record is None:
             continue
-        if kind == "path":
-            judged = _recorded_size(record)
-            weight = judged if judged is not None else -1
-        else:
+        if kind == "dupe":
             paths = _recorded_paths(record)
             weight = len(paths) if paths is not None else -1
+        else:
+            judged = _recorded_size(record)
+            weight = judged if judged is not None else -1
         preference = (0, 2, 1)[order]
         indexed.append((weight, preference, record))
     if not indexed:
         return {}, []
     judged_keys = (
-        {"path", "bytes"} if kind == "path" else {"dupe", "paths"}
+        {"path", "bytes"}
+        if kind == "path"
+        else {"dupe", "paths"}
+        if kind == "dupe"
+        else {"component", "bytes"}
     )
     primary = max(indexed, key=lambda item: (item[0], item[1]))[2]
     extras: dict = {}
@@ -1494,8 +1842,14 @@ def _landing_carry(
             extras[key] = value
     raises: list = []
     seen: set[str] = set()
-    for sizes, dupe_records in claims:
-        source = sizes if kind == "path" else dupe_records
+    for sizes, dupe_records, comp_records in claims:
+        source = (
+            sizes
+            if kind == "path"
+            else dupe_records
+            if kind == "dupe"
+            else comp_records
+        )
         record = source.get(name)
         if record is None:
             continue
@@ -1509,7 +1863,7 @@ def _landing_carry(
 
 def _claims_from_payload(
     payload: list,
-) -> list[tuple[dict[str, dict], dict[str, dict]]]:
+) -> list[tuple[dict[str, dict], dict[str, dict], dict[str, dict]]]:
     """The claims a landed payload itself makes, in the
     landing derivation's claims shape: the payload's records
     standing as all three versions. Deriving against these
@@ -1517,13 +1871,18 @@ def _claims_from_payload(
     idempotence verification's second pass."""
     sizes: dict[str, dict] = {}
     dupes: dict[str, dict] = {}
+    components: dict[str, dict] = {}
     for record in payload:
         key = _entry_key(record)
         if key is None:
             continue
         kind, name = key
-        (sizes if kind == "path" else dupes)[name] = record
-    return [(sizes, dupes), (sizes, dupes), (sizes, dupes)]
+        target = (
+            sizes if kind == "path" else dupes if kind == "dupe" else components
+        )
+        target[name] = record
+    triple = (sizes, dupes, components)
+    return [triple, triple, triple]
 
 
 def _landing_idempotence_defect(
@@ -1568,17 +1927,22 @@ def _landing_idempotence_defect(
 
 def _landing_size_payload(
     rel: str,
-    claims: list[tuple[dict[str, dict], dict[str, dict]]],
+    claims: list[tuple[dict[str, dict], dict[str, dict], dict[str, dict]]],
     over: dict[str, int],
     allowance: tuple[str, str] | None = None,
     *,
+    components: dict[str, int] | None = None,
     verify: bool = True,
 ) -> tuple[list | None, list[str], list[str]]:
     """(payload, refusal lines, defect lines) — the landing
     derivation of a size baseline, computed without writing:
     each entry judged against the union of the claims (see
     the section header), its carried keys and raise records
-    the union of what the versions carried. When the payload
+    the union of what the versions carried. The component
+    tier's records derive the same way (issue #748): the
+    totals the save owns — or, when it owns none, the totals
+    the claims themselves carry, carried forward at their
+    greatest claimed value. When the payload
     is None exactly one line list is non-empty: the refusal
     lines for an upward move beyond every claim (the standing
     never-up words, or the malformed allowance's problem), or
@@ -1586,14 +1950,23 @@ def _landing_size_payload(
     — verified here, before anything is written, by deriving
     the payload again against itself as its claims and
     requiring the same payload back."""
+    totals = (
+        components
+        if components is not None
+        else _claims_component_totals(claims)
+    )
     moves = _landing_size_moves(claims, over)
-    if moves:
+    component_moves = _landing_component_moves(claims, totals)
+    if moves or component_moves:
         if allowance is None:
-            return None, _raise_refusal_lines(rel, moves, []), []
+            return None, _raise_refusal_lines(
+                rel, moves, []
+            ) + _component_refusal_lines(rel, component_moves), []
         problem = _allowance_problem(allowance)
         if problem:
             return None, [problem], []
     moved = {path: (frm, to) for path, frm, to in moves}
+    moved_components = {name: (frm, to) for name, frm, to in component_moves}
     payload = []
     for path in sorted(over):
         extras, raises = _landing_carry(claims, "path", path)
@@ -1605,9 +1978,23 @@ def _landing_size_payload(
         if raises:
             record[RAISES_KEY] = raises
         payload.append(record)
+    for name in sorted(totals):
+        extras, raises = _landing_carry(claims, "component", name)
+        record = {"component": name, "bytes": totals[name]}
+        record.update(extras)
+        if name in moved_components:
+            frm, to = moved_components[name]
+            raises = [*raises, _raise_record(frm, to, allowance)]
+        if raises:
+            record[RAISES_KEY] = raises
+        payload.append(record)
     if verify:
         second, refused, defect = _landing_size_payload(
-            rel, _claims_from_payload(payload), over, verify=False
+            rel,
+            _claims_from_payload(payload),
+            over,
+            components=components,
+            verify=False,
         )
         if refused or defect or second is None:
             return None, [], [
@@ -1628,15 +2015,17 @@ def _write_size_baseline_at_landing(
     root: Path,
     rel: str,
     over: dict[str, int],
-    claims: list[tuple[dict[str, dict], dict[str, dict]]],
+    claims: list[tuple[dict[str, dict], dict[str, dict], dict[str, dict]]],
     allowance: tuple[str, str] | None = None,
+    *,
+    components: dict[str, int] | None = None,
 ) -> tuple[list[str], list[str]]:
     """Write the merged tree's measured over map as the
     baseline at rel, derived at landing: (refusal lines,
     defect lines) — both empty means the file was written,
     the derivation verified idempotent before it wrote."""
     payload, refusal, defect = _landing_size_payload(
-        rel, claims, over, allowance
+        rel, claims, over, allowance, components=components
     )
     if payload is None:
         return refusal, defect
@@ -1646,29 +2035,41 @@ def _write_size_baseline_at_landing(
 
 def _landing_cap_payload(
     rel: str,
-    claims: list[tuple[dict[str, dict], dict[str, dict]]],
+    claims: list[tuple[dict[str, dict], dict[str, dict], dict[str, dict]]],
     over: dict[str, int],
     dupes: dict[str, list[str]],
     allowance: tuple[str, str] | None = None,
     *,
+    components: dict[str, int] | None = None,
     verify: bool = True,
 ) -> tuple[list | None, list[str], list[str]]:
     """(payload, refusal lines, defect lines) — the cap
     writer's landing derivation, computed without writing:
     the size half as in _landing_size_payload, the dupe half
     judged against the union of the paths any version
-    recorded, the whole verified idempotent the same way
+    recorded, the component tier's records derived from the
+    totals the save owns (or the claims' own totals, carried
+    forward), the whole verified idempotent the same way
     before anything is written."""
+    totals = (
+        components
+        if components is not None
+        else _claims_component_totals(claims)
+    )
     size_moves = _landing_size_moves(claims, over)
     dupe_moves = _landing_dupe_moves(claims, dupes)
-    if size_moves or dupe_moves:
+    component_moves = _landing_component_moves(claims, totals)
+    if size_moves or dupe_moves or component_moves:
         if allowance is None:
-            return None, _raise_refusal_lines(rel, size_moves, dupe_moves), []
+            return None, _raise_refusal_lines(
+                rel, size_moves, dupe_moves
+            ) + _component_refusal_lines(rel, component_moves), []
         problem = _allowance_problem(allowance)
         if problem:
             return None, [problem], []
     moved_sizes = {path: (frm, to) for path, frm, to in size_moves}
     moved_dupes = {base: (frm, to) for base, frm, to in dupe_moves}
+    moved_components = {name: (frm, to) for name, frm, to in component_moves}
     payload = []
     for path in sorted(over):
         extras, raises = _landing_carry(claims, "path", path)
@@ -1690,9 +2091,24 @@ def _landing_cap_payload(
         if raises:
             record[RAISES_KEY] = raises
         payload.append(record)
+    for name in sorted(totals):
+        extras, raises = _landing_carry(claims, "component", name)
+        record = {"component": name, "bytes": totals[name]}
+        record.update(extras)
+        if name in moved_components:
+            frm, to = moved_components[name]
+            raises = [*raises, _raise_record(frm, to, allowance)]
+        if raises:
+            record[RAISES_KEY] = raises
+        payload.append(record)
     if verify:
         second, refused, defect = _landing_cap_payload(
-            rel, _claims_from_payload(payload), over, dupes, verify=False
+            rel,
+            _claims_from_payload(payload),
+            over,
+            dupes,
+            components=components,
+            verify=False,
         )
         if refused or defect or second is None:
             return None, [], [
@@ -1714,8 +2130,10 @@ def _write_cap_baseline_at_landing(
     rel: str,
     over: dict[str, int],
     dupes: dict[str, list[str]],
-    claims: list[tuple[dict[str, dict], dict[str, dict]]],
+    claims: list[tuple[dict[str, dict], dict[str, dict], dict[str, dict]]],
     allowance: tuple[str, str] | None = None,
+    *,
+    components: dict[str, int] | None = None,
 ) -> tuple[list[str], list[str]]:
     """Write the merged tree's measured over map and dupe
     map as the baseline at rel, derived at landing:
@@ -1723,7 +2141,7 @@ def _write_cap_baseline_at_landing(
     file was written, the derivation verified idempotent
     before it wrote."""
     payload, refusal, defect = _landing_cap_payload(
-        rel, claims, over, dupes, allowance
+        rel, claims, over, dupes, allowance, components=components
     )
     if payload is None:
         return refusal, defect
