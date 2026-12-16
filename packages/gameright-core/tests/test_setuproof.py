@@ -391,11 +391,12 @@ class RunTests(unittest.TestCase):
         self.assertIn(("prove", "deps"), heads)
         # The lookups run on the session's named choices,
         # with --root appended (their commands declare one);
-        # deps declares none and takes none.
+        # deps declares one too (issue #856: the tree's carried
+        # manifest is judged), and takes the tree's.
         self.assertIn(["look", "xref", "app", "--root", str(root)], calls)
         self.assertIn(
             ["look", "context", "routing", "--root", str(root)], calls)
-        self.assertIn(["prove", "deps"], calls)
+        self.assertIn(["prove", "deps", "--root", str(root)], calls)
         self.assertIn("reads proved", text)
         parsed = setupproof.parse_block(
             (root / "SETUP_NOTES.md").read_text(encoding="utf-8"))
