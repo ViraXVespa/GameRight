@@ -70,7 +70,15 @@ surfaces carry pointers to this page.
   from, and are not imported: GameRight's tier banks each
   subsystem's total in the size baselines and judges it
   under the baselines' own ratchet, with no declared
-  component limit and no tree cap. Its conductor's route
+  component limit and no tree cap. Its test stage's
+  run discipline is thanked separately, as the prove
+  umbrella's selection now stands on it (issue #747): an
+  always-run set, a reached set selected for the change,
+  one identical rerun of a failure with a pass on rerun
+  named flaky, and reds that are red on main too carried
+  rather than taxed — rebuilt here over the tree's own
+  derived code map in place of ADE's hand-kept header
+  graph, and with no fixed-step climb. Its conductor's route
   table — every stop the board walk returns routed to a
   disposition, the route checked against the stops the
   driver can return — is the prior art for the flow

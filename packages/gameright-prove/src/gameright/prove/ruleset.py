@@ -75,10 +75,12 @@ PROVE_CHECK_NAMES = (
 # limit and its tiers. A tree's ruleset overrides entries per
 # check — it can disable a check, replace its trigger with `when`
 # path patterns, reclass its failures, retune the docs-size
-# limit, declare docs-size tiers (issue #279), and declare
-# docs-size components for the size checks' component tier
-# (issue #748; file-cap's components live in design/routes.yaml,
-# beside its file types).
+# limit, declare docs-size tiers (issue #279), denominate a
+# check always-run (issue #747: the tree's always-run set — the
+# check runs on every change set, its trigger no longer deciding),
+# and declare docs-size components for the size checks'
+# component tier (issue #748; file-cap's components live in
+# design/routes.yaml, beside its file types).
 DEFAULT_PROVE_RULES: dict[str, dict] = {
     "script-cap": {"classes": ()},
     "gd-load": {"classes": ()},
@@ -105,6 +107,7 @@ _RULE_ENTRY_KEYS = (
     "limit",
     "tiers",
     "allow",
+    "always",
     "components",
 )
 
@@ -142,6 +145,7 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
         "limit": DEFAULT_PROVE_RULES[name].get("limit"),
         "tiers": tuple(DEFAULT_PROVE_RULES[name].get("tiers", ())),
         "allow": (),
+        "always": False,
         "components": tuple(DEFAULT_PROVE_RULES[name].get("components", ())),
     }
     if not isinstance(spec, dict):
@@ -149,8 +153,8 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
             f"{PROVE_RULES_FILE}: the entry for check {name!r} is "
             f"{spec!r}, not a mapping of settings — write it as a "
             "mapping (enabled / when / classes / limit / tiers / "
-            "allow / components), or as an empty entry to keep "
-            "the defaults"
+            "allow / always / components), or as an empty entry "
+            "to keep the defaults"
         )
     for key in spec:
         if key not in _RULE_ENTRY_KEYS:
@@ -158,7 +162,7 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
                 f"{PROVE_RULES_FILE}: check {name!r} declares "
                 f"{key!r}, which is not a prove-rules setting (the "
                 "settings are enabled, when, classes, limit, tiers, "
-                "allow, components)"
+                "allow, always, components)"
             )
     if "enabled" in spec:
         raw = str(spec["enabled"]).strip().lower()
@@ -168,6 +172,14 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
                 f"to {spec['enabled']!r} — write true or false"
             )
         entry["enabled"] = raw == "true"
+    if "always" in spec:
+        raw = str(spec["always"]).strip().lower()
+        if raw not in ("true", "false"):
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} sets always "
+                f"to {spec['always']!r} — write true or false"
+            )
+        entry["always"] = raw == "true"
     if "when" in spec:
         when = spec["when"]
         if not isinstance(when, list) or not all(
@@ -405,12 +417,14 @@ def prove_ruleset(root: Path) -> tuple[dict | None, str]:
 
     The ruleset is the default ruleset with the file's per-check
     overrides merged over it, keyed by check name; each entry is
-    {enabled, when, classes, limit, tiers, allow, components}
-    (when/limit
+    {enabled, when, classes, limit, tiers, allow, always,
+    components} (when/limit
     None when the check or the file does not set them; tiers is
     docs-size's declared tier tuple, empty when undeclared;
     allow is diff-drift's confessed file|symbol pairs, empty
-    when undeclared; components is docs-size's declared
+    when undeclared; always is the check's always-run
+    denomination, False unless the tree declares it — issue
+    #747; components is docs-size's declared
     component tuple for the component tier, empty when
     undeclared). ruleset is None
     when the tree

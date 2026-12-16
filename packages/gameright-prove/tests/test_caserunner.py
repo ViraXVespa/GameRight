@@ -237,13 +237,20 @@ class UmbrellaTests(unittest.TestCase):
         self.assertEqual(found.fields.get("cases_run", 0), 0)
         write(root, "src/combat/guard.gd", "extends Node\n# touched\n")
         found = prove_diff(root)
-        self.assertEqual(found.fields["cases_run"], 1)
+        # guard by its route; stale-refs beside it by the
+        # reached set (issue #747): it covers combat, and
+        # the change set carries a path inside that area —
+        # before the reached set, its status route alone
+        # could select it.
+        self.assertEqual(found.fields["cases_run"], 2)
         self.assertEqual(found.fields["cases_failed"], 0)
         body = "\n".join(found.lines)
         self.assertIn("case guard: PASS", body)
+        self.assertIn("case stale-refs: PASS", body)
+        self.assertIn("reached through their areas (combat)", body)
         rows, _ = read_ledger(root)
         assert rows is not None
-        self.assertEqual([row.case for row in rows], ["guard"])
+        self.assertEqual([row.case for row in rows], ["guard", "stale-refs"])
 
     def test_deletion_routes_the_status_case(self):
         root = git_tree(self.DECL)
@@ -252,9 +259,17 @@ class UmbrellaTests(unittest.TestCase):
         self.assertIn("case stale-refs: PASS", "\n".join(found.lines))
 
     def test_failing_case_fails_the_umbrella(self):
-        decl = self.DECL.replace("pass_result.py", "fail_result.py")
-        root = git_tree(decl)
+        # The change itself introduces the failure: the
+        # committed script passes, the working tree's edit
+        # breaks it. (A red that already stands at the base
+        # is carried instead — the discipline's other half,
+        # pinned in test_prove_selection.)
+        root = git_tree(self.DECL)
         write(root, "src/combat/guard.gd", "extends Node\n# touched\n")
+        write(
+            root, "tools/pass_result.py",
+            "import sys\nprint('RESULT FAIL the thing broke')\nsys.exit(1)\n",
+        )
         found = prove_diff(root)
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["cases_failed"], 1)

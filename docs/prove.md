@@ -532,6 +532,14 @@ same subset discipline as `design/routes.yaml`). The file's
 check, or an empty entry, keeps its default. Each entry takes:
 
 - `enabled: false` — the check never runs under the umbrella.
+- `always: true` — the check stands in the tree's always-run
+  set (issue #747): it runs on every umbrella run, whatever
+  the change set carries, the trigger — built-in or `when` —
+  no longer deciding. `enabled: false` still stands it down,
+  and gd-load still needs the umbrella's `--gates` switch on
+  top: `always` is a selection denomination, not the
+  operator's say-so for a runtime gate. The run's face names
+  the always-run checks it selected.
 - `when: [patterns]` — replaces the check's built-in trigger with
   fnmatch path patterns over the changed paths (`*` spans
   folders, as in the demo). gd-load keeps the umbrella's
@@ -757,10 +765,14 @@ and its value. Each case names:
 - `covers: [areas]` — the `design/code-map.md` systems-table
   areas the case stands for. An area the code map does not
   declare is a refusal, not a finding: the declaration and
-  the map disagree about the tree's own vocabulary.
+  the map disagree about the tree's own vocabulary. The
+  areas are also a route (the reached set, below): a change
+  set carrying a path inside an area selects every case
+  covering that area, beside the cases' own routes.
 - `when: [patterns]` — the case's route: fnmatch patterns
   over the tree's paths, `*` spanning folders. `when: ["*"]`
-  is the always class. A case with no route at all is not a
+  is the always class: it fires on every change set, the
+  empty one included. A case with no route at all is not a
   refusal — it is a coverage finding (below).
 - `when_status: [D, R]` — git-status triggers for changes no
   path pattern can name: `D` a deletion, `R` a rename.
@@ -837,7 +849,20 @@ The umbrella runs the cases beside the built-in checks
 (issue #545, slice S2). Over the same change set it selects
 the built-ins from, a case is selected by its own route — a
 `when` pattern matching a changed path, or a `when_status`
-trigger the change set carries — and the selected cases run
+trigger the change set carries — by the always class (a
+route carrying the bare `*`), or by the reached set (issue
+#747): the tree's code map says which area each path in the
+tree belongs to, so the change set's paths name their
+areas, and every case covering a reached area is selected
+beside the routed ones. The map's coverage is its own —
+a listed file, or a folder tick claiming every path under
+it — read exactly, never by spelling tolerance, and by
+path rather than by existence: a deleted file's path still
+names its area, and the cases standing for the area a
+change removed code from are exactly the ones the change
+must answer to. A tree with no readable code map reaches
+nothing; the map's own check names that defect on its own
+surface. The selected cases run
 after the checks, in declaration order, with `exclusive`
 cases serialized last. One named case also runs alone,
 whatever the change set selects:
@@ -873,6 +898,29 @@ launch. Nothing about the shot protocol or the flow format
 changes: the adapter is a caller of the shot machinery,
 not a second flow system.
 
+Two more pieces of the run discipline stand over the
+outcomes (issue #747, the borrowable core of Atlas ADE's
+test stage). A failed case is rerun once, identically —
+the same case, the same fingerprint, the same tree — and
+a pass on the rerun is the recorded outcome, marked
+**flaky** on its row and on the run's face: the case did
+not pass clean, and the record says so rather than
+dressing the rerun as a first-try pass. A failure that
+stands the rerun is probed against the change set's base
+— the merge-base of an `A...B` range, `A` of an `A..B`
+range, `HEAD` for the working tree — in a scratch
+worktree checkout the umbrella makes for the probe and
+removes after it: a failure there too is red on main,
+marked on its row and **carried** by the run — counted
+apart (`cases_carried`), never in the run's failure tally
+and never in its failure classes — because the change did
+not make it and is not taxed with it. The row's verdict
+stands FAIL: the case is red, and the record does not
+pretend otherwise. A probe that cannot be taken — no
+resolvable base, a case that cannot be fingerprinted or
+started there — carries nothing: the failure stands
+taxed, exactly as it did before the discipline.
+
 Every outcome is appended to the tree's verdict ledger,
 `design/prove-ledger.jsonl` — one JSON row per outcome
 naming the case, the verdict, the judge kind, the judging
@@ -885,7 +933,10 @@ classes the verdict carried: the classes ride on the
 verdict itself (issue #545, slice S4), so coverage's
 standing-fail reason names them from the record and the
 umbrella's `failed_classes` aggregate joins them beside
-the ruleset checks' own. Each row also carries the case's
+the ruleset checks' own. Since the run discipline landed
+a row also carries its mark, where the discipline made
+one — flaky or red-on-main; rows written before it carry
+no mark and read as unmarked. Each row also carries the case's
 **fingerprint**: a hash over its declaration, the bytes of
 its inputs (the files its `when` patterns match — or the
 whole tree, for a case with no path patterns), and its

@@ -56,7 +56,16 @@ tree, with no Godot runtime:
                 built-in checks, judged and recorded in the
                 verdict ledger, a failed case's classes joining
                 the run's aggregate; --case runs one named case
-                alone (issue #545, slices S2/S4)
+                alone (issue #545, slices S2/S4). The run
+                discipline (issue #747) stands over the
+                selection: an always-run set denominated per
+                tree (a ruleset entry's `always`; a case
+                route carrying the bare `*`), the reached set
+                derived from the tree's code map over the
+                diff, one identical rerun of a failed case
+                with a pass on rerun recorded as flaky on its
+                ledger row, and reds that stand at the change
+                set's base carried rather than taxed
 
 The prove group's Godot half lives in the Godot toolset
 (``gameright.godot``, step 5): ``script-cap`` and the godot-qa
@@ -97,7 +106,10 @@ artefact and its rendered-text extraction half, issue #640),
 and staleness), ``casederive`` (case derivation and the
 universe the declared and derived cases compose) and
 ``caserunner`` / ``caseexec`` (case
-selection, execution and judging), and ``triage`` /
+selection, execution and judging), ``casereach`` (the
+reached set — the cases the tree's code map reaches from
+a change set, and the code-map coverage it is derived
+from; the run discipline of issue #747), and ``triage`` /
 ``triagereport`` (the prove failures' speciation — the
 retired triage-prove-failures skill's protocol performed as
 machinery, issue #728). This module is
@@ -254,6 +266,7 @@ from .casecoverage import (
 from .caseledger import (
     PROVE_LEDGER_FILE,
     CASE_VERDICTS,
+    CASE_MARKS,
     LedgerRow,
     append_rows,
     case_fingerprint,
@@ -273,6 +286,11 @@ from .caserunner import (
     outcome_lines,
     plan_cases,
     run_one_case,
+)
+from .casereach import (
+    code_map_coverage,
+    reached_areas,
+    reached_cases,
 )
 from .diffprove import (
     _godot_tool,
