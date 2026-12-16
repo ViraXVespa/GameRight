@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 153 commands · sha256: cc7f392730c37ac6bcc19452f4e07564d18556a8e7344fc0dbdc22a1010b43b9
+Producer: gameright 0.3.2 · registry: 154 commands · sha256: 7bade6a2b401b1e2e5a0796a027c69036e1414e8aa3c4d3cfed6246bbfdffbaa
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -252,6 +252,7 @@ Arguments:
 - `--allow-raise` (option, str) — With --save-baseline: authorise the re-save's upward moves (a raised entry, a new entry) as deliberate; the reason is recorded on each raised entry beside its --raise-issue.
 - `--raise-issue` (option, str) — With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry.
 - `--baseline-base` (option, str) — Also judge the standing baseline against its version at this git ref: an entry that rose since the ref without a raise record standing on it fails the run.
+- `--change-base` (option, str) — Judge the change against the baseline as it stands at this git ref instead of the working file (issue #873): the working file is read only as claims — an upward claim applies where its raise records chain from the ref's value to the claimed value — new and grown debt against the ref's baseline fails, and stale is reported, never taxed, because it banks at landing. The change judgement joins no save, no --baseline-base and no --limit slice.
 - `--dupes` (flag) — Run the repeated-sentence sweep over the same doc set instead of the size sweep (--limit and --all do not apply).
 - `--min-chars` (option, int, default 60) — --dupes: minimum normalized sentence length to compare (default 60).
 - `--allow` (option, str) — --dupes: allow file naming the confessed repeats (default design/doc-dupes-allow.json).
@@ -305,6 +306,7 @@ Arguments:
 - `--allow-raise` (option, str) — With --save-baseline: authorise the re-save's upward moves (a raised entry, a new entry, a dupe at more paths) as deliberate; the reason is recorded on each raised entry beside its --raise-issue.
 - `--raise-issue` (option, str) — With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry.
 - `--baseline-base` (option, str) — Also judge the standing baseline against its version at this git ref: an entry that rose since the ref without a raise record standing on it fails the run.
+- `--change-base` (option, str) — Judge the change against the baseline as it stands at this git ref instead of the working file (issue #873): the working file is read only as claims — an upward claim applies where its raise records chain from the ref's value to the claimed value — new and grown debt against the ref's baseline fails, and stale is reported, never taxed, because it banks at landing. The change judgement joins no save, no --baseline-base and no --type/--limit slice.
 
 ### `gameright prove gd-load`
 
@@ -359,6 +361,7 @@ Arguments:
 - `--timeout` (option, int, default 120) — Seconds allowed per selftest when selftests are selected (default 120).
 - `--gates` (flag) — Also run the Godot-runtime gate gd-load over the changed scripts.
 - `--baseline-base` (option, str) — Judge each selected baseline check's (docs-size / file-cap / script-cap) standing baseline against its version at this git ref, overriding any per-check baseline-base the tree's prove ruleset declares (issue #828).
+- `--change-base` (option, str) — Judge each selected baseline check (docs-size / file-cap / script-cap) as a change against the baseline at this git ref (issue #873), overriding any per-check change-base the tree's prove ruleset declares: the working baseline files are read only as claims, new and grown debt against the ref's baselines fails, and stale is reported, never taxed, because it banks at landing.
 - `--case` (option, str) — Run only this one prove case by name — declared in design/prove_cases.yaml, or derived from the shot flows on disk (shot-<flow>) — whatever the change set selects: one case, one verdict, recorded in the ledger.
 
 ### `gameright prove script-cap`
@@ -375,6 +378,7 @@ Arguments:
 - `--allow-raise` (option, str) — With --save-baseline: authorise the re-save's upward moves (a raised entry, a new entry, a dupe at more paths) as deliberate; the reason is recorded on each raised entry beside its --raise-issue.
 - `--raise-issue` (option, str) — With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry.
 - `--baseline-base` (option, str) — Also judge the standing baseline against its version at this git ref: an entry that rose since the ref without a raise record standing on it fails the run.
+- `--change-base` (option, str) — Judge the change against the baseline as it stands at this git ref instead of the working file (issue #873): the working file is read only as claims — an upward claim applies where its raise records chain from the ref's value to the claimed value — new and grown debt against the ref's baseline fails, and stale is reported, never taxed, because it banks at landing. The change judgement joins no save, no --baseline-base and no --limit slice.
 
 ### `gameright prove selftests`
 
@@ -1126,6 +1130,15 @@ Arguments:
 - `--remove` (option, str) — Patch: comma-separated listed paths to remove from the row.
 - `--rename` (option, str) — Patch: comma-separated old=new path renames within the row.
 - `--dry-run` (flag) — Patch/sync: print what would change; write nothing.
+
+### `gameright doc drift`
+
+Restated-fact drift guard: judge the facts the tree declares in design/drift.toml — a value, a set, a byte-identical copy, or relative links, each restated in more than one home — and fail naming both statements and their homes when the restatements disagree.
+
+Arguments:
+
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
+- `--file` (option, str) — Declarations file, relative to the root (default: design/drift.toml).
 
 ### `gameright doc mcp`
 

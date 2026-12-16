@@ -9,7 +9,10 @@ surfaces the tree actually carries, and writes
 ``.github/workflows/gameright.yml`` with a job per wired surface.
 Each job installs the latest published gameright at run time
 (issue #392) and reports the version it resolved before its
-check runs — provenance replaces the pin.
+check runs — provenance replaces the pin. The harness's own
+tree is the exception (issue #902): its jobs install the
+checkout's own build and report its version and head, the
+home form (:mod:`gameright.core.ciform`).
 
 The surfaces, and how each is detected — each mirrors how the check
 itself decides applicability, so a check that would only INFO-skip
@@ -98,13 +101,17 @@ on the tree never gets a job:
   under one verdict. A testless tree gets no job: the
   selection would select nothing on every change, a
   vacuous green. The published form's job carries a carry
-  probe (issue #897): the command stands in the tree ahead
+  probe (issue #902): the command stands in the tree ahead
   of the release that carries it, and the job installs the
   latest published build, so until that release publishes
   the probe stands the job down with the reason named on
   its face instead of letting the run die on argument
   parsing; the first run whose installed release carries
   the command runs the selection with no further change.
+  The probe is not this job's craft: the generator derives
+  one for every published-form job whose command is a
+  prove subcommand, from the job's own command — the
+  plain jobs' checks carry theirs on the same terms.
 
 A routes.yaml that is present but unreadable, or a code_roots /
 file_types declaration the readers refuse, is a problem in plain
@@ -245,7 +252,7 @@ import tempfile
 from pathlib import Path
 
 from . import __version__, contract
-from .ciform import CoupledForm, detect_ci_form
+from .ciform import CiForm, CoupledForm, HomeForm, detect_ci_form
 from .ciworkflow import (
     NO_JOB_SURFACES,
     SURFACE_ORDER,
@@ -499,6 +506,27 @@ COUPLED_NOTE = (
     "a published copy (issue #806)."
 )
 
+HOME_NOTE = (
+    "home form: the tree carries the harness source "
+    "(packages/gameright-*), so it is the harness's own "
+    "tree and the generated jobs install gameright from "
+    "the checkout itself — the judge and the judged are "
+    "the same product, so the judge's source is the "
+    "checkout, and the version report names the checkout's "
+    "version and head. No job installs a published copy "
+    "(issue #902)."
+)
+
+
+def _form_name(form: CiForm) -> str:
+    """A form's name in a run's fields: coupled, home, or
+    published (the absence of a form object)."""
+    if isinstance(form, CoupledForm):
+        return "coupled"
+    if isinstance(form, HomeForm):
+        return "home"
+    return "published"
+
 
 def _guarded_note(gated: list[str]) -> str:
     """The report line for a guard-declaring tree: which
@@ -517,11 +545,13 @@ def _guarded_note(gated: list[str]) -> str:
 )
 
 
-def _form_notes(form: CoupledForm | None, gated: list[str]) -> list[str]:
-    """The report lines a tree's declared form earns."""
+def _form_notes(form: CiForm, gated: list[str]) -> list[str]:
+    """The report lines a tree's form earns."""
     notes: list[str] = []
-    if form is not None:
+    if isinstance(form, CoupledForm):
         notes.append(COUPLED_NOTE)
+    if isinstance(form, HomeForm):
+        notes.append(HOME_NOTE)
     if gated:
         notes.append(_guarded_note(gated))
     return notes
@@ -548,7 +578,7 @@ def _unwired_note(key: str) -> str:
     )
 
 
-def _unwired_notes(surfaces: list[str], form: CoupledForm | None) -> list[str]:
+def _unwired_notes(surfaces: list[str], form: CiForm) -> list[str]:
     """The report lines for every surface the coupled form
     leaves unwired, in workflow order."""
     return [_unwired_note(key) for key in unwired_surfaces(surfaces, form)]
@@ -793,7 +823,7 @@ def regenerate_workflows(root: Path) -> Found:
         "autorender_workflow": AUTORENDER_WORKFLOW_REL,
         "sweep_workflow": SWEEP_WORKFLOW_REL,
         "surfaces": ",".join(surfaces),
-        "form": "coupled" if form is not None else "published",
+        "form": _form_name(form),
         "gated": ",".join(gated_surfaces(surfaces, guards, form)),
         "unwired": ",".join(unwired_surfaces(surfaces, form)),
         "baseline_bases": ",".join(
@@ -1093,7 +1123,7 @@ def renderable_surfaces(surfaces: list[str]) -> list[str]:
 
 
 def job_surfaces(
-    surfaces: list[str], form: CoupledForm | None = None
+    surfaces: list[str], form: CiForm = None
 ) -> list[str]:
     """The surfaces among ``surfaces`` that get a job in the workflow.
 
@@ -1289,7 +1319,7 @@ def build_ci(
         "autorender_workflow": AUTORENDER_WORKFLOW_REL,
         "sweep_workflow": SWEEP_WORKFLOW_REL,
         "surfaces": ",".join(surfaces),
-        "form": "coupled" if form is not None else "published",
+        "form": _form_name(form),
         "gated": ",".join(gated),
         "unwired": ",".join(unwired_surfaces(surfaces, form)),
         "baseline_bases": ",".join(
@@ -1409,11 +1439,17 @@ def build_ci(
     for rel, overwrote in written:
         verb = "Regenerated" if overwrote else "Wrote"
         if rel == WORKFLOW_REL:
-            if form is not None:
+            if isinstance(form, CoupledForm):
                 lines.append(
                     f"{verb} {WORKFLOW_REL}: one job per check surface below "
                     "(each job installs the coupled tree's toolsets and "
                     "reports the version they carry):"
+                )
+            elif isinstance(form, HomeForm):
+                lines.append(
+                    f"{verb} {WORKFLOW_REL}: one job per check surface below "
+                    "(each job installs this checkout's own build and "
+                    "reports its version and head):"
                 )
             else:
                 lines.append(
@@ -1486,7 +1522,7 @@ def _check_ci(
     auto_render: bool,
     renderable: list[str],
     fields: dict,
-    form: CoupledForm | None = None,
+    form: CiForm = None,
 ) -> Found:
     """The drift read for ``build_ci``: every managed file, reported."""
     checks = list(managed)
@@ -1588,7 +1624,7 @@ def _check_ci(
 # ---------------------------------------------------------------------------
 
 def render_autorender_workflow(
-    version: str, form: CoupledForm | None = None
+    version: str, form: CiForm = None
 ) -> str:
     """The auto-render workflow text, as `version` generates it.
 
@@ -1658,7 +1694,7 @@ def render_autorender_workflow(
 
 
 def render_sweep_workflow(
-    version: str, form: CoupledForm | None = None
+    version: str, form: CiForm = None
 ) -> str:
     """The PR-sweep workflow text, as `version` generates it
     (issue #838).
@@ -1882,7 +1918,7 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
     # itself, so no consumed toolset stands under them.
     form, _form_guards, _form_problems = detect_ci_form(root)
     skipped_renders: list[str] = []
-    if form is not None:
+    if isinstance(form, CoupledForm):
         kept: list[str] = []
         for key in renderable:
             if (

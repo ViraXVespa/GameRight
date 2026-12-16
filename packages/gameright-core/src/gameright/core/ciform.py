@@ -43,6 +43,14 @@ Two declarations, both the tree's own:
   the tree's code — under the surface key's own spelling
   rule (``code-map`` is guarded as ``code_map``).
 
+The home form is no declaration at all: a tree carrying
+the harness source (``packages/gameright-*/pyproject.toml``)
+is the harness's own tree — the partner every coupling
+names — and its generated jobs install gameright from the
+checkout itself (issue #902), so the tree is judged by its
+own build. The read stands ahead of the coupling read:
+such a tree is never a consumer of itself.
+
 A declaration that stands but cannot be read — an
 unparseable coupling file, a consuming partner missing
 its URL, branch or directory, a coupling tool the tree
@@ -103,6 +111,29 @@ class CoupledForm:
     version_dist: str
     python: str
     packages: frozenset[str] = frozenset()
+
+
+@dataclass(frozen=True)
+class HomeForm:
+    """The harness's own tree's form (issue #902).
+
+    Not a declaration: a tree carrying the harness source
+    (``packages/gameright-*/pyproject.toml``) is the tree
+    every coupling names as its partner, so its generated
+    jobs install gameright from the checkout itself — the
+    judge and the judged are the same product, and the
+    judge's source is the checkout. No fields: the form
+    carries no tree-specific fact the renders need (the
+    install is the tree's own layout, and the version
+    report names the checkout's own version and head).
+    """
+
+
+# The form a tree's generated CI takes: a coupled
+# consumer's declared form, the harness's own tree's home
+# form, or neither — the published form, which is the
+# absence of a form object.
+CiForm = CoupledForm | HomeForm | None
 
 
 def guard_name(surface: str) -> str:
@@ -302,17 +333,40 @@ def _read_guards(root: Path) -> tuple[frozenset[str], list[str]]:
     return keys, []
 
 
+def _carries_harness_source(root: Path) -> bool:
+    """Whether the tree carries the harness source: any
+    ``packages/gameright-*/pyproject.toml`` standing in it
+    — the same test the prove job's fallback applies at
+    run time (issue #502), read here at generation time.
+    """
+    packages = root / "packages"
+    if not packages.is_dir():
+        return False
+    return any(
+        (path / "pyproject.toml").is_file()
+        for path in packages.glob("gameright-*")
+    )
+
+
 def detect_ci_form(
     root: Path,
-) -> tuple[CoupledForm | None, frozenset[str], list[str]]:
-    """(coupled form, guard names, problems) for a tree.
+) -> tuple[CiForm, frozenset[str], list[str]]:
+    """(form, guard names, problems) for a tree.
 
     The two declarations are independent: a tree may carry
-    either, both, or neither. Problems from either read are
-    the caller's to refuse on — generation stands on the
-    declarations it emits, so a broken one is reported
-    rather than defaulted past.
+    either, both, or neither. The home read is not a
+    declaration but the tree's identity, and it stands
+    ahead of the coupling read: a tree carrying the
+    harness source is the partner every coupling names,
+    never a consumer of itself, so its form is the home
+    form whatever its coupling file says — the file's
+    problems are still reported below. Problems from
+    either read are the caller's to refuse on —
+    generation stands on the declarations it emits, so a
+    broken one is reported rather than defaulted past.
     """
     form, coupling_problems = _read_coupling(root)
     guards, guard_problems = _read_guards(root)
+    if _carries_harness_source(root):
+        return HomeForm(), guards, coupling_problems + guard_problems
     return form, guards, coupling_problems + guard_problems
