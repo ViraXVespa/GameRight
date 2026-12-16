@@ -275,6 +275,8 @@ WORKFLOW_REL = ".github/workflows/gameright.yml"
 AUTORENDER_WORKFLOW_REL = ".github/workflows/gameright-autorender.yml"
 SWEEP_WORKFLOW_REL = ".github/workflows/gameright-pr-sweep.yml"
 SWEEP_CONFIG_REL = ".github/pr-sweep.yml"
+CLAIMS_SWEEP_WORKFLOW_REL = ".github/workflows/gameright-claims-sweep.yml"
+CLAIMS_SWEEP_CONFIG_REL = ".github/claims-sweep.yml"
 
 CHANGELOG_REL = "CHANGELOG.md"
 UNRELEASED_REL = "changelog/unreleased"
@@ -420,6 +422,7 @@ SURFACE_TITLES = {
     "baselines": "size baselines (re-derived at landing, no check)",
     "workflows": "CI workflows (regenerated at landing, no check)",
     "pr-sweep": "PR-verification sweep (its own scheduled workflow, no check job)",
+    "claims-sweep": "claims sweep (its own event + scheduled workflow, no check job)",
 }
 
 DEPS_NOTE = (
@@ -494,6 +497,21 @@ PR_SWEEP_NOTE = (
     "a head commit message carrying a suppression "
     "directive) and the stalled branches that stand "
     "cure-ready, and lifts its namings as heads clear."
+)
+
+CLAIMS_SWEEP_NOTE = (
+    "claims-sweep: the tree carries the claims sweep's settings "
+    "(.github/claims-sweep.yml), and the sweep stands in its "
+    "own generated workflow "
+    "(.github/workflows/gameright-claims-sweep.yml), not in the "
+    "checks workflow (issue #837) — `gameright status "
+    "claims-sweep` and `gameright status claims-event` are "
+    "actors over the repo's issues, not checks on a change: "
+    "per event and hourly they reconcile the board to the "
+    "claims ledger's read — the claimed label following the "
+    "live claims, a lapsed claim's pool return named, a "
+    "collision named with both claimants and lifted as it "
+    "clears."
 )
 
 COUPLED_NOTE = (
@@ -1037,6 +1055,16 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         # workflow. No job stands in the checks workflow:
         # the sweep is an actor over open PRs, not a check.
         surfaces.add("pr-sweep")
+    if (root / CLAIMS_SWEEP_CONFIG_REL).is_file():
+        # The claims-sweep surface (issue #837): the tree
+        # carries the sweep's settings file — the tree's
+        # opt-in to the claims sweep, the declaration the
+        # sweep commands themselves read — so the
+        # generation stands the sweep's workflow beside
+        # the checks workflow. No job stands in the checks
+        # workflow: the sweep is an actor over the repo's
+        # issues, not a check.
+        surfaces.add("claims-sweep")
     if any(
         name.startswith("test_") and name.endswith(".py")
         for _dirpath, filenames in _walk(root)
@@ -1390,6 +1418,18 @@ def build_ci(
                 _read_existing(root / SWEEP_WORKFLOW_REL),
             )
         )
+    if "claims-sweep" in surfaces:
+        # The claims sweep's workflow (issue #837), on
+        # the same discipline as the PR sweep's: the
+        # settings file is the opt-in, and the generation
+        # it earns is managed beside the checks workflow.
+        managed.append(
+            (
+                CLAIMS_SWEEP_WORKFLOW_REL,
+                render_claims_sweep_workflow(__version__, form),
+                _read_existing(root / CLAIMS_SWEEP_WORKFLOW_REL),
+            )
+        )
 
     if check:
         return _check_ci(root, managed, auto_render, renderable, fields, form)
@@ -1430,6 +1470,11 @@ def build_ci(
             lines.append(
                 f"{SWEEP_WORKFLOW_REL} is likewise current — "
                 "the PR sweep is set up too."
+            )
+        if any(rel == CLAIMS_SWEEP_WORKFLOW_REL for rel, _text, _existing in managed):
+            lines.append(
+                f"{CLAIMS_SWEEP_WORKFLOW_REL} is likewise current — "
+                "the claims sweep is set up too."
             )
         if "deps" in surfaces:
             lines.append(DEPS_NOTE)
@@ -1516,6 +1561,19 @@ def build_ci(
             )
             lines.append(f"  pr-sweep: {SURFACE_TITLES['pr-sweep']}")
             lines.append(PR_SWEEP_NOTE)
+        elif rel == CLAIMS_SWEEP_WORKFLOW_REL:
+            lines.append(
+                f"{verb} {CLAIMS_SWEEP_WORKFLOW_REL}: on claim "
+                "events and on an hourly schedule it reconciles "
+                "the repo's claim board to the claims ledger "
+                "with `gameright status claims-event` and "
+                "`gameright status claims-sweep` — the claimed "
+                "label following the live claims, lapses and "
+                "collisions named on their issues "
+                "(settings: .github/claims-sweep.yml):"
+            )
+            lines.append(f"  claims-sweep: {SURFACE_TITLES['claims-sweep']}")
+            lines.append(CLAIMS_SWEEP_NOTE)
         else:
             lines.append(
                 f"{verb} {AUTORENDER_WORKFLOW_REL}: on every push to the "
@@ -1642,6 +1700,8 @@ def _check_ci(
         lines.append(WORKFLOWS_NOTE)
     if "pr-sweep" in fields["surfaces"].split(","):
         lines.append(PR_SWEEP_NOTE)
+    if "claims-sweep" in fields["surfaces"].split(","):
+        lines.append(CLAIMS_SWEEP_NOTE)
     lines += _unwired_notes(fields["surfaces"].split(","), form)
     gated_field = fields.get("gated", "")
     lines += _form_notes(
@@ -1799,6 +1859,102 @@ def render_sweep_workflow(
         "        env:",
         "          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
         *_run_lines("gameright status pr-sweep"),
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def render_claims_sweep_workflow(
+    version: str, form: CiForm = None
+) -> str:
+    """The claims-sweep workflow text, as `version`
+    generates it (issue #837).
+
+    The claims sweep's own workflow, standing beside
+    the checks workflow for a tree that carries the
+    sweep's settings file: two jobs under one
+    concurrency group, so an event handling and a
+    scheduled pass never act on the board at once.
+    The event job runs `gameright status claims-event`
+    on the events that can change claim state — a
+    comment created (a claim or release block posted),
+    an issue closed — and the sweep job runs
+    `gameright status claims-sweep` on an hourly
+    schedule and manual dispatch, the pass that sees
+    what no event announces: a claim gone stale. What
+    the commands judge stands in the commands and the
+    tree's settings (.github/claims-sweep.yml, read
+    from the checked-out tree at run time), so the
+    file only fixes the triggers, the least
+    permissions the acts need, the install in the
+    tree's form, and the invocations. The install is
+    the checks jobs' own (issue #392): the latest
+    published gameright at run time, its version
+    reported before the commands run — so the
+    workflow earns its first green at the first
+    release that carries the sweep commands, and
+    every run names the version it acted with.
+    """
+    lines = [
+        f"# Generated by `gameright setup ci` (gameright {version}): the",
+        "# claims sweep's workflow. Generated once, owned thereafter —",
+        "# edit freely. `gameright setup ci --check` reports the drift",
+        "# from a fresh generation; `--force` regenerates it.",
+        "#",
+        "# The claims ledger reads the board; this workflow is the",
+        "# board-side half that reconciles it (issue #837): the",
+        "# claimed label following the live claims, a lapsed claim's",
+        "# pool return named on its issue, a collision named with",
+        "# both claimants and lifted as it clears. The event job",
+        "# handles the events that can change claim state as they",
+        "# land; the sweep job walks the board hourly for what no",
+        "# event announces — a claim gone stale. The commands judge",
+        "# through the claims ledger itself, the same read the",
+        "# shipped checks verify. The sweep uses only the built-in",
+        "# GITHUB_TOKEN.",
+        "name: GameRight claims sweep",
+        "",
+        "on:",
+        "  issue_comment:",
+        "    types: [created]",
+        "  issues:",
+        "    types: [closed]",
+        "  schedule:",
+        '    - cron: "35 * * * *"',
+        "  workflow_dispatch:",
+        "    inputs:",
+        "      dry_run:",
+        '        description: "Only print what the sweep would do (true or false)"',
+        '        default: "false"',
+        "",
+        "permissions: {}",
+        "",
+        "# Serialize runs: an event handling and a scheduled pass",
+        "# never act on the same board at once.",
+        "concurrency:",
+        "  group: gameright-claims-sweep",
+        "  cancel-in-progress: false",
+        "",
+        "jobs:",
+        "  event:",
+        "    if: github.event_name == 'issue_comment' || github.event_name == 'issues'",
+        "    permissions:",
+        "      contents: read",
+        "      issues: write",
+        *_job_setup_steps(form),
+        "      - name: Handle the claim event",
+        "        env:",
+        "          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+        *_run_lines("gameright status claims-event"),
+        "  sweep:",
+        "    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'",
+        "    permissions:",
+        "      contents: read",
+        "      issues: write",
+        *_job_setup_steps(form),
+        "      - name: Sweep the claim board",
+        "        env:",
+        "          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+        *_run_lines("gameright status claims-sweep"),
     ]
     return "\n".join(lines) + "\n"
 

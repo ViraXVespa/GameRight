@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status pr-sweep``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status claims-sweep``, ``status claims-event``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status pr-sweep``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -677,6 +677,47 @@ def register(registry: Registry) -> None:
                     "release",
                     kind="flag",
                     help="Perform the release act instead: post the /release block ending the named agent's hold, and reconcile the claimed label on the verification re-read.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="claims-sweep",
+            group="status",
+            help="Sweep a repo's claim-carrying issues once, judging each through the claims ledger: the claimed label is reconciled to the live claims (applied where a live claim stands without it, removed where none stands — a lapsed or released hold, no claim, a closed issue), a lapsed claim's pool return is named on its issue, and a collision is named with both claimants and lifted when it clears. Settings: .github/claims-sweep.yml; acts through the GitHub API (GITHUB_TOKEN).",
+            handler="gameright.core.statusclaimssweep:claims_sweep",
+            args=(
+                Arg(
+                    "repo",
+                    help="The repo to sweep, as OWNER/REPO (default: the GITHUB_REPOSITORY the runner names).",
+                ),
+                Arg(
+                    "root",
+                    help="The tree the sweep's settings and the status config stand in: .github/claims-sweep.yml and design/status.yaml under it (default: the working directory's tree). A tree without the settings file sweeps under the default settings.",
+                ),
+                Arg(
+                    "dry-run",
+                    kind="flag",
+                    help="Print what the sweep would do and change nothing: no comments, no labels.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="claims-event",
+            group="status",
+            help="Handle the one board event the runner hands the command (GITHUB_EVENT_PATH / GITHUB_EVENT_NAME): a well-formed /claim or /release block posted, or an issue closed, gets the claims sweep's per-issue acts on that issue; anything else is ignored with its reason named. Settings: .github/claims-sweep.yml; acts through the GitHub API (GITHUB_TOKEN).",
+            handler="gameright.core.statusclaimssweep:claims_event",
+            args=(
+                Arg(
+                    "repo",
+                    help="The repo the event stands on, as OWNER/REPO (default: the GITHUB_REPOSITORY the runner names).",
+                ),
+                Arg(
+                    "root",
+                    help="The tree the sweep's settings and the status config stand in: .github/claims-sweep.yml and design/status.yaml under it (default: the working directory's tree).",
                 ),
             ),
         )

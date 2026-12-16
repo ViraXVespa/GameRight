@@ -70,6 +70,38 @@ from .statuspacket import _entries, _gh_json, _gh_on_path, _iso, _parse_ts
 LAPSE = timedelta(hours=48)
 _CLAIM_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
+# The claims sweep's marker (issue #837): the sweep's own
+# comments carry a hidden marker naming the act they
+# record, and they are machinery, not progress — a lapse
+# note counted as activity would revive the very hold it
+# names as lapsed. Both claims readers therefore stand
+# marked comments outside the activity computation
+# entirely: they are no claim, no release, and no
+# activity. The marker is defined here, in the family's
+# base reader, and the ledger (`statusclaims`) and the
+# sweep (`statusclaimssweep`) read it from here.
+SWEEP_MARK = "gr-claims-sweep"
+_SWEEP_MARKER = re.compile(
+    r"<!--\s*" + SWEEP_MARK + r":(\w+)((?:\s+\w+=\S+)*)\s*-->"
+)
+
+
+def sweep_marker(body: object) -> tuple[str, dict] | None:
+    """One comment's claims-sweep marker: (kind, fields)
+    when the comment carries one, else None. The kinds
+    and fields are the sweep's own record (`lapsed`,
+    `collision`, `collision-lift`); the readers here
+    judge only that the marker stands, never what it
+    says."""
+    if not isinstance(body, str):
+        return None
+    m = _SWEEP_MARKER.search(body)
+    if not m:
+        return None
+    return m.group(1), dict(
+        pair.split("=", 1) for pair in m.group(2).split()
+    )
+
 PROVENANCE = (
     "boards read through `gh` at {at}: open PRs from the "
     "packet's repo read; claims from `gh issue list --state "
@@ -133,7 +165,9 @@ def live_claim(
     earlier claim's window closed first). Its last activity
     is the later of the claim itself and any comment standing
     after it on the issue — a progress note, in the board's
-    own record. The claim is live while that activity is
+    own record; the claims sweep's marked comments are
+    machinery, not progress, and never count (see
+    :data:`SWEEP_MARK`). The claim is live while that activity is
     within :data:`LAPSE` of the run instant, the boundary
     included: a claim exactly 48 hours old has had its
     48 hours, not more."""
@@ -145,6 +179,10 @@ def live_claim(
     for rec in records:
         instant = _comment_moment(rec)
         if instant is None:
+            continue
+        if sweep_marker(rec.get("body")) is not None:
+            # The claims sweep's own comment: its act
+            # record, not activity (see SWEEP_MARK).
             continue
         instants.append(instant)
         parsed = parse_claim(rec.get("body"))
