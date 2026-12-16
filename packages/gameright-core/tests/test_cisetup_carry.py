@@ -159,7 +159,10 @@ class AffectedTestsCarryProbeTests(unittest.TestCase):
         self.assertIn("## affected-tests: standing down", steps[probe])
         self.assertIn("issue #902", steps[probe])
         # The fetch and the run stand down on the probe's
-        # verdict; nothing else in the job is conditioned.
+        # verdict; the provisioning steps (issue #907, when
+        # the render carries them) stand down with them —
+        # this render passes no provisioning, so the job
+        # here is the probe, the fetch and the run alone.
         self.assertIn(self.CARRIED_IF, steps[fetch])
         self.assertIn(self.CARRIED_IF, steps[run])
         # The step-ordering pin (issue #259) does not render

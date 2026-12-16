@@ -1,0 +1,467 @@
+"""``gameright setup ci`` tests: the affected-tests job's
+provisioning (issue #907).
+
+The derivation's witnesses (the tree's deps aggregate ->
+the spec, the refusals in plain words), the render's
+witnesses in each form (the steps' placement, their
+conditions, the step-ordering classification), and the
+behavioural witnesses: the emitted provisioning scripts,
+run under bash against stub commands, doing what their
+faces say — the carry suite's discipline, applied to the
+steps this issue adds.
+"""
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
+
+from gameright.core.ciform import CoupledForm, HomeForm
+from gameright.core.ciprovision import (
+    EMPTY_PROVISIONING,
+    GODOT_VERSION,
+    Provisioning,
+    provisioning_field,
+    provisioning_note,
+    read_provisioning,
+)
+from gameright.core.cisetup import WORKFLOW_REL, build_ci, render_workflow
+from test_cisetup import ALL_SURFACES, make_tree
+from test_cisetup_home import home_step_kind
+from test_cisetup_steps import WORK_STEP_CLASSES, job_steps, step_kind
+
+SURFACES = [*ALL_SURFACES, "affected-tests"]
+SPEC = Provisioning(
+    ("ffmpeg", "fontconfig", "tesseract-ocr", "xvfb"),
+    GODOT_VERSION,
+    ("viewer",),
+)
+CARRIED_IF = "if: steps.affected_tests_carry.outputs.carried == 'true'"
+
+COUPLED_FORM = CoupledForm(
+    repository="ViraXVespa/GameRight",
+    branch="main",
+    checkout_path=".coupling/GameRight",
+    version_dist="gameright-core",
+    python="3.12",
+    packages=frozenset(
+        {"gameright-core", "gameright-doc", "gameright-prove"}
+    ),
+)
+
+
+def manifest(*deps: tuple[str, str, bool, str]) -> str:
+    """deps.toml text for (name, kind, required, find) rows:
+    the fields parse_manifest validates, filled honestly."""
+    lines = []
+    for name, kind, required, find in deps:
+        lines.append(f"[{name}]")
+        lines.append(f'kind = "{kind}"')
+        lines.append(f"required = {'true' if required else 'false'}")
+        if find:
+            lines.append(f"find = [{find}]")
+        if kind == "python-module":
+            lines.append(f'module = "{name}"')
+        lines.append(f'needed_by = "the tests of {name}"')
+        lines.append(f'get = "Install {name}."')
+        lines.append("")
+    return "\n".join(lines)
+
+
+def step_script(step: str) -> str:
+    """A step's run script, extracted from its rendered
+    text — the carry suite's extraction, shared shape."""
+    lines = step.splitlines()
+    return "\n".join(lines[lines.index("run: |") + 1 :]) + "\n"
+
+
+def work_classes(steps: list[str], kind_of) -> list[int]:
+    """Every work step's duration class, in order — the
+    step-ordering pin's read (issue #259): each work step
+    classified exactly once."""
+    classes = []
+    for step in steps:
+        if kind_of(step) != "work":
+            continue
+        matched = [
+            seconds
+            for needle, seconds in WORK_STEP_CLASSES.items()
+            if needle in step
+        ]
+        assert len(matched) == 1, step
+        classes += matched
+    return classes
+
+
+class DerivationTests(unittest.TestCase):
+    def test_the_home_trees_aggregate_derives_the_reference_set(self):
+        # The standing tree's own shape, trimmed to the
+        # programs: media's ffmpeg/ffprobe, godot-shot's
+        # tesseract and viewer, the godot toolsets' godot
+        # and xvfb-run, media's fc-match — the derivation
+        # reads the apt set the provisioned tests job
+        # installs, the Godot pin, and viewer unprovisioned.
+        files = {
+            "deps.toml": manifest(
+                ("git", "program", True, '"git"'),
+                ("godot", "program", False, '"godot"'),
+            ),
+            "packages/gameright-media/src/gameright/media/data/deps.toml": manifest(
+                ("ffmpeg", "program", True, '"ffmpeg"'),
+                ("ffprobe", "program", True, '"ffprobe"'),
+                ("fc-match", "program", False, '"fc-match"'),
+                ("pillow", "python-module", False, ""),
+            ),
+            "packages/gameright-godot-shot/src/gameright/godot_shot/data/deps.toml": manifest(
+                ("godot", "program", True, '"godot"'),
+                ("tesseract", "program", True, '"tesseract"'),
+                ("xvfb-run", "program", False, '"xvfb-run"'),
+                ("viewer", "program", False, '"xdg-open", "open"'),
+            ),
+        }
+        with make_tree(files) as root:
+            spec, problems = read_provisioning(Path(root))
+        self.assertEqual(problems, [])
+        self.assertEqual(spec, SPEC)
+
+    def test_a_tree_declaring_nothing_provisions_nothing(self):
+        with make_tree({}) as root:
+            spec, problems = read_provisioning(Path(root))
+        self.assertEqual(problems, [])
+        self.assertEqual(spec, EMPTY_PROVISIONING)
+        self.assertFalse(spec.steps_stand)
+
+    def test_stock_and_module_deps_earn_no_steps(self):
+        files = {
+            "deps.toml": manifest(
+                ("git", "program", True, '"git"'),
+                ("gh", "program", False, '"gh"'),
+                ("pillow", "python-module", False, ""),
+            )
+        }
+        with make_tree(files) as root:
+            spec, problems = read_provisioning(Path(root))
+        self.assertEqual(problems, [])
+        self.assertEqual(spec, EMPTY_PROVISIONING)
+
+    def test_a_required_program_without_a_recipe_refuses(self):
+        files = {
+            "deps.toml": manifest(
+                ("frobnicate", "program", True, '"frobnicate"'),
+            )
+        }
+        with make_tree(files) as root:
+            spec, problems = read_provisioning(Path(root))
+        self.assertIsNone(spec)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("frobnicate", problems[0])
+        self.assertIn("no provisioning recipe", problems[0])
+
+    def test_a_disagreeing_aggregate_refuses_in_plain_words(self):
+        files = {
+            "deps.toml": manifest(
+                ("git", "program", True, '"git"'),
+            ),
+            "packages/gameright-x/src/gameright/x/data/deps.toml": manifest(
+                ("git", "program", True, '"git", "git-alias"'),
+            ),
+        }
+        with make_tree(files) as root:
+            spec, problems = read_provisioning(Path(root))
+        self.assertIsNone(spec)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("git", problems[0])
+
+    def test_an_unreadable_manifest_is_a_problem(self):
+        with make_tree({"deps.toml": "not [valid toml"}) as root:
+            spec, problems = read_provisioning(Path(root))
+        self.assertIsNone(spec)
+        self.assertEqual(len(problems), 1)
+
+    def test_the_field_and_note_name_the_spec(self):
+        self.assertEqual(
+            provisioning_field(SPEC),
+            "apt=ffmpeg,fontconfig,tesseract-ocr,xvfb;"
+            f"godot={GODOT_VERSION};unprovisioned=viewer",
+        )
+        note = provisioning_note(SPEC)
+        self.assertIn("ffmpeg, fontconfig, tesseract-ocr, xvfb", note)
+        self.assertIn(f"Godot {GODOT_VERSION}", note)
+        self.assertIn("viewer", note)
+        self.assertIsNone(provisioning_note(EMPTY_PROVISIONING))
+        self.assertEqual(provisioning_field(EMPTY_PROVISIONING), "")
+
+
+class RenderTests(unittest.TestCase):
+    def affected_steps(self, form=None, provisioning=SPEC) -> list[str]:
+        text = render_workflow(
+            SURFACES, "9.9.9", form, provisioning=provisioning
+        )
+        return job_steps(text)["affected-tests"]
+
+    def names(self, steps: list[str]) -> list[str]:
+        return [
+            step.splitlines()[0].removeprefix("- name: ")
+            for step in steps
+        ]
+
+    def test_the_home_job_provisions_between_report_and_run(self):
+        steps = self.affected_steps(HomeForm())
+        names = self.names(steps)
+        self.assertEqual(
+            names,
+            [
+                "- uses: actions/checkout@v4",
+                "- uses: actions/setup-python@v5",
+                "Restore the pip download cache",
+                "Install gameright (this checkout)",
+                "Report the installed gameright version",
+                "Name the runner image (for the apt cache key)",
+                "Fetch the base ref for the diff",
+                "Restore the Godot archive cache",
+                "Install Godot (deps.toml)",
+                "Restore the apt package archive cache",
+                "Install the declared external deps (deps.toml)",
+                "Run the affected tests",
+            ],
+        )
+        # Unconditional, like the home fetch and run.
+        for step in steps:
+            self.assertNotIn("if:", step)
+        # The step-ordering pin over this job (issue #259).
+        classes = work_classes(steps, home_step_kind)
+        self.assertEqual(classes, sorted(classes))
+        # The apt step installs exactly the derived set,
+        # and the Godot step fetches the pin, verified.
+        apt = next(s for s in steps if "apt-get install" in s)
+        self.assertIn(
+            "ffmpeg fontconfig tesseract-ocr xvfb", apt
+        )
+        godot = next(
+            s for s in steps if "godotengine/godot/releases" in s
+        )
+        self.assertIn(f"{GODOT_VERSION}-stable", godot)
+        self.assertIn("sha512sum -c", godot)
+        self.assertIn("GODOT_BIN", godot)
+
+    def test_the_published_job_stands_the_provisioning_down(self):
+        steps = self.affected_steps()
+        names = self.names(steps)
+        probe = next(
+            i for i, n in enumerate(names) if "Ask the installed" in n
+        )
+        head = next(
+            i for i, n in enumerate(names) if "runner image" in n
+        )
+        fetch = next(
+            i for i, n in enumerate(names) if "Fetch the base" in n
+        )
+        run = next(
+            i for i, n in enumerate(names) if "Run the affected" in n
+        )
+        self.assertLess(probe, head)
+        self.assertLess(head, fetch)
+        self.assertLess(fetch, run)
+        # Every provisioning step stands down on the probe.
+        for step in steps[head:]:
+            if "actions/checkout@" in step:
+                continue
+            self.assertIn(CARRIED_IF, step, step)
+        classes = work_classes(steps, step_kind)
+        self.assertEqual(classes, sorted(classes))
+
+    def test_the_coupled_job_provisions_unconditional(self):
+        steps = self.affected_steps(COUPLED_FORM)
+        text = "\n".join(steps)
+        self.assertIn("apt-get install", text)
+        self.assertIn("godotengine/godot/releases", text)
+        self.assertNotIn("outputs.carried", text)
+        run = next(s for s in steps if "Run the affected" in s)
+        self.assertNotIn("if:", run)
+
+    def test_no_provisioning_no_steps(self):
+        for provisioning in (None, EMPTY_PROVISIONING):
+            with self.subTest(provisioning=provisioning):
+                text = render_workflow(
+                    SURFACES, "9.9.9", provisioning=provisioning
+                )
+                self.assertNotIn("apt-get install", text)
+                self.assertNotIn("godotengine/godot/releases", text)
+                self.assertNotIn("runner-image", text)
+
+    def test_partial_specs_emit_partial_blocks(self):
+        godot_only = Provisioning((), GODOT_VERSION, ())
+        steps = self.affected_steps(HomeForm(), godot_only)
+        text = "\n".join(steps)
+        self.assertIn("Install Godot (deps.toml)", text)
+        self.assertNotIn("apt-get install", text)
+        self.assertNotIn("runner-image", text)
+        apt_only = Provisioning(("ffmpeg",), None, ())
+        steps = self.affected_steps(HomeForm(), apt_only)
+        text = "\n".join(steps)
+        self.assertIn("runner-image", text)
+        self.assertIn("apt-get install", text)
+        self.assertNotIn("Install Godot (deps.toml)", text)
+
+
+class EmittedScriptTests(unittest.TestCase):
+    """The behavioural witnesses: the emitted provisioning
+    scripts run under bash against stub commands, and the
+    calls they make are the ones their faces name."""
+
+    def home_steps(self) -> list[str]:
+        text = render_workflow(
+            SURFACES, "9.9.9", HomeForm(), provisioning=SPEC
+        )
+        return job_steps(text)["affected-tests"]
+
+    def run_script(self, script: str, stubs: dict[str, str],
+                   env_extra: dict[str, str]) -> tuple[subprocess.CompletedProcess, Path]:
+        tmp = tempfile.mkdtemp()
+        bin_dir = Path(tmp) / "bin"
+        bin_dir.mkdir()
+        for name, body in stubs.items():
+            path = bin_dir / name
+            path.write_text(body, encoding="utf-8")
+            path.chmod(0o755)
+        script_path = Path(tmp) / "step.sh"
+        script_path.write_text(script, encoding="utf-8")
+        proc = subprocess.run(
+            ["bash", str(script_path)],
+            env={
+                **os.environ,
+                **env_extra,
+                "PATH": str(bin_dir) + os.pathsep + os.environ["PATH"],
+                "HOME": tmp,
+            },
+            capture_output=True,
+            text=True,
+        )
+        return proc, Path(tmp)
+
+    def test_the_apt_step_installs_the_derived_set(self):
+        steps = self.home_steps()
+        apt = next(s for s in steps if "apt-get install" in s)
+        log = "calls.log"
+        stubs = {
+            # sudo logs its argv and runs nothing: the calls
+            # the step makes are the witness.
+            "sudo": "#!/bin/sh\n"
+                    f'echo "sudo $@" >> "$HOME/{log}"\n',
+        }
+        proc, tmp = self.run_script(
+            step_script(apt),
+            stubs,
+            {"GITHUB_WORKSPACE": str(tmp)},
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        calls = (tmp / log).read_text(encoding="utf-8")
+        self.assertIn("sudo apt-get update", calls)
+        self.assertIn(
+            "sudo apt-get install -y -o "
+            f"Dir::Cache::Archives={tmp}/.apt-cache "
+            "ffmpeg fontconfig tesseract-ocr xvfb",
+            calls,
+        )
+
+    def test_the_godot_step_fetches_verifies_and_installs_the_pin(self):
+        steps = self.home_steps()
+        godot = next(
+            s for s in steps if "godotengine/godot/releases" in s
+        )
+        archive = f"Godot_v{GODOT_VERSION}-stable_linux.x86_64.zip"
+        binary = f"Godot_v{GODOT_VERSION}-stable_linux.x86_64"
+        stubs = {
+            # curl materializes what it is asked for: the
+            # archive (a fixed payload) and a checksums file
+            # whose line genuinely hashes that payload, so
+            # the step's own sha512sum -c judges it for real.
+            "curl": (
+                "#!/bin/sh\n"
+                "out=\"\"\n"
+                "url=\"\"\n"
+                "prev=\"\"\n"
+                "for a in \"$@\"; do\n"
+                "  if [ \"$prev\" = \"-o\" ]; then out=\"$a\"; fi\n"
+                "  case \"$a\" in http*) url=\"$a\";; esac\n"
+                "  prev=\"$a\"\n"
+                "done\n"
+                f"archive=\"{archive}\"\n"
+                "if [ -n \"$out\" ]; then\n"
+                "  printf 'payload' > \"$out\"\n"
+                "elif [ \"$url\" = \"${url%SHA512-SUMS.txt}SHA512-SUMS.txt\" ]; then\n"
+                "  sum=$(printf 'payload' | sha512sum | cut -d' ' -f1)\n"
+                "  printf '%s  %s\\n' \"$sum\" \"$archive\" > SHA512-SUMS.txt\n"
+                "fi\n"
+                "exit 0\n"
+            ),
+            # unzip materializes the binary the archive
+            # names: a script that answers --version.
+            "unzip": (
+                "#!/bin/sh\n"
+                f"printf '#!/bin/sh\\necho \"{GODOT_VERSION}.stable.official.stub\"\\n' > \"{binary}\"\n"
+                f"chmod +x \"{binary}\"\n"
+            ),
+        }
+        env_file = "github_env"
+        proc, tmp = self.run_script(
+            step_script(godot),
+            stubs,
+            {
+                "RUNNER_TEMP": str(tmp / "runner"),
+                "GITHUB_ENV": str(tmp / env_file),
+            },
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        installed = (
+            tmp / ".local" / "share" / "godot" / binary
+        )
+        self.assertTrue(installed.is_file())
+        self.assertIn(
+            f"GODOT_BIN={installed}",
+            (tmp / env_file).read_text(encoding="utf-8"),
+        )
+        self.assertIn(
+            f"{GODOT_VERSION}.stable.official.stub", proc.stdout
+        )
+
+
+class BuildCiTests(unittest.TestCase):
+    def test_build_ci_wires_the_provisioning_and_names_it(self):
+        files = {
+            "CHANGELOG.md": "# Changelog\n",
+            "changelog/unreleased/.gitkeep": "",
+            "tests/test_sample.py": "import unittest\n",
+            "deps.toml": manifest(
+                ("ffmpeg", "program", True, '"ffmpeg"'),
+                ("godot", "program", True, '"godot"'),
+                ("viewer", "program", False, '"xdg-open", "open"'),
+            ),
+        }
+        with make_tree(files) as root:
+            found = build_ci(Path(root))
+            text = (Path(root) / WORKFLOW_REL).read_text(
+                encoding="utf-8"
+            )
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(
+            found.fields["provisioning"],
+            f"apt=ffmpeg;godot={GODOT_VERSION};unprovisioned=viewer",
+        )
+        self.assertIn("apt-get install", text)
+        self.assertIn("godotengine/godot/releases", text)
+        self.assertTrue(
+            any(
+                "affected-tests: the job provisions" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
