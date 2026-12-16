@@ -268,8 +268,17 @@ jobs:
       # exists in this file — the package-independence matrix runs
       # each package's suite alone in a clean venv. `if: always()`
       # so the suites still report when a step above them fails.
-      # Each suite's invocation is unchanged:
-      # the same unittest discover over the same directory.
+      # Each suite's invocation is the shipped suite runner
+      # (gameright.core.suiterun, issue #854): the same unittest
+      # discovery over the same directory, run through unittest's
+      # own API so that a failing suite's output ENDS with a
+      # failure summary — every failing test's name and assertion —
+      # instead of leaving its FAIL lines buried wherever the
+      # suite's own output dropped them. The runner also appends
+      # that summary to the step summary, and this step collects
+      # every suite's summary (GAMERIGHT_FAILURE_SUMMARY) and
+      # re-prints them after the failing-suites verdict, so the
+      # job's tail answers "what failed" directly.
       #
       # Membership and order are DERIVED, not listed (issue #378 —
       # the same second-copy shape #372 removed from the install
@@ -494,10 +503,12 @@ jobs:
                     f"(x{counts[(where, category, message)]})")
           PYEOF
           : > "$RUNNER_TEMP/warning-counts.jsonl"
+          : > "$RUNNER_TEMP/failure-summaries.txt"
+          export GAMERIGHT_FAILURE_SUMMARY="$RUNNER_TEMP/failure-summaries.txt"
           failed=""
           run_suite() {
             echo "::group::Suite: $1 ($2)"
-            python3 -m unittest discover -s "$2" 2>&1 | \
+            python3 -m gameright.core.suiterun -s "$2" --label "$1" 2>&1 | \
               python3 "$RUNNER_TEMP/dedupe-warnings.py" \
                 "$RUNNER_TEMP/warning-counts.jsonl"
             rc=${PIPESTATUS[0]}
@@ -522,6 +533,9 @@ jobs:
           if [ -n "$failed" ]; then
             echo "::error::Failing suites: $failed"
             echo "Failing suites: $failed — every suite ran; this is the full list, not the first failure."
+            if [ -s "$RUNNER_TEMP/failure-summaries.txt" ]; then
+              cat "$RUNNER_TEMP/failure-summaries.txt"
+            fi
             exit 1
           fi
           echo "All suites passed."
@@ -687,7 +701,13 @@ jobs:
           tests_dir="packages/$pkg/tests"
           if [ -d "$tests_dir" ]; then
             log="$RUNNER_TEMP/$pkg-suite.log"
-            if ! "$RUNNER_TEMP/venv/bin/python" -m unittest discover -s "$tests_dir" >"$log" 2>&1; then
+            # The suite runs through the shipped runner
+            # (gameright.core.suiterun, issue #854) — present in
+            # this venv because every package declares gameright-core
+            # — so the log this step cats on failure ENDS with the
+            # failure summary: the failing tests and their
+            # assertions, not a dump the reader must excavate.
+            if ! "$RUNNER_TEMP/venv/bin/python" -m gameright.core.suiterun -s "$tests_dir" --label "$pkg" >"$log" 2>&1; then
               cat "$log"
               exit 1
             fi
