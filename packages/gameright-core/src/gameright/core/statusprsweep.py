@@ -344,13 +344,22 @@ class PrSweep:
         ``unsettled``, ``red`` or ``green``. A read the
         judge refuses is the sweep's failure, never a
         PR's verdict: the sweep judges nothing under a
-        read it cannot parse."""
-        kept, contests, problem = check_facts(self.gh.check_runs(head))
+        read it cannot parse. A read whose runs the
+        projection could not attribute to this head
+        (issue #898) reads ``partial`` where nothing
+        stood judged — never ``empty``, so no cure is
+        named over a read the judge could not account
+        for."""
+        kept, contests, losses, problem = check_facts(
+            self.gh.check_runs(head), head
+        )
         if problem is not None:
             raise RuntimeError(
                 f"the check-runs read for {head[:7]} was refused: {problem}"
             )
-        return merge_verdict(kept, None, contests=contests).fields["checks"]
+        return merge_verdict(
+            kept, None, contests=contests, losses=losses
+        ).fields["checks"]
 
     def evaluate(self, pr: dict, dry_run: bool = False) -> str:
         head = pr["head_sha"]

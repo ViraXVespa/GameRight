@@ -52,6 +52,16 @@ The derivation is the skill's fixed rules, unchanged:
   progress — including the glitch shape, a conclusion
   standing on an uncompleted status — is a wait, not
   a colour;
+- every run in the payload is accounted for (issue
+  #898): the lift from the raw payload is an explicit
+  projection, and a run it cannot attribute — a
+  misshapen record, a run carrying a head that is
+  not the PR read's head, a run with no readable
+  ``started_at`` for the cluster rule to place — is
+  named on the verdict as a loss with its reason,
+  never dropped in silence; a verdict computed over
+  losses does not certify, so the read never reads
+  cleaner than its evidence;
 - an empty read is not a state: a check-runs read
   carrying no runs concludes nothing, and the verdict
   says so — unless the PR read explains it: zero runs
