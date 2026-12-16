@@ -72,11 +72,12 @@ def _live_inputs():
 # instead of silently narrowing the check: the flowstore
 # table's seven, the lookup asserts (oversized-files,
 # flow-prove, re-save-baseline, run-landing-check,
-# review-the-diff), the guard's carrier
+# review-the-diff, design-measurement-batch), the guard's carrier
 # (verify-and-merge), and the listing
 # and echo denominations of oversized-files,
 # flow-understand and verify-and-merge.
 EXPECTED_PIN_INVENTORY = {
+    "design-measurement-batch": {1},
     "flow-gather-agent": {1},
     "flow-gather-agent-terse": {1},
     "flow-gather-assembly": {2},
@@ -132,11 +133,14 @@ class LiveRegistrationTests(unittest.TestCase):
         # them in turn (four when this build opened; the
         # store stands at twenty-two skills), and as
         # #751's scope-work-item joins them in its turn
-        # (five when this build opened; the store
-        # stands at twenty-three skills).
+        # (five when this build opened; the store stands
+        # at twenty-three skills), and as #752's
+        # design-measurement-batch joins them in turn
+        # (six when this build opened; the store stands
+        # at twenty-four skills).
         self.assertEqual(counts[PACK_MEMBER], 13)
         self.assertEqual(counts[CORPUS_MEASURED], 4)
-        self.assertEqual(counts[DOC_STANDALONE], 6)
+        self.assertEqual(counts[DOC_STANDALONE], 7)
         self.assertNotIn(None, counts)
 
 

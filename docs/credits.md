@@ -112,3 +112,16 @@ surfaces carry pointers to this page.
   as a bundled skill, review-the-diff, since the seat's
   inputs are judgement all the way down: the done line
   read first, strays weighed, the verdict in its grammar.
+  Its rehearse command — one full loop per configuration
+  option on throwaway repos with a fake provider,
+  reporting calls and refusals before any real run — is
+  the prior art for the measurement-batch skill
+  (issue #752): the same instinct, a rehearsed fixture
+  before a real run, carried as a mechanism there and as
+  a bundled skill, design-measurement-batch, here, where
+  what the rehearsal rehearses for is judgement all the
+  way down: ground truth planted and graded from disk,
+  sub-items carrying their exact answers, a control arm
+  that cannot read the thing it controls for, drain
+  probes on a fixed probe set, and no re-run taken to
+  improve a figure.

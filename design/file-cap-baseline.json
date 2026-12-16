@@ -2109,7 +2109,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_skills.py",
-    "bytes": 11593,
+    "bytes": 12426,
     "raises": [
       {
         "from": null,
@@ -2128,6 +2128,12 @@
         "to": 11593,
         "reason": "the review-seat skill's doc section and its content pin",
         "issue": "#750"
+      },
+      {
+        "from": 11593,
+        "to": 12426,
+        "reason": "the #752 skill build: the new bundled skill file, its content and census pins, and the skills and credits docs it registers in",
+        "issue": "#752"
       }
     ]
   },
