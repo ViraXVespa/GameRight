@@ -120,6 +120,19 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="message-scan",
+            group="prove",
+            help="Scan commit messages in a git range for armed strings (issue #839): the built-in classes refuse the CI-skip directive in its bracketed and trailer forms, and a tree's own classes stand in design/message-scan.toml — a needle may be a literal or a list of fragments joined at load, so a public tree carries a class without the literal standing in it. The verdict is named per commit, a hit names its class only (never the string), and a carrying subject is quoted redacted. Default range: HEAD, the head commit alone — the pre-PR gate shape; a PR range (origin/main...HEAD) judges the whole change, and the same command judges a landing range.",
+            handler="gameright.prove.prove:message_scan_cmd",
+            args=(
+                prove_root,
+                Arg("range", help="Git log revwalk spec whose commit messages are judged, used verbatim (e.g. origin/main...HEAD for a PR range); default: the head commit alone, the pre-PR gate shape."),
+                Arg("config", help="Armed-class config (default: design/message-scan.toml when it stands; a named config that cannot be read judges nothing)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="selftests",
             group="prove",
             help="Run a target repo's own selftests: its unittest suite and its --selftest scripts.",
