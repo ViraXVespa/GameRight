@@ -1868,7 +1868,7 @@ def _dupe_claim_problems(
 
 
 def change_baseline(
-    root: Path, rel: str, ref: str, *, dupes: bool
+    root: Path, rel: str, ref: str, *, dupes: bool, components: bool = True
 ) -> tuple[
     str,
     dict[str, int] | None,
@@ -1880,6 +1880,10 @@ def change_baseline(
     """(state, sizes, dupe paths, component totals, problems,
     problem) — the effective baseline a change is judged
     against under --change-base (see the section header).
+    dupes selects the cap grammar and the dupe claims;
+    components=False leaves the component tier's claims
+    unjudged and its totals standing as read (script-cap's
+    form: it carries totals it does not judge).
 
     state is "anchored" (a baseline stands at the ref; the
     maps are its values raised by the change's valid claims),
@@ -1955,10 +1959,16 @@ def change_baseline(
     sizes, problems = _claimed_size_map(
         rel, ref, base_sizes, claim_sizes
     )
-    components, component_problems = _claimed_size_map(
-        rel, ref, base_components, claim_components
-    )
-    problems += component_problems
+    if components:
+        component_map, component_problems = _claimed_size_map(
+            rel, ref, base_components, claim_components
+        )
+        problems += component_problems
+    else:
+        # The caller judges no component tier (script-cap):
+        # the base's totals stand as read, and claims on them
+        # are not this judgement's to cover or refuse.
+        component_map = base_component_map
     dupe_map = dict(base_dupe_map)
     if dupes:
         for name in sorted(claim_dupes):
@@ -1983,7 +1993,7 @@ def change_baseline(
                 problems += claim_problems
             else:
                 dupe_map[name] = cur_paths
-    return "anchored", sizes, dupe_map, components, problems, ""
+    return "anchored", sizes, dupe_map, component_map, problems, ""
 
 
 def _change_baseline_lines(

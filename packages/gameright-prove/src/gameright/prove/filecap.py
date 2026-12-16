@@ -25,6 +25,9 @@ from .baselines import (
     _baseline_fields,
     _baseline_lines,
     _baseline_split,
+    _change_baseline_lines,
+    _change_component_baseline_lines,
+    _change_dupe_baseline_lines,
     _component_baseline_fields,
     _component_baseline_lines,
     _dupe_baseline_fields,
@@ -35,6 +38,7 @@ from .baselines import (
     _write_cap_baseline,
     _write_cap_baseline_at_landing,
     baseline_base_problems,
+    change_baseline,
     landing_claims,
 )
 
@@ -68,6 +72,7 @@ def file_cap(
     allow_raise: tuple[str, str] | None = None,
     baseline_base: str | None = None,
     landing_with: str | None = None,
+    change_base: str | None = None,
 ) -> Found:
     """Size cap and duplicate basenames, per configured file type.
 
@@ -168,7 +173,19 @@ def file_cap(
     union of the recorded paths — so a sibling landing that
     moved the same baseline is an ordinary event, not a
     conflict to resolve by hand. Growth beyond every claim
-    is refused under the same never-up discipline."""
+    is refused under the same never-up discipline.
+
+    With `change_base` naming a git ref, the judgement is a
+    change judgement instead (issue #873): the change is
+    judged against the baseline as it stands at that ref —
+    the base's baselines — with the working file read only
+    as claims (an upward claim applies where its raise
+    records chain from the base value to the claimed value).
+    New and grown debt against that anchor fails, as the
+    change's own; stale is reported and never taxed, because
+    it banks at landing, where the baseline is re-derived
+    from the landed tree. The change form joins no save, no
+    --baseline-base, no disabled baseline and no slice."""
     if limit is not None and limit < 0:
         return Found(
             lines=[
@@ -360,6 +377,74 @@ def file_cap(
                 f"{component.name} ({len(matched)} file(s))"
             )
         fields["components"] = len(component_totals)
+    if change_base is not None:
+        if save_baseline:
+            return Found(
+                lines=[header] + lines + [
+                    "--change-base judges a change against the "
+                    "base's baseline; --save-baseline writes this "
+                    "tree's baseline. The two do not join: the "
+                    "save is a banking act, the change judgement "
+                    "banks nothing. Drop one of the two. Nothing "
+                    "was judged or written."
+                ],
+                status="FAIL",
+                fields={
+                    **fields,
+                    "error": "change-base-with-save",
+                    "change_base": change_base,
+                },
+            )
+        if baseline_base is not None:
+            return Found(
+                lines=[header] + lines + [
+                    "--change-base anchors the judgement on the "
+                    "base's baseline and reads this tree's file "
+                    "as claims; --baseline-base judges this "
+                    "tree's file against a ref. The two anchors "
+                    "do not join. Drop one of the two. Nothing "
+                    "was judged."
+                ],
+                status="FAIL",
+                fields={
+                    **fields,
+                    "error": "change-base-with-baseline-base",
+                    "change_base": change_base,
+                },
+            )
+        if baseline is not None and not baseline:
+            return Found(
+                lines=[header] + lines + [
+                    "--change-base judges the change against "
+                    "the baseline at the base ref, but the "
+                    "baseline is disabled here (--baseline \"\"), "
+                    "so there is no baseline judgement for it to "
+                    "anchor. Drop one of the two. Nothing was "
+                    "judged."
+                ],
+                status="FAIL",
+                fields={
+                    **fields,
+                    "error": "change-base-without-baseline",
+                    "change_base": change_base,
+                },
+            )
+        if sliced:
+            return Found(
+                lines=[header] + lines + [
+                    "--change-base judges the whole standing "
+                    "baseline at the base ref, and a "
+                    "--type/--limit run judges a slice of the "
+                    "tree — the two do not join. Re-run without "
+                    "--type/--limit. Nothing was judged."
+                ],
+                status="FAIL",
+                fields={
+                    **fields,
+                    "error": "change-base-with-slice",
+                    "change_base": change_base,
+                },
+            )
     if save_baseline:
         defect: list[str] = []
         if landing_with is not None:
@@ -485,7 +570,28 @@ def file_cap(
     recorded = None
     recorded_dupes = None
     recorded_components = None
-    if baseline_rel and not sliced:
+    change_claim_problems: list[str] = []
+    if change_base is not None:
+        (
+            _change_state,
+            recorded,
+            recorded_dupes,
+            recorded_components,
+            change_claim_problems,
+            change_problem,
+        ) = change_baseline(root, baseline_rel, change_base, dupes=True)
+        if change_problem:
+            return Found(
+                lines=[header] + lines + [change_problem],
+                status="FAIL",
+                fields={
+                    **fields,
+                    "error": "change-baseline-unreadable",
+                    "baseline": baseline_rel,
+                    "change_base": change_base,
+                },
+            )
+    elif baseline_rel and not sliced:
         recorded, recorded_dupes, recorded_components, problem = (
             _load_cap_baseline(root, baseline_rel)
         )
@@ -515,27 +621,48 @@ def file_cap(
         if base_problems:
             lines += base_problems
             fields = {**fields, "baseline_base_problems": len(base_problems)}
+        if change_base is not None:
+            fields = {**fields, "change_base": change_base}
         return Found(
             lines=[header] + lines,
             status="FAIL" if problems else "PASS",
             fields=fields,
         )
     standing, new, grown, stale = _baseline_split(over_map, recorded)
-    lines += _baseline_lines(
-        "file-cap", baseline_rel, recorded, standing, new, grown, stale, over_map
-    )
+    if change_base is not None:
+        lines += _change_baseline_lines(
+            "file-cap", baseline_rel, change_base, recorded,
+            standing, new, grown, stale, over_map,
+        )
+    else:
+        lines += _baseline_lines(
+            "file-cap", baseline_rel, recorded, standing, new, grown, stale, over_map
+        )
     d_standing, d_new, d_grown, d_stale = _dupe_split(dupe_map, recorded_dupes)
     if recorded_dupes or dupe_map:
-        lines += _dupe_baseline_lines(
-            "file-cap",
-            baseline_rel,
-            recorded_dupes,
-            d_standing,
-            d_new,
-            d_grown,
-            d_stale,
-            dupe_map,
-        )
+        if change_base is not None:
+            lines += _change_dupe_baseline_lines(
+                "file-cap",
+                baseline_rel,
+                change_base,
+                recorded_dupes,
+                d_standing,
+                d_new,
+                d_grown,
+                d_stale,
+                dupe_map,
+            )
+        else:
+            lines += _dupe_baseline_lines(
+                "file-cap",
+                baseline_rel,
+                recorded_dupes,
+                d_standing,
+                d_new,
+                d_grown,
+                d_stale,
+                dupe_map,
+            )
     c_standing: dict[str, int] = {}
     c_new: dict[str, int] = {}
     c_grown: dict[str, int] = {}
@@ -544,22 +671,47 @@ def file_cap(
         c_standing, c_new, c_grown, c_stale = _baseline_split(
             component_totals, recorded_components or {}
         )
-        lines += _component_baseline_lines(
-            "file-cap",
-            baseline_rel,
-            recorded_components or {},
-            c_standing,
-            c_new,
-            c_grown,
-            c_stale,
-            component_totals,
-        )
+        if change_base is not None:
+            lines += _change_component_baseline_lines(
+                "file-cap",
+                baseline_rel,
+                change_base,
+                recorded_components or {},
+                c_standing,
+                c_new,
+                c_grown,
+                c_stale,
+                component_totals,
+            )
+        else:
+            lines += _component_baseline_lines(
+                "file-cap",
+                baseline_rel,
+                recorded_components or {},
+                c_standing,
+                c_new,
+                c_grown,
+                c_stale,
+                component_totals,
+            )
     lines += base_problems
+    lines += change_claim_problems
+    # In the change form stale is reported, never taxed (issue
+    # #873): the shrink banks at landing, so only the change's
+    # own debt — new, grown, and claims its records do not
+    # cover — fails the run.
+    stale_counted = (
+        0
+        if change_base is not None
+        else len(stale) + len(d_stale) + len(c_stale)
+    )
     problems = (
-        len(new) + len(grown) + len(stale)
-        + len(d_new) + len(d_grown) + len(d_stale)
-        + len(c_new) + len(c_grown) + len(c_stale)
+        len(new) + len(grown)
+        + len(d_new) + len(d_grown)
+        + len(c_new) + len(c_grown)
+        + stale_counted
         + len(base_problems)
+        + len(change_claim_problems)
     )
     fields = _baseline_fields(fields, baseline_rel, standing, new, grown, stale)
     fields = _dupe_baseline_fields(fields, d_standing, d_new, d_grown, d_stale)
@@ -569,6 +721,10 @@ def file_cap(
         )
     if base_problems:
         fields["baseline_base_problems"] = len(base_problems)
+    if change_base is not None:
+        fields["change_base"] = change_base
+        if change_claim_problems:
+            fields["change_claim_problems"] = len(change_claim_problems)
     return Found(
         lines=[header] + lines,
         status="FAIL" if problems else "PASS",
