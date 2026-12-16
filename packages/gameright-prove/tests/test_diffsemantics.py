@@ -28,6 +28,13 @@ def write(root: Path, rel: str, text: str) -> Path:
     return path
 
 
+def write_bytes(root: Path, rel: str, data: bytes) -> Path:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+    return path
+
+
 def git(root: Path, *argv: str) -> None:
     subprocess.run(
         ["git", "-C", str(root), *argv], check=True, capture_output=True, text=True
@@ -104,6 +111,33 @@ class DiffDriftTests(DiffRepoTests):
         self.assertTrue(
             any("helper_token" in line for line in found.lines),
             found.lines,
+        )
+
+    def test_binary_addition_in_a_committed_range_is_judged(self):
+        # Issue #830: a change set carrying a binary file (the
+        # font/PNG shape of PR #829) raised UnicodeDecodeError
+        # inside diff-drift instead of producing a verdict.
+        self._lib_and_user()
+        write_bytes(
+            self.root,
+            "brand-type/Face-Bold.ttf",
+            b"\x00\x01\x00\x00\xa4\xff" + bytes(range(256)),
+        )
+        write_bytes(
+            self.root,
+            "brand/lockup.png",
+            b"\x89PNG\r\n\x1a\n" + bytes(range(255, -1, -1)),
+        )
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", "add binary assets")
+        found = diff_drift(self.root, range_spec="HEAD~1...HEAD")
+        self.assertEqual(found.status, "PASS", found.lines)
+        # The sibling detectors judge the same range without raising.
+        self.assertEqual(
+            diff_claim(self.root, range_spec="HEAD~1...HEAD").status, "PASS"
+        )
+        self.assertEqual(
+            diff_stale(self.root, range_spec="HEAD~1...HEAD").status, "PASS"
         )
 
     def test_allow_pair_stands_the_hit_down(self):

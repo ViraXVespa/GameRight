@@ -16,6 +16,7 @@ import gameright.core.found as found_module
 from gameright.core.found import (
     DEFAULT_CODE_ROOTS,
     RootRefusal,
+    _git,
     _root,
     boot_budgets,
     boot_max,
@@ -52,6 +53,42 @@ class RootResolutionTests(unittest.TestCase):
     def test_absolute_root_is_unchanged(self):
         absolute = str(Path(__file__).resolve().parent)
         self.assertEqual(_root(self.ctx(absolute)), Path(absolute))
+
+
+class GitRunnerTests(unittest.TestCase):
+    """_git never raises (its contract, issue #288) — not even
+    when the command's output is binary (issue #830: a git show
+    of a font blob raised UnicodeDecodeError inside the runner
+    and killed the diff-semantic prove checks)."""
+
+    def test_git_show_of_a_binary_blob_does_not_raise(self):
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for argv in (
+                ("init", "-q"),
+                ("config", "user.email", "test@example.com"),
+                ("config", "user.name", "Test"),
+            ):
+                subprocess.run(
+                    ["git", "-C", str(root), *argv],
+                    check=True, capture_output=True, text=True,
+                )
+            (root / "face.ttf").write_bytes(
+                b"\x00\x01\xa4\xff" + bytes(range(256))
+            )
+            subprocess.run(
+                ["git", "-C", str(root), "add", "-A"],
+                check=True, capture_output=True, text=True,
+            )
+            subprocess.run(
+                ["git", "-C", str(root), "commit", "-q", "-m", "binary"],
+                check=True, capture_output=True, text=True,
+            )
+            code, out, _err = _git(root, "show", "HEAD:face.ttf")
+            self.assertEqual(code, 0)
+            self.assertIsInstance(out, str)
 
 
 class DefaultRootTests(unittest.TestCase):

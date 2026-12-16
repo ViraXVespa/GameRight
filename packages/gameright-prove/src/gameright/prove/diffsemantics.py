@@ -223,8 +223,38 @@ class _Diff:
             return None
 
     def _show(self, rev: str, path: str) -> str | None:
-        code, out, _ = _git(self.root, "show", f"{rev}:{path}")
-        return out if code == 0 else None
+        """One blob's text at a rev, or None when it has none.
+
+        A file whose blob is not UTF-8 text — a font, an image,
+        any binary asset in the change set — has no nameable
+        text content: this read returns None for it (issue
+        #830), and the detectors judge the change set on the
+        text it does carry, instead of the read raising
+        UnicodeDecodeError and killing the whole prove run.
+        The read is taken as raw bytes and decoded strictly
+        here, because the shared text runner (found._git)
+        decodes with replacement — its replaced text would
+        present a binary blob as mangled text rather than as
+        the no-text answer it is. A git failure (no such path
+        at the rev, no git) is likewise None."""
+        import subprocess
+
+        try:
+            proc = subprocess.run(
+                ["git", "show", f"{rev}:{path}"],
+                cwd=self.root,
+                capture_output=True,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return None
+        if proc.returncode != 0:
+            return None
+        try:
+            text = proc.stdout.decode("utf-8")
+        except UnicodeDecodeError:
+            return None
+        # Universal newlines, as the text runner presented them.
+        return text.replace("\r\n", "\n").replace("\r", "\n")
 
     def old_text(self, path: str) -> str | None:
         if path not in self._old:
