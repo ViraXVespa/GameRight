@@ -133,7 +133,7 @@ SURFACE_ORDER = (
     "benchmark-summaries",
     "contracts", "load-graph", "routes", "claims", "decisions",
     "gates", "tasks", "file-cap", "script-cap", "deps", "prove",
-    "workflows",
+    "workflows", "pr-sweep",
 )
 
 # Surfaces detected and reported but deliberately given no job.
@@ -159,7 +159,13 @@ SURFACE_ORDER = (
 # decision is named wherever it lands — in cisetup's report
 # (DEPS_NOTE, SHOWCASE_NOTE) and in the generated workflow where
 # the job would have stood (NO_JOB_COMMENTS).
-NO_JOB_SURFACES = ("deps", "registry", "showcase", "benchmark-summaries", "workflows")
+# pr-sweep (issue #838): the sweep is not a check on this
+# tree's changes at all — it is a scheduled actor over the
+# repo's open PRs, and it stands in its own generated
+# workflow (.github/workflows/gameright-pr-sweep.yml,
+# rendered by cisetup beside this one), so no job for it
+# stands here either.
+NO_JOB_SURFACES = ("deps", "registry", "showcase", "benchmark-summaries", "workflows", "pr-sweep")
 
 # The comment the generated workflow carries where the deps
 # job would have stood (the scoping, named in place).
@@ -233,6 +239,21 @@ WORKFLOWS_WORKFLOW_COMMENT = [
     "  # the drift read there.",
 ]
 
+# The comment the generated workflow carries where a
+# pr-sweep job would have stood (issue #838): no job
+# sweeps here, because the sweep is a scheduled actor
+# over the repo's open PRs, not a check on a change —
+# it stands in its own generated workflow beside this
+# one, on a schedule no commit message can suppress.
+PR_SWEEP_WORKFLOW_COMMENT = [
+    "  # No pr-sweep job, deliberately (issue #838): the PR-verification",
+    "  # sweep (`gameright status pr-sweep`) is a scheduled actor over",
+    "  # this repo's open pull requests, not a check on a change, so it",
+    "  # stands in its own generated workflow",
+    "  # (.github/workflows/gameright-pr-sweep.yml) on an hourly schedule",
+    "  # and manual dispatch — triggers no commit message can suppress.",
+]
+
 # Where each no-job surface's comment stands in the workflow.
 NO_JOB_COMMENTS = {
     "deps": DEPS_WORKFLOW_COMMENT,
@@ -240,6 +261,7 @@ NO_JOB_COMMENTS = {
     "showcase": SHOWCASE_WORKFLOW_COMMENT,
     "benchmark-summaries": BENCHMARK_SUMMARIES_WORKFLOW_COMMENT,
     "workflows": WORKFLOWS_WORKFLOW_COMMENT,
+    "pr-sweep": PR_SWEEP_WORKFLOW_COMMENT,
 }
 
 

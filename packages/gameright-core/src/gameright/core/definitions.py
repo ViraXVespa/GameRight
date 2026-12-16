@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status pr-sweep``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -564,6 +564,29 @@ def register(registry: Registry) -> None:
                 Arg(
                     "issue-read",
                     help="A file holding the closing issue's read (JSON), judged only when the PR read stands merged: the landing's issue half. Without it that half stands unread, named on the verdict.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="pr-sweep",
+            group="status",
+            help="Sweep a repo's open PRs for the ones that cannot verify themselves: a non-draft head at zero check runs past the grace window, or a head commit message carrying a CI-suppression directive, earns a named block comment and the block label; a conflicted or unverifiable head that has not moved within the cure window is named cure-ready; standing namings lift when the head clears. Settings stand in the tree's .github/pr-sweep.yml. Acts through the GitHub API (GITHUB_TOKEN).",
+            handler="gameright.core.statusprsweep:pr_sweep",
+            args=(
+                Arg(
+                    "repo",
+                    help="The repo to sweep, as OWNER/REPO (default: the GITHUB_REPOSITORY the runner names).",
+                ),
+                Arg(
+                    "root",
+                    help="The tree the sweep's settings stand in: .github/pr-sweep.yml under it (default: the working directory's tree). A tree without the file sweeps under the default settings.",
+                ),
+                Arg(
+                    "dry-run",
+                    kind="flag",
+                    help="Print what the sweep would do and change nothing: no comments, no labels.",
                 ),
             ),
         )

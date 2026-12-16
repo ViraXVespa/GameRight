@@ -472,3 +472,10 @@ jobs:
   # the watcher's reconcile act) and verifies the regeneration
   # clean on the landed tree; `gameright setup ci --check` is
   # the drift read there.
+
+  # No pr-sweep job, deliberately (issue #838): the PR-verification
+  # sweep (`gameright status pr-sweep`) is a scheduled actor over
+  # this repo's open pull requests, not a check on a change, so it
+  # stands in its own generated workflow
+  # (.github/workflows/gameright-pr-sweep.yml) on an hourly schedule
+  # and manual dispatch — triggers no commit message can suppress.
