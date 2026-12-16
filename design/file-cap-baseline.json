@@ -1,7 +1,7 @@
 [
  {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
-    "bytes": 68908,
+    "bytes": 78287,
     "raises": [
       {
         "from": 43454,
@@ -1713,7 +1713,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_changelog_landing.py",
-    "bytes": 15673,
+    "bytes": 24014,
     "raises": [
       {
         "from": null,
