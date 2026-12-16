@@ -16,7 +16,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from gameright.core import __version__
-from gameright.core.ciform import CoupledForm, detect_ci_form, guard_name
+from gameright.core.ciform import (
+    CoupledForm,
+    HomeForm,
+    detect_ci_form,
+    guard_name,
+)
 from gameright.core.cisetup import (
     AUTORENDER_WORKFLOW_REL,
     WORKFLOW_REL,
@@ -156,10 +161,43 @@ class DetectionTests(unittest.TestCase):
         self.assertEqual(problems, [])
         self.assertEqual(form.python, "3.13")
 
+    def test_harness_source_earns_the_home_form(self):
+        # Issue #902: a tree carrying the harness source is
+        # the harness's own tree — its form is the home form,
+        # read from the tree itself; no declaration is needed
+        # and none is consulted for it.
+        files = {
+            **FULL_TREE_FILES,
+            "packages/gameright-core/pyproject.toml": "[project]\n",
+        }
+        with make_tree(files) as root:
+            form, guards, problems = detect_ci_form(Path(root))
+        self.assertEqual(problems, [])
+        self.assertEqual(form, HomeForm())
+        self.assertEqual(guards, frozenset())
+
+    def test_the_home_form_stands_ahead_of_a_coupling_declaration(self):
+        # A tree carrying the harness source is the partner
+        # every coupling names, never a consumer of itself:
+        # even a consuming declaration does not make it a
+        # coupled consumer. The declaration's guards still
+        # read — the forms are independent on that axis.
+        files = {
+            **COUPLED_FILES,
+            "packages/gameright-core/pyproject.toml": "[project]\n",
+        }
+        with make_tree(files) as root:
+            form, guards, problems = detect_ci_form(Path(root))
+        self.assertEqual(problems, [])
+        self.assertEqual(form, HomeForm())
+        self.assertEqual(guards, GUARDS)
+
     def test_advancement_only_partners_declare_no_form(self):
         # GameRight's own coupling shape: partners it consumes
-        # no code from earn no coupled form, and its generation
-        # stands in the published form as it always has.
+        # no code from earn no coupled form. This fixture
+        # carries no harness source, so no home form stands
+        # either (issue #902), and its generation stands in
+        # the published form as it always has.
         files = {
             **FULL_TREE_FILES,
             "coupling.toml": (

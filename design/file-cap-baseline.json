@@ -103,7 +103,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciform.py",
-    "bytes": 12320,
+    "bytes": 14470,
     "raises": [
       {
         "from": null,
@@ -122,12 +122,18 @@
         "to": 12320,
         "reason": "Issue #849's build: the root-package dist derivation in ciform and its tests grow both files; the raise is this landing's own measured growth.",
         "issue": "#849"
+      },
+      {
+        "from": 12320,
+        "to": 14470,
+        "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
+        "issue": "#902"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 94960,
+    "bytes": 96365,
     "raises": [
       {
         "from": 36981,
@@ -248,24 +254,36 @@
         "to": 94960,
         "reason": "issue #897: the affected-tests carry probe \u2014 the probe builder and job wiring grow ciworkflow.py, and the surface's documentation grows cisetup.py, by the change's own size",
         "issue": "#897"
+      },
+      {
+        "from": 94960,
+        "to": 96365,
+        "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
+        "issue": "#902"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisteps.py",
-    "bytes": 10556,
+    "bytes": 13297,
     "raises": [
       {
         "from": null,
         "to": 10556,
         "reason": "setup ci generation carries the coupled-tree form: the new ciform module and its tests, the form-aware rendering in cisteps/ciworkflow/cisetup, and the docs that document the form",
         "issue": "#806"
+      },
+      {
+        "from": 10556,
+        "to": 13297,
+        "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
+        "issue": "#902"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 50366,
+    "bytes": 56508,
     "raises": [
       {
         "from": 10995,
@@ -368,6 +386,12 @@
         "to": 50366,
         "reason": "issue #897: the affected-tests carry probe \u2014 the probe builder and job wiring grow ciworkflow.py, and the surface's documentation grows cisetup.py, by the change's own size",
         "issue": "#897"
+      },
+      {
+        "from": 50366,
+        "to": 56508,
+        "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
+        "issue": "#902"
       }
     ]
   },
@@ -1971,7 +1995,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_ciform.py",
-    "bytes": 27862,
+    "bytes": 29360,
     "raises": [
       {
         "from": null,
@@ -1990,12 +2014,18 @@
         "to": 27862,
         "reason": "Issue #849's build: the root-package dist derivation in ciform and its tests grow both files; the raise is this landing's own measured growth.",
         "issue": "#849"
+      },
+      {
+        "from": 27862,
+        "to": 29360,
+        "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
+        "issue": "#902"
       }
     ]
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 46708,
+    "bytes": 48891,
     "raises": [
       {
         "from": 34002,
@@ -2026,6 +2056,12 @@
         "to": 46708,
         "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
         "issue": "#838"
+      },
+      {
+        "from": 46708,
+        "to": 48891,
+        "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
+        "issue": "#902"
       }
     ]
   },
@@ -2044,6 +2080,18 @@
         "to": 11882,
         "reason": "merge-in union growth joined at landing",
         "issue": "#732"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_cisetup_carry.py",
+    "bytes": 14532,
+    "raises": [
+      {
+        "from": null,
+        "to": 14532,
+        "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
+        "issue": "#902"
       }
     ]
   },
