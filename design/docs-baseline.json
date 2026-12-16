@@ -540,6 +540,12 @@
         "to": 51030,
         "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
         "issue": "#828"
+      },
+      {
+        "from": 51030,
+        "to": 53055,
+        "reason": "Issue #844: docs/prove.md gains the affected-tests section \u2014 the new command's own manual growth",
+        "issue": "#844"
       }
     ]
   },
@@ -581,7 +587,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 20170,
+    "bytes": 21100,
     "raises": [
       {
         "from": null,
@@ -648,6 +654,12 @@
         "to": 20170,
         "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
         "issue": "#856"
+      },
+      {
+        "from": 20170,
+        "to": 21100,
+        "reason": "the pr-sweep build (issue #838): the new sweep module and its tests join the file-cap baseline, the generator and registry files it touches grow on their recorded debt, and the two docs it extends grow on theirs",
+        "issue": "#838"
       }
     ]
   },
@@ -845,7 +857,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 108053,
+    "bytes": 110561,
     "raises": [
       {
         "from": 63392,
@@ -966,6 +978,12 @@
         "to": 108053,
         "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
         "issue": "#743"
+      },
+      {
+        "from": 108053,
+        "to": 110561,
+        "reason": "the pr-sweep build (issue #838): the new sweep module and its tests join the file-cap baseline, the generator and registry files it touches grow on their recorded debt, and the two docs it extends grow on theirs",
+        "issue": "#838"
       }
     ]
   },

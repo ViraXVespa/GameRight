@@ -121,7 +121,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 79737,
+    "bytes": 87151,
     "raises": [
       {
         "from": 36981,
@@ -218,6 +218,12 @@
         "to": 79737,
         "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
         "issue": "#856"
+      },
+      {
+        "from": 79737,
+        "to": 87151,
+        "reason": "the pr-sweep build (issue #838): the new sweep module and its tests join the file-cap baseline, the generator and registry files it touches grow on their recorded debt, and the two docs it extends grow on theirs",
+        "issue": "#838"
       }
     ]
   },
@@ -235,7 +241,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 39297,
+    "bytes": 40448,
     "raises": [
       {
         "from": 10995,
@@ -308,12 +314,18 @@
         "to": 39297,
         "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
         "issue": "#856"
+      },
+      {
+        "from": 39297,
+        "to": 40448,
+        "reason": "the pr-sweep build (issue #838): the new sweep module and its tests join the file-cap baseline, the generator and registry files it touches grow on their recorded debt, and the two docs it extends grow on theirs",
+        "issue": "#838"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 95095,
+    "bytes": 96470,
     "raises": [
       {
         "from": 35011,
@@ -614,6 +626,12 @@
         "to": 95249,
         "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
         "issue": "#856"
+      },
+      {
+        "from": 95095,
+        "to": 96470,
+        "reason": "the pr-sweep build (issue #838): the new sweep module and its tests join the file-cap baseline, the generator and registry files it touches grow on their recorded debt, and the two docs it extends grow on theirs",
+        "issue": "#838"
       }
     ]
   },
@@ -787,7 +805,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 37530,
+    "bytes": 37609,
     "raises": [
       {
         "from": 31698,
@@ -1016,6 +1034,18 @@
         "to": 37530,
         "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
         "issue": "#836"
+      },
+      {
+        "from": 37530,
+        "to": 37596,
+        "reason": "Issue #844: the affected-tests registration, its MCP classification in core's mcp.py, and the prove.py handler growth are the new command's own growth",
+        "issue": "#844"
+      },
+      {
+        "from": 37596,
+        "to": 37609,
+        "reason": "the pr-sweep build (issue #838): the new sweep module and its tests join the file-cap baseline, the generator and registry files it touches grow on their recorded debt, and the two docs it extends grow on theirs",
+        "issue": "#838"
       }
     ]
   },
@@ -1448,6 +1478,18 @@
   ]
  },
  {
+    "path": "packages/gameright-core/src/gameright/core/statusprsweep.py",
+    "bytes": 24592,
+    "raises": [
+      {
+        "from": null,
+        "to": 24592,
+        "reason": "the pr-sweep build (issue #838): the new sweep module and its tests join the file-cap baseline, the generator and registry files it touches grow on their recorded debt, and the two docs it extends grow on theirs",
+        "issue": "#838"
+      }
+    ]
+  },
+ {
   "path": "packages/gameright-core/src/gameright/core/statusreceipts.py",
   "bytes": 25535,
   "raises": [
@@ -1833,7 +1875,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 43691,
+    "bytes": 46708,
     "raises": [
       {
         "from": 34002,
@@ -1858,6 +1900,12 @@
         "to": 43691,
         "reason": "the workflows surface, its regeneration, and the watcher's landing seam (issue #738)",
         "issue": "#738"
+      },
+      {
+        "from": 43691,
+        "to": 46708,
+        "reason": "the pr-sweep build (issue #838): the new sweep module and its tests join the file-cap baseline, the generator and registry files it touches grow on their recorded debt, and the two docs it extends grow on theirs",
+        "issue": "#838"
       }
     ]
   },
@@ -1917,7 +1965,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 13685,
+    "bytes": 13723,
     "raises": [
       {
         "from": 12127,
@@ -2080,6 +2128,12 @@
         "to": 13685,
         "reason": "the opposite-route review build on the merged tree: the flow review command beside the landing queue's watch queue, its module and tests banked against the new main",
         "issue": "#746"
+      },
+      {
+        "from": 13685,
+        "to": 13723,
+        "reason": "the pr-sweep build (issue #838): the new sweep module and its tests join the file-cap baseline, the generator and registry files it touches grow on their recorded debt, and the two docs it extends grow on theirs",
+        "issue": "#838"
       }
     ]
   },
@@ -2629,6 +2683,18 @@
    }
   ]
  },
+ {
+    "path": "packages/gameright-core/tests/test_statusprsweep.py",
+    "bytes": 11055,
+    "raises": [
+      {
+        "from": null,
+        "to": 11055,
+        "reason": "the pr-sweep build (issue #838): the new sweep module and its tests join the file-cap baseline, the generator and registry files it touches grow on their recorded debt, and the two docs it extends grow on theirs",
+        "issue": "#838"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_statusreceipts.py",
   "bytes": 16524,
@@ -3233,7 +3299,15 @@
   },
  {
     "path": "packages/gameright-godot/tests/test_prove.py",
-    "bytes": 25058
+    "bytes": 25058,
+    "raises": [
+      {
+        "from": 25058,
+        "to": 25570,
+        "reason": "Issue #844: the affected-tests registration, its MCP classification in core's mcp.py, and the prove.py handler growth are the new command's own growth",
+        "issue": "#844"
+      }
+    ]
   },
  {
     "path": "packages/gameright-godot/tests/test_ship.py",
@@ -3600,6 +3674,12 @@
         "to": 21319,
         "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
         "issue": "#828"
+      },
+      {
+        "from": 21319,
+        "to": 23686,
+        "reason": "Issue #844: the affected-tests command registration in definitions.py and its handler/re-exports in prove.py are the new command's own growth",
+        "issue": "#844"
       }
     ]
   },
@@ -3796,6 +3876,12 @@
         "to": 20424,
         "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
         "issue": "#828"
+      },
+      {
+        "from": 20424,
+        "to": 21880,
+        "reason": "Issue #844: the affected-tests command registration in definitions.py and its handler/re-exports in prove.py are the new command's own growth",
+        "issue": "#844"
       }
     ]
   },
