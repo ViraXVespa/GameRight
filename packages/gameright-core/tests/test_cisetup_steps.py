@@ -267,8 +267,12 @@ class AffectedTestsCarryProbeTests(unittest.TestCase):
         "if: steps.affected_tests_carry.outputs.carried == 'true'"
     )
 
+    # ALL_SURFACES predates the surface and does not name
+    # it; the job's witnesses render with it added.
+    SURFACES = [*ALL_SURFACES, "affected-tests"]
+
     def published_steps(self) -> list[str]:
-        text = render_workflow(ALL_SURFACES, "9.9.9")
+        text = render_workflow(self.SURFACES, "9.9.9")
         return job_steps(text)["affected-tests"]
 
     def probe_script(self, steps: list[str]) -> str:
@@ -332,6 +336,23 @@ class AffectedTestsCarryProbeTests(unittest.TestCase):
         # verdict; nothing else in the job is conditioned.
         self.assertIn(self.CARRIED_IF, steps[fetch])
         self.assertIn(self.CARRIED_IF, steps[run])
+        # The step-ordering pin (issue #259) does not render
+        # this surface, so it is kept here for this job:
+        # every work step duration-classified exactly once,
+        # shortest first — the probe classified with the
+        # version report, ahead of the fetch and the run.
+        classes = []
+        for step in steps:
+            if step_kind(step) != "work":
+                continue
+            matched = [
+                seconds
+                for needle, seconds in WORK_STEP_CLASSES.items()
+                if needle in step
+            ]
+            self.assertEqual(len(matched), 1, step)
+            classes += matched
+        self.assertEqual(classes, sorted(classes))
 
     def test_a_build_without_the_command_stands_the_job_down_named(self):
         proc, outputs, summary = self.run_probe(_STUB_WITHOUT_THE_COMMAND)
@@ -364,7 +385,7 @@ class AffectedTestsCarryProbeTests(unittest.TestCase):
                 {"gameright-core", "gameright-doc", "gameright-prove"}
             ),
         )
-        text = render_workflow(ALL_SURFACES, "9.9.9", form)
+        text = render_workflow(self.SURFACES, "9.9.9", form)
         steps = job_steps(text)["affected-tests"]
         self.assertFalse(any("affected_tests_carry" in s for s in steps))
         run = next(s for s in steps if "Run the affected tests" in s)

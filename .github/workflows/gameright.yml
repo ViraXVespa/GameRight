@@ -501,7 +501,22 @@ jobs:
             echo "## gameright $resolved"
             echo "This job installed the latest published gameright at run time and proves against $resolved (issue #392: provenance replaces the pin)."
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Ask the installed build whether it carries the selection
+        id: affected_tests_carry
+        run: |
+          if gameright prove affected-tests --help >/dev/null 2>&1; then
+            echo "carried=true" >> "$GITHUB_OUTPUT"
+            echo "The installed build ($(gameright --version)) carries prove affected-tests: the selection runs below."
+          else
+            echo "carried=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::affected-tests stands down: the installed build ($(gameright --version)) does not carry prove affected-tests yet (issue #897) — the selection does not run on this change."
+            {
+              echo "## affected-tests: standing down"
+              echo "The build this job installed at run time — $(gameright --version), the latest published release, named in the version report above — does not carry \`prove affected-tests\` yet: the command stands in the tree, ahead of the release that carries it, so the selection cannot run and does not pretend to. The job activates itself, with no further change, on the first run whose installed release carries the command (issue #897)."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Fetch the base ref for the diff
+        if: steps.affected_tests_carry.outputs.carried == 'true'
         env:
           BASE_BRANCH: ${{ github.base_ref || github.event.repository.default_branch }}
           HEAD_REF: ${{ github.ref }}
@@ -529,6 +544,7 @@ jobs:
           done
           echo "merge-base $base...HEAD = $prev"
       - name: Run the affected tests
+        if: steps.affected_tests_carry.outputs.carried == 'true'
         env:
           BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}
         run: |
