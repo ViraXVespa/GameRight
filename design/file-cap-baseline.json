@@ -677,7 +677,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/found.py",
-    "bytes": 64319,
+    "bytes": 64799,
     "raises": [
       {
         "from": 58290,
@@ -690,6 +690,12 @@
         "to": 64319,
         "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
         "issue": "#748"
+      },
+      {
+        "from": 64319,
+        "to": 64799,
+        "reason": "Binary-blob repair (issue #830): the strict-decode show read in diffsemantics, the never-raises decode fix in core's git runner, and their regression tests grow four baselined files; the growth is the fix itself.",
+        "issue": "#830"
       }
     ]
   },
@@ -2077,7 +2083,15 @@
  },
  {
     "path": "packages/gameright-core/tests/test_found.py",
-    "bytes": 37498
+    "bytes": 38910,
+    "raises": [
+      {
+        "from": 37498,
+        "to": 38910,
+        "reason": "Binary-blob repair (issue #830): the strict-decode show read in diffsemantics, the never-raises decode fix in core's git runner, and their regression tests grow four baselined files; the growth is the fix itself.",
+        "issue": "#830"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/tests/test_generate.py",
@@ -3422,17 +3436,23 @@
     ]
   },
  {
-  "path": "packages/gameright-prove/src/gameright/prove/diffsemantics.py",
-  "bytes": 28043,
-  "raises": [
-   {
-    "from": null,
-    "to": 28043,
-    "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
-    "issue": "#546"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/src/gameright/prove/diffsemantics.py",
+    "bytes": 29305,
+    "raises": [
+      {
+        "from": null,
+        "to": 28043,
+        "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
+        "issue": "#546"
+      },
+      {
+        "from": 28043,
+        "to": 29305,
+        "reason": "Binary-blob repair (issue #830): the strict-decode show read in diffsemantics, the never-raises decode fix in core's git runner, and their regression tests grow four baselined files; the growth is the fix itself.",
+        "issue": "#830"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-prove/src/gameright/prove/docssize.py",
     "bytes": 25002,
@@ -3682,17 +3702,23 @@
     ]
   },
  {
-  "path": "packages/gameright-prove/tests/test_diffsemantics.py",
-  "bytes": 12205,
-  "raises": [
-   {
-    "from": null,
-    "to": 12205,
-    "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
-    "issue": "#546"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/tests/test_diffsemantics.py",
+    "bytes": 13493,
+    "raises": [
+      {
+        "from": null,
+        "to": 12205,
+        "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
+        "issue": "#546"
+      },
+      {
+        "from": 12205,
+        "to": 13493,
+        "reason": "Binary-blob repair (issue #830): the strict-decode show read in diffsemantics, the never-raises decode fix in core's git runner, and their regression tests grow four baselined files; the growth is the fix itself.",
+        "issue": "#830"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-prove/tests/test_file_cap.py",
   "bytes": 67503,
