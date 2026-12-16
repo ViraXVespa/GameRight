@@ -81,6 +81,10 @@
       "produces": "One run of the declared pipeline's implement step, standing in the run record (flow-runs/<run-id>/record.json) beside the diff artefact the prove step consumes. The step is an agent step: the first invocation records the assignment — the task, the step's language text, its resolved inputs (the understand's approach standing in the record, or, with understand off, the recorded absence with the task and the packet as the whole brief) — with the step awaiting, and the completing invocation deposits the session's diff (--diff), validated against the contract (present at the contracted path, non-empty) and sealed with its digest. An input that does not stand refuses in plain words; a disabled implement is recorded as skipped; a session that deposits nothing records a failed step — never a fabricated diff. It executes a step and writes the record, so MCP refuses it.",
       "docs": "docs/flow.md"
     },
+    "flow review": {
+      "produces": "The review of a run's built diff, seated under the opposite-route rule: the reviewer is chosen from the profiles the tree declares under boot.profiles in design/routes.yaml by route distance from the builder — the farthest seat wins, and the seat and its reason stand denominated on the run's record; a roster naming no profile but the builder seats the builder under the named same-engine disposition, never a silent fallback. The review runs under the assignment-and-deposit contract the steps run under: the first invocation seats the reviewer and records the assignment (the verdict at flow-runs/<id>/review.md), and the completing invocation (--verdict) deposits the review, read under the verdict grammar — APPROVE on the first line, or a patch. A review never starts a run. It seats or deposits a review and writes the record, so MCP refuses it.",
+      "docs": "docs/flow.md"
+    },
     "img about": {
       "examples": [
         "img-about"
@@ -168,6 +172,9 @@
     "look summary": {
       "produces": "The job's last run in brief: its verdict, the failing lines and the log tail, read from the run logs without opening them."
     },
+    "look output": {
+      "produces": "The whole body an over-budget command stored under _logs/output-store, read by the handle its note named: a page of it (--start, --count), or only the lines containing a text (--match) with their line numbers. No handle lists the store's entries."
+    },
     "look xref": {
       "produces": "A per-file hit index for the search text — or every hit when there are only a few — with the counts in the RESULT line."
     },
@@ -243,6 +250,16 @@
     },
     "prove cases": {
       "produces": "The routing table of a tree's own declared prove cases (design/prove_cases.yaml): every case with the code-map areas it covers, its route — when patterns and status triggers — its judge kind (exit, result, expect or shot) and what runs, in declaration order. A malformed declaration is refused in plain words before anything is read from it.",
+      "package": "gameright-prove",
+      "docs": "docs/prove.md"
+    },
+    "prove message-scan": {
+      "produces": "The verdict over a git range's commit messages, named per commit and judged against the armed classes: the built-in classes refuse the CI-skip directive in its bracketed and trailer forms, and a tree's own classes stand in design/message-scan.toml — a needle may be a literal or a list of fragments joined at load, so a public tree carries a class without the literal standing in it. A hit names its class only, never the string, and a carrying subject is quoted redacted. The default range is the head commit alone — the pre-PR gate shape; a PR range judges the whole change, and the same command judges a landing range.",
+      "package": "gameright-prove",
+      "docs": "docs/prove.md"
+    },
+    "prove affected-tests": {
+      "produces": "The tests a change set touches, selected from the tree's own import graph and its design/affected.yaml declaration, each selected test named with its derivation: a full trigger or an unmapped change selects the whole suite, --pr unions the declaration's always-run set, --run runs the selection instead of only listing it, and --guard, --guards and --e2e-needed answer the gates. --emit-ci writes the selection as the generated CI workflow.",
       "package": "gameright-prove",
       "docs": "docs/prove.md"
     },
@@ -546,6 +563,9 @@
     },
     "watch serve": {
       "produces": "The running endpoint: a stdlib HTTP service that verifies each delivery's signature against the watch secret — held outside the repo, never printed, and the service refuses to start without one — folds check_run and check_suite payloads into the watch state, and appends one event record per settled transition to the sink. It is the adopter's outside setup: the endpoint and the webhook secret are theirs to stand up (docs/watch.md carries the checklist), and the feature is fixture-tested rather than tested against live GitHub, as its docs say plainly."
+    },
+    "watch queue": {
+      "produces": "The landing queue, denominated from saved reads — one check-runs read per registered PR and the base branch's own beside them — judged through the same verdict core as the reconciler. Ready landings (settled green, mergeable clean) are taken one at a time in registration order: exactly one is named next, and every one standing behind it is provisional, re-read after that landing lands, because a landing moves the base the later standings were earned against. A PR that is not ready is named with its standing and its remedy and blocks nothing. A red is attributed before it is taxed: a run that also fails on the base branch's settled head is carried to the repo's one standing residuals item instead of being taxed to the PR that met it, and clears when a later settled read of the base no longer fails it. The queue merges and pushes nothing: it denominates the order and the attribution."
     },
     "sweep about": {
       "produces": "The sweep department's own card: what the group is for and its commands, listed from the same registry the catalog and the MCP surface are generated from."
