@@ -130,10 +130,13 @@ class LiveRegistrationTests(unittest.TestCase):
         # build opened; the store stands at twenty-one
         # skills), and as #750's review-the-diff joins
         # them in turn (four when this build opened; the
-        # store stands at twenty-two skills).
+        # store stands at twenty-two skills), and as
+        # #751's scope-work-item joins them in its turn
+        # (five when this build opened; the store
+        # stands at twenty-three skills).
         self.assertEqual(counts[PACK_MEMBER], 13)
         self.assertEqual(counts[CORPUS_MEASURED], 4)
-        self.assertEqual(counts[DOC_STANDALONE], 5)
+        self.assertEqual(counts[DOC_STANDALONE], 6)
         self.assertNotIn(None, counts)
 
 

@@ -599,7 +599,7 @@
   },
  {
     "path": "docs/skills.md",
-    "bytes": 32365,
+    "bytes": 33639,
     "raises": [
       {
         "from": null,
@@ -762,6 +762,12 @@
         "to": 32365,
         "reason": "the review-seat skill's doc section and its content pin",
         "issue": "#750"
+      },
+      {
+        "from": 32365,
+        "to": 33639,
+        "reason": "docs/skills.md and docs/credits.md grow with the scope-work-item standalone section and the ADE card-grammar thanks; the new skill file joins the store",
+        "issue": "#751"
       }
     ]
   },
