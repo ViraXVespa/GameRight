@@ -787,7 +787,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 37596,
+    "bytes": 37630,
     "raises": [
       {
         "from": 31698,
@@ -1022,6 +1022,12 @@
         "to": 37596,
         "reason": "Issue #844: the affected-tests registration, its MCP classification in core's mcp.py, and the prove.py handler growth are the new command's own growth",
         "issue": "#844"
+      },
+      {
+        "from": 37596,
+        "to": 37630,
+        "reason": "prove message-scan classified as a read in the MCP access table (issue #839): one line in gameright-core's mcp.py",
+        "issue": "#839"
       }
     ]
   },
