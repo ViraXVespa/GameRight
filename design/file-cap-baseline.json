@@ -121,7 +121,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 79737,
+    "bytes": 80728,
     "raises": [
       {
         "from": 36981,
@@ -218,6 +218,12 @@
         "to": 79737,
         "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
         "issue": "#856"
+      },
+      {
+        "from": 79737,
+        "to": 80728,
+        "reason": "the affected-tests CI surface (issue #868) adds the job builder, the surface registration and the detection to the two generator files",
+        "issue": "#868"
       }
     ]
   },
@@ -235,7 +241,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 39297,
+    "bytes": 41866,
     "raises": [
       {
         "from": 10995,
@@ -308,6 +314,12 @@
         "to": 39297,
         "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
         "issue": "#856"
+      },
+      {
+        "from": 39297,
+        "to": 41866,
+        "reason": "the affected-tests CI surface (issue #868) adds the job builder, the surface registration and the detection to the two generator files",
+        "issue": "#868"
       }
     ]
   },
@@ -1022,6 +1034,12 @@
         "to": 37596,
         "reason": "Issue #844: the affected-tests registration, its MCP classification in core's mcp.py, and the prove.py handler growth are the new command's own growth",
         "issue": "#844"
+      },
+      {
+        "from": 37596,
+        "to": 37630,
+        "reason": "prove message-scan classified as a read in the MCP access table (issue #839): one line in gameright-core's mcp.py",
+        "issue": "#839"
       }
     ]
   },
@@ -3620,6 +3638,12 @@
         "to": 23686,
         "reason": "Issue #844: the affected-tests command registration in definitions.py and its handler/re-exports in prove.py are the new command's own growth",
         "issue": "#844"
+      },
+      {
+        "from": 23111,
+        "to": 24382,
+        "reason": "message-scan (issue #839) lands composed with affected-tests (issue #844): the prove registry, handler module and docs carry both commands; the size baselines re-derive over the merged tree",
+        "issue": "#839"
       }
     ]
   },
@@ -3822,6 +3846,12 @@
         "to": 21880,
         "reason": "Issue #844: the affected-tests command registration in definitions.py and its handler/re-exports in prove.py are the new command's own growth",
         "issue": "#844"
+      },
+      {
+        "from": 21880,
+        "to": 22859,
+        "reason": "message-scan (issue #839) lands composed with affected-tests (issue #844): the prove registry, handler module and docs carry both commands; the size baselines re-derive over the merged tree",
+        "issue": "#839"
       }
     ]
   },
