@@ -599,7 +599,7 @@
   },
  {
     "path": "docs/skills.md",
-    "bytes": 32365,
+    "bytes": 33763,
     "raises": [
       {
         "from": null,
@@ -762,6 +762,12 @@
         "to": 32365,
         "reason": "the review-seat skill's doc section and its content pin",
         "issue": "#750"
+      },
+      {
+        "from": 32365,
+        "to": 33763,
+        "reason": "the #752 skill build: the new bundled skill file, its content and census pins, and the skills and credits docs it registers in",
+        "issue": "#752"
       }
     ]
   },
