@@ -175,6 +175,19 @@ class BundledSkillsTests(unittest.TestCase):
         self.assertIn("gameright status landing-check", skill.text)
         self.assertIn("requester", skill.text)
 
+    def test_review_the_diff_carries_the_review_seat(self):
+        # Issue #750: the review seat's judgement stands as
+        # a bundled skill — the done line read first as the
+        # standard, strays named for judgement, one light
+        # round, and the verdict in its grammar (APPROVE,
+        # an edit, or a returned patch), from a seat that
+        # is never the builder's.
+        skill = next(s for s in load_skills() if s.name == "review-the-diff")
+        self.assertEqual(skill.version, 1)
+        self.assertIn("done line", skill.text)
+        self.assertIn("APPROVE", skill.text)
+        self.assertIn("never the builder", skill.text)
+
     def test_the_store_loads_with_its_variant_laws_holding(self):
         skills, variants = load_store()
         self.assertIn(("oversized-files", "web"), variants)
