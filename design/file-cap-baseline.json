@@ -1,7 +1,7 @@
 [
  {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
-    "bytes": 87971,
+    "bytes": 89483,
     "raises": [
       {
         "from": 43454,
@@ -44,6 +44,12 @@
         "to": 87971,
         "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
         "issue": "#850"
+      },
+      {
+        "from": 87971,
+        "to": 89483,
+        "reason": "Issue #861: the pool-assignment judge moves to the diff's raw accounting \u2014 the gather reads raw texts for every added/modified entry path, the judge drops its parse-projection cross-checks, and the gather-level kind-less-pool witness is the regression's proof",
+        "issue": "#861"
       }
     ]
   },
@@ -1755,7 +1761,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_changelog_landing.py",
-    "bytes": 24068,
+    "bytes": 25996,
     "raises": [
       {
         "from": null,
@@ -1774,6 +1780,12 @@
         "to": 24068,
         "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
         "issue": "#850"
+      },
+      {
+        "from": 24068,
+        "to": 25996,
+        "reason": "Issue #861: the pool-assignment judge moves to the diff's raw accounting \u2014 the gather reads raw texts for every added/modified entry path, the judge drops its parse-projection cross-checks, and the gather-level kind-less-pool witness is the regression's proof",
+        "issue": "#861"
       }
     ]
   },
