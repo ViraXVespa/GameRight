@@ -27,6 +27,15 @@ in its log and its step summary, before its check runs, and a
 job that cannot name its version fails at that step instead of
 proving against an unnamed substrate.
 
+The home form is the standing exception (issue #902): in the
+harness's own tree the judge and the judged are the same
+product, so its jobs install the checkout's own build instead
+— no published copy stands between the tree and its verdict,
+and the version report names the checkout's version and head.
+What the published package proves is proved where the
+published artifact is the subject: at release time and by the
+release benchmarks, not by pull-request self-judgement.
+
 Every run step is emitted as a literal block scalar
 (``run: |``), never a plain scalar (issue #272): a plain scalar
 is read under YAML's comment rule — a ` #` starts a comment and
@@ -67,14 +76,16 @@ face (the log, a warning annotation, the step summary) and
 the steps the command's run needs stand down on its
 output; the first run whose installed release carries the
 command runs the check with no further change — the
-surface activates with its release. Two shapes stand
+surface activates with its release. Three shapes stand
 outside the rule. The coupled form needs no probe: its
 install is the tree itself, which carries the command by
-construction. And the prove umbrella job carries none: its
-published step is already paired with the tree-build
-fallback as second judge (issue #502) — the stronger form
-of the same discipline, in which a published build that
-cannot judge changes judges instead of standing down.
+construction. The home form needs none either: its install
+is the checkout itself, on the same construction. And the
+prove umbrella job carries none: its published step is
+already paired with the tree-build fallback as second
+judge (issue #502) — the stronger form of the same
+discipline, in which a published build that cannot judge
+changes judges instead of standing down.
 
 The prove job alone carries a second step past its check
 (issue #502): the registry-divergence fallback emitted by
@@ -148,7 +159,7 @@ toolset, wires every surface as it always has.
 """
 from __future__ import annotations
 
-from .ciform import GUARD_TOOL_REL, CoupledForm, guard_name
+from .ciform import GUARD_TOOL_REL, CiForm, CoupledForm, HomeForm, guard_name
 from .ciprove import _prove_fallback_step
 from .cisteps import (
     GATE_IF,
@@ -327,7 +338,7 @@ def _plain_job(
     job: str,
     step_name: str,
     command: str,
-    form: CoupledForm | None = None,
+    form: CiForm = None,
     guards: frozenset[str] = frozenset(),
     *,
     board_read: bool = False,
@@ -442,7 +453,7 @@ def _gated_job(
     job: str,
     step_name: str,
     command: str,
-    form: CoupledForm | None,
+    form: CiForm,
     *,
     board_read: bool = False,
     full_history: bool = False,
@@ -592,7 +603,7 @@ def _fetch_base_step(with_tags: bool) -> list[str]:
     ]
 
 
-def _changelog_job(form: CoupledForm | None = None) -> list[str]:
+def _changelog_job(form: CiForm = None) -> list[str]:
     # The changelog-pr pattern, generalized: the check reads
     # the change set's diff against the fetched base ref.
     # The gate admits workflow_dispatch beside pull_request:
@@ -610,7 +621,7 @@ def _changelog_job(form: CoupledForm | None = None) -> list[str]:
     # directly from the PR, pull requests only — the coupled
     # consumer's carry judges correspondence on its own
     # terms, and no dispatch re-trigger stands in its form.
-    if form is not None:
+    if isinstance(form, CoupledForm):
         return [
             "  changelog:",
             "    if: github.event_name == 'pull_request'",
@@ -631,7 +642,7 @@ def _changelog_job(form: CoupledForm | None = None) -> list[str]:
     return [
         "  changelog:",
         "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
-        *_job_setup_steps(),
+        *_job_setup_steps(form),
         *_fetch_base_step(with_tags=True),
         "      - name: Check the change set's changelog entry",
         "        env:",
@@ -645,7 +656,7 @@ def _changelog_job(form: CoupledForm | None = None) -> list[str]:
 
 
 def _prove_job(
-    form: CoupledForm | None = None,
+    form: CiForm = None,
     baseline_base: str | None = None,
     change_base: str | None = None,
 ) -> list[str]:
@@ -663,7 +674,13 @@ def _prove_job(
     # judge that cannot judge the change set, and the
     # coupled form's judge is the coupled tree itself, with
     # no published-copy route for a second judge to take.
-    if form is not None:
+    # The home form (issue #902) keeps the published shape's
+    # plumbing — the fetch, dispatch beside pull requests —
+    # and carries no fallback either, for the same reason:
+    # its judge is the checkout's own build, so there is no
+    # published judge to fall back from, and its prove step
+    # stands on its own verdict.
+    if isinstance(form, CoupledForm):
         return [
             "  prove:",
             "    if: github.event_name == 'pull_request'",
@@ -688,6 +705,23 @@ def _prove_job(
                 + (f" --change-base {change_base}" if change_base else "")
             ),
         ]
+    command = (
+        "gameright prove prove --root . "
+        '--range "$BASE_REF...HEAD"'
+        + (f" --baseline-base {baseline_base}" if baseline_base else "")
+        + (f" --change-base {change_base}" if change_base else "")
+    )
+    if isinstance(form, HomeForm):
+        return [
+            "  prove:",
+            "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
+            *_job_setup_steps(form),
+            *_fetch_base_step(with_tags=False),
+            "      - name: Prove the change set under the tree's ruleset",
+            "        env:",
+            "          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}",
+            *_run_lines(command),
+        ]
     return [
         "  prove:",
         "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
@@ -698,12 +732,7 @@ def _prove_job(
         "        continue-on-error: true",
         "        env:",
         "          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}",
-        *_run_lines(
-            "gameright prove prove --root . "
-            '--range "$BASE_REF...HEAD"'
-            + (f" --baseline-base {baseline_base}" if baseline_base else "")
-            + (f" --change-base {change_base}" if change_base else "")
-        ),
+        *_run_lines(command),
         *_prove_fallback_step(),
     ]
 
@@ -782,7 +811,7 @@ def _carry_step(job: str, subcommand: str) -> list[str]:
     ]
 
 
-def _affected_tests_job(form: CoupledForm | None = None) -> list[str]:
+def _affected_tests_job(form: CiForm = None) -> list[str]:
     # The prove job's shape, for the selection command
     # (issues #844, #868): the selection is diff-driven, so
     # the job reads the change set against the base ref and
@@ -799,7 +828,7 @@ def _affected_tests_job(form: CoupledForm | None = None) -> list[str]:
     # checkout (the selection's diff is a genuine read of
     # git history), the base ref read directly, pull
     # requests only.
-    if form is not None:
+    if isinstance(form, CoupledForm):
         return [
             "  affected-tests:",
             "    if: github.event_name == 'pull_request'",
@@ -813,6 +842,25 @@ def _affected_tests_job(form: CoupledForm | None = None) -> list[str]:
             "      - name: Run the affected tests",
             "        env:",
             "          BASE_REF: origin/${{ github.base_ref }}",
+            *_run_lines(
+                "gameright prove affected-tests --root . "
+                '--base "$BASE_REF" --pr --run'
+            ),
+        ]
+    if isinstance(form, HomeForm):
+        # The home form (issue #902): the published shape's
+        # plumbing, and no carry probe — the checkout's own
+        # build carries the selection command by
+        # construction, so the fetch and the run stand
+        # unconditional and the selection simply runs.
+        return [
+            "  affected-tests:",
+            "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
+            *_job_setup_steps(form),
+            *_fetch_base_step(with_tags=False),
+            "      - name: Run the affected tests",
+            "        env:",
+            "          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}",
             *_run_lines(
                 "gameright prove affected-tests --root . "
                 '--base "$BASE_REF" --pr --run'
@@ -941,7 +989,7 @@ def surface_command(key: str) -> str:
 
 
 def unwired_surfaces(
-    surfaces: list[str], form: CoupledForm | None
+    surfaces: list[str], form: CiForm
 ) -> list[str]:
     """The job surfaces among ``surfaces`` the coupled form
     does not wire, in workflow order (issue #826).
@@ -954,10 +1002,10 @@ def unwired_surfaces(
     shape, issue #361, on the toolset axis). Such a surface
     is detected and reported, and a comment stands in the
     workflow where its job would have stood, but no job is
-    wired. The published form wires every surface: its
-    install carries every toolset.
+    wired. The published and home forms wire every surface:
+    their installs carry every toolset.
     """
-    if form is None:
+    if not isinstance(form, CoupledForm):
         return []
     return [
         key
@@ -989,7 +1037,7 @@ def _unwired_comment(key: str) -> list[str]:
 def gated_surfaces(
     surfaces: list[str],
     guards: frozenset[str],
-    form: CoupledForm | None = None,
+    form: CiForm = None,
 ) -> list[str]:
     """The plain surfaces among ``surfaces`` the guard
     registry gates, in workflow order: a surface is gated
@@ -1009,6 +1057,23 @@ def gated_surfaces(
         and guard_name(key) in guards
     ]
 
+
+# The header lines the harness's own tree's workflow
+# carries: the form, denominated in place, on the coupled
+# header's terms.
+HOME_HEADER = [
+    "#",
+    "# This tree is the harness's own (it carries the harness",
+    "# source in packages/): every job installs gameright from",
+    "# the checkout itself, so the checks judge the tree with",
+    "# the tree's own build — new commands exist the moment they",
+    "# are built, and the rules applied are the tree's rules",
+    "# (issue #902). No job installs a published copy: the",
+    "# published package is proved at release time and by the",
+    "# release benchmarks, not by pull-request self-judgement.",
+    "# The version each job reports is the checkout's, with",
+    "# its head.",
+]
 
 # The header lines a coupled consumer's workflow carries:
 # the form, denominated in place, so the render names the
@@ -1113,7 +1178,7 @@ def _common_change_base(
 def render_workflow(
     surfaces: list[str],
     version: str,
-    form: CoupledForm | None = None,
+    form: CiForm = None,
     guards: frozenset[str] = frozenset(),
     baseline_bases: dict[str, str] | None = None,
     change_bases: dict[str, str] | None = None,
@@ -1125,7 +1190,9 @@ def render_workflow(
     gameright at run time (issue #392), never this version —
     or, in a coupled consumer's form (issue #806), the coupled
     tree the tree's coupling declaration names, whose version
-    the jobs report from its core dist.
+    the jobs report from its core dist — or, in the home form
+    (issue #902), the checkout's own build, whose version and
+    head the jobs report.
     """
     gated = gated_surfaces(surfaces, guards, form)
     unwired = unwired_surfaces(surfaces, form)
@@ -1135,8 +1202,10 @@ def render_workflow(
         "# thereafter — edit freely. `gameright setup ci --check` reports the",
         "# drift from a fresh generation; `--force` regenerates it.",
     ]
-    if form is not None:
+    if isinstance(form, CoupledForm):
         lines += COUPLED_HEADER
+    if isinstance(form, HomeForm):
+        lines += HOME_HEADER
     if gated:
         lines += GUARDED_HEADER
     lines += [

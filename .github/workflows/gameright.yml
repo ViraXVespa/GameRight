@@ -2,6 +2,17 @@
 # this tree carries, wired for GitHub Actions. Generated once, owned
 # thereafter — edit freely. `gameright setup ci --check` reports the
 # drift from a fresh generation; `--force` regenerates it.
+#
+# This tree is the harness's own (it carries the harness
+# source in packages/): every job installs gameright from
+# the checkout itself, so the checks judge the tree with
+# the tree's own build — new commands exist the moment they
+# are built, and the rules applied are the tree's rules
+# (issue #902). No job installs a published copy: the
+# published package is proved at release time and by the
+# release benchmarks, not by pull-request self-judgement.
+# The version each job reports is the checkout's, with
+# its head.
 name: GameRight checks
 
 on:
@@ -28,20 +39,25 @@ jobs:
           key: pip-${{ runner.os }}-gameright-${{ github.run_id }}
           restore-keys: |
             pip-${{ runner.os }}-gameright-
-      - name: Install gameright (latest)
+      - name: Install gameright (this checkout)
         run: |
-          python3 -m pip install gameright
+          src="$RUNNER_TEMP/gameright-checkout"
+          mkdir -p "$src"
+          cp -r packages "$src/"
+          cp pyproject.toml README.md LICENSE "$src/"
+          ( cd "$src" && python3 -m pip install ./packages/gameright-*/ . )
       - name: Report the installed gameright version
         run: |
           resolved="$(python3 -m pip show gameright | grep '^Version:' | cut -d ' ' -f 2)"
-          if [ -z "$resolved" ]; then
-            echo "The installed gameright version could not be named, so this run proves against nothing it can cite." >&2
+          head="$(git rev-parse HEAD)"
+          if [ -z "$resolved" ] || [ -z "$head" ]; then
+            echo "The checkout's version or head could not be named, so this run proves against nothing it can cite." >&2
             exit 1
           fi
-          echo "gameright $resolved — the latest published release, resolved at run time"
+          echo "gameright $resolved — built from this checkout at $head"
           {
-            echo "## gameright $resolved"
-            echo "This job installed the latest published gameright at run time and proves against $resolved (issue #392: provenance replaces the pin)."
+            echo "## gameright $resolved (this checkout)"
+            echo "This job installed gameright from this checkout at $head and proves against that build (issue #902: in the harness's own tree the judge and the judged are the same product, so the judge's source is the checkout itself)."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Fetch the base ref for the diff
         env:
@@ -93,20 +109,25 @@ jobs:
           key: pip-${{ runner.os }}-gameright-${{ github.run_id }}
           restore-keys: |
             pip-${{ runner.os }}-gameright-
-      - name: Install gameright (latest)
+      - name: Install gameright (this checkout)
         run: |
-          python3 -m pip install gameright
+          src="$RUNNER_TEMP/gameright-checkout"
+          mkdir -p "$src"
+          cp -r packages "$src/"
+          cp pyproject.toml README.md LICENSE "$src/"
+          ( cd "$src" && python3 -m pip install ./packages/gameright-*/ . )
       - name: Report the installed gameright version
         run: |
           resolved="$(python3 -m pip show gameright | grep '^Version:' | cut -d ' ' -f 2)"
-          if [ -z "$resolved" ]; then
-            echo "The installed gameright version could not be named, so this run proves against nothing it can cite." >&2
+          head="$(git rev-parse HEAD)"
+          if [ -z "$resolved" ] || [ -z "$head" ]; then
+            echo "The checkout's version or head could not be named, so this run proves against nothing it can cite." >&2
             exit 1
           fi
-          echo "gameright $resolved — the latest published release, resolved at run time"
+          echo "gameright $resolved — built from this checkout at $head"
           {
-            echo "## gameright $resolved"
-            echo "This job installed the latest published gameright at run time and proves against $resolved (issue #392: provenance replaces the pin)."
+            echo "## gameright $resolved (this checkout)"
+            echo "This job installed gameright from this checkout at $head and proves against that build (issue #902: in the harness's own tree the judge and the judged are the same product, so the judge's source is the checkout itself)."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Check the roadmap
         run: |
@@ -135,20 +156,25 @@ jobs:
           key: pip-${{ runner.os }}-gameright-${{ github.run_id }}
           restore-keys: |
             pip-${{ runner.os }}-gameright-
-      - name: Install gameright (latest)
+      - name: Install gameright (this checkout)
         run: |
-          python3 -m pip install gameright
+          src="$RUNNER_TEMP/gameright-checkout"
+          mkdir -p "$src"
+          cp -r packages "$src/"
+          cp pyproject.toml README.md LICENSE "$src/"
+          ( cd "$src" && python3 -m pip install ./packages/gameright-*/ . )
       - name: Report the installed gameright version
         run: |
           resolved="$(python3 -m pip show gameright | grep '^Version:' | cut -d ' ' -f 2)"
-          if [ -z "$resolved" ]; then
-            echo "The installed gameright version could not be named, so this run proves against nothing it can cite." >&2
+          head="$(git rev-parse HEAD)"
+          if [ -z "$resolved" ] || [ -z "$head" ]; then
+            echo "The checkout's version or head could not be named, so this run proves against nothing it can cite." >&2
             exit 1
           fi
-          echo "gameright $resolved — the latest published release, resolved at run time"
+          echo "gameright $resolved — built from this checkout at $head"
           {
-            echo "## gameright $resolved"
-            echo "This job installed the latest published gameright at run time and proves against $resolved (issue #392: provenance replaces the pin)."
+            echo "## gameright $resolved (this checkout)"
+            echo "This job installed gameright from this checkout at $head and proves against that build (issue #902: in the harness's own tree the judge and the judged are the same product, so the judge's source is the checkout itself)."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Check the code map
         run: |
@@ -194,37 +220,27 @@ jobs:
           key: pip-${{ runner.os }}-gameright-${{ github.run_id }}
           restore-keys: |
             pip-${{ runner.os }}-gameright-
-      - name: Install gameright (latest)
+      - name: Install gameright (this checkout)
         run: |
-          python3 -m pip install gameright
+          src="$RUNNER_TEMP/gameright-checkout"
+          mkdir -p "$src"
+          cp -r packages "$src/"
+          cp pyproject.toml README.md LICENSE "$src/"
+          ( cd "$src" && python3 -m pip install ./packages/gameright-*/ . )
       - name: Report the installed gameright version
         run: |
           resolved="$(python3 -m pip show gameright | grep '^Version:' | cut -d ' ' -f 2)"
-          if [ -z "$resolved" ]; then
-            echo "The installed gameright version could not be named, so this run proves against nothing it can cite." >&2
+          head="$(git rev-parse HEAD)"
+          if [ -z "$resolved" ] || [ -z "$head" ]; then
+            echo "The checkout's version or head could not be named, so this run proves against nothing it can cite." >&2
             exit 1
           fi
-          echo "gameright $resolved — the latest published release, resolved at run time"
+          echo "gameright $resolved — built from this checkout at $head"
           {
-            echo "## gameright $resolved"
-            echo "This job installed the latest published gameright at run time and proves against $resolved (issue #392: provenance replaces the pin)."
+            echo "## gameright $resolved (this checkout)"
+            echo "This job installed gameright from this checkout at $head and proves against that build (issue #902: in the harness's own tree the judge and the judged are the same product, so the judge's source is the checkout itself)."
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Ask the installed build whether it carries prove contracts
-        id: contracts_carry
-        run: |
-          if gameright prove contracts --help >/dev/null 2>&1; then
-            echo "carried=true" >> "$GITHUB_OUTPUT"
-            echo "The installed build ($(gameright --version)) carries prove contracts: the check runs below."
-          else
-            echo "carried=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::contracts stands down: the installed build ($(gameright --version)) does not carry prove contracts yet (issue #902) — the check does not run on this change."
-            {
-              echo "## contracts: standing down"
-              echo "The build this job installed at run time — $(gameright --version), the latest published release, named in the version report above — does not carry \`prove contracts\` yet: the command stands in the tree, ahead of the release that carries it, so the check cannot run and does not pretend to. The job activates itself, with no further change, on the first run whose installed release carries the command (issue #902)."
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
       - name: Check the CLI contracts
-        if: steps.contracts_carry.outputs.carried == 'true'
         run: |
           gameright prove contracts
 
@@ -243,37 +259,27 @@ jobs:
           key: pip-${{ runner.os }}-gameright-${{ github.run_id }}
           restore-keys: |
             pip-${{ runner.os }}-gameright-
-      - name: Install gameright (latest)
+      - name: Install gameright (this checkout)
         run: |
-          python3 -m pip install gameright
+          src="$RUNNER_TEMP/gameright-checkout"
+          mkdir -p "$src"
+          cp -r packages "$src/"
+          cp pyproject.toml README.md LICENSE "$src/"
+          ( cd "$src" && python3 -m pip install ./packages/gameright-*/ . )
       - name: Report the installed gameright version
         run: |
           resolved="$(python3 -m pip show gameright | grep '^Version:' | cut -d ' ' -f 2)"
-          if [ -z "$resolved" ]; then
-            echo "The installed gameright version could not be named, so this run proves against nothing it can cite." >&2
+          head="$(git rev-parse HEAD)"
+          if [ -z "$resolved" ] || [ -z "$head" ]; then
+            echo "The checkout's version or head could not be named, so this run proves against nothing it can cite." >&2
             exit 1
           fi
-          echo "gameright $resolved — the latest published release, resolved at run time"
+          echo "gameright $resolved — built from this checkout at $head"
           {
-            echo "## gameright $resolved"
-            echo "This job installed the latest published gameright at run time and proves against $resolved (issue #392: provenance replaces the pin)."
+            echo "## gameright $resolved (this checkout)"
+            echo "This job installed gameright from this checkout at $head and proves against that build (issue #902: in the harness's own tree the judge and the judged are the same product, so the judge's source is the checkout itself)."
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Ask the installed build whether it carries prove load-graph
-        id: load_graph_carry
-        run: |
-          if gameright prove load-graph --help >/dev/null 2>&1; then
-            echo "carried=true" >> "$GITHUB_OUTPUT"
-            echo "The installed build ($(gameright --version)) carries prove load-graph: the check runs below."
-          else
-            echo "carried=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::load-graph stands down: the installed build ($(gameright --version)) does not carry prove load-graph yet (issue #902) — the check does not run on this change."
-            {
-              echo "## load-graph: standing down"
-              echo "The build this job installed at run time — $(gameright --version), the latest published release, named in the version report above — does not carry \`prove load-graph\` yet: the command stands in the tree, ahead of the release that carries it, so the check cannot run and does not pretend to. The job activates itself, with no further change, on the first run whose installed release carries the command (issue #902)."
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
       - name: Check the routing graph
-        if: steps.load_graph_carry.outputs.carried == 'true'
         run: |
           gameright prove load-graph --root .
 
@@ -292,37 +298,27 @@ jobs:
           key: pip-${{ runner.os }}-gameright-${{ github.run_id }}
           restore-keys: |
             pip-${{ runner.os }}-gameright-
-      - name: Install gameright (latest)
+      - name: Install gameright (this checkout)
         run: |
-          python3 -m pip install gameright
+          src="$RUNNER_TEMP/gameright-checkout"
+          mkdir -p "$src"
+          cp -r packages "$src/"
+          cp pyproject.toml README.md LICENSE "$src/"
+          ( cd "$src" && python3 -m pip install ./packages/gameright-*/ . )
       - name: Report the installed gameright version
         run: |
           resolved="$(python3 -m pip show gameright | grep '^Version:' | cut -d ' ' -f 2)"
-          if [ -z "$resolved" ]; then
-            echo "The installed gameright version could not be named, so this run proves against nothing it can cite." >&2
+          head="$(git rev-parse HEAD)"
+          if [ -z "$resolved" ] || [ -z "$head" ]; then
+            echo "The checkout's version or head could not be named, so this run proves against nothing it can cite." >&2
             exit 1
           fi
-          echo "gameright $resolved — the latest published release, resolved at run time"
+          echo "gameright $resolved — built from this checkout at $head"
           {
-            echo "## gameright $resolved"
-            echo "This job installed the latest published gameright at run time and proves against $resolved (issue #392: provenance replaces the pin)."
+            echo "## gameright $resolved (this checkout)"
+            echo "This job installed gameright from this checkout at $head and proves against that build (issue #902: in the harness's own tree the judge and the judged are the same product, so the judge's source is the checkout itself)."
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Ask the installed build whether it carries prove file-cap
-        id: file_cap_carry
-        run: |
-          if gameright prove file-cap --help >/dev/null 2>&1; then
-            echo "carried=true" >> "$GITHUB_OUTPUT"
-            echo "The installed build ($(gameright --version)) carries prove file-cap: the check runs below."
-          else
-            echo "carried=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::file-cap stands down: the installed build ($(gameright --version)) does not carry prove file-cap yet (issue #902) — the check does not run on this change."
-            {
-              echo "## file-cap: standing down"
-              echo "The build this job installed at run time — $(gameright --version), the latest published release, named in the version report above — does not carry \`prove file-cap\` yet: the command stands in the tree, ahead of the release that carries it, so the check cannot run and does not pretend to. The job activates itself, with no further change, on the first run whose installed release carries the command (issue #902)."
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
       - name: Check the file caps
-        if: steps.file_cap_carry.outputs.carried == 'true'
         run: |
           gameright prove file-cap --root .
 
@@ -341,37 +337,27 @@ jobs:
           key: pip-${{ runner.os }}-gameright-${{ github.run_id }}
           restore-keys: |
             pip-${{ runner.os }}-gameright-
-      - name: Install gameright (latest)
+      - name: Install gameright (this checkout)
         run: |
-          python3 -m pip install gameright
+          src="$RUNNER_TEMP/gameright-checkout"
+          mkdir -p "$src"
+          cp -r packages "$src/"
+          cp pyproject.toml README.md LICENSE "$src/"
+          ( cd "$src" && python3 -m pip install ./packages/gameright-*/ . )
       - name: Report the installed gameright version
         run: |
           resolved="$(python3 -m pip show gameright | grep '^Version:' | cut -d ' ' -f 2)"
-          if [ -z "$resolved" ]; then
-            echo "The installed gameright version could not be named, so this run proves against nothing it can cite." >&2
+          head="$(git rev-parse HEAD)"
+          if [ -z "$resolved" ] || [ -z "$head" ]; then
+            echo "The checkout's version or head could not be named, so this run proves against nothing it can cite." >&2
             exit 1
           fi
-          echo "gameright $resolved — the latest published release, resolved at run time"
+          echo "gameright $resolved — built from this checkout at $head"
           {
-            echo "## gameright $resolved"
-            echo "This job installed the latest published gameright at run time and proves against $resolved (issue #392: provenance replaces the pin)."
+            echo "## gameright $resolved (this checkout)"
+            echo "This job installed gameright from this checkout at $head and proves against that build (issue #902: in the harness's own tree the judge and the judged are the same product, so the judge's source is the checkout itself)."
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Ask the installed build whether it carries prove script-cap
-        id: script_cap_carry
-        run: |
-          if gameright prove script-cap --help >/dev/null 2>&1; then
-            echo "carried=true" >> "$GITHUB_OUTPUT"
-            echo "The installed build ($(gameright --version)) carries prove script-cap: the check runs below."
-          else
-            echo "carried=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::script-cap stands down: the installed build ($(gameright --version)) does not carry prove script-cap yet (issue #902) — the check does not run on this change."
-            {
-              echo "## script-cap: standing down"
-              echo "The build this job installed at run time — $(gameright --version), the latest published release, named in the version report above — does not carry \`prove script-cap\` yet: the command stands in the tree, ahead of the release that carries it, so the check cannot run and does not pretend to. The job activates itself, with no further change, on the first run whose installed release carries the command (issue #902)."
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
       - name: Check the script caps
-        if: steps.script_cap_carry.outputs.carried == 'true'
         run: |
           gameright prove script-cap --root .
 
@@ -399,20 +385,25 @@ jobs:
           key: pip-${{ runner.os }}-gameright-${{ github.run_id }}
           restore-keys: |
             pip-${{ runner.os }}-gameright-
-      - name: Install gameright (latest)
+      - name: Install gameright (this checkout)
         run: |
-          python3 -m pip install gameright
+          src="$RUNNER_TEMP/gameright-checkout"
+          mkdir -p "$src"
+          cp -r packages "$src/"
+          cp pyproject.toml README.md LICENSE "$src/"
+          ( cd "$src" && python3 -m pip install ./packages/gameright-*/ . )
       - name: Report the installed gameright version
         run: |
           resolved="$(python3 -m pip show gameright | grep '^Version:' | cut -d ' ' -f 2)"
-          if [ -z "$resolved" ]; then
-            echo "The installed gameright version could not be named, so this run proves against nothing it can cite." >&2
+          head="$(git rev-parse HEAD)"
+          if [ -z "$resolved" ] || [ -z "$head" ]; then
+            echo "The checkout's version or head could not be named, so this run proves against nothing it can cite." >&2
             exit 1
           fi
-          echo "gameright $resolved — the latest published release, resolved at run time"
+          echo "gameright $resolved — built from this checkout at $head"
           {
-            echo "## gameright $resolved"
-            echo "This job installed the latest published gameright at run time and proves against $resolved (issue #392: provenance replaces the pin)."
+            echo "## gameright $resolved (this checkout)"
+            echo "This job installed gameright from this checkout at $head and proves against that build (issue #902: in the harness's own tree the judge and the judged are the same product, so the judge's source is the checkout itself)."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Fetch the base ref for the diff
         env:
@@ -442,94 +433,10 @@ jobs:
           done
           echo "merge-base $base...HEAD = $prev"
       - name: Prove the change set under the tree's ruleset
-        id: published_prove
-        continue-on-error: true
         env:
           BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}
         run: |
           gameright prove prove --root . --range "$BASE_REF...HEAD"
-      - name: Prove with the tree's build (the registry-divergence fallback)
-        if: steps.published_prove.outcome == 'failure'
-        env:
-          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}
-        run: |
-          set +e
-          # The published build failed this change set (its step above
-          # carries that verdict, in full). Before the failure stands,
-          # this step names why it happened and — where this tree carries
-          # a build of its own — sits that build as the second judge
-          # (issue #502).
-          if ! ls packages/gameright-*/pyproject.toml >/dev/null 2>&1; then
-            echo "This tree carries no harness source (no packages/gameright-*), so there is no tree build to prove with: the published build's verdict stands."
-            {
-              echo "## prove: the published build's verdict stands"
-              echo "The published build failed this change set, and this tree carries no harness source to prove with instead (issue #502)."
-            } >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-          venv="$RUNNER_TEMP/prove-tree-venv"
-          python3 -m venv "$venv"
-          if [ $? -ne 0 ]; then
-            echo "A scratch venv for the tree's build could not be created, so no second judge can sit: the published build's verdict stands."
-            exit 1
-          fi
-          src="$RUNNER_TEMP/prove-tree-src"
-          mkdir -p "$src"
-          cp -r packages "$src/"
-          cp pyproject.toml README.md LICENSE "$src/"
-          # The install runs on the copy, never the checkout: a
-          # local-directory install leaves build/ and egg-info artefacts
-          # in its source tree, and the tree prove below judges this
-          # tree — it would be judging the install's litter, not the
-          # change set.
-          ( cd "$src" && "$venv/bin/python" -m pip install ./packages/gameright-*/ . )
-          if [ $? -ne 0 ]; then
-            echo "The tree's own build could not be installed (above), so it cannot prove the change set: the published build's verdict stands."
-            exit 1
-          fi
-          dump='from gameright.core.registry import load_registry; print("\n".join(c.id for c in load_registry().commands()))'
-          python3 -c "$dump" | sort > "$RUNNER_TEMP/registry-published.txt"
-          "$venv/bin/python" -c "$dump" | sort > "$RUNNER_TEMP/registry-tree.txt"
-          published_version="$(python3 -c 'import importlib.metadata; print(importlib.metadata.version("gameright"))')"
-          added="$(comm -13 "$RUNNER_TEMP/registry-published.txt" "$RUNNER_TEMP/registry-tree.txt")"
-          removed="$(comm -23 "$RUNNER_TEMP/registry-published.txt" "$RUNNER_TEMP/registry-tree.txt")"
-          added_count="$(printf '%s\n' "$added" | grep -c .)"
-          removed_count="$(printf '%s\n' "$removed" | grep -c .)"
-          {
-            echo "## prove: the published build could not judge this change set"
-            if [ -n "$added" ] && [ -z "$removed" ]; then
-              echo "Registry state: AHEAD OF PUBLISHED. The tree's registry carries $added_count command(s) the published build (gameright $published_version) does not:"
-              printf '%s\n' "$added" | sed 's/^/- `gameright /; s/$/`/'
-              echo "The published prove failure above is the lag, named: a published build cannot prove surfaces that name commands it does not carry (issue #502). The tree's build is asked to prove the change set instead; its verdict is appended below."
-            elif [ -n "$removed" ]; then
-              echo "Registry state: DIVERGED FROM PUBLISHED. The tree's registry no longer carries $removed_count command(s) the published build (gameright $published_version) does:"
-              printf '%s\n' "$removed" | sed 's/^/- `gameright /; s/$/`/'
-              if [ -n "$added" ]; then
-                echo "It also carries $added_count command(s) the published build does not:"
-                printf '%s\n' "$added" | sed 's/^/- `gameright /; s/$/`/'
-              fi
-              echo "Only the tree's build can judge what its own registry does to the tree's surfaces, so the tree's build is asked to prove the change set (issue #502); its verdict is appended below."
-            else
-              echo "Registry state: IDENTICAL. The tree's registry is the published registry, command for command — the two builds disagree on code alone, the fix-PR shape: the change set is asked to repair what the published build (gameright $published_version) cannot prove. The published failure above stays on this run; the release workflow's published-surface verification stands as the published build's judge."
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
-          tree_gameright="$venv/bin/gameright"
-          "$tree_gameright" prove prove --root . --range "$BASE_REF...HEAD"
-          tree_status=$?
-          if [ $tree_status -ne 0 ]; then
-            echo "The tree's build also fails this change set (above): unproven under both builds, the prove verdict is FAIL."
-            {
-              echo "## prove: verdict — FAIL under both builds"
-              echo "The tree's build also fails this change set: unproven under both builds, the prove verdict is FAIL."
-            } >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-          echo "The tree's build proves this change set (above). The prove verdict rests on the tree's build, for the registry reason named on this run (issue #502)."
-          {
-            echo "## prove: verdict — the tree's build proves this change set"
-            echo "The prove verdict rests on the tree's build, for the registry reason named above (issue #502)."
-          } >> "$GITHUB_STEP_SUMMARY"
-          exit 0
 
   affected-tests:
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
@@ -546,37 +453,27 @@ jobs:
           key: pip-${{ runner.os }}-gameright-${{ github.run_id }}
           restore-keys: |
             pip-${{ runner.os }}-gameright-
-      - name: Install gameright (latest)
+      - name: Install gameright (this checkout)
         run: |
-          python3 -m pip install gameright
+          src="$RUNNER_TEMP/gameright-checkout"
+          mkdir -p "$src"
+          cp -r packages "$src/"
+          cp pyproject.toml README.md LICENSE "$src/"
+          ( cd "$src" && python3 -m pip install ./packages/gameright-*/ . )
       - name: Report the installed gameright version
         run: |
           resolved="$(python3 -m pip show gameright | grep '^Version:' | cut -d ' ' -f 2)"
-          if [ -z "$resolved" ]; then
-            echo "The installed gameright version could not be named, so this run proves against nothing it can cite." >&2
+          head="$(git rev-parse HEAD)"
+          if [ -z "$resolved" ] || [ -z "$head" ]; then
+            echo "The checkout's version or head could not be named, so this run proves against nothing it can cite." >&2
             exit 1
           fi
-          echo "gameright $resolved — the latest published release, resolved at run time"
+          echo "gameright $resolved — built from this checkout at $head"
           {
-            echo "## gameright $resolved"
-            echo "This job installed the latest published gameright at run time and proves against $resolved (issue #392: provenance replaces the pin)."
+            echo "## gameright $resolved (this checkout)"
+            echo "This job installed gameright from this checkout at $head and proves against that build (issue #902: in the harness's own tree the judge and the judged are the same product, so the judge's source is the checkout itself)."
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Ask the installed build whether it carries prove affected-tests
-        id: affected_tests_carry
-        run: |
-          if gameright prove affected-tests --help >/dev/null 2>&1; then
-            echo "carried=true" >> "$GITHUB_OUTPUT"
-            echo "The installed build ($(gameright --version)) carries prove affected-tests: the check runs below."
-          else
-            echo "carried=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::affected-tests stands down: the installed build ($(gameright --version)) does not carry prove affected-tests yet (issue #902) — the check does not run on this change."
-            {
-              echo "## affected-tests: standing down"
-              echo "The build this job installed at run time — $(gameright --version), the latest published release, named in the version report above — does not carry \`prove affected-tests\` yet: the command stands in the tree, ahead of the release that carries it, so the check cannot run and does not pretend to. The job activates itself, with no further change, on the first run whose installed release carries the command (issue #902)."
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
       - name: Fetch the base ref for the diff
-        if: steps.affected_tests_carry.outputs.carried == 'true'
         env:
           BASE_BRANCH: ${{ github.base_ref || github.event.repository.default_branch }}
           HEAD_REF: ${{ github.ref }}
@@ -604,7 +501,6 @@ jobs:
           done
           echo "merge-base $base...HEAD = $prev"
       - name: Run the affected tests
-        if: steps.affected_tests_carry.outputs.carried == 'true'
         env:
           BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}
         run: |
