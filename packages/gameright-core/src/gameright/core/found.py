@@ -200,6 +200,12 @@ def _git(
     copy with its own contract). It never raises: a spawn failure
     (no git on the path, a timeout) reads as exit code 1 with empty
     output, so callers degrade on the code instead of catching.
+    Output is decoded with replacement (issue #832): a command
+    whose output carries non-text bytes — a ``git show`` of a
+    binary blob is the type case — must not escape this contract
+    by raising UnicodeDecodeError inside the subprocess call.
+    Callers that need to distinguish binary content from text
+    read the bytes themselves and decode strictly.
     Callers whose copies measured with a shorter fuse pass
     ``timeout`` explicitly — the changelog's and the packet's
     read-only probes keep their 30 seconds that way.
@@ -207,9 +213,10 @@ def _git(
     try:
         proc = subprocess.run(
             ["git", "-C", str(root), *argv],
-            capture_output=True, text=True, timeout=timeout,
+            capture_output=True, text=True, errors="replace",
+            timeout=timeout,
         )
-    except (OSError, subprocess.SubprocessError):
+    except (OSError, subprocess.SubprocessError, UnicodeDecodeError):
         return 1, "", ""
     return proc.returncode, proc.stdout, proc.stderr
 
@@ -229,12 +236,16 @@ def _gh_on_path() -> bool:
 def _gh(*args: str) -> str | None:
     """One `gh` call's stdout, or None when the call fails for any
     reason — readers degrade to a plain-words INFO, never a crash
-    and never a stack trace."""
+    and never a stack trace. Output is decoded with replacement,
+    on the same never-raises contract as ``_git`` (issue #832):
+    non-text bytes in a response must not raise UnicodeDecodeError
+    inside the subprocess call."""
     try:
         result = subprocess.run(
-            ["gh", *args], capture_output=True, text=True, timeout=60,
+            ["gh", *args], capture_output=True, text=True,
+            errors="replace", timeout=60,
         )
-    except (OSError, subprocess.SubprocessError):
+    except (OSError, subprocess.SubprocessError, UnicodeDecodeError):
         return None
     if result.returncode != 0:
         return None

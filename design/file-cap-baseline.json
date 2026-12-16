@@ -689,7 +689,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/found.py",
-    "bytes": 64319,
+    "bytes": 64987,
     "raises": [
       {
         "from": 58290,
@@ -702,6 +702,12 @@
         "to": 64319,
         "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
         "issue": "#748"
+      },
+      {
+        "from": 64319,
+        "to": 64987,
+        "reason": "Issue #832: the never-raises decode repair grows found.py by its replacement-decoding contract and test_found.py by the regression tests pinning it",
+        "issue": "#832"
       }
     ]
   },
@@ -2095,7 +2101,15 @@
  },
  {
     "path": "packages/gameright-core/tests/test_found.py",
-    "bytes": 37498
+    "bytes": 40767,
+    "raises": [
+      {
+        "from": 37498,
+        "to": 40767,
+        "reason": "Issue #832: the never-raises decode repair grows found.py by its replacement-decoding contract and test_found.py by the regression tests pinning it",
+        "issue": "#832"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/tests/test_generate.py",
