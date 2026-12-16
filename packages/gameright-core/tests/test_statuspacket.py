@@ -11,6 +11,7 @@ an explicit run instant.
 import base64
 import io
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -1726,6 +1727,385 @@ class HandlerAndMcpTests(unittest.TestCase):
         self.assertTrue(mcp.command_writes(packet_cmd, {}))
         self.assertFalse(mcp.command_writes(packet_cmd, {"dry_run": True}))
         self.assertFalse(mcp.command_writes(about_cmd, {}))
+
+
+LATER_ISO = "2026-01-17T12:00:00Z"
+THIRD = datetime(2026, 1, 18, 12, 0, 0, tzinfo=timezone.utc)
+THIRD_ISO = "2026-01-18T12:00:00Z"
+
+
+class StampGh(FakeGhApi):
+    """FakeGhApi plus the run stamp's probe answers (issue
+    #875): the repository read carries the open count the
+    probe checks (open issues and PRs together, the REST
+    figure), the ``since`` activity read answers the records
+    the test says were touched since the stamp (``activity``,
+    empty by default), and the GraphQL citation read answers
+    each cited issue's state from ``graphql_states`` — a
+    number absent from the map answers null, an issue GitHub
+    no longer has."""
+
+    def __init__(self, *args, activity=None, graphql_states=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.activity = activity if activity is not None else []
+        self.graphql_states = graphql_states or {}
+
+    def __call__(self, *args):
+        if args[0] == "api" and len(args) > 1:
+            path = args[1]
+            if path == "graphql":
+                self.calls.append(args)
+                query = next(a for a in args if a.startswith("query="))
+                numbers = [
+                    int(n)
+                    for n in re.findall(r"issue\(number: (\d+)\)", query)
+                ]
+                repository = {}
+                for k, number in enumerate(numbers):
+                    state = self.graphql_states.get(number)
+                    repository[f"c{k}"] = (
+                        None if state is None else {"state": state}
+                    )
+                return json.dumps({"data": {"repository": repository}})
+            if "/issues?since=" in path:
+                self.calls.append(args)
+                return json.dumps(self.activity)
+            base = self.api.get(path)
+            if isinstance(base, dict) and "default_branch" in base:
+                self.calls.append(args)
+                repo = path[len("repos/"):]
+                open_total = sum(
+                    1
+                    for rec in self.issues.get(repo, [])
+                    if rec["state"] == "OPEN"
+                ) + sum(
+                    1
+                    for rec in self.prs.get(repo, [])
+                    if rec["state"] == "OPEN"
+                )
+                return json.dumps(
+                    {**base, "open_issues_count": open_total}
+                )
+        return super().__call__(*args)
+
+
+def stamp_gh(issues=DERIVE_BOARD_ISSUES, text=DERIVE_ROADMAP_SOURCE, **kwargs):
+    """A github-mode StampGh whose roadmap source cites the
+    issues its reads answer — board, GraphQL citation read
+    and probes standing over one fixture, as in a real run."""
+    kwargs.setdefault(
+        "graphql_states",
+        {rec["number"]: rec["state"] for rec in issues},
+    )
+    return StampGh(
+        issues={"acme/widgets": issues},
+        prs={"acme/widgets": []},
+        api=github_api(text),
+        **kwargs,
+    )
+
+
+def read_stamps(root):
+    path = root / "design" / "status-watermarks.json"
+    return json.loads(path.read_text(encoding="utf-8")).get("stamps", {})
+
+
+def list_calls(gh):
+    """The full-read calls a run made: the `gh issue/pr list`
+    reads the stamp reuse exists to skip."""
+    return [c for c in gh.calls if c[0] in ("issue", "pr")]
+
+
+class PacketStampTests(unittest.TestCase):
+    """Issue #875: the packet run stamps its last run per
+    repo — run time, head, citation fingerprint, per-item
+    outcomes — and a later run reuses the stamp when light
+    probes find every input unchanged, so a second
+    consecutive run completes on probes alone and says so.
+    A failure stamps like any other outcome."""
+
+    def setUp(self):
+        self.tmp, self.root = make_tree()
+        self.addCleanup(self.tmp.cleanup)
+        seed_state(self.root, {"default": {"acme/widgets": T0}})
+        (self.root / "design" / "status.yaml").write_text(
+            "read: github\n", encoding="utf-8"
+        )
+
+    def _summary(self, found):
+        return next(
+            line for line in found.lines if line.startswith("acme/widgets:")
+        )
+
+    def test_first_run_writes_the_stamp(self):
+        found, packet = run_packet(
+            self.root, stamp_gh(), repos_override=["acme/widgets"],
+            dry_run=True,
+        )
+        self.assertEqual(found.status, "PASS")
+        # A dry run stamps nothing, as it writes nothing.
+        self.assertEqual(read_stamps(self.root), {})
+        found, packet = run_packet(
+            self.root, stamp_gh(), repos_override=["acme/widgets"]
+        )
+        self.assertEqual(found.status, "PASS")
+        (section,) = packet["repos"]
+        entry = section["roadmap"]["stamp"]
+        self.assertEqual(entry["run_at"], NOW_ISO)
+        self.assertFalse(entry["reused"])
+        self.assertEqual(
+            entry["head"],
+            {"source": "github", "ref": "main", "sha": BLOB_SHA},
+        )
+        stamp = read_stamps(self.root)["default"]["acme/widgets"]
+        self.assertEqual(stamp["run_at"], NOW_ISO)
+        self.assertEqual(stamp["head"], entry["head"])
+        self.assertEqual(
+            stamp["citations"],
+            {
+                "11": "CLOSED", "12": "CLOSED", "13": "OPEN",
+                "14": "OPEN", "15": "CLOSED",
+            },
+        )
+        self.assertEqual(
+            stamp["items"],
+            {
+                "landed-piece": "done",
+                "half-piece": "in-progress",
+                "open-piece": "planned",
+                "pen-piece": "done",
+            },
+        )
+        self.assertEqual(stamp["derivation"]["state"], "live")
+        state = json.loads(
+            (self.root / "design" / "status-watermarks.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(state["version"], 3)
+
+    def test_second_run_reuses_the_stamp_without_list_reads(self):
+        run_packet(self.root, stamp_gh(), repos_override=["acme/widgets"])
+        gh = stamp_gh()
+        found, packet = run_packet(
+            self.root, gh, repos_override=["acme/widgets"], now=LATER
+        )
+        self.assertEqual(found.status, "PASS")
+        # The witness: no full read happened — the run stood
+        # on probes alone, which is what "in seconds" means.
+        self.assertEqual(list_calls(gh), [])
+        self.assertEqual(found.fields["stamps_reused"], 1)
+        (section,) = packet["repos"]
+        self.assertEqual(
+            section["window"],
+            {"since": NOW_ISO, "until": LATER_ISO, "baseline": False},
+        )
+        self.assertEqual(section["issues"]["new_count"], 0)
+        self.assertEqual(section["issues"]["closed_count"], 0)
+        self.assertEqual(section["issues"]["remaining_open"], 2)
+        roadmap = section["roadmap"]
+        self.assertEqual(roadmap["done"], 1)
+        self.assertEqual(roadmap["total"], 4)
+        self.assertEqual(
+            roadmap["derivation"]["reused_stamp"],
+            {"run_at": NOW_ISO, "head": "github main@1a8e1eddb513"},
+        )
+        self.assertTrue(roadmap["stamp"]["reused"])
+        self.assertEqual(roadmap["stamp"]["run_at"], NOW_ISO)
+        summary = self._summary(found)
+        self.assertIn("reused", summary)
+        self.assertIn(NOW_ISO, summary)
+        self.assertTrue(
+            any(
+                "the full read was not repeated" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+        # The watermark advanced on the probes' evidence; the
+        # stamp itself still names its birth run.
+        marks = read_state(self.root)
+        self.assertEqual(marks["default"]["acme/widgets"], LATER_ISO)
+        stamp = read_stamps(self.root)["default"]["acme/widgets"]
+        self.assertEqual(stamp["run_at"], NOW_ISO)
+
+    def test_activity_on_an_unrelated_record_reads_in_full_but_reuses_the_derivation(self):
+        run_packet(self.root, stamp_gh(), repos_override=["acme/widgets"])
+        gh = stamp_gh(activity=[issue(99)])
+        found, packet = run_packet(
+            self.root, gh, repos_override=["acme/widgets"], now=LATER
+        )
+        self.assertNotEqual(list_calls(gh), [])
+        (section,) = packet["repos"]
+        roadmap = section["roadmap"]
+        # The full read happened, but the derivation's inputs
+        # — head and cited states — are unchanged, so the
+        # stamped derivation stands and names itself.
+        self.assertEqual(
+            roadmap["derivation"]["reused_stamp"]["run_at"], NOW_ISO
+        )
+        self.assertTrue(roadmap["stamp"]["reused"])
+        self.assertEqual(found.fields["stamps_reused"], 1)
+        self.assertEqual(roadmap["done"], 1)
+        stamp = read_stamps(self.root)["default"]["acme/widgets"]
+        self.assertEqual(stamp["run_at"], NOW_ISO)
+
+    def test_a_changed_citation_rederives_and_restamps(self):
+        run_packet(self.root, stamp_gh(), repos_override=["acme/widgets"])
+        board = [
+            (
+                issue(14, state="CLOSED", closed="2026-01-17T00:00:00Z")
+                if rec["number"] == 14
+                else rec
+            )
+            for rec in DERIVE_BOARD_ISSUES
+        ]
+        gh = stamp_gh(issues=board, activity=[board[3]])
+        found, packet = run_packet(
+            self.root, gh, repos_override=["acme/widgets"], now=LATER
+        )
+        self.assertNotEqual(list_calls(gh), [])
+        (section,) = packet["repos"]
+        roadmap = section["roadmap"]
+        self.assertNotIn("reused_stamp", roadmap["derivation"])
+        self.assertFalse(roadmap["stamp"]["reused"])
+        self.assertEqual(roadmap["stamp"]["run_at"], LATER_ISO)
+        # open-piece's only citation closed: it derives done.
+        self.assertEqual(roadmap["done"], 2)
+        stamp = read_stamps(self.root)["default"]["acme/widgets"]
+        self.assertEqual(stamp["run_at"], LATER_ISO)
+        self.assertEqual(stamp["citations"]["14"], "CLOSED")
+        self.assertEqual(stamp["items"]["open-piece"], "done")
+
+    def test_a_moved_head_rederives(self):
+        run_packet(self.root, stamp_gh(), repos_override=["acme/widgets"])
+        text = DERIVE_ROADMAP_SOURCE.replace(
+            "Landed piece", "Landed piece, renamed"
+        )
+        api = github_api(text)
+        api["repos/acme/widgets/contents/design/roadmap.yaml"]["sha"] = (
+            "f" * 40
+        )
+        gh = StampGh(
+            issues={"acme/widgets": DERIVE_BOARD_ISSUES},
+            prs={"acme/widgets": []},
+            api=api,
+            graphql_states={
+                rec["number"]: rec["state"] for rec in DERIVE_BOARD_ISSUES
+            },
+        )
+        found, packet = run_packet(
+            self.root, gh, repos_override=["acme/widgets"], now=LATER
+        )
+        self.assertNotEqual(list_calls(gh), [])
+        (section,) = packet["repos"]
+        roadmap = section["roadmap"]
+        self.assertNotIn("reused_stamp", roadmap["derivation"])
+        self.assertEqual(roadmap["stamp"]["head"]["sha"], "f" * 40)
+        stamp = read_stamps(self.root)["default"]["acme/widgets"]
+        self.assertEqual(stamp["head"]["sha"], "f" * 40)
+        self.assertEqual(stamp["run_at"], LATER_ISO)
+
+    def test_a_stamped_failure_is_reused_then_paid_again_on_change(self):
+        board = [rec for rec in DERIVE_BOARD_ISSUES if rec["number"] != 14]
+        found, packet = run_packet(
+            self.root, stamp_gh(issues=board),
+            repos_override=["acme/widgets"],
+        )
+        (section,) = packet["repos"]
+        self.assertEqual(
+            section["roadmap"]["derivation"]["state"], "source-state"
+        )
+        stamp = read_stamps(self.root)["default"]["acme/widgets"]
+        self.assertEqual(stamp["derivation"]["state"], "source-state")
+        self.assertIsNone(stamp["citations"]["14"])
+        # Second run, nothing changed: the failure is reused,
+        # not re-paid — no list reads, and the line names both
+        # the failure and the reuse.
+        gh = stamp_gh(issues=board)
+        found, packet = run_packet(
+            self.root, gh, repos_override=["acme/widgets"], now=LATER
+        )
+        self.assertEqual(list_calls(gh), [])
+        (section,) = packet["repos"]
+        derivation = section["roadmap"]["derivation"]
+        self.assertEqual(derivation["state"], "source-state")
+        self.assertEqual(derivation["reused_stamp"]["run_at"], NOW_ISO)
+        summary = self._summary(found)
+        self.assertIn("state NOT derived:", summary)
+        self.assertIn("reused", summary)
+        # Third run: the missing citation lands on the board —
+        # the derivation is paid again and now runs live.
+        gh = stamp_gh(activity=[DERIVE_BOARD_ISSUES[3]])
+        found, packet = run_packet(
+            self.root, gh, repos_override=["acme/widgets"], now=THIRD
+        )
+        self.assertNotEqual(list_calls(gh), [])
+        (section,) = packet["repos"]
+        derivation = section["roadmap"]["derivation"]
+        self.assertEqual(derivation["state"], "live")
+        self.assertNotIn("reused_stamp", derivation)
+        stamp = read_stamps(self.root)["default"]["acme/widgets"]
+        self.assertEqual(stamp["run_at"], THIRD_ISO)
+        self.assertEqual(stamp["citations"]["14"], "OPEN")
+
+    def test_a_malformed_stamp_is_no_stamp(self):
+        run_packet(self.root, stamp_gh(), repos_override=["acme/widgets"])
+        path = self.root / "design" / "status-watermarks.json"
+        state = json.loads(path.read_text(encoding="utf-8"))
+        state["stamps"]["default"]["acme/widgets"]["open_total"] = "many"
+        path.write_text(json.dumps(state), encoding="utf-8")
+        gh = stamp_gh()
+        found, packet = run_packet(
+            self.root, gh, repos_override=["acme/widgets"], now=LATER
+        )
+        self.assertEqual(found.status, "PASS")
+        self.assertNotEqual(list_calls(gh), [])
+        self.assertEqual(found.fields["stamps_reused"], 0)
+        stamp = read_stamps(self.root)["default"]["acme/widgets"]
+        self.assertEqual(stamp["open_total"], 2)
+
+    def test_checkout_mode_stamps_and_reuses(self):
+        checkout = self.root / "checkout"
+        (checkout / "design").mkdir(parents=True)
+        (checkout / "design" / "roadmap.yaml").write_text(
+            DERIVE_ROADMAP_SOURCE, encoding="utf-8"
+        )
+        (self.root / "design" / "status.yaml").write_text(
+            "checkouts:\n  acme/widgets: " + str(checkout) + "\n",
+            encoding="utf-8",
+        )
+
+        def checkout_gh():
+            return StampGh(
+                issues={"acme/widgets": WIDGET_ISSUES},
+                prs={"acme/widgets": WIDGET_PRS},
+                api=github_api(),
+                graphql_states={},
+            )
+
+        found, packet = run_packet(
+            self.root, checkout_gh(), repos_override=["acme/widgets"]
+        )
+        (section,) = packet["repos"]
+        self.assertEqual(
+            section["roadmap"]["derivation"]["state"], "source-state"
+        )
+        stamp = read_stamps(self.root)["default"]["acme/widgets"]
+        self.assertEqual(stamp["head"]["source"], "checkout")
+        self.assertIn("text_sha256", stamp["head"])
+        gh = checkout_gh()
+        found, packet = run_packet(
+            self.root, gh, repos_override=["acme/widgets"], now=LATER
+        )
+        self.assertEqual(list_calls(gh), [])
+        (section,) = packet["repos"]
+        derivation = section["roadmap"]["derivation"]
+        self.assertEqual(derivation["state"], "source-state")
+        self.assertEqual(
+            derivation["reused_stamp"]["head"], "checkout unversioned"
+        )
+        self.assertEqual(found.fields["stamps_reused"], 1)
 
 
 if __name__ == "__main__":

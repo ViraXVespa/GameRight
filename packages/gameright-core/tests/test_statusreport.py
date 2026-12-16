@@ -329,7 +329,7 @@ class StateMemoryTests(unittest.TestCase):
         found, _packet = run_packet(root, clean_gh(), requester="hub")
         self.assertEqual(found.status, "PASS")
         state = read_state(root)
-        self.assertEqual(state["version"], 2)
+        self.assertEqual(state["version"], 3)
         self.assertEqual(
             state["roadmaps"]["hub"]["acme/widgets"],
             {"done": 1, "total": 2, "percent": 50},
