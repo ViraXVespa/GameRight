@@ -205,7 +205,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 89787,
+    "bytes": 92382,
     "raises": [
       {
         "from": 35011,
@@ -488,6 +488,12 @@
         "to": 89922,
         "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
         "issue": "#743"
+      },
+      {
+        "from": 89787,
+        "to": 92382,
+        "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
+        "issue": "#745"
       }
     ]
   },
@@ -611,7 +617,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 37301,
+    "bytes": 37329,
     "raises": [
       {
         "from": 31698,
@@ -822,6 +828,12 @@
         "to": 37301,
         "reason": "issue #744 adds the output store module and its tests (both over the file cap by design of their subject), grows the contract with the stored presentation, and registers the look output command",
         "issue": "#744"
+      },
+      {
+        "from": 37301,
+        "to": 37329,
+        "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
+        "issue": "#745"
       }
     ]
   },
@@ -1290,23 +1302,29 @@
     "bytes": 26214
   },
  {
-  "path": "packages/gameright-core/src/gameright/core/watch.py",
-  "bytes": 10200,
-  "raises": [
-   {
-    "from": null,
-    "to": 10177,
-    "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
-    "issue": "#654"
-   },
-   {
-    "from": 10177,
-    "to": 10200,
-    "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
-    "issue": "#669"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/watch.py",
+    "bytes": 10245,
+    "raises": [
+      {
+        "from": null,
+        "to": 10177,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
+      },
+      {
+        "from": 10177,
+        "to": 10200,
+        "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
+        "issue": "#669"
+      },
+      {
+        "from": 10200,
+        "to": 10245,
+        "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
+        "issue": "#745"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/src/gameright/core/watchact.py",
     "bytes": 74783,
@@ -1380,35 +1398,53 @@
     ]
   },
  {
-  "path": "packages/gameright-core/src/gameright/core/watchverdict.py",
-  "bytes": 25945,
-  "raises": [
-   {
-    "from": null,
-    "to": 16890,
-    "reason": "Issue #654: the watcher's mergeable condition \u2014 the mergeable mapping, fact store and named green-unmergeable transition in watchverdict.py, the reconcile --pr-read arg in definitions.py, and their fixture tests are the fix itself",
-    "issue": "#654"
-   },
-   {
-    "from": 16890,
-    "to": 21111,
-    "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
-    "issue": "#654"
-   },
-   {
-    "from": 21111,
-    "to": 25129,
-    "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
-    "issue": "#669"
-   },
-   {
-    "from": 25129,
-    "to": 25945,
-    "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
-    "issue": "#701"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/watchqueue.py",
+    "bytes": 21410,
+    "raises": [
+      {
+        "from": null,
+        "to": 21410,
+        "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
+        "issue": "#745"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/src/gameright/core/watchverdict.py",
+    "bytes": 25990,
+    "raises": [
+      {
+        "from": null,
+        "to": 16890,
+        "reason": "Issue #654: the watcher's mergeable condition \u2014 the mergeable mapping, fact store and named green-unmergeable transition in watchverdict.py, the reconcile --pr-read arg in definitions.py, and their fixture tests are the fix itself",
+        "issue": "#654"
+      },
+      {
+        "from": 16890,
+        "to": 21111,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
+      },
+      {
+        "from": 21111,
+        "to": 25129,
+        "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
+        "issue": "#669"
+      },
+      {
+        "from": 25129,
+        "to": 25945,
+        "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
+        "issue": "#701"
+      },
+      {
+        "from": 25945,
+        "to": 25990,
+        "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
+        "issue": "#745"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/tests/test_autorender_run.py",
     "bytes": 24930,
@@ -1603,7 +1639,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 13625,
+    "bytes": 13655,
     "raises": [
       {
         "from": 12127,
@@ -1754,6 +1790,12 @@
         "to": 13625,
         "reason": "the install-check command definition (definitions.py), its MCP read classification (mcp.py), and the federation surface pin (test_federation.py) \u2014 the #782 build's own growth",
         "issue": "#782"
+      },
+      {
+        "from": 13625,
+        "to": 13655,
+        "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
+        "issue": "#745"
       }
     ]
   },
@@ -2374,6 +2416,18 @@
         "to": 72566,
         "reason": "the workflows surface, its regeneration, and the watcher's landing seam (issue #738)",
         "issue": "#738"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_watchqueue.py",
+    "bytes": 14334,
+    "raises": [
+      {
+        "from": null,
+        "to": 14334,
+        "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
+        "issue": "#745"
       }
     ]
   },

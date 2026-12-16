@@ -863,7 +863,7 @@
   },
  {
     "path": "docs/watch.md",
-    "bytes": 19060,
+    "bytes": 21997,
     "raises": [
       {
         "from": null,
@@ -918,6 +918,12 @@
         "to": 19060,
         "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
         "issue": "#760"
+      },
+      {
+        "from": 19060,
+        "to": 21997,
+        "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
+        "issue": "#745"
       }
     ]
   }
