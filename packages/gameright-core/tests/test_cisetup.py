@@ -35,7 +35,15 @@ from gameright.core.registry import load_registry
 
 FULL_TREE_FILES = {
     "CHANGELOG.md": "# Changelog\n\n## 0.1.0 — 2026-01-01\n\n- Start.\n",
-    "deps.toml": '[git]\nkind = "program"\nrequired = true\n',
+    # A valid minimal manifest (issue #907): generation now
+    # reads the tree's deps aggregate for the affected-tests
+    # job's provisioning, under the deps system's own
+    # validation — the stub must be a manifest, not a marker.
+    "deps.toml": (
+        '[git]\nkind = "program"\nrequired = true\n'
+        'find = ["git"]\nneeded_by = "everything"\n'
+        'get = "Install git."\n'
+    ),
     "design/roadmap.yaml": "milestones: []\n",
     "design/code-map.md": "# Code map\n",
     "design/routes.yaml": (
