@@ -48,8 +48,8 @@ module is the reader:
   lines per dep, FAIL while any *required* dep is missing. The tree
   whose carried manifest it judges is the one ``--root`` names, or
   the one found by walking up from the working directory for the
-  nearest ``deps.toml`` — the walk ``manifest_path`` makes for
-  core's own manifest.
+  nearest ``deps.toml`` — the same upward walk that finds core's
+  own manifest.
 
 The resolution functions take their host seams (``which``, ``exists``,
 ``probe``, ...) as parameters so the tests can fixture a host instead
@@ -260,7 +260,7 @@ def _carried_source(
     neighbouring prove commands' convention, resolved the way
     ``found._root`` resolves it — and otherwise the tree found by
     walking up from the working directory for the nearest
-    ``deps.toml``: the walk ``manifest_path`` makes for core's own
+    ``deps.toml``: the same upward walk that finds core's own
     manifest, so the directory the command is run in (or the
     nearest ancestor carrying a declaration) is the tree whose
     declaration is judged. A ``--root`` that names no directory
@@ -598,8 +598,8 @@ def deps(ctx) -> tuple[str, dict]:
     """``gameright prove deps``: report the declared deps against this machine.
 
     The universe is the aggregated manifest of the toolsets actually
-    installed (``load_manifests``), plus the carried manifest of the
-    tree the command runs in (``deps_sources``, issue #856): a dep
+    installed, plus the carried manifest of the tree the command
+    runs in (``deps_sources``, issue #856): a dep
     is judged while a toolset that declares it is installed, or
     while the tree it is run in declares it. An empty universe — no
     installed toolset declaring anything, and no carried manifest —

@@ -32,6 +32,12 @@
         "to": 68908,
         "reason": "the labelled changelog mode grows the changelog family and its tests",
         "issue": "#761"
+      },
+      {
+        "from": 68908,
+        "to": 78287,
+        "reason": "Issue #857: the changelog change check learns the pure pool-assignment diff \u2014 the recomputation judge, its gather-side raw-text accounting, and the PoolAssignment witness tests are the fix itself",
+        "issue": "#857"
       }
     ]
   },
@@ -289,7 +295,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 95249,
+    "bytes": 95095,
     "raises": [
       {
         "from": 35011,
@@ -595,7 +601,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/deps.py",
-    "bytes": 26565,
+    "bytes": 26534,
     "raises": [
       {
         "from": 22055,
@@ -1706,17 +1712,23 @@
     ]
   },
  {
-  "path": "packages/gameright-core/tests/test_changelog_landing.py",
-  "bytes": 15673,
-  "raises": [
-   {
-    "from": null,
-    "to": 15673,
-    "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
-    "issue": "#655"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_changelog_landing.py",
+    "bytes": 15673,
+    "raises": [
+      {
+        "from": null,
+        "to": 15673,
+        "reason": "Issue #655 (merged-tree re-derivation, third landing wave \u2014 #654's watch slice)",
+        "issue": "#655"
+      },
+      {
+        "from": 15673,
+        "to": 24014,
+        "reason": "Issue #857: the changelog change check learns the pure pool-assignment diff \u2014 the recomputation judge, its gather-side raw-text accounting, and the PoolAssignment witness tests are the fix itself",
+        "issue": "#857"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_changelog_modes.py",
   "bytes": 10679,
