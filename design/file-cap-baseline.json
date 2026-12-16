@@ -1,5 +1,629 @@
 [
  {
+    "path": "packages/gameright-core/build/lib/gameright/core/changelog.py",
+    "bytes": 92353,
+    "raises": [
+      {
+        "from": null,
+        "to": 92353,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/changelogland.py",
+    "bytes": 11392,
+    "raises": [
+      {
+        "from": null,
+        "to": 11392,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/changelogpool.py",
+    "bytes": 16907,
+    "raises": [
+      {
+        "from": null,
+        "to": 16907,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/ciform.py",
+    "bytes": 14470,
+    "raises": [
+      {
+        "from": null,
+        "to": 14470,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/ciprovision.py",
+    "bytes": 15394,
+    "raises": [
+      {
+        "from": null,
+        "to": 15394,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/cisetup.py",
+    "bytes": 99186,
+    "raises": [
+      {
+        "from": null,
+        "to": 99186,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/cisteps.py",
+    "bytes": 13297,
+    "raises": [
+      {
+        "from": null,
+        "to": 13297,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/ciworkflow.py",
+    "bytes": 58943,
+    "raises": [
+      {
+        "from": null,
+        "to": 58943,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/definitions.py",
+    "bytes": 96033,
+    "raises": [
+      {
+        "from": null,
+        "to": 96033,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/deps.py",
+    "bytes": 26534,
+    "raises": [
+      {
+        "from": null,
+        "to": 26534,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowcheck.py",
+    "bytes": 50959,
+    "raises": [
+      {
+        "from": null,
+        "to": 50959,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowprove.py",
+    "bytes": 43628,
+    "raises": [
+      {
+        "from": null,
+        "to": 43628,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowreview.py",
+    "bytes": 33462,
+    "raises": [
+      {
+        "from": null,
+        "to": 33462,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowrun.py",
+    "bytes": 41791,
+    "raises": [
+      {
+        "from": null,
+        "to": 41791,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowsteps.py",
+    "bytes": 44022,
+    "raises": [
+      {
+        "from": null,
+        "to": 44022,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowstops.py",
+    "bytes": 18698,
+    "raises": [
+      {
+        "from": null,
+        "to": 18698,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/found.py",
+    "bytes": 64987,
+    "raises": [
+      {
+        "from": null,
+        "to": 64987,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/generate.py",
+    "bytes": 25497,
+    "raises": [
+      {
+        "from": null,
+        "to": 25497,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/mcp.py",
+    "bytes": 37809,
+    "raises": [
+      {
+        "from": null,
+        "to": 37809,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/outputstore.py",
+    "bytes": 11044,
+    "raises": [
+      {
+        "from": null,
+        "to": 11044,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/routedrift.py",
+    "bytes": 14836,
+    "raises": [
+      {
+        "from": null,
+        "to": 14836,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/routegen.py",
+    "bytes": 27900,
+    "raises": [
+      {
+        "from": null,
+        "to": 27900,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/rulings.py",
+    "bytes": 15883,
+    "raises": [
+      {
+        "from": null,
+        "to": 15883,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/session.py",
+    "bytes": 15090,
+    "raises": [
+      {
+        "from": null,
+        "to": 15090,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/setupproof.py",
+    "bytes": 31222,
+    "raises": [
+      {
+        "from": null,
+        "to": 31222,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/skillpacks.py",
+    "bytes": 14868,
+    "raises": [
+      {
+        "from": null,
+        "to": 14868,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/skills.py",
+    "bytes": 15125,
+    "raises": [
+      {
+        "from": null,
+        "to": 15125,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/starter.py",
+    "bytes": 142501,
+    "raises": [
+      {
+        "from": null,
+        "to": 142501,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusactive.py",
+    "bytes": 22120,
+    "raises": [
+      {
+        "from": null,
+        "to": 22120,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusbullets.py",
+    "bytes": 23116,
+    "raises": [
+      {
+        "from": null,
+        "to": 23116,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusclaims.py",
+    "bytes": 39398,
+    "raises": [
+      {
+        "from": null,
+        "to": 39398,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusdecisions.py",
+    "bytes": 56536,
+    "raises": [
+      {
+        "from": null,
+        "to": 56536,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusdispatch.py",
+    "bytes": 37889,
+    "raises": [
+      {
+        "from": null,
+        "to": 37889,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusgates.py",
+    "bytes": 19976,
+    "raises": [
+      {
+        "from": null,
+        "to": 19976,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusgauges.py",
+    "bytes": 30954,
+    "raises": [
+      {
+        "from": null,
+        "to": 30954,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statuslanding.py",
+    "bytes": 45463,
+    "raises": [
+      {
+        "from": null,
+        "to": 45463,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusmechanism.py",
+    "bytes": 37684,
+    "raises": [
+      {
+        "from": null,
+        "to": 37684,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusorient.py",
+    "bytes": 29150,
+    "raises": [
+      {
+        "from": null,
+        "to": 29150,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statuspacket.py",
+    "bytes": 139484,
+    "raises": [
+      {
+        "from": null,
+        "to": 139484,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusprjudge.py",
+    "bytes": 13337,
+    "raises": [
+      {
+        "from": null,
+        "to": 13337,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusprsweep.py",
+    "bytes": 27939,
+    "raises": [
+      {
+        "from": null,
+        "to": 27939,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusprverdict.py",
+    "bytes": 16518,
+    "raises": [
+      {
+        "from": null,
+        "to": 16518,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusreceipts.py",
+    "bytes": 25535,
+    "raises": [
+      {
+        "from": null,
+        "to": 25535,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusreport.py",
+    "bytes": 22570,
+    "raises": [
+      {
+        "from": null,
+        "to": 22570,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusrows.py",
+    "bytes": 25732,
+    "raises": [
+      {
+        "from": null,
+        "to": 25732,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusscripture.py",
+    "bytes": 31693,
+    "raises": [
+      {
+        "from": null,
+        "to": 31693,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statussignal.py",
+    "bytes": 13251,
+    "raises": [
+      {
+        "from": null,
+        "to": 13251,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusverify.py",
+    "bytes": 26214,
+    "raises": [
+      {
+        "from": null,
+        "to": 26214,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/watch.py",
+    "bytes": 10245,
+    "raises": [
+      {
+        "from": null,
+        "to": 10245,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/watchact.py",
+    "bytes": 74803,
+    "raises": [
+      {
+        "from": null,
+        "to": 74803,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/watchqueue.py",
+    "bytes": 21410,
+    "raises": [
+      {
+        "from": null,
+        "to": 21410,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/watchverdict.py",
+    "bytes": 26453,
+    "raises": [
+      {
+        "from": null,
+        "to": 26453,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
     "bytes": 92353,
     "raises": [
@@ -132,8 +756,20 @@
     ]
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/ciprovision.py",
+    "bytes": 15394,
+    "raises": [
+      {
+        "from": null,
+        "to": 15394,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 97704,
+    "bytes": 99186,
     "raises": [
       {
         "from": 36981,
@@ -266,6 +902,12 @@
         "to": 97704,
         "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
+      },
+      {
+        "from": 97704,
+        "to": 99186,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
       }
     ]
   },
@@ -289,7 +931,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 56704,
+    "bytes": 58943,
     "raises": [
       {
         "from": 10995,
@@ -404,6 +1046,12 @@
         "to": 56704,
         "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
+      },
+      {
+        "from": 56704,
+        "to": 58943,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
       }
     ]
   },
@@ -1857,7 +2505,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_autorender_run.py",
-    "bytes": 24446,
+    "bytes": 24956,
     "raises": [
       {
         "from": null,
@@ -1906,6 +2554,12 @@
         "to": 24930,
         "reason": "the workflows run tests re-pinned to core-native surfaces (issue #738)",
         "issue": "#738"
+      },
+      {
+        "from": 24446,
+        "to": 24956,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
       }
     ]
   },
@@ -2054,8 +2708,20 @@
     ]
   },
  {
+    "path": "packages/gameright-core/tests/test_ciprovision.py",
+    "bytes": 17879,
+    "raises": [
+      {
+        "from": null,
+        "to": 17879,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 50411,
+    "bytes": 50752,
     "raises": [
       {
         "from": 34002,
@@ -2098,6 +2764,12 @@
         "to": 50411,
         "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
+      },
+      {
+        "from": 50411,
+        "to": 50752,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
       }
     ]
   },
@@ -2121,13 +2793,31 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup_carry.py",
-    "bytes": 14532,
+    "bytes": 14708,
     "raises": [
       {
         "from": null,
         "to": 14532,
         "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
         "issue": "#902"
+      },
+      {
+        "from": 14532,
+        "to": 14708,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_cisetup_steps.py",
+    "bytes": 10185,
+    "raises": [
+      {
+        "from": null,
+        "to": 10185,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
       }
     ]
   },
@@ -3104,6 +3794,162 @@
     ]
   },
  {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/codemap.py",
+    "bytes": 45788,
+    "raises": [
+      {
+        "from": null,
+        "to": 45788,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/definitions.py",
+    "bytes": 18095,
+    "raises": [
+      {
+        "from": null,
+        "to": 18095,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/drift.py",
+    "bytes": 21171,
+    "raises": [
+      {
+        "from": null,
+        "to": 21171,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/patch.py",
+    "bytes": 19910,
+    "raises": [
+      {
+        "from": null,
+        "to": 19910,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/prune.py",
+    "bytes": 12294,
+    "raises": [
+      {
+        "from": null,
+        "to": 12294,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/roadmap.py",
+    "bytes": 215990,
+    "raises": [
+      {
+        "from": null,
+        "to": 215990,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/roadmap_diagnose.py",
+    "bytes": 10902,
+    "raises": [
+      {
+        "from": null,
+        "to": 10902,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/roadmap_doors.py",
+    "bytes": 13563,
+    "raises": [
+      {
+        "from": null,
+        "to": 13563,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/roadmap_labels.py",
+    "bytes": 11857,
+    "raises": [
+      {
+        "from": null,
+        "to": 11857,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/roadmap_rows.py",
+    "bytes": 11735,
+    "raises": [
+      {
+        "from": null,
+        "to": 11735,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/scaffold.py",
+    "bytes": 25773,
+    "raises": [
+      {
+        "from": null,
+        "to": 25773,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/tasks.py",
+    "bytes": 28745,
+    "raises": [
+      {
+        "from": null,
+        "to": 28745,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/tunables.py",
+    "bytes": 21780,
+    "raises": [
+      {
+        "from": null,
+        "to": 21780,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-doc/src/gameright/doc/codemap.py",
     "bytes": 45788,
     "raises": [
@@ -3410,6 +4256,90 @@
     "bytes": 19503
   },
  {
+    "path": "packages/gameright-godot-shot/build/lib/gameright/godot_shot/definitions.py",
+    "bytes": 11914,
+    "raises": [
+      {
+        "from": null,
+        "to": 11914,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-godot-shot/build/lib/gameright/godot_shot/driver.py",
+    "bytes": 19637,
+    "raises": [
+      {
+        "from": null,
+        "to": 19637,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-godot-shot/build/lib/gameright/godot_shot/flows.py",
+    "bytes": 37259,
+    "raises": [
+      {
+        "from": null,
+        "to": 37259,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-godot-shot/build/lib/gameright/godot_shot/images.py",
+    "bytes": 50630,
+    "raises": [
+      {
+        "from": null,
+        "to": 50630,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-godot-shot/build/lib/gameright/godot_shot/imgops.py",
+    "bytes": 14081,
+    "raises": [
+      {
+        "from": null,
+        "to": 14081,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-godot-shot/build/lib/gameright/godot_shot/pngimg.py",
+    "bytes": 10523,
+    "raises": [
+      {
+        "from": null,
+        "to": 10523,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-godot-shot/build/lib/gameright/godot_shot/record.py",
+    "bytes": 55387,
+    "raises": [
+      {
+        "from": null,
+        "to": 55387,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/definitions.py",
     "bytes": 11914
   },
@@ -3444,6 +4374,126 @@
  {
     "path": "packages/gameright-godot-shot/tests/test_shot2.py",
     "bytes": 139581
+  },
+ {
+    "path": "packages/gameright-godot/build/lib/gameright/godot/definitions/prove.py",
+    "bytes": 12124,
+    "raises": [
+      {
+        "from": null,
+        "to": 12124,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-godot/build/lib/gameright/godot/gates.py",
+    "bytes": 58209,
+    "raises": [
+      {
+        "from": null,
+        "to": 58209,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-godot/build/lib/gameright/godot/lint.py",
+    "bytes": 65309,
+    "raises": [
+      {
+        "from": null,
+        "to": 65309,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-godot/build/lib/gameright/godot/look.py",
+    "bytes": 10835,
+    "raises": [
+      {
+        "from": null,
+        "to": 10835,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-godot/build/lib/gameright/godot/prove.py",
+    "bytes": 37516,
+    "raises": [
+      {
+        "from": null,
+        "to": 37516,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-godot/build/lib/gameright/godot/ship.py",
+    "bytes": 67626,
+    "raises": [
+      {
+        "from": null,
+        "to": 67626,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-godot/build/lib/godot_qa/dupes.py",
+    "bytes": 14748,
+    "raises": [
+      {
+        "from": null,
+        "to": 14748,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-godot/build/lib/godot_qa/extract.py",
+    "bytes": 14346,
+    "raises": [
+      {
+        "from": null,
+        "to": 14346,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-godot/build/lib/godot_qa/graph.py",
+    "bytes": 80693,
+    "raises": [
+      {
+        "from": null,
+        "to": 80693,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-godot/build/lib/godot_qa/unused.py",
+    "bytes": 25625,
+    "raises": [
+      {
+        "from": null,
+        "to": 25625,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
   },
  {
     "path": "packages/gameright-godot/src/gameright/godot/definitions/prove.py",
@@ -3602,6 +4652,66 @@
     "bytes": 46206
   },
  {
+    "path": "packages/gameright-img/build/lib/gameright/img/img.py",
+    "bytes": 21806,
+    "raises": [
+      {
+        "from": null,
+        "to": 21806,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-img/build/lib/imglib/geom.py",
+    "bytes": 13415,
+    "raises": [
+      {
+        "from": null,
+        "to": 13415,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-img/build/lib/imglib/key.py",
+    "bytes": 12615,
+    "raises": [
+      {
+        "from": null,
+        "to": 12615,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-img/build/lib/imglib/look.py",
+    "bytes": 13403,
+    "raises": [
+      {
+        "from": null,
+        "to": 13403,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-img/build/lib/imglib/matte.py",
+    "bytes": 13292,
+    "raises": [
+      {
+        "from": null,
+        "to": 13292,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-img/src/gameright/img/img.py",
     "bytes": 21806
   },
@@ -3626,6 +4736,30 @@
     "bytes": 23732
   },
  {
+    "path": "packages/gameright-look/build/lib/gameright/look/context.py",
+    "bytes": 13390,
+    "raises": [
+      {
+        "from": null,
+        "to": 13390,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-look/build/lib/gameright/look/look.py",
+    "bytes": 33263,
+    "raises": [
+      {
+        "from": null,
+        "to": 33263,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
   "path": "packages/gameright-look/src/gameright/look/context.py",
   "bytes": 13390,
   "raises": [
@@ -3644,6 +4778,66 @@
  {
     "path": "packages/gameright-look/tests/test_look.py",
     "bytes": 18534
+  },
+ {
+    "path": "packages/gameright-media/build/lib/gameright/media/clip.py",
+    "bytes": 50030,
+    "raises": [
+      {
+        "from": null,
+        "to": 50030,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-media/build/lib/gameright/media/compose.py",
+    "bytes": 41809,
+    "raises": [
+      {
+        "from": null,
+        "to": 41809,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-media/build/lib/gameright/media/promo.py",
+    "bytes": 15021,
+    "raises": [
+      {
+        "from": null,
+        "to": 15021,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-media/build/lib/gameright/media/sfx.py",
+    "bytes": 17270,
+    "raises": [
+      {
+        "from": null,
+        "to": 17270,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-media/build/lib/gameright/media/track.py",
+    "bytes": 25190,
+    "raises": [
+      {
+        "from": null,
+        "to": 25190,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
   },
  {
   "path": "packages/gameright-media/src/gameright/media/clip.py",
@@ -3691,6 +4885,234 @@
    }
   ]
  },
+ {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/baselinereport.py",
+    "bytes": 11771,
+    "raises": [
+      {
+        "from": null,
+        "to": 11771,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/baselines.py",
+    "bytes": 133566,
+    "raises": [
+      {
+        "from": null,
+        "to": 133566,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/botstatus.py",
+    "bytes": 38408,
+    "raises": [
+      {
+        "from": null,
+        "to": 38408,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/casecoverage.py",
+    "bytes": 21117,
+    "raises": [
+      {
+        "from": null,
+        "to": 21117,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/caseexec.py",
+    "bytes": 10069,
+    "raises": [
+      {
+        "from": null,
+        "to": 10069,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/caseledger.py",
+    "bytes": 13225,
+    "raises": [
+      {
+        "from": null,
+        "to": 13225,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/caserunner.py",
+    "bytes": 15670,
+    "raises": [
+      {
+        "from": null,
+        "to": 15670,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/cases.py",
+    "bytes": 20202,
+    "raises": [
+      {
+        "from": null,
+        "to": 20202,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/clusterreport.py",
+    "bytes": 15371,
+    "raises": [
+      {
+        "from": null,
+        "to": 15371,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/definitions.py",
+    "bytes": 26548,
+    "raises": [
+      {
+        "from": null,
+        "to": 26548,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/diffprove.py",
+    "bytes": 28865,
+    "raises": [
+      {
+        "from": null,
+        "to": 28865,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/diffsemantics.py",
+    "bytes": 28373,
+    "raises": [
+      {
+        "from": null,
+        "to": 28373,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/docssize.py",
+    "bytes": 30572,
+    "raises": [
+      {
+        "from": null,
+        "to": 30572,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/filecap.py",
+    "bytes": 29395,
+    "raises": [
+      {
+        "from": null,
+        "to": 29395,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/floorcheck.py",
+    "bytes": 18283,
+    "raises": [
+      {
+        "from": null,
+        "to": 18283,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/loadgraph.py",
+    "bytes": 54837,
+    "raises": [
+      {
+        "from": null,
+        "to": 54837,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/messagescan.py",
+    "bytes": 14464,
+    "raises": [
+      {
+        "from": null,
+        "to": 14464,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/prove.py",
+    "bytes": 23747,
+    "raises": [
+      {
+        "from": null,
+        "to": 23747,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/ruleset.py",
+    "bytes": 23653,
+    "raises": [
+      {
+        "from": null,
+        "to": 23653,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-prove/src/gameright/prove/baselinereport.py",
     "bytes": 11771,
