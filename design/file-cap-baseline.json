@@ -1544,26 +1544,50 @@
     ]
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/statusprjudge.py",
+    "bytes": 13337,
+    "raises": [
+      {
+        "from": null,
+        "to": 13337,
+        "reason": "Issue #898: the pr-verify projection and its losses grow statusprjudge.py (new over the cap), statusprverdict.py, statusprsweep.py, the pr-verify witnesses in test_statusprverify.py, and the status manual's pr-verify section \u2014 the build itself",
+        "issue": "#898"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/statusprsweep.py",
-    "bytes": 27616,
+    "bytes": 27939,
     "raises": [
       {
         "from": null,
         "to": 27616,
         "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
         "issue": "#838"
+      },
+      {
+        "from": 27616,
+        "to": 27939,
+        "reason": "Issue #898: the pr-verify projection and its losses grow statusprjudge.py (new over the cap), statusprverdict.py, statusprsweep.py, the pr-verify witnesses in test_statusprverify.py, and the status manual's pr-verify section \u2014 the build itself",
+        "issue": "#898"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusprverdict.py",
-    "bytes": 11878,
+    "bytes": 16518,
     "raises": [
       {
         "from": null,
         "to": 11878,
         "reason": "status pr-verify dual-event judging (issue #865): statusprverdict.py and its test file grow over the file-cap band with the per-suite cluster rule and its witnesses; definitions.py shrinks under the tightened pr-verify help",
         "issue": "#865"
+      },
+      {
+        "from": 11878,
+        "to": 16518,
+        "reason": "Issue #898: the pr-verify projection and its losses grow statusprjudge.py (new over the cap), statusprverdict.py, statusprsweep.py, the pr-verify witnesses in test_statusprverify.py, and the status manual's pr-verify section \u2014 the build itself",
+        "issue": "#898"
       }
     ]
   },
@@ -2805,13 +2829,19 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statusprverify.py",
-    "bytes": 15005,
+    "bytes": 21227,
     "raises": [
       {
         "from": null,
         "to": 15005,
         "reason": "status pr-verify dual-event judging (issue #865): statusprverdict.py and its test file grow over the file-cap band with the per-suite cluster rule and its witnesses; definitions.py shrinks under the tightened pr-verify help",
         "issue": "#865"
+      },
+      {
+        "from": 15005,
+        "to": 21227,
+        "reason": "Issue #898: the pr-verify projection and its losses grow statusprjudge.py (new over the cap), statusprverdict.py, statusprsweep.py, the pr-verify witnesses in test_statusprverify.py, and the status manual's pr-verify section \u2014 the build itself",
+        "issue": "#898"
       }
     ]
   },
