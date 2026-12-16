@@ -70,4 +70,17 @@ surfaces carry pointers to this page.
   from, and are not imported: GameRight's tier banks each
   subsystem's total in the size baselines and judges it
   under the baselines' own ratchet, with no declared
-  component limit and no tree cap.
+  component limit and no tree cap. Its conductor's route
+  table — every stop the board walk returns routed to a
+  disposition, the route checked against the stops the
+  driver can return — is the prior art for the flow
+  stop-routing table (issue #749): the scar reading is
+  heeded whole, because the same stop twice parking is
+  direct wound-evidence from the collapse it rebuilt
+  from — a model looping on its own mistake is how that
+  system died. Where ADE's rows name command strings and
+  its walker carries the recurrence rule, GameRight's
+  rows name steps and outcomes from the declaration's own
+  vocabulary, the flow check proves coverage over every
+  outcome the enabled steps can return, and the
+  recurrence rule stands as the table's own built-in row.
