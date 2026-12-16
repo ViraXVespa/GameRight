@@ -7,6 +7,16 @@
 # default. The settings are:
 #
 #   enabled: false   the check never runs under the umbrella
+#   always: true     the check stands in the tree's always-run
+#                    set (issue #747): it runs on every change
+#                    set, its trigger no longer deciding;
+#                    gd-load still also needs the umbrella's
+#                    --gates switch. This tree denominates
+#                    none yet: the published judge's ruleset
+#                    reader refuses a setting it does not know,
+#                    so a denomination here waits for the
+#                    release carrying the setting (the #757
+#                    sequencing)
 #   when: [patterns] replaces the check's built-in trigger with
 #                    fnmatch path patterns over the changed paths
 #                    (* spans folders); gd-load still also needs

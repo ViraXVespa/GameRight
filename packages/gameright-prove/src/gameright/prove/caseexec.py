@@ -46,7 +46,13 @@ from .selftests import _declared, selftests_run
 class CaseOutcome:
     """One case's outcome in a run: its verdict, the
     judge's evidence in one line, and the run's output
-    lines (kept whole; the renderers bound the print)."""
+    lines (kept whole; the renderers bound the print).
+    ``mark`` is the run discipline's mark where it made
+    one (issue #747 — flaky or red-on-main, the ledger's
+    CASE_MARKS); execution itself never marks: the
+    runner applies the discipline over the outcomes
+    execution returns, so an outcome built here stands
+    unmarked."""
 
     case: Case
     verdict: str
@@ -54,6 +60,7 @@ class CaseOutcome:
     fingerprint: str
     seconds: float = 0.0
     output: list[str] = field(default_factory=list)
+    mark: str = ""
 
 
 def _godot_tool(module_name: str, func_name: str):

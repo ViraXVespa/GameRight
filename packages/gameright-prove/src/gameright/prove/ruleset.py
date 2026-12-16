@@ -75,7 +75,9 @@ PROVE_CHECK_NAMES = (
 # limit and its tiers. A tree's ruleset overrides entries per
 # check — it can disable a check, replace its trigger with `when`
 # path patterns, reclass its failures, retune the docs-size
-# limit, and declare docs-size tiers (issue #279).
+# limit, declare docs-size tiers (issue #279), and denominate a
+# check always-run (issue #747: the tree's always-run set — the
+# check runs on every change set, its trigger no longer deciding).
 DEFAULT_PROVE_RULES: dict[str, dict] = {
     "script-cap": {"classes": ()},
     "gd-load": {"classes": ()},
@@ -90,7 +92,15 @@ DEFAULT_PROVE_RULES: dict[str, dict] = {
     "selftests": {"classes": ()},
 }
 
-_RULE_ENTRY_KEYS = ("enabled", "when", "classes", "limit", "tiers", "allow")
+_RULE_ENTRY_KEYS = (
+    "enabled",
+    "when",
+    "classes",
+    "limit",
+    "tiers",
+    "allow",
+    "always",
+)
 
 # The checks whose ruleset entry may carry an `allow` list
 # (issue #546): diff-drift's confessed file|symbol pairs — a
@@ -126,13 +136,14 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
         "limit": DEFAULT_PROVE_RULES[name].get("limit"),
         "tiers": tuple(DEFAULT_PROVE_RULES[name].get("tiers", ())),
         "allow": (),
+        "always": False,
     }
     if not isinstance(spec, dict):
         return None, (
             f"{PROVE_RULES_FILE}: the entry for check {name!r} is "
             f"{spec!r}, not a mapping of settings — write it as a "
             "mapping (enabled / when / classes / limit / tiers / "
-            "allow), or as an empty entry to keep the defaults"
+            "allow / always), or as an empty entry to keep the defaults"
         )
     for key in spec:
         if key not in _RULE_ENTRY_KEYS:
@@ -140,7 +151,7 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
                 f"{PROVE_RULES_FILE}: check {name!r} declares "
                 f"{key!r}, which is not a prove-rules setting (the "
                 "settings are enabled, when, classes, limit, tiers, "
-                "allow)"
+                "allow, always)"
             )
     if "enabled" in spec:
         raw = str(spec["enabled"]).strip().lower()
@@ -150,6 +161,14 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
                 f"to {spec['enabled']!r} — write true or false"
             )
         entry["enabled"] = raw == "true"
+    if "always" in spec:
+        raw = str(spec["always"]).strip().lower()
+        if raw not in ("true", "false"):
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} sets always "
+                f"to {spec['always']!r} — write true or false"
+            )
+        entry["always"] = raw == "true"
     if "when" in spec:
         when = spec["when"]
         if not isinstance(when, list) or not all(
@@ -312,11 +331,13 @@ def prove_ruleset(root: Path) -> tuple[dict | None, str]:
 
     The ruleset is the default ruleset with the file's per-check
     overrides merged over it, keyed by check name; each entry is
-    {enabled, when, classes, limit, tiers, allow} (when/limit
+    {enabled, when, classes, limit, tiers, allow, always} (when/limit
     None when the check or the file does not set them; tiers is
     docs-size's declared tier tuple, empty when undeclared;
     allow is diff-drift's confessed file|symbol pairs, empty
-    when undeclared). ruleset is None
+    when undeclared; always is the check's always-run
+    denomination, False unless the tree declares it — issue
+    #747). ruleset is None
     when the tree
     carries no ruleset file — the umbrella then runs the defaults
     with exactly its long-standing behaviour and output. A present

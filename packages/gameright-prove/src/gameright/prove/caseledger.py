@@ -14,7 +14,15 @@ verdict carried — the classes the case declares, recorded
 with the verdict, so the standing record classifies the
 failure and not just the run's output. Rows written before
 S4 carry neither key; the reader defaults them (declared,
-no classes) rather than refusing a standing record.
+no classes) rather than refusing a standing record. Since
+the run discipline landed (issue #747) a row also carries
+its mark, where the discipline made one: flaky (the case
+failed, then passed on the identical rerun — the row's
+verdict is the rerun's PASS) or red-on-main (the case
+failed here and at the change set's base — the row's
+verdict stands FAIL, carried rather than taxed to the
+change). Rows written before the discipline carry no
+mark key; the reader defaults it to none, the same rule.
 
 A case's fingerprint (design §5, DD #717's rule) covers three
 things: its declaration (the case's own settings — identity,
@@ -59,6 +67,15 @@ PROVE_LEDGER_FILE = "design/prove-ledger.jsonl"
 # so the record shows it, never counted as a run.
 CASE_VERDICTS = ("PASS", "FAIL", "UNRUNNABLE", "SKIPPED")
 
+# The marks the run discipline can put on a row (issue
+# #747): flaky — the verdict is a rerun's pass over a
+# first failure; red-on-main — the failure stands at the
+# change set's base too, so the run carries it rather
+# than taxing the change with it. An unmarked row (the
+# standing default, and every row written before the
+# discipline) carries the empty string.
+CASE_MARKS = ("flaky", "red-on-main")
+
 _ROW_KEYS = (
     "case",
     "verdict",
@@ -80,7 +97,9 @@ class LedgerRow:
     FAIL row whose case declares classes, empty otherwise.
     ``origin`` is the case's provenance (declared/derived).
     Both default to their pre-S4 readings for rows written
-    before the keys existed."""
+    before the keys existed. ``mark`` is the run
+    discipline's mark (issue #747: flaky or red-on-main),
+    defaulting the same way for rows written before it."""
 
     case: str
     verdict: str
@@ -93,6 +112,7 @@ class LedgerRow:
     detail: str
     classes: str = ""
     origin: str = "declared"
+    mark: str = ""
 
 
 def now_stamp() -> str:
@@ -223,6 +243,7 @@ def append_rows(root: Path, rows: list[LedgerRow]) -> str:
                 record = {key: getattr(row, key) for key in _ROW_KEYS}
                 record["classes"] = row.classes
                 record["origin"] = row.origin
+                record["mark"] = row.mark
                 handle.write(json.dumps(record, sort_keys=True) + "\n")
     except OSError as exc:
         return (
@@ -283,10 +304,13 @@ def read_ledger(root: Path) -> tuple[list[LedgerRow] | None, str]:
             )
         classes = record.get("classes", "")
         origin = record.get("origin", "declared")
+        mark = record.get("mark", "")
         if (
             not isinstance(classes, str)
             or not isinstance(origin, str)
             or origin not in CASE_ORIGINS
+            or not isinstance(mark, str)
+            or (mark and mark not in CASE_MARKS)
             or any(
                 part.strip() not in FAILURE_CLASSES
                 for part in classes.split(",")
@@ -295,18 +319,21 @@ def read_ledger(root: Path) -> tuple[list[LedgerRow] | None, str]:
         ):
             return None, (
                 f"{PROVE_LEDGER_FILE} line {number} carries "
-                f"a classes or origin the reader cannot use "
-                f"(classes names failure classes from "
+                f"a classes, origin or mark the reader cannot "
+                f"use (classes names failure classes from "
                 f"{', '.join(FAILURE_CLASSES)}, or none; "
-                f"origin is one of {', '.join(CASE_ORIGINS)}) "
-                "— the ledger is machine-written; repair or "
-                "remove the line before its verdicts can be read"
+                f"origin is one of {', '.join(CASE_ORIGINS)}; "
+                f"mark is one of {', '.join(CASE_MARKS)}, or "
+                "none) — the ledger is machine-written; repair "
+                "or remove the line before its verdicts can "
+                "be read"
             )
         rows.append(
             LedgerRow(
                 **{key: record[key] for key in _ROW_KEYS},
                 classes=classes,
                 origin=origin,
+                mark=mark,
             )
         )
     return rows, ""

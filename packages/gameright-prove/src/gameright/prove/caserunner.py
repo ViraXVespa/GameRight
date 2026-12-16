@@ -4,7 +4,17 @@ run surfaces (issue #545, slice S2).
 Selection is the case's own route over the umbrella's
 change set: a `when` pattern matching a changed path, or a
 `when_status` trigger the change set carries (a deletion
-or rename a path pattern cannot see). Run order is
+or rename a path pattern cannot see). Since issue #747
+selection has two more sources, the run discipline the
+umbrella borrows from Atlas ADE's test stage: the reached
+set — the cases the tree's code map reaches from the
+change set (``casereach``: a changed path inside an area
+a case covers selects the case beside its route) — and
+the always class, a case whose route carries the bare
+`*` pattern: it fires on every change set, the empty one
+included, because a pattern matching everything a change
+set could carry is a denomination, not a coincidence of
+paths. Run order is
 declaration order with `exclusive` cases serialized last
 (the demo's Godot rule, generalized); per-case execution
 and judging live in ``caseexec``. Every outcome — run,
@@ -17,6 +27,21 @@ gate, #515/#516). Skipped and disabled cases whose route
 fires are recorded as SKIPPED with their reason, never
 run; cases whose route does not fire are not in the run
 and are not recorded.
+
+The discipline's other half runs over the outcomes
+(``_failure_discipline``): a failure is rerun once,
+identically — the same case, the same fingerprint, the
+same tree — and a pass on the rerun is recorded as the
+outcome, marked flaky on its row: the case did not pass
+clean, and the record says so rather than dressing the
+rerun as a first-try pass. A failure that stands the
+rerun is probed, where the caller supplies the change
+set's base tree, against that base: a failure there too
+is red on main, marked on its row and carried by the
+run — the change did not make it, so the change is not
+taxed with it — while the row's verdict stands FAIL,
+because the case is red and the record does not pretend
+otherwise.
 
 ``run_one_case`` is the `--case <id>` surface: one named
 case, run alone whatever the change set selects — the
@@ -69,6 +94,13 @@ def changed_statuses(root: Path, range_spec: str | None) -> set[str]:
 
 
 def _route_fires(case: Case, changed: list[str], statuses: set[str]) -> bool:
+    if "*" in case.when:
+        # The always class: a route carrying the bare `*`
+        # pattern matches everything a change set could
+        # carry, so it fires on every change set — the
+        # empty one included, where no path stands for a
+        # pattern to match.
+        return True
     if any(
         fnmatch.fnmatchcase(path, pattern)
         for path in changed
@@ -79,19 +111,85 @@ def _route_fires(case: Case, changed: list[str], statuses: set[str]) -> bool:
 
 
 def plan_cases(
-    cases: list[Case], changed: list[str], statuses: set[str]
+    cases: list[Case],
+    changed: list[str],
+    statuses: set[str],
+    *,
+    reached: set[str] | frozenset[str] = frozenset(),
 ) -> tuple[list[Case], list[Case]]:
     """(to run, to record skipped): the declared cases
-    whose route fires over this change set — live ones in
+    selected over this change set — whose route fires,
+    whose route is the always class, or whom the code
+    map reaches (``reached``: the reached cases' ids,
+    derived by the caller from the map over the same
+    change set, casereach) — live ones in
     run order (declaration order, exclusive cases last),
     and the skipped/disabled ones, whose standing the
     ledger records without running them."""
-    fired = [case for case in cases if _route_fires(case, changed, statuses)]
+    fired = [
+        case
+        for case in cases
+        if _route_fires(case, changed, statuses) or case.id in reached
+    ]
     live = [case for case in fired if case.state == "live"]
     ordered = [c for c in live if not c.exclusive] + [
         c for c in live if c.exclusive
     ]
     return ordered, [case for case in fired if case.state != "live"]
+
+
+def _failure_discipline(
+    root: Path,
+    outcome: CaseOutcome,
+    *,
+    registry: Registry,
+    rules: dict | None,
+    timeout: int,
+    range_spec: str | None,
+    main_root: Path | None,
+) -> CaseOutcome:
+    """The run discipline over one failure (issue #747):
+    one identical rerun — the same case, the same
+    fingerprint, the same tree — and, where the caller
+    supplies the change set's base tree, the red-on-main
+    probe against it. A pass on the rerun replaces the
+    outcome, marked flaky: its detail and output are the
+    rerun's own (the evidence of the verdict the row
+    records), and its seconds carry both attempts. A
+    failure standing the rerun is probed at the base
+    where a base stands: the case executed there under
+    its base fingerprint, and a failure there too marks
+    the outcome red-on-main — carried by the run, its
+    verdict standing FAIL. A probe that cannot be taken
+    (no base, an unfingerprintable case at the base, a
+    run that cannot start there) carries nothing: the
+    failure stands taxed, exactly as it did before the
+    discipline — a carry is earned by a base failure,
+    never inferred from a probe that did not run."""
+    case = outcome.case
+    rerun = execute_case(
+        root, case, outcome.fingerprint, registry=registry,
+        rules=rules, timeout=timeout, range_spec=range_spec,
+    )
+    seconds = outcome.seconds + rerun.seconds
+    if rerun.verdict == "PASS":
+        return CaseOutcome(
+            case, "PASS", rerun.detail, outcome.fingerprint,
+            seconds, rerun.output, mark="flaky",
+        )
+    if main_root is not None:
+        base_fingerprint, problem = case_fingerprint(main_root, case)
+        if not problem:
+            probe = execute_case(
+                main_root, case, base_fingerprint, registry=registry,
+                rules=rules, timeout=timeout, range_spec=range_spec,
+            )
+            if probe.verdict == "FAIL":
+                return CaseOutcome(
+                    case, "FAIL", outcome.detail, outcome.fingerprint,
+                    seconds, outcome.output, mark="red-on-main",
+                )
+    return outcome
 
 
 def execute_cases(
@@ -104,6 +202,7 @@ def execute_cases(
     timeout: int = 120,
     range_spec: str | None = None,
     judge: Judge | None = None,
+    main_root: Path | None = None,
 ) -> tuple[list[CaseOutcome], str]:
     """Run to_run in order, record to_record as skipped,
     and append every outcome to the ledger under the
@@ -111,7 +210,16 @@ def execute_cases(
     means the verdicts stand unrecorded — the judge could
     not be named (nothing ran, nothing written) or the
     ledger could not be written (the outcomes still say
-    what ran)."""
+    what ran).
+
+    The run discipline (issue #747) stands over the runs:
+    a failure is rerun once identically, a pass on the
+    rerun recorded marked flaky, and — where ``main_root``
+    names the change set's base tree — a failure standing
+    the rerun is probed there and marked red-on-main
+    when the base fails it too (``_failure_discipline``).
+    ``main_root`` is the umbrella's to supply: it alone
+    knows the range the base is read from."""
     if judge is None:
         judge = judge_for(__name__)
     if judge is None:
@@ -136,12 +244,17 @@ def execute_cases(
                 )
             )
             continue
-        outcomes.append(
-            execute_case(
-                root, case, fingerprint, registry=registry,
-                rules=rules, timeout=timeout, range_spec=range_spec,
-            )
+        outcome = execute_case(
+            root, case, fingerprint, registry=registry,
+            rules=rules, timeout=timeout, range_spec=range_spec,
         )
+        if outcome.verdict == "FAIL":
+            outcome = _failure_discipline(
+                root, outcome, registry=registry, rules=rules,
+                timeout=timeout, range_spec=range_spec,
+                main_root=main_root,
+            )
+        outcomes.append(outcome)
     for case in to_record:
         fingerprint, _problem = case_fingerprint(root, case)
         reason = case.skip or "disabled (enabled: false)"
@@ -164,6 +277,7 @@ def execute_cases(
                 else ""
             ),
             origin=outcome.case.origin,
+            mark=outcome.mark,
         )
         for outcome in outcomes
     ]
@@ -172,13 +286,23 @@ def execute_cases(
 
 def outcome_lines(outcome: CaseOutcome) -> list[str]:
     """One outcome's lines on a run's face: the verdict,
-    its failure classes where the case declares them, the
+    its failure classes where the case declares them and
+    the run discipline's mark where it made one (issue
+    #747: flaky beside the rerun's pass, red-on-main
+    beside the carried failure), the
     judge's evidence line, and — for a failure or an
     unrunnable — the run's bounded output tail."""
     case = outcome.case
     line = f"case {case.id}: {outcome.verdict}"
+    marks: list[str] = []
     if outcome.verdict == "FAIL" and case.classes:
-        line += f" ({', '.join(case.classes)})"
+        marks += case.classes
+    if outcome.mark == "flaky":
+        marks.append("flaky — passed on the identical rerun")
+    elif outcome.mark == "red-on-main":
+        marks.append("red on main — carried, not taxed")
+    if marks:
+        line += f" ({', '.join(marks)})"
     if outcome.detail:
         line += f" — {outcome.detail}"
     lines = [line]

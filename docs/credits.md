@@ -30,4 +30,12 @@ surfaces carry pointers to this page.
   govern — and for publishing it whole, source and story,
   so the mechanisms could be studied and improved on
   rather than guessed at. The study stands on the record
-  with the work it feeds.
+  with the work it feeds. Its test stage's run discipline
+  is thanked separately, as the prove umbrella's selection
+  now stands on it (issue #747): an always-run set, a
+  reached set selected for the change, one identical
+  rerun of a failure with a pass on rerun named flaky,
+  and reds that are red on main too carried rather than
+  taxed — rebuilt here over the tree's own derived code
+  map in place of ADE's hand-kept header graph, and with
+  no fixed-step climb.
