@@ -73,7 +73,7 @@
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 22408,
+    "bytes": 23306,
     "raises": [
       {
         "from": null,
@@ -194,6 +194,12 @@
         "to": 21433,
         "reason": "merge-in union growth from the body-scan landing joined with this build's registry surfaces, re-derived at landing",
         "issue": "#732"
+      },
+      {
+        "from": 22408,
+        "to": 23306,
+        "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
+        "issue": "#836"
       }
     ]
   },
@@ -527,7 +533,7 @@
   },
  {
     "path": "docs/roadmaps.md",
-    "bytes": 26895,
+    "bytes": 29026,
     "raises": [
       {
         "from": 23840,
@@ -552,6 +558,12 @@
         "to": 26895,
         "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
         "issue": "#757"
+      },
+      {
+        "from": 26895,
+        "to": 29026,
+        "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
+        "issue": "#836"
       }
     ]
   },

@@ -73,7 +73,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciform.py",
-    "bytes": 11049,
+    "bytes": 12320,
     "raises": [
       {
         "from": null,
@@ -86,6 +86,12 @@
         "to": 11049,
         "reason": "Issue #826's build: the coupled generator's surface audit adds report fields and generation-time words; any baseline movement is the merged tree's own measurements under the landing derivation.",
         "issue": "#826"
+      },
+      {
+        "from": 11049,
+        "to": 12320,
+        "reason": "Issue #849's build: the root-package dist derivation in ciform and its tests grow both files; the raise is this landing's own measured growth.",
+        "issue": "#849"
       }
     ]
   },
@@ -731,7 +737,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 37457,
+    "bytes": 37530,
     "raises": [
       {
         "from": 31698,
@@ -954,6 +960,12 @@
         "to": 37457,
         "reason": "the opposite-route review build on the merged tree: the flow review command beside the landing queue's watch queue, its module and tests banked against the new main",
         "issue": "#746"
+      },
+      {
+        "from": 37457,
+        "to": 37530,
+        "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
+        "issue": "#836"
       }
     ]
   },
@@ -1693,7 +1705,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_ciform.py",
-    "bytes": 24289,
+    "bytes": 27862,
     "raises": [
       {
         "from": null,
@@ -1706,6 +1718,12 @@
         "to": 24289,
         "reason": "Issue #826's build: the coupled generator's surface audit adds report fields and generation-time words; any baseline movement is the merged tree's own measurements under the landing derivation.",
         "issue": "#826"
+      },
+      {
+        "from": 24289,
+        "to": 27862,
+        "reason": "Issue #849's build: the root-package dist derivation in ciform and its tests grow both files; the raise is this landing's own measured growth.",
+        "issue": "#849"
       }
     ]
   },
@@ -2101,7 +2119,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_found.py",
-    "bytes": 40767,
+     "bytes": 40767,
     "raises": [
       {
         "from": 37498,
@@ -2681,7 +2699,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
-    "bytes": 17052,
+    "bytes": 17488,
     "raises": [
       {
         "from": 14614,
@@ -2712,6 +2730,12 @@
         "to": 17052,
         "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
         "issue": "#757"
+      },
+      {
+        "from": 17052,
+        "to": 17488,
+        "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
+        "issue": "#836"
       }
     ]
   },
@@ -2725,7 +2749,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 203612,
+    "bytes": 215990,
     "raises": [
       {
         "from": 177294,
@@ -2762,6 +2786,12 @@
         "to": 203612,
         "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
         "issue": "#757"
+      },
+      {
+        "from": 203612,
+        "to": 215990,
+        "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
+        "issue": "#836"
       }
     ]
   },
@@ -2829,7 +2859,7 @@
   },
  {
     "path": "packages/gameright-doc/tests/test_roadmap.py",
-    "bytes": 131821,
+    "bytes": 132857,
     "raises": [
       {
         "from": 107507,
@@ -2860,6 +2890,12 @@
         "to": 131821,
         "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
         "issue": "#757"
+      },
+      {
+        "from": 131821,
+        "to": 132857,
+        "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
+        "issue": "#836"
       }
     ]
   },
@@ -2888,6 +2924,18 @@
  {
     "path": "packages/gameright-doc/tests/test_roadmap_labels.py",
     "bytes": 16208
+  },
+ {
+    "path": "packages/gameright-doc/tests/test_roadmap_milestones.py",
+    "bytes": 16122,
+    "raises": [
+      {
+        "from": null,
+        "to": 16122,
+        "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
+        "issue": "#836"
+      }
+    ]
   },
  {
     "path": "packages/gameright-doc/tests/test_roadmap_packet_parity.py",
