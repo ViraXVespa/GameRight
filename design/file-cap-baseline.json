@@ -1,7 +1,7 @@
 [
  {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
-    "bytes": 78592,
+    "bytes": 78287,
     "raises": [
       {
         "from": 43454,
@@ -38,12 +38,6 @@
         "to": 78287,
         "reason": "Issue #857: the changelog change check learns the pure pool-assignment diff \u2014 the recomputation judge, its gather-side raw-text accounting, and the PoolAssignment witness tests are the fix itself",
         "issue": "#857"
-      },
-      {
-        "from": 78287,
-        "to": 78592,
-        "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
-        "issue": "#850"
       }
     ]
   },
@@ -67,7 +61,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/changelogpool.py",
-    "bytes": 16907,
+    "bytes": 13556,
     "raises": [
       {
         "from": null,
@@ -80,18 +74,12 @@
         "to": 13556,
         "reason": "the labelled changelog mode grows the changelog family and its tests",
         "issue": "#761"
-      },
-      {
-        "from": 13556,
-        "to": 16907,
-        "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
-        "issue": "#850"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciform.py",
-    "bytes": 11049,
+    "bytes": 12320,
     "raises": [
       {
         "from": null,
@@ -755,7 +743,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 37457,
+    "bytes": 37530,
     "raises": [
       {
         "from": 31698,
@@ -1115,7 +1103,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 142501,
+    "bytes": 142211,
     "raises": [
       {
         "from": 110355,
@@ -1182,12 +1170,6 @@
         "to": 142211,
         "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
         "issue": "#828"
-      },
-      {
-        "from": 142211,
-        "to": 142501,
-        "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
-        "issue": "#850"
       }
     ]
   },
@@ -1285,7 +1267,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusorient.py",
-    "bytes": 29150,
+    "bytes": 29116,
     "raises": [
       {
         "from": null,
@@ -1316,12 +1298,6 @@
         "to": 29116,
         "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
         "issue": "#743"
-      },
-      {
-        "from": 29116,
-        "to": 29150,
-        "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
-        "issue": "#850"
       }
     ]
   },
@@ -1495,7 +1471,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/watchact.py",
-    "bytes": 74803,
+    "bytes": 74783,
     "raises": [
       {
         "from": null,
@@ -1562,12 +1538,6 @@
         "to": 74783,
         "reason": "the workflows surface, its regeneration, and the watcher's landing seam (issue #738)",
         "issue": "#738"
-      },
-      {
-        "from": 74783,
-        "to": 74803,
-        "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
-        "issue": "#850"
       }
     ]
   },
@@ -1681,7 +1651,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_changelog.py",
-    "bytes": 92255,
+    "bytes": 80455,
     "raises": [
       {
         "from": 61772,
@@ -1700,36 +1670,24 @@
         "to": 80455,
         "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
         "issue": "#783"
-      },
-      {
-        "from": 80455,
-        "to": 92255,
-        "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
-        "issue": "#850"
       }
     ]
   },
  {
     "path": "packages/gameright-core/tests/test_changelog_labelled.py",
-    "bytes": 18998,
+    "bytes": 18929,
     "raises": [
       {
         "from": null,
         "to": 18929,
         "reason": "the labelled changelog mode grows the changelog family and its tests",
         "issue": "#761"
-      },
-      {
-        "from": 18929,
-        "to": 18998,
-        "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
-        "issue": "#850"
       }
     ]
   },
  {
     "path": "packages/gameright-core/tests/test_changelog_landing.py",
-    "bytes": 15727,
+    "bytes": 24014,
     "raises": [
       {
         "from": null,
@@ -1746,26 +1704,20 @@
     ]
   },
  {
-    "path": "packages/gameright-core/tests/test_changelog_modes.py",
-    "bytes": 10705,
-    "raises": [
-      {
-        "from": null,
-        "to": 10679,
-        "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
-        "issue": "#564"
-      },
-      {
-        "from": 10679,
-        "to": 10705,
-        "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
-        "issue": "#850"
-      }
-    ]
-  },
+  "path": "packages/gameright-core/tests/test_changelog_modes.py",
+  "bytes": 10679,
+  "raises": [
+   {
+    "from": null,
+    "to": 10679,
+    "reason": "issue #564: the anchored base-pool read, the derivation scope lines, and their tests are deliberate growth in the changelog machinery and its test files",
+    "issue": "#564"
+   }
+  ]
+ },
  {
     "path": "packages/gameright-core/tests/test_ciform.py",
-    "bytes": 24289,
+    "bytes": 27862,
     "raises": [
       {
         "from": null,
@@ -2179,7 +2131,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_found.py",
-    "bytes": 40767,
+     "bytes": 40767,
     "raises": [
       {
         "from": 37498,
@@ -2203,15 +2155,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_mcp.py",
-    "bytes": 19190,
-    "raises": [
-      {
-        "from": 19157,
-        "to": 19190,
-        "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
-        "issue": "#850"
-      }
-    ]
+    "bytes": 19157
   },
  {
     "path": "packages/gameright-core/tests/test_outputstore.py",
@@ -2767,7 +2711,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
-    "bytes": 17052,
+    "bytes": 17488,
     "raises": [
       {
         "from": 14614,
@@ -2817,7 +2761,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 203612,
+    "bytes": 215990,
     "raises": [
       {
         "from": 177294,
@@ -2927,7 +2871,7 @@
   },
  {
     "path": "packages/gameright-doc/tests/test_roadmap.py",
-    "bytes": 131821,
+    "bytes": 132857,
     "raises": [
       {
         "from": 107507,
@@ -2992,6 +2936,18 @@
  {
     "path": "packages/gameright-doc/tests/test_roadmap_labels.py",
     "bytes": 16208
+  },
+ {
+    "path": "packages/gameright-doc/tests/test_roadmap_milestones.py",
+    "bytes": 16122,
+    "raises": [
+      {
+        "from": null,
+        "to": 16122,
+        "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
+        "issue": "#836"
+      }
+    ]
   },
  {
     "path": "packages/gameright-doc/tests/test_roadmap_packet_parity.py",
@@ -3111,15 +3067,7 @@
   },
  {
     "path": "packages/gameright-godot/src/gameright/godot/ship.py",
-    "bytes": 67626,
-    "raises": [
-      {
-        "from": 67592,
-        "to": 67626,
-        "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
-        "issue": "#850"
-      }
-    ]
+    "bytes": 67592
   },
  {
     "path": "packages/gameright-godot/src/godot_qa/dupes.py",

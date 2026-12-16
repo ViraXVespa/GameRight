@@ -47,6 +47,31 @@ COUPLING_TOML = (
     'venv = "~/.venvs/gameright"\n'
 )
 
+# WhatDwellsBelow's consumption shape (issue #849): the
+# dists it consumes are the meta package at the partner's
+# root — declared as "." — and the partner's package trees.
+ROOT_FIRST_COUPLING_TOML = (
+    "[[partner]]\n"
+    'name = "gameright"\n'
+    'url = "https://github.com/ViraXVespa/GameRight.git"\n'
+    'dir = "GameRight"\n'
+    'branch = "main"\n'
+    'packages = [".", "packages/gameright-core", '
+    '"packages/gameright-doc", "packages/gameright-prove"]\n'
+    'venv = "~/.venvs/gameright"\n'
+)
+
+ROOT_FIRST_FORM = CoupledForm(
+    repository="ViraXVespa/GameRight",
+    branch="main",
+    checkout_path=".coupling/GameRight",
+    version_dist="gameright",
+    python="3.12",
+    packages=frozenset(
+        {"gameright", "gameright-core", "gameright-doc", "gameright-prove"}
+    ),
+)
+
 GUARD_TOOL = (
     'GUARD_INPUTS = {\n'
     '    "roadmap": ("design/roadmap.yaml",),\n'
@@ -58,6 +83,13 @@ GUARD_TOOL = (
 COUPLED_FILES = {
     **FULL_TREE_FILES,
     "coupling.toml": COUPLING_TOML,
+    "tools/coupling.py": "# the tree's coupling tool\n",
+    "tools/affected_tests.py": GUARD_TOOL,
+}
+
+ROOT_FIRST_FILES = {
+    **FULL_TREE_FILES,
+    "coupling.toml": ROOT_FIRST_COUPLING_TOML,
     "tools/coupling.py": "# the tree's coupling tool\n",
     "tools/affected_tests.py": GUARD_TOOL,
 }
@@ -92,6 +124,30 @@ class DetectionTests(unittest.TestCase):
         self.assertEqual(problems, [])
         self.assertEqual(form, FORM)
         self.assertEqual(guards, GUARDS)
+
+    def test_root_package_names_the_partner_itself(self):
+        # Issue #849: a declaration whose first package is
+        # the partner's root (".") denominates the partner's
+        # own distribution — the one its root install
+        # carries — never the path's ".".
+        with make_tree(ROOT_FIRST_FILES) as root:
+            form, _guards, problems = detect_ci_form(Path(root))
+        self.assertEqual(problems, [])
+        self.assertEqual(form, ROOT_FIRST_FORM)
+        self.assertNotIn(".", form.packages)
+
+    def test_root_package_without_a_partner_name_refuses(self):
+        files = {
+            **ROOT_FIRST_FILES,
+            "coupling.toml": ROOT_FIRST_COUPLING_TOML.replace(
+                'name = "gameright"\n', ""
+            ),
+        }
+        with make_tree(files) as root:
+            form, _guards, problems = detect_ci_form(Path(root))
+        self.assertIsNone(form)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("root package", problems[0])
 
     def test_ci_python_comes_from_the_declaration(self):
         files = {**COUPLED_FILES, "coupling.toml": COUPLING_TOML + '\n[ci]\npython = "3.13"\n'}
@@ -200,6 +256,23 @@ class CoupledRenderTests(unittest.TestCase):
                     block,
                 )
                 self.assertIn("pip show gameright-core", block)
+
+    def test_root_first_declaration_reports_the_partners_version(self):
+        # Issue #849: the version report in a root-first
+        # coupled tree names the partner's own distribution.
+        # A report standing on "." names a distribution no
+        # install carries, so every job fails at the report
+        # step in a tree whose root is not that dist's
+        # project (WhatDwellsBelow's Godot tree).
+        text = self.render(form=ROOT_FIRST_FORM)
+        self.assertNotIn("pip show .", text)
+        for job in job_names(text):
+            if job == "deps":
+                continue
+            with self.subTest(job=job):
+                self.assertIn(
+                    "pip show gameright |", job_block(text, job)
+                )
 
     def test_the_declared_python_stands_in_every_job(self):
         form = CoupledForm(**{**FORM.__dict__, "python": "3.13"})
@@ -351,6 +424,24 @@ class BuildFormTests(unittest.TestCase):
             self.assertFalse((Path(root) / WORKFLOW_REL).exists())
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["error"], "surfaces-unreadable")
+
+    def test_regeneration_keeps_the_root_first_form(self):
+        # Issue #849: the drift surfaces judge the root-first
+        # render clean — a regeneration of the tree that
+        # declares "." first stands byte-for-byte.
+        with make_tree(ROOT_FIRST_FILES) as root:
+            self.assertEqual(
+                build_ci(Path(root), auto_render=True).status, "PASS"
+            )
+            found = regenerate_workflows(Path(root))
+            written = (Path(root) / WORKFLOW_REL).read_text(
+                encoding="utf-8"
+            )
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["changed"], 0)
+        self.assertEqual(found.fields["form"], "coupled")
+        self.assertIn("pip show gameright |", written)
+        self.assertNotIn("pip show .", written)
 
     def test_regeneration_keeps_the_form(self):
         with make_tree(COUPLED_FILES) as root:

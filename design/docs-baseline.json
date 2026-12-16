@@ -1,28 +1,22 @@
 [
  {
-    "path": "CHANGELOG.md",
-    "bytes": 481869,
-    "raises": [
-      {
-        "from": 454098,
-        "to": 462760,
-        "reason": "CHANGELOG.md growth is the assembled 0.3.1 release section itself (7 entries, PR #542) \u2014 the standing release-completion banking, as at 0.3.0 (PR #529) and 0.2.5 (PR #490)",
-        "issue": "#542"
-      },
-      {
-        "from": 462760,
-        "to": 480469,
-        "reason": "CHANGELOG.md growth is the assembled 0.3.2 release section itself (12 entries, PR #576) \u2014 the standing release-completion banking, as at 0.3.1 (PR #542), 0.3.0 (PR #529) and 0.2.5 (PR #490)",
-        "issue": "#576"
-      },
-      {
-        "from": 480285,
-        "to": 481869,
-        "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
-        "issue": "#850"
-      }
-    ]
-  },
+  "path": "CHANGELOG.md",
+  "bytes": 480285,
+  "raises": [
+   {
+    "from": 454098,
+    "to": 462760,
+    "reason": "CHANGELOG.md growth is the assembled 0.3.1 release section itself (7 entries, PR #542) \u2014 the standing release-completion banking, as at 0.3.0 (PR #529) and 0.2.5 (PR #490)",
+    "issue": "#542"
+   },
+   {
+    "from": 462760,
+    "to": 480469,
+    "reason": "CHANGELOG.md growth is the assembled 0.3.2 release section itself (12 entries, PR #576) \u2014 the standing release-completion banking, as at 0.3.1 (PR #542), 0.3.0 (PR #529) and 0.2.5 (PR #490)",
+    "issue": "#576"
+   }
+  ]
+ },
  {
     "path": "README.md",
     "bytes": 15983,
@@ -79,7 +73,7 @@
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 22408,
+    "bytes": 23306,
     "raises": [
       {
         "from": null,
@@ -539,7 +533,7 @@
   },
  {
     "path": "docs/roadmaps.md",
-    "bytes": 26895,
+    "bytes": 29026,
     "raises": [
       {
         "from": 23840,

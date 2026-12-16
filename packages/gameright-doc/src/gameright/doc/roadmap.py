@@ -294,6 +294,7 @@ from . import docio
 from . import roadmap_diagnose
 from . import roadmap_doors
 from . import roadmap_labels
+from . import roadmap_milestones
 from . import roadmap_rows
 from gameright.core import judge as _judge
 from gameright.core.found import (
@@ -333,7 +334,7 @@ MODES = ("milestones", "pillars")
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}$")
 ID_RE = re.compile(r"[a-z0-9][a-z0-9-]*$")
 MID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*$")
-ACTIONS = ("init", "pillar", "milestone", "add", "set", "list", "show", "render", "check", "diagnose", "issues", "sync", "batch")
+ACTIONS = ("init", "pillar", "milestone", "add", "set", "list", "show", "render", "check", "diagnose", "issues", "sync", "batch", "milestones")
 STATE_LABELS = {
     "planned": "Planned",
     "audited": "Audited",
@@ -3810,7 +3811,11 @@ def _repo_from_origin(root: Path) -> str | None:
 
 
 def _issue_record(raw: object) -> tuple[int, dict] | None:
-    """One gh issue object → (number, {state, labels, title})."""
+    """One gh issue object → (number, {state, labels, title,
+    milestone}): the record every board read in this module
+    carries, the milestone being the issue's native-field
+    assignment (its title, "" when unassigned) the milestone
+    layer (#836) judges."""
     if not isinstance(raw, dict):
         return None
     number = raw.get("number")
@@ -3822,10 +3827,15 @@ def _issue_record(raw: object) -> tuple[int, dict] | None:
             labels.add(lab["name"])
         elif isinstance(lab, str):
             labels.add(lab)
+    milestone = raw.get("milestone")
     return number, {
         "state": str(raw.get("state") or ""),
         "labels": labels,
         "title": str(raw.get("title") or ""),
+        "milestone": (
+            str(milestone.get("title") or "")
+            if isinstance(milestone, dict) else ""
+        ),
     }
 
 
@@ -3890,7 +3900,7 @@ def _read_universe(
             "issue", "list", "--repo", repo, "--label",
             f"{prefix}{g.id}",
             "--state", "all", "--limit", "1000",
-            "--json", "number,state,labels,title",
+            "--json", "number,state,labels,title,milestone",
         )
         if not isinstance(raw, list):
             return info([
@@ -3915,7 +3925,7 @@ def _read_universe(
                 continue
             rec = _issue_record(_gh_json(
                 "issue", "view", str(num), "--repo", repo,
-                "--json", "number,state,labels,title",
+                "--json", "number,state,labels,title,milestone",
             ))
             if rec is None:
                 if it not in unreadable:
@@ -4542,7 +4552,7 @@ def _taxonomy_sweep(repo: str, known: dict[int, dict]) -> str | None:
     try:
         raw = _gh_json(
             "issue", "list", "--repo", repo, "--state", "all",
-            "--limit", "1000", "--json", "number,state,labels,title",
+            "--limit", "1000", "--json", "number,state,labels,title,milestone",
         )
     except Exception:
         raw = None
@@ -4553,6 +4563,48 @@ def _taxonomy_sweep(repo: str, known: dict[int, dict]) -> str | None:
         if rec is not None and rec[0] not in known:
             known[rec[0]] = rec[1]
     return None
+
+
+def _read_milestones(repo: str):
+    """The repo's GitHub milestones (number, title, state) through
+    `gh api` — the native field's board side (#836) — or None when
+    the read cannot run, the callers degrading the way the taxonomy
+    sweep degrades: the axis is named uncovered, never silently
+    passed over. One read, capped at 100 like the API's own page."""
+    try:
+        raw = _gh_json(
+            "api", f"repos/{repo}/milestones?state=all&per_page=100"
+        )
+    except Exception:
+        raw = None
+    if not isinstance(raw, list):
+        return None
+    out = []
+    for entry in raw:
+        if (
+            isinstance(entry, dict)
+            and isinstance(entry.get("number"), int)
+            and isinstance(entry.get("title"), str)
+        ):
+            out.append(roadmap_milestones.BoardMilestone(
+                number=entry["number"],
+                title=entry["title"],
+                state=str(entry.get("state") or ""),
+            ))
+    return out
+
+
+def _milestone_claims(rm: Roadmap) -> dict[int, tuple[str, str]]:
+    """Issue number → (item id, group id) for every issue an
+    item's `issue:` field cites: the roadmap's tie the native
+    milestone field is assigned from (#836). The group id is ""
+    for a holding-pen item — a citation with no group tie."""
+    claims: dict[int, tuple[str, str]] = {}
+    for it in rm.items:
+        gid = rm.group_id_of(it)
+        for num in it.issues:
+            claims[num] = (it.id, gid)
+    return claims
 
 
 def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
@@ -4732,6 +4784,32 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
             f"item {it.id} names {what}, which could not be "
             f"read on {repo} — the issue may not exist"
         )
+    # The native-milestone axis (#836): the board's Milestone
+    # field against the roadmap's groups and ties — a group
+    # with no counterpart, a milestone no group names, an open
+    # issue whose assignment differs from its tie. Judged from
+    # the same universe (the sweep has merged the whole board
+    # into `known` by here); an unreadable milestone list
+    # degrades the axis to a note, the sweep's own discipline.
+    milestone_note = None
+    board_milestones = _read_milestones(repo)
+    if board_milestones is None:
+        milestone_note = (
+            f"note: the GitHub milestone read could not be read "
+            f"on {repo} — the milestone field's agreement is not "
+            "covered by this report"
+        )
+    else:
+        drift += roadmap_milestones.check_lines(
+            roadmap_milestones.plan(
+                [(g.id, g.title) for g in rm.groups()],
+                noun,
+                board_milestones,
+                _milestone_claims(rm),
+                known,
+            ),
+            noun,
+        )
     sweep_note = None
     if sweep_gap is not None:
         sweep_note = (
@@ -4746,6 +4824,8 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
             lines.append(sweep_note)
         if row_note:
             lines.append(row_note)
+        if milestone_note:
+            lines.append(milestone_note)
         return _fail(lines, repo=repo, issues=len(known), drift=len(drift))
     pass_lines = [
         f"roadmap issues ok: {len(known)} issue(s) read from {repo} — "
@@ -4755,6 +4835,8 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
         pass_lines.append(sweep_note)
     if row_note:
         pass_lines.append(row_note)
+    if milestone_note:
+        pass_lines.append(milestone_note)
     return _pass(
         pass_lines,
         repo=repo, issues=len(known), drift=0,
@@ -4966,6 +5048,241 @@ def _do_sync(root: Path, opts: dict) -> Found:
     return _pass(out, **fields)
 
 
+def _milestones_info(lines: list[str], repo: str = "") -> Found:
+    return _universe_info(
+        lines, repo, created=0, renamed=0, assigned=0, findings=0
+    )
+
+
+def _do_milestones(root: Path, opts: dict) -> Found:
+    """`milestones`: the native-field adoption (#836) — the one
+    roadmap action that writes to GitHub. It reads the roadmap
+    of record and the board through the drift read's `gh`
+    discipline, computes the field the roadmap derives (one
+    milestone per group, titled by the derived form; each open
+    issue assigned to the milestone its roadmap tie names),
+    and performs the acts that derivation settles: creating a
+    milestone a group lacks, renaming one that claims a group
+    under a stale title, assigning an issue from its tie. What
+    the derivation cannot settle — a milestone no group names,
+    an assignment with no tie — it names for a human, the way
+    sync names its conflicts; it never deletes a milestone and
+    never clears an assignment. Idempotent: a second run over
+    an adopted board changes nothing and says so. The acts are
+    verified by reading the board back before the verdict."""
+    _path, _before, rm = _load(root)
+    _require_valid(rm)
+    dry_run = bool(opts.get("dry_run"))
+    got = _read_universe(
+        root, rm, opts, "milestone adoption",
+        "; nothing was written", _milestones_info,
+    )
+    if isinstance(got, Found):
+        return got
+    repo, known, unreadable = got
+    noun = rm.group_noun
+    if not rm.groups():
+        return _milestones_info([
+            f"the roadmap declares no {noun}s on {repo}: there is "
+            "no group for a milestone to carry. The milestone "
+            "adoption changed nothing."
+        ], repo)
+    sweep_gap = _taxonomy_sweep(repo, known)
+    board = _read_milestones(repo)
+    if board is None:
+        return _milestones_info([
+            f"could not read the milestones of {repo} through "
+            "`gh` (no network, or `gh` is not signed in). The "
+            "milestone adoption was not run; nothing was written."
+        ], repo)
+    claims = _milestone_claims(rm)
+    p = roadmap_milestones.plan(
+        [(g.id, g.title) for g in rm.groups()], noun, board,
+        claims, known,
+    )
+    findings = list(p.findings)
+    for it in unreadable:
+        what = _citation_what(it)
+        findings.append(
+            f"item {it.id} names {what}, which could not be "
+            f"read on {repo} — its milestone agreement is "
+            "unjudged, and no assignment was made from its tie"
+        )
+    if sweep_gap is not None:
+        findings.append(
+            f"the unfiltered issue read failed on {repo} "
+            f"({sweep_gap}) — issues no item cites and no group "
+            "label reaches were not judged for an assignment "
+            "with no tie"
+        )
+    planned: list[str] = []
+    for gid, title in p.creates:
+        planned.append(
+            f"create milestone {title!r} for {noun} {gid}"
+        )
+    for _number, old, new in p.renames:
+        planned.append(f"rename milestone {old!r} to {new!r}")
+    for num, gid, title in p.assigns:
+        planned.append(
+            f"assign issue #{num} to milestone {title!r} "
+            f"(item {claims[num][0]} ties it to {noun} {gid})"
+        )
+    fields = {
+        "repo": repo, "issues": len(known),
+        "milestones": len(board), "created": 0, "renamed": 0,
+        "assigned": 0, "findings": len(findings),
+        "dry_run": dry_run, "changed": 0,
+    }
+    if dry_run:
+        out: list[str] = []
+        if planned:
+            out.append(
+                f"milestone adoption dry run against {repo}: "
+                f"{len(planned)} act(s) would be performed "
+                "(nothing was written):"
+            )
+            out += [f"- {line}" for line in planned]
+        else:
+            out.append(
+                f"milestone adoption dry run against {repo}: the "
+                "field already stands as the roadmap derives it "
+                "— nothing would change"
+            )
+        if findings:
+            out.append(
+                f"{len(findings)} finding(s) for a human (the "
+                "adoption reports these; it never resolves them):"
+            )
+            out += [f"- {line}" for line in findings]
+        return _pass(out, **fields)
+    applied: list[str] = []
+    failed: list[str] = []
+    numbers: dict[str, int] = dict(p.counterparts)
+    gid_by_title = {
+        roadmap_milestones.expected_title(g.id, g.title): g.id
+        for g in rm.groups()
+    }
+    for gid, title in p.creates:
+        raw = _gh_json(
+            "api", f"repos/{repo}/milestones",
+            "-f", f"title={title}",
+            "-f", f"description={roadmap_milestones.DESCRIPTION}",
+        )
+        if isinstance(raw, dict) and isinstance(raw.get("number"), int):
+            numbers[gid] = raw["number"]
+            fields["created"] += 1
+            applied.append(
+                f"created milestone {title!r} for {noun} {gid} "
+                f"(#{raw['number']})"
+            )
+        else:
+            failed.append(
+                f"creating the milestone for {noun} {gid} "
+                f"(derived title {title!r}) failed through `gh` "
+                "— the field was left as read"
+            )
+    for number, old, new in p.renames:
+        raw = _gh_json(
+            "api", f"repos/{repo}/milestones/{number}",
+            "-X", "PATCH",
+            "-f", f"title={new}",
+            "-f", f"description={roadmap_milestones.DESCRIPTION}",
+        )
+        if isinstance(raw, dict):
+            numbers[gid_by_title[new]] = number
+            fields["renamed"] += 1
+            applied.append(
+                f"renamed milestone {old!r} to {new!r} (#{number})"
+            )
+        else:
+            failed.append(
+                f"renaming milestone {old!r} to {new!r} failed "
+                "through `gh` — the field was left as read"
+            )
+    for num, gid, title in p.assigns:
+        target = numbers.get(gid)
+        if target is None:
+            failed.append(
+                f"issue #{num}'s assignment to {title!r} could "
+                "not run: the milestone does not stand on the "
+                "board"
+            )
+            continue
+        raw = _gh_json(
+            "api", f"repos/{repo}/issues/{num}",
+            "-X", "PATCH", "-F", f"milestone={target}",
+        )
+        if isinstance(raw, dict):
+            fields["assigned"] += 1
+            applied.append(
+                f"assigned issue #{num} to milestone {title!r} "
+                f"(item {claims[num][0]} ties it to {noun} {gid})"
+            )
+        else:
+            failed.append(
+                f"assigning issue #{num} to milestone {title!r} "
+                "failed through `gh` — the issue was left as read"
+            )
+    if applied:
+        # Read-back: the verdict stands on the board as re-read,
+        # not on the writes' own say-so.
+        after = _read_milestones(repo)
+        if after is None:
+            failed.append(
+                "the milestone read-back failed through `gh` — "
+                "the applied acts stand unverified"
+            )
+        else:
+            after_titles = {ms.number: ms.title for ms in after}
+            for gid, number in numbers.items():
+                want = roadmap_milestones.expected_title(
+                    gid, rm.group_by_id(gid).title
+                )
+                if after_titles.get(number) != want:
+                    failed.append(
+                        f"read-back: {noun} {gid}'s milestone does "
+                        f"not stand as {want!r} on {repo}"
+                    )
+            for num, _gid, title in p.assigns:
+                rec = _issue_record(_gh_json(
+                    "issue", "view", str(num), "--repo", repo,
+                    "--json", "number,state,labels,title,milestone",
+                ))
+                if rec is None or rec[1]["milestone"] != title:
+                    failed.append(
+                        f"read-back: issue #{num} does not carry "
+                        f"milestone {title!r} on {repo}"
+                    )
+    fields["changed"] = len(applied)
+    out = []
+    if applied:
+        out.append(
+            f"milestone adoption against {repo}: {len(applied)} "
+            "act(s) performed and read back:"
+        )
+        out += [f"- {line}" for line in applied]
+    else:
+        out.append(
+            f"the milestone field on {repo} already stands as "
+            f"the roadmap derives it: {len(board)} milestone(s), "
+            f"{len(known)} issue(s) read, nothing to create, "
+            "rename or assign"
+        )
+    if findings:
+        out.append(
+            f"{len(findings)} finding(s) for a human (the "
+            "adoption reports these; it never resolves them):"
+        )
+        out += [f"- {line}" for line in findings]
+    if failed:
+        out.append(
+            f"{len(failed)} act(s) failed or stand unverified:"
+        )
+        out += [f"- {line}" for line in failed]
+        return _fail(out, **fields)
+    return _pass(out, **fields)
+
+
 # ---------------------------------------------------------------------------
 # dispatch + handler
 # ---------------------------------------------------------------------------
@@ -5007,6 +5324,8 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
         return _do_set(root, opts)
     if action == "sync":
         return _do_sync(root, opts)
+    if action == "milestones":
+        return _do_milestones(root, opts)
     _path, _before, rm = _load(root)
     if action in ("render", "list", "show", "issues", "batch", "diagnose"):
         _require_valid(rm)

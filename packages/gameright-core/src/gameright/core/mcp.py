@@ -244,7 +244,8 @@ ACCESS: dict[str, object] = {
     "doc prune": lambda a: _flag(a, "apply"),
     "doc roadmap": lambda a: _value(a, "action")
     in ("init", "pillar", "milestone", "add", "set", "render")
-    or (_value(a, "action") == "sync" and not _flag(a, "dry_run")),
+    or (_value(a, "action") == "sync" and not _flag(a, "dry_run"))
+    or (_value(a, "action") == "milestones" and not _flag(a, "dry_run")),
     "doc routes": "read",
     "doc skills": "read",
     "doc task": lambda a: _value(a, "action") in ("new", "update", "done", "index")

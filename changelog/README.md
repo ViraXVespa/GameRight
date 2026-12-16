@@ -230,7 +230,17 @@ nothing. Landing is sequential's machinery: a pooled repo's
 names cannot collide, so the step refuses there, naming why.
 An entry that reaches the merged pool still versionless was
 merged without its landing step; the release machinery names it
-rather than releasing it under no number.
+rather than releasing it under no number. Such a pool is numbered
+afterwards by a **pool assignment**: an assignment-only change
+set whose whole content is the renames of the standing working
+entries to the numbers the planner computes over the merge-base's
+chain. The change check judges that shape by recomputation — it
+re-runs the planner over the base chain and requires the diff to
+be that assignment whole, each entry's bytes unchanged, no other
+file touched, CHANGELOG.md unchanged — and any deviation falls
+back to the standing refusals. A stale-base assignment is refused
+the same way and cured by re-running the planner on the moved
+base, confined to an assignment-only PR.
 
 ## Releases
 

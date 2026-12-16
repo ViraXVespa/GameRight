@@ -662,3 +662,21 @@ items:
       named section before merge, naming the matched text and the issue it
       would close; the scan flags and never blocks, and denominates itself
       unrun over a read that carries no body.
+  - id: roadmap-milestone-field
+    title: "Roadmap milestones: the native GitHub Milestone field, adopted by tooling"
+    pillar: P4
+    issue: 836
+    status: planned
+    want: >-
+      The roadmap's groups are the units its issues tie to, but the tie lived
+      only inside the source: GitHub's native Milestone field carried nothing,
+      so no issue could be assigned to, filtered by, or progress-tracked
+      against its group. The adoption is harness tooling in the coupled,
+      consumer-adoptable form: doc roadmap milestones reads a tree's roadmap
+      of record and creates or renames that repo's native milestones from it
+      (one per group, titled by the derived form), assigns each open issue to
+      the milestone its roadmap tie names, and the drift read checks the field
+      so it cannot rot silently. GameRight's board is the first adopter;
+      DepthDriver and WhatDwellsBelow adopt through the same mechanism as
+      their own acts, retiring their milestone label simulation into the
+      native field.

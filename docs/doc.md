@@ -493,7 +493,7 @@ the sweep's verdict. **Adding a cluster shape** for a new language
 is one shape function, one registry entry, and tests; a suffix with
 no registered shape simply gets no cluster lines.
 
-## `gameright doc roadmap <init|pillar|milestone|add|set|list|show|render|check|issues|sync>`
+## `gameright doc roadmap <init|pillar|milestone|add|set|list|show|render|check|issues|sync|milestones>`
 
 **New to roadmaps? Read [roadmaps.md](roadmaps.md) first** — the
 worker guide: what a roadmap is here, which mode to choose, and
@@ -524,6 +524,7 @@ gameright doc roadmap render [--sync-stored] [--root <tree>]
 gameright doc roadmap check [--root <tree>]
 gameright doc roadmap issues [--repo owner/name] [--root <tree>]   # read-only drift read
 gameright doc roadmap sync [--dry-run] [--repo owner/name] [--root <tree>]   # pull GitHub state into the source
+gameright doc roadmap milestones [--dry-run] [--repo owner/name] [--root <tree>]   # adopt the groups as native GitHub milestones
 ```
 
 **The first choice is the mode.** A roadmap is one shape or the
