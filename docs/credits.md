@@ -78,7 +78,21 @@ surfaces carry pointers to this page.
   named flaky, and reds that are red on main too carried
   rather than taxed — rebuilt here over the tree's own
   derived code map in place of ADE's hand-kept header
-  graph, and with no fixed-step climb. Its reviewer role
+  graph, and with no fixed-step climb. Its conductor's route
+  table — every stop the board walk returns routed to a
+  disposition, the route checked against the stops the
+  driver can return — is the prior art for the flow
+  stop-routing table (issue #749): the scar reading is
+  heeded whole, because the same stop twice parking is
+  direct wound-evidence from the collapse it rebuilt
+  from — a model looping on its own mistake is how that
+  system died. Where ADE's rows name command strings and
+  its walker carries the recurrence rule, GameRight's
+  rows name steps and outcomes from the declaration's own
+  vocabulary, the flow check proves coverage over every
+  outcome the enabled steps can return, and the
+  recurrence rule stands as the table's own built-in row.
+  Its reviewer role
   is the prior art for the review-seat skill
   (issue #750): ADE carries the review as a role — a
   per-role voice, files outside the card's paths named

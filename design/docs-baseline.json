@@ -295,7 +295,7 @@
   },
  {
     "path": "docs/flow.md",
-    "bytes": 17779,
+    "bytes": 21869,
     "raises": [
       {
         "from": null,
@@ -320,6 +320,12 @@
         "to": 17779,
         "reason": "the opposite-route review build: the new flow review command, its module and tests, and the registration pins it moves",
         "issue": "#746"
+      },
+      {
+        "from": 17779,
+        "to": 21869,
+        "reason": "the stop-routing build's own growth: the new flowstops module and its suite, flowcheck's integration, and the flow and credits pages",
+        "issue": "#749"
       }
     ]
   },

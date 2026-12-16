@@ -151,6 +151,24 @@ carried one of the shipped gather languages or none. The
 local gather-pick arm is named and refused: a stretch item,
 designed for, not built in the core.
 
+The declaration's stop half (issue #749) stands beside the
+steps as data: an optional top-level ``stops:`` routing
+table mapping each (step, outcome) to a disposition —
+retry once, re-enter an earlier step, or park with a
+question carrying a recommendation, a default and a
+deadline. Its vocabulary, validation, coverage judgement
+and rendering live in the flowstops module beside this
+one; the parse judges a declared table with the steps
+(shape, drift, and total coverage over the enabled steps —
+an unrouted stop is a defect of the declaration, not a
+hang a run discovers), and the read renders the standing
+table, or names its absence. The one hand-built row the
+table now expresses is the corrective re-entry (issue
+#611): prove's FAIL verdict routes to implement's
+re-entry, bounded to one, and a stop that returns after
+its disposition is spent parks — the table's built-in
+row, which no declaration writes.
+
 The read's state is one of ``coherent`` (PASS), ``defective``
 (shape or coherence problems, all named → FAIL; nothing runs
 over a defective declaration), and ``unverified`` (no
@@ -170,6 +188,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .flowstops import absence_lines, route_lines, stops_read
 from .found import (
     Found,
     _clip,
@@ -189,7 +208,7 @@ STEP_KEYS = (
     "kind", "impl", "language", "variant", "owner", "run",
     "needs", "produces", "enabled", "why",
 )
-TOP_KEYS = ("steps", "inputs")
+TOP_KEYS = ("steps", "inputs", "stops")
 OWNERS = ("harness", "project")
 
 # The steps the harness itself ships: their names carry the
@@ -516,7 +535,8 @@ def parse_declaration(
             problems.append(
                 f"the declaration names unknown key {key!r} — a "
                 "flow declaration declares steps (and optionally "
-                "inputs, its extra seed artefacts)"
+                "inputs, its extra seed artefacts, and stops, "
+                "its stop-routing table)"
             )
     seeds: list[str] = list(SEEDS)
     if "inputs" in data:
@@ -565,6 +585,12 @@ def parse_declaration(
         step = _step(str(name), spec, problems)
         if step is not None:
             steps.append(step)
+    if not problems:
+        # The stop half, judged with the steps it routes
+        # (issue #749): a declared table's shape, drift and
+        # coverage problems are the declaration's own.
+        _routes, stop_problems = stops_read(text, steps)
+        problems.extend(stop_problems)
     if problems:
         return None, problems, tuple(seeds)
     return steps, [], tuple(seeds)
@@ -960,6 +986,23 @@ def _plan_lines(plan: list[dict]) -> list[str]:
     return lines
 
 
+def _stops_lines(routes: dict | None, steps: list[dict]) -> list[str]:
+    """The stop half rendered for the read's face: the
+    standing table's rows when a table stands, the named
+    absence when none does."""
+    if routes is None:
+        return absence_lines()
+    return route_lines(routes, steps)
+
+
+def _stops_count(routes: dict | None) -> int:
+    """The standing table's row count (0 when no table
+    stands or none is verified)."""
+    if not routes:
+        return 0
+    return sum(len(rows) for rows in routes.values())
+
+
 def read_flow(
     declaration: Path,
     root: Path,
@@ -986,16 +1029,18 @@ def read_flow(
         ]
         fields = {
             "state": "unverified", "steps": 0, "enabled": 0,
-            "skipped": 0, "project": 0, "declaration": shown,
+            "skipped": 0, "project": 0, "stops": 0,
+            "declaration": shown,
             "error": "declaration-unreadable",
         }
         return Found(lines=lines, status="FAIL", fields=fields), {
             "steps": [], "plan": [], "problems": ["the declaration cannot be read"],
-            "experiment": [],
+            "experiment": [], "routes": None,
         }
     steps, problems, seeds = parse_declaration(text)
     plan: list[dict] = []
     exp_lines: list[str] = []
+    routes: dict | None = None
     if steps is not None:
         if experiment is not None:
             arms = experiment[2] if len(experiment) > 2 else {}
@@ -1012,6 +1057,11 @@ def read_flow(
         problems = problems + _language_problems(root, steps)
         coherence_problems, plan = _coherence(steps, seeds)
         problems = problems + coherence_problems
+        # The standing table, read back for the render: the
+        # parse already judged it over the declared steps,
+        # and an experiment selection cannot change a step's
+        # outcomes, so this read carries the same table.
+        routes, _table_problems = stops_read(text, steps)
     if problems:
         lines = [
             "flow check refused — the declaration at "
@@ -1021,7 +1071,7 @@ def read_flow(
         lines.extend(f"- {problem}" for problem in problems)
         fields = {
             "state": "defective", "steps": len(steps or []),
-            "enabled": 0, "skipped": 0, "project": 0,
+            "enabled": 0, "skipped": 0, "project": 0, "stops": 0,
             "declaration": shown, "error": "defective-declaration",
         }
         if experiment is not None:
@@ -1029,7 +1079,7 @@ def read_flow(
             fields["arms"] = len(experiment[2]) if len(experiment) > 2 else 0
         return Found(lines=lines, status="FAIL", fields=fields), {
             "steps": steps or [], "plan": plan, "problems": problems,
-            "experiment": exp_lines,
+            "experiment": exp_lines, "routes": routes,
         }
     enabled = sum(1 for entry in plan if not entry["skipped"])
     skipped = len(plan) - enabled
@@ -1040,6 +1090,7 @@ def read_flow(
         f"{enabled} enabled, {skipped} skipped "
         f"(declaration {shown}, tree {root})",
         *_plan_lines(plan),
+        *_stops_lines(routes, steps or []),
         *exp_lines,
         "provenance: the declaration read fresh from "
         f"{shown} at {_iso(moment)}; the check ran no step "
@@ -1047,7 +1098,8 @@ def read_flow(
     ]
     fields = {
         "state": "coherent", "steps": len(plan), "enabled": enabled,
-        "skipped": skipped, "project": project, "declaration": shown,
+        "skipped": skipped, "project": project,
+        "stops": _stops_count(routes), "declaration": shown,
     }
     if experiment is not None:
         fields["experiment"] = experiment[0]
@@ -1055,7 +1107,7 @@ def read_flow(
         fields["arms"] = len(experiment[2]) if len(experiment) > 2 else 0
     return Found(lines=lines, status="PASS", fields=fields), {
         "steps": steps, "plan": plan, "problems": [],
-        "experiment": exp_lines,
+        "experiment": exp_lines, "routes": routes,
     }
 
 
@@ -1178,6 +1230,7 @@ def flow_steps(ctx) -> tuple[str, dict]:
         f"{len(plan) - enabled} skipped (declaration "
         f"{found.fields['declaration']}, tree {root}):",
         *_plan_lines(plan),
+        *_stops_lines(detail.get("routes"), detail["steps"]),
         *detail["experiment"],
     ]
     ctx.out.extend(lines)
