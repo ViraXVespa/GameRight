@@ -344,6 +344,46 @@ class ReconcileTests(unittest.TestCase):
         self.assertEqual(len(events), 1)
         self.assertEqual(events[0]["transition"], "green-unmergeable")
 
+    def test_reconcile_connector_shape_fires_its_verdict(self):
+        # The connector's check-runs read carries no
+        # head sha on its runs; the PR read standing
+        # beside it lends its head sha, and the settled
+        # verdict fires under that sha (#687).
+        events = watchverdict.apply_check_runs(
+            seeded(), REPO, PR, self.read("reconcile_connector_green.json"),
+            pr_read=self.read("reconcile_pr_clean.json"))
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["verdict"], "green")
+        self.assertEqual(events[0]["head_sha"], "aaa111")
+        self.assertEqual(events[0]["source"], "reconcile")
+        self.assertEqual(events[0]["mergeable"], "clean")
+
+    def test_reconcile_connector_shape_dirty_fires_the_transition(self):
+        events = watchverdict.apply_check_runs(
+            seeded(), REPO, PR, self.read("reconcile_connector_green.json"),
+            pr_read=self.read("reconcile_pr_dirty.json"))
+        self.assertEqual(len(events), 2)
+        self.assertEqual(events[0]["mergeable"], "conflicting")
+        self.assertEqual(events[1]["transition"], "green-unmergeable")
+        self.assertEqual(events[1]["head_sha"], "aaa111")
+
+    def test_reconcile_connector_shape_without_a_pr_read_settles_nothing(self):
+        # Neither run shas nor a PR read: the read
+        # settles nothing, as it did before the fix.
+        self.assertEqual(watchverdict.apply_check_runs(
+            seeded(), REPO, PR, self.read("reconcile_connector_green.json")), [])
+
+    def test_reconcile_mixed_read_keeps_sha_d_grouping_untouched(self):
+        # Runs carrying their own sha judge under it;
+        # only the sha-less runs take the PR read's.
+        events = watchverdict.apply_check_runs(
+            seeded(), REPO, PR, self.read("reconcile_mixed_shas.json"),
+            pr_read=self.read("reconcile_pr_clean.json"))
+        by_sha = {event["head_sha"]: event for event in events}
+        self.assertEqual(set(by_sha), {"aaa111", "ccc333"})
+        self.assertEqual(by_sha["aaa111"]["verdict"], "green")
+        self.assertEqual(by_sha["ccc333"]["verdict"], "red")
+
 
 if __name__ == "__main__":
     unittest.main()

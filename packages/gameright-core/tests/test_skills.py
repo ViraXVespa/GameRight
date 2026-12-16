@@ -168,12 +168,20 @@ class BundledSkillsTests(unittest.TestCase):
         # the gate and the one input the command cannot
         # derive (the requester profile the work runs
         # under), and carries no procedure of its own.
+        # Issue #819: version 3 adds the caller's order in
+        # a landing finish — the gate runs before the
+        # finish's remedies and again after them, because a
+        # clear run prints no fix text, so a finish whose
+        # only run follows its remedies never surfaces the
+        # declaration's text its report must carry.
         skill = next(
             s for s in load_skills() if s.name == "run-landing-check"
         )
-        self.assertEqual(skill.version, 2)
+        self.assertEqual(skill.version, 3)
         self.assertIn("gameright status landing-check", skill.text)
         self.assertIn("requester", skill.text)
+        self.assertIn("the gate runs twice", skill.text)
+        self.assertIn("a clear run prints no fix text", skill.text)
 
     def test_review_the_diff_carries_the_review_seat(self):
         # Issue #750: the review seat's judgement stands as

@@ -73,19 +73,25 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciform.py",
-    "bytes": 10393,
+    "bytes": 11049,
     "raises": [
       {
         "from": null,
         "to": 10393,
         "reason": "setup ci generation carries the coupled-tree form: the new ciform module and its tests, the form-aware rendering in cisteps/ciworkflow/cisetup, and the docs that document the form",
         "issue": "#806"
+      },
+      {
+        "from": 10393,
+        "to": 11049,
+        "reason": "Issue #826's build: the coupled generator's surface audit adds report fields and generation-time words; any baseline movement is the merged tree's own measurements under the landing derivation.",
+        "issue": "#826"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 71815,
+    "bytes": 76750,
     "raises": [
       {
         "from": 36981,
@@ -164,6 +170,12 @@
         "to": 71815,
         "reason": "setup ci generation carries the coupled-tree form: the new ciform module and its tests, the form-aware rendering in cisteps/ciworkflow/cisetup, and the docs that document the form",
         "issue": "#806"
+      },
+      {
+        "from": 71815,
+        "to": 76750,
+        "reason": "Issue #826's build: the coupled generator's surface audit adds report fields and generation-time words; any baseline movement is the merged tree's own measurements under the landing derivation.",
+        "issue": "#826"
       }
     ]
   },
@@ -181,7 +193,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 31401,
+    "bytes": 35572,
     "raises": [
       {
         "from": 10995,
@@ -236,6 +248,12 @@
         "to": 31401,
         "reason": "setup ci generation carries the coupled-tree form: the new ciform module and its tests, the form-aware rendering in cisteps/ciworkflow/cisetup, and the docs that document the form",
         "issue": "#806"
+      },
+      {
+        "from": 31401,
+        "to": 35572,
+        "reason": "Issue #826's build: the coupled generator's surface audit adds report fields and generation-time words; any baseline movement is the merged tree's own measurements under the landing derivation.",
+        "issue": "#826"
       }
     ]
   },
@@ -1495,7 +1513,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/watchverdict.py",
-    "bytes": 25990,
+    "bytes": 26453,
     "raises": [
       {
         "from": null,
@@ -1526,6 +1544,12 @@
         "to": 25990,
         "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
         "issue": "#745"
+      },
+      {
+        "from": 25990,
+        "to": 26453,
+        "reason": "watchverdict reconcile grouping and its tests grow for the sha-less restoration",
+        "issue": "#687"
       }
     ]
   },
@@ -1645,13 +1669,19 @@
  },
  {
     "path": "packages/gameright-core/tests/test_ciform.py",
-    "bytes": 14948,
+    "bytes": 24289,
     "raises": [
       {
         "from": null,
         "to": 14948,
         "reason": "setup ci generation carries the coupled-tree form: the new ciform module and its tests, the form-aware rendering in cisteps/ciworkflow/cisetup, and the docs that document the form",
         "issue": "#806"
+      },
+      {
+        "from": 14948,
+        "to": 24289,
+        "reason": "Issue #826's build: the coupled generator's surface audit adds report fields and generation-time words; any baseline movement is the merged tree's own measurements under the landing derivation.",
+        "issue": "#826"
       }
     ]
   },
@@ -2157,7 +2187,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_skills.py",
-    "bytes": 13128,
+    "bytes": 13597,
     "raises": [
       {
         "from": null,
@@ -2188,6 +2218,12 @@
         "to": 13128,
         "reason": "the run-a-census skill build's own growth: the new skill file, its content pin and census updates, and the docs pages carrying its standalone section and credits clause",
         "issue": "#753"
+      },
+      {
+        "from": 13128,
+        "to": 13597,
+        "reason": "the run-landing-check skill's version-3 finish order and its docs denomination",
+        "issue": "#819"
       }
     ]
   },
@@ -2474,23 +2510,29 @@
     "bytes": 14553
   },
  {
-  "path": "packages/gameright-core/tests/test_watch.py",
-  "bytes": 14948,
-  "raises": [
-   {
-    "from": null,
-    "to": 14921,
-    "reason": "Issue #654: the watcher's mergeable condition \u2014 the mergeable mapping, fact store and named green-unmergeable transition in watchverdict.py, the reconcile --pr-read arg in definitions.py, and their fixture tests are the fix itself",
-    "issue": "#654"
-   },
-   {
-    "from": 14921,
-    "to": 14948,
-    "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
-    "issue": "#654"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_watch.py",
+    "bytes": 17097,
+    "raises": [
+      {
+        "from": null,
+        "to": 14921,
+        "reason": "Issue #654: the watcher's mergeable condition \u2014 the mergeable mapping, fact store and named green-unmergeable transition in watchverdict.py, the reconcile --pr-read arg in definitions.py, and their fixture tests are the fix itself",
+        "issue": "#654"
+      },
+      {
+        "from": 14921,
+        "to": 14948,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
+      },
+      {
+        "from": 14948,
+        "to": 17097,
+        "reason": "watchverdict reconcile grouping and its tests grow for the sha-less restoration",
+        "issue": "#687"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/tests/test_watchact.py",
     "bytes": 72566,

@@ -90,7 +90,7 @@ EXPECTED_PIN_INVENTORY = {
     "re-save-baseline": {2},
     "review-the-diff": {1},
     "run-a-census": {1},
-    "run-landing-check": {2},
+    "run-landing-check": {3},
     "verify-and-merge": {3},
 }
 

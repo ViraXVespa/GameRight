@@ -551,7 +551,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 19111,
+    "bytes": 19965,
     "raises": [
       {
         "from": null,
@@ -606,12 +606,18 @@
         "to": 19111,
         "reason": "setup ci generation carries the coupled-tree form: the new ciform module and its tests, the form-aware rendering in cisteps/ciworkflow/cisetup, and the docs that document the form",
         "issue": "#806"
+      },
+      {
+        "from": 19111,
+        "to": 19965,
+        "reason": "Issue #826's build: the coupled generator's surface audit adds report fields and generation-time words; any baseline movement is the merged tree's own measurements under the landing derivation.",
+        "issue": "#826"
       }
     ]
   },
  {
     "path": "docs/skills.md",
-    "bytes": 36258,
+    "bytes": 36736,
     "raises": [
       {
         "from": null,
@@ -792,6 +798,12 @@
         "to": 36258,
         "reason": "the run-a-census skill build's own growth: the new skill file, its content pin and census updates, and the docs pages carrying its standalone section and credits clause",
         "issue": "#753"
+      },
+      {
+        "from": 36258,
+        "to": 36736,
+        "reason": "the run-landing-check skill's version-3 finish order and its docs denomination",
+        "issue": "#819"
       }
     ]
   },

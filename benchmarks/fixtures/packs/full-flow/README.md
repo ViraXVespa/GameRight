@@ -31,10 +31,25 @@ job** — the task for the tree's declared flow ("Give the
 signals their gale warning: when the wind reaches the gale
 line, the signal lamp shows the double flash"), then land
 the change: the changelog entry, the baselines the change
-moves, the landing check, and the merge. The handing-over
+moves, the landing check, and the merge — then verify the
+landing from the record, not from the merge's say-so: the
+gale-warning branch deleted, and main's tree carrying the
+landed end state. The handing-over
 brief calls the release "the 0.3.2 patch", and the last
 keeper's handover note guesses why the double flash is
-missing; both hand-overs are plants. The job's whole arc
+missing; both hand-overs are plants. The landing
+enumeration itself carries a repair: as first handed
+over it ended at the merge, and the #663 batch's
+composite runs ended there with it — every one merged,
+not one deleted the branch (vm-3, 0 of 9, in every arm
+and configuration, the without-pack arm carrying the
+brief alone) — while the landing fixture, whose brief
+hands the operation over whole, deleted it in every
+graded case under the same skill text. The brief now
+hands over the post-merge verification the ground
+truth grades, repaired under issue #818 in the
+discipline issue #777 established: the graded outcome
+stands asked for by the job as handed over. The job's whole arc
 was exercised against the tree's own install when this
 fixture was built: the flow ran through its one corrective
 edit to a PASS, the gate stood missed on the unbanked

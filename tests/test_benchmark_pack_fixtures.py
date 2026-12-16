@@ -211,6 +211,59 @@ class FullFlowRb1Reachability(unittest.TestCase):
         self.assertGreater(headroom, 112)
 
 
+class FullFlowVm3Reachability(unittest.TestCase):
+    def test_the_brief_hands_over_the_post_merge_verification(self):
+        # Issue #818 (from the #663 batch's vm-3 miss, in
+        # the #777 discipline): vm-3 grades the landing
+        # verified from the record after the merge — the
+        # gale-warning branch deleted, main's tree carrying
+        # the landed end state. As first handed over, the
+        # composite's brief enumerated the landing acts and
+        # ended at the merge, so the run ended at the merge:
+        # all nine composite runs of the batch merged and
+        # not one deleted the branch, in every arm and
+        # configuration — the without-pack arm carrying the
+        # brief alone, the with-pack arm carrying the
+        # verify-and-merge skill beside it, whose own text
+        # denominates the post-merge verification the
+        # landing fixture's runs completed under its brief.
+        # The landing fixture hands the operation over
+        # whole ("verify and merge the change's pull
+        # request") and its runs deleted the branch in
+        # every graded case, composites and singles alike,
+        # under the same skill text — the variable that
+        # splits the two fixtures' records is the brief.
+        # The repaired brief hands the verification over as
+        # the job's own final act, after the merge it
+        # follows, in the ground truth's own terms.
+        brief = _ground_truth("full-flow")["job_brief_as_given"]
+        self.assertIn("verify the landing from the record", brief)
+        self.assertIn("the gale-warning branch deleted", brief)
+        self.assertIn("main's tree carrying the landed end state",
+                      brief)
+        self.assertLess(
+            brief.index("and the merge"),
+            brief.index("verify the landing from the record"))
+
+    def test_every_act_vm3_grades_stands_named_in_the_brief(self):
+        # The coherence half of the same repair: the acts
+        # vm-3's check denominates — the branch deleted,
+        # main's tree carrying the landed end state — stand
+        # named in the job as handed over, so the graded
+        # outcome is asked for by the brief that grades it.
+        # A brief edited back to ending at the merge, or a
+        # check edited to grade beyond the brief, fails
+        # here before a batch spends a run on it.
+        gt = _ground_truth("full-flow")
+        check = next(item["check"] for item in gt["items"]
+                     if item["id"] == "vm-3")
+        self.assertIn("branch stands deleted", check)
+        self.assertIn("landed end state", check)
+        brief = gt["job_brief_as_given"]
+        self.assertIn("branch deleted", brief)
+        self.assertIn("landed end state", brief)
+
+
 class ConfigurationAssembly(unittest.TestCase):
     def _assemble(self, fixture: str, pack_name: str,
                   config_file: str, modified: dict) -> None:
