@@ -599,7 +599,7 @@
   },
  {
     "path": "docs/skills.md",
-    "bytes": 33763,
+    "bytes": 33639,
     "raises": [
       {
         "from": null,
@@ -765,9 +765,9 @@
       },
       {
         "from": 32365,
-        "to": 33763,
-        "reason": "the #752 skill build: the new bundled skill file, its content and census pins, and the skills and credits docs it registers in",
-        "issue": "#752"
+        "to": 33639,
+        "reason": "docs/skills.md and docs/credits.md grow with the scope-work-item standalone section and the ADE card-grammar thanks; the new skill file joins the store",
+        "issue": "#751"
       }
     ]
   },

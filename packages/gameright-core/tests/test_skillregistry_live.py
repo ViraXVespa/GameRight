@@ -132,12 +132,15 @@ class LiveRegistrationTests(unittest.TestCase):
         # skills), and as #750's review-the-diff joins
         # them in turn (four when this build opened; the
         # store stands at twenty-two skills), and as
-        # #752's design-measurement-batch joins them in
-        # turn (five when this build opened; the store
-        # stands at twenty-three skills).
+        # #751's scope-work-item joins them in its turn
+        # (five when this build opened; the store stands
+        # at twenty-three skills), and as #752's
+        # design-measurement-batch joins them in turn
+        # (six when this build opened; the store stands
+        # at twenty-four skills).
         self.assertEqual(counts[PACK_MEMBER], 13)
         self.assertEqual(counts[CORPUS_MEASURED], 4)
-        self.assertEqual(counts[DOC_STANDALONE], 6)
+        self.assertEqual(counts[DOC_STANDALONE], 7)
         self.assertNotIn(None, counts)
 
 
