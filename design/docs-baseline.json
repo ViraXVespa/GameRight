@@ -599,7 +599,7 @@
   },
  {
     "path": "docs/skills.md",
-    "bytes": 35037,
+    "bytes": 36258,
     "raises": [
       {
         "from": null,
@@ -774,6 +774,12 @@
         "to": 35037,
         "reason": "the #752 skill build on the merged tree: the new bundled skill file, its content and census pins, and the skills and credits docs it registers in",
         "issue": "#752"
+      },
+      {
+        "from": 35037,
+        "to": 36258,
+        "reason": "the run-a-census skill build's own growth: the new skill file, its content pin and census updates, and the docs pages carrying its standalone section and credits clause",
+        "issue": "#753"
       }
     ]
   },
