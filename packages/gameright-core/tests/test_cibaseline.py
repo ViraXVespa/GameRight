@@ -15,7 +15,14 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-from gameright.core.cisetup import build_ci, read_baseline_bases
+from gameright.core.cisetup import (
+    build_ci,
+    detect_surfaces,
+    read_baseline_bases,
+    read_change_bases,
+    render_autorender_workflow,
+    renderable_surfaces,
+)
 from gameright.core.ciworkflow import render_workflow
 
 from test_cisetup import FULL_TREE_FILES, make_tree
@@ -94,6 +101,125 @@ class BaselineBaseReadTests(unittest.TestCase):
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertIn("gameright prove file-cap --root . --baseline-base origin/main", workflow)
         self.assertIn("baseline_bases", found.fields)
+
+
+class ChangeBaseRenderTests(unittest.TestCase):
+    """Issue #873: the change-base declaration reaches the
+    generated workflow on baseline-base's rails — the plain
+    jobs carry their check's ref and the full history it
+    needs to resolve, the prove job carries the one common
+    ref where the declarations agree."""
+
+    def test_plain_jobs_carry_the_flag_and_full_history(self):
+        text = render_workflow(
+            ["file-cap", "script-cap", "prove"], "9.9.9", change_bases=BASES
+        )
+        for job, check in (("file-cap", "file-cap"), ("script-cap", "script-cap")):
+            block = job_block(text, job)
+            self.assertIn(f"gameright prove {check} --root . --change-base origin/main", block)
+            self.assertIn("fetch-depth: 0", block)
+
+    def test_prove_job_carries_the_common_ref(self):
+        text = render_workflow(["prove"], "9.9.9", change_bases=BASES)
+        self.assertIn("--change-base origin/main", job_block(text, "prove"))
+
+    def test_prove_job_carries_no_flag_when_refs_differ(self):
+        bases = {"file-cap": "origin/main", "docs-size": "origin/release"}
+        text = render_workflow(["prove", "file-cap"], "9.9.9", change_bases=bases)
+        self.assertNotIn("--change-base", job_block(text, "prove"))
+        self.assertIn("--change-base origin/main", job_block(text, "file-cap"))
+
+    def test_no_declaration_no_flag(self):
+        text = render_workflow(["file-cap", "script-cap", "prove"], "9.9.9")
+        self.assertNotIn("--change-base", text)
+
+
+class ChangeBaseReadTests(unittest.TestCase):
+    RULES = (
+        "checks:\n"
+        "  file-cap:\n"
+        '    change-base: "origin/main"\n'
+        "  docs-size:\n"
+        '    change-base: "origin/main"\n'
+    )
+
+    def test_reads_declared_bases(self):
+        files = {**FULL_TREE_FILES, "design/prove_rules.yaml": self.RULES}
+        with make_tree(files) as root:
+            bases, problems = read_change_bases(Path(root))
+        self.assertEqual(problems, [])
+        self.assertEqual(bases, {"file-cap": "origin/main", "docs-size": "origin/main"})
+
+    def test_misplaced_declaration_is_a_problem(self):
+        rules = "checks:\n  contracts:\n    change-base: \"origin/main\"\n"
+        files = {**FULL_TREE_FILES, "design/prove_rules.yaml": rules}
+        with make_tree(files) as root:
+            bases, problems = read_change_bases(Path(root))
+            found = build_ci(Path(root))
+        self.assertEqual(bases, {})
+        self.assertTrue(problems)
+        self.assertEqual(found.status, "FAIL")
+
+    def test_setup_ci_emits_the_flag_end_to_end(self):
+        files = {**FULL_TREE_FILES, "design/prove_rules.yaml": self.RULES}
+        with make_tree(files) as root:
+            found = build_ci(Path(root))
+            workflow = (Path(root) / ".github/workflows/gameright.yml").read_text()
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertIn("gameright prove file-cap --root . --change-base origin/main", workflow)
+        self.assertIn("change_bases", found.fields)
+
+
+class BaselinesSurfaceTests(unittest.TestCase):
+    """Issue #873: the baselines surface — detected where a
+    prove size baseline stands, given no job (the no-job
+    comment stands where it would have), renderable by the
+    auto-render's landing derivation."""
+
+    def test_detection_on_any_standing_baseline(self):
+        for rel in (
+            "design/file-cap-baseline.json",
+            "design/docs-baseline.json",
+            "design/script-cap-baseline.json",
+        ):
+            with self.subTest(rel=rel):
+                with make_tree({rel: "[]\n"}) as root:
+                    surfaces, problems = detect_surfaces(Path(root))
+                self.assertEqual(problems, [])
+                self.assertIn("baselines", surfaces)
+
+    def test_no_job_comment_stands_in_the_workflow(self):
+        text = render_workflow(["baselines", "prove"], "9.9.9")
+        self.assertIn("# No baselines job, deliberately (issue #873)", text)
+        self.assertNotIn("  baselines:", text)
+
+    def test_the_surface_is_renderable(self):
+        self.assertEqual(renderable_surfaces(["baselines"]), ["baselines"])
+
+    def test_the_autorender_header_names_the_derivation(self):
+        self.assertIn("prove size baselines", render_autorender_workflow("9.9.9"))
+
+    def test_a_baselines_only_tree_reports_the_note(self):
+        with make_tree({"design/file-cap-baseline.json": "[]\n"}) as root:
+            found = build_ci(Path(root))
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any("baselines: the tree carries" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_the_full_tree_report_names_the_surface(self):
+        files = {**FULL_TREE_FILES, "design/file-cap-baseline.json": "[]\n"}
+        with make_tree(files) as root:
+            found = build_ci(Path(root))
+            workflow = (Path(root) / ".github/workflows/gameright.yml").read_text()
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertIn("baselines", found.fields["surfaces"])
+        self.assertIn("# No baselines job, deliberately (issue #873)", workflow)
+        self.assertTrue(
+            any("baselines: the tree carries" in line for line in found.lines),
+            found.lines,
+        )
 
 
 if __name__ == "__main__":

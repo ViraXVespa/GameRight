@@ -276,6 +276,19 @@ DEPS_REL = "deps.toml"
 PROVE_RULES_REL = "design/prove_rules.yaml"
 STATUS_CONFIG_REL = "design/status.yaml"
 
+# The prove size baselines (issue #873): the paths the prove
+# package denominates for its three baseline checks,
+# restated here because core stands below prove in the
+# stack — the same reason read_baseline_bases re-reads the
+# ruleset by subset parse. A tree carrying any one of them
+# carries the baselines surface: derived state the landing
+# re-derives, never a branch-banked copy a check taxes.
+BASELINE_RELS = (
+    "design/file-cap-baseline.json",
+    "design/docs-baseline.json",
+    "design/script-cap-baseline.json",
+)
+
 
 def read_baseline_bases(root: Path) -> tuple[dict[str, str], list[str]]:
     """(baseline bases, problems) for a tree: the per-check
@@ -326,6 +339,51 @@ def read_baseline_bases(root: Path) -> tuple[dict[str, str], list[str]]:
     return bases, problems
 
 
+def read_change_bases(root: Path) -> tuple[dict[str, str], list[str]]:
+    """(change bases, problems) for a tree: the per-check
+    `change-base` refs its prove ruleset declares (issue
+    #873), keyed by check name — read_baseline_bases' read
+    for the change judgement, on the same terms: the subset
+    parse of the same file, and a declaration in a shape
+    that parse cannot carry stands as a problem in plain
+    words, never silently dropped from the generated
+    workflow. A tree with no ruleset file declares no
+    change bases."""
+    path = root / PROVE_RULES_REL
+    if not path.is_file():
+        return {}, []
+    try:
+        text = path.read_bytes().decode("utf-8-sig")
+    except (OSError, UnicodeDecodeError) as exc:
+        return {}, [f"{PROVE_RULES_REL} cannot be read: {exc}"]
+    problem = _subset_scan_problem(text, "prove-rules", lambda line: line[:80])
+    if problem:
+        return {}, [f"{PROVE_RULES_REL} is not readable prove rules: {problem}"]
+    checks = parse_routes(text).get("checks")
+    if not isinstance(checks, dict):
+        return {}, []
+    bases: dict[str, str] = {}
+    problems: list[str] = []
+    for name, spec in checks.items():
+        if not isinstance(spec, dict) or "change-base" not in spec:
+            continue
+        raw = spec["change-base"]
+        if name not in BASELINE_BASE_CHECKS:
+            problems.append(
+                f"{PROVE_RULES_REL}: check {name!r} declares a "
+                "change-base, but only docs-size, file-cap and "
+                "script-cap take --change-base"
+            )
+        elif not isinstance(raw, str) or not raw.strip() or len(raw.strip().split()) != 1:
+            problems.append(
+                f"{PROVE_RULES_REL}: check {name!r} sets "
+                f"change-base to {raw!r} — write one git ref"
+            )
+        else:
+            bases[name] = raw.strip()
+    return bases, problems
+
+
 # What each surface's job is called, for the report lines.
 SURFACE_TITLES = {
     "changelog": "changelog entry check (doc changelog check)",
@@ -344,6 +402,7 @@ SURFACE_TITLES = {
     "affected-tests": "affected-test selection (prove affected-tests)",
     "registry": "registry surfaces (regenerated at landing, no check)",
     "benchmark-summaries": "benchmark summaries (regenerated at landing, no check)",
+    "baselines": "size baselines (re-derived at landing, no check)",
     "workflows": "CI workflows (regenerated at landing, no check)",
     "pr-sweep": "PR-verification sweep (its own scheduled workflow, no check job)",
 }
@@ -377,6 +436,20 @@ BENCHMARK_SUMMARIES_NOTE = (
     "freshness; the auto-render and the watcher's reconcile "
     "act regenerate them at landing from the landed rows, so "
     "a measurement batch PR carries rows only."
+)
+
+BASELINES_NOTE = (
+    "baselines: the tree carries prove size baselines "
+    "(design/file-cap-baseline.json, design/docs-baseline.json, "
+    "design/script-cap-baseline.json), and no job was wired "
+    "for them (issue #873) — the baselines are derived from "
+    "the tree's measurements and its recorded claims, so no "
+    "PR-time job judges a branch copy's freshness; the "
+    "checks judge the change against the base's baselines "
+    "plus the change's own claims (their --change-base form), "
+    "and the auto-render re-derives the baselines at landing "
+    "from the landed tree, so a branch's freshness no longer "
+    "depends on when it was cut."
 )
 
 WORKFLOWS_NOTE = (
@@ -485,7 +558,33 @@ def _unwired_notes(surfaces: list[str], form: CoupledForm | None) -> list[str]:
 RENDER_COMMANDS = {
     "roadmap": ("doc", "roadmap", "render"),
     "code-map": ("doc", "code-map", "sync"),
+    # The baselines surface (issue #873): the render is the
+    # baselines protocol's landing derivation — every standing
+    # baseline re-derived from the landed tree's measurements
+    # against its recorded claims, the landed tree (HEAD) as
+    # its own incoming side. Beyond-claim growth refuses, the
+    # render fails, and the auto-render commits nothing and
+    # names the refusal: a raise still takes its recorded,
+    # deliberate act, never a silent banking.
+    "baselines": ("prove", "baselines", "--save", "--landing-with", "HEAD"),
 }
+
+# The toolset registering a CLI render's command, for the
+# renders whose surface wires no job — SURFACE_TOOLSETS is
+# the job surfaces' map, and the baselines surface stands
+# in it nowhere (issue #873): its render runs
+# `prove baselines`, registered by gameright-prove. The
+# auto-render's coupled skip reads this map beside
+# SURFACE_TOOLSETS.
+RENDER_TOOLSETS = {
+    "baselines": "gameright-prove",
+}
+
+
+def render_toolset(key: str) -> str | None:
+    """The toolset whose registry carries a CLI render's
+    command, or None where no toolset stands under it."""
+    return SURFACE_TOOLSETS.get(key) or RENDER_TOOLSETS.get(key)
 
 # The renderable surfaces whose render runs the TREE's own code
 # rather than the installed CLI's (issue #732): today the registry
@@ -643,6 +742,10 @@ def regenerate_workflows(root: Path) -> Found:
     for problem in base_problems:
         if problem not in problems:
             problems.append(problem)
+    change_bases, change_problems = read_change_bases(root)
+    for problem in change_problems:
+        if problem not in problems:
+            problems.append(problem)
     if problems:
         lines = [
             "The tree's check surfaces could not be read, so no "
@@ -656,7 +759,7 @@ def regenerate_workflows(root: Path) -> Found:
             fields={"error": "surfaces-unreadable", "surfaces": 0},
         )
     expected = [
-        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases)),
+        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases)),
     ]
     if (root / AUTORENDER_WORKFLOW_REL).is_file():
         expected.append(
@@ -688,6 +791,9 @@ def regenerate_workflows(root: Path) -> Found:
         "unwired": ",".join(unwired_surfaces(surfaces, form)),
         "baseline_bases": ",".join(
             f"{key}={baseline_bases[key]}" for key in sorted(baseline_bases)
+        ),
+        "change_bases": ",".join(
+            f"{key}={change_bases[key]}" for key in sorted(change_bases)
         ),
         "version": __version__,
         "changed": 0,
@@ -824,6 +930,14 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         # so detection and the render never disagree about
         # which scripts the surface runs.
         surfaces.add("benchmark-summaries")
+    if any((root / rel).is_file() for rel in BASELINE_RELS):
+        # The baselines surface (issue #873): the tree
+        # carries at least one prove size baseline — derived
+        # state the landing re-derives from the landed tree,
+        # so its place in the checks workflow is the no-job
+        # comment and its freshness is the auto-render's
+        # office, never a branch's banking.
+        surfaces.add("baselines")
     if (root / AUTORENDER_WORKFLOW_REL).is_file():
         # The workflows surface (issue #738): the tree
         # carries the landing machinery — the auto-render
@@ -1038,6 +1152,10 @@ def build_ci(
     for problem in base_problems:
         if problem not in problems:
             problems.append(problem)
+    change_bases, change_problems = read_change_bases(root)
+    for problem in change_problems:
+        if problem not in problems:
+            problems.append(problem)
     if problems:
         lines = [
             "The tree's check surfaces could not be read, so no workflow "
@@ -1112,6 +1230,17 @@ def build_ci(
                 "them), then run `gameright setup ci` again. "
                 "Nothing was written.",
             ]
+        elif "baselines" in surfaces:
+            lines = [
+                f"The only check surface found under {root} is the "
+                f"tree's prove size baselines "
+                f"({', '.join(BASELINE_RELS)}).",
+                BASELINES_NOTE,
+                "There is nothing else to wire into CI yet. Adopt "
+                "another surface (docs/adopting.md walks through "
+                "them), then run `gameright setup ci` again. "
+                "Nothing was written.",
+            ]
         else:
             lines = [
                 f"No GameRight check surfaces found under {root}: no "
@@ -1159,6 +1288,9 @@ def build_ci(
         "baseline_bases": ",".join(
             f"{key}={baseline_bases[key]}" for key in sorted(baseline_bases)
         ),
+        "change_bases": ",".join(
+            f"{key}={change_bases[key]}" for key in sorted(change_bases)
+        ),
         "jobs": len(job_surfaces(surfaces, form)),
         "version": __version__,
         "changed": 0,
@@ -1166,7 +1298,7 @@ def build_ci(
 
     # (rel, fresh text, existing text) for each file this run manages.
     managed: list[tuple[str, str, str | None]] = [
-        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases), _read_existing(root / WORKFLOW_REL))
+        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases), _read_existing(root / WORKFLOW_REL))
     ]
     if auto_render and renderable:
         managed.append(
@@ -1236,6 +1368,8 @@ def build_ci(
             lines.append(SHOWCASE_NOTE)
         if "benchmark-summaries" in surfaces:
             lines.append(BENCHMARK_SUMMARIES_NOTE)
+        if "baselines" in surfaces:
+            lines.append(BASELINES_NOTE)
         if "workflows" in surfaces:
             lines.append(WORKFLOWS_NOTE)
         if "pr-sweep" in surfaces:
@@ -1290,6 +1424,8 @@ def build_ci(
                 lines.append(SHOWCASE_NOTE)
             if "benchmark-summaries" in surfaces:
                 lines.append(BENCHMARK_SUMMARIES_NOTE)
+            if "baselines" in surfaces:
+                lines.append(BASELINES_NOTE)
             if "workflows" in surfaces:
                 lines.append(WORKFLOWS_NOTE)
             lines += _unwired_notes(surfaces, form)
@@ -1425,6 +1561,8 @@ def _check_ci(
         lines.append(SHOWCASE_NOTE)
     if "benchmark-summaries" in fields["surfaces"].split(","):
         lines.append(BENCHMARK_SUMMARIES_NOTE)
+    if "baselines" in fields["surfaces"].split(","):
+        lines.append(BASELINES_NOTE)
     if "workflows" in fields["surfaces"].split(","):
         lines.append(WORKFLOWS_NOTE)
     if "pr-sweep" in fields["surfaces"].split(","):
@@ -1462,7 +1600,9 @@ def render_autorender_workflow(
         "# On every push to the default branch this workflow re-renders the",
         "# tree's generated surfaces (today: the roadmap's ROADMAP.md, README",
         "# block and roadmap-badge.json, the code map's tick coverage,",
-        "# reconciled by `doc code-map sync`, the showcase site in site/,",
+        "# reconciled by `doc code-map sync`, the prove size baselines in",
+        "# design/, re-derived from the landed tree by `prove baselines",
+        "# --save --landing-with HEAD`, the showcase site in site/,",
         "# regenerated by the tree's own tools/showcase.py, the benchmark",
         "# summaries in benchmarks/results/, regenerated by the tree's own",
         "# benchmarks/runner recorders, the CI workflows themselves",
@@ -1712,6 +1852,7 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
             lines=[
                 "This tree carries no surface with a render to keep "
                 "fresh (the roadmap render, the code-map sync, the "
+                "size baselines' landing derivation, the "
                 "showcase script, the benchmark recorders and the "
                 "CI workflows' regeneration are the ones today, "
                 "and the registry render in the registry's own "
@@ -1739,7 +1880,7 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
         for key in renderable:
             if (
                 key in RENDER_COMMANDS
-                and SURFACE_TOOLSETS[key] not in form.packages
+                and render_toolset(key) not in form.packages
             ):
                 skipped_renders.append(key)
             else:
@@ -1747,7 +1888,7 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
         renderable = kept
     skipped_lines = [
         f"The {key} render did not run: the tree's coupling "
-        f"declaration does not consume {SURFACE_TOOLSETS[key]}, "
+        f"declaration does not consume {render_toolset(key)}, "
         f"the toolset that registers `{render_invocation(key)}`, "
         "so the coupled install does not carry the command "
         "(issue #826). The surface's committed copy stands "

@@ -163,6 +163,7 @@ def prove_diff(
     gates: bool = False,
     case_id: str | None = None,
     baseline_base: str | None = None,
+    change_base: str | None = None,
 ) -> Found:
     """Select the checks a change set needs, run them, one verdict.
 
@@ -217,7 +218,16 @@ def prove_diff(
     given (the generated prove job's flag, say), else the
     check's ruleset entry's declared `baseline-base`, else
     no base judgement stands for that check, exactly as
-    before this surface existed."""
+    before this surface existed.
+
+    The change judgement (issue #873) rides the same
+    precedence with ``change_base`` and the ruleset's
+    `change-base` declaration: the selected baseline checks
+    judge the change set against the baselines as they stand
+    at the ref, the working baseline files read only as
+    claims, stale reported and never taxed — the judgement
+    a pull request's own checks run, where the baselines
+    themselves bank at landing."""
     if (bad := _negative_timeout(timeout)) is not None:
         return bad
     if not root.is_dir():
@@ -289,6 +299,13 @@ def prove_diff(
             return baseline_base
         if rules is not None:
             return rules[name]["baseline_base"]
+        return None
+
+    def _change_for(name: str) -> str | None:
+        if change_base is not None:
+            return change_base
+        if rules is not None:
+            return rules[name]["change_base"]
         return None
 
     registry = registry if registry is not None else load_registry()
@@ -376,13 +393,12 @@ def prove_diff(
         if script_cap is None:
             run("script-cap", _godot_missing("script-cap"))
         else:
-            _sc_base = _base_for("script-cap")
-            run(
-                "script-cap",
-                script_cap(root, baseline_base=_sc_base)
-                if _sc_base is not None
-                else script_cap(root),
-            )
+            _sc_kw: dict[str, str] = {}
+            if _base_for("script-cap") is not None:
+                _sc_kw["baseline_base"] = _base_for("script-cap")
+            if _change_for("script-cap") is not None:
+                _sc_kw["change_base"] = _change_for("script-cap")
+            run("script-cap", script_cap(root, **_sc_kw))
     if _selected("gd-load", has_gd) and gates:
         gd_load = _godot_tool("gameright.godot.gates", "gd_load")
         if gd_load is None:
@@ -393,26 +409,29 @@ def prove_diff(
                 gd_load(root, base=range_spec, timeout=timeout),
             )
     if _selected("file-cap", has_cap):
-        _fc_base = _base_for("file-cap")
-        run(
-            "file-cap",
-            file_cap(root, baseline_base=_fc_base)
-            if _fc_base is not None
-            else file_cap(root),
-        )
+        _fc_kw: dict[str, str] = {}
+        if _base_for("file-cap") is not None:
+            _fc_kw["baseline_base"] = _base_for("file-cap")
+        if _change_for("file-cap") is not None:
+            _fc_kw["change_base"] = _change_for("file-cap")
+        run("file-cap", file_cap(root, **_fc_kw))
     if _selected("load-graph", has_docs):
         run("load-graph", load_graph(root))
     if _selected("docs-size", has_docs):
         if rules is None:
-            _ds_base = _base_for("docs-size")
-            run(
-                "docs-size",
-                docs_size(root, baseline_base=_ds_base)
-                if _ds_base is not None
-                else docs_size(root),
-            )
+            _ds_kw: dict[str, str] = {}
+            if _base_for("docs-size") is not None:
+                _ds_kw["baseline_base"] = _base_for("docs-size")
+            if _change_for("docs-size") is not None:
+                _ds_kw["change_base"] = _change_for("docs-size")
+            run("docs-size", docs_size(root, **_ds_kw))
         else:
             entry = rules["docs-size"]
+            _ds_kw = {}
+            if _base_for("docs-size") is not None:
+                _ds_kw["baseline_base"] = _base_for("docs-size")
+            if _change_for("docs-size") is not None:
+                _ds_kw["change_base"] = _change_for("docs-size")
             run(
                 "docs-size",
                 docs_size(
@@ -420,11 +439,7 @@ def prove_diff(
                     limit=entry["limit"],
                     tiers=entry["tiers"],
                     components=entry["components"],
-                    **(
-                        {"baseline_base": _base_for("docs-size")}
-                        if _base_for("docs-size") is not None
-                        else {}
-                    ),
+                    **_ds_kw,
                 ),
             )
     if _selected("contracts", tools_trigger):
