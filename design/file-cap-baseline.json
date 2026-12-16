@@ -257,12 +257,6 @@
       },
       {
         "from": 94960,
-        "to": 96299,
-        "reason": "The floor check's build \u2014 the new floorcheck module with its carried-over gated tables, the wiring in the prove and CI surfaces, the floor-check section of docs/prove.md \u2014 and the standing unbanked growth in the CI-surface files the merged main carried, banked by this derivation so the change is judged on its own debt",
-        "issue": "#843"
-      },
-      {
-        "from": 94960,
         "to": 96365,
         "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
         "issue": "#902"
@@ -270,7 +264,7 @@
       {
         "from": 96365,
         "to": 97704,
-        "reason": "Landing re-derivation for the floor-check PR: the merged tree composes main's landed carry-probe and home-form growth with this branch's floor-check module, its tests, and its prove.md section; every grown or new entry is one side's recorded work, re-derived once at this landing.",
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
       }
     ]
@@ -401,12 +395,6 @@
       },
       {
         "from": 50366,
-        "to": 50562,
-        "reason": "The floor check's build \u2014 the new floorcheck module with its carried-over gated tables, the wiring in the prove and CI surfaces, the floor-check section of docs/prove.md \u2014 and the standing unbanked growth in the CI-surface files the merged main carried, banked by this derivation so the change is judged on its own debt",
-        "issue": "#843"
-      },
-      {
-        "from": 50366,
         "to": 56508,
         "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
         "issue": "#902"
@@ -414,7 +402,7 @@
       {
         "from": 56508,
         "to": 56704,
-        "reason": "Landing re-derivation for the floor-check PR: the merged tree composes main's landed carry-probe and home-form growth with this branch's floor-check module, its tests, and its prove.md section; every grown or new entry is one side's recorded work, re-derived once at this landing.",
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
       }
     ]
@@ -901,7 +889,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 37784,
+    "bytes": 37809,
     "raises": [
       {
         "from": 31698,
@@ -1151,8 +1139,14 @@
       },
       {
         "from": 37709,
-        "to": 37784,
-        "reason": "The floor check's build \u2014 the new floorcheck module with its carried-over gated tables, the wiring in the prove and CI surfaces, the floor-check section of docs/prove.md \u2014 and the standing unbanked growth in the CI-surface files the merged main carried, banked by this derivation so the change is judged on its own debt",
+        "to": 37734,
+        "reason": "the drift guard's own growth: the new doc drift module and its tests, plus the registry and definitions growth the new command itself carries (issue #842)",
+        "issue": "#842"
+      },
+      {
+        "from": 37734,
+        "to": 37809,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
       }
     ]
@@ -2089,12 +2083,6 @@
       },
       {
         "from": 46708,
-        "to": 48228,
-        "reason": "The floor check's build \u2014 the new floorcheck module with its carried-over gated tables, the wiring in the prove and CI surfaces, the floor-check section of docs/prove.md \u2014 and the standing unbanked growth in the CI-surface files the merged main carried, banked by this derivation so the change is judged on its own debt",
-        "issue": "#843"
-      },
-      {
-        "from": 46708,
         "to": 48891,
         "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
         "issue": "#902"
@@ -2102,7 +2090,7 @@
       {
         "from": 48891,
         "to": 50411,
-        "reason": "Landing re-derivation for the floor-check PR: the merged tree composes main's landed carry-probe and home-form growth with this branch's floor-check module, its tests, and its prove.md section; every grown or new entry is one side's recorded work, re-derived once at this landing.",
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
       }
     ]
@@ -3129,7 +3117,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
-    "bytes": 17488,
+    "bytes": 18095,
     "raises": [
       {
         "from": 14614,
@@ -3166,6 +3154,24 @@
         "to": 17488,
         "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
         "issue": "#836"
+      },
+      {
+        "from": 17488,
+        "to": 18095,
+        "reason": "the drift guard's own growth: the new doc drift module and its tests, plus the registry and definitions growth the new command itself carries (issue #842)",
+        "issue": "#842"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-doc/src/gameright/doc/drift.py",
+    "bytes": 21171,
+    "raises": [
+      {
+        "from": null,
+        "to": 21171,
+        "reason": "the drift guard's own growth: the new doc drift module and its tests, plus the registry and definitions growth the new command itself carries (issue #842)",
+        "issue": "#842"
       }
     ]
   },
@@ -3282,6 +3288,18 @@
  {
     "path": "packages/gameright-doc/tests/test_doc.py",
     "bytes": 52476
+  },
+ {
+    "path": "packages/gameright-doc/tests/test_drift.py",
+    "bytes": 10404,
+    "raises": [
+      {
+        "from": null,
+        "to": 10404,
+        "reason": "the drift guard's own growth: the new doc drift module and its tests, plus the registry and definitions growth the new command itself carries (issue #842)",
+        "issue": "#842"
+      }
+    ]
   },
  {
     "path": "packages/gameright-doc/tests/test_prune.py",
@@ -3960,7 +3978,7 @@
       {
         "from": 25794,
         "to": 26548,
-        "reason": "The floor check's build \u2014 the new floorcheck module with its carried-over gated tables, the wiring in the prove and CI surfaces, the floor-check section of docs/prove.md \u2014 and the standing unbanked growth in the CI-surface files the merged main carried, banked by this derivation so the change is judged on its own debt",
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
       }
     ]
@@ -4020,7 +4038,7 @@
       {
         "from": 28273,
         "to": 28865,
-        "reason": "The floor check's build \u2014 the new floorcheck module with its carried-over gated tables, the wiring in the prove and CI surfaces, the floor-check section of docs/prove.md \u2014 and the standing unbanked growth in the CI-surface files the merged main carried, banked by this derivation so the change is judged on its own debt",
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
       }
     ]
@@ -4116,7 +4134,7 @@
       {
         "from": null,
         "to": 18283,
-        "reason": "The floor check's build \u2014 the new floorcheck module with its carried-over gated tables, the wiring in the prove and CI surfaces, the floor-check section of docs/prove.md \u2014 and the standing unbanked growth in the CI-surface files the merged main carried, banked by this derivation so the change is judged on its own debt",
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
       }
     ]
@@ -4228,7 +4246,7 @@
       {
         "from": 23075,
         "to": 23747,
-        "reason": "The floor check's build \u2014 the new floorcheck module with its carried-over gated tables, the wiring in the prove and CI surfaces, the floor-check section of docs/prove.md \u2014 and the standing unbanked growth in the CI-surface files the merged main carried, banked by this derivation so the change is judged on its own debt",
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
       }
     ]
@@ -4270,7 +4288,7 @@
       {
         "from": 23598,
         "to": 23653,
-        "reason": "The floor check's build \u2014 the new floorcheck module with its carried-over gated tables, the wiring in the prove and CI surfaces, the floor-check section of docs/prove.md \u2014 and the standing unbanked growth in the CI-surface files the merged main carried, banked by this derivation so the change is judged on its own debt",
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
       }
     ]
@@ -4500,7 +4518,7 @@
       {
         "from": 129926,
         "to": 129988,
-        "reason": "The floor check's build \u2014 the new floorcheck module with its carried-over gated tables, the wiring in the prove and CI surfaces, the floor-check section of docs/prove.md \u2014 and the standing unbanked growth in the CI-surface files the merged main carried, banked by this derivation so the change is judged on its own debt",
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
       }
     ]

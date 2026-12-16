@@ -33,6 +33,18 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="drift",
+            group="doc",
+            help="Restated-fact drift guard: judge the facts the tree declares in design/drift.toml — a value, a set, a byte-identical copy, or relative links, each restated in more than one home — and fail naming both statements and their homes when the restatements disagree.",
+            handler="gameright.doc.drift:drift",
+            args=(
+                root_arg,
+                Arg("file", help="Declarations file, relative to the root (default: design/drift.toml)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="patch",
             group="doc",
             help="Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.",

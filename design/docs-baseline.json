@@ -555,20 +555,14 @@
       },
       {
         "from": 55716,
-        "to": 57771,
-        "reason": "The floor check's build \u2014 the new floorcheck module with its carried-over gated tables, the wiring in the prove and CI surfaces, the floor-check section of docs/prove.md \u2014 and the standing unbanked growth in the CI-surface files the merged main carried, banked by this derivation so the change is judged on its own debt",
-        "issue": "#843"
-      },
-      {
-        "from": 55716,
         "to": 56231,
         "reason": "issue #901: the --emit-ci provenance discipline is documented where the command's modes are described; docs/prove.md grows by the change's own words",
         "issue": "#901"
       },
       {
-        "from": 57771,
+        "from": 56231,
         "to": 58286,
-        "reason": "Landing re-derivation for the floor-check PR: the merged tree composes main's landed carry-probe and home-form growth with this branch's floor-check module, its tests, and its prove.md section; every grown or new entry is one side's recorded work, re-derived once at this landing.",
+        "reason": "The floor-check change's documentation: prove.md's floor-check section, composed at the merge with main's landed documentation growth in the same file.",
         "issue": "#843"
       }
     ]
