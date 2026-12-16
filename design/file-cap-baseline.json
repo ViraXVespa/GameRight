@@ -121,7 +121,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 94518,
+    "bytes": 94960,
     "raises": [
       {
         "from": 36981,
@@ -236,6 +236,12 @@
         "to": 94518,
         "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
         "issue": "#873"
+      },
+      {
+        "from": 94518,
+        "to": 94960,
+        "reason": "issue #897: the affected-tests carry probe \u2014 the probe builder and job wiring grow ciworkflow.py, and the surface's documentation grows cisetup.py, by the change's own size",
+        "issue": "#897"
       }
     ]
   },
@@ -253,7 +259,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 46242,
+    "bytes": 50366,
     "raises": [
       {
         "from": 10995,
@@ -350,6 +356,12 @@
         "to": 46242,
         "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
         "issue": "#873"
+      },
+      {
+        "from": 46242,
+        "to": 50366,
+        "reason": "issue #897: the affected-tests carry probe \u2014 the probe builder and job wiring grow ciworkflow.py, and the surface's documentation grows cisetup.py, by the change's own size",
+        "issue": "#897"
       }
     ]
   },
