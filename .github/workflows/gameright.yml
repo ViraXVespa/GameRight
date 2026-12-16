@@ -473,6 +473,10 @@ jobs:
             echo "## gameright $resolved (this checkout)"
             echo "This job installed gameright from this checkout at $head and proves against that build (issue #902: in the harness's own tree the judge and the judged are the same product, so the judge's source is the checkout itself)."
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Name the runner image (for the apt cache key)
+        id: runner-image
+        run: |
+          echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
       - name: Fetch the base ref for the diff
         env:
           BASE_BRANCH: ${{ github.base_ref || github.event.repository.default_branch }}
@@ -500,6 +504,41 @@ jobs:
             fi
           done
           echo "merge-base $base...HEAD = $prev"
+      - name: Restore the Godot archive cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-cache
+          key: godot-${{ runner.os }}-4.7.2
+      - name: Install Godot (deps.toml)
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/4.7.2-stable"
+          archive="Godot_v4.7.2-stable_linux.x86_64.zip"
+          install_dir="$HOME/.local/share/godot"
+          cache_dir="$RUNNER_TEMP/godot-cache"
+          mkdir -p "$install_dir" "$RUNNER_TEMP/godot" "$cache_dir"
+          cd "$RUNNER_TEMP/godot"
+          if [ ! -f "$cache_dir/$archive" ]; then
+            curl -fsSL -o "$cache_dir/$archive" "$base/$archive"
+          fi
+          cp "$cache_dir/$archive" "$archive"
+          curl -fsSLO "$base/SHA512-SUMS.txt"
+          grep "  $archive\$" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q "$archive"
+          install -m 0755 "Godot_v4.7.2-stable_linux.x86_64" "$install_dir/"
+          echo "GODOT_BIN=$install_dir/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
+          "$install_dir/Godot_v4.7.2-stable_linux.x86_64" --version
+      - name: Restore the apt package archive cache
+        uses: actions/cache@v4
+        with:
+          path: .apt-cache
+          key: apt-${{ runner.os }}-${{ steps.runner-image.outputs.version }}-ffmpeg-fontconfig-tesseract-ocr-xvfb
+      - name: Install the declared external deps (deps.toml)
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/.apt-cache"
+          sudo apt-get update
+          sudo apt-get install -y -o Dir::Cache::Archives="$GITHUB_WORKSPACE/.apt-cache" ffmpeg fontconfig tesseract-ocr xvfb
+          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/.apt-cache"
       - name: Run the affected tests
         env:
           BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}
