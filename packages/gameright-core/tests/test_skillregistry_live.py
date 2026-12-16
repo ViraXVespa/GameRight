@@ -72,7 +72,8 @@ def _live_inputs():
 # instead of silently narrowing the check: the flowstore
 # table's seven, the lookup asserts (oversized-files,
 # flow-prove, re-save-baseline, run-landing-check,
-# review-the-diff, design-measurement-batch), the guard's carrier
+# review-the-diff, run-a-census,
+# design-measurement-batch), the guard's carrier
 # (verify-and-merge), and the listing
 # and echo denominations of oversized-files,
 # flow-understand and verify-and-merge.
@@ -88,6 +89,7 @@ EXPECTED_PIN_INVENTORY = {
     "oversized-files": {2},
     "re-save-baseline": {2},
     "review-the-diff": {1},
+    "run-a-census": {1},
     "run-landing-check": {2},
     "verify-and-merge": {3},
 }
@@ -133,14 +135,17 @@ class LiveRegistrationTests(unittest.TestCase):
         # them in turn (four when this build opened; the
         # store stands at twenty-two skills), and as
         # #751's scope-work-item joins them in its turn
-        # (five when this build opened; the store stands
-        # at twenty-three skills), and as #752's
+        # (five when this build opened; the store
+        # stands at twenty-three skills), and as #752's
         # design-measurement-batch joins them in turn
         # (six when this build opened; the store stands
-        # at twenty-four skills).
+        # at twenty-four skills), and as #753's
+        # run-a-census joins them in its turn (seven
+        # when this build opened; the store stands at
+        # twenty-five skills).
         self.assertEqual(counts[PACK_MEMBER], 13)
         self.assertEqual(counts[CORPUS_MEASURED], 4)
-        self.assertEqual(counts[DOC_STANDALONE], 7)
+        self.assertEqual(counts[DOC_STANDALONE], 8)
         self.assertNotIn(None, counts)
 
 

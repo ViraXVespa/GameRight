@@ -112,6 +112,16 @@ surfaces carry pointers to this page.
   as a bundled skill, review-the-diff, since the seat's
   inputs are judgement all the way down: the done line
   read first, strays weighed, the verdict in its grammar.
+  Its gap list — each gap carried with its found date,
+  what a user hits, the mitigation standing, and the
+  change that closed it — is the prior art for the
+  bundled run-a-census skill (issue #753): the census
+  act's filings take that shape here, one item per
+  verified finding with its evidence, while the
+  denomination the filings rest on — member read whole
+  against the operation it governs, absence proved
+  rather than inferred — is the judgement the skill
+  itself carries.
   Its rehearse command — one full loop per configuration
   option on throwaway repos with a fake provider,
   reporting calls and refusals before any real run — is

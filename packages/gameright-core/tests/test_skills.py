@@ -188,6 +188,18 @@ class BundledSkillsTests(unittest.TestCase):
         self.assertIn("APPROVE", skill.text)
         self.assertIn("never the builder", skill.text)
 
+    def test_run_a_census_carries_the_census_discipline(self):
+        # Issue #753: the census act stands as a bundled
+        # skill — the class defined from its record, every
+        # member read whole and denominated against the
+        # operation it governs, findings verified against
+        # the live source before they file, absences proved
+        # rather than inferred, one filing per finding.
+        skill = next(s for s in load_skills() if s.name == "run-a-census")
+        self.assertEqual(skill.version, 1)
+        self.assertIn("live source", skill.text)
+        self.assertIn("never a bucket-sort", skill.text)
+        self.assertIn("one item per verified finding", skill.text)
     def test_design_measurement_batch_carries_the_batch_design(self):
         # Issue #752: the measurement batch's design stands
         # as a bundled skill — the fixture rehearsed before
