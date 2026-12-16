@@ -16,7 +16,10 @@ and the field reference — what each one is, which commands need it,
 how it is found, and how to get it. `gameright prove deps` aggregates
 the manifests of the toolsets actually installed and judges that
 install, so the list below is the full install's; a partial install
-is only ever asked for its own toolsets' deps. The required ones on a
+is only ever asked for its own toolsets' deps. A tree may carry a
+`deps.toml` of its own at its root — its own machine facts, in the
+same format — and the command run in that tree judges the carried
+manifest merged with the toolsets' declarations. The required ones on a
 full install:
 
 - **Python 3.11+** and **git** — the CLI itself, `look changed`, and

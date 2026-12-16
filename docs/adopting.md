@@ -189,16 +189,21 @@ gameright prove deps
 ```
 
 `prove deps` reads GameRight's **own** dependency manifests —
-declared per toolset, each bundled inside its installed package;
-your project does not author one. It aggregates the manifests of
-the toolsets you actually installed and prints one line per
-external program that install needs (on a full install: Python,
-git, ffmpeg/ffprobe, Godot 4, Tesseract, and the optional ones),
-found with its version and location or `MISSING` with how to
-get it, and fails while any required program is absent. A
-generic-only install is judged on the generic toolsets' deps
-alone — Godot is not in its universe. Setup is finished when it
-says `RESULT PASS`.
+declared per toolset, each bundled inside its installed package.
+It aggregates the manifests of the toolsets you actually installed
+and prints one line per external program that install needs (on a
+full install: Python, git, ffmpeg/ffprobe, Godot 4, Tesseract, and
+the optional ones), found with its version and location or
+`MISSING` with how to get it, and fails while any required program
+is absent. A generic-only install is judged on the generic
+toolsets' deps alone — Godot is not in its universe. Your project
+may also carry a manifest of its own — a `deps.toml` at its root,
+declaring the machine facts no toolset knows (a program your own
+workflow shells out to, a shared dep your tree needs required
+rather than optional) — and `prove deps` run in the tree judges
+that carried manifest too, merged with the toolsets' declarations
+under the same agreement rules. Setup is finished when it says
+`RESULT PASS`.
 
 **Payoff:** a working CLI and a machine provably set up.
 **Cost:** one install, plus any missing programs the gate

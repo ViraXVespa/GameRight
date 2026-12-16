@@ -1390,8 +1390,13 @@ def register(registry: Registry) -> None:
         Command(
             name="deps",
             group="prove",
-            help="Check this machine against the installed toolsets' deps.toml manifests: every external dep they need, found or missing.",
+            help="Check this machine against the installed toolsets' deps.toml manifests — and against the deps.toml the tree it runs in carries, when it carries one, merged with the toolsets' declarations under the same agreement rules: every external dep they need, found or missing.",
             handler="gameright.core.deps:deps",
-            args=(),
+            args=(
+                Arg(
+                    "root",
+                    help="Tree whose carried deps.toml is judged with the toolsets' manifests (default: the tree the working directory stands in, found by walking up for the nearest deps.toml).",
+                ),
+            ),
         )
     )
