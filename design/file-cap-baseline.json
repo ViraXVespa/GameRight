@@ -241,7 +241,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 41866,
+    "bytes": 42085,
     "raises": [
       {
         "from": 10995,
@@ -319,6 +319,12 @@
         "from": 39297,
         "to": 41866,
         "reason": "the affected-tests CI surface (issue #868) adds the job builder, the surface registration and the detection to the two generator files",
+        "issue": "#868"
+      },
+      {
+        "from": 41866,
+        "to": 42085,
+        "reason": "the affected-tests CI surface (issue #868): final docstring paragraph break in the generator file",
         "issue": "#868"
       }
     ]

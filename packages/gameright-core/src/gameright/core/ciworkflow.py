@@ -40,12 +40,16 @@ The workflow fires on pull_request, push, and manual dispatch
 (issue #334): a direct push to the default branch would
 otherwise land with no checks at all — the hole the audit
 found in this repo's own hand-written CI. The jobs sort by
-guard: the diff-driven jobs (changelog, prove,
-affected-tests) need a PR base ref, so they run on
-pull_request only; the plain tree checks
+guard: the diff-driven jobs (changelog, prove) need a PR base
+ref, so they run on pull_request only; the plain tree checks
 carry the auto-render workflow's default-branch guard, so a
 default-branch push runs them while a PR-branch push —
 already covered by the pull_request runs — does not pay twice.
+
+The affected-tests job (issues #844, #868) stands with the
+diff-driven jobs on the same terms: its selection reads the
+change set against the base ref, so it runs on pull_request
+only — beside manual dispatch in the published form.
 
 The prove job alone carries a second step past its check
 (issue #502): the registry-divergence fallback emitted by
