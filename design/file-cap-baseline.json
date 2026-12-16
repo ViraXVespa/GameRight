@@ -1425,7 +1425,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 115090,
+    "bytes": 116956,
     "raises": [
       {
         "from": 98532,
@@ -1516,6 +1516,12 @@
         "to": 115090,
         "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
         "issue": "#838"
+      },
+      {
+        "from": 115090,
+        "to": 116956,
+        "reason": "the repo-read fix's own growth: statuspacket.py carries the full-window read and its loud-failure path; its test file carries the beyond-window witnesses",
+        "issue": "#876"
       }
     ]
   },
@@ -2697,7 +2703,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 59154,
+    "bytes": 64378,
     "raises": [
       {
         "from": 55822,
@@ -2752,6 +2758,12 @@
         "to": 59154,
         "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
         "issue": "#838"
+      },
+      {
+        "from": 59154,
+        "to": 64378,
+        "reason": "the repo-read fix's own growth: statuspacket.py carries the full-window read and its loud-failure path; its test file carries the beyond-window witnesses",
+        "issue": "#876"
       }
     ]
   },
