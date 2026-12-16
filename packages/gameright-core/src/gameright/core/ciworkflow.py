@@ -54,11 +54,45 @@ failed — and it is duration-classified in the step tests like
 every other work step. The module docstring there carries
 the design: what the fallback preserves of issue #392, and
 the named registry states it reports.
+
+A tree's declared form (issue #806, :mod:`gameright.core.ciform`)
+varies the render. A coupled consumer's jobs carry the
+coupling installs in place of the published install (the
+setup prefix itself, in cisteps), and its diff-driven jobs
+take the consumer's standing shape: the full checkout, the
+base ref read directly, PR-only — and no registry-divergence
+fallback, whose premise is a published judge; the coupled
+form keeps no published-copy route, so there is no second
+judge to fall back to. A tree that declares its guards
+gates every plain job the registry names: the job checks
+out at depth 2 (the gate's three-dot diff needs the merge
+commit and its first parent), a gate step asks the tree's
+guard tool whether the change touches the surface's
+inputs, and a not-touched job runs a skip-verdict step —
+a summary section, a warning annotation, and a companion
+check run with the skipped conclusion — instead of the
+check, so its green reads as a skip, not a pass; every
+later step carries the gate's condition. The diff-driven
+jobs are never gated: the changelog check is diff-scoped
+by its own tooling, and the prove umbrella is itself the
+selection. Where any job is gated the workflow carries a
+concurrency block in the consumer's idiom — a PR's
+superseded runs cancel, pushes to the default branch
+never do — because gated jobs answer run for every
+non-PR event the trigger admits, and the workflow's
+shape around them is part of the form.
 """
 from __future__ import annotations
 
+from .ciform import GUARD_TOOL_REL, CoupledForm, guard_name
 from .ciprove import _prove_fallback_step
-from .cisteps import _job_setup_steps, _run_lines
+from .cisteps import (
+    GATE_IF,
+    _checkout_step,
+    _job_setup_steps,
+    _post_gate_steps,
+    _run_lines,
+)
 
 # Surface keys in job order, in the workflow and the report.
 SURFACE_ORDER = (
@@ -173,21 +207,182 @@ NO_JOB_COMMENTS = {
 }
 
 
-def _plain_job(job: str, step_name: str, command: str) -> list[str]:
+def _plain_job(
+    job: str,
+    step_name: str,
+    command: str,
+    form: CoupledForm | None = None,
+    guards: frozenset[str] = frozenset(),
+    *,
+    board_read: bool = False,
+) -> list[str]:
     # A plain tree check: it runs on pull_request and dispatch
     # events as before, and — the issue #334 addition — on pushes
     # to the default branch, under the same guard the auto-render
     # workflow carries. Pushes to other branches skip: a branch
     # with a PR is covered by its pull_request runs, and a branch
-    # without one has no default-branch landing to prove.
+    # without one has no default-branch landing to prove. In a
+    # tree that declares its guards, a job whose surface the
+    # registry names takes the gated shape instead (issue #806).
+    if guard_name(job) in guards:
+        return _gated_job(job, step_name, command, form, board_read=board_read)
     return [
         f"  {job}:",
         "    if: github.event_name != 'push' || "
         "github.ref_name == github.event.repository.default_branch",
-        *_job_setup_steps(),
+        *_job_setup_steps(form),
         f"      - name: {step_name}",
         *_run_lines(command),
     ]
+
+
+def _gate_script(guard: str) -> str:
+    """The gate step's script: on a pull request, ask the
+    tree's guard tool whether the change touches the guard's
+    inputs; on any other event the surface runs in full —
+    a manual run and a default-branch push verify the whole
+    tree, the scoping is a PR-path property.
+    """
+    return "\n".join(
+        [
+            'if [ "${{ github.event_name }}" != "pull_request" ]; then',
+            '  echo "run=true" >> "$GITHUB_OUTPUT"',
+            "else",
+            f'  echo "run=$(python3 {GUARD_TOOL_REL} --base '
+            "${{ github.event.pull_request.base.sha }} "
+            f'--guard {guard})" >> "$GITHUB_OUTPUT"',
+            "fi",
+        ]
+    )
+
+
+def _skip_script(job: str, guard: str, display: str) -> str:
+    """The not-touched step's script: the skip verdict.
+
+    The verdict is said three ways, so no reader of the run
+    can mistake the green for a pass: the step's own log
+    line, a SKIPPED section in the job summary with a
+    warning annotation, and a companion check run named for
+    the job with the skipped conclusion, posted through the
+    API — a failure to post it (a token without the checks
+    permission, as on a fork PR) is named in the log, and
+    the summary still carries the verdict.
+    """
+    untouched = (
+        f"This change touches no {guard} input "
+        f"({GUARD_TOOL_REL} GUARD_INPUTS); the check runs in "
+        "full on manual runs, on pushes to the default "
+        "branch, and on changes to the surface's own inputs."
+    )
+    template = "\n".join(
+        [
+            f'echo "{untouched}"',
+            "{",
+            f'  echo "## SKIPPED — the {display} check did not run"',
+            "  echo",
+            f'  echo "{untouched} This job\'s green check means '
+            '\\"not needed for this change\\", not \\"passed\\"."',
+            '} >> "$GITHUB_STEP_SUMMARY"',
+            f'echo "::warning title={job} SKIPPED::The {display} '
+            "check did not run for this change (the guard gate); "
+            'this job\'s green check is a skip, not a pass."',
+            'head_sha="${{ github.event.pull_request.head.sha }}"',
+            'if [ -z "$head_sha" ]; then head_sha="${{ github.sha }}"; fi',
+            f'payload="$RUNNER_TEMP/skip-check-run-{job}.json"',
+            "jq -n \\",
+            f'  --arg name "{job} — SKIPPED (not run)" \\',
+            '  --arg head_sha "$head_sha" \\',
+            '  --arg details_url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}" \\',
+            f'  --arg external_id "skip-${{{{ github.run_id }}}}-${{{{ github.run_attempt }}}}-{job}" \\',
+            f'  --arg title "SKIPPED — the {display} check did not run" \\',
+            f'  --arg summary "The guard gate ({GUARD_TOOL_REL} GUARD_INPUTS) found no {guard} input in this change, so the {job} job succeeded without running the check. Its green check is this skip, not a pass; the job summary carries the full verdict." \\',
+            '  \'{name: $name, head_sha: $head_sha, status: "completed", conclusion: "skipped", details_url: $details_url, external_id: $external_id, output: {title: $title, summary: $summary}}\' \\',
+            '  > "$payload"',
+            'if ! gh api "repos/${{ github.repository }}/check-runs" --method POST --input "$payload" > /dev/null; then',
+            '  echo "The companion SKIPPED check run could not be posted (the token may lack checks: write, e.g. on a fork PR); the job summary above still carries the verdict."',
+            "fi",
+        ]
+    )
+    return template
+
+
+def _gated_job(
+    job: str,
+    step_name: str,
+    command: str,
+    form: CoupledForm | None,
+    *,
+    board_read: bool = False,
+) -> list[str]:
+    """A plain job under the tree's guard gate (issue #806).
+
+    The job keeps the plain job's event guard — the trigger
+    admits every push, and which pushes run jobs is the
+    jobs' own business — and inside it the gate decides:
+    the checkout stands at depth 2 for the gate's diff, the
+    gate step reads the guard tool's verdict, the
+    not-touched step reports the skip, and every later step
+    (the setup prefix, the check) carries the gate's
+    condition. A job whose check reads the board through
+    `gh` (``board_read``) also carries issues: read and
+    hands its verdict and check steps the run's token.
+    """
+    guard = guard_name(job)
+    display = step_name.removeprefix("Check the ").removeprefix("Check ")
+    lines = [
+        f"  {job}:",
+        "    if: github.event_name != 'push' || "
+        "github.ref_name == github.event.repository.default_branch",
+        "    runs-on: ubuntu-latest",
+    ]
+    if board_read:
+        lines += [
+            "    # The check reads the board through `gh` — the",
+            "    # cited issues' live states — so this job carries",
+            "    # issues: read and hands its steps the run's token.",
+            "    # checks: write is for the skip verdict's companion",
+            "    # check run; a job-level block replaces the",
+            "    # workflow's permissions, so contents: read is",
+            "    # restated.",
+            "    permissions:",
+            "      contents: read",
+            "      issues: read",
+            "      checks: write",
+        ]
+    else:
+        lines += [
+            "    # checks: write is for the skip verdict's companion",
+            "    # check run; a job-level block replaces the workflow's",
+            "    # permissions, so contents: read is restated.",
+            "    permissions:",
+            "      contents: read",
+            "      checks: write",
+        ]
+    lines += [
+        "    steps:",
+        "      # Depth 2 on purpose: the checks read the tree; the",
+        "      # gate's three-dot diff needs the merge commit and",
+        "      # its first parent, which depth 2 carries.",
+        *_checkout_step(2),
+        "      - id: gate",
+        "        name: Is this surface touched by this change?",
+        *_run_lines(_gate_script(guard)),
+        "      - name: Surface not touched by this change",
+        "        if: steps.gate.outputs.run == 'false'",
+        "        env:",
+        "          GH_TOKEN: ${{ github.token }}",
+        *_run_lines(_skip_script(job, guard, display)),
+        *_post_gate_steps(form),
+        f"      - name: {step_name}",
+        GATE_IF,
+    ]
+    if board_read:
+        lines += [
+            "        env:",
+            "          GH_TOKEN: ${{ github.token }}",
+        ]
+    lines += _run_lines(command)
+    return lines
 
 
 def _fetch_base_step(with_tags: bool) -> list[str]:
@@ -235,7 +430,7 @@ def _fetch_base_step(with_tags: bool) -> list[str]:
     ]
 
 
-def _changelog_job() -> list[str]:
+def _changelog_job(form: CoupledForm | None = None) -> list[str]:
     # The changelog-pr pattern, generalized: the check reads
     # the change set's diff against the fetched base ref.
     # The gate admits workflow_dispatch beside pull_request:
@@ -246,6 +441,31 @@ def _changelog_job() -> list[str]:
     # dispatch there is no base_ref; the base falls back to
     # the default branch, the base a reconciled head is
     # reconciled against.
+    #
+    # The coupled form (issue #806) takes the consumer's
+    # standing shape instead: the full checkout (the check
+    # is a genuine read of git history), the base ref read
+    # directly from the PR, pull requests only — the coupled
+    # consumer's carry judges correspondence on its own
+    # terms, and no dispatch re-trigger stands in its form.
+    if form is not None:
+        return [
+            "  changelog:",
+            "    if: github.event_name == 'pull_request'",
+            "    # Full history on purpose: the check below is a",
+            "    # three-dot diff against origin/<base ref> — a",
+            "    # genuine read of git history, so this job keeps",
+            "    # the full checkout.",
+            *_job_setup_steps(form, full_history=True),
+            "      - name: Check the change set's changelog entry",
+            "        env:",
+            "          BASE_REF: origin/${{ github.base_ref }}",
+            *_run_lines(
+                'git diff --name-status "$BASE_REF...HEAD" > "$RUNNER_TEMP/change.diff"\n'
+                'gameright doc changelog check --root . --diff "$RUNNER_TEMP/change.diff" '
+                '--base-ref "$BASE_REF"'
+            ),
+        ]
     return [
         "  changelog:",
         "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
@@ -262,7 +482,7 @@ def _changelog_job() -> list[str]:
     ]
 
 
-def _prove_job() -> list[str]:
+def _prove_job(form: CoupledForm | None = None) -> list[str]:
     # The changelog job's shape: the umbrella is diff-driven,
     # so it reads the range against the fetched base ref. The
     # published prove step is continue-on-error with its
@@ -270,6 +490,31 @@ def _prove_job() -> list[str]:
     # (ciprove, issue #502) can sit as second judge when the
     # published build cannot judge the change set — the
     # failure itself stands on the run either way.
+    #
+    # The coupled form (issue #806) takes the consumer's
+    # standing shape, like the changelog job's — and carries
+    # no fallback: the fallback's premise is a published
+    # judge that cannot judge the change set, and the
+    # coupled form's judge is the coupled tree itself, with
+    # no published-copy route for a second judge to take.
+    if form is not None:
+        return [
+            "  prove:",
+            "    if: github.event_name == 'pull_request'",
+            "    # Full history on purpose: the umbrella reads the",
+            "    # change set as a three-dot range against",
+            "    # origin/<base ref> — a genuine read of git",
+            "    # history, so this job keeps the full checkout.",
+            "    # No guard gate: the umbrella is itself the",
+            "    # selection.",
+            *_job_setup_steps(form, full_history=True),
+            "      - name: Prove the change set under the tree's ruleset",
+            "        env:",
+            "          BASE_REF: origin/${{ github.base_ref }}",
+            *_run_lines(
+                'gameright prove prove --root . --range "$BASE_REF...HEAD"'
+            ),
+        ]
     return [
         "  prove:",
         "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
@@ -287,59 +532,150 @@ def _prove_job() -> list[str]:
     ]
 
 
-_JOB_BUILDERS = {
-    "roadmap": lambda: _plain_job(
-        "roadmap", "Check the roadmap", "gameright doc roadmap check --root ."
+# The plain jobs: surface key -> (job, step name, command,
+# board read). A board-read job's check reads the board
+# through `gh` — the roadmap check, whose derivation reads
+# the cited issues' live states — which matters only in the
+# gated shape, where the job carries its own permissions
+# and token; the plain shape's stored-basis read needs
+# neither, and stands as it always has.
+_PLAIN_JOBS = {
+    "roadmap": (
+        "roadmap", "Check the roadmap",
+        "gameright doc roadmap check --root .", True,
     ),
-    "code-map": lambda: _plain_job(
-        "code-map", "Check the code map", "gameright doc code-map check --root ."
+    "code-map": (
+        "code-map", "Check the code map",
+        "gameright doc code-map check --root .", False,
     ),
-    "contracts": lambda: _plain_job(
-        "contracts", "Check the CLI contracts", "gameright prove contracts"
+    "contracts": (
+        "contracts", "Check the CLI contracts",
+        "gameright prove contracts", False,
     ),
-    "load-graph": lambda: _plain_job(
-        "load-graph", "Check the routing graph", "gameright prove load-graph --root ."
+    "load-graph": (
+        "load-graph", "Check the routing graph",
+        "gameright prove load-graph --root .", False,
     ),
-    "routes": lambda: _plain_job(
+    "routes": (
         "routes", "Check the route files against their declaration",
-        "gameright setup starter --check --root .",
+        "gameright setup starter --check --root .", False,
     ),
-    "claims": lambda: _plain_job(
+    "claims": (
         "claims", "Check the claims",
-        "gameright status claims-check --root .",
+        "gameright status claims-check --root .", False,
     ),
-    "decisions": lambda: _plain_job(
+    "decisions": (
         "decisions", "Check the decisions register",
-        "gameright status decisions-check --root .",
+        "gameright status decisions-check --root .", False,
     ),
-    "gates": lambda: _plain_job(
+    "gates": (
         "gates", "Check the gates registry",
-        "gameright status gates-check --root .",
+        "gameright status gates-check --root .", False,
     ),
-    "tasks": lambda: _plain_job(
-        "tasks", "Check the task files", "gameright doc task check --root ."
+    "tasks": (
+        "tasks", "Check the task files",
+        "gameright doc task check --root .", False,
     ),
-    "file-cap": lambda: _plain_job(
-        "file-cap", "Check the file caps", "gameright prove file-cap --root ."
+    "file-cap": (
+        "file-cap", "Check the file caps",
+        "gameright prove file-cap --root .", False,
     ),
-    "script-cap": lambda: _plain_job(
-        "script-cap", "Check the script caps", "gameright prove script-cap --root ."
+    "script-cap": (
+        "script-cap", "Check the script caps",
+        "gameright prove script-cap --root .", False,
     ),
 }
 
 
-def render_workflow(surfaces: list[str], version: str) -> str:
+def gated_surfaces(
+    surfaces: list[str], guards: frozenset[str]
+) -> list[str]:
+    """The plain surfaces among ``surfaces`` the guard
+    registry gates, in workflow order: a surface is gated
+    when it is a plain job and the registry names its guard.
+    The diff-driven jobs and the jobless surfaces are never
+    gated (the module docstring tells why).
+    """
+    return [
+        key
+        for key in SURFACE_ORDER
+        if key in surfaces
+        and key in _PLAIN_JOBS
+        and guard_name(key) in guards
+    ]
+
+
+# The header lines a coupled consumer's workflow carries:
+# the form, denominated in place, so the render names the
+# decisions it carries instead of reverting them silently.
+COUPLED_HEADER = [
+    "#",
+    "# This tree is a coupled consumer (coupling.toml): every job",
+    "# checks the declared partner out beside the tree and installs",
+    "# its toolsets editable from that checkout, so the checks judge",
+    "# with the partner's live main — the same tree a coupled",
+    "# workstation judges with — and no job installs a published",
+    "# copy (issue #806). The version each job reports is the",
+    "# partner's core dist's, which is the coupled tree's version.",
+]
+
+# The header lines a guard-declaring tree's workflow carries.
+GUARDED_HEADER = [
+    "#",
+    "# This tree declares its guards (the guard registry in",
+    "# tools/affected_tests.py): a plain job whose surface the",
+    "# registry names is gated on the change touching that",
+    "# surface's inputs, and a not-touched job reports a skip",
+    "# verdict — a summary section, a warning annotation, and a",
+    "# companion check run — so its green reads as a skip, not a",
+    "# pass (issue #806). The diff-driven jobs are never gated:",
+    "# the changelog check is diff-scoped by its own tooling, and",
+    "# the prove umbrella is itself the selection.",
+]
+
+# The concurrency block a gated workflow carries, in the
+# consumer's idiom: a PR's superseded runs cancel; pushes
+# to the default branch never do — the group is per ref,
+# and cancel-in-progress is off for push events.
+CONCURRENCY_BLOCK = [
+    "# A new push to a pull request cancels that PR's run still in",
+    "# progress — only the newest code matters. Pushes to the",
+    "# default branch are never cancelled: the group is per ref,",
+    "# and cancel-in-progress is off for push events.",
+    "concurrency:",
+    "  group: ${{ github.workflow }}-${{ github.ref }}",
+    "  cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
+    "",
+]
+
+
+def render_workflow(
+    surfaces: list[str],
+    version: str,
+    form: CoupledForm | None = None,
+    guards: frozenset[str] = frozenset(),
+) -> str:
     """The workflow text for a surface set, as `version` generates it.
 
     The version names the generator in the header comment only:
     the jobs the workflow runs install the latest published
-    gameright at run time (issue #392), never this version.
+    gameright at run time (issue #392), never this version —
+    or, in a coupled consumer's form (issue #806), the coupled
+    tree the tree's coupling declaration names, whose version
+    the jobs report from its core dist.
     """
+    gated = gated_surfaces(surfaces, guards)
     lines = [
         f"# Generated by `gameright setup ci` (gameright {version}): the checks",
         "# this tree carries, wired for GitHub Actions. Generated once, owned",
         "# thereafter — edit freely. `gameright setup ci --check` reports the",
         "# drift from a fresh generation; `--force` regenerates it.",
+    ]
+    if form is not None:
+        lines += COUPLED_HEADER
+    if gated:
+        lines += GUARDED_HEADER
+    lines += [
         "name: GameRight checks",
         "",
         # The push trigger is bare, like the auto-render
@@ -352,6 +688,10 @@ def render_workflow(surfaces: list[str], version: str) -> str:
         "  push:",
         "  workflow_dispatch:",
         "",
+    ]
+    if gated:
+        lines += CONCURRENCY_BLOCK
+    lines += [
         "permissions:",
         "  contents: read",
         "",
@@ -363,10 +703,13 @@ def render_workflow(surfaces: list[str], version: str) -> str:
         if key in NO_JOB_SURFACES:
             lines += NO_JOB_COMMENTS[key]
         elif key == "changelog":
-            lines += _changelog_job()
+            lines += _changelog_job(form)
         elif key == "prove":
-            lines += _prove_job()
+            lines += _prove_job(form)
         else:
-            lines += _JOB_BUILDERS[key]()
+            job, step_name, command, board_read = _PLAIN_JOBS[key]
+            lines += _plain_job(
+                job, step_name, command, form, guards, board_read=board_read
+            )
         lines.append("")
     return "\n".join(lines).rstrip("\n") + "\n"

@@ -179,6 +179,19 @@ freshness on a PR; the drift read is ``--check`` on the
 landed tree, and the landing verification is the same
 double-render idempotence every surface here answers to.
 
+The tree's declared form (issue #806) varies the
+generation, read by :mod:`gameright.core.ciform` from the
+declarations the tree commits: a coupled consumer — a
+tree whose coupling declaration names a gameright partner
+it consumes — gets the coupling installs in place of the
+published install, in the checks workflow and the
+auto-render workflow alike, and a tree that declares its
+guards gets the guard-gated job shape for the surfaces
+its registry names. Detection stands on the declarations
+the way it stands on the surfaces': a declaration that
+stands but cannot be read joins the problems, and the
+command fails without writing.
+
 The workflow text itself — what a job looks like, the step
 ordering inside it (the CI direction, issue #259), and the
 literal-block-scalar discipline for run steps (issue #272) —
@@ -198,12 +211,14 @@ import tempfile
 from pathlib import Path
 
 from . import __version__, contract
+from .ciform import CoupledForm, detect_ci_form
 from .ciworkflow import (
     NO_JOB_SURFACES,
     SURFACE_ORDER,
     _job_setup_steps,
     _plain_job,  # re-exported: the test suite pins its step shape
     _run_lines,
+    gated_surfaces,
     render_workflow,
 )
 from . import generate, scenarioprofile
@@ -292,6 +307,44 @@ WORKFLOWS_NOTE = (
     "`gameright setup ci --check` is the drift read on the "
     "landed tree."
 )
+
+COUPLED_NOTE = (
+    "coupled form: the tree's coupling declaration "
+    "(coupling.toml) names a gameright partner it consumes, "
+    "so the generated jobs check the partner out beside the "
+    "tree and install its toolsets editable from that "
+    "checkout through the tree's own coupling tool — CI "
+    "judges with the partner's live main, the same tree a "
+    "coupled workstation judges with, and no job installs "
+    "a published copy (issue #806)."
+)
+
+
+def _guarded_note(gated: list[str]) -> str:
+    """The report line for a guard-declaring tree: which
+    surfaces the gate stands on, named — a gate nobody can
+    see in the report is a gate nobody can check against
+    the tree's registry.
+    """
+    return (
+        "guard gate: the tree declares its guards (the "
+        "guard registry in tools/affected_tests.py), and "
+        "the generated jobs for "
+        + ", ".join(gated)
+        + " are gated on the change touching their inputs; "
+        "a not-touched job reports a skip verdict instead of "
+        "running its check (issue #806)."
+)
+
+
+def _form_notes(form: CoupledForm | None, gated: list[str]) -> list[str]:
+    """The report lines a tree's declared form earns."""
+    notes: list[str] = []
+    if form is not None:
+        notes.append(COUPLED_NOTE)
+    if gated:
+        notes.append(_guarded_note(gated))
+    return notes
 
 # The surfaces whose generated files an auto-render can keep fresh:
 # surface key -> the render command, as CLI argv words. A surface
@@ -455,6 +508,10 @@ def regenerate_workflows(root: Path) -> Found:
     if not root.is_dir():
         return _missing_root(root, "a tree to regenerate CI workflows for")
     surfaces, problems = detect_surfaces(root)
+    form, guards, form_problems = detect_ci_form(root)
+    for problem in form_problems:
+        if problem not in problems:
+            problems.append(problem)
     if problems:
         lines = [
             "The tree's check surfaces could not be read, so no "
@@ -468,16 +525,21 @@ def regenerate_workflows(root: Path) -> Found:
             fields={"error": "surfaces-unreadable", "surfaces": 0},
         )
     expected = [
-        (WORKFLOW_REL, render_workflow(surfaces, __version__)),
+        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards)),
     ]
     if (root / AUTORENDER_WORKFLOW_REL).is_file():
         expected.append(
-            (AUTORENDER_WORKFLOW_REL, render_autorender_workflow(__version__))
+            (
+                AUTORENDER_WORKFLOW_REL,
+                render_autorender_workflow(__version__, form),
+            )
         )
     fields = {
         "workflow": WORKFLOW_REL,
         "autorender_workflow": AUTORENDER_WORKFLOW_REL,
         "surfaces": ",".join(surfaces),
+        "form": "coupled" if form is not None else "published",
+        "gated": ",".join(gated_surfaces(surfaces, guards)),
         "version": __version__,
         "changed": 0,
     }
@@ -787,6 +849,10 @@ def build_ci(
     if not root.is_dir():
         return _missing_root(root, "a tree to set up CI for")
     surfaces, problems = detect_surfaces(root)
+    form, guards, form_problems = detect_ci_form(root)
+    for problem in form_problems:
+        if problem not in problems:
+            problems.append(problem)
     if problems:
         lines = [
             "The tree's check surfaces could not be read, so no workflow "
@@ -881,10 +947,13 @@ def build_ci(
         ]
 
     renderable = renderable_surfaces(surfaces)
+    gated = gated_surfaces(surfaces, guards)
     fields = {
         "workflow": WORKFLOW_REL,
         "autorender_workflow": AUTORENDER_WORKFLOW_REL,
         "surfaces": ",".join(surfaces),
+        "form": "coupled" if form is not None else "published",
+        "gated": ",".join(gated),
         "jobs": len(job_surfaces(surfaces)),
         "version": __version__,
         "changed": 0,
@@ -892,19 +961,19 @@ def build_ci(
 
     # (rel, fresh text, existing text) for each file this run manages.
     managed: list[tuple[str, str, str | None]] = [
-        (WORKFLOW_REL, render_workflow(surfaces, __version__), _read_existing(root / WORKFLOW_REL))
+        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards), _read_existing(root / WORKFLOW_REL))
     ]
     if auto_render and renderable:
         managed.append(
             (
                 AUTORENDER_WORKFLOW_REL,
-                render_autorender_workflow(__version__),
+                render_autorender_workflow(__version__, form),
                 _read_existing(root / AUTORENDER_WORKFLOW_REL),
             )
         )
 
     if check:
-        return _check_ci(root, managed, auto_render, renderable, fields)
+        return _check_ci(root, managed, auto_render, renderable, fields, form)
 
     differing = [rel for rel, text, existing in managed if existing is not None and existing != text]
     if differing and not force:
@@ -938,6 +1007,7 @@ def build_ci(
             lines.append(BENCHMARK_SUMMARIES_NOTE)
         if "workflows" in surfaces:
             lines.append(WORKFLOWS_NOTE)
+        lines += _form_notes(form, gated)
         return Found(lines=lines, status="PASS", fields=fields)
 
     written: list[tuple[str, bool]] = []  # (rel, overwrote an existing file)
@@ -964,11 +1034,18 @@ def build_ci(
     for rel, overwrote in written:
         verb = "Regenerated" if overwrote else "Wrote"
         if rel == WORKFLOW_REL:
-            lines.append(
-                f"{verb} {WORKFLOW_REL}: one job per check surface below "
-                "(each job installs the latest published gameright and "
-                "reports the version it resolved):"
-            )
+            if form is not None:
+                lines.append(
+                    f"{verb} {WORKFLOW_REL}: one job per check surface below "
+                    "(each job installs the coupled tree's toolsets and "
+                    "reports the version they carry):"
+                )
+            else:
+                lines.append(
+                    f"{verb} {WORKFLOW_REL}: one job per check surface below "
+                    "(each job installs the latest published gameright and "
+                    "reports the version it resolved):"
+                )
             lines += [
                 f"  {key}: {SURFACE_TITLES[key]}" for key in job_surfaces(surfaces)
             ]
@@ -980,6 +1057,7 @@ def build_ci(
                 lines.append(BENCHMARK_SUMMARIES_NOTE)
             if "workflows" in surfaces:
                 lines.append(WORKFLOWS_NOTE)
+            lines += _form_notes(form, gated)
         else:
             lines.append(
                 f"{verb} {AUTORENDER_WORKFLOW_REL}: on every push to the "
@@ -1018,6 +1096,7 @@ def _check_ci(
     auto_render: bool,
     renderable: list[str],
     fields: dict,
+    form: CoupledForm | None = None,
 ) -> Found:
     """The drift read for ``build_ci``: every managed file, reported."""
     checks = list(managed)
@@ -1031,7 +1110,7 @@ def _check_ci(
         if existing is not None:
             if renderable:
                 checks.append(
-                    (AUTORENDER_WORKFLOW_REL, render_autorender_workflow(__version__), existing)
+                    (AUTORENDER_WORKFLOW_REL, render_autorender_workflow(__version__, form), existing)
                 )
             else:
                 checks.append((AUTORENDER_WORKFLOW_REL, "", existing))
@@ -1093,6 +1172,10 @@ def _check_ci(
         lines.append(BENCHMARK_SUMMARIES_NOTE)
     if "workflows" in fields["surfaces"].split(","):
         lines.append(WORKFLOWS_NOTE)
+    gated_field = fields.get("gated", "")
+    lines += _form_notes(
+        form, gated_field.split(",") if gated_field else []
+    )
     if error:
         return Found(lines=lines, status="FAIL", fields={**fields, "error": error})
     return Found(lines=lines, status="PASS", fields=fields)
@@ -1101,13 +1184,18 @@ def _check_ci(
 # the auto-render runner: what the generated workflow invokes
 # ---------------------------------------------------------------------------
 
-def render_autorender_workflow(version: str) -> str:
+def render_autorender_workflow(
+    version: str, form: CoupledForm | None = None
+) -> str:
     """The auto-render workflow text, as `version` generates it.
 
-    The text is the same for every tree: which renders run is a
-    runtime decision (:func:`auto_render_run` detects the tree's
-    surfaces when it runs), so the file only fixes the trigger,
-    the latest-always install, and the runner invocation.
+    The text is the same for every tree of a form: which
+    renders run is a runtime decision
+    (:func:`auto_render_run` detects the tree's surfaces when
+    it runs), so the file only fixes the trigger, the install
+    in the tree's form (issue #806: a coupled consumer's
+    runner installs from the coupled tree, like its checks),
+    and the runner invocation.
     """
     lines = [
         f"# Generated by `gameright setup ci --auto-render` (gameright {version}):",
@@ -1152,7 +1240,7 @@ def render_autorender_workflow(version: str) -> str:
         "jobs:",
         "  autorender:",
         "    if: github.event_name == 'workflow_dispatch' || github.ref_name == github.event.repository.default_branch",
-        *_job_setup_steps(),
+        *_job_setup_steps(form),
         "      - name: Re-render the generated surfaces and commit any changes back",
         "        env:",
         "          BRANCH: ${{ github.ref_name }}",
