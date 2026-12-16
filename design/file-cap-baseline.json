@@ -1473,7 +1473,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 116956,
+    "bytes": 139484,
     "raises": [
       {
         "from": 98532,
@@ -1570,6 +1570,12 @@
         "to": 116956,
         "reason": "the repo-read fix's own growth: statuspacket.py carries the full-window read and its loud-failure path; its test file carries the beyond-window witnesses",
         "issue": "#876"
+      },
+      {
+        "from": 116956,
+        "to": 139484,
+        "reason": "the run stamp (issue #875): the stamp, its probes and reuse in statuspacket.py, its witnesses in test_statuspacket.py, and the manual's stamp paragraph in docs/status.md",
+        "issue": "#875"
       }
     ]
   },
@@ -2805,7 +2811,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 64378,
+    "bytes": 80046,
     "raises": [
       {
         "from": 55822,
@@ -2866,6 +2872,12 @@
         "to": 64378,
         "reason": "the repo-read fix's own growth: statuspacket.py carries the full-window read and its loud-failure path; its test file carries the beyond-window witnesses",
         "issue": "#876"
+      },
+      {
+        "from": 64378,
+        "to": 80046,
+        "reason": "the run stamp (issue #875): the stamp, its probes and reuse in statuspacket.py, its witnesses in test_statuspacket.py, and the manual's stamp paragraph in docs/status.md",
+        "issue": "#875"
       }
     ]
   },

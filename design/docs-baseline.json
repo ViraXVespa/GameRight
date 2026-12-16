@@ -869,7 +869,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 112117,
+    "bytes": 113167,
     "raises": [
       {
         "from": 63392,
@@ -1002,6 +1002,12 @@
         "to": 112117,
         "reason": "Issue #898: the pr-verify projection and its losses grow statusprjudge.py (new over the cap), statusprverdict.py, statusprsweep.py, the pr-verify witnesses in test_statusprverify.py, and the status manual's pr-verify section \u2014 the build itself",
         "issue": "#898"
+      },
+      {
+        "from": 112117,
+        "to": 113167,
+        "reason": "the run stamp (issue #875): the stamp, its probes and reuse in statuspacket.py, its witnesses in test_statuspacket.py, and the manual's stamp paragraph in docs/status.md",
+        "issue": "#875"
       }
     ]
   },
