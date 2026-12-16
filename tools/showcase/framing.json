@@ -73,6 +73,10 @@
       "produces": "One run of the declared pipeline's gather step, and its run record (flow-runs/<run-id>/record.json) beside the packet artefact the later steps consume. The assembly arm derives its targets from the task — the declared code-map areas and routes the task names — and assembles one look context packet per target, deterministically (the same tree and task assemble a byte-identical packet); the agent arm records its assignment (the task, the step's language text, the artefact's contracted path) with the step awaiting, and completes when the session's packet is deposited (--packet) and validated against the contract. A disabled gather is recorded as skipped with its why; an arm that cannot complete records a failed step — never a fabricated packet. It executes a step and writes the record, so MCP refuses it.",
       "docs": "docs/flow.md"
     },
+    "flow review": {
+      "produces": "The seating of a run's built diff for review under the opposite-route rule: the reviewer is chosen from the profiles the tree declares in design/routes.yaml by route distance from the builder — the farthest seat wins, and the seat and its reason are denominated on the run's record; a roster naming no profile but the builder seats the builder under the named same-engine disposition, never a silent fallback. The first invocation seats the reviewer and records the assignment; the completing invocation deposits the review, read under the verdict grammar — APPROVE on the first line, or a patch.",
+      "docs": "docs/flow.md"
+    },
     "flow understand": {
       "produces": "One run of the declared pipeline's understand step, standing in the run record (flow-runs/<run-id>/record.json) beside the approach artefact the implement step consumes. The step is an agent step: the first invocation records the assignment — the task, the step's language text, its resolved inputs (the gather's packet standing in the record, or the recorded absence with gather off) — with the step awaiting, and the completing invocation deposits the session's approach (--approach), validated against the contract (present at the contracted path, non-empty) and sealed with its digest. An input that does not stand refuses in plain words; a disabled understand is recorded as skipped; a session that deposits nothing records a failed step — never a fabricated approach. It executes a step and writes the record, so MCP refuses it.",
       "docs": "docs/flow.md"
@@ -170,6 +174,9 @@
     },
     "look xref": {
       "produces": "A per-file hit index for the search text — or every hit when there are only a few — with the counts in the RESULT line."
+    },
+    "look output": {
+      "produces": "A stored command body, paged or searched by its output handle: the whole body an over-budget command stored in the output store instead of printing, read back a page at a time or by match. No handle lists the store's entries."
     },
     "media about": {
       "examples": [
@@ -300,6 +307,12 @@
     },
     "prove load-graph": {
       "produces": "Checks design/routes.yaml against the design docs both ways — routed docs exist, design docs are routed — and lists every mismatch it finds."
+    },
+    "prove affected-tests": {
+      "produces": "Affected-test selection for adopter CI, the coupled form of a tree's own placeholder script: the tests a change set touches, derived from the tree's import graph and its design/affected.yaml declaration, each selected test named with its derivation. A full trigger or an unmapped change selects the whole suite; the PR form unions the declaration's always-run set; the selection can be run in place, the guard and end-to-end gates answered, and the generated CI workflow emitted."
+    },
+    "prove message-scan": {
+      "produces": "The scan of a git range's commit messages for armed strings: the built-in classes refuse the CI-skip directive in its bracketed and trailer forms, and a tree's own classes stand in design/message-scan.toml — a needle may be a literal or a list of fragments joined at load, so a public tree carries a class without the literal standing in it. The verdict is named per commit, a hit names its class only (never the string), and a carrying subject is quoted redacted. The default range is the head commit alone — the pre-PR gate shape; a PR range judges the whole change."
     },
     "prove prove": {
       "produces": "Reads the change set, names the checks it picked and why, runs them, and ends in one verdict for the whole diff."
@@ -494,6 +507,9 @@
     "status pr-verify": {
       "produces": "A pull request's merge verdict, derived mechanically from the connector's canonical reads handed over as saved files: the check-runs read judged by fixed rules — per check name the newest cluster kept, a run counting only once settled, an empty read never read as a state — and the PR read's mergeability stated as its own half, the verdict their conjunction, MERGEABLE only on settled green over a mergeable PR. Red names the failing runs, unsettled is a wait rather than a colour, a conflicting PR is named with zero runs beside it read as the conflict's own shape, and the combined-status payload is refused on its face as the wrong instrument's artifact. A PR read standing merged turns the same run into the landing verdict, the closing issue's state judged beside it when its read is handed over. An unreadable or misshapen read refuses in plain words; no verdict is fabricated, and the run writes nothing."
     },
+    "status pr-sweep": {
+      "produces": "The scheduled sweep of a repo's open pull requests, run by the generated Actions workflow or by hand against the same settings file: each open PR's head judged by the union verdict over its whole check-run read — the newest cluster per check suite kept, a settled failure dominating across suites with the set-aside runs named as contested. A head with no judged runs at all is blocked — the standing label laid, the missing runs requested, the state marked on the PR — and the block lifts only on a settled-green verdict; a contested or unsettled head holds it, and a red head with no standing block is no finding. A PR whose body carries the standing no-sweep directive is labelled and skipped, its state its author's to cure. The sweep writes only its own labels and one comment per state change; an unreadable repo or settings file refuses in plain words before any PR is touched."
+    },
     "status receipts-check": {
       "produces": "A completeness verdict on a receipts batch: the merges on the named board in the batch's window (--since to --until, both inclusive and named on the verdict) derived from the board through gh, each required to appear in the batch in the checkable form — its PR number named as a PR. A merge the batch never names is missing; one it names only bare is ambiguous, counted neither way; one it names that the board does not confirm (no such PR, an issue, a PR open or closed-unmerged) is unconfirmed with its reason; an unread board leaves the run unverified, never complete — so a desk's hourly receipts cron can hold its send until the board agrees the batch is complete. Coverage only: the gloss stays hand-written, and the check writes nothing."
     },
@@ -546,6 +562,9 @@
     },
     "watch serve": {
       "produces": "The running endpoint: a stdlib HTTP service that verifies each delivery's signature against the watch secret — held outside the repo, never printed, and the service refuses to start without one — folds check_run and check_suite payloads into the watch state, and appends one event record per settled transition to the sink. It is the adopter's outside setup: the endpoint and the webhook secret are theirs to stand up (docs/watch.md carries the checklist), and the feature is fixture-tested rather than tested against live GitHub, as its docs say plainly."
+    },
+    "watch queue": {
+      "produces": "The landing queue: the order the repo's registered PRs land in, denominated from saved reads — one check-runs read per PR and the base branch's own beside them. Ready landings (settled green, mergeable clean) are taken one at a time in registration order: exactly one is named next, and every standing behind it is provisional, re-read after that landing lands. A PR that is not ready is named with its standing and its remedy and blocks nothing. A red is attributed before it is taxed: a failing run that also fails on the base branch's settled head is carried to the repo's one standing residuals item instead of being taxed to the PR that met it, and clears when a later settled read of the base no longer fails it. The queue merges and pushes nothing: it denominates the order and the attribution."
     },
     "sweep about": {
       "produces": "The sweep department's own card: what the group is for and its commands, listed from the same registry the catalog and the MCP surface are generated from."
