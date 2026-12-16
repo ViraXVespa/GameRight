@@ -462,6 +462,69 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           exit 0
 
+  affected-tests:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Restore the pip download cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-gameright-${{ github.run_id }}
+          restore-keys: |
+            pip-${{ runner.os }}-gameright-
+      - name: Install gameright (latest)
+        run: |
+          python3 -m pip install gameright
+      - name: Report the installed gameright version
+        run: |
+          resolved="$(python3 -m pip show gameright | grep '^Version:' | cut -d ' ' -f 2)"
+          if [ -z "$resolved" ]; then
+            echo "The installed gameright version could not be named, so this run proves against nothing it can cite." >&2
+            exit 1
+          fi
+          echo "gameright $resolved — the latest published release, resolved at run time"
+          {
+            echo "## gameright $resolved"
+            echo "This job installed the latest published gameright at run time and proves against $resolved (issue #392: provenance replaces the pin)."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Fetch the base ref for the diff
+        env:
+          BASE_BRANCH: ${{ github.base_ref || github.event.repository.default_branch }}
+          HEAD_REF: ${{ github.ref }}
+        run: |
+          base="origin/$BASE_BRANCH"
+          spec="+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
+          git fetch --no-tags --depth=32 origin "$spec"
+          depth=32
+          prev=""
+          while true; do
+            mb="$(git merge-base "$base" HEAD || true)"
+            if [ -n "$mb" ] && [ "$mb" = "$prev" ]; then
+              break
+            fi
+            if [ -z "$mb" ] && [ "$(git rev-parse --is-shallow-repository)" != "true" ]; then
+              echo "No merge base between $base and HEAD even with full history." >&2
+              exit 1
+            fi
+            prev="$mb"
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              depth=$((depth * 2))
+              git fetch --no-tags --deepen=$depth origin "$spec"
+              git fetch --no-tags --deepen=$depth origin "+$HEAD_REF:refs/remotes/origin/pr-head"
+            fi
+          done
+          echo "merge-base $base...HEAD = $prev"
+      - name: Run the affected tests
+        env:
+          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}
+        run: |
+          gameright prove affected-tests --root . --base "$BASE_REF" --pr --run
+
   # No workflows job, deliberately (issue #738): the generated
   # workflows (.github/workflows/gameright.yml and the auto-render
   # workflow beside it) are derived from the checks this tree
