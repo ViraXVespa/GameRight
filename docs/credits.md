@@ -27,7 +27,12 @@ surfaces carry pointers to this page.
   harness in the open whose shape mirrors this one's —
   parallel work, one-at-a-time landings, and decisions
   recorded once and put in front of every agent they
-  govern — and for publishing it whole, source and story,
+  govern — its land stage's standing residuals card is the
+  shape the landing queue's residuals item is fitted from
+  (a carried red on one standing item, never taxed to every
+  landing; the trunk reset that cures it there is replaced
+  here by the fix landing forward) — and for publishing it
+  whole, source and story,
   so the mechanisms could be studied and improved on
   rather than guessed at. The study stands on the record
   with the work it feeds. The rulings record (issue #743)

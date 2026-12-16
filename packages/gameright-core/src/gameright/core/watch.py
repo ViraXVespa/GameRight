@@ -56,6 +56,7 @@ def load_state(path: Path) -> tuple[dict, str]:
     for key, kind in (
         ("runs", dict), ("suites", dict), ("fired", list), ("mergeable", dict),
         ("label_stale", dict), ("reconciled", list), ("reconcile_failures", dict),
+        ("main", dict), ("residuals", dict),
     ):
         if not isinstance(data.get(key), kind):
             data[key] = kind()

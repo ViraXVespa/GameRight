@@ -58,7 +58,7 @@ assert ids == [
     "shot protocol-emit", "shot review", "shot show", "shot textsize",
     "shot timeline",
     "shot tutorial", "shot zoom", "status about", "status active-check", "status bullets-gather", "status claim", "status claims-check", "status closure-sweep", "status decisions-check", "status dispatch", "status dispatch-check", "status friction-scrape", "status gates-check", "status gauges-check", "status lag-check", "status landing-check", "status mechanism-check", "status orient", "status packet", "status pr-verify", "status receipts-check", "status receipts-draft", "status report", "status rows-check", "status scripture-check", "status signal", "status verify-check", "sweep about", "sweep surface",
-    "watch about", "watch label-check", "watch list", "watch reconcile", "watch reconcile-act", "watch register",
+    "watch about", "watch label-check", "watch list", "watch queue", "watch reconcile", "watch reconcile-act", "watch register",
     "watch serve", "watch unregister", "watch verdict",
 ], ids
 
