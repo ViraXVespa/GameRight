@@ -259,6 +259,8 @@ from .routedecl import declared_routes
 
 WORKFLOW_REL = ".github/workflows/gameright.yml"
 AUTORENDER_WORKFLOW_REL = ".github/workflows/gameright-autorender.yml"
+SWEEP_WORKFLOW_REL = ".github/workflows/gameright-pr-sweep.yml"
+SWEEP_CONFIG_REL = ".github/pr-sweep.yml"
 
 CHANGELOG_REL = "CHANGELOG.md"
 UNRELEASED_REL = "changelog/unreleased"
@@ -343,6 +345,7 @@ SURFACE_TITLES = {
     "registry": "registry surfaces (regenerated at landing, no check)",
     "benchmark-summaries": "benchmark summaries (regenerated at landing, no check)",
     "workflows": "CI workflows (regenerated at landing, no check)",
+    "pr-sweep": "PR-verification sweep (its own scheduled workflow, no check job)",
 }
 
 DEPS_NOTE = (
@@ -388,6 +391,21 @@ WORKFLOWS_NOTE = (
     "carries the generator's inputs, not its output, and "
     "`gameright setup ci --check` is the drift read on the "
     "landed tree."
+)
+
+PR_SWEEP_NOTE = (
+    "pr-sweep: the tree carries the PR sweep's settings "
+    "(.github/pr-sweep.yml), and the sweep stands in its "
+    "own generated workflow "
+    "(.github/workflows/gameright-pr-sweep.yml), not in the "
+    "checks workflow (issue #838) — `gameright status "
+    "pr-sweep` is a scheduled actor over the repo's open "
+    "pull requests, not a check on a change: hourly and on "
+    "manual dispatch it names the PRs that cannot verify "
+    "themselves (a head at zero check runs past its grace, "
+    "a head commit message carrying a suppression "
+    "directive) and the stalled branches that stand "
+    "cure-ready, and lifts its namings as heads clear."
 )
 
 COUPLED_NOTE = (
@@ -647,9 +665,23 @@ def regenerate_workflows(root: Path) -> Found:
                 render_autorender_workflow(__version__, form),
             )
         )
+    if (root / SWEEP_WORKFLOW_REL).is_file():
+        # The sweep's workflow (issue #838) rides the
+        # regeneration on the same terms as the
+        # auto-render's: its presence is the tree's
+        # standing sweep setup, and creating it is the
+        # setup command's office, never the
+        # regeneration's.
+        expected.append(
+            (
+                SWEEP_WORKFLOW_REL,
+                render_sweep_workflow(__version__, form),
+            )
+        )
     fields = {
         "workflow": WORKFLOW_REL,
         "autorender_workflow": AUTORENDER_WORKFLOW_REL,
+        "sweep_workflow": SWEEP_WORKFLOW_REL,
         "surfaces": ",".join(surfaces),
         "form": "coupled" if form is not None else "published",
         "gated": ",".join(gated_surfaces(surfaces, guards, form)),
@@ -836,6 +868,15 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         surfaces.add("script-cap")
     if (root / PROVE_RULES_REL).is_file():
         surfaces.add("prove")
+    if (root / SWEEP_CONFIG_REL).is_file():
+        # The pr-sweep surface (issue #838): the tree
+        # carries the sweep's settings file — the tree's
+        # opt-in to the sweep, the declaration the sweep
+        # command itself reads — so the generation stands
+        # the sweep's scheduled workflow beside the checks
+        # workflow. No job stands in the checks workflow:
+        # the sweep is an actor over open PRs, not a check.
+        surfaces.add("pr-sweep")
     if any(
         name.startswith("test_") and name.endswith(".py")
         for _dirpath, filenames in _walk(root)
@@ -1110,6 +1151,7 @@ def build_ci(
     fields = {
         "workflow": WORKFLOW_REL,
         "autorender_workflow": AUTORENDER_WORKFLOW_REL,
+        "sweep_workflow": SWEEP_WORKFLOW_REL,
         "surfaces": ",".join(surfaces),
         "form": "coupled" if form is not None else "published",
         "gated": ",".join(gated),
@@ -1134,6 +1176,19 @@ def build_ci(
                 _read_existing(root / AUTORENDER_WORKFLOW_REL),
             )
         )
+    if "pr-sweep" in surfaces:
+        # The sweep's workflow (issue #838) is managed
+        # whenever the tree carries the sweep's settings —
+        # no flag gates it: the settings file is the opt-in,
+        # and the generation the file earns stands or drifts
+        # with the checks workflow's own discipline.
+        managed.append(
+            (
+                SWEEP_WORKFLOW_REL,
+                render_sweep_workflow(__version__, form),
+                _read_existing(root / SWEEP_WORKFLOW_REL),
+            )
+        )
 
     if check:
         return _check_ci(root, managed, auto_render, renderable, fields, form)
@@ -1150,17 +1205,30 @@ def build_ci(
             "to change. To replace it with a fresh generation, "
             "run `gameright setup ci --force`. Nothing was written."
         )
-        error = "workflow-differs" if differing[0] == WORKFLOW_REL else "autorender-differs"
+        error = (
+            "workflow-differs"
+            if differing[0] == WORKFLOW_REL
+            else "sweep-differs"
+            if differing[0] == SWEEP_WORKFLOW_REL
+            else "autorender-differs"
+        )
         return Found(lines=lines, status="FAIL", fields={**fields, "error": error})
     if all(existing == text for _rel, text, existing in managed):
         lines = [
             f"{WORKFLOW_REL} is already the workflow this tree "
             f"and gameright {__version__} generate — already set up."
         ]
-        if len(managed) > 1:
+        if len(managed) > 1 and any(
+            rel == AUTORENDER_WORKFLOW_REL for rel, _text, _existing in managed
+        ):
             lines.append(
                 f"{AUTORENDER_WORKFLOW_REL} is likewise current — "
                 "the auto-render is set up too."
+            )
+        if any(rel == SWEEP_WORKFLOW_REL for rel, _text, _existing in managed):
+            lines.append(
+                f"{SWEEP_WORKFLOW_REL} is likewise current — "
+                "the PR sweep is set up too."
             )
         if "deps" in surfaces:
             lines.append(DEPS_NOTE)
@@ -1170,6 +1238,8 @@ def build_ci(
             lines.append(BENCHMARK_SUMMARIES_NOTE)
         if "workflows" in surfaces:
             lines.append(WORKFLOWS_NOTE)
+        if "pr-sweep" in surfaces:
+            lines.append(PR_SWEEP_NOTE)
         lines += _unwired_notes(surfaces, form)
         lines += _form_notes(form, gated)
         return Found(lines=lines, status="PASS", fields=fields)
@@ -1224,6 +1294,17 @@ def build_ci(
                 lines.append(WORKFLOWS_NOTE)
             lines += _unwired_notes(surfaces, form)
             lines += _form_notes(form, gated)
+        elif rel == SWEEP_WORKFLOW_REL:
+            lines.append(
+                f"{verb} {SWEEP_WORKFLOW_REL}: on an hourly schedule "
+                "and on manual dispatch it sweeps the repo's open "
+                "pull requests with `gameright status pr-sweep`, "
+                "naming the ones that cannot verify themselves and "
+                "the stalled branches that stand cure-ready "
+                "(settings: .github/pr-sweep.yml):"
+            )
+            lines.append(f"  pr-sweep: {SURFACE_TITLES['pr-sweep']}")
+            lines.append(PR_SWEEP_NOTE)
         else:
             lines.append(
                 f"{verb} {AUTORENDER_WORKFLOW_REL}: on every push to the "
@@ -1292,7 +1373,11 @@ def _check_ci(
                 + "` (without --check) to generate it. Nothing was written."
             )
             error = error or (
-                "workflow-missing" if rel == WORKFLOW_REL else "autorender-missing"
+                "workflow-missing"
+                if rel == WORKFLOW_REL
+                else "sweep-missing"
+                if rel == SWEEP_WORKFLOW_REL
+                else "autorender-missing"
             )
         elif text == "" and existing is not None:
             lines.append(
@@ -1323,7 +1408,11 @@ def _check_ci(
                 "`gameright setup ci --force`. Nothing was written."
             )
             error = error or (
-                "workflow-stale" if rel == WORKFLOW_REL else "autorender-stale"
+                "workflow-stale"
+                if rel == WORKFLOW_REL
+                else "sweep-stale"
+                if rel == SWEEP_WORKFLOW_REL
+                else "autorender-stale"
             )
     if auto_render and not renderable:
         lines.append(
@@ -1338,6 +1427,8 @@ def _check_ci(
         lines.append(BENCHMARK_SUMMARIES_NOTE)
     if "workflows" in fields["surfaces"].split(","):
         lines.append(WORKFLOWS_NOTE)
+    if "pr-sweep" in fields["surfaces"].split(","):
+        lines.append(PR_SWEEP_NOTE)
     lines += _unwired_notes(fields["surfaces"].split(","), form)
     gated_field = fields.get("gated", "")
     lines += _form_notes(
@@ -1417,6 +1508,84 @@ def render_autorender_workflow(
     ]
     return "\n".join(lines) + "\n"
 
+
+
+def render_sweep_workflow(
+    version: str, form: CoupledForm | None = None
+) -> str:
+    """The PR-sweep workflow text, as `version` generates it
+    (issue #838).
+
+    The sweep's own workflow, standing beside the checks
+    workflow for a tree that carries the sweep's settings
+    file: the text is the same for every tree of a form —
+    what the sweep judges stands in the command and the
+    tree's settings (.github/pr-sweep.yml, read from the
+    checked-out tree at run time), so the file only fixes
+    the triggers (an hourly schedule and manual dispatch:
+    triggers no commit message can suppress), the least
+    permissions the acts need, the install in the tree's
+    form, and the invocation. The install is the checks
+    jobs' own (issue #392): the latest published gameright
+    at run time, its version reported before the sweep
+    runs — so the workflow earns its first green at the
+    first release that carries the sweep command, and
+    every run names the version it swept with.
+    """
+    lines = [
+        f"# Generated by `gameright setup ci` (gameright {version}): the",
+        "# PR-verification sweep's workflow. Generated once, owned",
+        "# thereafter — edit freely. `gameright setup ci --check` reports",
+        "# the drift from a fresh generation; `--force` regenerates it.",
+        "#",
+        "# A pull request that cannot verify itself names itself",
+        "# (issue #838): a suppression directive in a head commit's",
+        "# message suppresses every workflow run for the push, and the",
+        "# suppressed pull request still reads MERGEABLE/CLEAN. So the",
+        "# sweep runs on a schedule and on manual dispatch — triggers no",
+        "# commit message can reach — and reads the open pull requests",
+        "# through the API: a head at zero check runs past its grace",
+        "# window, or a head whose message carries a directive, gets a",
+        "# named block comment and the block label (settings:",
+        "# .github/pr-sweep.yml). The same pass reads head movement: a",
+        "# conflicted or unverifiable non-draft head that has not moved",
+        "# within the cure window is named cure-ready for a cure worker,",
+        "# the owner's activity notwithstanding. The sweep uses only",
+        "# the built-in GITHUB_TOKEN, and never checks out or runs code",
+        "# from a pull request.",
+        "name: GameRight PR sweep",
+        "",
+        "on:",
+        "  schedule:",
+        '    - cron: "15 * * * *"',
+        "  workflow_dispatch:",
+        "    inputs:",
+        "      dry_run:",
+        '        description: "Only print what the sweep would do (true or false)"',
+        '        default: "false"',
+        "",
+        "permissions: {}",
+        "",
+        "# Serialize runs: two sweeps never act on the same repo at once.",
+        "concurrency:",
+        "  group: gameright-pr-sweep",
+        "  cancel-in-progress: false",
+        "",
+        "jobs:",
+        "  sweep:",
+        "    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'",
+        "    permissions:",
+        "      contents: read",
+        "      issues: write",
+        "      pull-requests: read",
+        "      checks: read",
+        *_job_setup_steps(form),
+        "      - name: Sweep the open pull requests",
+        "        env:",
+        "          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+        *_run_lines("gameright status pr-sweep"),
+    ]
+    return "\n".join(lines) + "\n"
 
 
 def _changed_paths(root: Path) -> list[str] | None:
