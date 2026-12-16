@@ -102,6 +102,18 @@
     ]
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/cideviations.py",
+    "bytes": 19483,
+    "raises": [
+      {
+        "from": null,
+        "to": 19483,
+        "reason": "Issue #846: the declared-deviation mechanism \u2014 the new cideviations module (the declaration read, the workflow block machinery, the deviated judgement) and its witness suite are the fix itself, and cisetup grows by the check's integration",
+        "issue": "#846"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/ciform.py",
     "bytes": 14470,
     "raises": [
@@ -133,7 +145,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 97704,
+    "bytes": 100275,
     "raises": [
       {
         "from": 36981,
@@ -266,6 +278,12 @@
         "to": 97704,
         "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
+      },
+      {
+        "from": 97704,
+        "to": 100275,
+        "reason": "Issue #846: the declared-deviation mechanism \u2014 the new cideviations module (the declaration read, the workflow block machinery, the deviated judgement) and its witness suite are the fix itself, and cisetup grows by the check's integration",
+        "issue": "#846"
       }
     ]
   },
@@ -2020,6 +2038,18 @@
         "to": 10705,
         "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
         "issue": "#850"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_cideviations.py",
+    "bytes": 15541,
+    "raises": [
+      {
+        "from": null,
+        "to": 15541,
+        "reason": "Issue #846: the declared-deviation mechanism \u2014 the new cideviations module (the declaration read, the workflow block machinery, the deviated judgement) and its witness suite are the fix itself, and cisetup grows by the check's integration",
+        "issue": "#846"
       }
     ]
   },
