@@ -586,6 +586,21 @@ items:
         self.assertEqual(section["done"], 1)
         self.assertEqual(section["holding_pen"], {"items": 1, "done": 0})
 
+    def test_partial_read_names_the_reads_coverage_not_existence(self):
+        # Issue #876: the degradation names the read's failure
+        # to cover the citation — never the issue's existence,
+        # the wording that once sent readers to check data that
+        # was right.
+        states = dict(DERIVE_STATES)
+        del states[14]
+        section, problem = roadmap_summary(
+            DERIVE_ROADMAP_SOURCE, self.TODAY, states
+        )
+        self.assertEqual(problem, "")
+        reason = section["derivation"]["reason"]
+        self.assertIn("the read failed to cover them", reason)
+        self.assertNotIn("may not exist", reason)
+
     def test_also_cites_extend_the_citation_set(self):
         source = """\
 milestones:
@@ -954,6 +969,45 @@ def github_gh(api=None):
     )
 
 
+class WindowedGhApi(FakeGhApi):
+    """FakeGhApi with a real list window: a `gh ... list` call
+    answers only the newest ``--limit`` records, exactly as the
+    real CLI does — the shape issue #876's silent truncation
+    wore. ``limits`` records the window each list call was made
+    with, per verb."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.limits = {}
+
+    def __call__(self, *args):
+        if args[0] not in ("issue", "pr"):
+            return super().__call__(*args)
+        self.calls.append(args)
+        verb = args[0]
+        repo = args[args.index("--repo") + 1]
+        if (verb, repo) in self.fail:
+            return None
+        limit = int(args[args.index("--limit") + 1])
+        self.limits.setdefault(verb, []).append(limit)
+        data = (self.issues if verb == "issue" else self.prs).get(repo, [])
+        newest = sorted(data, key=lambda r: r["number"], reverse=True)
+        return json.dumps(newest[:limit])
+
+
+class EndlessGh(FakeGh):
+    """A gh whose list reads always fill the window exactly,
+    however wide it grows — the read can never prove itself
+    whole."""
+
+    def __call__(self, *args):
+        if args[0] not in ("issue", "pr"):
+            return super().__call__(*args)
+        self.calls.append(args)
+        limit = int(args[args.index("--limit") + 1])
+        return json.dumps([issue(n) for n in range(1, limit + 1)])
+
+
 class GithubRoadmapTests(unittest.TestCase):
     """Issue #216: with `read: github` the roadmap comes from the
     repo's default branch on GitHub — a stale local checkout
@@ -1275,6 +1329,92 @@ class PacketDerivationTests(unittest.TestCase):
         )
 
 
+WINDOW_ROADMAP_SOURCE = """\
+milestones:
+  M1: Core
+
+items:
+  - id: old-piece
+    title: Old piece
+    milestone: M1
+    issue: 3
+    status: planned
+  - id: new-piece
+    title: New piece
+    milestone: M1
+    issue: 1005
+    status: planned
+"""
+
+
+class PacketWindowTests(unittest.TestCase):
+    """Issue #876: the repo read's list window. A `gh` list
+    call answers the newest `--limit` records; the packet's
+    read once stood on a single 1000-record window, so on a
+    repo past 1000 issues every older cited issue was silently
+    absent from the board and the roadmap derivation degraded
+    as though the issue did not exist. The read now grows its
+    window until a short read proves the set whole — and a
+    window that never comes back short is a problem, never a
+    partial board."""
+
+    def setUp(self):
+        self.tmp, self.root = make_tree()
+        self.addCleanup(self.tmp.cleanup)
+        seed_state(self.root, {"default": {"acme/widgets": T0}})
+
+    def _write_config(self, text):
+        (self.root / "design").mkdir(exist_ok=True)
+        (self.root / "design" / "status.yaml").write_text(
+            text, encoding="utf-8"
+        )
+
+    def test_cited_issue_beyond_the_list_window_is_still_read(self):
+        # 1005 issues: the opening window (1000) surfaces only
+        # #6..#1005, so old-piece's citation (#3, closed) stands
+        # below the window's floor on the first read.
+        board = [
+            issue(n, state="CLOSED", closed="2026-01-11T00:00:00Z")
+            if n == 3 else issue(n)
+            for n in range(1, 1006)
+        ]
+        gh = WindowedGhApi(
+            issues={"acme/widgets": board},
+            prs={"acme/widgets": []},
+            api=github_api(WINDOW_ROADMAP_SOURCE),
+        )
+        self._write_config("read: github\n")
+        found, packet = run_packet(
+            self.root, gh, repos_override=["acme/widgets"]
+        )
+        self.assertEqual(found.status, "PASS")
+        (section,) = packet["repos"]
+        roadmap = section["roadmap"]
+        self.assertEqual(
+            roadmap["derivation"],
+            {"state": "live", "changed": ["old-piece"]},
+        )
+        self.assertEqual(roadmap["done"], 1)
+        self.assertEqual(roadmap["total"], 2)
+        # The window grew: the first read filled it exactly, so
+        # the read was made again with a wider window, and the
+        # section's counts stand on the whole set.
+        self.assertEqual(gh.limits["issue"], [1000, 4000])
+        self.assertEqual(section["issues"]["remaining_open"], 1004)
+
+    def test_window_that_never_comes_back_short_is_a_problem(self):
+        gh = EndlessGh()
+        with mock.patch.object(found, "_gh", gh), mock.patch.object(
+            statuspacket, "_gh_on_path", lambda: True
+        ), mock.patch.object(statuspacket, "_LIST_WINDOW_CEILING", 4000):
+            _section, problem, states = statuspacket._read_repo(
+                "acme/widgets", None
+            )
+        self.assertIn("still fills a 4000-record window", problem)
+        self.assertIn("cannot prove it covers the repo whole", problem)
+        self.assertEqual(states, {})
+
+
 CONFIG = """\
 mode: rolling
 repos:
@@ -1451,9 +1591,15 @@ class ConfigExampleTests(unittest.TestCase):
         self.assertEqual(list(config.requesters), ["hub"])
         hub = config.requesters["hub"]
         self.assertEqual(hub.mode, "")
-        self.assertEqual(
-            hub.repos, ["acme/widgets", "acme/gadgets"]
-        )
+        # The example's hub profile declares no repos
+        # either (its repos line paid for pr-sweep's
+        # about entry, issue #838); a profile's pool —
+        # a flow list standing on a single line — is
+        # stated in words on the about output's
+        # requesters line and carried in full by the
+        # manual's worked config, and the watch below
+        # resolves to the empty pool it leaves.
+        self.assertEqual(hub.repos, [])
         # The example declares no checkouts (its block
         # paid for verify-check's about entry, issue
         # #526 slice 4); the checkouts: shape is stated

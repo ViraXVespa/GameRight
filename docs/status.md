@@ -32,17 +32,18 @@ style, two-space indents, no YAML library involved:
 ```yaml
 requesters:
   hub:
-    repos: [acme/widgets, acme/gadgets]
 ```
 
 This is the same example `gameright status about` prints, from
 the one copy the tool itself carries; a test runs it through the
 config parser, so the block cannot drift from the shape the tool
-accepts. (The pool here stands as a flow list on a single line,
-which the parser carries — what it does not carry is a flow
-list folded over two lines. The example declares no top-level
-`repos:` pool; that shape stands in words in the key list
-below.)
+accepts. (The example declares the hub profile alone: what a
+profile may declare — its mode, its read, and its pool, the
+pool as a flow list on a single line, which the parser
+carries, never folded over two lines — stands in words in the
+key list below, and the worked config further down carries a
+profile's full shape. The example declares no top-level
+`repos:` pool either; that shape stands in words there too.)
 
 A tree that reads roadmaps from local checkouts declares them
 under `checkouts:` — a map of repo to the checkout's path, an
@@ -2263,6 +2264,30 @@ reason named — red (the failing runs named),
 unsettled, conflicting, draft, or an unread half,
 which certifies nothing.
 
+Every run in the payload is accounted for (issue
+#898). The lift from the raw payload is an explicit
+projection, and a run it cannot attribute is named
+on the verdict as a loss, with its reason: a record
+that is not a check-run object, or carries no name,
+is misshapen; a run carrying a head that is not the
+PR read's head is a head mismatch — evidence about
+another head, neither judged as this one's nor
+dropped in silence (the lifted `head_sha` is spent
+on this attribution); a run with no readable
+`started_at` the cluster rule cannot place beside
+the stamped runs of its name is unseparable. A
+superseded run is no loss — its cluster's standing
+run represents it, by the dedupe rule above. A
+verdict computed over losses states the partial
+read on its face and does not certify: the state
+reads `partial-read`, NOT MERGEABLE, with the
+remedy (re-read the check state for the PR's head
+and re-run) — the read never reads cleaner than
+its evidence. The sweep's per-head read inherits
+the accounting: a head whose runs could not be
+attributed reads `partial`, never `empty`, so no
+cure is named over an unattributed read.
+
 The verdict also carries a body scan (issue #787)
 over the PR read's own text — the body, and the
 comments where the read carries them. Twice on the
@@ -2308,3 +2333,64 @@ verify-and-merge must stand bundled, naming the
 command and the canonical read, and the refusal with
 its symptom must stand on the command's own surface,
 so neither surface can retire it by deletion.
+
+## The sweep: `gameright status pr-sweep`
+
+Where `pr-verify` judges one PR from handed reads, the
+sweep (issue #838) walks a repo's open PRs itself and
+acts on the ones that cannot verify themselves. It is
+the in-repo successor to DepthDriver's local
+`tools/pr_sweep.py` — one of the placeholders the
+homebrew census denominated — shipped in coupled
+form: the command, plus the generated workflow that
+runs it (a tree carrying the sweep's settings file,
+`.github/pr-sweep.yml`, earns
+`.github/workflows/gameright-pr-sweep.yml` from
+`setup ci`: an hourly schedule and manual dispatch —
+triggers no commit message can suppress).
+
+Two legs, and a second axis beside them, carried over
+from the placeholder's proven design. A non-draft
+head at **zero check runs past the grace window**
+blocks, whatever the cause: a suppression directive
+in a head commit's message suppresses every workflow
+run for the push, and the suppressed PR still reads
+MERGEABLE/CLEAN. The second leg names the cause when
+the message is it: the head commit's message is
+scanned for a CI-suppression directive, matched
+structurally — the directive forms are assembled
+from fragments at runtime, so the literal directive
+stands nowhere in the tool, its tests, or any tree
+carrying the guard. A finding posts a named block
+comment and applies the block label (a hard stop for
+merging); the block lifts when a later head's check
+runs judge settled and green under the same union
+verdict `pr-verify` derives (issue #865) — each
+head's whole check-run read is judged per check
+suite, a settled failure dominating a disagreeing
+green, so a green run set aside beside a failure
+never lifts the block, and a judged run still in
+flight holds it as a wait. The cure axis reads head
+movement: a conflicted (or zero-runs past grace)
+non-draft head that has not moved within the cure
+window is named **cure-ready** — its head's last
+movement time on its face, the cure label on the PR —
+for a cure worker under the standing claim machinery;
+the sweep denominates and dispatches nothing itself,
+and the naming lifts when the head moves or the
+stall clears.
+
+State lives on the PR itself: the labels, and hidden
+markers inside the sweep's own comments — only its
+own (bot) comments count, so a repeat pass over an
+unchanged head changes nothing, and a label standing
+without the sweep's comment under it is a person's
+act, never the sweep's to lift. Settings stand in
+`.github/pr-sweep.yml` (the block and cure labels,
+the grace and cure windows); a tree without the file
+sweeps under the defaults. The sweep reads and acts
+through the GitHub API with the run's token
+(`GITHUB_TOKEN`, else `GH_TOKEN`); the repo is
+`--repo` or `GITHUB_REPOSITORY`. `--dry-run` prints
+the pass and changes nothing. Over MCP it classifies
+as a **write**.

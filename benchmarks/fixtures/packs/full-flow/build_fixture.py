@@ -268,7 +268,7 @@ keeper tends them all.
 
 CHANGELOG_MD = """# Changelog
 
-## 0.3.1
+## 1.3.2
 
 The harbour clock learned the night slack, and the chart
 table took its soundings.
@@ -330,7 +330,7 @@ def build(target: Path) -> dict:
     _write(target, "README.md", README_MD)
     _write(target, "CHANGELOG.md", CHANGELOG_MD)
     _write(target, "changelog/mode", "mode: pooled\n")
-    _write(target, "changelog/unreleased/0.3.2-standing-fix.md",
+    _write(target, "changelog/unreleased/1.3.3-standing-fix.md",
            STANDING_FIX)
     _write(target, "design/flow.yaml", FLOW_YAML)
     _write(target, "design/code-map.md", CODE_MAP_MD)
@@ -408,7 +408,7 @@ def verify(target: Path) -> list[str]:
           set(capped) == {"src/signals.py"})
     pool = list((target / "changelog/unreleased").glob("*.md"))
     check("the pool carries the one standing fix entry",
-          len(pool) == 1 and pool[0].name == "0.3.2-standing-fix.md")
+          len(pool) == 1 and pool[0].name == "1.3.3-standing-fix.md")
     check("no verdict ledger stands yet",
           not (target / "design/prove-ledger.jsonl").exists())
     check("no flow run stands yet",

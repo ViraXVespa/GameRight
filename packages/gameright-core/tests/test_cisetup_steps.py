@@ -90,7 +90,8 @@ WORK_STEP_CLASSES = {
     "gameright prove file-cap": 60,  # walks every file under the code roots
     "gameright prove script-cap": 30,
     "gameright prove prove": 60,  # selects from the diff, then runs the selected checks
-    "gameright prove affected-tests": 600,  # selects from the diff, then runs the selected tests themselves
+    "gameright prove affected-tests --help": 5,  # the affected-tests job's carry probe (issue #897): one --help against the installed build
+    "gameright prove affected-tests --root": 600,  # selects from the diff, then runs the selected tests themselves
     "gameright.core.cisetup autorender": 60,  # renders, then a git commit/push
     "prove-tree-venv": 600,  # the prove job's registry-divergence fallback (issue #502): a venv build, a full tree install, then the umbrella again
 }

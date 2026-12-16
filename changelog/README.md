@@ -198,7 +198,31 @@ sequential repo, if a new entry's claimed filename is not the chain's
 next step; the failure states the expected filename. A sequential
 entry under its versionless working name claims no step, so the
 check judges it by its position-to-be and prints that position
-instead. The same check
+instead.
+
+**Witnessing a change to the judge.** The check's verdict depends
+on the gather — the diff, the base ref's pool, the working tree's
+pool — as much as on the check itself, so a change that touches
+the gather (`gather_changeset`, the base pool read), the entry
+parse rules (`parse_entry`, `load_entries`), or the check
+(`check_changeset` and its shape judges) carries gather-level
+witnesses for the shapes it moves: a real git repo, the shape
+landed on a branch, the verdict read from `gather_changeset` +
+`check_changeset` over the branch diff — never a hand-built
+change set alone (issue #874; the seam where #860 and #859
+landed without meeting, and their interaction shipped unseen as
+#861 and #863). The witnesses stand in
+`test_changelog_gather_witnesses.py` (the entry, release, and
+correction shapes) and `test_changelog_landing.py` (the
+assignment shape). A change that alters the parse rules
+additionally runs the standing-pool shapes written under the
+previous rules — the corpus the new strictness meets at its
+first consumer read — which stand in the witnesses'
+previous-rules corpus; a verdict there that moves is a decision
+made in the open, in the change that moves it, never a surprise
+in a consumer's CI.
+
+The same check
 runs as an **audit on pushes to main that did not arrive through a
 PR**: a push whose changes arrive without their entry fails CI on main
 and opens a tracking issue naming the push; a follow-up PR adding the

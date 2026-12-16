@@ -51,6 +51,22 @@ diff-driven jobs on the same terms: its selection reads the
 change set against the base ref, so it runs on PRs only —
 beside manual dispatch in the published form.
 
+The published form carries one more step the other jobs do
+not (issue #897): a carry probe between the version report
+and the base fetch, asking the installed build whether it
+carries the selection command at all. The command entered
+the tree ahead of the release that carries it, and the job
+installs the latest published build — so until that release
+publishes, an unprobed run step dies on argument parsing,
+in seconds, on every PR. The probe names the stand-down on
+the job's face (the log, a warning annotation, the step
+summary) and the fetch and run steps stand down on its
+output; the first run whose installed release carries the
+command runs the selection with no further change — the
+surface activates with its release. The coupled form needs
+no probe: its install is the tree itself, which carries
+the command by construction.
+
 The prove job alone carries a second step past its check
 (issue #502): the registry-divergence fallback emitted by
 :mod:`gameright.core.ciprove`. It is a dependent step, not an
@@ -136,10 +152,10 @@ from .cisteps import (
 # Surface keys in job order, in the workflow and the report.
 SURFACE_ORDER = (
     "changelog", "roadmap", "registry", "code-map", "showcase",
-    "benchmark-summaries",
+    "benchmark-summaries", "baselines",
     "contracts", "load-graph", "routes", "claims", "decisions",
     "gates", "tasks", "file-cap", "script-cap", "deps", "prove",
-    "affected-tests", "workflows",
+    "affected-tests", "workflows", "pr-sweep",
 )
 
 # Surfaces detected and reported but deliberately given no job.
@@ -165,7 +181,23 @@ SURFACE_ORDER = (
 # decision is named wherever it lands — in cisetup's report
 # (DEPS_NOTE, SHOWCASE_NOTE) and in the generated workflow where
 # the job would have stood (NO_JOB_COMMENTS).
-NO_JOB_SURFACES = ("deps", "registry", "showcase", "benchmark-summaries", "workflows")
+# pr-sweep (issue #838): the sweep is not a check on this
+# tree's changes at all — it is a scheduled actor over the
+# repo's open PRs, and it stands in its own generated
+# workflow (.github/workflows/gameright-pr-sweep.yml,
+# rendered by cisetup beside this one), so no job for it
+# stands here either.
+# baselines (issue #873): the prove size baselines are
+# derived global state — each is a pure function of the
+# landed tree's measurements and its recorded claims — so
+# they are re-derived at landing by the auto-render, and
+# PR-time checks judge a change against the base's
+# baselines plus the change's own claims (the checks'
+# --change-base form), never against a branch-banked copy.
+# A PR-time job taxing a change for its branch copy's
+# freshness would tax every landing's movement on every
+# open branch — the churn this surface exists to end.
+NO_JOB_SURFACES = ("deps", "registry", "showcase", "benchmark-summaries", "baselines", "workflows", "pr-sweep")
 
 # The comment the generated workflow carries where the deps
 # job would have stood (the scoping, named in place).
@@ -239,13 +271,46 @@ WORKFLOWS_WORKFLOW_COMMENT = [
     "  # the drift read there.",
 ]
 
+# The comment the generated workflow carries where a
+# pr-sweep job would have stood (issue #838): no job
+# sweeps here, because the sweep is a scheduled actor
+# over the repo's open PRs, not a check on a change —
+# it stands in its own generated workflow beside this
+# one, on a schedule no commit message can suppress.
+PR_SWEEP_WORKFLOW_COMMENT = [
+    "  # No pr-sweep job, deliberately (issue #838): the PR-verification",
+    "  # sweep (`gameright status pr-sweep`) is a scheduled actor over",
+    "  # this repo's open pull requests, not a check on a change, so it",
+    "  # stands in its own generated workflow",
+    "  # (.github/workflows/gameright-pr-sweep.yml) on an hourly schedule",
+    "  # and manual dispatch — triggers no commit message can suppress.",
+]
+
+# The comment the generated workflow carries where a
+# baselines job would have stood (issue #873): no job
+# judges the baselines' freshness, because they are
+# derived at landing and PR-time checks judge the change
+# against the base's copies.
+BASELINES_WORKFLOW_COMMENT = [
+    "  # No baselines job, deliberately (issue #873): the prove size",
+    "  # baselines (design/file-cap-baseline.json, design/docs-baseline.json,",
+    "  # design/script-cap-baseline.json) are derived from the landed tree's",
+    "  # measurements and its recorded claims, so no PR-time job taxes a",
+    "  # change for a branch copy's freshness — the change is judged against",
+    "  # the base's baselines plus its own claims (the checks'",
+    "  # --change-base form), and the landing machinery re-derives the",
+    "  # baselines from the landed tree (the auto-render).",
+]
+
 # Where each no-job surface's comment stands in the workflow.
 NO_JOB_COMMENTS = {
     "deps": DEPS_WORKFLOW_COMMENT,
     "registry": REGISTRY_WORKFLOW_COMMENT,
     "showcase": SHOWCASE_WORKFLOW_COMMENT,
     "benchmark-summaries": BENCHMARK_SUMMARIES_WORKFLOW_COMMENT,
+    "baselines": BASELINES_WORKFLOW_COMMENT,
     "workflows": WORKFLOWS_WORKFLOW_COMMENT,
+    "pr-sweep": PR_SWEEP_WORKFLOW_COMMENT,
 }
 
 
@@ -542,7 +607,9 @@ def _changelog_job(form: CoupledForm | None = None) -> list[str]:
 
 
 def _prove_job(
-    form: CoupledForm | None = None, baseline_base: str | None = None
+    form: CoupledForm | None = None,
+    baseline_base: str | None = None,
+    change_base: str | None = None,
 ) -> list[str]:
     # The changelog job's shape: the umbrella is diff-driven,
     # so it reads the range against the fetched base ref. The
@@ -580,6 +647,7 @@ def _prove_job(
                     if baseline_base
                     else ""
                 )
+                + (f" --change-base {change_base}" if change_base else "")
             ),
         ]
     return [
@@ -596,8 +664,58 @@ def _prove_job(
             "gameright prove prove --root . "
             '--range "$BASE_REF...HEAD"'
             + (f" --baseline-base {baseline_base}" if baseline_base else "")
+            + (f" --change-base {change_base}" if change_base else "")
         ),
         *_prove_fallback_step(),
+    ]
+
+
+# The condition the published affected-tests job's fetch
+# and run steps carry: they stand only when the carry probe
+# found the selection command in the installed build.
+_AFFECTED_TESTS_CARRIED_IF = (
+    "        if: steps.affected_tests_carry.outputs.carried == 'true'"
+)
+
+
+def _affected_tests_carry_step() -> list[str]:
+    # The carry probe (issue #897): the selection command
+    # stands in the tree ahead of the release that carries
+    # it, and the published form installs the latest
+    # published build — so until that release publishes, the
+    # run step would die on argument parsing, in seconds, on
+    # every PR, a standing red that teaches its readers to
+    # ignore reds. The probe asks the installed build the
+    # very question the run would answer — the command's own
+    # --help, against the very install the version report
+    # just named — and on a build without the command it
+    # names the stand-down on the job's face: the log, a
+    # warning annotation, and the step summary carry the
+    # installed build, the missing command, and this issue.
+    # The step itself passes either way; the fetch and run
+    # steps stand down on its output. The first run whose
+    # installed release carries the command runs the
+    # selection with no further change: the surface
+    # activates with its release.
+    script = "\n".join(
+        [
+            "if gameright prove affected-tests --help >/dev/null 2>&1; then",
+            '  echo "carried=true" >> "$GITHUB_OUTPUT"',
+            '  echo "The installed build ($(gameright --version)) carries prove affected-tests: the selection runs below."',
+            "else",
+            '  echo "carried=false" >> "$GITHUB_OUTPUT"',
+            '  echo "::warning::affected-tests stands down: the installed build ($(gameright --version)) does not carry prove affected-tests yet (issue #897) — the selection does not run on this change."',
+            "  {",
+            '    echo "## affected-tests: standing down"',
+            '    echo "The build this job installed at run time — $(gameright --version), the latest published release, named in the version report above — does not carry \\`prove affected-tests\\` yet: the command stands in the tree, ahead of the release that carries it, so the selection cannot run and does not pretend to. The job activates itself, with no further change, on the first run whose installed release carries the command (issue #897)."',
+            '  } >> "$GITHUB_STEP_SUMMARY"',
+            "fi",
+        ]
+    )
+    return [
+        "      - name: Ask the installed build whether it carries the selection",
+        "        id: affected_tests_carry",
+        *_run_lines(script),
     ]
 
 
@@ -637,12 +755,23 @@ def _affected_tests_job(form: CoupledForm | None = None) -> list[str]:
                 '--base "$BASE_REF" --pr --run'
             ),
         ]
+    # The published form carries the carry probe (issue
+    # #897, _affected_tests_carry_step): the fetch and the
+    # run stand down on its verdict, so a build without the
+    # command ends the job at the probe's named stand-down
+    # instead of at the run's argument parsing. The coupled
+    # form above needs no probe: its install is the tree
+    # itself, which carries the command by construction.
+    fetch = _fetch_base_step(with_tags=False)
+    fetch = [fetch[0], _AFFECTED_TESTS_CARRIED_IF, *fetch[1:]]
     return [
         "  affected-tests:",
         "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
         *_job_setup_steps(),
-        *_fetch_base_step(with_tags=False),
+        *_affected_tests_carry_step(),
+        *fetch,
         "      - name: Run the affected tests",
+        _AFFECTED_TESTS_CARRIED_IF,
         "        env:",
         "          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}",
         *_run_lines(
@@ -892,12 +1021,39 @@ def _common_baseline_base(
     return refs.pop() if len(refs) == 1 else None
 
 
+# The checks that take --change-base (issue #873) are the
+# baseline-base checks themselves: the same three size
+# baselines, judged as a change against the ref's copies.
+CHANGE_BASE_CHECKS = BASELINE_BASE_CHECKS
+
+
+def _common_change_base(
+    change_bases: dict[str, str] | None, surfaces: list[str]
+) -> str | None:
+    """The one ref every baseline check among ``surfaces``
+    declares as its change base, or None — _common_baseline_base's
+    rule for the change judgement (issue #873): the prove job
+    carries a single --change-base flag only where the
+    declarations agree; differing per-check refs ride the
+    umbrella's own ruleset read instead."""
+    if not change_bases:
+        return None
+    refs = {
+        change_bases[key]
+        for key in CHANGE_BASE_CHECKS
+        if key in change_bases
+        and (key in surfaces or (key == "docs-size" and "prove" in surfaces))
+    }
+    return refs.pop() if len(refs) == 1 else None
+
+
 def render_workflow(
     surfaces: list[str],
     version: str,
     form: CoupledForm | None = None,
     guards: frozenset[str] = frozenset(),
     baseline_bases: dict[str, str] | None = None,
+    change_bases: dict[str, str] | None = None,
 ) -> str:
     """The workflow text for a surface set, as `version` generates it.
 
@@ -953,7 +1109,9 @@ def render_workflow(
             lines += _changelog_job(form)
         elif key == "prove":
             lines += _prove_job(
-                form, _common_baseline_base(baseline_bases, surfaces)
+                form,
+                _common_baseline_base(baseline_bases, surfaces),
+                _common_change_base(change_bases, surfaces),
             )
         elif key == "affected-tests":
             lines += _affected_tests_job(form)
@@ -964,8 +1122,15 @@ def render_workflow(
                 if key in _PLAIN_BASELINE_CHECKS
                 else None
             )
+            change = (
+                (change_bases or {}).get(key)
+                if key in _PLAIN_BASELINE_CHECKS
+                else None
+            )
             if base:
                 command = f"{command} --baseline-base {base}"
+            if change:
+                command = f"{command} --change-base {change}"
             lines += _plain_job(
                 job,
                 step_name,
@@ -973,7 +1138,7 @@ def render_workflow(
                 form,
                 guards,
                 board_read=board_read,
-                full_history=bool(base),
+                full_history=bool(base or change),
             )
         lines.append("")
     return "\n".join(lines).rstrip("\n") + "\n"

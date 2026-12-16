@@ -593,7 +593,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 20170,
+    "bytes": 21100,
     "raises": [
       {
         "from": null,
@@ -660,6 +660,12 @@
         "to": 20170,
         "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
         "issue": "#856"
+      },
+      {
+        "from": 20170,
+        "to": 21100,
+        "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
+        "issue": "#838"
       }
     ]
   },
@@ -857,7 +863,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 108053,
+    "bytes": 112117,
     "raises": [
       {
         "from": 63392,
@@ -978,6 +984,18 @@
         "to": 108053,
         "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
         "issue": "#743"
+      },
+      {
+        "from": 108053,
+        "to": 110986,
+        "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
+        "issue": "#838"
+      },
+      {
+        "from": 110986,
+        "to": 112117,
+        "reason": "Issue #898: the pr-verify projection and its losses grow statusprjudge.py (new over the cap), statusprverdict.py, statusprsweep.py, the pr-verify witnesses in test_statusprverify.py, and the status manual's pr-verify section \u2014 the build itself",
+        "issue": "#898"
       }
     ]
   },

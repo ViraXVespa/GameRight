@@ -7,6 +7,12 @@ and passes only on the state its name claims — no
 vacuous pass over an unread or unsettled half.
 Both verdicts carry the body-scan section (issue
 #787, ``statusprscan``): it flags, never moves state.
+The merge verdict also carries the projection's
+losses (issue #898): runs in the raw payload the
+projection could not attribute, named with their
+reasons — and a verdict computed over losses does
+not certify, so the read never reads cleaner than
+its evidence.
 """
 from __future__ import annotations
 
@@ -36,9 +42,67 @@ def _describe(fact: dict) -> str:
     return text
 
 
+def _describe_loss(loss: dict) -> str:
+    """One projection loss's identity, as the verdict
+    names it: the run's name with its run and suite
+    where the record carries them, else the record's
+    place in the payload."""
+    if loss.get("name"):
+        text = loss["name"]
+        if loss.get("run_id") is not None:
+            text += f" (run {loss['run_id']}"
+            if loss.get("suite") is not None:
+                text += f", suite {loss['suite']}"
+            text += ")"
+        elif loss.get("suite") is not None:
+            text += f" (suite {loss['suite']})"
+        return text
+    if loss.get("run_id") is not None:
+        return f"the run record carrying run id {loss['run_id']}"
+    return f"the run record at position {loss.get('position')}"
+
+
+def _loss_line(loss: dict, head_sha: str | None) -> str:
+    """One loss stated in plain words, with the
+    reason it could not be attributed."""
+    named = _describe_loss(loss)
+    if loss["reason"] == "head-mismatch":
+        return (
+            f"PR verify: a run in the read was not judged — "
+            f"{named} carries head_sha {loss['head_sha']}, where "
+            f"the PR read's head stands {head_sha}: the two reads "
+            f"cover different heads for this run. It is named as "
+            f"a loss — not judged as this head's evidence, and "
+            f"not dropped in silence."
+        )
+    if loss["reason"] == "unseparable":
+        return (
+            f"PR verify: a run in the read was not judged — "
+            f"{named} carries no readable started_at, so the "
+            f"cluster rule cannot place it beside the stamped "
+            f"runs of its name. It is named as a loss — not "
+            f"judged, and not dropped in silence."
+        )
+    if loss.get("name") is None and loss.get("run_id") is not None:
+        detail = "carries no name — there is no check to attribute it to"
+    elif loss.get("name") is None:
+        detail = (
+            "is not a check-run object — it carries no name, "
+            "status or head to attribute"
+        )
+    else:
+        detail = "could not be read as a check run"
+    return (
+        f"PR verify: a run record in the read was not judged — "
+        f"{named} {detail}. It is named as a loss, never "
+        f"fabricated into a verdict."
+    )
+
+
 def merge_verdict(kept: list[dict], pr: dict | None,
                   scan_lines=None, scan_fields=None,
-                  contests=None) -> Found:
+                  contests=None, losses=None) -> Found:
+    losses = list(losses or [])
     if pr is not None and pr["state"] == "closed":
         # Closed without a merge instant (the merged
         # case is the landing verdict, judged before
@@ -57,6 +121,8 @@ def merge_verdict(kept: list[dict], pr: dict | None,
                     "contested": sorted(
                         contest["name"] for contest in (contests or [])
                     ),
+                    "losses": [_describe_loss(loss) for loss in losses],
+                    "lost_runs": len(losses),
                     **(scan_fields or {})},
         )
     lines: list[str] = []
@@ -76,13 +142,24 @@ def merge_verdict(kept: list[dict], pr: dict | None,
         "contested": sorted(
             contest["name"] for contest in (contests or [])
         ),
+        "losses": [_describe_loss(loss) for loss in losses],
+        "lost_runs": len(losses),
     }
     if pr is not None:
         fields["mergeable_state"] = pr["mergeable_state"]
     # The check half, stated on its own before the
     # conjunction — the verdict never folds the two
     # halves into one colour.
-    if not kept:
+    if not kept and losses:
+        check_state = "partial"
+        lines.append(
+            f"PR verify: the check-runs read carries "
+            f"{len(losses)} run(s) but none could be attributed "
+            "to this head — an unattributable read is not a "
+            "state, and nothing is concluded from it; the "
+            "losses are named below."
+        )
+    elif not kept:
         check_state = "empty"
         lines.append(
             "PR verify: the check-runs read carries no runs — an "
@@ -134,6 +211,24 @@ def merge_verdict(kept: list[dict], pr: dict | None,
             f"dominates: the newest cluster alone never carries "
             f"a name over a failure standing in another suite."
         )
+    # The projection's losses (issue #898): every run
+    # in the raw payload is accounted for — judged,
+    # set aside in a contest named above, superseded
+    # by its cluster's standing run, or named here
+    # with the reason it could not be attributed. A
+    # verdict computed over losses says so on its
+    # face; the conjunction below does not certify it.
+    for loss in losses:
+        lines.append(
+            _loss_line(loss, pr["head_sha"] if pr is not None else None)
+        )
+    if losses and kept:
+        lines.append(
+            f"PR verify: the judged half above rests on a partial "
+            f"read — {len(losses)} run(s) in the payload could "
+            "not be attributed and stand named as losses; the "
+            "verdict does not read cleaner than that evidence."
+        )
     if pr is not None and pr["head_sha"] and kept:
         shas = {fact["head_sha"] for fact in kept if fact["head_sha"]}
         if shas and pr["head_sha"] not in shas:
@@ -181,8 +276,10 @@ def merge_verdict(kept: list[dict], pr: dict | None,
         )
     # The body-scan section (issue #787).
     lines.extend(scan_lines or [])
-    # The conjunction.
-    if check_state == "green" and mergeable == "mergeable":
+    # The conjunction. Losses bar the pass outright:
+    # a verdict computed over a partial read does not
+    # certify, however green the judged half stands.
+    if check_state == "green" and mergeable == "mergeable" and not losses:
         state = "mergeable"
         lines.append(
             "PR verify: MERGEABLE — settled green and mergeable; "
@@ -201,6 +298,17 @@ def merge_verdict(kept: list[dict], pr: dict | None,
     elif mergeable == "draft":
         state = "draft"
         lines.append("PR verify: NOT MERGEABLE — the PR is a draft.")
+        status = "FAIL"
+    elif losses:
+        state = "partial-read"
+        lines.append(
+            "PR verify: NOT MERGEABLE — the check read was "
+            "partial: run(s) in the payload could not be "
+            "attributed, named above as losses, so this verdict "
+            "certifies no half of the read; re-read the check "
+            "state for the PR's head through get_check_runs "
+            "and re-run."
+        )
         status = "FAIL"
     elif check_state == "empty" and mergeable != "conflicting":
         state = "empty-read"

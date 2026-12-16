@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 147 commands · sha256: 7f27eb98f06abbfb4a64fbf2fb6ff693ca005ba74903b75d56705ff3a9d98689 -->
+<!-- producer: gameright 0.3.2 · registry: 153 commands · sha256: cc7f392730c37ac6bcc19452f4e07564d18556a8e7344fc0dbdc22a1010b43b9 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -12,7 +12,7 @@
 <div class="wrap">
 <h1>GameRight</h1>
 <p class="tagline">The design-doc system, with a harness around it</p>
-<p class="meta">Version 0.3.2 · 147 commands in 13 departments · every card on this floor is generated from the command registry's own catalog, so nothing here can promise a command the tool does not have.</p>
+<p class="meta">Version 0.3.2 · 153 commands in 13 departments · every card on this floor is generated from the command registry's own catalog, so nothing here can promise a command the tool does not have.</p>
 </div>
 </header>
 <main>
@@ -23,19 +23,19 @@
 <p class="visitor">My agent re-reads the whole project every session and burns my tokens on context.</p>
 <p>The agent asks for the one thing it needs instead of reading the tree: short-output lookup commands return a declaration, a route card, a size table — never a file dump — and the context command assembles one bounded packet for an area, from the tree&#x27;s own routes, code map and docs.</p>
 <p class="proof"><strong>Proof status</strong> — The design goal, stated as a goal: outputs are short by contract and packets are bounded by construction. A benchmark program is turning the saving into a published number; until it lands, this floor claims the mechanism, not a figure.</p>
-<div class="depts"><a href="look.html">look — 11 commands</a>
-<a href="flow.html">flow — 7 commands</a></div>
+<div class="depts"><a href="look.html">look — 12 commands</a>
+<a href="flow.html">flow — 8 commands</a></div>
 </section>
 <section class="situation">
 <p class="visitor">The agent says it&#x27;s done and I can&#x27;t verify what actually changed.</p>
 <p>Proof is a command, not a claim. The prove group runs the checks a change set needs and ends in one verdict; the shot and img groups produce evidence a reviewer can open — screenshots, pixel diffs, image facts; and every command in the harness ends in the same machine-readable RESULT line, so &#x27;done&#x27; always names what was checked and what it found.</p>
 <p class="proof"><strong>Proof status</strong> — Proved in daily use on two repos: every change to this repo and to the game repo it serves lands behind these gates.</p>
-<div class="depts"><a href="prove.html">prove — 23 commands</a>
+<div class="depts"><a href="prove.html">prove — 25 commands</a>
 <a href="shot.html">shot — 20 commands</a>
 <a href="img.html">img — 6 commands</a>
 <a href="media.html">media — 13 commands</a>
-<a href="status.html">status — 27 commands</a>
-<a href="watch.html">watch — 9 commands</a>
+<a href="status.html">status — 28 commands</a>
+<a href="watch.html">watch — 10 commands</a>
 <a href="sweep.html">sweep — 2 commands</a></div>
 </section>
 <section class="situation">
@@ -54,8 +54,8 @@
 </section>
 <h2>The departments</h2>
 <div class="grid">
-<div class="dept"><h3><a href="look.html">gameright look</a></h3><p>Find things: lookups, summaries, route cards (read-only).</p><p>11 commands · answers situation 1 · <code>pip install gameright-look</code> · <code>pip install gameright-godot</code></p></div>
-<div class="dept"><h3><a href="prove.html">gameright prove</a></h3><p>Verify changes: gates, checks, smokes.</p><p>23 commands · answers situation 2 · <code>pip install gameright-prove</code> · <code>pip install gameright-godot</code> · <code>pip install gameright-core</code></p></div>
+<div class="dept"><h3><a href="look.html">gameright look</a></h3><p>Find things: lookups, summaries, route cards (read-only).</p><p>12 commands · answers situation 1 · <code>pip install gameright-look</code> · <code>pip install gameright-godot</code></p></div>
+<div class="dept"><h3><a href="prove.html">gameright prove</a></h3><p>Verify changes: gates, checks, smokes.</p><p>25 commands · answers situation 2 · <code>pip install gameright-prove</code> · <code>pip install gameright-godot</code> · <code>pip install gameright-core</code></p></div>
 <div class="dept"><h3><a href="lint.html">gameright lint</a></h3><p>Code hygiene writers: split, move, requal, blanks — they rewrite GDScript.</p><p>5 commands · answers situation 4 · <code>pip install gameright-godot</code></p></div>
 <div class="dept"><h3><a href="shot.html">gameright shot</a></h3><p>Produce evidence: screenshots, flow captures, bake checks.</p><p>20 commands · answers situation 2 · <code>pip install gameright-godot-shot</code></p></div>
 <div class="dept"><h3><a href="media.html">gameright media</a></h3><p>Media utilities: ffmpeg clip edits, placeholder SFX.</p><p>13 commands · answers situation 2 · <code>pip install gameright-media</code></p></div>
@@ -63,9 +63,9 @@
 <div class="dept"><h3><a href="ship.html">gameright ship</a></h3><p>Release: exports and publishing.</p><p>6 commands · answers situation 4 · <code>pip install gameright-godot</code></p></div>
 <div class="dept"><h3><a href="doc.html">gameright doc</a></h3><p>Docs and numbers: documentation, tunables, catalogs.</p><p>13 commands · answers situation 3 · <code>pip install gameright-doc</code> · <code>pip install gameright-core</code></p></div>
 <div class="dept"><h3><a href="setup.html">gameright setup</a></h3><p>Set up a tree: generated wiring that puts the tools&#x27; checks to work.</p><p>5 commands · answers situation 4 · <code>pip install gameright-core</code></p></div>
-<div class="dept"><h3><a href="status.html">gameright status</a></h3><p>Report progress: watched-repo packets a coordinator turns into a status report, and the Refactorer&#x27;s worklist.</p><p>27 commands · answers situation 2 · <code>pip install gameright-core</code> · <code>pip install gameright-prove</code></p></div>
-<div class="dept"><h3><a href="flow.html">gameright flow</a></h3><p>The declared job cycle: GUIP steps as data — declare, toggle, and check the pipeline before it runs.</p><p>7 commands · answers situation 1 · <code>pip install gameright-core</code></p></div>
-<div class="dept"><h3><a href="watch.html">gameright watch</a></h3><p>The PR watcher: register a PR and receive one event when its CI settles green or red, instead of polling.</p><p>9 commands · answers situation 2 · <code>pip install gameright-core</code></p></div>
+<div class="dept"><h3><a href="status.html">gameright status</a></h3><p>Report progress from watched-repo packets, and the Refactorer&#x27;s worklist.</p><p>28 commands · answers situation 2 · <code>pip install gameright-core</code> · <code>pip install gameright-prove</code></p></div>
+<div class="dept"><h3><a href="flow.html">gameright flow</a></h3><p>The declared job cycle: GUIP steps as data — declare, toggle, and check the pipeline before it runs.</p><p>8 commands · answers situation 1 · <code>pip install gameright-core</code></p></div>
+<div class="dept"><h3><a href="watch.html">gameright watch</a></h3><p>The PR watcher: register a PR and receive one event when its CI settles green or red, instead of polling.</p><p>10 commands · answers situation 2 · <code>pip install gameright-core</code></p></div>
 <div class="dept"><h3><a href="sweep.html">gameright sweep</a></h3><p>Sweep a repo&#x27;s public surfaces for a banned text class: enumerate the hits, excise the blocks that stand alone, queue the rest for judgement.</p><p>2 commands · answers situation 2 · <code>pip install gameright-core</code></p></div>
 </div>
 <div class="strip"><h2>What it runs on</h2>

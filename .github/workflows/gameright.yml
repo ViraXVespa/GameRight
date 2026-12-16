@@ -170,6 +170,15 @@ jobs:
   # (the auto-render, the watcher's reconcile act) and verifies
   # the regeneration clean on the landed tree.
 
+  # No baselines job, deliberately (issue #873): the prove size
+  # baselines (design/file-cap-baseline.json, design/docs-baseline.json,
+  # design/script-cap-baseline.json) are derived from the landed tree's
+  # measurements and its recorded claims, so no PR-time job taxes a
+  # change for a branch copy's freshness — the change is judged against
+  # the base's baselines plus its own claims (the checks'
+  # --change-base form), and the landing machinery re-derives the
+  # baselines from the landed tree (the auto-render).
+
   contracts:
     if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
@@ -492,7 +501,22 @@ jobs:
             echo "## gameright $resolved"
             echo "This job installed the latest published gameright at run time and proves against $resolved (issue #392: provenance replaces the pin)."
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Ask the installed build whether it carries the selection
+        id: affected_tests_carry
+        run: |
+          if gameright prove affected-tests --help >/dev/null 2>&1; then
+            echo "carried=true" >> "$GITHUB_OUTPUT"
+            echo "The installed build ($(gameright --version)) carries prove affected-tests: the selection runs below."
+          else
+            echo "carried=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::affected-tests stands down: the installed build ($(gameright --version)) does not carry prove affected-tests yet (issue #897) — the selection does not run on this change."
+            {
+              echo "## affected-tests: standing down"
+              echo "The build this job installed at run time — $(gameright --version), the latest published release, named in the version report above — does not carry \`prove affected-tests\` yet: the command stands in the tree, ahead of the release that carries it, so the selection cannot run and does not pretend to. The job activates itself, with no further change, on the first run whose installed release carries the command (issue #897)."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Fetch the base ref for the diff
+        if: steps.affected_tests_carry.outputs.carried == 'true'
         env:
           BASE_BRANCH: ${{ github.base_ref || github.event.repository.default_branch }}
           HEAD_REF: ${{ github.ref }}
@@ -520,6 +544,7 @@ jobs:
           done
           echo "merge-base $base...HEAD = $prev"
       - name: Run the affected tests
+        if: steps.affected_tests_carry.outputs.carried == 'true'
         env:
           BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}
         run: |
@@ -535,3 +560,10 @@ jobs:
   # the watcher's reconcile act) and verifies the regeneration
   # clean on the landed tree; `gameright setup ci --check` is
   # the drift read there.
+
+  # No pr-sweep job, deliberately (issue #838): the PR-verification
+  # sweep (`gameright status pr-sweep`) is a scheduled actor over
+  # this repo's open pull requests, not a check on a change, so it
+  # stands in its own generated workflow
+  # (.github/workflows/gameright-pr-sweep.yml) on an hourly schedule
+  # and manual dispatch — triggers no commit message can suppress.
