@@ -91,7 +91,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 76750,
+    "bytes": 79644,
     "raises": [
       {
         "from": 36981,
@@ -176,6 +176,12 @@
         "to": 76750,
         "reason": "Issue #826's build: the coupled generator's surface audit adds report fields and generation-time words; any baseline movement is the merged tree's own measurements under the landing derivation.",
         "issue": "#826"
+      },
+      {
+        "from": 76750,
+        "to": 79644,
+        "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
+        "issue": "#828"
       }
     ]
   },
@@ -193,7 +199,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 35572,
+    "bytes": 39180,
     "raises": [
       {
         "from": 10995,
@@ -254,6 +260,12 @@
         "to": 35572,
         "reason": "Issue #826's build: the coupled generator's surface audit adds report fields and generation-time words; any baseline movement is the merged tree's own measurements under the landing derivation.",
         "issue": "#826"
+      },
+      {
+        "from": 35572,
+        "to": 39180,
+        "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
+        "issue": "#828"
       }
     ]
   },
@@ -1067,7 +1079,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 141850,
+    "bytes": 142211,
     "raises": [
       {
         "from": 110355,
@@ -1128,6 +1140,12 @@
         "to": 141850,
         "reason": "issue #732's catalogs denomination: starter.py's declared ruleset copy and test_prove.py's expectations updated to the drift-only classes; the shrunk entries (ruleset.py, test_starter.py) re-banked down in the same save",
         "issue": "#732"
+      },
+      {
+        "from": 141850,
+        "to": 142211,
+        "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
+        "issue": "#828"
       }
     ]
   },
@@ -3315,7 +3333,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 21058,
+    "bytes": 21319,
     "raises": [
       {
         "from": 10352,
@@ -3382,12 +3400,18 @@
         "to": 21724,
         "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
         "issue": "#760"
+      },
+      {
+        "from": 21058,
+        "to": 21319,
+        "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
+        "issue": "#828"
       }
     ]
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
-    "bytes": 25776,
+    "bytes": 27237,
     "raises": [
       {
         "from": 12726,
@@ -3418,6 +3442,18 @@
         "to": 25776,
         "reason": "prove selection discipline (issue #747) on the tree merged with the component tier (issue #748): baselines re-derived over the merged tree",
         "issue": "#747"
+      },
+      {
+        "from": 25776,
+        "to": 26691,
+        "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
+        "issue": "#828"
+      },
+      {
+        "from": 26691,
+        "to": 27237,
+        "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
+        "issue": "#828"
       }
     ]
   },
@@ -3499,7 +3535,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 20321,
+    "bytes": 20424,
     "raises": [
       {
         "from": 13871,
@@ -3560,12 +3596,18 @@
         "to": 20321,
         "reason": "prove selection discipline (issue #747) on the tree merged with the component tier (issue #748): baselines re-derived over the merged tree",
         "issue": "#747"
+      },
+      {
+        "from": 20321,
+        "to": 20424,
+        "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
+        "issue": "#828"
       }
     ]
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/ruleset.py",
-    "bytes": 20632,
+    "bytes": 22266,
     "raises": [
       {
         "from": 13965,
@@ -3584,6 +3626,12 @@
         "to": 20632,
         "reason": "prove selection discipline (issue #747) on the tree merged with the component tier (issue #748): baselines re-derived over the merged tree",
         "issue": "#747"
+      },
+      {
+        "from": 20632,
+        "to": 22266,
+        "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
+        "issue": "#828"
       }
     ]
   },
@@ -3735,7 +3783,7 @@
   },
  {
     "path": "packages/gameright-prove/tests/test_prove.py",
-    "bytes": 126122,
+    "bytes": 128365,
     "raises": [
       {
         "from": 105595,
@@ -3772,6 +3820,12 @@
         "to": 126122,
         "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
         "issue": "#732"
+      },
+      {
+        "from": 126122,
+        "to": 128365,
+        "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
+        "issue": "#828"
       }
     ]
   },

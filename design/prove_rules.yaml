@@ -31,6 +31,12 @@
 #                    check does not report — a surviving naming
 #                    the tree knows is deliberate (a test fixture
 #                    naming the old form to reject it)
+#   baseline-base:   docs-size / file-cap / script-cap only:
+#     REF              the git ref the check's standing size
+#                    baseline is judged against (its
+#                    --baseline-base, issue #828) — under the
+#                    umbrella and in the CI jobs `gameright
+#                    setup ci` generates for the plain checks
 #   limit: N         docs-size only: its byte limit for this tree
 #   tiers:           docs-size only: named budgets by kind of
 #                    doc — each tier a limit and the path

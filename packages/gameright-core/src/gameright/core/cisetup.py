@@ -237,6 +237,7 @@ from .ciworkflow import (
     _job_setup_steps,
     _plain_job,  # re-exported: the test suite pins its step shape
     _run_lines,
+    BASELINE_BASE_CHECKS,
     gated_surfaces,
     render_workflow,
     surface_command,
@@ -244,7 +245,7 @@ from .ciworkflow import (
 )
 from . import generate, scenarioprofile
 from .agentroutes import RouteError
-from .found import Found, _git, _missing_root, _root, _walk, code_roots, file_types, read_routes
+from .found import Found, _git, _missing_root, _root, _subset_scan_problem, _walk, code_roots, file_types, parse_routes, read_routes
 from .routedecl import declared_routes
 
 WORKFLOW_REL = ".github/workflows/gameright.yml"
@@ -263,6 +264,55 @@ TASKS_REL = "design/tasks"
 DEPS_REL = "deps.toml"
 PROVE_RULES_REL = "design/prove_rules.yaml"
 STATUS_CONFIG_REL = "design/status.yaml"
+
+
+def read_baseline_bases(root: Path) -> tuple[dict[str, str], list[str]]:
+    """(baseline bases, problems) for a tree: the per-check
+    `baseline-base` refs its prove ruleset declares (issue
+    #828), keyed by check name, for the checks that take the
+    flag (BASELINE_BASE_CHECKS). The generator reads the
+    declaration the prove package's ruleset reader validates
+    — core stands below prove in the stack, so the read here
+    is the subset parse of the same file, and a declaration
+    in a shape that parse cannot carry (a baseline-base on a
+    check that takes no such flag, a value that is not one
+    ref) stands as a problem in plain words, never silently
+    dropped from the generated workflow: a dropped flag
+    would read as a wired judgement that is not wired.
+    A tree with no ruleset file declares no bases."""
+    path = root / PROVE_RULES_REL
+    if not path.is_file():
+        return {}, []
+    try:
+        text = path.read_bytes().decode("utf-8-sig")
+    except (OSError, UnicodeDecodeError) as exc:
+        return {}, [f"{PROVE_RULES_REL} cannot be read: {exc}"]
+    problem = _subset_scan_problem(text, "prove-rules", lambda line: line[:80])
+    if problem:
+        return {}, [f"{PROVE_RULES_REL} is not readable prove rules: {problem}"]
+    checks = parse_routes(text).get("checks")
+    if not isinstance(checks, dict):
+        return {}, []
+    bases: dict[str, str] = {}
+    problems: list[str] = []
+    for name, spec in checks.items():
+        if not isinstance(spec, dict) or "baseline-base" not in spec:
+            continue
+        raw = spec["baseline-base"]
+        if name not in BASELINE_BASE_CHECKS:
+            problems.append(
+                f"{PROVE_RULES_REL}: check {name!r} declares a "
+                "baseline-base, but only docs-size, file-cap and "
+                "script-cap take --baseline-base"
+            )
+        elif not isinstance(raw, str) or not raw.strip() or len(raw.strip().split()) != 1:
+            problems.append(
+                f"{PROVE_RULES_REL}: check {name!r} sets "
+                f"baseline-base to {raw!r} — write one git ref"
+            )
+        else:
+            bases[name] = raw.strip()
+    return bases, problems
 
 
 # What each surface's job is called, for the report lines.
@@ -560,6 +610,10 @@ def regenerate_workflows(root: Path) -> Found:
     for problem in form_problems:
         if problem not in problems:
             problems.append(problem)
+    baseline_bases, base_problems = read_baseline_bases(root)
+    for problem in base_problems:
+        if problem not in problems:
+            problems.append(problem)
     if problems:
         lines = [
             "The tree's check surfaces could not be read, so no "
@@ -573,7 +627,7 @@ def regenerate_workflows(root: Path) -> Found:
             fields={"error": "surfaces-unreadable", "surfaces": 0},
         )
     expected = [
-        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards)),
+        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases)),
     ]
     if (root / AUTORENDER_WORKFLOW_REL).is_file():
         expected.append(
@@ -589,6 +643,9 @@ def regenerate_workflows(root: Path) -> Found:
         "form": "coupled" if form is not None else "published",
         "gated": ",".join(gated_surfaces(surfaces, guards, form)),
         "unwired": ",".join(unwired_surfaces(surfaces, form)),
+        "baseline_bases": ",".join(
+            f"{key}={baseline_bases[key]}" for key in sorted(baseline_bases)
+        ),
         "version": __version__,
         "changed": 0,
     }
@@ -914,6 +971,10 @@ def build_ci(
     for problem in form_problems:
         if problem not in problems:
             problems.append(problem)
+    baseline_bases, base_problems = read_baseline_bases(root)
+    for problem in base_problems:
+        if problem not in problems:
+            problems.append(problem)
     if problems:
         lines = [
             "The tree's check surfaces could not be read, so no workflow "
@@ -1031,6 +1092,9 @@ def build_ci(
         "form": "coupled" if form is not None else "published",
         "gated": ",".join(gated),
         "unwired": ",".join(unwired_surfaces(surfaces, form)),
+        "baseline_bases": ",".join(
+            f"{key}={baseline_bases[key]}" for key in sorted(baseline_bases)
+        ),
         "jobs": len(job_surfaces(surfaces, form)),
         "version": __version__,
         "changed": 0,
@@ -1038,7 +1102,7 @@ def build_ci(
 
     # (rel, fresh text, existing text) for each file this run manages.
     managed: list[tuple[str, str, str | None]] = [
-        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards), _read_existing(root / WORKFLOW_REL))
+        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases), _read_existing(root / WORKFLOW_REL))
     ]
     if auto_render and renderable:
         managed.append(
