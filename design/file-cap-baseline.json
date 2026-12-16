@@ -689,7 +689,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/found.py",
-    "bytes": 64319,
+    "bytes": 64987,
     "raises": [
       {
         "from": 58290,
@@ -2107,7 +2107,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_found.py",
-    "bytes": 37498,
+     "bytes": 40767,
     "raises": [
       {
         "from": 37498,
