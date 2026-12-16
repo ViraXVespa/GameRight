@@ -121,7 +121,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 79737,
+    "bytes": 80728,
     "raises": [
       {
         "from": 36981,
@@ -241,7 +241,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 39297,
+    "bytes": 42076,
     "raises": [
       {
         "from": 10995,
