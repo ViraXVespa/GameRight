@@ -97,7 +97,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 79644,
+    "bytes": 79737,
     "raises": [
       {
         "from": 36981,
@@ -188,6 +188,12 @@
         "to": 79644,
         "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
         "issue": "#828"
+      },
+      {
+        "from": 79644,
+        "to": 79737,
+        "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
+        "issue": "#856"
       }
     ]
   },
@@ -205,7 +211,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 39180,
+    "bytes": 39297,
     "raises": [
       {
         "from": 10995,
@@ -272,12 +278,18 @@
         "to": 39180,
         "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
         "issue": "#828"
+      },
+      {
+        "from": 39180,
+        "to": 39297,
+        "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
+        "issue": "#856"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 94822,
+    "bytes": 95249,
     "raises": [
       {
         "from": 35011,
@@ -572,12 +584,26 @@
         "to": 94822,
         "reason": "the opposite-route review build on the merged tree: the flow review command beside the landing queue's watch queue, its module and tests banked against the new main",
         "issue": "#746"
+      },
+      {
+        "from": 94822,
+        "to": 95249,
+        "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
+        "issue": "#856"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/deps.py",
-    "bytes": 22055
+    "bytes": 26565,
+    "raises": [
+      {
+        "from": 22055,
+        "to": 26565,
+        "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
+        "issue": "#856"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/flowcheck.py",
@@ -1794,17 +1820,23 @@
   ]
  },
  {
-  "path": "packages/gameright-core/tests/test_deps.py",
-  "bytes": 29184,
-  "raises": [
-   {
-    "from": 28963,
-    "to": 29184,
-    "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
-    "issue": "#539"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_deps.py",
+    "bytes": 36842,
+    "raises": [
+      {
+        "from": 28963,
+        "to": 29184,
+        "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
+        "issue": "#539"
+      },
+      {
+        "from": 29184,
+        "to": 36842,
+        "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
+        "issue": "#856"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
     "bytes": 13685,
@@ -2195,7 +2227,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_setuproof.py",
-    "bytes": 22763,
+    "bytes": 22856,
     "raises": [
       {
         "from": null,
@@ -2208,6 +2240,12 @@
         "to": 22763,
         "reason": "issue #730: the setup proof --run closing run (setupproof.py), its command definition and args (definitions.py), the MCP classification line (mcp.py), and the run's deciding-step fixtures (test_setuproof.py)",
         "issue": "#730"
+      },
+      {
+        "from": 22763,
+        "to": 22856,
+        "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
+        "issue": "#856"
       }
     ]
   },
