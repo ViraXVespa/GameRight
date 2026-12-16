@@ -31,7 +31,7 @@ GROUPS: tuple[tuple[str, str], ...] = (
     ("ship", "Release: exports and publishing."),
     ("doc", "Docs and numbers: documentation, tunables, catalogs."),
     ("setup", "Set up a tree: generated wiring that puts the tools' checks to work."),
-    ("status", "Report progress: watched-repo packets a coordinator turns into a status report, and the Refactorer's worklist."),
+    ("status", "Report progress from watched-repo packets, and the Refactorer's worklist."),
     ("flow", "The declared job cycle: GUIP steps as data — declare, toggle, and check the pipeline before it runs."),
     ("watch", "The PR watcher: register a PR and receive one event when its CI settles green or red, instead of polling."),
     ("sweep", "Sweep a repo's public surfaces for a banned text class: enumerate the hits, excise the blocks that stand alone, queue the rest for judgement."),

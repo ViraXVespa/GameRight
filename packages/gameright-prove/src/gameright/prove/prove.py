@@ -548,6 +548,7 @@ def docs_size_cmd(ctx) -> tuple[str, dict]:
             list_all=bool(getattr(ctx.args, "all", False)),
             baseline=getattr(ctx.args, "baseline", None),
             baseline_base=getattr(ctx.args, "baseline_base", None) or None,
+            change_base=getattr(ctx.args, "change_base", None) or None,
         ),
     )
 
@@ -589,6 +590,7 @@ def file_cap_cmd(ctx) -> tuple[str, dict]:
             allow_raise=allowance,
             baseline_base=getattr(ctx.args, "baseline_base", None) or None,
             landing_with=landing_with,
+            change_base=getattr(ctx.args, "change_base", None) or None,
         ),
     )
 
@@ -610,6 +612,7 @@ def prove(ctx) -> tuple[str, dict]:
             gates=bool(getattr(ctx.args, "gates", False)),
             case_id=getattr(ctx.args, "case", None) or None,
             baseline_base=getattr(ctx.args, "baseline_base", None) or None,
+            change_base=getattr(ctx.args, "change_base", None) or None,
         ),
     )
 

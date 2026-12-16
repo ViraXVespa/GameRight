@@ -136,10 +136,10 @@ from .cisteps import (
 # Surface keys in job order, in the workflow and the report.
 SURFACE_ORDER = (
     "changelog", "roadmap", "registry", "code-map", "showcase",
-    "benchmark-summaries",
+    "benchmark-summaries", "baselines",
     "contracts", "load-graph", "routes", "claims", "decisions",
     "gates", "tasks", "file-cap", "floor-check", "script-cap", "deps", "prove",
-    "affected-tests", "workflows",
+    "affected-tests", "workflows", "pr-sweep",
 )
 
 # Surfaces detected and reported but deliberately given no job.
@@ -165,7 +165,23 @@ SURFACE_ORDER = (
 # decision is named wherever it lands — in cisetup's report
 # (DEPS_NOTE, SHOWCASE_NOTE) and in the generated workflow where
 # the job would have stood (NO_JOB_COMMENTS).
-NO_JOB_SURFACES = ("deps", "registry", "showcase", "benchmark-summaries", "workflows")
+# pr-sweep (issue #838): the sweep is not a check on this
+# tree's changes at all — it is a scheduled actor over the
+# repo's open PRs, and it stands in its own generated
+# workflow (.github/workflows/gameright-pr-sweep.yml,
+# rendered by cisetup beside this one), so no job for it
+# stands here either.
+# baselines (issue #873): the prove size baselines are
+# derived global state — each is a pure function of the
+# landed tree's measurements and its recorded claims — so
+# they are re-derived at landing by the auto-render, and
+# PR-time checks judge a change against the base's
+# baselines plus the change's own claims (the checks'
+# --change-base form), never against a branch-banked copy.
+# A PR-time job taxing a change for its branch copy's
+# freshness would tax every landing's movement on every
+# open branch — the churn this surface exists to end.
+NO_JOB_SURFACES = ("deps", "registry", "showcase", "benchmark-summaries", "baselines", "workflows", "pr-sweep")
 
 # The comment the generated workflow carries where the deps
 # job would have stood (the scoping, named in place).
@@ -239,13 +255,46 @@ WORKFLOWS_WORKFLOW_COMMENT = [
     "  # the drift read there.",
 ]
 
+# The comment the generated workflow carries where a
+# pr-sweep job would have stood (issue #838): no job
+# sweeps here, because the sweep is a scheduled actor
+# over the repo's open PRs, not a check on a change —
+# it stands in its own generated workflow beside this
+# one, on a schedule no commit message can suppress.
+PR_SWEEP_WORKFLOW_COMMENT = [
+    "  # No pr-sweep job, deliberately (issue #838): the PR-verification",
+    "  # sweep (`gameright status pr-sweep`) is a scheduled actor over",
+    "  # this repo's open pull requests, not a check on a change, so it",
+    "  # stands in its own generated workflow",
+    "  # (.github/workflows/gameright-pr-sweep.yml) on an hourly schedule",
+    "  # and manual dispatch — triggers no commit message can suppress.",
+]
+
+# The comment the generated workflow carries where a
+# baselines job would have stood (issue #873): no job
+# judges the baselines' freshness, because they are
+# derived at landing and PR-time checks judge the change
+# against the base's copies.
+BASELINES_WORKFLOW_COMMENT = [
+    "  # No baselines job, deliberately (issue #873): the prove size",
+    "  # baselines (design/file-cap-baseline.json, design/docs-baseline.json,",
+    "  # design/script-cap-baseline.json) are derived from the landed tree's",
+    "  # measurements and its recorded claims, so no PR-time job taxes a",
+    "  # change for a branch copy's freshness — the change is judged against",
+    "  # the base's baselines plus its own claims (the checks'",
+    "  # --change-base form), and the landing machinery re-derives the",
+    "  # baselines from the landed tree (the auto-render).",
+]
+
 # Where each no-job surface's comment stands in the workflow.
 NO_JOB_COMMENTS = {
     "deps": DEPS_WORKFLOW_COMMENT,
     "registry": REGISTRY_WORKFLOW_COMMENT,
     "showcase": SHOWCASE_WORKFLOW_COMMENT,
     "benchmark-summaries": BENCHMARK_SUMMARIES_WORKFLOW_COMMENT,
+    "baselines": BASELINES_WORKFLOW_COMMENT,
     "workflows": WORKFLOWS_WORKFLOW_COMMENT,
+    "pr-sweep": PR_SWEEP_WORKFLOW_COMMENT,
 }
 
 
@@ -542,7 +591,9 @@ def _changelog_job(form: CoupledForm | None = None) -> list[str]:
 
 
 def _prove_job(
-    form: CoupledForm | None = None, baseline_base: str | None = None
+    form: CoupledForm | None = None,
+    baseline_base: str | None = None,
+    change_base: str | None = None,
 ) -> list[str]:
     # The changelog job's shape: the umbrella is diff-driven,
     # so it reads the range against the fetched base ref. The
@@ -580,6 +631,7 @@ def _prove_job(
                     if baseline_base
                     else ""
                 )
+                + (f" --change-base {change_base}" if change_base else "")
             ),
         ]
     return [
@@ -596,6 +648,7 @@ def _prove_job(
             "gameright prove prove --root . "
             '--range "$BASE_REF...HEAD"'
             + (f" --baseline-base {baseline_base}" if baseline_base else "")
+            + (f" --change-base {change_base}" if change_base else "")
         ),
         *_prove_fallback_step(),
     ]
@@ -897,12 +950,39 @@ def _common_baseline_base(
     return refs.pop() if len(refs) == 1 else None
 
 
+# The checks that take --change-base (issue #873) are the
+# baseline-base checks themselves: the same three size
+# baselines, judged as a change against the ref's copies.
+CHANGE_BASE_CHECKS = BASELINE_BASE_CHECKS
+
+
+def _common_change_base(
+    change_bases: dict[str, str] | None, surfaces: list[str]
+) -> str | None:
+    """The one ref every baseline check among ``surfaces``
+    declares as its change base, or None — _common_baseline_base's
+    rule for the change judgement (issue #873): the prove job
+    carries a single --change-base flag only where the
+    declarations agree; differing per-check refs ride the
+    umbrella's own ruleset read instead."""
+    if not change_bases:
+        return None
+    refs = {
+        change_bases[key]
+        for key in CHANGE_BASE_CHECKS
+        if key in change_bases
+        and (key in surfaces or (key == "docs-size" and "prove" in surfaces))
+    }
+    return refs.pop() if len(refs) == 1 else None
+
+
 def render_workflow(
     surfaces: list[str],
     version: str,
     form: CoupledForm | None = None,
     guards: frozenset[str] = frozenset(),
     baseline_bases: dict[str, str] | None = None,
+    change_bases: dict[str, str] | None = None,
 ) -> str:
     """The workflow text for a surface set, as `version` generates it.
 
@@ -958,7 +1038,9 @@ def render_workflow(
             lines += _changelog_job(form)
         elif key == "prove":
             lines += _prove_job(
-                form, _common_baseline_base(baseline_bases, surfaces)
+                form,
+                _common_baseline_base(baseline_bases, surfaces),
+                _common_change_base(change_bases, surfaces),
             )
         elif key == "affected-tests":
             lines += _affected_tests_job(form)
@@ -969,8 +1051,15 @@ def render_workflow(
                 if key in _PLAIN_BASELINE_CHECKS
                 else None
             )
+            change = (
+                (change_bases or {}).get(key)
+                if key in _PLAIN_BASELINE_CHECKS
+                else None
+            )
             if base:
                 command = f"{command} --baseline-base {base}"
+            if change:
+                command = f"{command} --change-base {change}"
             lines += _plain_job(
                 job,
                 step_name,
@@ -978,7 +1067,7 @@ def render_workflow(
                 form,
                 guards,
                 board_read=board_read,
-                full_history=bool(base),
+                full_history=bool(base or change),
             )
         lines.append("")
     return "\n".join(lines).rstrip("\n") + "\n"

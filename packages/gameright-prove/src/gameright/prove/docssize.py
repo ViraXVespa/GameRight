@@ -19,12 +19,15 @@ from .baselines import (
     _baseline_fields,
     _baseline_lines,
     _baseline_split,
+    _change_baseline_lines,
+    _change_component_baseline_lines,
     _component_baseline_fields,
     _component_baseline_lines,
     _load_size_baseline,
     _write_size_baseline,
     _write_size_baseline_at_landing,
     baseline_base_problems,
+    change_baseline,
     landing_claims,
 )
 
@@ -79,6 +82,7 @@ def docs_size(
     allow_raise: tuple[str, str] | None = None,
     baseline_base: str | None = None,
     landing_with: str | None = None,
+    change_base: str | None = None,
 ) -> Found:
     """List docs at or over the size limit, largest first (a sweep).
 
@@ -133,7 +137,20 @@ def docs_size(
     HEAD, and at the incoming ref — so a sibling landing that
     moved the same baseline is an ordinary event, not a
     conflict to resolve by hand. Growth beyond every claim
-    is refused under the same never-up discipline."""
+    is refused under the same never-up discipline.
+
+    With `change_base` naming a git ref, the judgement is a
+    change judgement instead (issue #873): the change is
+    judged against the baseline as it stands at that ref —
+    the base's baselines — with the working file read only
+    as claims (an upward claim applies where its raise
+    records chain from the base value to the claimed value).
+    New and grown debt against that anchor fails, as the
+    change's own; stale is reported and never taxed, because
+    it banks at landing, where the baseline is re-derived
+    from the landed tree. The change form joins no save, no
+    --baseline-base and no disabled baseline, and the flat
+    sweep carries no baseline for it to anchor on."""
     if limit < 0:
         return Found(
             lines=[
@@ -178,6 +195,23 @@ def docs_size(
         key=lambda row: (-row[0], row[1]),
     )
     if not tiers:
+        if change_base is not None:
+            return Found(
+                lines=[
+                    "--change-base judges a change against the "
+                    "base's size baseline, and the flat sweep "
+                    "carries no baseline — the ratchet stands "
+                    "only under the prove ruleset's tiers. "
+                    "Declare tiers, or drop --change-base. "
+                    "Nothing was judged."
+                ],
+                status="FAIL",
+                fields={
+                    "error": "change-base-without-tiers",
+                    "change_base": change_base,
+                    "files": len(files),
+                },
+            )
         over_rows = [row for row in rows if row[0] >= limit]
         lines = [f"docs-size: {len(files)} docs, {len(over_rows)} at or over {limit} bytes"]
         for size, rel in rows if list_all else over_rows:
@@ -239,6 +273,58 @@ def docs_size(
     if components:
         fields["components"] = len(component_totals)
     over_map = {rel: size for size, rel, _tier_name, _budget in over_rows}
+    if change_base is not None:
+        if save_baseline:
+            return Found(
+                lines=lines + [
+                    "--change-base judges a change against the "
+                    "base's baseline; --save-baseline writes this "
+                    "tree's baseline. The two do not join: the "
+                    "save is a banking act, the change judgement "
+                    "banks nothing. Drop one of the two. Nothing "
+                    "was judged or written."
+                ],
+                status="FAIL",
+                fields={
+                    **fields,
+                    "error": "change-base-with-save",
+                    "change_base": change_base,
+                },
+            )
+        if baseline_base is not None:
+            return Found(
+                lines=lines + [
+                    "--change-base anchors the judgement on the "
+                    "base's baseline and reads this tree's file "
+                    "as claims; --baseline-base judges this "
+                    "tree's file against a ref. The two anchors "
+                    "do not join. Drop one of the two. Nothing "
+                    "was judged."
+                ],
+                status="FAIL",
+                fields={
+                    **fields,
+                    "error": "change-base-with-baseline-base",
+                    "change_base": change_base,
+                },
+            )
+        if baseline is not None and not baseline:
+            return Found(
+                lines=lines + [
+                    "--change-base judges the change against "
+                    "the baseline at the base ref, but the "
+                    "baseline is disabled here (--baseline \"\"), "
+                    "so there is no baseline judgement for it to "
+                    "anchor. Drop one of the two. Nothing was "
+                    "judged."
+                ],
+                status="FAIL",
+                fields={
+                    **fields,
+                    "error": "change-base-without-baseline",
+                    "change_base": change_base,
+                },
+            )
     if save_baseline:
         defect: list[str] = []
         if landing_with is not None:
@@ -343,7 +429,28 @@ def docs_size(
         )
     recorded = None
     recorded_components = None
-    if baseline_rel:
+    change_claim_problems: list[str] = []
+    if change_base is not None:
+        (
+            _change_state,
+            recorded,
+            _change_dupes,
+            recorded_components,
+            change_claim_problems,
+            change_problem,
+        ) = change_baseline(root, baseline_rel, change_base, dupes=False)
+        if change_problem:
+            return Found(
+                lines=lines + [change_problem],
+                status="FAIL",
+                fields={
+                    **fields,
+                    "error": "change-baseline-unreadable",
+                    "baseline": baseline_rel,
+                    "change_base": change_base,
+                },
+            )
+    elif baseline_rel:
         recorded, recorded_components, problem = _load_size_baseline(
             root, baseline_rel
         )
@@ -363,19 +470,26 @@ def docs_size(
             root, baseline_rel, baseline_base
         )
     if recorded is None:
+        bare_fields = dict(fields)
+        if base_problems:
+            bare_fields["baseline_base_problems"] = len(base_problems)
+        if change_base is not None:
+            bare_fields["change_base"] = change_base
         return Found(
             lines=lines + base_problems,
             status="FAIL" if (over_rows or base_problems) else "PASS",
-            fields=(
-                {**fields, "baseline_base_problems": len(base_problems)}
-                if base_problems
-                else fields
-            ),
+            fields=bare_fields,
         )
     standing, new, grown, stale = _baseline_split(over_map, recorded)
-    lines += _baseline_lines(
-        "docs-size", baseline_rel, recorded, standing, new, grown, stale, over_map
-    )
+    if change_base is not None:
+        lines += _change_baseline_lines(
+            "docs-size", baseline_rel, change_base, recorded,
+            standing, new, grown, stale, over_map,
+        )
+    else:
+        lines += _baseline_lines(
+            "docs-size", baseline_rel, recorded, standing, new, grown, stale, over_map
+        )
     c_standing: dict[str, int] = {}
     c_new: dict[str, int] = {}
     c_grown: dict[str, int] = {}
@@ -384,17 +498,31 @@ def docs_size(
         c_standing, c_new, c_grown, c_stale = _baseline_split(
             component_totals, recorded_components or {}
         )
-        lines += _component_baseline_lines(
-            "docs-size",
-            baseline_rel,
-            recorded_components or {},
-            c_standing,
-            c_new,
-            c_grown,
-            c_stale,
-            component_totals,
-        )
+        if change_base is not None:
+            lines += _change_component_baseline_lines(
+                "docs-size",
+                baseline_rel,
+                change_base,
+                recorded_components or {},
+                c_standing,
+                c_new,
+                c_grown,
+                c_stale,
+                component_totals,
+            )
+        else:
+            lines += _component_baseline_lines(
+                "docs-size",
+                baseline_rel,
+                recorded_components or {},
+                c_standing,
+                c_new,
+                c_grown,
+                c_stale,
+                component_totals,
+            )
     lines += base_problems
+    lines += change_claim_problems
     judged_fields = _baseline_fields(
         fields, baseline_rel, standing, new, grown, stale
     )
@@ -404,17 +532,23 @@ def docs_size(
         )
     if base_problems:
         judged_fields["baseline_base_problems"] = len(base_problems)
+    if change_base is not None:
+        judged_fields["change_base"] = change_base
+        if change_claim_problems:
+            judged_fields["change_claim_problems"] = len(change_claim_problems)
+    # In the change form stale is reported, never taxed (issue
+    # #873): the shrink banks at landing, so only the change's
+    # own debt — new, grown, and claims its records do not
+    # cover — fails the run.
+    failed = bool(
+        new or grown or c_new or c_grown
+        or base_problems or change_claim_problems
+    )
+    if change_base is None:
+        failed = failed or bool(stale or c_stale)
     return Found(
         lines=lines,
-        status=(
-            "FAIL"
-            if (
-                new or grown or stale
-                or c_new or c_grown or c_stale
-                or base_problems
-            )
-            else "PASS"
-        ),
+        status="FAIL" if failed else "PASS",
         fields=judged_fields,
     )
 

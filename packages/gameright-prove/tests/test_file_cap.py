@@ -1600,6 +1600,223 @@ class FileCapRaiseRatchetTests(unittest.TestCase):
         self.assertEqual(found.status, "PASS", found.lines)
 
 
+class FileCapChangeBaseTests(unittest.TestCase):
+    """Issue #873: the change judgement. The change is judged
+    against the baseline as it stands at the base ref — the
+    base's baselines — with the working baseline file read
+    only as claims: an upward claim applies where its raise
+    records chain from the base value to the claimed value.
+    New and grown debt against that anchor fails; stale is
+    reported and never taxed, because it banks at landing."""
+
+    BASELINE = "design/file-cap-baseline.json"
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        write(self.root, "design/routes.yaml", PY_ROUTES)
+        git(self.root, "init", "-q")
+        git(self.root, "config", "user.email", "test@example.com")
+        git(self.root, "config", "user.name", "Test")
+
+    def _commit_all(self, message: str) -> None:
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", message)
+
+    def _write_baseline(self, records: list) -> None:
+        write(self.root, self.BASELINE, json.dumps(records, indent=2) + "\n")
+
+    def _base_with_debt(self) -> None:
+        sized(self.root, "src/big.py", 150)
+        self._write_baseline([{"path": "src/big.py", "bytes": 150}])
+        self._commit_all("standing debt, baselined")
+
+    def test_growth_without_a_claim_fails_against_the_base(self):
+        self._base_with_debt()
+        sized(self.root, "src/big.py", 180)
+        # The working copy claims the growth with no raise
+        # records under it: a working-copy judgement would
+        # pass this; the change judgement must not.
+        self._write_baseline([{"path": "src/big.py", "bytes": 180}])
+        found = file_cap(self.root, change_base="HEAD")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertTrue(
+            any(
+                line.startswith("GREW") and "src/big.py" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_growth_covered_by_a_chained_claim_stands(self):
+        self._base_with_debt()
+        sized(self.root, "src/big.py", 180)
+        self._write_baseline(
+            [
+                {
+                    "path": "src/big.py",
+                    "bytes": 180,
+                    "raises": [
+                        {
+                            "from": 150,
+                            "to": 180,
+                            "reason": "recorded growth",
+                            "issue": "#873",
+                        }
+                    ],
+                }
+            ]
+        )
+        found = file_cap(self.root, change_base="HEAD")
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_growth_with_an_unchained_claim_fails(self):
+        self._base_with_debt()
+        sized(self.root, "src/big.py", 180)
+        self._write_baseline(
+            [
+                {
+                    "path": "src/big.py",
+                    "bytes": 180,
+                    "raises": [
+                        {
+                            "from": 120,
+                            "to": 180,
+                            "reason": "a chain from nowhere",
+                            "issue": "#873",
+                        }
+                    ],
+                }
+            ]
+        )
+        found = file_cap(self.root, change_base="HEAD")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields.get("change_claim_problems"), 1)
+
+    def test_shrink_is_reported_and_never_taxed(self):
+        self._base_with_debt()
+        sized(self.root, "src/big.py", 50)
+        found = file_cap(self.root, change_base="HEAD")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertTrue(
+            any("banks at landing" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_new_debt_against_the_base_fails(self):
+        self._base_with_debt()
+        sized(self.root, "src/other.py", 150)
+        found = file_cap(self.root, change_base="HEAD")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertTrue(
+            any(
+                line.startswith("NEW") and "src/other.py" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_a_deleted_baseline_fails(self):
+        self._base_with_debt()
+        (self.root / self.BASELINE).unlink()
+        found = file_cap(self.root, change_base="HEAD")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertTrue(
+            any("disarms" in line for line in found.lines), found.lines
+        )
+
+    def test_an_introduced_baseline_is_judged_as_its_own_record(self):
+        sized(self.root, "src/big.py", 150)
+        self._commit_all("the tree before any baseline")
+        self._write_baseline([{"path": "src/big.py", "bytes": 150}])
+        found = file_cap(self.root, change_base="HEAD")
+        self.assertEqual(found.status, "PASS", found.lines)
+        sized(self.root, "src/big.py", 180)
+        found = file_cap(self.root, change_base="HEAD")
+        self.assertEqual(found.status, "FAIL", found.lines)
+
+    def test_change_base_refusals(self):
+        self._base_with_debt()
+        found = file_cap(
+            self.root, change_base="HEAD", save_baseline=self.BASELINE
+        )
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields.get("error"), "change-base-with-save")
+        found = file_cap(self.root, change_base="HEAD", baseline_base="HEAD")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(
+            found.fields.get("error"), "change-base-with-baseline-base"
+        )
+        found = file_cap(self.root, change_base="no-such-ref")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(
+            found.fields.get("error"), "change-baseline-unreadable"
+        )
+
+    def test_dupe_growth_needs_its_own_claim(self):
+        write(
+            self.root,
+            "design/routes.yaml",
+            "code_roots: [src]\n"
+            "file_types:\n"
+            "  python:\n"
+            "    extensions: [.py]\n"
+            "    limit: 100\n"
+            "    dupes: roots\n",
+        )
+        sized(self.root, "src/dup.py", 50)
+        sized(self.root, "src/sub/dup.py", 50)
+        self._write_baseline(
+            [{"dupe": "dup.py", "paths": ["src/dup.py", "src/sub/dup.py"]}]
+        )
+        self._commit_all("a recorded dupe")
+        sized(self.root, "src/other/dup.py", 50)
+        found = file_cap(self.root, change_base="HEAD")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self._write_baseline(
+            [
+                {
+                    "dupe": "dup.py",
+                    "paths": [
+                        "src/dup.py",
+                        "src/other/dup.py",
+                        "src/sub/dup.py",
+                    ],
+                    "raises": [
+                        {
+                            "from": ["src/dup.py", "src/sub/dup.py"],
+                            "to": [
+                                "src/dup.py",
+                                "src/other/dup.py",
+                                "src/sub/dup.py",
+                            ],
+                            "reason": "a third home, recorded",
+                            "issue": "#873",
+                        }
+                    ],
+                }
+            ]
+        )
+        found = file_cap(self.root, change_base="HEAD")
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_umbrella_passes_the_change_base_through(self):
+        self._base_with_debt()
+        sized(self.root, "src/big.py", 180)
+        found = prove_diff(self.root, timeout=60, change_base="HEAD")
+        self.assertTrue(
+            any("check file-cap: FAIL" in line for line in found.lines),
+            found.lines,
+        )
+        sized(self.root, "src/big.py", 50)
+        found = prove_diff(self.root, timeout=60, change_base="HEAD")
+        self.assertTrue(
+            any("check file-cap: PASS" in line for line in found.lines),
+            found.lines,
+        )
+
+
 class FileCapBaselineFormTests(unittest.TestCase):
     """Issue #562: a re-save preserves the existing formatting
     of the entries it does not change. The baseline is the

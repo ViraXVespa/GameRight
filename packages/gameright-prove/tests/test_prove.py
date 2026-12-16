@@ -2991,6 +2991,44 @@ class ProveRulesetTests(unittest.TestCase):
                 self.assertIsNone(rules)
                 self.assertIn(needle, problem)
 
+    def test_change_base_declared_per_baseline_check(self):
+        # Issue #873: the change judgement's declaration
+        # surface — a per-check change-base ref on exactly
+        # the checks that take the flag, read beside
+        # baseline-base's.
+        self._rules(
+            "checks:\n"
+            "  file-cap:\n"
+            '    change-base: "origin/main"\n'
+            "  docs-size:\n"
+            '    change-base: "origin/main"\n'
+            "  script-cap:\n"
+            '    change-base: "HEAD~1"\n'
+        )
+        rules, problem = prove_ruleset(self.root)
+        self.assertEqual(problem, "")
+        self.assertEqual(rules["file-cap"]["change_base"], "origin/main")
+        self.assertEqual(rules["docs-size"]["change_base"], "origin/main")
+        self.assertEqual(rules["script-cap"]["change_base"], "HEAD~1")
+        self.assertIsNone(rules["contracts"]["change_base"])
+
+    def test_change_base_refused_where_no_check_takes_it(self):
+        for text, needle in (
+            (
+                "checks:\n  contracts:\n    change-base: \"origin/main\"\n",
+                "only docs-size, file-cap and script-cap take --change-base",
+            ),
+            (
+                "checks:\n  file-cap:\n    change-base: \"two refs\"\n",
+                "write one git ref",
+            ),
+        ):
+            with self.subTest(needle=needle):
+                self._rules(text)
+                rules, problem = prove_ruleset(self.root)
+                self.assertIsNone(rules)
+                self.assertIn(needle, problem)
+
     def test_umbrella_carries_declared_baseline_base(self):
         # The declared ref reaches the selected check: this
         # tree stands no file-cap baseline, so a baseline-base

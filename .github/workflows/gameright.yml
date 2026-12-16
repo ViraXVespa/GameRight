@@ -170,6 +170,15 @@ jobs:
   # (the auto-render, the watcher's reconcile act) and verifies
   # the regeneration clean on the landed tree.
 
+  # No baselines job, deliberately (issue #873): the prove size
+  # baselines (design/file-cap-baseline.json, design/docs-baseline.json,
+  # design/script-cap-baseline.json) are derived from the landed tree's
+  # measurements and its recorded claims, so no PR-time job taxes a
+  # change for a branch copy's freshness — the change is judged against
+  # the base's baselines plus its own claims (the checks'
+  # --change-base form), and the landing machinery re-derives the
+  # baselines from the landed tree (the auto-render).
+
   contracts:
     if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
@@ -569,3 +578,10 @@ jobs:
   # the watcher's reconcile act) and verifies the regeneration
   # clean on the landed tree; `gameright setup ci --check` is
   # the drift read there.
+
+  # No pr-sweep job, deliberately (issue #838): the PR-verification
+  # sweep (`gameright status pr-sweep`) is a scheduled actor over
+  # this repo's open pull requests, not a check on a change, so it
+  # stands in its own generated workflow
+  # (.github/workflows/gameright-pr-sweep.yml) on an hourly schedule
+  # and manual dispatch — triggers no commit message can suppress.

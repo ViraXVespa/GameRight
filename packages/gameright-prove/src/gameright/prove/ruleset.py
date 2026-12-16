@@ -112,6 +112,7 @@ _RULE_ENTRY_KEYS = (
     "always",
     "components",
     "baseline-base",
+    "change-base",
 )
 
 # The checks whose ruleset entry may carry a `baseline-base`
@@ -120,6 +121,9 @@ _RULE_ENTRY_KEYS = (
 # judge their standing size baseline against its version at
 # the ref. No other check takes the flag, so a declaration
 # on any other check is refused, in the allow/tiers shape.
+# The same three checks carry a `change-base` declaration
+# (issue #873): the ref their change judgement anchors on,
+# the pull-request form's anchor.
 _BASELINE_BASE_CHECKS = ("docs-size", "file-cap", "script-cap")
 
 # The checks whose ruleset entry may carry an `allow` list
@@ -159,13 +163,15 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
         "always": False,
         "components": tuple(DEFAULT_PROVE_RULES[name].get("components", ())),
         "baseline_base": None,
+        "change_base": None,
     }
     if not isinstance(spec, dict):
         return None, (
             f"{PROVE_RULES_FILE}: the entry for check {name!r} is "
             f"{spec!r}, not a mapping of settings — write it as a "
             "mapping (enabled / when / classes / limit / tiers / "
-            "allow / always / components / baseline-base), or as "
+            "allow / always / components / baseline-base / "
+            "change-base), or as "
             "an empty entry to keep the defaults"
         )
     for key in spec:
@@ -174,7 +180,7 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
                 f"{PROVE_RULES_FILE}: check {name!r} declares "
                 f"{key!r}, which is not a prove-rules setting (the "
                 "settings are enabled, when, classes, limit, tiers, "
-                "allow, always, components, baseline-base)"
+                "allow, always, components, baseline-base, change-base)"
             )
     if "enabled" in spec:
         raw = str(spec["enabled"]).strip().lower()
@@ -302,6 +308,25 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
                 "standing baseline is judged against"
             )
         entry["baseline_base"] = raw.strip()
+    if "change-base" in spec:
+        if name not in _BASELINE_BASE_CHECKS:
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} declares a "
+                "change-base, but only docs-size, file-cap and "
+                "script-cap take --change-base — their size "
+                "baselines are the ones a change is judged "
+                "against at the ref; move the declaration to "
+                "one of those checks"
+            )
+        raw = spec["change-base"]
+        if not isinstance(raw, str) or not raw.strip() or len(raw.strip().split()) != 1:
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} sets "
+                f"change-base to {raw!r} — write one git ref "
+                '(e.g. change-base: "origin/main"), the ref '
+                "whose baselines the change is judged against"
+            )
+        entry["change_base"] = raw.strip()
     return entry, ""
 
 
@@ -448,7 +473,8 @@ def prove_ruleset(root: Path) -> tuple[dict | None, str]:
     The ruleset is the default ruleset with the file's per-check
     overrides merged over it, keyed by check name; each entry is
     {enabled, when, classes, limit, tiers, allow, always,
-    components, baseline_base} (when/limit/baseline_base
+    components, baseline_base, change_base} (when/limit/
+    baseline_base/change_base
     None when the check or the file does not set them; tiers is
     docs-size's declared tier tuple, empty when undeclared;
     allow is diff-drift's confessed file|symbol pairs, empty
@@ -459,7 +485,9 @@ def prove_ruleset(root: Path) -> tuple[dict | None, str]:
     undeclared; baseline_base is the ref a baseline check
     (docs-size / file-cap / script-cap) judges its standing
     baseline against, declared per check (issue #828), None
-    when undeclared). ruleset is None
+    when undeclared; change_base is the ref a baseline check
+    judges the change against, declared per check (issue
+    #873), None when undeclared). ruleset is None
     when the tree
     carries no ruleset file — the umbrella then runs the defaults
     with exactly its long-standing behaviour and output. A present

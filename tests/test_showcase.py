@@ -184,6 +184,48 @@ class ShowcaseInstallLineTests(unittest.TestCase):
             self.assertEqual(try_lines[command_id], package)
 
 
+class ShowcaseFreshInstallFramingTests(unittest.TestCase):
+    """Issue #886: the framing set is read against the installed
+    registry's own enumeration, not against the committed catalog.
+    The catalog is derived content, regenerated at landing, so a
+    command that lands without its framing entry is invisible to
+    the catalog-reading tests above until a later regeneration —
+    five commands stood unframed that way, and the gap surfaced
+    only on a release PR, whose fresh install enumerated
+    152 commands against the local read's stale 147. This witness
+    builds the registry the way the CLI does — core's definitions
+    plus every installed provider's entry point — and requires
+    every enumerated command to stand framed, so the next command
+    landing without its framing fails its own PR. An install can
+    only be judged on what it carries: a partial install
+    enumerates a subset and is judged on that subset, and the
+    full-install job is where the whole surface stands."""
+
+    def test_every_installed_command_is_framed(self):
+        from gameright.core.registry import load_registry
+
+        showcase = _load_generator()
+        _groups, framing, _examples, _version = showcase.load_inputs(ROOT)
+        framed = framing["commands"]
+        registry = load_registry()
+        enumerated = [command.id for command in registry.commands()]
+        self.assertTrue(enumerated, "the installed registry enumerated nothing")
+        for command_id in enumerated:
+            self.assertIn(
+                command_id,
+                framed,
+                f"{command_id} is registered by this install but has "
+                "no showcase framing entry — a command lands with "
+                "its framing, not after it",
+            )
+            entry = framed[command_id]
+            self.assertTrue(
+                entry.get("examples") or entry.get("produces"),
+                f"{command_id} is framed with neither an example "
+                "nor a produces line",
+            )
+
+
 class ShowcaseFreshnessTests(unittest.TestCase):
     """Issue #736: the committed site's freshness is no longer
     adjudicated here — derived content pays no gate tax, and the
