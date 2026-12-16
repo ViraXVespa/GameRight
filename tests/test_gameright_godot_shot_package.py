@@ -50,7 +50,7 @@ shot_definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
 assert ids == [
     "doc changelog", "doc mcp", "doc mcp-verify", "doc routes", "doc skills", "flow about", "flow check",
-    "flow gather", "flow implement", "flow prove", "flow steps",
+    "flow gather", "flow implement", "flow prove", "flow review", "flow steps",
     "flow understand", "prove deps", "setup about", "setup ci", "setup install-check", "setup proof", "setup starter",
     "shot about", "shot bake-check", "shot campaign", "shot capture", "shot crop",
     "shot diff", "shot flow", "shot flows", "shot fullmap",

@@ -359,6 +359,8 @@ ACCESS: dict[str, object] = {
     # same way — writes both. flow prove executes the prove
     # step — it runs the tree's cases, writes their verdicts
     # to the ledger and the record — a write the same way.
+    # flow review executes the review act and writes the run
+    # record — a write the same way.
     "flow about": "read",
     "flow check": "read",
     "flow steps": "read",
@@ -366,6 +368,7 @@ ACCESS: dict[str, object] = {
     "flow understand": "write",
     "flow implement": "write",
     "flow prove": "write",
+    "flow review": "write",
     # watch — the PR watcher: list and verdict read (verdict
     # judges a recorded payload over a throwaway state and
     # writes nothing); register and unregister write the

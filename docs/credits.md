@@ -48,4 +48,12 @@ surfaces carry pointers to this page.
   which selects its served lines on the producing
   command's own verdict vocabulary instead of an
   error-word regex, and prunes by count and size instead
-  of age.
+  of age. Its review stage is the prior art for the
+  opposite-route review (issue #746): the verdict grammar
+  — APPROVE on the first line, or a returned patch — is
+  ADE's, and so is the instinct that the reviewer is never
+  the builder. Where ADE hardwires a two-engine pair and
+  degrades to a same-engine review quietly, GameRight
+  chooses the seat by route distance over the declared
+  roster and names the same-engine disposition on the
+  record when no opposite seat stands.
