@@ -3422,17 +3422,23 @@
     ]
   },
  {
-  "path": "packages/gameright-prove/src/gameright/prove/diffsemantics.py",
-  "bytes": 28043,
-  "raises": [
-   {
-    "from": null,
-    "to": 28043,
-    "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
-    "issue": "#546"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/src/gameright/prove/diffsemantics.py",
+    "bytes": 28373,
+    "raises": [
+      {
+        "from": null,
+        "to": 28043,
+        "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
+        "issue": "#546"
+      },
+      {
+        "from": 28043,
+        "to": 28373,
+        "reason": "Issue #830: the diff-drift binary read repair grows diffsemantics.py by its stand-down guard and test_diffsemantics.py by the regression test pinning it",
+        "issue": "#830"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-prove/src/gameright/prove/docssize.py",
     "bytes": 25002,
@@ -3682,17 +3688,23 @@
     ]
   },
  {
-  "path": "packages/gameright-prove/tests/test_diffsemantics.py",
-  "bytes": 12205,
-  "raises": [
-   {
-    "from": null,
-    "to": 12205,
-    "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
-    "issue": "#546"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/tests/test_diffsemantics.py",
+    "bytes": 12745,
+    "raises": [
+      {
+        "from": null,
+        "to": 12205,
+        "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
+        "issue": "#546"
+      },
+      {
+        "from": 12205,
+        "to": 12745,
+        "reason": "Issue #830: the diff-drift binary read repair grows diffsemantics.py by its stand-down guard and test_diffsemantics.py by the regression test pinning it",
+        "issue": "#830"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-prove/tests/test_file_cap.py",
   "bytes": 67503,
