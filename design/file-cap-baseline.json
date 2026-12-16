@@ -205,7 +205,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 92382,
+    "bytes": 94822,
     "raises": [
       {
         "from": 35011,
@@ -494,6 +494,12 @@
         "to": 92382,
         "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
         "issue": "#745"
+      },
+      {
+        "from": 92382,
+        "to": 94822,
+        "reason": "the opposite-route review build on the merged tree: the flow review command beside the landing queue's watch queue, its module and tests banked against the new main",
+        "issue": "#746"
       }
     ]
   },
@@ -549,6 +555,18 @@
    }
   ]
  },
+ {
+    "path": "packages/gameright-core/src/gameright/core/flowreview.py",
+    "bytes": 33462,
+    "raises": [
+      {
+        "from": null,
+        "to": 33462,
+        "reason": "the opposite-route review build on the merged tree: the flow review command beside the landing queue's watch queue, its module and tests banked against the new main",
+        "issue": "#746"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/flowrun.py",
   "bytes": 41791,
@@ -617,7 +635,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 37329,
+    "bytes": 37457,
     "raises": [
       {
         "from": 31698,
@@ -834,6 +852,12 @@
         "to": 37329,
         "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
         "issue": "#745"
+      },
+      {
+        "from": 37329,
+        "to": 37457,
+        "reason": "the opposite-route review build on the merged tree: the flow review command beside the landing queue's watch queue, its module and tests banked against the new main",
+        "issue": "#746"
       }
     ]
   },
@@ -1639,7 +1663,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 13655,
+    "bytes": 13685,
     "raises": [
       {
         "from": 12127,
@@ -1796,39 +1820,51 @@
         "to": 13655,
         "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
         "issue": "#745"
+      },
+      {
+        "from": 13655,
+        "to": 13685,
+        "reason": "the opposite-route review build on the merged tree: the flow review command beside the landing queue's watch queue, its module and tests banked against the new main",
+        "issue": "#746"
       }
     ]
   },
  {
-  "path": "packages/gameright-core/tests/test_flowcheck.py",
-  "bytes": 22106,
-  "raises": [
-   {
-    "from": null,
-    "to": 20995,
-    "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
-    "issue": "#552"
-   },
-   {
-    "from": 20995,
-    "to": 21453,
-    "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery; definitions.py and mcp.py grow by the flow gather registration and its write classification; the surface pins in test_flowcheck.py and test_federation.py move to the four-command flow group; the run record stands at flow-runs/ at the tree root, outside the assembly builder's design-documents sweep. Re-banked on the merged tree after origin/main moved (#578, #587, #520 landed)",
-    "issue": "#552"
-   },
-   {
-    "from": 21453,
-    "to": 21837,
-    "reason": "Issue #552 S4: the Understand/Implement runners \u2014 flowsteps.py and its section-8 rig suite (test_flowsteps.py) land at family size, as flowrun.py and its suite did at S3; definitions.py and mcp.py grow by the flow understand / flow implement registrations and their write classifications; the surface pins in test_flowcheck.py, test_federation.py, test_cli.py and the standalone package suites move to the six-command flow group and the 120-command registry. Re-banked on the merged tree after origin/main moved (#598 landed)",
-    "issue": "#552"
-   },
-   {
-    "from": 21837,
-    "to": 22106,
-    "reason": "GUIP S5 (issue #552): the new flowprove step-runner module and its test rig land at their working size, beside flowsteps.py's banked precedent; the command registration grows definitions.py and the surface pins grow their test files",
-    "issue": "#552"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_flowcheck.py",
+    "bytes": 22253,
+    "raises": [
+      {
+        "from": null,
+        "to": 20995,
+        "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
+        "issue": "#552"
+      },
+      {
+        "from": 20995,
+        "to": 21453,
+        "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery; definitions.py and mcp.py grow by the flow gather registration and its write classification; the surface pins in test_flowcheck.py and test_federation.py move to the four-command flow group; the run record stands at flow-runs/ at the tree root, outside the assembly builder's design-documents sweep. Re-banked on the merged tree after origin/main moved (#578, #587, #520 landed)",
+        "issue": "#552"
+      },
+      {
+        "from": 21453,
+        "to": 21837,
+        "reason": "Issue #552 S4: the Understand/Implement runners \u2014 flowsteps.py and its section-8 rig suite (test_flowsteps.py) land at family size, as flowrun.py and its suite did at S3; definitions.py and mcp.py grow by the flow understand / flow implement registrations and their write classifications; the surface pins in test_flowcheck.py, test_federation.py, test_cli.py and the standalone package suites move to the six-command flow group and the 120-command registry. Re-banked on the merged tree after origin/main moved (#598 landed)",
+        "issue": "#552"
+      },
+      {
+        "from": 21837,
+        "to": 22106,
+        "reason": "GUIP S5 (issue #552): the new flowprove step-runner module and its test rig land at their working size, beside flowsteps.py's banked precedent; the command registration grows definitions.py and the surface pins grow their test files",
+        "issue": "#552"
+      },
+      {
+        "from": 22106,
+        "to": 22253,
+        "reason": "the opposite-route review build on the merged tree: the flow review command beside the landing queue's watch queue, its module and tests banked against the new main",
+        "issue": "#746"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_flowprove.py",
   "bytes": 23995,
@@ -1865,6 +1901,18 @@
    }
   ]
  },
+ {
+    "path": "packages/gameright-core/tests/test_flowreview.py",
+    "bytes": 23750,
+    "raises": [
+      {
+        "from": null,
+        "to": 23750,
+        "reason": "the opposite-route review build on the merged tree: the flow review command beside the landing queue's watch queue, its module and tests banked against the new main",
+        "issue": "#746"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_flowrun.py",
   "bytes": 26715,
