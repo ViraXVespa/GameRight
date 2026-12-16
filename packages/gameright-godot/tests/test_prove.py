@@ -6,6 +6,7 @@ selftests, the prove umbrella) live in packages/gameright-prove/tests,
 mirroring the step-4 split; the gates' tests are in test_gates.py and
 the godot-qa bridges' in the root suite's gameright-godot bridge test."""
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -462,6 +463,94 @@ class ScriptCapBaselineTests(unittest.TestCase):
         self.assertEqual(code, 1, lines)
         self.assertTrue(lines[-1].startswith("RESULT FAIL"), lines)
         self.assertFalse((self.root / self.BASELINE).exists())
+
+
+class ScriptCapChangeBaseTests(unittest.TestCase):
+    """Issue #873: script-cap's change judgement — file-cap's
+    form carried to this check. The change is judged against
+    the baseline at the base ref, the working file read only
+    as claims; stale banks at landing, and strays — never
+    baseline debt — fail as they always have."""
+
+    BASELINE = "design/script-cap-baseline.json"
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        self._git("init", "-q")
+        self._git("config", "user.email", "test@example.com")
+        self._git("config", "user.name", "Test")
+
+    def _git(self, *args):
+        result = subprocess.run(
+            ["git", "-C", str(self.root), *args],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result
+
+    def _commit_all(self, message):
+        self._git("add", "-A")
+        self._git("commit", "-qm", message)
+
+    def _write_baseline(self, records):
+        write(self.root, self.BASELINE, json.dumps(records, indent=2) + "\n")
+
+    def _base_with_debt(self):
+        write(self.root, "scripts/big.gd", "#" * 10_000)
+        self._write_baseline([{"path": "scripts/big.gd", "bytes": 10_000}])
+        self._commit_all("standing debt, baselined")
+
+    def test_growth_without_a_claim_fails(self):
+        self._base_with_debt()
+        write(self.root, "scripts/big.gd", "#" * 11_000)
+        self._write_baseline([{"path": "scripts/big.gd", "bytes": 11_000}])
+        found = script_cap(self.root, change_base="HEAD")
+        self.assertEqual(found.status, "FAIL", found.lines)
+
+    def test_growth_with_a_chained_claim_stands(self):
+        self._base_with_debt()
+        write(self.root, "scripts/big.gd", "#" * 11_000)
+        self._write_baseline(
+            [
+                {
+                    "path": "scripts/big.gd",
+                    "bytes": 11_000,
+                    "raises": [
+                        {
+                            "from": 10_000,
+                            "to": 11_000,
+                            "reason": "recorded growth",
+                            "issue": "#873",
+                        }
+                    ],
+                }
+            ]
+        )
+        found = script_cap(self.root, change_base="HEAD")
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_shrink_is_reported_and_never_taxed(self):
+        self._base_with_debt()
+        write(self.root, "scripts/big.gd", "#" * 5_000)
+        found = script_cap(self.root, change_base="HEAD")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertTrue(
+            any("banks at landing" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_a_stray_still_fails_the_change_judgement(self):
+        self._base_with_debt()
+        write(self.root, "elsewhere/stray.gd", "extends Node\n")
+        found = script_cap(self.root, change_base="HEAD")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertTrue(
+            any(line.startswith("STRAY") for line in found.lines),
+            found.lines,
+        )
 
 
 class DispatchTests(unittest.TestCase):

@@ -36,7 +36,7 @@ WhatDwellsBelow, and pinned so every arm faces identical state.
 - **Changelog headings:** this repo's `CHANGELOG.md` uses `v`-prefixed
   headings (`## v0.3.4 ...`), which GameRight's `doc changelog next`
   derivation does not read, and the repo's git tags sit on an older line
-  (max tag 0.4.0 vs the changelog's current 0.3.4 line). The job therefore
+  (the max tag stands on a different line from the changelog's current 0.3.4 line). The job therefore
   states the version facts outright (current release 0.3.4, patch entry
   named for 0.3.5) and the adopted changelog README records the anchor.
   Both arms work from the same stated facts.
