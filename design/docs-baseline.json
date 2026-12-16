@@ -558,6 +558,12 @@
         "to": 56231,
         "reason": "issue #901: the --emit-ci provenance discipline is documented where the command's modes are described; docs/prove.md grows by the change's own words",
         "issue": "#901"
+      },
+      {
+        "from": 56231,
+        "to": 58286,
+        "reason": "The floor-check change's documentation: prove.md's floor-check section, composed at the merge with main's landed documentation growth in the same file.",
+        "issue": "#843"
       }
     ]
   },
@@ -1002,6 +1008,12 @@
         "to": 112117,
         "reason": "Issue #898: the pr-verify projection and its losses grow statusprjudge.py (new over the cap), statusprverdict.py, statusprsweep.py, the pr-verify witnesses in test_statusprverify.py, and the status manual's pr-verify section \u2014 the build itself",
         "issue": "#898"
+      },
+      {
+        "from": 112117,
+        "to": 113167,
+        "reason": "the run stamp (issue #875): the stamp, its probes and reuse in statuspacket.py, its witnesses in test_statuspacket.py, and the manual's stamp paragraph in docs/status.md",
+        "issue": "#875"
       }
     ]
   },

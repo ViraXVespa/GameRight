@@ -132,8 +132,20 @@
     ]
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/ciprovision.py",
+    "bytes": 15394,
+    "raises": [
+      {
+        "from": null,
+        "to": 15394,
+        "reason": "Issue #907: the affected-tests provisioning \u2014 the new ciprovision module and its witnesses, the generator wiring in ciworkflow/cisetup, and the step-table and fixture growth the change carries",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 96365,
+    "bytes": 97847,
     "raises": [
       {
         "from": 36981,
@@ -260,6 +272,18 @@
         "to": 96365,
         "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
         "issue": "#902"
+      },
+      {
+        "from": 96365,
+        "to": 97704,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
+      },
+      {
+        "from": 97704,
+        "to": 97847,
+        "reason": "Issue #907: the affected-tests provisioning \u2014 the new ciprovision module and its witnesses, the generator wiring in ciworkflow/cisetup, and the step-table and fixture growth the change carries",
+        "issue": "#907"
       }
     ]
   },
@@ -283,7 +307,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 56508,
+    "bytes": 58747,
     "raises": [
       {
         "from": 10995,
@@ -392,6 +416,18 @@
         "to": 56508,
         "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
         "issue": "#902"
+      },
+      {
+        "from": 56508,
+        "to": 56704,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
+      },
+      {
+        "from": 56704,
+        "to": 58747,
+        "reason": "Issue #907: the affected-tests provisioning \u2014 the new ciprovision module and its witnesses, the generator wiring in ciworkflow/cisetup, and the step-table and fixture growth the change carries",
+        "issue": "#907"
       }
     ]
   },
@@ -1130,6 +1166,12 @@
         "to": 37734,
         "reason": "the drift guard's own growth: the new doc drift module and its tests, plus the registry and definitions growth the new command itself carries (issue #842)",
         "issue": "#842"
+      },
+      {
+        "from": 37734,
+        "to": 37809,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
       }
     ]
   },
@@ -1570,6 +1612,12 @@
         "to": 116956,
         "reason": "the repo-read fix's own growth: statuspacket.py carries the full-window read and its loud-failure path; its test file carries the beyond-window witnesses",
         "issue": "#876"
+      },
+      {
+        "from": 116956,
+        "to": 139484,
+        "reason": "the run stamp (issue #875): the stamp, its probes and reuse in statuspacket.py, its witnesses in test_statuspacket.py, and the manual's stamp paragraph in docs/status.md",
+        "issue": "#875"
       }
     ]
   },
@@ -1833,7 +1881,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_autorender_run.py",
-    "bytes": 24446,
+    "bytes": 24956,
     "raises": [
       {
         "from": null,
@@ -1882,6 +1930,12 @@
         "to": 24930,
         "reason": "the workflows run tests re-pinned to core-native surfaces (issue #738)",
         "issue": "#738"
+      },
+      {
+        "from": 24446,
+        "to": 24956,
+        "reason": "Issue #907: the affected-tests provisioning \u2014 the new ciprovision module and its witnesses, the generator wiring in ciworkflow/cisetup, and the step-table and fixture growth the change carries",
+        "issue": "#907"
       }
     ]
   },
@@ -2030,8 +2084,20 @@
     ]
   },
  {
+    "path": "packages/gameright-core/tests/test_ciprovision.py",
+    "bytes": 17879,
+    "raises": [
+      {
+        "from": null,
+        "to": 17879,
+        "reason": "Issue #907: the affected-tests provisioning \u2014 the new ciprovision module and its witnesses, the generator wiring in ciworkflow/cisetup, and the step-table and fixture growth the change carries",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 48891,
+    "bytes": 49232,
     "raises": [
       {
         "from": 34002,
@@ -2068,6 +2134,12 @@
         "to": 48891,
         "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
         "issue": "#902"
+      },
+      {
+        "from": 48891,
+        "to": 50411,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
       }
     ]
   },
@@ -2091,13 +2163,31 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup_carry.py",
-    "bytes": 14532,
+    "bytes": 14708,
     "raises": [
       {
         "from": null,
         "to": 14532,
         "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
         "issue": "#902"
+      },
+      {
+        "from": 14532,
+        "to": 14708,
+        "reason": "Issue #907: the affected-tests provisioning \u2014 the new ciprovision module and its witnesses, the generator wiring in ciworkflow/cisetup, and the step-table and fixture growth the change carries",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_cisetup_steps.py",
+    "bytes": 10185,
+    "raises": [
+      {
+        "from": null,
+        "to": 10185,
+        "reason": "Issue #907: the affected-tests provisioning \u2014 the new ciprovision module and its witnesses, the generator wiring in ciworkflow/cisetup, and the step-table and fixture growth the change carries",
+        "issue": "#907"
       }
     ]
   },
@@ -2866,6 +2956,12 @@
         "to": 64378,
         "reason": "the repo-read fix's own growth: statuspacket.py carries the full-window read and its loud-failure path; its test file carries the beyond-window witnesses",
         "issue": "#876"
+      },
+      {
+        "from": 64378,
+        "to": 80046,
+        "reason": "the run stamp (issue #875): the stamp, its probes and reuse in statuspacket.py, its witnesses in test_statuspacket.py, and the manual's stamp paragraph in docs/status.md",
+        "issue": "#875"
       }
     ]
   },
@@ -3950,6 +4046,12 @@
         "to": 25794,
         "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
         "issue": "#873"
+      },
+      {
+        "from": 25794,
+        "to": 26548,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
       }
     ]
   },
@@ -4004,6 +4106,12 @@
         "to": 28273,
         "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
         "issue": "#873"
+      },
+      {
+        "from": 28273,
+        "to": 28865,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
       }
     ]
   },
@@ -4194,6 +4302,12 @@
         "to": 23075,
         "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
         "issue": "#873"
+      },
+      {
+        "from": 23075,
+        "to": 23747,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
       }
     ]
   },
@@ -4230,6 +4344,12 @@
         "to": 23598,
         "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
         "issue": "#873"
+      },
+      {
+        "from": 23598,
+        "to": 23653,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
       }
     ]
   },
@@ -4454,6 +4574,12 @@
         "to": 129926,
         "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
         "issue": "#873"
+      },
+      {
+        "from": 129926,
+        "to": 129988,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
       }
     ]
   },
