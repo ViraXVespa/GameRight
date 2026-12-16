@@ -2163,7 +2163,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_skills.py",
-    "bytes": 13128,
+    "bytes": 13597,
     "raises": [
       {
         "from": null,
@@ -2194,6 +2194,12 @@
         "to": 13128,
         "reason": "the run-a-census skill build's own growth: the new skill file, its content pin and census updates, and the docs pages carrying its standalone section and credits clause",
         "issue": "#753"
+      },
+      {
+        "from": 13128,
+        "to": 13597,
+        "reason": "the run-landing-check skill's version-3 finish order and its docs denomination",
+        "issue": "#819"
       }
     ]
   },

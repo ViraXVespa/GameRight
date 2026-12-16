@@ -355,7 +355,16 @@ carrying a real declaration and a planted registry
 defect, and the runs stand in the corpus below beside
 their no-skill controls — measured against the
 version-1 text; the version is the denomination that
-keeps the two texts from pooling.
+keeps the two texts from pooling. Version 3 adds the
+caller's order in a landing finish (issue #819): the
+gate runs before the finish's own remedies and again
+after them, because a clear run prints no fix text —
+a finish whose only run follows its remedies never
+surfaces the declaration's text the landing report
+must carry. The addition is discipline around the
+command, not procedure the command performs; it
+stands unmeasured, its measurement owed to the
+post-publication benchmark programme (issue #820).
 
 ## Rendering a status report from the packet
 
