@@ -27,15 +27,46 @@ surfaces carry pointers to this page.
   harness in the open whose shape mirrors this one's —
   parallel work, one-at-a-time landings, and decisions
   recorded once and put in front of every agent they
-  govern — and for publishing it whole, source and story,
+  govern — its land stage's standing residuals card is the
+  shape the landing queue's residuals item is fitted from
+  (a carried red on one standing item, never taxed to every
+  landing; the trunk reset that cures it there is replaced
+  here by the fix landing forward) — and for publishing it
+  whole, source and story,
   so the mechanisms could be studied and improved on
   rather than guessed at. The study stands on the record
-  with the work it feeds. Its test stage's run discipline
-  is thanked separately, as the prove umbrella's selection
-  now stands on it (issue #747): an always-run set, a
-  reached set selected for the change, one identical
-  rerun of a failure with a pass on rerun named flaky,
-  and reds that are red on main too carried rather than
-  taxed — rebuilt here over the tree's own derived code
-  map in place of ADE's hand-kept header graph, and with
-  no fixed-step climb.
+  with the work it feeds. The rulings record (issue #743)
+  is the direct debt: ADE's decisions file and its hook
+  briefing proved that a decision recorded once, with its
+  lifecycle and supersession chain, belongs in front of
+  the agent at the point of work — and its ranking,
+  most-specific scope first and newest within a tie, is
+  borrowed straight, because it is the correct order for
+  governing text. GameRight's improvements on the form —
+  surface scoping beside path globs, a briefing budget
+  whose overflow is named instead of a fixed count cut,
+  and review triggered by movement in the governed files
+  rather than a fixed calendar — are argued on the
+  issue, from ADE's own scars. Its q store — long output
+  kept whole behind a short surface, paged back by a
+  handle — is the prior art for GameRight's output store,
+  which selects its served lines on the producing
+  command's own verdict vocabulary instead of an
+  error-word regex, and prunes by count and size instead
+  of age. Its review stage is the prior art for the
+  opposite-route review (issue #746): the verdict grammar
+  — APPROVE on the first line, or a returned patch — is
+  ADE's, and so is the instinct that the reviewer is never
+  the builder. Where ADE hardwires a two-engine pair and
+  degrades to a same-engine review quietly, GameRight
+  chooses the seat by route distance over the declared
+  roster and names the same-engine disposition on the
+  record when no opposite seat stands. Its test stage's
+  run discipline is thanked separately, as the prove
+  umbrella's selection now stands on it (issue #747): an
+  always-run set, a reached set selected for the change,
+  one identical rerun of a failure with a pass on rerun
+  named flaky, and reds that are red on main too carried
+  rather than taxed — rebuilt here over the tree's own
+  derived code map in place of ADE's hand-kept header
+  graph, and with no fixed-step climb.

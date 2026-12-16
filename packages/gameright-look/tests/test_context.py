@@ -153,19 +153,30 @@ class CliBudgetTests(unittest.TestCase):
             i for i, line in enumerate(lines) if "line(s) omitted" in line
         )
         kept = lines[:note_index]
-        # The contract budget: at most 30 body lines and 8192 body bytes
-        # reach stdout; the note and the RESULT line sit outside it.
+        # The contract budget: at most 30 lines and 8192 bytes reach
+        # stdout before the note; the note and the RESULT line sit
+        # outside it.
         self.assertLessEqual(len(kept), 30)
         self.assertLessEqual(
             sum(len(line.encode("utf-8")) + 1 for line in kept), 8192
         )
-        # The detail file holds the full packet, omitted tail included.
-        details = list((self.log_root / "look-context").glob("*.txt"))
-        self.assertEqual(len(details), 1)
-        detail_lines = details[0].read_text(encoding="utf-8").splitlines()
+        # The note names the output store's handle, and the stored
+        # body it points at holds the full packet, omitted tail
+        # included (issue #744: the store replaced the anonymous
+        # per-command overflow file).
+        note = lines[note_index]
+        self.assertIn("output=q", note)
+        detail = Path(note.split("detail=", 1)[1].strip())
+        self.assertEqual(detail.parent.name, "output-store")
+        detail_lines = detail.read_text(encoding="utf-8").splitlines()
         self.assertGreater(len(detail_lines), 30)
         self.assertIn("combat filler line 4 8", detail_lines)
-        self.assertNotIn("combat filler line 4 8", kept)
+        # The served surface is head + tail now (issue #744): the
+        # body's last lines are served, and what is omitted is the
+        # middle — a middle line stands in the stored body only.
+        self.assertIn("combat filler line 4 8", kept)
+        self.assertIn("combat filler line 2 0", detail_lines)
+        self.assertNotIn("combat filler line 2 0", kept)
 
     def test_unknown_target_via_cli_is_info_and_exit_zero(self):
         code, output = self.run_cli(

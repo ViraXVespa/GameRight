@@ -222,6 +222,8 @@ def new_state() -> dict:
         "label_stale": {},
         "reconciled": [],
         "reconcile_failures": {},
+        "main": {},
+        "residuals": {},
     }
 
 

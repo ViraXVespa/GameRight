@@ -123,10 +123,13 @@ class LiveRegistrationTests(unittest.TestCase):
         # version 2 lapses its corpus measurement to
         # unmeasured until the corpus re-measures the
         # reduced text (five measured when this build
-        # opened).
+        # opened), and as #743's select-briefing joins
+        # the doc-named standalones (three when this
+        # build opened; the store stands at twenty-one
+        # skills).
         self.assertEqual(counts[PACK_MEMBER], 13)
         self.assertEqual(counts[CORPUS_MEASURED], 4)
-        self.assertEqual(counts[DOC_STANDALONE], 3)
+        self.assertEqual(counts[DOC_STANDALONE], 4)
         self.assertNotIn(None, counts)
 
 

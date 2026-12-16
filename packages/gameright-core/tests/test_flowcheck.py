@@ -500,6 +500,7 @@ class SurfaceTests(unittest.TestCase):
                 "flow gather",
                 "flow implement",
                 "flow prove",
+                "flow review",
                 "flow steps",
                 "flow understand",
             ],
@@ -514,13 +515,15 @@ class SurfaceTests(unittest.TestCase):
         # S5's prove runner executes the prove step — it
         # runs the tree's cases, writes their verdicts to
         # the ledger and the step's entry to the record —
-        # a write the same way.
+        # a write the same way. The review runner executes
+        # the review act and writes the record beside it.
         registry = load_registry()
         for command in registry.commands("flow"):
             if command.id in (
                 "flow gather",
                 "flow implement",
                 "flow prove",
+                "flow review",
                 "flow understand",
             ):
                 self.assertTrue(

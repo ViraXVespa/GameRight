@@ -199,7 +199,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 24722,
+    "bytes": 25020,
     "raises": [
       {
         "from": 15484,
@@ -284,33 +284,45 @@
         "to": 24722,
         "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
         "issue": "#739"
+      },
+      {
+        "from": 24722,
+        "to": 25020,
+        "reason": "issue #744 adds the output store module and its tests (both over the file cap by design of their subject), grows the contract with the stored presentation, and registers the look output command",
+        "issue": "#744"
       }
     ]
   },
  {
-  "path": "docs/flow.md",
-  "bytes": 15147,
-  "raises": [
-   {
-    "from": null,
-    "to": 12489,
-    "reason": "GUIP S5 (issue #552): docs/flow.md gains the Running prove section; the section was cut by a third first, the remainder is the binding's working description beside the S1-S4 sections",
-    "issue": "#552"
-   },
-   {
-    "from": 12489,
-    "to": 14818,
-    "reason": "docs/flow.md gains the corrective-edit section documenting the re-entry loop this slice builds (issue #611)",
-    "issue": "#611"
-   },
-   {
-    "from": 14818,
-    "to": 15147,
-    "reason": "fifth merge of origin/main; the baseline re-derives over the merged tree",
-    "issue": "#583"
-   }
-  ]
- },
+    "path": "docs/flow.md",
+    "bytes": 17779,
+    "raises": [
+      {
+        "from": null,
+        "to": 12489,
+        "reason": "GUIP S5 (issue #552): docs/flow.md gains the Running prove section; the section was cut by a third first, the remainder is the binding's working description beside the S1-S4 sections",
+        "issue": "#552"
+      },
+      {
+        "from": 12489,
+        "to": 14818,
+        "reason": "docs/flow.md gains the corrective-edit section documenting the re-entry loop this slice builds (issue #611)",
+        "issue": "#611"
+      },
+      {
+        "from": 14818,
+        "to": 15147,
+        "reason": "fifth merge of origin/main; the baseline re-derives over the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 15147,
+        "to": 17779,
+        "reason": "the opposite-route review build: the new flow review command, its module and tests, and the registration pins it moves",
+        "issue": "#746"
+      }
+    ]
+  },
  {
   "path": "docs/game-setup.md",
   "bytes": 15446,
@@ -569,7 +581,7 @@
   },
  {
     "path": "docs/skills.md",
-    "bytes": 29980,
+    "bytes": 31030,
     "raises": [
       {
         "from": null,
@@ -720,12 +732,18 @@
         "to": 29980,
         "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
         "issue": "#782"
+      },
+      {
+        "from": 29980,
+        "to": 31030,
+        "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
+        "issue": "#743"
       }
     ]
   },
  {
     "path": "docs/status.md",
-    "bytes": 106682,
+    "bytes": 108053,
     "raises": [
       {
         "from": 63392,
@@ -840,12 +858,18 @@
         "to": 106682,
         "reason": "docs/status.md gains the body-scan section; ROADMAP.md gains this build's roadmap item render",
         "issue": "#787"
+      },
+      {
+        "from": 106682,
+        "to": 108053,
+        "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
+        "issue": "#743"
       }
     ]
   },
  {
     "path": "docs/watch.md",
-    "bytes": 19060,
+    "bytes": 21997,
     "raises": [
       {
         "from": null,
@@ -900,6 +924,12 @@
         "to": 19060,
         "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
         "issue": "#760"
+      },
+      {
+        "from": 19060,
+        "to": 21997,
+        "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
+        "issue": "#745"
       }
     ]
   }

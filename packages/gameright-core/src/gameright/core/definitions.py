@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch serve``, ``sweep surface``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -930,7 +930,7 @@ def register(registry: Registry) -> None:
         Command(
             name="orient",
             group="status",
-            help="Serve the tree's orientation bundle: derived fresh from the tree's declared sources, each named. An undeclared source is a named absence; an unreadable one fails the run; a tree declaring none is refused. --json prints the bundle as JSON. Reads only.",
+            help="Serve the tree's orientation bundle: version, landing checks, prove rules, rulings, derived from declared sources, each named. An undeclared source is a named absence; an unreadable one fails the run; a tree declaring none is refused. --json prints it. Reads only.",
             handler="gameright.core.statusorient:orient",
             args=(
                 Arg(
@@ -944,6 +944,16 @@ def register(registry: Registry) -> None:
                 Arg(
                     "config",
                     help="The landing declaration to read, named directly: overrides the configured landing: path and the design/landing.yaml default, and the status config is not loaded at all.",
+                ),
+                Arg(
+                    "path",
+                    many=True,
+                    help="A file the work touches, tree-relative: the rulings section serves the standing rulings governing the named paths and surfaces, ranked most specific first. Repeatable. With neither --path nor --surface, it serves the whole tree's governing set.",
+                ),
+                Arg(
+                    "surface",
+                    many=True,
+                    help="A surface the work touches, as the rulings record denominates it: issue:<n>, command:<words> or skill:<name>. Repeatable; joins --path in scoping the rulings section.",
                 ),
                 Arg(
                     "json",
@@ -1190,6 +1200,40 @@ def register(registry: Registry) -> None:
             ),
         )
     )
+    registry.register(
+        Command(
+            name="review",
+            group="flow",
+            help="Seat the review of a run's built diff under the opposite-route rule (issue #746): the reviewer is chosen from the profiles the tree declares under boot.profiles in design/routes.yaml by route distance from the builder (--builder, a declared profile) — the farthest seat wins, the seat and its reason are denominated on the run's record, and a roster naming no profile but the builder seats the builder under the named same-engine disposition, never a silent fallback. The review runs under the assignment-and-deposit contract the steps run under: the first invocation seats the reviewer and records the assignment (the verdict at flow-runs/<id>/review.md); the completing invocation (--verdict FILE) deposits the review, read under the verdict grammar — APPROVE on the first line, or a patch. Writes the run record.",
+            handler="gameright.core.flowreview:flow_review",
+            args=(
+                Arg(
+                    "root",
+                    help="The tree whose run is reviewed (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "task",
+                    help="The task the run exists for. Optional: a named task must match the run's recorded task, or the review is refused — a run is one task's run.",
+                ),
+                Arg(
+                    "task-file",
+                    help="A file holding the task text, read instead of --task.",
+                ),
+                Arg(
+                    "run",
+                    help="The run's id (required): the run stands under flow-runs/<id>/, its implement step's sealed diff the review's input. A review never starts a run.",
+                ),
+                Arg(
+                    "builder",
+                    help="The declared profile that built the run's diff: the seat is chosen against its declared route. Seating names it; a completing invocation may omit it when the seat already stands.",
+                ),
+                Arg(
+                    "verdict",
+                    help="The review file the reviewer session produced: deposited at the contracted path (flow-runs/<id>/review.md) and read under the verdict grammar — APPROVE on the first line, or a patch.",
+                ),
+            ),
+        )
+    )
     register_about(registry, "watch")
     registry.register(
         Command(
@@ -1291,6 +1335,22 @@ def register(registry: Registry) -> None:
                 Arg("base-ref", help="The ref the live chain is read from (default: origin/main) — the base the landing step judges against."),
                 Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
                 Arg("sink", help="The event sink file to append the fired transition to (JSON lines)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="queue",
+            group="watch",
+            help="The landing queue (issue #745): denominate the order the repo's registered PRs land in, from saved reads — one check-runs read per PR in --reads DIR (named pr-<N>-check-runs.json, an optional saved PR read beside it as pr-<N>-read.json, the Actions form's names) and the base branch's own check-runs read at --main-read FILE. Ready landings (settled green, mergeable clean) are taken one at a time in registration order: exactly one is named next, and every standing behind it is provisional, re-read after that landing lands, because a landing moves the base the later standings were earned against. A PR that is not ready is named with its standing and its remedy and blocks nothing. A red is attributed before it is taxed: a failing run that also fails on the base branch's settled head is red on main too, and is carried to the repo's one standing residuals item in the watch state instead of being taxed to the PR that met it; a carried run clears from the item when a later settled read of the base branch no longer fails it — the fix landed forward. The reads are judged through the same verdict core as the reconciler, so the settled events they fire are the watcher's own. The queue merges and pushes nothing: it denominates the order and the attribution. Writes the watch state (--state) and the sink (--sink).",
+            handler="gameright.core.watchqueue:queue",
+            args=(
+                Arg("repo", help="The repo whose landing queue to denominate, as OWNER/REPO."),
+                Arg("reads", help="A directory holding one saved check-runs read per registered PR (pr-<N>-check-runs.json) and, where the desk saved one, its PR read (pr-<N>-read.json). A PR with no read in the directory stands unknown, named as such."),
+                Arg("main-read", help="A file holding the base branch's check-runs read (the get_check_runs shape) at its current head: its settled standing attributes the PRs' reds and folds into the residuals item. Without it, the last settled main standing on record is used and named as such."),
+                Arg("destination", help="Where the residuals transitions go (default: the earliest registered destination for the repo)."),
+                Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
+                Arg("sink", help="The event sink file to append settled events to (JSON lines)."),
             ),
         )
     )

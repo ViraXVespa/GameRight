@@ -50,7 +50,7 @@ shot_definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
 assert ids == [
     "doc changelog", "doc mcp", "doc mcp-verify", "doc routes", "doc skills", "flow about", "flow check",
-    "flow gather", "flow implement", "flow prove", "flow steps",
+    "flow gather", "flow implement", "flow prove", "flow review", "flow steps",
     "flow understand", "prove deps", "setup about", "setup ci", "setup install-check", "setup proof", "setup starter",
     "shot about", "shot bake-check", "shot campaign", "shot capture", "shot crop",
     "shot diff", "shot flow", "shot flows", "shot fullmap",
@@ -58,7 +58,7 @@ assert ids == [
     "shot protocol-emit", "shot review", "shot show", "shot textsize",
     "shot timeline",
     "shot tutorial", "shot zoom", "status about", "status active-check", "status bullets-gather", "status claim", "status claims-check", "status closure-sweep", "status decisions-check", "status dispatch", "status dispatch-check", "status friction-scrape", "status gates-check", "status gauges-check", "status lag-check", "status landing-check", "status mechanism-check", "status orient", "status packet", "status pr-verify", "status receipts-check", "status receipts-draft", "status report", "status rows-check", "status scripture-check", "status signal", "status verify-check", "sweep about", "sweep surface",
-    "watch about", "watch label-check", "watch list", "watch reconcile", "watch reconcile-act", "watch register",
+    "watch about", "watch label-check", "watch list", "watch queue", "watch reconcile", "watch reconcile-act", "watch register",
     "watch serve", "watch unregister", "watch verdict",
 ], ids
 

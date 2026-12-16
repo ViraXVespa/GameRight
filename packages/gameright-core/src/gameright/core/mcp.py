@@ -60,9 +60,10 @@ import json
 import sys
 import traceback
 import weakref
+from pathlib import Path
 from typing import TextIO
 
-from . import __version__, contract, generate, judge
+from . import __version__, contract, generate, judge, outputstore
 from .registry import Command, Context, Registry
 
 PROTOCOL_VERSION = "2024-11-05"
@@ -122,6 +123,7 @@ ACCESS: dict[str, object] = {
     "look context": "read",
     "look facade": "read",
     "look func": "read",
+    "look output": "read",
     "look route": "read",
     "look scenes": "read",
     "look scripts": "read",
@@ -357,6 +359,8 @@ ACCESS: dict[str, object] = {
     # same way — writes both. flow prove executes the prove
     # step — it runs the tree's cases, writes their verdicts
     # to the ledger and the record — a write the same way.
+    # flow review executes the review act and writes the run
+    # record — a write the same way.
     "flow about": "read",
     "flow check": "read",
     "flow steps": "read",
@@ -364,6 +368,7 @@ ACCESS: dict[str, object] = {
     "flow understand": "write",
     "flow implement": "write",
     "flow prove": "write",
+    "flow review": "write",
     # watch — the PR watcher: list and verdict read (verdict
     # judges a recorded payload over a throwaway state and
     # writes nothing); register and unregister write the
@@ -379,6 +384,7 @@ ACCESS: dict[str, object] = {
     "watch reconcile": "write",
     "watch reconcile-act": "write",
     "watch label-check": "write",
+    "watch queue": "write",
     "watch serve": "write",
     # sweep — the public-surface sweep: about reads; surface
     # edits public surfaces when it applies an excision, so
@@ -537,9 +543,12 @@ def _dispatch(registry: Registry, command: Command, arguments: dict) -> dict:
         return judge.dispatch(command, handler, ctx)
 
     # The reporter writes to the buffer; stray prints land there too,
-    # never on the protocol stream.
+    # never on the protocol stream. An over-budget body is stored
+    # whole in the output store (issue #744), as on the CLI door —
+    # before the store, this door truncated the overflow away.
+    store = outputstore.OutputStore(outputstore.store_dir(Path.cwd()))
     with contextlib.redirect_stdout(buffer):
-        code = contract.run(body, stream=buffer)
+        code = contract.run(body, stream=buffer, store=store, label=command.id)
     text = buffer.getvalue()
     result: dict = {"content": [{"type": "text", "text": text}]}
     if code != 0:

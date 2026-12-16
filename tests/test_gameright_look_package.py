@@ -42,7 +42,7 @@ definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
 assert ids == [
     "look about", "look changed", "look context", "look func",
-    "look route", "look stat", "look summary", "look xref",
+    "look output", "look route", "look stat", "look summary", "look xref",
 ], ids
 
 assert look.decl_span(["func strike():", "\tpass", "func other():", "\tpass"], "strike", python=False) == (0, 2)

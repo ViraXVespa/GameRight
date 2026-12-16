@@ -54,6 +54,18 @@ the status packet names its provenance:
   stands — never a copied enumeration that could drift
   from it. The bundle reads the declarations' shape;
   ``gameright prove prove`` remains their judge.
+- **the rulings governing the point of work**, from
+  the tree's decision record (design/rulings.jsonl,
+  read by ``gameright.core.rulings``): the standing
+  rulings scoped to the paths and surfaces the caller
+  names (--path / --surface; the whole tree when it
+  names none), ranked most specific first, newest
+  within a tie, served within a briefing budget whose
+  overflow is named, with the rulings due for review
+  — by movement in their governed files, or by a
+  review date carried — named beside them. Proposed,
+  retired and superseded rulings govern nothing and
+  are counted, not served as rules.
 
 Degradation follows the family's discipline: a source
 the tree does not declare is a named absence in the
@@ -94,6 +106,7 @@ from .changelog import (
 )
 from .changelogpool import EntryError, load_entries, read_mode
 from .found import FILE_CAP_BYTES, _root, _subset_scan_problem, parse_routes
+from .rulings import ruling_line, rulings_section
 from .statuslanding import LANDING_REL, parse_declaration
 from .statuspacket import _iso, load_config, resolve_watch
 from .statusreport import _resolve
@@ -398,6 +411,8 @@ def build_bundle(
     config_arg: str = "",
     requester: str = "default",
     moment: datetime | None = None,
+    paths: tuple[str, ...] = (),
+    surfaces: tuple[str, ...] = (),
 ) -> dict:
     """The orientation bundle for one tree, derived fresh
     from its declared sources. Each section stands on its
@@ -411,6 +426,9 @@ def build_bundle(
     changelog = _changelog_section(root)
     landing = _landing_section(root, config_arg, requester)
     prove = _prove_section(root)
+    rulings = rulings_section(
+        root, paths, surfaces, today=moment.date().isoformat()
+    )
     prove_facts = (
         prove["state"] == "read"
         or prove["baselines"]["file_cap"]["state"] == "read"
@@ -421,11 +439,13 @@ def build_bundle(
         changelog["state"] == "read"
         or landing["state"] == "read"
         or prove_facts
+        or rulings["state"] == "read"
     )
     any_unreadable = "unreadable" in (
         changelog["state"],
         landing["state"],
         prove["state"],
+        rulings["state"],
     )
     if any_unreadable:
         state = "defective"
@@ -440,6 +460,7 @@ def build_bundle(
         "changelog": changelog,
         "landing": landing,
         "prove": prove,
+        "rulings": rulings,
     }
 
 
@@ -576,6 +597,80 @@ def _prove_lines(section: dict) -> list[str]:
     return lines
 
 
+def _rulings_lines(section: dict) -> list[str]:
+    if section["state"] == "undeclared":
+        return [
+            "rulings: no design/rulings.jsonl stands in this "
+            "tree — no decision record is served, and none "
+            "is invented."
+        ]
+    if section["state"] == "unreadable":
+        lines = ["rulings: the declared record could not be read:"]
+        lines.extend(f"- {p}" for p in section["problems"])
+        return lines
+    counts = section["counts"]
+    query = section["query"]
+    if query["paths"] or query["surfaces"]:
+        scope = ", ".join(query["paths"] + query["surfaces"])
+        head = (
+            f"rulings: {len(section['governing'])} standing "
+            f"ruling(s) govern {scope} "
+            f"({section['source']}), ranked most specific "
+            "first, newest within a tie:"
+        )
+    else:
+        head = (
+            f"rulings: {len(section['governing'])} standing "
+            f"ruling(s) govern this tree "
+            f"({section['source']}), ranked most specific "
+            "first, newest within a tie:"
+        )
+    lines = [head]
+    by_id = {r["id"]: r for r in section["governing"]}
+    lines.extend(ruling_line(by_id[i]) for i in section["served"])
+    if section["overflow"]:
+        lines.append(
+            f"  {len(section['overflow'])} more standing "
+            f"ruling(s) stand beyond the briefing budget of "
+            f"{section['budget_bytes']} bytes, named, never "
+            f"silently cut: {', '.join(section['overflow'])} — "
+            "narrow the point of work with --path / --surface "
+            "to bring them into the briefing."
+        )
+    standing_elsewhere = counts["standing"] - len(section["governing"])
+    if standing_elsewhere > 0:
+        lines.append(
+            f"  {standing_elsewhere} standing ruling(s) govern "
+            "other paths and surfaces, not this point of work."
+        )
+    if counts["proposed"]:
+        lines.append(
+            f"  {counts['proposed']} proposed ruling(s) govern "
+            "nothing until they are stood."
+        )
+    if counts["retired"] or counts["superseded"]:
+        lines.append(
+            f"  the record also carries {counts['retired']} "
+            f"retired and {counts['superseded']} superseded "
+            "ruling(s); they govern nothing, and their why "
+            "and chains stand in the record."
+        )
+    for due in section["review_due"]:
+        lines.append(
+            f"  review due: [{due['id']}] — {due['reason']}."
+        )
+    if section["movement"] == "unavailable" and any(
+        r["paths"] for r in section["governing"]
+    ):
+        lines.append(
+            "  the movement read behind review stands "
+            "unavailable (no git history could be read), so "
+            "no ruling is cleared of review by movement — "
+            "the absence is named, not read as stillness."
+        )
+    return lines
+
+
 def bundle_lines(bundle: dict) -> list[str]:
     lines = [
         f"orientation bundle for {bundle['tree']} "
@@ -584,6 +679,7 @@ def bundle_lines(bundle: dict) -> list[str]:
     lines.extend(_changelog_lines(bundle["changelog"]))
     lines.extend(_landing_lines(bundle["landing"]))
     lines.extend(_prove_lines(bundle["prove"]))
+    lines.extend(_rulings_lines(bundle["rulings"]))
     lines.append(
         "provenance: every fact above was derived fresh at "
         "this run from the tree's declared sources, named "
@@ -606,10 +702,13 @@ def orient(ctx) -> tuple[str, dict]:
         root,
         config_arg=str(getattr(args, "config", "") or ""),
         requester=str(getattr(args, "requester", "") or "default"),
+        paths=tuple(getattr(args, "path", None) or ()),
+        surfaces=tuple(getattr(args, "surface", None) or ()),
     )
     changelog = bundle["changelog"]
     landing = bundle["landing"]
     prove = bundle["prove"]
+    rulings = bundle["rulings"]
     fields = {
         "state": bundle["state"],
         "version": changelog.get("current", ""),
@@ -619,6 +718,16 @@ def orient(ctx) -> tuple[str, dict]:
         "landing_checks": landing.get("count", 0),
         "prove_checks": (
             prove["ruleset"]["count"] if prove["state"] == "read" else 0
+        ),
+        "rulings": (
+            len(rulings["governing"])
+            if rulings["state"] == "read"
+            else 0
+        ),
+        "rulings_due": (
+            len(rulings["review_due"])
+            if rulings["state"] == "read"
+            else 0
         ),
     }
     if bundle["state"] == "defective":
@@ -635,10 +744,11 @@ def orient(ctx) -> tuple[str, dict]:
                 "orientation refused — this tree declares "
                 "none of the orientation sources: no "
                 "CHANGELOG.md or changelog/, no landing "
-                f"declaration, and no prove records under "
-                "design/. The bundle serves no verdict over "
-                "an empty universe; there is nothing here "
-                "to orient by."
+                f"declaration, no prove records under "
+                "design/, and no rulings record at "
+                "design/rulings.jsonl. The bundle serves "
+                "no verdict over an empty universe; there "
+                "is nothing here to orient by."
             ]
         )
         return "FAIL", {**fields, "error": "no-orientation-sources"}

@@ -205,7 +205,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 89104,
+    "bytes": 94822,
     "raises": [
       {
         "from": 35011,
@@ -482,6 +482,24 @@
         "to": 89115,
         "reason": "merge-in union growth joined at landing",
         "issue": "#782"
+      },
+      {
+        "from": 89104,
+        "to": 89922,
+        "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
+        "issue": "#743"
+      },
+      {
+        "from": 89787,
+        "to": 92382,
+        "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
+        "issue": "#745"
+      },
+      {
+        "from": 92382,
+        "to": 94822,
+        "reason": "the opposite-route review build on the merged tree: the flow review command beside the landing queue's watch queue, its module and tests banked against the new main",
+        "issue": "#746"
       }
     ]
   },
@@ -537,6 +555,18 @@
    }
   ]
  },
+ {
+    "path": "packages/gameright-core/src/gameright/core/flowreview.py",
+    "bytes": 33462,
+    "raises": [
+      {
+        "from": null,
+        "to": 33462,
+        "reason": "the opposite-route review build on the merged tree: the flow review command beside the landing queue's watch queue, its module and tests banked against the new main",
+        "issue": "#746"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/flowrun.py",
   "bytes": 41791,
@@ -605,7 +635,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 36972,
+    "bytes": 37457,
     "raises": [
       {
         "from": 31698,
@@ -810,6 +840,36 @@
         "to": 36972,
         "reason": "the install-check command definition (definitions.py), its MCP read classification (mcp.py), and the federation surface pin (test_federation.py) \u2014 the #782 build's own growth, re-banked on the merged tree",
         "issue": "#782"
+      },
+      {
+        "from": 36972,
+        "to": 37301,
+        "reason": "issue #744 adds the output store module and its tests (both over the file cap by design of their subject), grows the contract with the stored presentation, and registers the look output command",
+        "issue": "#744"
+      },
+      {
+        "from": 37301,
+        "to": 37329,
+        "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
+        "issue": "#745"
+      },
+      {
+        "from": 37329,
+        "to": 37457,
+        "reason": "the opposite-route review build on the merged tree: the flow review command beside the landing queue's watch queue, its module and tests banked against the new main",
+        "issue": "#746"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/src/gameright/core/outputstore.py",
+    "bytes": 11044,
+    "raises": [
+      {
+        "from": null,
+        "to": 11044,
+        "reason": "issue #744 adds the output store module and its tests (both over the file cap by design of their subject), grows the contract with the stored presentation, and registers the look output command",
+        "issue": "#744"
       }
     ]
   },
@@ -837,6 +897,18 @@
    }
   ]
  },
+ {
+    "path": "packages/gameright-core/src/gameright/core/rulings.py",
+    "bytes": 15883,
+    "raises": [
+      {
+        "from": null,
+        "to": 15883,
+        "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
+        "issue": "#743"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/session.py",
   "bytes": 15090,
@@ -1075,7 +1147,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusorient.py",
-    "bytes": 24720,
+    "bytes": 29116,
     "raises": [
       {
         "from": null,
@@ -1100,6 +1172,12 @@
         "to": 24720,
         "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
         "issue": "#783"
+      },
+      {
+        "from": 24720,
+        "to": 29116,
+        "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
+        "issue": "#743"
       }
     ]
   },
@@ -1248,23 +1326,29 @@
     "bytes": 26214
   },
  {
-  "path": "packages/gameright-core/src/gameright/core/watch.py",
-  "bytes": 10200,
-  "raises": [
-   {
-    "from": null,
-    "to": 10177,
-    "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
-    "issue": "#654"
-   },
-   {
-    "from": 10177,
-    "to": 10200,
-    "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
-    "issue": "#669"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/watch.py",
+    "bytes": 10245,
+    "raises": [
+      {
+        "from": null,
+        "to": 10177,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
+      },
+      {
+        "from": 10177,
+        "to": 10200,
+        "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
+        "issue": "#669"
+      },
+      {
+        "from": 10200,
+        "to": 10245,
+        "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
+        "issue": "#745"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/src/gameright/core/watchact.py",
     "bytes": 74783,
@@ -1338,35 +1422,53 @@
     ]
   },
  {
-  "path": "packages/gameright-core/src/gameright/core/watchverdict.py",
-  "bytes": 25945,
-  "raises": [
-   {
-    "from": null,
-    "to": 16890,
-    "reason": "Issue #654: the watcher's mergeable condition \u2014 the mergeable mapping, fact store and named green-unmergeable transition in watchverdict.py, the reconcile --pr-read arg in definitions.py, and their fixture tests are the fix itself",
-    "issue": "#654"
-   },
-   {
-    "from": 16890,
-    "to": 21111,
-    "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
-    "issue": "#654"
-   },
-   {
-    "from": 21111,
-    "to": 25129,
-    "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
-    "issue": "#669"
-   },
-   {
-    "from": 25129,
-    "to": 25945,
-    "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
-    "issue": "#701"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/watchqueue.py",
+    "bytes": 21410,
+    "raises": [
+      {
+        "from": null,
+        "to": 21410,
+        "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
+        "issue": "#745"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/src/gameright/core/watchverdict.py",
+    "bytes": 25990,
+    "raises": [
+      {
+        "from": null,
+        "to": 16890,
+        "reason": "Issue #654: the watcher's mergeable condition \u2014 the mergeable mapping, fact store and named green-unmergeable transition in watchverdict.py, the reconcile --pr-read arg in definitions.py, and their fixture tests are the fix itself",
+        "issue": "#654"
+      },
+      {
+        "from": 16890,
+        "to": 21111,
+        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+        "issue": "#654"
+      },
+      {
+        "from": 21111,
+        "to": 25129,
+        "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
+        "issue": "#669"
+      },
+      {
+        "from": 25129,
+        "to": 25945,
+        "reason": "issue #701: the refusal lines, the RESULT-field remedy, and the beyond-growth flag record name the trim-or-split remedy \u2014 the wording lands in baselines.py and watchverdict.py and in their tests; the fix itself",
+        "issue": "#701"
+      },
+      {
+        "from": 25945,
+        "to": 25990,
+        "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
+        "issue": "#745"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/tests/test_autorender_run.py",
     "bytes": 24930,
@@ -1561,7 +1663,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 13625,
+    "bytes": 13685,
     "raises": [
       {
         "from": 12127,
@@ -1712,39 +1814,57 @@
         "to": 13625,
         "reason": "the install-check command definition (definitions.py), its MCP read classification (mcp.py), and the federation surface pin (test_federation.py) \u2014 the #782 build's own growth",
         "issue": "#782"
+      },
+      {
+        "from": 13625,
+        "to": 13655,
+        "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
+        "issue": "#745"
+      },
+      {
+        "from": 13655,
+        "to": 13685,
+        "reason": "the opposite-route review build on the merged tree: the flow review command beside the landing queue's watch queue, its module and tests banked against the new main",
+        "issue": "#746"
       }
     ]
   },
  {
-  "path": "packages/gameright-core/tests/test_flowcheck.py",
-  "bytes": 22106,
-  "raises": [
-   {
-    "from": null,
-    "to": 20995,
-    "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
-    "issue": "#552"
-   },
-   {
-    "from": 20995,
-    "to": 21453,
-    "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery; definitions.py and mcp.py grow by the flow gather registration and its write classification; the surface pins in test_flowcheck.py and test_federation.py move to the four-command flow group; the run record stands at flow-runs/ at the tree root, outside the assembly builder's design-documents sweep. Re-banked on the merged tree after origin/main moved (#578, #587, #520 landed)",
-    "issue": "#552"
-   },
-   {
-    "from": 21453,
-    "to": 21837,
-    "reason": "Issue #552 S4: the Understand/Implement runners \u2014 flowsteps.py and its section-8 rig suite (test_flowsteps.py) land at family size, as flowrun.py and its suite did at S3; definitions.py and mcp.py grow by the flow understand / flow implement registrations and their write classifications; the surface pins in test_flowcheck.py, test_federation.py, test_cli.py and the standalone package suites move to the six-command flow group and the 120-command registry. Re-banked on the merged tree after origin/main moved (#598 landed)",
-    "issue": "#552"
-   },
-   {
-    "from": 21837,
-    "to": 22106,
-    "reason": "GUIP S5 (issue #552): the new flowprove step-runner module and its test rig land at their working size, beside flowsteps.py's banked precedent; the command registration grows definitions.py and the surface pins grow their test files",
-    "issue": "#552"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_flowcheck.py",
+    "bytes": 22253,
+    "raises": [
+      {
+        "from": null,
+        "to": 20995,
+        "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
+        "issue": "#552"
+      },
+      {
+        "from": 20995,
+        "to": 21453,
+        "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery; definitions.py and mcp.py grow by the flow gather registration and its write classification; the surface pins in test_flowcheck.py and test_federation.py move to the four-command flow group; the run record stands at flow-runs/ at the tree root, outside the assembly builder's design-documents sweep. Re-banked on the merged tree after origin/main moved (#578, #587, #520 landed)",
+        "issue": "#552"
+      },
+      {
+        "from": 21453,
+        "to": 21837,
+        "reason": "Issue #552 S4: the Understand/Implement runners \u2014 flowsteps.py and its section-8 rig suite (test_flowsteps.py) land at family size, as flowrun.py and its suite did at S3; definitions.py and mcp.py grow by the flow understand / flow implement registrations and their write classifications; the surface pins in test_flowcheck.py, test_federation.py, test_cli.py and the standalone package suites move to the six-command flow group and the 120-command registry. Re-banked on the merged tree after origin/main moved (#598 landed)",
+        "issue": "#552"
+      },
+      {
+        "from": 21837,
+        "to": 22106,
+        "reason": "GUIP S5 (issue #552): the new flowprove step-runner module and its test rig land at their working size, beside flowsteps.py's banked precedent; the command registration grows definitions.py and the surface pins grow their test files",
+        "issue": "#552"
+      },
+      {
+        "from": 22106,
+        "to": 22253,
+        "reason": "the opposite-route review build on the merged tree: the flow review command beside the landing queue's watch queue, its module and tests banked against the new main",
+        "issue": "#746"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_flowprove.py",
   "bytes": 23995,
@@ -1781,6 +1901,18 @@
    }
   ]
  },
+ {
+    "path": "packages/gameright-core/tests/test_flowreview.py",
+    "bytes": 23750,
+    "raises": [
+      {
+        "from": null,
+        "to": 23750,
+        "reason": "the opposite-route review build on the merged tree: the flow review command beside the landing queue's watch queue, its module and tests banked against the new main",
+        "issue": "#746"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_flowrun.py",
   "bytes": 26715,
@@ -1850,6 +1982,18 @@
     "bytes": 19157
   },
  {
+    "path": "packages/gameright-core/tests/test_outputstore.py",
+    "bytes": 10893,
+    "raises": [
+      {
+        "from": null,
+        "to": 10893,
+        "reason": "issue #744 adds the output store module and its tests (both over the file cap by design of their subject), grows the contract with the stored presentation, and registers the look output command",
+        "issue": "#744"
+      }
+    ]
+  },
+ {
   "path": "packages/gameright-core/tests/test_routedrift.py",
   "bytes": 15667,
   "raises": [
@@ -1861,6 +2005,18 @@
    }
   ]
  },
+ {
+    "path": "packages/gameright-core/tests/test_rulings.py",
+    "bytes": 12464,
+    "raises": [
+      {
+        "from": null,
+        "to": 12464,
+        "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
+        "issue": "#743"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_scenarioprofile.py",
   "bytes": 16438,
@@ -2085,7 +2241,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_statusorient.py",
-    "bytes": 17844,
+    "bytes": 20101,
     "raises": [
       {
         "from": null,
@@ -2098,6 +2254,12 @@
         "to": 17844,
         "reason": "the #783 fix grows changelog.py (the base-read discovery and the anchored next), statusorient.py (the anchored derivation), and the two test files carrying the witness, agreement, and refusal fixtures",
         "issue": "#783"
+      },
+      {
+        "from": 17844,
+        "to": 20101,
+        "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
+        "issue": "#743"
       }
     ]
   },
@@ -2302,6 +2464,18 @@
         "to": 72566,
         "reason": "the workflows surface, its regeneration, and the watcher's landing seam (issue #738)",
         "issue": "#738"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_watchqueue.py",
+    "bytes": 14334,
+    "raises": [
+      {
+        "from": null,
+        "to": 14334,
+        "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
+        "issue": "#745"
       }
     ]
   },
