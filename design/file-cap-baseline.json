@@ -3541,7 +3541,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 23111,
+    "bytes": 24382,
     "raises": [
       {
         "from": 10352,
@@ -3620,6 +3620,12 @@
         "to": 23686,
         "reason": "Issue #844: the affected-tests command registration in definitions.py and its handler/re-exports in prove.py are the new command's own growth",
         "issue": "#844"
+      },
+      {
+        "from": 23111,
+        "to": 24382,
+        "reason": "message-scan (issue #839) lands composed with affected-tests (issue #844): the prove registry, handler module and docs carry both commands; the size baselines re-derive over the merged tree",
+        "issue": "#839"
       }
     ]
   },
@@ -3748,8 +3754,20 @@
     "bytes": 54837
   },
  {
+    "path": "packages/gameright-prove/src/gameright/prove/messagescan.py",
+    "bytes": 14464,
+    "raises": [
+      {
+        "from": null,
+        "to": 14464,
+        "reason": "message-scan (issue #839) lands composed with affected-tests (issue #844): the prove registry, handler module and docs carry both commands; the size baselines re-derive over the merged tree",
+        "issue": "#839"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 21880,
+    "bytes": 22859,
     "raises": [
       {
         "from": 13871,
@@ -3822,6 +3840,12 @@
         "to": 21880,
         "reason": "Issue #844: the affected-tests command registration in definitions.py and its handler/re-exports in prove.py are the new command's own growth",
         "issue": "#844"
+      },
+      {
+        "from": 21880,
+        "to": 22859,
+        "reason": "message-scan (issue #839) lands composed with affected-tests (issue #844): the prove registry, handler module and docs carry both commands; the size baselines re-derive over the merged tree",
+        "issue": "#839"
       }
     ]
   },
@@ -3997,6 +4021,18 @@
    }
   ]
  },
+ {
+    "path": "packages/gameright-prove/tests/test_message_scan.py",
+    "bytes": 12667,
+    "raises": [
+      {
+        "from": null,
+        "to": 12667,
+        "reason": "message-scan (issue #839) lands composed with affected-tests (issue #844): the prove registry, handler module and docs carry both commands; the size baselines re-derive over the merged tree",
+        "issue": "#839"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-prove/tests/test_parser_equivalence.py",
     "bytes": 11746
