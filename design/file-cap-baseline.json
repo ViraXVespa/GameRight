@@ -103,7 +103,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciform.py",
-    "bytes": 12320,
+    "bytes": 14470,
     "raises": [
       {
         "from": null,
@@ -122,12 +122,18 @@
         "to": 12320,
         "reason": "Issue #849's build: the root-package dist derivation in ciform and its tests grow both files; the raise is this landing's own measured growth.",
         "issue": "#849"
+      },
+      {
+        "from": 12320,
+        "to": 14470,
+        "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
+        "issue": "#902"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 96299,
+    "bytes": 97704,
     "raises": [
       {
         "from": 36981,
@@ -254,24 +260,42 @@
         "to": 96299,
         "reason": "The floor check's build \u2014 the new floorcheck module with its carried-over gated tables, the wiring in the prove and CI surfaces, the floor-check section of docs/prove.md \u2014 and the standing unbanked growth in the CI-surface files the merged main carried, banked by this derivation so the change is judged on its own debt",
         "issue": "#843"
+      },
+      {
+        "from": 94960,
+        "to": 96365,
+        "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
+        "issue": "#902"
+      },
+      {
+        "from": 96365,
+        "to": 97704,
+        "reason": "Landing re-derivation for the floor-check PR: the merged tree composes main's landed carry-probe and home-form growth with this branch's floor-check module, its tests, and its prove.md section; every grown or new entry is one side's recorded work, re-derived once at this landing.",
+        "issue": "#843"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisteps.py",
-    "bytes": 10556,
+    "bytes": 13297,
     "raises": [
       {
         "from": null,
         "to": 10556,
         "reason": "setup ci generation carries the coupled-tree form: the new ciform module and its tests, the form-aware rendering in cisteps/ciworkflow/cisetup, and the docs that document the form",
         "issue": "#806"
+      },
+      {
+        "from": 10556,
+        "to": 13297,
+        "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
+        "issue": "#902"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 50562,
+    "bytes": 56704,
     "raises": [
       {
         "from": 10995,
@@ -379,6 +403,18 @@
         "from": 50366,
         "to": 50562,
         "reason": "The floor check's build \u2014 the new floorcheck module with its carried-over gated tables, the wiring in the prove and CI surfaces, the floor-check section of docs/prove.md \u2014 and the standing unbanked growth in the CI-surface files the merged main carried, banked by this derivation so the change is judged on its own debt",
+        "issue": "#843"
+      },
+      {
+        "from": 50366,
+        "to": 56508,
+        "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
+        "issue": "#902"
+      },
+      {
+        "from": 56508,
+        "to": 56704,
+        "reason": "Landing re-derivation for the floor-check PR: the merged tree composes main's landed carry-probe and home-form growth with this branch's floor-check module, its tests, and its prove.md section; every grown or new entry is one side's recorded work, re-derived once at this landing.",
         "issue": "#843"
       }
     ]
@@ -1821,7 +1857,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_autorender_run.py",
-    "bytes": 24930,
+    "bytes": 24446,
     "raises": [
       {
         "from": null,
@@ -1989,7 +2025,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_ciform.py",
-    "bytes": 27862,
+    "bytes": 29360,
     "raises": [
       {
         "from": null,
@@ -2008,12 +2044,18 @@
         "to": 27862,
         "reason": "Issue #849's build: the root-package dist derivation in ciform and its tests grow both files; the raise is this landing's own measured growth.",
         "issue": "#849"
+      },
+      {
+        "from": 27862,
+        "to": 29360,
+        "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
+        "issue": "#902"
       }
     ]
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 48228,
+    "bytes": 50411,
     "raises": [
       {
         "from": 34002,
@@ -2050,6 +2092,18 @@
         "to": 48228,
         "reason": "The floor check's build \u2014 the new floorcheck module with its carried-over gated tables, the wiring in the prove and CI surfaces, the floor-check section of docs/prove.md \u2014 and the standing unbanked growth in the CI-surface files the merged main carried, banked by this derivation so the change is judged on its own debt",
         "issue": "#843"
+      },
+      {
+        "from": 46708,
+        "to": 48891,
+        "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
+        "issue": "#902"
+      },
+      {
+        "from": 48891,
+        "to": 50411,
+        "reason": "Landing re-derivation for the floor-check PR: the merged tree composes main's landed carry-probe and home-form growth with this branch's floor-check module, its tests, and its prove.md section; every grown or new entry is one side's recorded work, re-derived once at this landing.",
+        "issue": "#843"
       }
     ]
   },
@@ -2068,6 +2122,18 @@
         "to": 11882,
         "reason": "merge-in union growth joined at landing",
         "issue": "#732"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_cisetup_carry.py",
+    "bytes": 14532,
+    "raises": [
+      {
+        "from": null,
+        "to": 14532,
+        "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
+        "issue": "#902"
       }
     ]
   },
@@ -2949,7 +3015,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_watchact.py",
-    "bytes": 72566,
+    "bytes": 67217,
     "raises": [
       {
         "from": null,

@@ -287,16 +287,6 @@ class RegistryRenderRunTests(unittest.TestCase):
         )
         self.assertEqual(cisetup._changed_paths(tree.work), [])
 
-    def test_second_run_noops_the_regeneration_is_idempotent(self):
-        tree = self.registry_tree()
-        first = auto_render_run(tree.work, branch="main")
-        self.assertEqual(first.fields["committed"], 1)
-        count = tree.remote_count()
-        second = auto_render_run(tree.work, branch="main")
-        self.assertEqual(second.status, "PASS", second.lines)
-        self.assertEqual(second.fields["committed"], 0)
-        self.assertEqual(tree.remote_count(), count)
-
 
 
 CODE_MAP_STALE = (

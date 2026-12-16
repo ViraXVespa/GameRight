@@ -14,14 +14,17 @@ form checks the declared partner out beside the tree and
 installs its toolsets editable from that checkout through
 the tree's own coupling tool, so the job judges with the
 partner's live main, and its version report names the
-partner's core dist. A guard-gated job's prefix is the same
+partner's core dist. The home form (issue #902) installs
+the checkout's own build — the harness's own tree judging
+itself — and its version report names the checkout's
+version and head. A guard-gated job's prefix is the same
 steps under the gate: each step after the checkout carries
 the gate's condition, so a not-touched surface installs
 nothing.
 """
 from __future__ import annotations
 
-from .ciform import COUPLING_TOOL_REL, CoupledForm
+from .ciform import COUPLING_TOOL_REL, CiForm, CoupledForm, HomeForm
 
 # The condition a guard-gated job's post-gate steps carry:
 # they run only when the gate found the surface touched.
@@ -53,30 +56,30 @@ def _checkout_step(depth: int | None = None) -> list[str]:
     ]
 
 
-def _setup_python_step(form: CoupledForm | None) -> list[str]:
+def _setup_python_step(form: CiForm) -> list[str]:
     """The Python step, in the tree's form.
 
-    The published form fixes the generator's standing
-    interpreter and leaves caching to the pip-cache step
-    below. The coupled form runs the interpreter the tree
-    declares (its coupling declaration's [ci] table, or the
-    standing default) and caches pip through setup-python,
-    keyed on the tree's coupling tool — the install's input
-    identity, since the install is the coupling setup
-    itself.
+    The published and home forms fix the generator's
+    standing interpreter and leave caching to the pip-cache
+    step below. The coupled form runs the interpreter the
+    tree declares (its coupling declaration's [ci] table, or
+    the standing default) and caches pip through
+    setup-python, keyed on the tree's coupling tool — the
+    install's input identity, since the install is the
+    coupling setup itself.
     """
-    if form is None:
+    if isinstance(form, CoupledForm):
         return [
             "      - uses: actions/setup-python@v5",
             "        with:",
-            '          python-version: "3.12"',
+            f'          python-version: "{form.python}"',
+            "          cache: pip",
+            f"          cache-dependency-path: {COUPLING_TOOL_REL}",
         ]
     return [
         "      - uses: actions/setup-python@v5",
         "        with:",
-        f'          python-version: "{form.python}"',
-        "          cache: pip",
-        f"          cache-dependency-path: {COUPLING_TOOL_REL}",
+        '          python-version: "3.12"',
     ]
 
 
@@ -96,8 +99,8 @@ def _partner_checkout_step(form: CoupledForm) -> list[str]:
     ]
 
 
-def _install_step(form: CoupledForm | None = None) -> list[str]:
-    if form is not None:
+def _install_step(form: CiForm = None) -> list[str]:
+    if isinstance(form, CoupledForm):
         # The coupled install: the tree's own coupling tool
         # installs the partner's declared packages editable
         # from the checkout above, into the job's interpreter
@@ -113,6 +116,30 @@ def _install_step(form: CoupledForm | None = None) -> list[str]:
                 "--current --no-config"
             ),
         ]
+    if isinstance(form, HomeForm):
+        # The home install (issue #902): the checkout's own
+        # build — the tree's packages and its root
+        # metapackage, installed into the job's interpreter.
+        # The install runs on a copy in the job's scratch,
+        # never the checkout itself: a local-directory
+        # install leaves build/ and egg-info artefacts in
+        # its source tree, and this job's checks judge that
+        # tree — they would be judging the install's litter,
+        # not the change (the prove fallback's discipline,
+        # issue #502, whose manifest the copy carries).
+        script = "\n".join(
+            [
+                'src="$RUNNER_TEMP/gameright-checkout"',
+                'mkdir -p "$src"',
+                'cp -r packages "$src/"',
+                'cp pyproject.toml README.md LICENSE "$src/"',
+                '( cd "$src" && python3 -m pip install ./packages/gameright-*/ . )',
+            ]
+        )
+        return [
+            "      - name: Install gameright (this checkout)",
+            *_run_lines(script),
+        ]
     # The install is unpinned (issue #392): the latest
     # published gameright, whatever that is when the job runs.
     # The metapackage exact-pins its own closure, so "latest"
@@ -123,8 +150,8 @@ def _install_step(form: CoupledForm | None = None) -> list[str]:
     ]
 
 
-def _version_step(form: CoupledForm | None = None) -> list[str]:
-    if form is not None:
+def _version_step(form: CiForm = None) -> list[str]:
+    if isinstance(form, CoupledForm):
         # The coupled report names the partner's core dist:
         # the partner's packages release together, so its
         # version is the coupled tree's — the substrate's
@@ -139,6 +166,32 @@ def _version_step(form: CoupledForm | None = None) -> list[str]:
                 "fi",
                 'echo "gameright $version"',
                 'echo "gameright $version" >> "$GITHUB_STEP_SUMMARY"',
+            ]
+        )
+        return [
+            "      - name: Report the installed gameright version",
+            *_run_lines(script),
+        ]
+    if isinstance(form, HomeForm):
+        # The home report (issue #902): provenance names the
+        # substrate, and the home substrate is the checkout —
+        # its version (the build the install just made from
+        # it) and its head. A job that cannot name either
+        # fails here rather than proving against an unnamed
+        # substrate: the published form's rule, carried over.
+        script = "\n".join(
+            [
+                "resolved=\"$(python3 -m pip show gameright | grep '^Version:' | cut -d ' ' -f 2)\"",
+                'head="$(git rev-parse HEAD)"',
+                'if [ -z "$resolved" ] || [ -z "$head" ]; then',
+                '  echo "The checkout\'s version or head could not be named, so this run proves against nothing it can cite." >&2',
+                "  exit 1",
+                "fi",
+                'echo "gameright $resolved — built from this checkout at $head"',
+                "{",
+                '  echo "## gameright $resolved (this checkout)"',
+                '  echo "This job installed gameright from this checkout at $head and proves against that build (issue #902: in the harness\'s own tree the judge and the judged are the same product, so the judge\'s source is the checkout itself)."',
+                '} >> "$GITHUB_STEP_SUMMARY"',
             ]
         )
         return [
@@ -197,28 +250,28 @@ def _pip_cache_step() -> list[str]:
 
 
 def _setup_chunks(
-    form: CoupledForm | None,
+    form: CiForm,
     *,
     checkout_depth: int | None = None,
     full_history: bool = False,
 ) -> list[list[str]]:
     """A job's setup prefix as step chunks, in chain order:
-    checkout, Python, the cache (published form only), the
-    partner checkout (coupled form only), the install, the
-    version report. The coupled form's Python step carries
-    its own pip cache, so no separate cache step stands in
-    it — the chunk sets are the two forms' prefixes, and the
-    gated variant below conditions every chunk after the
-    checkout.
+    checkout, Python, the cache (published and home forms),
+    the partner checkout (coupled form only), the install,
+    the version report. The coupled form's Python step
+    carries its own pip cache, so no separate cache step
+    stands in it — the chunk sets are the forms' prefixes,
+    and the gated variant below conditions every chunk
+    after the checkout.
     """
     chunks = [
         _checkout_step(0 if full_history else checkout_depth),
         _setup_python_step(form),
     ]
-    if form is None:
-        chunks.append(_pip_cache_step())
-    else:
+    if isinstance(form, CoupledForm):
         chunks.append(_partner_checkout_step(form))
+    else:
+        chunks.append(_pip_cache_step())
     chunks.append(_install_step(form))
     chunks.append(_version_step(form))
     return chunks
@@ -233,7 +286,7 @@ def _flatten(chunks: list[list[str]]) -> list[str]:
 
 
 def _job_setup_steps(
-    form: CoupledForm | None = None,
+    form: CiForm = None,
     *,
     full_history: bool = False,
 ) -> list[str]:
@@ -254,7 +307,7 @@ def _job_setup_steps(
     ]
 
 
-def _post_gate_steps(form: CoupledForm | None = None) -> list[str]:
+def _post_gate_steps(form: CiForm = None) -> list[str]:
     """A guard-gated job's setup steps, under the gate: the
     prefix after the checkout (which the gate itself stands
     on, emitted by the job's builder at depth 2), each step

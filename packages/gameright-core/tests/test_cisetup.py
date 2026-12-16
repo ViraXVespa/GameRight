@@ -167,6 +167,28 @@ done
 echo "merge-base $base...HEAD = $prev\""""
 
 
+def carry_script(job: str, subcommand: str) -> str:
+    """The carry probe's script (issue #902), as the generator
+    emits it for a published-form prove-subcommand job: the
+    pin's own copy — drift between this text and ciworkflow's
+    fails the round-trip below."""
+    return "\n".join(
+        [
+            f"if gameright prove {subcommand} --help >/dev/null 2>&1; then",
+            '  echo "carried=true" >> "$GITHUB_OUTPUT"',
+            f'  echo "The installed build ($(gameright --version)) carries prove {subcommand}: the check runs below."',
+            "else",
+            '  echo "carried=false" >> "$GITHUB_OUTPUT"',
+            f'  echo "::warning::{job} stands down: the installed build ($(gameright --version)) does not carry prove {subcommand} yet (issue #902) — the check does not run on this change."',
+            "  {",
+            f'    echo "## {job}: standing down"',
+            f'    echo "The build this job installed at run time — $(gameright --version), the latest published release, named in the version report above — does not carry \\`prove {subcommand}\\` yet: the command stands in the tree, ahead of the release that carries it, so the check cannot run and does not pretend to. The job activates itself, with no further change, on the first run whose installed release carries the command (issue #902)."',
+            '  } >> "$GITHUB_STEP_SUMMARY"',
+            "fi",
+        ]
+    )
+
+
 class SurfaceDetectionTests(unittest.TestCase):
     def test_full_tree_carries_every_surface(self):
         with make_tree(FULL_TREE_FILES) as root:
@@ -675,15 +697,33 @@ class RunScalarTests(unittest.TestCase):
         # here against the generator's own constant (ciprove's
         # _FALLBACK_SCRIPT) — the round-trip is the pin; the
         # script's content is pinned by the RenderTests above.
+        # Issue #902: a plain job whose command is a prove
+        # subcommand carries its carry probe's script between
+        # the report and the check.
         fetch_plain = "\n".join(
             line for line in FETCH_SCRIPT.splitlines() if "+refs/tags/" not in line
         )
+        probes = {
+            "gameright prove contracts": ("contracts", "contracts"),
+            "gameright prove load-graph --root .": ("load-graph", "load-graph"),
+            "gameright prove file-cap --root .": ("file-cap", "file-cap"),
+            "gameright prove script-cap --root .": ("script-cap", "script-cap"),
+        }
         expected = (
             [install, VERSION_SCRIPT, FETCH_SCRIPT, checks[0]]
             + [
                 value
                 for check in checks[1:-1]
-                for value in (install, VERSION_SCRIPT, check)
+                for value in (
+                    install,
+                    VERSION_SCRIPT,
+                    *(
+                        [carry_script(*probes[check])]
+                        if check in probes
+                        else []
+                    ),
+                    check,
+                )
             ]
             + [install, VERSION_SCRIPT, fetch_plain, checks[-1], _FALLBACK_SCRIPT]
         )

@@ -55,20 +55,25 @@ jobs:
           key: pip-${{ runner.os }}-gameright-${{ github.run_id }}
           restore-keys: |
             pip-${{ runner.os }}-gameright-
-      - name: Install gameright (latest)
+      - name: Install gameright (this checkout)
         run: |
-          python3 -m pip install gameright
+          src="$RUNNER_TEMP/gameright-checkout"
+          mkdir -p "$src"
+          cp -r packages "$src/"
+          cp pyproject.toml README.md LICENSE "$src/"
+          ( cd "$src" && python3 -m pip install ./packages/gameright-*/ . )
       - name: Report the installed gameright version
         run: |
           resolved="$(python3 -m pip show gameright | grep '^Version:' | cut -d ' ' -f 2)"
-          if [ -z "$resolved" ]; then
-            echo "The installed gameright version could not be named, so this run proves against nothing it can cite." >&2
+          head="$(git rev-parse HEAD)"
+          if [ -z "$resolved" ] || [ -z "$head" ]; then
+            echo "The checkout's version or head could not be named, so this run proves against nothing it can cite." >&2
             exit 1
           fi
-          echo "gameright $resolved — the latest published release, resolved at run time"
+          echo "gameright $resolved — built from this checkout at $head"
           {
-            echo "## gameright $resolved"
-            echo "This job installed the latest published gameright at run time and proves against $resolved (issue #392: provenance replaces the pin)."
+            echo "## gameright $resolved (this checkout)"
+            echo "This job installed gameright from this checkout at $head and proves against that build (issue #902: in the harness's own tree the judge and the judged are the same product, so the judge's source is the checkout itself)."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Re-render the generated surfaces and commit any changes back
         env:

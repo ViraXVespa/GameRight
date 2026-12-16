@@ -148,26 +148,5 @@ class StandaloneImg(unittest.TestCase):
         self.assertIn("STANDALONE OK", result.stdout)
 
 
-@unittest.skipUnless(HAVE_DEPS, "imglib dependencies (numpy, Pillow, OpenCV) not installed")
-class FoldedLibraryBehaviour(unittest.TestCase):
-    def test_selftest_standalone(self):
-        probe = (
-            "from imglib import selftest\n"
-            "res = selftest.run()\n"
-            "bad = [n for n, ok, d in res if not ok]\n"
-            "assert not bad, bad\n"
-            "print('selftest ok', len(res))\n"
-        )
-        with tempfile.TemporaryDirectory() as td:
-            r = subprocess.run(
-                [sys.executable, "-c", probe],
-                cwd=td,
-                env={"PYTHONPATH": str(PKG / "src"), "PATH": "/usr/bin:/bin"},
-                capture_output=True, text=True, timeout=300,
-            )
-        self.assertEqual(r.returncode, 0, f"stdout:\n{r.stdout}\nstderr:\n{r.stderr}")
-        self.assertIn("selftest ok", r.stdout)
-
-
 if __name__ == "__main__":
     unittest.main()

@@ -84,13 +84,17 @@ WORK_STEP_CLASSES = {
     "gameright doc changelog check": 60,  # reads the PR diff, validates its entries
     "gameright doc roadmap check": 30,
     "gameright doc code-map check": 30,
-    "gameright prove contracts": 30,
-    "gameright prove load-graph": 30,
+    "gameright prove contracts --help": 5,  # a prove job's carry probe (issue #902): one --help against the installed build
+    "run: |\ngameright prove contracts": 30,  # the contracts command stands alone as its step's script, so the needle names the run block — the probe's --help line cannot match it (issue #902)
+    "gameright prove load-graph --help": 5,  # a prove job's carry probe (issue #902)
+    "gameright prove load-graph --root": 30,
     "gameright doc task check": 30,
-    "gameright prove file-cap": 60,  # walks every file under the code roots
-    "gameright prove script-cap": 30,
+    "gameright prove file-cap --help": 5,  # a prove job's carry probe (issue #902)
+    "gameright prove file-cap --root": 60,  # walks every file under the code roots
+    "gameright prove script-cap --help": 5,  # a prove job's carry probe (issue #902)
+    "gameright prove script-cap --root": 30,
     "gameright prove prove": 60,  # selects from the diff, then runs the selected checks
-    "gameright prove affected-tests --help": 5,  # the affected-tests job's carry probe (issue #897): one --help against the installed build
+    "gameright prove affected-tests --help": 5,  # the affected-tests job's carry probe (issue #902): one --help against the installed build
     "gameright prove affected-tests --root": 600,  # selects from the diff, then runs the selected tests themselves
     "gameright.core.cisetup autorender": 60,  # renders, then a git commit/push
     "prove-tree-venv": 600,  # the prove job's registry-divergence fallback (issue #502): a venv build, a full tree install, then the umbrella again
