@@ -32,17 +32,18 @@ style, two-space indents, no YAML library involved:
 ```yaml
 requesters:
   hub:
-    repos: [acme/widgets, acme/gadgets]
 ```
 
 This is the same example `gameright status about` prints, from
 the one copy the tool itself carries; a test runs it through the
 config parser, so the block cannot drift from the shape the tool
-accepts. (The pool here stands as a flow list on a single line,
-which the parser carries — what it does not carry is a flow
-list folded over two lines. The example declares no top-level
-`repos:` pool; that shape stands in words in the key list
-below.)
+accepts. (The example declares the hub profile alone: what a
+profile may declare — its mode, its read, and its pool, the
+pool as a flow list on a single line, which the parser
+carries, never folded over two lines — stands in words in the
+key list below, and the worked config further down carries a
+profile's full shape. The example declares no top-level
+`repos:` pool either; that shape stands in words there too.)
 
 A tree that reads roadmaps from local checkouts declares them
 under `checkouts:` — a map of repo to the checkout's path, an
