@@ -305,6 +305,11 @@
         "prove-file-cap"
       ]
     },
+    "prove floor-check": {
+      "produces": "The verdict over a tree's declared language-version floors, named per surface: each pyproject's requires-python floor judges its own subtree's Python — parsed on the floor's grammar, scanned for the catalogued stdlib names and kwargs added after the floor — project.godot feature floors are reported, and the workflow files' Python and Godot version pins are judged against the lowest declared floor of their language. A tree declaring no floor anywhere stands INFO, never a vacuous pass.",
+      "package": "gameright-prove",
+      "docs": "docs/prove.md"
+    },
     "prove gd-load": {
       "produces": "Loads the project's scripts inside the real Godot project and reports any parse or compile error by file — PASS when every script loads.",
       "package": "gameright-godot",

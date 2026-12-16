@@ -7,6 +7,7 @@ Godot pin below its floor, an unreadable declaration,
 and the undeclared tree's INFO. No test touches the
 network or a real interpreter beyond the host's parser.
 """
+import io
 import sys
 import tempfile
 import unittest
@@ -15,6 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
+from gameright.core import cli
 from gameright.prove.floorcheck import check_source, floor_check, godot_floor, python_floor
 
 
@@ -167,6 +169,23 @@ class TreeTests(unittest.TestCase):
             found = floor_check(Path(root))
         self.assertEqual(found.status, "INFO")
         self.assertEqual(found.fields["state"], "undeclared")
+
+
+class DispatchTests(unittest.TestCase):
+    def run_cli(self, argv):
+        with tempfile.TemporaryDirectory() as log_root:
+            stream = io.StringIO()
+            code = cli.main(argv, stream=stream, log_root=Path(log_root))
+        return code, stream.getvalue().splitlines()
+
+    def test_floor_check_dispatches(self):
+        files = {"pyproject.toml": PYPROJECT, "tool.py": "print('hi')\n"}
+        with make_tree(files) as root:
+            code, lines = self.run_cli(
+                ["prove", "floor-check", "--root", root]
+            )
+        self.assertEqual(code, 0)
+        self.assertTrue(lines[-1].startswith("RESULT PASS"))
 
 
 if __name__ == "__main__":
