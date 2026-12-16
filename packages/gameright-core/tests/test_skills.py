@@ -200,6 +200,22 @@ class BundledSkillsTests(unittest.TestCase):
         self.assertIn("live source", skill.text)
         self.assertIn("never a bucket-sort", skill.text)
         self.assertIn("one item per verified finding", skill.text)
+    def test_design_measurement_batch_carries_the_batch_design(self):
+        # Issue #752: the measurement batch's design stands
+        # as a bundled skill — the fixture rehearsed before
+        # any run counts, ground truth planted and graded
+        # from disk, sub-items carrying their exact answers,
+        # the control arm kept honest, the drain on the
+        # fixed probe set, misses named on their rows, and
+        # no re-run taken to improve a figure.
+        skill = next(
+            s for s in load_skills() if s.name == "design-measurement-batch"
+        )
+        self.assertEqual(skill.version, 1)
+        self.assertIn("ground truth", skill.text)
+        self.assertIn("grade from disk", skill.text)
+        self.assertIn("not a control", skill.text)
+        self.assertIn("fixed probe set", skill.text)
 
     def test_the_store_loads_with_its_variant_laws_holding(self):
         skills, variants = load_store()
