@@ -572,12 +572,22 @@ class WorkflowsRenderRunTests(unittest.TestCase):
         # core-native surfaces only, so the run's renders
         # (the registry's tree-code render, the workflows'
         # tree-generator render) succeed in every install
-        # leg, the core-only one included.
+        # leg, the core-only one included. The root deps
+        # manifest is core's own, read from the copied
+        # sources: in a real checkout the root manifest IS
+        # core's bundled manifest, and generation now
+        # merges the tree's manifests for the affected-tests
+        # provisioning (issue #907), under the agreement
+        # rules that refuse two declarations of one dep
+        # that structurally disagree.
+        core_manifest = (
+            CORE_SRC / "gameright" / "core" / "data" / "deps.toml"
+        ).read_text(encoding="utf-8")
         tree = GitTree(
             {
                 ".gitignore": "__pycache__/\n",
                 "CHANGELOG.md": FULL_TREE_FILES["CHANGELOG.md"],
-                "deps.toml": FULL_TREE_FILES["deps.toml"],
+                "deps.toml": core_manifest,
                 "generated/catalog.md": "stale catalog\n",
                 "generated/mcp_tools.json": "stale tools\n",
             }
