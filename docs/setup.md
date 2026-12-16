@@ -271,6 +271,22 @@ Absent, the jobs run the generator's standing default. The
 auto-render workflow, when generated, installs in the same
 form — its runner is the tree's tooling too.
 
+The coupled form also stands each job on the install that
+must run it (issue #826). A coupled install carries exactly
+the toolsets the declaration's `packages` name, so a
+surface the tree's files earn whose check a toolset the
+declaration does not consume registers — the script-cap
+check is the gameright-godot toolset's; the doc and prove
+toolsets own theirs — is not wired: the job's own install
+would not carry the command, and the job would be red from
+its first run without saying anything about the tree, the
+deps shape above on the toolset axis. The surface is still
+detected and reported, a comment in the workflow stands
+where its job would have stood, and the report names the
+toolset to consume to wire it. The auto-render skips a
+render on the same terms. The published form's install
+carries every toolset, so its wiring is unchanged.
+
 A tree that declares its guards — a `GUARD_INPUTS` registry
 in its `tools/affected_tests.py`, naming which surfaces a
 change can stale — generates the guard-gated shape for

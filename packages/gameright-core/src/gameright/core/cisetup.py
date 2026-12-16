@@ -66,7 +66,10 @@ on the tree never gets a job:
   (``prove script-cap`` checks nothing on a scriptless tree;
   wiring it there would be a vacuous green). Added with the
   dogfood pass (issue #283): a Godot tree's scripts are as much
-  a CI citizen as its Python files.
+  a CI citizen as its Python files. Its check is the godot
+  toolset's, though, so in the coupled form the surface earns
+  a job only where the coupling declaration consumes that
+  toolset (issue #826, below).
 - **deps** — the tree carries its own ``deps.toml`` at the root.
   Detected and reported, but deliberately given no job (issue
   #361): ``prove deps`` proves a machine is set up for the tools,
@@ -192,6 +195,21 @@ the way it stands on the surfaces': a declaration that
 stands but cannot be read joins the problems, and the
 command fails without writing.
 
+The coupled form stands each surface on the install that
+must run it (issue #826): a coupled install carries
+exactly the toolsets the coupling declaration names, so a
+surface the tree's files earn whose check an unconsumed
+toolset registers — script-cap is the godot toolset's;
+the doc and prove toolsets own theirs — gets no job,
+because the job's own install would not carry the
+command: red from its first run, saying nothing about the
+tree, the deps shape on the toolset axis. The surface is
+detected and reported, a comment stands in the workflow
+where the job would have stood, and the auto-render
+skips a render on the same terms. The published form's
+install carries every toolset, so its wiring stands as
+it always has.
+
 The workflow text itself — what a job looks like, the step
 ordering inside it (the CI direction, issue #259), and the
 literal-block-scalar discipline for run steps (issue #272) —
@@ -215,11 +233,14 @@ from .ciform import CoupledForm, detect_ci_form
 from .ciworkflow import (
     NO_JOB_SURFACES,
     SURFACE_ORDER,
+    SURFACE_TOOLSETS,
     _job_setup_steps,
     _plain_job,  # re-exported: the test suite pins its step shape
     _run_lines,
     gated_surfaces,
     render_workflow,
+    surface_command,
+    unwired_surfaces,
 )
 from . import generate, scenarioprofile
 from .agentroutes import RouteError
@@ -345,6 +366,33 @@ def _form_notes(form: CoupledForm | None, gated: list[str]) -> list[str]:
     if gated:
         notes.append(_guarded_note(gated))
     return notes
+
+
+def _unwired_note(key: str) -> str:
+    """The report line for a surface the coupled form does
+    not wire (issue #826): the surface stands on the tree,
+    its check stands on a toolset the tree does not consume,
+    and the word stands where the deps note stands for its
+    own unwired surface — a generation-time word, not a red
+    job."""
+    package = SURFACE_TOOLSETS[key]
+    return (
+        f"{key}: the tree carries the surface, and no job was "
+        f"wired for it (issue #826) — its check "
+        f"(`{surface_command(key)}`) is registered by the "
+        f"{package} toolset, which the tree's coupling "
+        "declaration does not consume, so the job's own "
+        "install would not carry the command and the job "
+        "would be red from its first run without saying "
+        "anything about this tree. Consume "
+        f"{package} in coupling.toml to wire the job."
+    )
+
+
+def _unwired_notes(surfaces: list[str], form: CoupledForm | None) -> list[str]:
+    """The report lines for every surface the coupled form
+    leaves unwired, in workflow order."""
+    return [_unwired_note(key) for key in unwired_surfaces(surfaces, form)]
 
 # The surfaces whose generated files an auto-render can keep fresh:
 # surface key -> the render command, as CLI argv words. A surface
@@ -539,7 +587,8 @@ def regenerate_workflows(root: Path) -> Found:
         "autorender_workflow": AUTORENDER_WORKFLOW_REL,
         "surfaces": ",".join(surfaces),
         "form": "coupled" if form is not None else "published",
-        "gated": ",".join(gated_surfaces(surfaces, guards)),
+        "gated": ",".join(gated_surfaces(surfaces, guards, form)),
+        "unwired": ",".join(unwired_surfaces(surfaces, form)),
         "version": __version__,
         "changed": 0,
     }
@@ -802,9 +851,21 @@ def renderable_surfaces(surfaces: list[str]) -> list[str]:
     ]
 
 
-def job_surfaces(surfaces: list[str]) -> list[str]:
-    """The surfaces among ``surfaces`` that get a job in the workflow."""
-    return [key for key in surfaces if key not in NO_JOB_SURFACES]
+def job_surfaces(
+    surfaces: list[str], form: CoupledForm | None = None
+) -> list[str]:
+    """The surfaces among ``surfaces`` that get a job in the workflow.
+
+    In the coupled form a surface whose check an unconsumed
+    toolset registers gets no job (issue #826): the surface
+    is detected and reported, not wired.
+    """
+    unwired = unwired_surfaces(surfaces, form)
+    return [
+        key
+        for key in surfaces
+        if key not in NO_JOB_SURFACES and key not in unwired
+    ]
 
 
 def _has_typed_files(root: Path, roots: list[str], extensions: tuple[str, ...]) -> bool:
@@ -868,8 +929,23 @@ def build_ci(
             status="FAIL",
             fields={"error": "surfaces-unreadable", "surfaces": 0},
         )
-    if not job_surfaces(surfaces):
-        if "deps" in surfaces:
+    if not job_surfaces(surfaces, form):
+        unwired = unwired_surfaces(surfaces, form)
+        if unwired:
+            lines = [
+                "The tree's check surfaces stand, but in the "
+                "tree's coupled form none of them wires a job: "
+                "each surface's check is registered by a "
+                "toolset the coupling declaration does not "
+                "consume."
+            ]
+            lines += [_unwired_note(key) for key in unwired]
+            lines.append(
+                "Consume the toolsets named above in "
+                "coupling.toml, then run `gameright setup ci` "
+                "again. Nothing was written."
+            )
+        elif "deps" in surfaces:
             lines = [
                 f"The only check surface found under {root} is the "
                 f"tree's {DEPS_REL}.",
@@ -947,14 +1023,15 @@ def build_ci(
         ]
 
     renderable = renderable_surfaces(surfaces)
-    gated = gated_surfaces(surfaces, guards)
+    gated = gated_surfaces(surfaces, guards, form)
     fields = {
         "workflow": WORKFLOW_REL,
         "autorender_workflow": AUTORENDER_WORKFLOW_REL,
         "surfaces": ",".join(surfaces),
         "form": "coupled" if form is not None else "published",
         "gated": ",".join(gated),
-        "jobs": len(job_surfaces(surfaces)),
+        "unwired": ",".join(unwired_surfaces(surfaces, form)),
+        "jobs": len(job_surfaces(surfaces, form)),
         "version": __version__,
         "changed": 0,
     }
@@ -1007,6 +1084,7 @@ def build_ci(
             lines.append(BENCHMARK_SUMMARIES_NOTE)
         if "workflows" in surfaces:
             lines.append(WORKFLOWS_NOTE)
+        lines += _unwired_notes(surfaces, form)
         lines += _form_notes(form, gated)
         return Found(lines=lines, status="PASS", fields=fields)
 
@@ -1047,7 +1125,8 @@ def build_ci(
                     "reports the version it resolved):"
                 )
             lines += [
-                f"  {key}: {SURFACE_TITLES[key]}" for key in job_surfaces(surfaces)
+                f"  {key}: {SURFACE_TITLES[key]}"
+                for key in job_surfaces(surfaces, form)
             ]
             if "deps" in surfaces:
                 lines.append(DEPS_NOTE)
@@ -1057,6 +1136,7 @@ def build_ci(
                 lines.append(BENCHMARK_SUMMARIES_NOTE)
             if "workflows" in surfaces:
                 lines.append(WORKFLOWS_NOTE)
+            lines += _unwired_notes(surfaces, form)
             lines += _form_notes(form, gated)
         else:
             lines.append(
@@ -1172,6 +1252,7 @@ def _check_ci(
         lines.append(BENCHMARK_SUMMARIES_NOTE)
     if "workflows" in fields["surfaces"].split(","):
         lines.append(WORKFLOWS_NOTE)
+    lines += _unwired_notes(fields["surfaces"].split(","), form)
     gated_field = fields.get("gated", "")
     lines += _form_notes(
         form, gated_field.split(",") if gated_field else []
@@ -1387,6 +1468,38 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
             fields={"error": "nothing-to-render", "branch": branch},
         )
 
+    # The coupled form's earning rule stands at the renders
+    # too (issue #826): a CLI render dispatches through the
+    # installed registry, so a render whose command an
+    # unconsumed toolset registers cannot run in the coupled
+    # install — it is skipped with a word in the run's lines,
+    # never failed on as though the tree were broken. The
+    # tree renders, the script renders and the workflows
+    # render run the tree's own code or the generator
+    # itself, so no consumed toolset stands under them.
+    form, _form_guards, _form_problems = detect_ci_form(root)
+    skipped_renders: list[str] = []
+    if form is not None:
+        kept: list[str] = []
+        for key in renderable:
+            if (
+                key in RENDER_COMMANDS
+                and SURFACE_TOOLSETS[key] not in form.packages
+            ):
+                skipped_renders.append(key)
+            else:
+                kept.append(key)
+        renderable = kept
+    skipped_lines = [
+        f"The {key} render did not run: the tree's coupling "
+        f"declaration does not consume {SURFACE_TOOLSETS[key]}, "
+        f"the toolset that registers `{render_invocation(key)}`, "
+        "so the coupled install does not carry the command "
+        "(issue #826). The surface's committed copy stands "
+        "as it was."
+        for key in skipped_renders
+    ]
+
     before = _changed_paths(root)
     if before is None:
         return Found(
@@ -1569,12 +1682,16 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
 
     render_words = ", ".join(f"`{render_invocation(key)}`" for key in rendered)
     if not changed:
-        return Found(
-            lines=[
+        lines = []
+        if rendered:
+            lines.append(
                 f"Ran {render_words}: every generated surface was "
-                "already fresh, so there is nothing to commit.",
-                idempotent_line,
-            ],
+                "already fresh, so there is nothing to commit."
+            )
+        lines += skipped_lines
+        lines.append(idempotent_line)
+        return Found(
+            lines=lines,
             status="PASS",
             fields={"branch": branch, "renders": ",".join(rendered), "committed": 0},
         )
@@ -1622,6 +1739,7 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
         f"files back to {branch} (\"{COMMIT_MESSAGE}\"):",
         idempotent_line,
     ]
+    lines += skipped_lines
     lines += [f"  regenerated: {path}" for path in changed]
     return Found(
         lines=lines,
