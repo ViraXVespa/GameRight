@@ -121,7 +121,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 80728,
+    "bytes": 88142,
     "raises": [
       {
         "from": 36981,
@@ -224,6 +224,12 @@
         "to": 80728,
         "reason": "the affected-tests CI surface (issue #868) adds the job builder, the surface registration and the detection to the two generator files",
         "issue": "#868"
+      },
+      {
+        "from": 80728,
+        "to": 88142,
+        "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
+        "issue": "#838"
       }
     ]
   },
@@ -241,7 +247,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 42076,
+    "bytes": 43227,
     "raises": [
       {
         "from": 10995,
@@ -326,12 +332,18 @@
         "to": 42085,
         "reason": "the affected-tests CI surface (issue #868): final docstring paragraph break in the generator file",
         "issue": "#868"
+      },
+      {
+        "from": 42076,
+        "to": 43227,
+        "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
+        "issue": "#838"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 95091,
+    "bytes": 96033,
     "raises": [
       {
         "from": 35011,
@@ -632,6 +644,12 @@
         "to": 95249,
         "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
         "issue": "#856"
+      },
+      {
+        "from": 95091,
+        "to": 96033,
+        "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
+        "issue": "#838"
       }
     ]
   },
@@ -805,7 +823,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 37630,
+    "bytes": 37709,
     "raises": [
       {
         "from": 31698,
@@ -1046,6 +1064,12 @@
         "to": 37630,
         "reason": "prove message-scan classified as a read in the MCP access table (issue #839): one line in gameright-core's mcp.py",
         "issue": "#839"
+      },
+      {
+        "from": 37630,
+        "to": 37709,
+        "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
+        "issue": "#838"
       }
     ]
   },
@@ -1388,95 +1412,113 @@
     ]
   },
  {
-  "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-  "bytes": 114052,
-  "raises": [
-   {
-    "from": 98532,
-    "to": 99882,
-    "reason": "Issue #538: the landing-check module and its tests join the status family at family size, and the plumbing edits grow statuspacket/definitions/mcp and test_federation",
-    "issue": "#538"
-   },
-   {
-    "from": 99882,
-    "to": 100668,
-    "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
-    "issue": "#566"
-   },
-   {
-    "from": 100668,
-    "to": 101269,
-    "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
-    "issue": "#615"
-   },
-   {
-    "from": 101269,
-    "to": 103199,
-    "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
-    "issue": "#665"
-   },
-   {
-    "from": 103199,
-    "to": 108209,
-    "reason": "issue #680: the per-repo claims mode \u2014 config parsing in statuspacket.py, the ledger's off handling in statusclaims.py, and its tests",
-    "issue": "#680"
-   },
-   {
-    "from": 108209,
-    "to": 109292,
-    "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
-    "issue": "#681"
-   },
-   {
-    "from": 109292,
-    "to": 110298,
-    "reason": "issue #675 adds the scripture-check command: the new module and its tests enter the record, and the registration, about-budget ledger and MCP classification grow their standing files",
-    "issue": "#675"
-   },
-   {
-    "from": 108209,
-    "to": 108823,
-    "reason": "Growth is this landing's own: the receipts-draft command registration and helps (definitions.py, mcp.py), the about-budget payment ledger and folded header (statuspacket.py), and the federation surface pins (test_federation.py) \u2014 issue #677",
-    "issue": "#677"
-   },
-   {
-    "from": 109292,
-    "to": 110264,
-    "reason": "The merged tree carries both landings' growth on the shared registry files: status claim (issue #681, landed on main) and status receipts-draft (issue #677) both grew definitions.py, statuspacket.py, mcp.py and the surface-pin tests past either side's recorded claim",
-    "issue": "#677"
-   },
-   {
-    "from": 110298,
-    "to": 111371,
-    "reason": "the merged meeting of issues #675 and #677: the union of both landings' edits grows the shared registration, ledger and pin files past either side's recorded claim",
-    "issue": "#675"
-   },
-   {
-    "from": 111371,
-    "to": 112067,
-    "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
-    "issue": "#639"
-   },
-   {
-    "from": 111371,
-    "to": 111894,
-    "reason": "Issue #638: the closure-sweep registration grows definitions.py (the new command), mcp.py (its ACCESS classification), statuspacket.py (the about-budget ledger entry for the new entry) and test_statuspacket.py (the payment comments) \u2014 the feature's own growth, no slack to cut",
-    "issue": "#638"
-   },
-   {
-    "from": 112067,
-    "to": 113220,
-    "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
-    "issue": "#639"
-   },
-   {
-    "from": 113220,
-    "to": 114052,
-    "reason": "Issue #729: the about-budget payment ledger's new entry in statuspacket.py and its narration in test_statuspacket.py are the build itself \u2014 the pr-verify entry's line and bytes paid inside the status about budget",
-    "issue": "#729"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
+    "bytes": 115090,
+    "raises": [
+      {
+        "from": 98532,
+        "to": 99882,
+        "reason": "Issue #538: the landing-check module and its tests join the status family at family size, and the plumbing edits grow statuspacket/definitions/mcp and test_federation",
+        "issue": "#538"
+      },
+      {
+        "from": 99882,
+        "to": 100668,
+        "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
+        "issue": "#566"
+      },
+      {
+        "from": 100668,
+        "to": 101269,
+        "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
+        "issue": "#615"
+      },
+      {
+        "from": 101269,
+        "to": 103199,
+        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
+        "issue": "#665"
+      },
+      {
+        "from": 103199,
+        "to": 108209,
+        "reason": "issue #680: the per-repo claims mode \u2014 config parsing in statuspacket.py, the ledger's off handling in statusclaims.py, and its tests",
+        "issue": "#680"
+      },
+      {
+        "from": 108209,
+        "to": 109292,
+        "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
+        "issue": "#681"
+      },
+      {
+        "from": 109292,
+        "to": 110298,
+        "reason": "issue #675 adds the scripture-check command: the new module and its tests enter the record, and the registration, about-budget ledger and MCP classification grow their standing files",
+        "issue": "#675"
+      },
+      {
+        "from": 108209,
+        "to": 108823,
+        "reason": "Growth is this landing's own: the receipts-draft command registration and helps (definitions.py, mcp.py), the about-budget payment ledger and folded header (statuspacket.py), and the federation surface pins (test_federation.py) \u2014 issue #677",
+        "issue": "#677"
+      },
+      {
+        "from": 109292,
+        "to": 110264,
+        "reason": "The merged tree carries both landings' growth on the shared registry files: status claim (issue #681, landed on main) and status receipts-draft (issue #677) both grew definitions.py, statuspacket.py, mcp.py and the surface-pin tests past either side's recorded claim",
+        "issue": "#677"
+      },
+      {
+        "from": 110298,
+        "to": 111371,
+        "reason": "the merged meeting of issues #675 and #677: the union of both landings' edits grows the shared registration, ledger and pin files past either side's recorded claim",
+        "issue": "#675"
+      },
+      {
+        "from": 111371,
+        "to": 112067,
+        "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
+        "issue": "#639"
+      },
+      {
+        "from": 111371,
+        "to": 111894,
+        "reason": "Issue #638: the closure-sweep registration grows definitions.py (the new command), mcp.py (its ACCESS classification), statuspacket.py (the about-budget ledger entry for the new entry) and test_statuspacket.py (the payment comments) \u2014 the feature's own growth, no slack to cut",
+        "issue": "#638"
+      },
+      {
+        "from": 112067,
+        "to": 113220,
+        "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
+        "issue": "#639"
+      },
+      {
+        "from": 113220,
+        "to": 114052,
+        "reason": "Issue #729: the about-budget payment ledger's new entry in statuspacket.py and its narration in test_statuspacket.py are the build itself \u2014 the pr-verify entry's line and bytes paid inside the status about budget",
+        "issue": "#729"
+      },
+      {
+        "from": 114052,
+        "to": 115090,
+        "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
+        "issue": "#838"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/src/gameright/core/statusprsweep.py",
+    "bytes": 27616,
+    "raises": [
+      {
+        "from": null,
+        "to": 27616,
+        "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
+        "issue": "#838"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/src/gameright/core/statusprverdict.py",
     "bytes": 11878,
@@ -1875,7 +1917,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 43691,
+    "bytes": 46708,
     "raises": [
       {
         "from": 34002,
@@ -1900,6 +1942,12 @@
         "to": 43691,
         "reason": "the workflows surface, its regeneration, and the watcher's landing seam (issue #738)",
         "issue": "#738"
+      },
+      {
+        "from": 43691,
+        "to": 46708,
+        "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
+        "issue": "#838"
       }
     ]
   },
@@ -1959,7 +2007,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 13685,
+    "bytes": 13723,
     "raises": [
       {
         "from": 12127,
@@ -2122,6 +2170,12 @@
         "to": 13685,
         "reason": "the opposite-route review build on the merged tree: the flow review command beside the landing queue's watch queue, its module and tests banked against the new main",
         "issue": "#746"
+      },
+      {
+        "from": 13685,
+        "to": 13723,
+        "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
+        "issue": "#838"
       }
     ]
   },
@@ -2618,59 +2672,77 @@
     ]
   },
  {
-  "path": "packages/gameright-core/tests/test_statuspacket.py",
-  "bytes": 58784,
-  "raises": [
-   {
-    "from": 55822,
-    "to": 56251,
-    "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
-    "issue": "#566"
-   },
-   {
-    "from": 56251,
-    "to": 56531,
-    "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
-    "issue": "#615"
-   },
-   {
-    "from": 56531,
-    "to": 56888,
-    "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
-    "issue": "#681"
-   },
-   {
-    "from": 56888,
-    "to": 57175,
-    "reason": "the merged meeting of issues #675 and #677: the union of both landings' edits grows the shared registration, ledger and pin files past either side's recorded claim",
-    "issue": "#675"
-   },
-   {
-    "from": 57175,
-    "to": 57617,
-    "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
-    "issue": "#639"
-   },
-   {
-    "from": 57175,
-    "to": 57476,
-    "reason": "Issue #638: the closure-sweep registration grows definitions.py (the new command), mcp.py (its ACCESS classification), statuspacket.py (the about-budget ledger entry for the new entry) and test_statuspacket.py (the payment comments) \u2014 the feature's own growth, no slack to cut",
-    "issue": "#638"
-   },
-   {
-    "from": 57617,
-    "to": 58168,
-    "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
-    "issue": "#639"
-   },
-   {
-    "from": 58168,
-    "to": 58784,
-    "reason": "Issue #729: the about-budget payment ledger's new entry in statuspacket.py and its narration in test_statuspacket.py are the build itself \u2014 the pr-verify entry's line and bytes paid inside the status about budget",
-    "issue": "#729"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_statuspacket.py",
+    "bytes": 59154,
+    "raises": [
+      {
+        "from": 55822,
+        "to": 56251,
+        "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
+        "issue": "#566"
+      },
+      {
+        "from": 56251,
+        "to": 56531,
+        "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
+        "issue": "#615"
+      },
+      {
+        "from": 56531,
+        "to": 56888,
+        "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
+        "issue": "#681"
+      },
+      {
+        "from": 56888,
+        "to": 57175,
+        "reason": "the merged meeting of issues #675 and #677: the union of both landings' edits grows the shared registration, ledger and pin files past either side's recorded claim",
+        "issue": "#675"
+      },
+      {
+        "from": 57175,
+        "to": 57617,
+        "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
+        "issue": "#639"
+      },
+      {
+        "from": 57175,
+        "to": 57476,
+        "reason": "Issue #638: the closure-sweep registration grows definitions.py (the new command), mcp.py (its ACCESS classification), statuspacket.py (the about-budget ledger entry for the new entry) and test_statuspacket.py (the payment comments) \u2014 the feature's own growth, no slack to cut",
+        "issue": "#638"
+      },
+      {
+        "from": 57617,
+        "to": 58168,
+        "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
+        "issue": "#639"
+      },
+      {
+        "from": 58168,
+        "to": 58784,
+        "reason": "Issue #729: the about-budget payment ledger's new entry in statuspacket.py and its narration in test_statuspacket.py are the build itself \u2014 the pr-verify entry's line and bytes paid inside the status about budget",
+        "issue": "#729"
+      },
+      {
+        "from": 58784,
+        "to": 59154,
+        "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
+        "issue": "#838"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_statusprsweep.py",
+    "bytes": 17104,
+    "raises": [
+      {
+        "from": null,
+        "to": 17104,
+        "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
+        "issue": "#838"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/tests/test_statusprverify.py",
     "bytes": 15005,
