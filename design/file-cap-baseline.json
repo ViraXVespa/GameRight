@@ -1803,7 +1803,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_autorender_run.py",
-    "bytes": 24930,
+    "bytes": 24446,
     "raises": [
       {
         "from": null,
@@ -2925,7 +2925,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_watchact.py",
-    "bytes": 72566,
+    "bytes": 67217,
     "raises": [
       {
         "from": null,

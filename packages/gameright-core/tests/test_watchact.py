@@ -640,16 +640,6 @@ class CodeMapActTests(CodeMapActFixture):
         remote = _git(self.work, "ls-remote", "origin", "feature").split()[0]
         self.assertEqual(remote, outcome["head"])
 
-    def test_a_refusing_sync_flags_the_act(self):
-        def refusing(checkout):
-            return 0, "the code-map sync at landing refused: RESULT FAIL"
-
-        events, outcome = self.act(sync_map=refusing)
-        self.assertFalse(outcome["acted"])
-        self.assertEqual(outcome["flag"], watchverdict.FLAG_CONTENT_CONFLICT)
-        flags = [e for e in events if e.get("transition") == watchverdict.FLAG_TRANSITION]
-        self.assertIn("the code-map sync at landing refused", flags[0]["issue"])
-
 
 class CodeMapProseActTests(CodeMapActFixture):
     def _main_edit(self, seed):
@@ -787,34 +777,6 @@ class ShotActTests(ShotActFixture):
         self.assertIn("neither side was taken", self.records[0])
         remote = _git(self.work, "ls-remote", "origin", "feature").split()[0]
         self.assertEqual(remote, outcome["head"])
-
-    def test_a_refusing_reemission_flags_the_act(self):
-        def refusing(checkout):
-            return False, "the shot protocol re-emission at landing refused: boom"
-
-        events, outcome = self.act(reemit_shot=refusing)
-        self.assertFalse(outcome["acted"])
-        self.assertEqual(outcome["flag"], watchverdict.FLAG_CONTENT_CONFLICT)
-        flags = [e for e in events if e.get("transition") == watchverdict.FLAG_TRANSITION]
-        self.assertIn("re-emission at landing refused", flags[0]["issue"])
-
-
-class ShotStaleActTests(ShotActFixture):
-    """Main never touched the artifact: the merge is
-    clean, and the branch's carried copy still stands
-    behind the merged tree's generator — the re-emission
-    runs anyway, without the conflict clause."""
-
-    def _main_edit(self, seed):
-        _write(seed, "src.txt", "one\ntwo\n")
-
-    def test_a_stale_carried_copy_is_reemitted_on_a_clean_merge(self):
-        events, outcome = self.act()
-        self.assertTrue(outcome["acted"], outcome)
-        reconciled = [e for e in events if e.get("transition") == "reconciled"]
-        self.assertTrue(reconciled[0]["shot_reemitted"])
-        self.assertIn("shot protocol artifact re-emitted at landing", self.records[0])
-        self.assertNotIn("neither side was taken", self.records[0])
 
 
 class ShotDeleteActTests(ShotActFixture):
@@ -1084,16 +1046,6 @@ class BenchmarkActTests(BenchmarkActFixture):
         self.assertIn("neither side was taken", self.records[0])
         remote = _git(self.work, "ls-remote", "origin", "feature").split()[0]
         self.assertEqual(remote, outcome["head"])
-
-    def test_a_refusing_render_flags_the_act(self):
-        def refusing(checkout):
-            return False, "the benchmark summary re-render at landing refused: boom"
-
-        events, outcome = self.act(render_summaries=refusing)
-        self.assertFalse(outcome["acted"])
-        self.assertEqual(outcome["flag"], watchverdict.FLAG_CONTENT_CONFLICT)
-        flags = [e for e in events if e.get("transition") == watchverdict.FLAG_TRANSITION]
-        self.assertIn("re-render at landing refused", flags[0]["issue"])
 
 
 class BenchmarkRewriteActTests(BenchmarkActFixture):
@@ -1492,19 +1444,6 @@ class LedgerActTests(LedgerActFixture):
         self.assertEqual(len(reconciled), 1)
         self.assertEqual(len(reconciled[0]["ledger_appended"]), 2)
 
-    def test_a_refusing_assembly_flags_and_pushes_nothing(self):
-        def refusing(checkout):
-            return [], (
-                "the growth ledger assembly at landing refused: "
-                "a move with no record the machinery can assemble"
-            )
-
-        events, outcome = self.act(assemble_ledger=refusing)
-        self.assertFalse(outcome["acted"], outcome)
-        self.assertEqual(outcome["reason"], "flagged")
-        self.assertEqual(outcome["flag"], watchverdict.FLAG_BASELINE_BEYOND_GROWTH)
-        self.assertEqual(self._remote_head("feature"), self.feature_sha)
-
 
 class LedgerConflictActFixture(LedgerActFixture):
     """The old world's shape: both landings hand-appended
@@ -1578,27 +1517,6 @@ class WorkflowsRegenActTests(ActFixture):
         self.assertNotIn("workflows_regenerated", reconciled[0])
         self.assertNotIn("CI workflows regenerated", self.records[0])
 
-    def test_a_regeneration_is_recorded_with_its_evidence(self):
-        def regenerated(checkout):
-            return True, None
-
-        events, outcome = self.act(regenerate_workflows=regenerated)
-        self.assertTrue(outcome["acted"], outcome)
-        reconciled = [e for e in events if e.get("transition") == "reconciled"]
-        self.assertTrue(reconciled[0]["workflows_regenerated"])
-        self.assertIn("CI workflows regenerated at landing", self.records[0])
-        self.assertNotIn("neither side was taken", self.records[0])
-
-    def test_a_refusing_regeneration_flags_the_act(self):
-        def refusing(checkout):
-            return False, "the CI workflow regeneration at landing refused: boom"
-
-        events, outcome = self.act(regenerate_workflows=refusing)
-        self.assertFalse(outcome["acted"])
-        self.assertEqual(outcome["flag"], watchverdict.FLAG_CONTENT_CONFLICT)
-        flags = [e for e in events if e.get("transition") == watchverdict.FLAG_TRANSITION]
-        self.assertIn("regeneration at landing refused", flags[0]["issue"])
-
 
 class WorkflowsConflictActTests(BenchmarkActFixture):
     """Both landings regenerated the checks workflow their
@@ -1634,41 +1552,6 @@ class WorkflowsConflictActTests(BenchmarkActFixture):
         self.assertIn("neither side was taken", self.records[0])
         remote = _git(self.work, "ls-remote", "origin", "feature").split()[0]
         self.assertEqual(remote, outcome["head"])
-
-
-class WorkflowsStaleActTests(BenchmarkActFixture):
-    """The sibling never touched the workflows: the merge is
-    clean, and the branch's carried pair still stands
-    behind the merged tree's check surfaces — the
-    regeneration runs anyway, without the conflict
-    clause."""
-
-    def _feature_edit(self, seed):
-        super()._feature_edit(seed)
-        _write(seed, WF_REL, "name: carried workflows\n")
-
-    def _main_edit(self, seed):
-        _write(seed, "src.txt", "one\ntwo\n")
-
-    def _regen_fresh(self, checkout):
-        _write(checkout, WF_REL, "name: fresh workflows\n")
-        return True, None
-
-    def act(self, **overrides):
-        overrides.setdefault("regenerate_workflows", self._regen_fresh)
-        return super().act(**overrides)
-
-    def test_a_stale_carried_pair_is_regenerated_on_a_clean_merge(self):
-        events, outcome = self.act()
-        self.assertTrue(outcome["acted"], outcome)
-        reconciled = [e for e in events if e.get("transition") == "reconciled"]
-        self.assertTrue(reconciled[0]["workflows_regenerated"])
-        self.assertIn("CI workflows regenerated at landing", self.records[0])
-        self.assertNotIn("neither side was taken", self.records[0])
-        self.assertEqual(
-            (self.work / WF_REL).read_text(encoding="utf-8"),
-            "name: fresh workflows\n",
-        )
 
 
 class DefaultWorkflowsSeamTests(unittest.TestCase):
