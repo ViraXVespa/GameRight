@@ -611,7 +611,7 @@
   },
  {
     "path": "docs/skills.md",
-    "bytes": 36258,
+    "bytes": 36736,
     "raises": [
       {
         "from": null,
@@ -792,6 +792,12 @@
         "to": 36258,
         "reason": "the run-a-census skill build's own growth: the new skill file, its content pin and census updates, and the docs pages carrying its standalone section and credits clause",
         "issue": "#753"
+      },
+      {
+        "from": 36258,
+        "to": 36736,
+        "reason": "the run-landing-check skill's version-3 finish order and its docs denomination",
+        "issue": "#819"
       }
     ]
   },
