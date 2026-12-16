@@ -218,6 +218,12 @@
         "to": 79737,
         "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
         "issue": "#856"
+      },
+      {
+        "from": 79737,
+        "to": 80728,
+        "reason": "the affected-tests CI surface (issue #868) adds the job builder, the surface registration and the detection to the two generator files",
+        "issue": "#868"
       }
     ]
   },
@@ -308,6 +314,18 @@
         "to": 39297,
         "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
         "issue": "#856"
+      },
+      {
+        "from": 39297,
+        "to": 41866,
+        "reason": "the affected-tests CI surface (issue #868) adds the job builder, the surface registration and the detection to the two generator files",
+        "issue": "#868"
+      },
+      {
+        "from": 41866,
+        "to": 42085,
+        "reason": "the affected-tests CI surface (issue #868): final docstring paragraph break in the generator file",
+        "issue": "#868"
       }
     ]
   },
@@ -787,7 +805,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 37630,
+    "bytes": 37655,
     "raises": [
       {
         "from": 31698,
@@ -1028,6 +1046,12 @@
         "to": 37630,
         "reason": "prove message-scan classified as a read in the MCP access table (issue #839): one line in gameright-core's mcp.py",
         "issue": "#839"
+      },
+      {
+        "from": 37630,
+        "to": 37655,
+        "reason": "Issue #842: the drift guard's module and tests are new files over the cap, and the command's registration and MCP classification grow definitions.py and mcp.py \u2014 the growth is the change itself",
+        "issue": "#842"
       }
     ]
   },
@@ -2859,7 +2883,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
-    "bytes": 17488,
+    "bytes": 18095,
     "raises": [
       {
         "from": 14614,
@@ -2896,6 +2920,24 @@
         "to": 17488,
         "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
         "issue": "#836"
+      },
+      {
+        "from": 17488,
+        "to": 18095,
+        "reason": "Issue #842: the drift guard's module and tests are new files over the cap, and the command's registration and MCP classification grow definitions.py and mcp.py \u2014 the growth is the change itself",
+        "issue": "#842"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-doc/src/gameright/doc/drift.py",
+    "bytes": 21171,
+    "raises": [
+      {
+        "from": null,
+        "to": 21171,
+        "reason": "Issue #842: the drift guard's module and tests are new files over the cap, and the command's registration and MCP classification grow definitions.py and mcp.py \u2014 the growth is the change itself",
+        "issue": "#842"
       }
     ]
   },
@@ -3012,6 +3054,18 @@
  {
     "path": "packages/gameright-doc/tests/test_doc.py",
     "bytes": 52476
+  },
+ {
+    "path": "packages/gameright-doc/tests/test_drift.py",
+    "bytes": 10404,
+    "raises": [
+      {
+        "from": null,
+        "to": 10404,
+        "reason": "Issue #842: the drift guard's module and tests are new files over the cap, and the command's registration and MCP classification grow definitions.py and mcp.py \u2014 the growth is the change itself",
+        "issue": "#842"
+      }
+    ]
   },
  {
     "path": "packages/gameright-doc/tests/test_prune.py",
