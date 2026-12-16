@@ -44,20 +44,36 @@ changes the carrier, not the judgement:
 A finding posts a named block comment on the PR and
 applies the block label, which merge discipline
 treats as a hard stop. The block is lifted only when
-a later head reads clean and has check runs. State
-lives on the PR itself: the labels and small hidden
-markers inside the sweep's own comments, so nothing
-else needs storing, and a repeat pass over an
-unchanged head changes nothing. Only the sweep's own
-(bot) comments count as state: a quoted marker in a
-person's comment is prose, not state, and a label
-standing without the sweep's comment under it is a
-person's act, never the sweep's to lift. The doctrine
-is the watcher's own (issue #654): reconcile where
-the machinery can — the lifts are the reconciliation
-— and flag only valid issues: a head still inside
-its grace, a draft, a run merely in flight, none of
-these is a finding.
+a later head's check runs judge settled and green.
+State lives on the PR itself: the labels and small
+hidden markers inside the sweep's own comments, so
+nothing else needs storing, and a repeat pass over
+an unchanged head changes nothing. Only the sweep's
+own (bot) comments count as state: a quoted marker
+in a person's comment is prose, not state, and a
+label standing without the sweep's comment under it
+is a person's act, never the sweep's to lift. The
+doctrine is the watcher's own (issue #654):
+reconcile where the machinery can — the lifts are
+the reconciliation — and flag only valid issues: a
+head still inside its grace, a draft, a run merely
+in flight, none of these is a finding.
+
+The verification read is the union verdict, the same
+judge ``status pr-verify`` derives from (issue
+#865): the sweep fetches the head's whole check-run
+read — every run, never the endpoint's
+latest-per-name collapse, which would hide a set-
+aside run before the judge could see it — and judges
+it per check suite, a settled failure dominating a
+disagreeing green. Zero runs is zero judged runs,
+and a contested head is never read as green: beside
+a standing block it holds the block — a failure is a
+flag, an unsettled judged run a wait — and the block
+lifts only on the settled-green verdict. A red head
+with no block standing is no finding of the sweep's:
+red is the merge gate's business, and the sweep
+names only what cannot verify itself.
 
 The sweep runs on a schedule and on manual dispatch —
 triggers no commit message can suppress — and reads
@@ -87,6 +103,9 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+from .statusprjudge import check_facts
+from .statusprverdict import merge_verdict
 
 CONFIG_REL = ".github/pr-sweep.yml"
 TIME_FMT = "%Y-%m-%dT%H:%M:%SZ"
@@ -250,8 +269,11 @@ class PrSweep:
                 f"**Blocked by the PR sweep: this pull request cannot verify itself.**\n\n"
                 + "\n".join(reasons) +
                 f"\n\nThe `{self.label}` label is a hard stop for merging. Push a head "
-                f"whose message carries no suppression directive and that runs CI, and "
-                f"the sweep lifts this block on its next pass. The design is "
+                f"whose message carries no suppression directive and whose check "
+                f"runs judge settled and green, and the sweep lifts this block on "
+                f"its next pass — a head whose check suites disagree is judged on "
+                f"the failure standing among them, so a green run beside a failure "
+                f"does not lift it. The design is "
                 f"DepthDriver's PR sweeper (its issue #2133); this guard is "
                 f"GameRight issue #838.")
 
@@ -259,7 +281,8 @@ class PrSweep:
         head = pr["head_sha"]
         return (f"{marker('lift', head=head)}\n"
                 f"**Block lifted by the PR sweep.** The head (`{head[:7]}`) now "
-                f"reads clean and has check runs, so the `{self.label}` label comes off.")
+                f"reads settled and green over its check runs, so the "
+                f"`{self.label}` label comes off.")
 
     # -- the cure naming, read back from the sweep's own comments
     def _cure_state(self, comments: list[dict]) -> tuple[str | None, bool]:
@@ -314,16 +337,31 @@ class PrSweep:
                 f"(`{head[:7]}`) has moved or the stall has otherwise "
                 f"cleared, so the `{self.cure_label}` label comes off.")
 
+    def _checks_state(self, head: str) -> str:
+        """The head's check state under the union
+        verdict (issue #865): the whole check-run read
+        judged by pr-verify's own judge — ``empty``,
+        ``unsettled``, ``red`` or ``green``. A read the
+        judge refuses is the sweep's failure, never a
+        PR's verdict: the sweep judges nothing under a
+        read it cannot parse."""
+        kept, contests, problem = check_facts(self.gh.check_runs(head))
+        if problem is not None:
+            raise RuntimeError(
+                f"the check-runs read for {head[:7]} was refused: {problem}"
+            )
+        return merge_verdict(kept, None, contests=contests).fields["checks"]
+
     def evaluate(self, pr: dict, dry_run: bool = False) -> str:
         head = pr["head_sha"]
         commit = self.gh.head_commit(head)
-        runs = self.gh.check_run_count(head)
+        checks = self._checks_state(head)
         directive = carries_directive(commit["message"])
         stamps = [parse_time(pr["updated_at"])]
         if commit.get("date"):
             stamps.append(parse_time(commit["date"]))
         age = self.now - max(stamps)
-        zero_past_grace = runs == 0 and not pr["draft"] and age >= self.grace
+        zero_past_grace = checks == "empty" and not pr["draft"] and age >= self.grace
         comments = self.gh.pr_comments(pr["number"])
 
         # Head movement is the head commit's own date: a push that moves
@@ -336,15 +374,15 @@ class PrSweep:
                       and idle is not None and idle >= self.stale)
 
         block = self._block_leg(pr, comments, directive,
-                                zero_past_grace, age, dry_run)
+                                zero_past_grace, checks, age, dry_run)
         cure = self._cure_leg(pr, comments, cure_ready, moved, idle,
                               conflicted, zero_past_grace, dry_run)
         parts = [p for p in (block, cure) if p and p != "clean"]
         return "+".join(parts) if parts else "clean"
 
     def _block_leg(self, pr: dict, comments: list[dict],
-                   directive: bool, zero_past_grace: bool, age: timedelta,
-                   dry_run: bool) -> str:
+                   directive: bool, zero_past_grace: bool, checks: str,
+                   age: timedelta, dry_run: bool) -> str:
         number, head = pr["number"], pr["head_sha"]
         finding = directive or zero_past_grace
         blocked_head, lifted = self._block_state(comments)
@@ -359,6 +397,15 @@ class PrSweep:
                     self.gh.add_label(number, self.label)
             return "blocked"
         if standing:
+            if checks != "green":
+                # The head has not read settled and green
+                # under the union verdict — a contested
+                # head (a failure dominating, a green run
+                # set aside) or a judged run still in
+                # flight. The block holds: a failure is a
+                # flag, an unsettled run a wait, and
+                # neither is the sweep's to lift over.
+                return "block-held"
             if not dry_run:
                 self.gh.comment(number, self._lift_text(pr))
                 if self.label in pr["labels"]:
@@ -462,9 +509,25 @@ class Gh:
         return {"message": commit.get("message") or "",
                 "date": (commit.get("committer") or {}).get("date")}
 
-    def check_run_count(self, sha: str) -> int:
-        d, _ = self._req("GET", f"/repos/{self.repo}/commits/{sha}/check-runs", params={"per_page": 1})
-        return int(d["total_count"])
+    def check_runs(self, sha: str) -> dict:
+        """The head's whole check-run read, in the
+        canonical payload's shape. ``filter=all`` is
+        load-bearing: the endpoint's default collapses
+        the read to the newest run per name, which
+        would set a failing run aside before the judge
+        could see it — the dual-event shape of issue
+        #865. Every page is gathered, so the judge
+        reads the union."""
+        runs, page = [], 1
+        while True:
+            d, _ = self._req(
+                "GET", f"/repos/{self.repo}/commits/{sha}/check-runs",
+                params={"filter": "all", "per_page": 100, "page": page})
+            chunk = (d or {}).get("check_runs") or []
+            runs += chunk
+            if len(chunk) < 100:
+                return {"total_count": len(runs), "check_runs": runs}
+            page += 1
 
 
 # ---------- the command handler ----------
@@ -527,7 +590,8 @@ def pr_sweep(ctx) -> tuple[str, dict]:
             counts[part] = counts.get(part, 0) + 1
         if what != "clean":
             findings.append(f"- #{number}: {what}")
-    blocked = counts.get("blocked", 0) + counts.get("already-blocked", 0)
+    blocked = (counts.get("blocked", 0) + counts.get("already-blocked", 0)
+               + counts.get("block-held", 0))
     cure = counts.get("cure-ready", 0) + counts.get("already-cure-ready", 0)
     mode = " (dry run: nothing was changed)" if dry_run else ""
     ctx.out.line(

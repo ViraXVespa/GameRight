@@ -2338,8 +2338,14 @@ from fragments at runtime, so the literal directive
 stands nowhere in the tool, its tests, or any tree
 carrying the guard. A finding posts a named block
 comment and applies the block label (a hard stop for
-merging); the block lifts when a later head reads
-clean and has check runs. The cure axis reads head
+merging); the block lifts when a later head's check
+runs judge settled and green under the same union
+verdict `pr-verify` derives (issue #865) — each
+head's whole check-run read is judged per check
+suite, a settled failure dominating a disagreeing
+green, so a green run set aside beside a failure
+never lifts the block, and a judged run still in
+flight holds it as a wait. The cure axis reads head
 movement: a conflicted (or zero-runs past grace)
 non-draft head that has not moved within the cure
 window is named **cure-ready** — its head's last
