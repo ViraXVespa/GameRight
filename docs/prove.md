@@ -10,7 +10,7 @@ godot-qa bridges) ships in the Godot toolset and is covered in
 [godot.md](godot.md); `gameright prove deps` is core's and is
 covered in [core.md](core.md) and [setup.md](setup.md).
 
-## The prove static checks: `gameright prove <contracts|catalogs|load-graph|docs-size|file-cap|selftests|prove>`
+## The prove static checks: `gameright prove <contracts|catalogs|load-graph|docs-size|file-cap|selftests|affected-tests|prove>`
 
 The first batch of the prove group: the demo's `check.py` static checks
 rebuilt as one verification surface. Each takes `--root <tree>` the
@@ -656,6 +656,46 @@ and `gameright setup starter` lays that same default
 selection down for a new adoption (issue #274), so an
 adopting tree runs the umbrella under a declared ruleset
 from its first day.
+
+## Affected-test selection: `gameright prove affected-tests`
+
+Given a change set, select the tests the change actually touches
+(issue #844) — the coupled form of the placeholder every coupled
+tree carries as its local `tools/affected_tests.py`, whose
+answers (one tree's test tree, always-run set and guard registry,
+hard-coded) every adopter copies and drifts.
+
+```
+gameright prove affected-tests [--root <tree>] [--base <ref> | --files <a,b,...>]
+    [--pr] [--all] [--run] [--guard <name> | --guards] [--e2e-needed]
+    [--emit-ci <path>]
+```
+
+- **The declaration** is the tree's `design/affected.yaml`, in
+  the routes subset shape: `test_roots`, `full_triggers` (paths
+  whose change selects the whole suite), `always_run` (tests
+  whose verdict depends on the tree as a whole), `no_tests`
+  (words and generated surfaces), `e2e` patterns, and `guards`
+  (each guard's name mapped to the inputs that can stale it).
+  No declaration: the test roots are discovered on disk and the
+  standing defaults stand. A declaration that cannot be read is
+  refused in plain words, never silently defaulted past.
+- **The derivation** is the tree's own import graph: a changed
+  module selects the tests that reach it through the graph,
+  transitively, and every selected test is named with its
+  derivation — the changed file and the import chain reaching
+  it — so the selection can be judged, not trusted.
+- **The safe default:** a full trigger, an unmapped path, or a
+  code change no test imports selects the whole suite; a new
+  module with no test must not pass by running nothing.
+  Words-only changes select nothing of their own.
+- **The modes** mirror the placeholder's: `--pr` unions the
+  always-run set, `--run` runs the selection with unittest,
+  `--guard`/`--guards` answer the guard gates, `--e2e-needed`
+  the e2e gate, and `--emit-ci` writes the generated GitHub
+  Actions workflow (the affected job plus one gated job per
+  declared guard) an adopter's CI runs instead of a copied
+  selector.
 
 ## Caption correspondence: `gameright prove caption-correspondence`
 

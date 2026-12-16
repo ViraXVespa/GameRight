@@ -431,7 +431,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 51030,
+    "bytes": 53055,
     "raises": [
       {
         "from": 22672,
@@ -540,6 +540,12 @@
         "to": 51030,
         "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
         "issue": "#828"
+      },
+      {
+        "from": 51030,
+        "to": 53055,
+        "reason": "Issue #844: docs/prove.md gains the affected-tests section \u2014 the new command's own manual growth",
+        "issue": "#844"
       }
     ]
   },
