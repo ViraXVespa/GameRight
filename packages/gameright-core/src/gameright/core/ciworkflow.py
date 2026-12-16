@@ -48,8 +48,8 @@ already covered by the pull_request runs — does not pay twice.
 
 The affected-tests job (issues #844, #868) stands with the
 diff-driven jobs on the same terms: its selection reads the
-change set against the base ref, so it runs on pull_request
-only — beside manual dispatch in the published form.
+change set against the base ref, so it runs on PRs only —
+beside manual dispatch in the published form.
 
 The prove job alone carries a second step past its check
 (issue #502): the registry-divergence fallback emitted by

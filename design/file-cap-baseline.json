@@ -241,7 +241,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 42085,
+    "bytes": 42076,
     "raises": [
       {
         "from": 10995,
