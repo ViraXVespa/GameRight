@@ -142,10 +142,15 @@ class LiveRegistrationTests(unittest.TestCase):
         # at twenty-four skills), and as #753's
         # run-a-census joins them in its turn (seven
         # when this build opened; the store stands at
-        # twenty-five skills).
+        # twenty-five skills), and as #833's
+        # measurement of author-code-map-row version 2
+        # moves it from the doc-named standalones to
+        # the corpus-measured (eight doc-named and four
+        # corpus-measured when this change opened; the
+        # store stands at twenty-five skills).
         self.assertEqual(counts[PACK_MEMBER], 13)
-        self.assertEqual(counts[CORPUS_MEASURED], 4)
-        self.assertEqual(counts[DOC_STANDALONE], 8)
+        self.assertEqual(counts[CORPUS_MEASURED], 5)
+        self.assertEqual(counts[DOC_STANDALONE], 7)
         self.assertNotIn(None, counts)
 
 
