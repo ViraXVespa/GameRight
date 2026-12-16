@@ -223,7 +223,14 @@ class _Diff:
             return None
 
     def _show(self, rev: str, path: str) -> str | None:
-        code, out, _ = _git(self.root, "show", f"{rev}:{path}")
+        try:
+            code, out, _ = _git(self.root, "show", f"{rev}:{path}")
+        except UnicodeDecodeError:
+            # A blob that is not UTF-8 text (a font, an image)
+            # has no nameable text content: the detectors judge
+            # the change set on the text it does carry, so the
+            # read stands down instead of raising (issue #830).
+            return None
         return out if code == 0 else None
 
     def old_text(self, path: str) -> str | None:

@@ -106,6 +106,17 @@ class DiffDriftTests(DiffRepoTests):
             found.lines,
         )
 
+    def test_binary_addition_in_range_is_judged_not_raised(self):
+        write(self.root, "lib_mod.py", "def keep_me():\n    return 2\n")
+        self.commit()
+        blob = self.root / "assets" / "blob.bin"
+        blob.parent.mkdir(parents=True, exist_ok=True)
+        blob.write_bytes(b"\x00\xa4\xff\x10not utf-8 text")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", "add binary asset")
+        found = diff_drift(self.root, range_spec="HEAD~1...HEAD")
+        self.assertEqual(found.status, "PASS")
+
     def test_allow_pair_stands_the_hit_down(self):
         self._lib_and_user()
         write(self.root, "lib_mod.py", "def keep_me():\n    return 2\n")
