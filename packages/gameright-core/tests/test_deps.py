@@ -3,6 +3,7 @@ fixtured host, and the guard that every program a toolset invokes is
 declared in that toolset's own manifest (issue #96)."""
 import ast
 import io
+import os
 import sys
 import tempfile
 import unittest
@@ -415,6 +416,216 @@ class HandlerScopeTests(unittest.TestCase):
             status, fields = deps.deps(ctx)
         self.assertEqual(status, "FAIL")
         self.assertEqual(fields, {"manifest": "unreadable"})
+
+
+PYTHON_ONLY_TEXT = """
+[python]
+kind = "python"
+required = true
+min_version = "3.11"
+needed_by = "everything"
+get = "Install Python."
+"""
+
+PLANT_TEXT = """
+[planted-missing-program-zzz]
+kind = "program"
+required = true
+find = ["planted-missing-program-zzz"]
+needed_by = "the plant fixture"
+get = "It does not exist; that is the point of the plant."
+"""
+
+CARRIED_GIT_TEXT = """
+[git]
+kind = "program"
+required = true
+find = ["git"]
+version_args = ["--version"]
+needed_by = "this tree's own workflow"
+get = "Install git."
+"""
+
+
+class _RootedCtx:
+    """A handler ctx carrying a --root arg (the CLI's shape)."""
+
+    def __init__(self, root):
+        self.out = _FakeOut()
+        self.args = type("Args", (), {"root": root})()
+
+
+class CarriedSourceTests(unittest.TestCase):
+    """The carried manifest's source resolution (issue #856): the
+    tree the command runs in contributes its own deps.toml to the
+    source set, unless the aggregate already carries that file."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.base = Path(self._tmp.name)
+
+    def tree(self, text: str | None) -> Path:
+        root = self.base / f"tree-{len(list(self.base.iterdir()))}"
+        root.mkdir()
+        if text is not None:
+            (root / deps.MANIFEST_NAME).write_text(text, encoding="utf-8")
+        return root
+
+    def test_root_arg_names_the_carried_manifest(self):
+        root = self.tree(PLANT_TEXT)
+        found = deps._carried_source(_RootedCtx(str(root)), [])
+        self.assertEqual(
+            found, (deps.CARRIED_OWNER, root / deps.MANIFEST_NAME)
+        )
+
+    def test_root_arg_without_a_manifest_contributes_nothing(self):
+        root = self.tree(None)
+        self.assertIsNone(deps._carried_source(_RootedCtx(str(root)), []))
+
+    def test_root_arg_naming_no_directory_refuses_in_plain_words(self):
+        with self.assertRaises(ValueError) as caught:
+            deps._carried_source(
+                _RootedCtx(str(self.base / "no-such-tree")), []
+            )
+        self.assertIn("not a directory", str(caught.exception))
+
+    def test_a_manifest_already_in_the_aggregate_is_not_a_second_source(self):
+        # The standing case: run inside a gameright checkout, the
+        # tree's deps.toml IS core's own manifest — already judged
+        # under its own owner, never re-judged as a carried one.
+        root = self.tree(PLANT_TEXT)
+        carried = root / deps.MANIFEST_NAME
+        self.assertIsNone(
+            deps._carried_source(
+                _RootedCtx(str(root)), [(deps.CORE_OWNER, carried)]
+            )
+        )
+
+    def test_deps_sources_appends_the_carried_manifest(self):
+        root = self.tree(PLANT_TEXT)
+        fixture = (deps.CORE_OWNER, self.base / "core.toml")
+        with mock.patch.object(
+            deps, "manifest_sources", return_value=[fixture]
+        ):
+            sources = deps.deps_sources(_RootedCtx(str(root)))
+        self.assertEqual(
+            sources,
+            [fixture, (deps.CARRIED_OWNER, root / deps.MANIFEST_NAME)],
+        )
+
+
+class CarriedHandlerTests(unittest.TestCase):
+    """The command judging a carried manifest (issue #856's plant,
+    as tests): the file setup ci detects and the DEPS_NOTE points
+    at prove deps for is finally in the check's universe."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.base = Path(self._tmp.name)
+        self.aggregate = self.base / "aggregate.toml"
+        self.aggregate.write_text(PYTHON_ONLY_TEXT, encoding="utf-8")
+        self._sources = mock.patch.object(
+            deps,
+            "manifest_sources",
+            return_value=[(deps.CORE_OWNER, self.aggregate)],
+        )
+        self._sources.start()
+        self.addCleanup(self._sources.stop)
+
+    def tree(self, text: str) -> Path:
+        root = self.base / f"tree-{len(list(self.base.iterdir()))}"
+        root.mkdir()
+        (root / deps.MANIFEST_NAME).write_text(text, encoding="utf-8")
+        return root
+
+    def test_the_plant_fails_by_name(self):
+        # The issue's plant: a carried deps.toml declaring a
+        # required program that does not exist. Before the fix the
+        # command answered PASS over the toolsets' universe alone,
+        # the planted dep nowhere in the report.
+        root = self.tree(PLANT_TEXT)
+        ctx = _RootedCtx(str(root))
+        status, fields = deps.deps(ctx)
+        self.assertEqual(status, "FAIL")
+        self.assertEqual(fields["checked"], 2)
+        self.assertEqual(fields["missing_required"], 1)
+        self.assertEqual(
+            fields["carried_manifest"],
+            str(root / deps.MANIFEST_NAME),
+        )
+        self.assertTrue(
+            any(
+                line.startswith("MISSING  planted-missing-program-zzz")
+                for line in ctx.out.lines
+            ),
+            ctx.out.lines,
+        )
+
+    def test_the_plant_fails_by_name_from_the_working_directory(self):
+        # The plant as the issue ran it: no --root, the command run
+        # in the directory carrying the deps.toml.
+        root = self.tree(PLANT_TEXT)
+        previous = Path.cwd()
+        self.addCleanup(os.chdir, previous)
+        os.chdir(root)
+        ctx = _RootedCtx(None)
+        status, _fields = deps.deps(ctx)
+        self.assertEqual(status, "FAIL")
+        self.assertTrue(
+            any(
+                "planted-missing-program-zzz" in line
+                for line in ctx.out.lines
+            ),
+            ctx.out.lines,
+        )
+
+    def test_a_carried_dep_that_exists_passes_and_is_checked(self):
+        ctx = _RootedCtx(str(self.tree(CARRIED_GIT_TEXT)))
+        status, fields = deps.deps(ctx)
+        self.assertEqual(status, "PASS")
+        self.assertEqual(fields["checked"], 2)
+        self.assertTrue(
+            any(line.startswith("ok       git") for line in ctx.out.lines),
+            ctx.out.lines,
+        )
+        self.assertTrue(
+            any("Also judging" in line for line in ctx.out.lines),
+            ctx.out.lines,
+        )
+
+    def test_no_carried_manifest_is_byte_identical_to_before(self):
+        # A tree carrying no deps.toml: the source set is the
+        # aggregate alone, and the report is the report the command
+        # has always printed over it.
+        empty = self.base / "empty-tree"
+        empty.mkdir()
+        with_carried_check = _RootedCtx(str(empty))
+        status_a, fields_a = deps.deps(with_carried_check)
+        with mock.patch.object(deps, "_carried_source", return_value=None):
+            without = _RootedCtx(str(empty))
+            status_b, fields_b = deps.deps(without)
+        self.assertEqual(status_a, status_b)
+        self.assertEqual(fields_a, fields_b)
+        self.assertEqual(with_carried_check.out.lines, without.out.lines)
+        self.assertNotIn("carried_manifest", fields_a)
+
+    def test_a_structural_disagreement_refuses_by_name(self):
+        # The carried manifest declares git with a different find
+        # than the aggregate's: the merge refuses, naming the dep
+        # and both declarers — never a silent merge.
+        self.aggregate.write_text(CORE_TEXT, encoding="utf-8")
+        clash = CARRIED_GIT_TEXT.replace(
+            'find = ["git"]', 'find = ["git", "git.exe"]'
+        )
+        ctx = _RootedCtx(str(self.tree(clash)))
+        status, fields = deps.deps(ctx)
+        self.assertEqual(status, "FAIL")
+        self.assertEqual(fields, {"manifest": "unreadable"})
+        refusal = "\n".join(ctx.out.lines)
+        self.assertIn("'git'", refusal)
+        self.assertIn("this tree", refusal)
 
 
 class ManifestPathTests(unittest.TestCase):

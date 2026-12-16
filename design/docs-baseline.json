@@ -205,7 +205,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 26175,
+    "bytes": 26869,
     "raises": [
       {
         "from": 15484,
@@ -302,6 +302,12 @@
         "to": 26175,
         "reason": "setup ci generation carries the coupled-tree form: the new ciform module and its tests, the form-aware rendering in cisteps/ciworkflow/cisetup, and the docs that document the form",
         "issue": "#806"
+      },
+      {
+        "from": 26175,
+        "to": 26869,
+        "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
+        "issue": "#856"
       }
     ]
   },
@@ -569,7 +575,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 19965,
+    "bytes": 20170,
     "raises": [
       {
         "from": null,
@@ -630,6 +636,12 @@
         "to": 19965,
         "reason": "Issue #826's build: the coupled generator's surface audit adds report fields and generation-time words; any baseline movement is the merged tree's own measurements under the landing derivation.",
         "issue": "#826"
+      },
+      {
+        "from": 19965,
+        "to": 20170,
+        "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
+        "issue": "#856"
       }
     ]
   },

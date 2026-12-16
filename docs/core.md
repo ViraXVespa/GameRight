@@ -78,7 +78,15 @@ the toolsets actually installed — discovered through the same
 `gameright.commands` entry points the registry federates through —
 and judges that install: a dep is in the check's universe only while
 a declaring toolset is installed, so a generic-only install
-never hears about Godot. A dep several toolsets declare merges into one entry —
+never hears about Godot. The tree the command is run in may carry a
+manifest of its own — a `deps.toml` at its root, the surface
+`setup ci` detects — and that carried manifest joins the universe
+too, merged under the same agreement rules: a tree declares the
+machine facts no toolset knows (a program its own workflow shells
+out to, a shared dep it needs required rather than optional). The
+tree is the one `--root` names, or the one found by walking up from
+the working directory for the nearest `deps.toml`; a tree carrying
+none is judged on the install alone, exactly as before. A dep several toolsets declare merges into one entry —
 the declarations must agree on how the dep is found, it is required
 when any declaring toolset requires it, and the report names every
 installed command that needs it. The aggregate resolves each dep
@@ -93,7 +101,8 @@ And an install whose toolsets declare nothing at all gets an INFO,
 never a vacuous PASS over an empty universe.
 
 ```
-gameright prove deps
+gameright prove deps                    # the tree the working directory is in
+gameright prove deps --root <tree>      # a named tree's carried deps.toml
 ```
 
 ## `gameright doc mcp`: the MCP server

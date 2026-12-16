@@ -23,6 +23,18 @@ module is the reader:
   requires it, and is in the check's universe only while a declaring
   toolset is installed. A generic-only install never hears about
   Godot; a full install is checked against everything, as before.
+- ``deps_sources`` is the source set the ``prove deps`` command
+  judges: that aggregate, plus the **carried manifest** — the
+  ``deps.toml`` at the root of the tree the command is run in, a
+  consumer tree's own declaration (the surface ``setup ci``
+  detects), merged under the same agreement rules. A tree may
+  declare deps no toolset knows (its own machine facts: a program
+  its workflow shells out to, a stricter floor on a shared dep);
+  run in that tree, the command judges them too. A carried
+  manifest that resolves to a manifest already in the aggregate
+  (core's own, when the command runs inside a gameright checkout)
+  is not a second source — it is already judged, under its own
+  owner.
 - ``check_all`` resolves every entry against a host (PATH, env vars, a
   pinned home install, the running interpreter) and reports found /
   missing, with a version where one is cheap to probe.
@@ -33,7 +45,11 @@ module is the reader:
   the gates actually run. It replaces the per-toolset Godot discovery
   copies that had diverged by step 5 (see the function).
 - The ``deps`` handler is the ``gameright prove deps`` command: plain-words
-  lines per dep, FAIL while any *required* dep is missing.
+  lines per dep, FAIL while any *required* dep is missing. The tree
+  whose carried manifest it judges is the one ``--root`` names, or
+  the one found by walking up from the working directory for the
+  nearest ``deps.toml`` — the same upward walk that finds core's
+  own manifest.
 
 The resolution functions take their host seams (``which``, ``exists``,
 ``probe``, ...) as parameters so the tests can fixture a host instead
@@ -58,6 +74,11 @@ KINDS = ("program", "python", "python-module")
 #: owner is the name of the distribution whose bundled manifest
 #: declared the dep.
 CORE_OWNER = "gameright-core"
+
+#: The owner name a tree's carried manifest aggregates under (issue
+#: #856): the declarations the tree the command runs in makes for
+#: itself, in the deps.toml at its root.
+CARRIED_OWNER = "this tree"
 
 _VERSION_TOKEN = re.compile(r"\d+(?:\.\d+)*")
 
@@ -226,6 +247,73 @@ def manifest_sources() -> list[tuple[str, Path]]:
     The providers follow, in owner order.
     """
     return [(CORE_OWNER, manifest_path()), *_provider_manifest_sources()]
+
+
+def _carried_source(
+    ctx, sources: list[tuple[str, Path]]
+) -> tuple[str, Path] | None:
+    """The (owner, path) of the carried manifest of the tree the
+    command runs in, or None when that tree declares none the
+    aggregate does not already carry.
+
+    The tree is the one ``--root`` names when it is given — the
+    neighbouring prove commands' convention, resolved the way
+    ``found._root`` resolves it — and otherwise the tree found by
+    walking up from the working directory for the nearest
+    ``deps.toml``: the same upward walk that finds core's own
+    manifest, so the directory the command is run in (or the
+    nearest ancestor carrying a declaration) is the tree whose
+    declaration is judged. A ``--root`` that names no directory
+    refuses in plain words — a named tree that is not there is a
+    mistake to surface, not a declaration to skip silently.
+
+    A candidate that resolves to a manifest already among
+    ``sources`` — core's own manifest, when the command runs
+    inside a gameright checkout, is the standing case — is not a
+    second source: it is already judged, under its own owner.
+    """
+    arg = getattr(getattr(ctx, "args", None), "root", None)
+    candidate: Path | None = None
+    if arg:
+        root = Path(str(arg)).expanduser().resolve()
+        if not root.is_dir():
+            raise ValueError(
+                f"--root names {root}, which is not a directory — "
+                "name the tree whose carried deps.toml is to be judged"
+            )
+        if (root / MANIFEST_NAME).is_file():
+            candidate = root / MANIFEST_NAME
+    else:
+        here = Path.cwd().resolve()
+        for parent in (here, *here.parents):
+            if (parent / MANIFEST_NAME).is_file():
+                candidate = parent / MANIFEST_NAME
+                break
+    if candidate is None:
+        return None
+    resolved = candidate.resolve()
+    for _owner, path in sources:
+        if path.resolve() == resolved:
+            return None
+    return CARRIED_OWNER, candidate
+
+
+def deps_sources(ctx) -> list[tuple[str, Path]]:
+    """Every manifest source the ``prove deps`` command judges.
+
+    The installed toolsets' aggregate (``manifest_sources``), plus
+    the carried manifest of the tree the command runs in when it
+    declares one the aggregate does not already carry
+    (``_carried_source``). The carried manifest merges under the
+    standing agreement rules, so a tree's stricter declaration of
+    a shared dep (required where the toolsets call it optional)
+    holds, and a structural disagreement refuses by name.
+    """
+    sources = manifest_sources()
+    carried = _carried_source(ctx, sources)
+    if carried is not None:
+        sources = [*sources, carried]
+    return sources
 
 
 #: The fields two declarations of one dep must agree on. They say how
@@ -510,16 +598,28 @@ def deps(ctx) -> tuple[str, dict]:
     """``gameright prove deps``: report the declared deps against this machine.
 
     The universe is the aggregated manifest of the toolsets actually
-    installed (``load_manifests``): a dep is judged only while a
-    toolset that declares it is installed. An empty universe — no
-    installed toolset declaring anything — is an INFO in plain words,
-    never a vacuous PASS (issue #64's rule).
+    installed, plus the carried manifest of the tree the command
+    runs in (``deps_sources``, issue #856): a dep
+    is judged while a toolset that declares it is installed, or
+    while the tree it is run in declares it. An empty universe — no
+    installed toolset declaring anything, and no carried manifest —
+    is an INFO in plain words, never a vacuous PASS (issue #64's
+    rule).
     """
     try:
-        manifest = load_manifests()
+        sources = deps_sources(ctx)
+        manifest = load_manifests(sources)
     except (OSError, ValueError) as exc:
         ctx.out.line(f"Cannot read the dependency manifest: {exc}")
         return "FAIL", {"manifest": "unreadable"}
+    carried = next(
+        (path for owner, path in sources if owner == CARRIED_OWNER), None
+    )
+    if carried is not None:
+        ctx.out.line(
+            f"Also judging this tree's own deps.toml ({carried}) — "
+            "its declarations merge with the toolsets'."
+        )
     if not manifest:
         ctx.out.line(
             "No installed toolset declares any external deps — there "
@@ -555,8 +655,11 @@ def deps(ctx) -> tuple[str, dict]:
     else:
         ctx.out.line("All required deps are present.")
         status = "PASS"
-    return status, {
+    fields = {
         "checked": len(statuses),
         "missing_required": len(missing_required),
         "missing_optional": len(missing_optional),
     }
+    if carried is not None:
+        fields["carried_manifest"] = str(carried)
+    return status, fields

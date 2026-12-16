@@ -165,10 +165,13 @@ NO_JOB_SURFACES = ("deps", "registry", "showcase", "benchmark-summaries", "workf
 # job would have stood (the scoping, named in place).
 DEPS_WORKFLOW_COMMENT = [
     "  # No deps job, deliberately (issue #361): `gameright prove deps`",
-    "  # proves a machine is set up for the tools — the declared external",
-    "  # programs actually installed — and a stock CI runner is never that",
-    "  # machine, so the job would be red from its first run without saying",
-    "  # anything about this tree. Run it on a set-up machine instead.",
+    "  # proves a machine is set up for the tools — the declared",
+    "  # external programs actually installed, this tree's own",
+    "  # deps.toml included (judged merged with the toolsets'",
+    "  # declarations) — and a stock CI runner is never that",
+    "  # machine, so the job would be red from its first run without",
+    "  # saying anything about this tree. Run it on a set-up",
+    "  # machine instead.",
 ]
 
 # The comment the generated workflow carries where a registry

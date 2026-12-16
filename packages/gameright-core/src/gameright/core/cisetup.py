@@ -339,10 +339,11 @@ DEPS_NOTE = (
     "deps: the tree carries deps.toml, and no job was wired for "
     "it (issue #361) — `gameright prove deps` proves a machine "
     "is set up for the tools (the declared external programs "
-    "actually installed), and a stock CI runner is never that "
-    "machine, so the job would be red from its first run without "
-    "saying anything about this tree. Run it on a set-up "
-    "machine instead."
+    "actually installed — this tree's own deps.toml included, "
+    "judged merged with the toolsets' declarations), and a "
+    "stock CI runner is never that machine, so the job would "
+    "be red from its first run without saying anything about "
+    "this tree. Run it on a set-up machine instead."
 )
 
 SHOWCASE_NOTE = (
