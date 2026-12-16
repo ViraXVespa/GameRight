@@ -474,8 +474,18 @@ class DispatchTests(unittest.TestCase):
         write(self.tree, "scripts/a.gd", "extends Node\n")
 
     def test_prove_group_lists_the_new_commands(self):
-        code, lines = fixtures.run_cli(["prove"], self.log_root, lines=True)
+        code, lines = fixtures.run_cli(["prove", "about"], self.log_root, lines=True)
         self.assertEqual(code, 0)
+        # The group listing outgrew the stdout budget when
+        # affected-tests joined it (issue #844): the served lines
+        # name the omitted body's detail file, and the listing
+        # this test judges is the whole body, served and stored
+        # together.
+        for line in lines:
+            if "detail=" in line:
+                detail = Path(line.rsplit("detail=", 1)[1].strip())
+                lines = lines + detail.read_text(encoding="utf-8").splitlines()
+                break
         for name in ("contracts", "catalogs", "script-cap", "load-graph",
                      "docs-size", "selftests", "prove"):
             self.assertTrue(any(f"gameright prove {name}" in line for line in lines), name)

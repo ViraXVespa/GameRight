@@ -121,7 +121,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 87151,
+    "bytes": 79737,
     "raises": [
       {
         "from": 36981,
@@ -218,12 +218,6 @@
         "to": 79737,
         "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
         "issue": "#856"
-      },
-      {
-        "from": 79737,
-        "to": 87151,
-        "reason": "the pr-sweep build (issue #838): the new sweep module and its tests join the file-cap baseline, the generator and registry files it touches grow on their recorded debt, and the two docs it extends grow on theirs",
-        "issue": "#838"
       }
     ]
   },
@@ -241,7 +235,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 40448,
+    "bytes": 39297,
     "raises": [
       {
         "from": 10995,
@@ -314,18 +308,12 @@
         "to": 39297,
         "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
         "issue": "#856"
-      },
-      {
-        "from": 39297,
-        "to": 40448,
-        "reason": "the pr-sweep build (issue #838): the new sweep module and its tests join the file-cap baseline, the generator and registry files it touches grow on their recorded debt, and the two docs it extends grow on theirs",
-        "issue": "#838"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 96470,
+    "bytes": 95095,
     "raises": [
       {
         "from": 35011,
@@ -626,12 +614,6 @@
         "to": 95249,
         "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
         "issue": "#856"
-      },
-      {
-        "from": 95095,
-        "to": 96470,
-        "reason": "the pr-sweep build (issue #838): the new sweep module and its tests join the file-cap baseline, the generator and registry files it touches grow on their recorded debt, and the two docs it extends grow on theirs",
-        "issue": "#838"
       }
     ]
   },
@@ -805,7 +787,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 37609,
+    "bytes": 37630,
     "raises": [
       {
         "from": 31698,
@@ -1043,9 +1025,9 @@
       },
       {
         "from": 37596,
-        "to": 37609,
-        "reason": "the pr-sweep build (issue #838): the new sweep module and its tests join the file-cap baseline, the generator and registry files it touches grow on their recorded debt, and the two docs it extends grow on theirs",
-        "issue": "#838"
+        "to": 37630,
+        "reason": "prove message-scan classified as a read in the MCP access table (issue #839): one line in gameright-core's mcp.py",
+        "issue": "#839"
       }
     ]
   },
@@ -1478,18 +1460,6 @@
   ]
  },
  {
-    "path": "packages/gameright-core/src/gameright/core/statusprsweep.py",
-    "bytes": 24592,
-    "raises": [
-      {
-        "from": null,
-        "to": 24592,
-        "reason": "the pr-sweep build (issue #838): the new sweep module and its tests join the file-cap baseline, the generator and registry files it touches grow on their recorded debt, and the two docs it extends grow on theirs",
-        "issue": "#838"
-      }
-    ]
-  },
- {
   "path": "packages/gameright-core/src/gameright/core/statusreceipts.py",
   "bytes": 25535,
   "raises": [
@@ -1875,7 +1845,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 46708,
+    "bytes": 43691,
     "raises": [
       {
         "from": 34002,
@@ -1900,12 +1870,6 @@
         "to": 43691,
         "reason": "the workflows surface, its regeneration, and the watcher's landing seam (issue #738)",
         "issue": "#738"
-      },
-      {
-        "from": 43691,
-        "to": 46708,
-        "reason": "the pr-sweep build (issue #838): the new sweep module and its tests join the file-cap baseline, the generator and registry files it touches grow on their recorded debt, and the two docs it extends grow on theirs",
-        "issue": "#838"
       }
     ]
   },
@@ -1965,7 +1929,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 13723,
+    "bytes": 13685,
     "raises": [
       {
         "from": 12127,
@@ -2128,12 +2092,6 @@
         "to": 13685,
         "reason": "the opposite-route review build on the merged tree: the flow review command beside the landing queue's watch queue, its module and tests banked against the new main",
         "issue": "#746"
-      },
-      {
-        "from": 13685,
-        "to": 13723,
-        "reason": "the pr-sweep build (issue #838): the new sweep module and its tests join the file-cap baseline, the generator and registry files it touches grow on their recorded debt, and the two docs it extends grow on theirs",
-        "issue": "#838"
       }
     ]
   },
@@ -2683,18 +2641,6 @@
    }
   ]
  },
- {
-    "path": "packages/gameright-core/tests/test_statusprsweep.py",
-    "bytes": 11055,
-    "raises": [
-      {
-        "from": null,
-        "to": 11055,
-        "reason": "the pr-sweep build (issue #838): the new sweep module and its tests join the file-cap baseline, the generator and registry files it touches grow on their recorded debt, and the two docs it extends grow on theirs",
-        "issue": "#838"
-      }
-    ]
-  },
  {
   "path": "packages/gameright-core/tests/test_statusreceipts.py",
   "bytes": 16524,
@@ -3299,7 +3245,7 @@
   },
  {
     "path": "packages/gameright-godot/tests/test_prove.py",
-    "bytes": 25058,
+    "bytes": 25570,
     "raises": [
       {
         "from": 25058,
@@ -3601,7 +3547,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 21319,
+    "bytes": 24382,
     "raises": [
       {
         "from": 10352,
@@ -3680,6 +3626,12 @@
         "to": 23686,
         "reason": "Issue #844: the affected-tests command registration in definitions.py and its handler/re-exports in prove.py are the new command's own growth",
         "issue": "#844"
+      },
+      {
+        "from": 23111,
+        "to": 24382,
+        "reason": "message-scan (issue #839) lands composed with affected-tests (issue #844): the prove registry, handler module and docs carry both commands; the size baselines re-derive over the merged tree",
+        "issue": "#839"
       }
     ]
   },
@@ -3808,8 +3760,20 @@
     "bytes": 54837
   },
  {
+    "path": "packages/gameright-prove/src/gameright/prove/messagescan.py",
+    "bytes": 14464,
+    "raises": [
+      {
+        "from": null,
+        "to": 14464,
+        "reason": "message-scan (issue #839) lands composed with affected-tests (issue #844): the prove registry, handler module and docs carry both commands; the size baselines re-derive over the merged tree",
+        "issue": "#839"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 20424,
+    "bytes": 22859,
     "raises": [
       {
         "from": 13871,
@@ -3882,6 +3846,12 @@
         "to": 21880,
         "reason": "Issue #844: the affected-tests command registration in definitions.py and its handler/re-exports in prove.py are the new command's own growth",
         "issue": "#844"
+      },
+      {
+        "from": 21880,
+        "to": 22859,
+        "reason": "message-scan (issue #839) lands composed with affected-tests (issue #844): the prove registry, handler module and docs carry both commands; the size baselines re-derive over the merged tree",
+        "issue": "#839"
       }
     ]
   },
@@ -4057,6 +4027,18 @@
    }
   ]
  },
+ {
+    "path": "packages/gameright-prove/tests/test_message_scan.py",
+    "bytes": 12667,
+    "raises": [
+      {
+        "from": null,
+        "to": 12667,
+        "reason": "message-scan (issue #839) lands composed with affected-tests (issue #844): the prove registry, handler module and docs carry both commands; the size baselines re-derive over the merged tree",
+        "issue": "#839"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-prove/tests/test_parser_equivalence.py",
     "bytes": 11746

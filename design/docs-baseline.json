@@ -431,7 +431,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 51030,
+    "bytes": 55716,
     "raises": [
       {
         "from": 22672,
@@ -546,6 +546,12 @@
         "to": 53055,
         "reason": "Issue #844: docs/prove.md gains the affected-tests section \u2014 the new command's own manual growth",
         "issue": "#844"
+      },
+      {
+        "from": 53055,
+        "to": 55716,
+        "reason": "message-scan (issue #839) lands composed with affected-tests (issue #844): the prove registry, handler module and docs carry both commands; the size baselines re-derive over the merged tree",
+        "issue": "#839"
       }
     ]
   },
@@ -587,7 +593,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 21100,
+    "bytes": 20170,
     "raises": [
       {
         "from": null,
@@ -654,12 +660,6 @@
         "to": 20170,
         "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
         "issue": "#856"
-      },
-      {
-        "from": 20170,
-        "to": 21100,
-        "reason": "the pr-sweep build (issue #838): the new sweep module and its tests join the file-cap baseline, the generator and registry files it touches grow on their recorded debt, and the two docs it extends grow on theirs",
-        "issue": "#838"
       }
     ]
   },
@@ -857,7 +857,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 110561,
+    "bytes": 108053,
     "raises": [
       {
         "from": 63392,
@@ -978,12 +978,6 @@
         "to": 108053,
         "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
         "issue": "#743"
-      },
-      {
-        "from": 108053,
-        "to": 110561,
-        "reason": "the pr-sweep build (issue #838): the new sweep module and its tests join the file-cap baseline, the generator and registry files it touches grow on their recorded debt, and the two docs it extends grow on theirs",
-        "issue": "#838"
       }
     ]
   },
