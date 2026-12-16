@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 147 commands · sha256: 308afbcd8b1e3736029b05a49131616b6b7409d7aa99795bf107826b890999a0
+Producer: gameright 0.3.2 · registry: 152 commands · sha256: 3c91b85265c9d0b49ec141cda801ba750e9d7ee85035b734941655b6c75078d0
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -56,6 +56,18 @@ Arguments:
 - `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--path` (option, str) — File to read the declaration from (default: search the tree for it).
 - `--full` (flag) — Print the whole declaration (default: first 20 lines).
+
+### `gameright look output`
+
+Page or search a stored command body by its output handle (q17): the whole body an over-budget command stored under _logs/output-store. No handle lists the store's entries.
+
+Arguments:
+
+- `handle` (positional, str) — The output handle to read (e.g. q17), as the omitting command's note named it. Omit to list the store's entries.
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
+- `--start` (option, int, default 1) — First line of the page (default 1).
+- `--count` (option, int, default 50) — Lines in the page (default 50).
+- `--match` (option, str) — Serve only the lines containing this text, with their line numbers, instead of a page.
 
 ### `gameright look route`
 
@@ -134,6 +146,23 @@ Describe the prove phase group and list its commands.
 
 Arguments: none.
 
+### `gameright prove affected-tests`
+
+Affected-test selection for adopter CI (issue #844), the coupled form of a tree's tools/affected_tests.py placeholder: select the tests a change set touches, derived from the tree's own import graph and its design/affected.yaml declaration, each selected test named with its derivation. A full trigger or an unmapped change selects the whole suite; --pr unions the always-run set; --run runs the selection; --guard/--guards and --e2e-needed answer the gates; --emit-ci writes the generated CI workflow.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+- `--base` (option, str) — Diff base for the change set (default: the merge-base of HEAD with origin/main).
+- `--files` (option, str) — Name the change set explicitly instead of reading it from git: comma-separated repo-relative paths.
+- `--pr` (flag) — Select what the PR path runs: the affected tests plus the declaration's always-run set.
+- `--all` (flag) — Select the whole suite.
+- `--run` (flag) — Run the selected tests with unittest instead of only listing them.
+- `--guard` (option, str) — Print true/false: does the change touch this declared guard's inputs?
+- `--guards` (flag) — Print the guards the change can stale, one per line.
+- `--e2e-needed` (flag) — Print true/false: does the change touch the declaration's e2e patterns?
+- `--emit-ci` (option, str) — Write the generated CI workflow to this repo-relative path and stop.
+
 ### `gameright prove baselines`
 
 Judge a tree's standing prove size baselines in one read (issue #725): for each baseline that stands — file-cap's, docs-size's (judged under the tree's prove-ruleset tiers) and script-cap's — run the owning check's own judgement and classify every entry: CURRENT (stands as recorded), BANKABLE (shrunk or vanished, none grew; a plain re-save banks them), RAISE (grew or unrecorded; a re-save refuses them without the raise pair), DEFECT (the check could not judge), UNJUDGED (the check examined nothing, or its toolset is not installed — named, never acquitted). With --save, perform the protocol: bankable baselines are re-saved through each owning check's own save, raise baselines only under --allow-raise/--raise-issue (without the pair the owning save runs so its own refusal is the report), and every saved baseline is re-judged before it is called banked. With --save --landing-with REF the saves are landing derivations (issue #735): every judged baseline — even one whose working copy the merge left unreadable — is re-derived from the merged tree against the union of the two landings' recorded claims, on the ordinary landing path; beyond-claim growth refuses without the raise pair, or is recorded on its entries under it. A tree with no standing baselines is an INFO, never a vacuous PASS. A growth ledger (design/baseline-growth.json, issue #760) declared by the tree adds two modes, each its own act: --ledger-base REF judges it against the ref; --assemble-ledger REF assembles its records at landing. No ledger, nothing owed.
@@ -202,9 +231,11 @@ Arguments:
 
 ### `gameright prove deps`
 
-Check this machine against the installed toolsets' deps.toml manifests: every external dep they need, found or missing.
+Check this machine against the toolsets' and the tree's deps.toml manifests: every dep they need, found or missing.
 
-Arguments: none.
+Arguments:
+
+- `--root` (option, str) — Tree whose carried deps.toml is judged with the toolsets' manifests (default: the tree the working directory stands in, found by walking up for the nearest deps.toml).
 
 ### `gameright prove docs-size`
 
@@ -307,6 +338,16 @@ Arguments:
 
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 
+### `gameright prove message-scan`
+
+Scan commit messages in a git range for armed strings (issue #839): the built-in classes refuse the CI-skip directive in its bracketed and trailer forms, and a tree's own classes stand in design/message-scan.toml — a needle may be a literal or a list of fragments joined at load, so a public tree carries a class without the literal standing in it. The verdict is named per commit, a hit names its class only (never the string), and a carrying subject is quoted redacted. Default range: HEAD, the head commit alone — the pre-PR gate shape; a PR range (origin/main...HEAD) judges the whole change, and the same command judges a landing range.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+- `--range` (option, str) — Git log revwalk spec whose commit messages are judged, used verbatim (e.g. origin/main...HEAD for a PR range); default: the head commit alone, the pre-PR gate shape.
+- `--config` (option, str) — Armed-class config (default: design/message-scan.toml when it stands; a named config that cannot be read judges nothing).
+
 ### `gameright prove prove`
 
 Diff-driven verification: pick the checks a change set needs, run them, one verdict. Selection, the docs-size limit and the failure classes (drift / claim / stale) come from the tree's design/prove_rules.yaml when it carries one; without one, the built-in default ruleset selects as it always has. The tree's prove cases — declared in design/prove_cases.yaml and derived from the shot flows on disk — whose routes fire over the change set run after the checks, judged by their judge kinds and recorded in the verdict ledger (design/prove-ledger.jsonl), a failed case's failure classes joining the run's failed_classes; --case runs one named case alone.
@@ -317,6 +358,7 @@ Arguments:
 - `--range` (option, str) — Git range to prove (e.g. origin/main...HEAD); default: the working tree.
 - `--timeout` (option, int, default 120) — Seconds allowed per selftest when selftests are selected (default 120).
 - `--gates` (flag) — Also run the Godot-runtime gate gd-load over the changed scripts.
+- `--baseline-base` (option, str) — Judge each selected baseline check's (docs-size / file-cap / script-cap) standing baseline against its version at this git ref, overriding any per-check baseline-base the tree's prove ruleset declares (issue #828).
 - `--case` (option, str) — Run only this one prove case by name — declared in design/prove_cases.yaml, or derived from the shot flows on disk (shot-<flow>) — whatever the change set selects: one case, one verdict, recorded in the ledger.
 
 ### `gameright prove script-cap`
@@ -1155,11 +1197,11 @@ Arguments:
 
 ### `gameright doc roadmap`
 
-The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, diagnose, issues, sync, batch.
+The design/roadmap.yaml single source of truth: init, pillar, milestone, add, set, list, show, render, check, diagnose, issues, sync, batch, milestones.
 
 Arguments:
 
-- `action` (positional, str) — What to do: scaffold the source (init; --mode picks the roadmap's shape), add a group (pillar/milestone) or item (add; no group flag lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render; a render that publishes derived states diverging from the stored statuses names each one, and --sync-stored brings the stored statuses along in the same render), validate the source (check; a rendered surface behind the source is named as a regeneration note denominated on the sitting judge's own basis, never a failure — the landing regeneration refreshes it), diagnose the surfaces' state (diagnose; the check run under both judges — the board-reading one and the board-blind one — with each surface's freshness and cause named on each judge's basis, and the stored-vs-derived divergence listed as the one failure a render cannot settle; --fix applies the remedies the command performs and re-runs both judges), reconcile the roadmap with the repo's GitHub issues, read-only (issues), pull GitHub state into the source (sync; --dry-run shows what would change and writes nothing), or assemble one code-map row's door-batch packet (batch; --row names the row).
+- `action` (positional, str) — What to do: scaffold the source (init; --mode picks the roadmap's shape), add a group (pillar/milestone) or item (add; no group flag lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render; a render that publishes derived states diverging from the stored statuses names each one, and --sync-stored brings the stored statuses along in the same render), validate the source (check; a rendered surface behind the source is named as a regeneration note denominated on the sitting judge's own basis, never a failure — the landing regeneration refreshes it), diagnose the surfaces' state (diagnose; the check run under both judges — the board-reading one and the board-blind one — with each surface's freshness and cause named on each judge's basis, and the stored-vs-derived divergence listed as the one failure a render cannot settle; --fix applies the remedies the command performs and re-runs both judges), reconcile the roadmap with the repo's GitHub issues, read-only (issues; its drift lines include the native milestone field's agreement), pull GitHub state into the source (sync; --dry-run shows what would change and writes nothing), assemble one code-map row's door-batch packet (batch; --row names the row), or adopt the roadmap's groups as the repo's native GitHub milestones (milestones; creates the milestones the roadmap names, renames stale claimants to the derived titles, and assigns each open issue to the milestone its roadmap tie names — the one action that writes to GitHub; --dry-run shows the acts and writes nothing).
 - `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--mode` (option, str) — Init only: the roadmap's shape — milestones (sequential groups) or pillars (parallel groups).
 - `--id` (option, str) — Group id (pillar/milestone), new item id (add), or the item/group id to show or set (show/set).
@@ -1170,10 +1212,10 @@ Arguments:
 - `--issue` (option, str) — The GitHub issue(s) the item tracks — one number or a comma-separated list (add/set; empty clears it on set). A cited item's state derives from its issues at generation time.
 - `--manual` (option, str) — Mark the item as kept by hand, with the reason (add/set; empty clears it on set). An item citing no issue must carry this mark — check fails an item with neither, since its state would have no source of truth.
 - `--ahead` (option, str) — Denominate a cited item's stored status as standing ahead of the state its issues derive, with the evidence it rests on (add/set; empty clears it on set). While the stored status stands ahead (and is not done — done is the board's word alone), derivation honors it as the item's state and names the denomination on its output; check fails an ahead mark with no text, and one on an item citing no issue.
-- `--repo` (option, str) — The GitHub repo as owner/name for board reads — derivation in list/show/render/check, plus issues and sync (default: inferred from the tree's git origin).
+- `--repo` (option, str) — The GitHub repo as owner/name for board reads — derivation in list/show/render/check, plus issues, sync and milestones (default: inferred from the tree's git origin).
 - `--triage` (option, str) — List only: group every item by one triage axis instead of by milestone/pillar — a label family read off its cited issues (the label layer's declared families, roadmap_labels.FAMILIES), row, the derived system row from the tree's code-map, or door, the derived door from the tree's routes file (a doc-shaped item's own door, or the door the declared row→door join gives its row). Gated items name their gate (the item's `needs:` field); lines name each item's row and door kinds (measured or predicted), its join doors, and its resource markers (the cited issues' `needs:` labels — a different object from the item's `needs:` field); disputed families list separately.
 - `--row` (option, str) — Batch only: the code-map system row (its name or slug) whose door-batch packet to assemble — the row, the door card of the door(s) the declared join in design/routes.yaml gives it, and the row's queue from the derivation. A row with no join decision refuses in plain words: a batch is never silently doorless.
-- `--dry-run` (flag) — Sync only: print what would change; write nothing.
+- `--dry-run` (flag) — Sync/milestones only: print what would change; write nothing.
 - `--sync-stored` (flag) — Render only: write the board's derived statuses into the source (design/roadmap.yaml) in the same render, each change named on the output — the source both judges read (a live derivation, and the offline/CI judge that compares against stored statuses) then stores the states the surfaces carry. Without it a divergent render names the items it leaves behind and writes no stored status.
 - `--fix` (flag) — Diagnose only: apply the remedies the diagnosis names that this command performs — the render for a staled or missing surface, render --sync-stored for a stored-vs-derived divergence — then re-run both judges over the fixed tree and report their verdicts. The board-movement remedy is never applied: it starts with merging the base branch in, a git act the command does not perform, and the report names it as outstanding instead.
 - `--needs` (option, str) — The item's needs note (add/set; empty clears it on set).
@@ -1479,13 +1521,15 @@ Arguments:
 
 ### `gameright status orient`
 
-Serve the tree's orientation bundle: derived fresh from the tree's declared sources, each named. An undeclared source is a named absence; an unreadable one fails the run; a tree declaring none is refused. --json prints the bundle as JSON. Reads only.
+Serve the tree's orientation bundle: version, landing checks, prove rules, rulings, derived from declared sources, each named. An undeclared source is a named absence; an unreadable one fails the run; a tree declaring none is refused. --json prints it. Reads only.
 
 Arguments:
 
 - `--root` (option, str) — The tree to orient by (default: the project tree the working directory is in).
 - `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its landing: path wins over the top-level one. Unused when --config names the declaration directly.
 - `--config` (option, str) — The landing declaration to read, named directly: overrides the configured landing: path and the design/landing.yaml default, and the status config is not loaded at all.
+- `--path` (option, str, repeatable) — A file the work touches, tree-relative: the rulings section serves the standing rulings governing the named paths and surfaces, ranked most specific first. Repeatable. With neither --path nor --surface, it serves the whole tree's governing set.
+- `--surface` (option, str, repeatable) — A surface the work touches, as the rulings record denominates it: issue:<n>, command:<words> or skill:<name>. Repeatable; joins --path in scoping the rulings section.
 - `--json` (flag) — Print the bundle as JSON instead of the prose rendering — the machine form a packet assembly embeds.
 
 ### `gameright status packet`
@@ -1503,7 +1547,7 @@ Arguments:
 
 ### `gameright status pr-verify`
 
-Derive a PR's merge verdict from the connector's canonical reads saved as files: the check-runs read (--check-runs) judged by fixed rules — newest cluster per name, settled runs only, an empty read is not a state — and the PR read (--pr-read) for mergeability; a merged PR read makes the landing verdict. Reads only.
+Derive a PR's merge verdict from the connector's canonical reads: the check-runs read (--check-runs) judged by fixed rules — newest cluster per name per suite, failures dominating, settled runs only, an empty read is no state — and the PR read (--pr-read); a merged PR read makes the landing verdict. Reads only.
 
 Arguments:
 
@@ -1648,6 +1692,19 @@ Arguments:
 - `--run` (option, str) — The run's id: the run stands under flow-runs/<id>/ — continue that run (its gather, understand and implement steps stand in its record), or start a new run under the id. Default: a fresh id from the instant.
 - `--timeout` (option, int, default 120) — Seconds allowed per prove case (default 120).
 
+### `gameright flow review`
+
+Seat the review of a run's built diff under the opposite-route rule (issue #746): the reviewer is chosen from the profiles the tree declares under boot.profiles in design/routes.yaml by route distance from the builder (--builder, a declared profile) — the farthest seat wins, the seat and its reason are denominated on the run's record, and a roster naming no profile but the builder seats the builder under the named same-engine disposition, never a silent fallback. The review runs under the assignment-and-deposit contract the steps run under: the first invocation seats the reviewer and records the assignment (the verdict at flow-runs/<id>/review.md); the completing invocation (--verdict FILE) deposits the review, read under the verdict grammar — APPROVE on the first line, or a patch. Writes the run record.
+
+Arguments:
+
+- `--root` (option, str) — The tree whose run is reviewed (default: the project tree the working directory is in).
+- `--task` (option, str) — The task the run exists for. Optional: a named task must match the run's recorded task, or the review is refused — a run is one task's run.
+- `--task-file` (option, str) — A file holding the task text, read instead of --task.
+- `--run` (option, str) — The run's id (required): the run stands under flow-runs/<id>/, its implement step's sealed diff the review's input. A review never starts a run.
+- `--builder` (option, str) — The declared profile that built the run's diff: the seat is chosen against its declared route. Seating names it; a completing invocation may omit it when the seat already stands.
+- `--verdict` (option, str) — The review file the reviewer session produced: deposited at the contracted path (flow-runs/<id>/review.md) and read under the verdict grammar — APPROVE on the first line, or a patch.
+
 ### `gameright flow steps`
 
 Render the tree's declared GUIP pipeline (design/flow.yaml, or --config PATH) as the pipeline view: every step in declaration order with its owner, kind, language, needs with their sources, and produces — skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead. An experiment descriptor (--experiment PATH) may select step-language variants over the declaration without editing it.
@@ -1700,6 +1757,19 @@ List the PR watcher's standing registrations and how many settled transitions st
 Arguments:
 
 - `--state` (option, str) — The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory).
+
+### `gameright watch queue`
+
+The landing queue (issue #745): denominate the order the repo's registered PRs land in, from saved reads — one check-runs read per PR in --reads DIR (named pr-<N>-check-runs.json, an optional saved PR read beside it as pr-<N>-read.json, the Actions form's names) and the base branch's own check-runs read at --main-read FILE. Ready landings (settled green, mergeable clean) are taken one at a time in registration order: exactly one is named next, and every standing behind it is provisional, re-read after that landing lands, because a landing moves the base the later standings were earned against. A PR that is not ready is named with its standing and its remedy and blocks nothing. A red is attributed before it is taxed: a failing run that also fails on the base branch's settled head is red on main too, and is carried to the repo's one standing residuals item in the watch state instead of being taxed to the PR that met it; a carried run clears from the item when a later settled read of the base branch no longer fails it — the fix landed forward. The reads are judged through the same verdict core as the reconciler, so the settled events they fire are the watcher's own. The queue merges and pushes nothing: it denominates the order and the attribution. Writes the watch state (--state) and the sink (--sink).
+
+Arguments:
+
+- `--repo` (option, str) — The repo whose landing queue to denominate, as OWNER/REPO.
+- `--reads` (option, str) — A directory holding one saved check-runs read per registered PR (pr-<N>-check-runs.json) and, where the desk saved one, its PR read (pr-<N>-read.json). A PR with no read in the directory stands unknown, named as such.
+- `--main-read` (option, str) — A file holding the base branch's check-runs read (the get_check_runs shape) at its current head: its settled standing attributes the PRs' reds and folds into the residuals item. Without it, the last settled main standing on record is used and named as such.
+- `--destination` (option, str) — Where the residuals transitions go (default: the earliest registered destination for the repo).
+- `--state` (option, str) — The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory).
+- `--sink` (option, str) — The event sink file to append settled events to (JSON lines).
 
 ### `gameright watch reconcile`
 
