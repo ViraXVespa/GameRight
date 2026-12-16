@@ -47,7 +47,12 @@ they grow as the tools land.
 
 ## Versioning
 
-- Plain semver, this repo's own changelog. No week numbers, no pins from
+- SemVer, this repo's own changelog: a change declares its
+  compatibility in its entry's `bump:` header (breaking → major,
+  additive → minor, fix → patch), and below 1.0 the deriver
+  applies SemVer §4's reading — the 0.x line carries no
+  stable-API contract, so its leftmost non-zero position carries
+  the significance. No week numbers, no pins from
   the game repos' release cadence.
 - Game repos install the latest tools release and record the
   version they run — a repo may pin as its own choice, never
@@ -55,7 +60,8 @@ they grow as the tools land.
   repo.
 - Changelog mechanics are the settled scheme from the game repos,
   adapted in `changelog/README.md`: one entry file per change in
-  `changelog/unreleased/` (bump + ship declarations, no exemptions),
+  `changelog/unreleased/` (bump + ship + kind declarations, the
+  last the entry's Keep a Changelog category, no exemptions),
   the version derived from the changelog's newest release plus pending
   bumps (a version-line restart — the GameRight rename restarted this
   repo at 0.1.0 — is declared with a `reset:` entry header, never

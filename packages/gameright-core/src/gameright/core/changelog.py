@@ -107,6 +107,7 @@ from pathlib import Path
 from .changelogpool import (
     BUMPS,
     ENTRY_RE,
+    KINDS,
     Entry,
     EntryError,
     Version,
@@ -126,9 +127,10 @@ from .found import _git, _root
 
 
 # The version-heading shapes derivation recognizes in a CHANGELOG.md:
-# GameRight's own ``## 1.2.3`` (with any suffix, e.g. `` — 2026-01-01``),
+# the historical ``## 1.2.3`` (with any suffix, e.g. `` — 2026-01-01``),
 # the ``v``-prefixed ``## v1.2.3``, and Keep-a-Changelog's bracketed
-# ``## [1.2.3]`` / ``## [v1.2.3]``. Recognition is read-only: a foreign
+# ``## [1.2.3]`` / ``## [v1.2.3]`` — the bracketed form is the one the
+# assembler emits since issue #850. Recognition is read-only: a foreign
 # heading is read as the version it names, never rewritten.
 _HEADING_SHAPE_RES = (
     re.compile(r"^## (\d+)\.(\d+)\.(\d+)\b"),
@@ -553,6 +555,24 @@ def _release_pending_scope(
     return len(cs.pending) - len(blocking) - len(unlabelled)
 
 
+def _format_only_correction(base_entry: Entry, entry: Entry) -> bool:
+    """True when a corrected entry differs from its base read only
+    in header completeness: every declaration the base entry made
+    — bump, ship, reset, label, summary — stands identical, and
+    the category is either unchanged or newly declared against a
+    base that carried none. A correction that re-declares the
+    category, or moves any declaration or the summary, is a
+    content change and counts as the change's own entry."""
+    return (
+        entry.bump == base_entry.bump
+        and entry.ship == base_entry.ship
+        and entry.reset == base_entry.reset
+        and entry.label == base_entry.label
+        and entry.summary == base_entry.summary
+        and (base_entry.kind is None or entry.kind == base_entry.kind)
+    )
+
+
 def _pool_assignment_verdict(cs: ChangeSet) -> Verdict | None:
     """Judge a pure pool-assignment change set (issue #857).
 
@@ -692,7 +712,10 @@ def check_changeset(cs: ChangeSet) -> Verdict:
     """Validate one change set against the scheme's rules.
 
     A normal change set carries exactly one new (or corrected) entry and
-    deletes none. A pool assignment deletes standing working entries
+    deletes none. Corrections that change nothing a standing entry
+    declares or says — a format migration's classification pass —
+    are not the change's entry and ride beside it (see the count
+    in the body). A pool assignment deletes standing working entries
     and adds their numbered names — renames only, judged against the
     landing planner's recomputation over the base chain (see
     ``_pool_assignment_verdict``). A release change set deletes pending entries and
@@ -781,9 +804,34 @@ def check_changeset(cs: ChangeSet) -> Verdict:
     if len(cs.touched) == 0:
         problems.append("no changelog entry: every change adds exactly one "
                         f"entry file in {UNRELEASED_REL}/")
-    elif len(cs.touched) > 1:
-        names = ", ".join(entry.name for entry in cs.touched)
-        problems.append(f"more than one changelog entry in one change: {names}")
+    else:
+        # The one-entry rule counts the change's own entries: the
+        # files it adds, and corrections that change what a standing
+        # entry declares or says. A correction that changes neither
+        # — a format migration's, whose only delta against the base
+        # read is a header the entry lacked (the kind: category's
+        # classification, issue #850) — is not the change's entry;
+        # it is the record being brought to the current format, and
+        # it rides beside the change's own entry however many
+        # standing entries the migration touches. The comparison
+        # runs against the base side's own parse, so the carve-out
+        # is verified, never claimed.
+        base_by_name = {entry.name: entry for entry in cs.base_pending}
+        counted: list[Entry] = []
+        for entry in cs.touched:
+            if entry.name in cs.added_names:
+                counted.append(entry)
+                continue
+            base_entry = base_by_name.get(entry.name)
+            if base_entry is None or not _format_only_correction(
+                base_entry, entry
+            ):
+                counted.append(entry)
+        if len(counted) > 1:
+            names = ", ".join(entry.name for entry in counted)
+            problems.append(
+                f"more than one changelog entry in one change: {names}"
+            )
     for entry in cs.touched:
         if entry.name in cs.added_names and entry.name in cs.base_entry_names:
             problems.append(
@@ -884,7 +932,11 @@ def standing_label_problems(entries: list[Entry]) -> list[str]:
     and is named with the step the chain makes it. A versionless
     working entry standing in the pool was merged without its
     landing step, and is named the same way the release scope
-    names one. Pure: entries in, problem strings out.
+    names one. An entry standing without a ``kind:`` header —
+    written before the category existed — is named here too,
+    with its migration path (classification), since this judge
+    is where standing records are held to the current format.
+    Pure: entries in, problem strings out.
     """
     problems: list[str] = []
     for entry in entries:
@@ -894,6 +946,16 @@ def standing_label_problems(entries: list[Entry]) -> list[str]:
                 "in the pool — its number is assigned by its landing "
                 "step (doc changelog land) before it merges; one "
                 "standing in the pool was merged without it"
+            )
+        if entry.kind is None:
+            problems.append(
+                f"{entry.name}: a standing entry without a 'kind:' "
+                "header — written before the Keep-a-Changelog "
+                "category existed. Classify it: read its summary, "
+                "name the kind of change it records (added, changed, "
+                "deprecated, removed, fixed, security), and add the "
+                "line to its header; an unclassified entry cannot "
+                "be assembled"
             )
     ordered = sorted(
         (entry for entry in entries if not entry.unlabelled),
@@ -948,16 +1010,149 @@ def standing_label_problems(entries: list[Entry]) -> list[str]:
     return problems
 
 
+UNRELEASED_HEADING = "## [Unreleased]"
+
+# The link definitions a rendered changelog carries at its foot:
+# one compare link per version heading (Keep-a-Changelog's form),
+# plus the Unreleased link while the section stands. A definition
+# line is `[<label>]: <url>`; the converter and the assembler
+# keep the block current, in version order, Unreleased first.
+_LINK_DEF_RE = re.compile(r"^\[([^\]]+)\]:\s*(\S+)\s*$")
+
+
+def _repo_slug(root: Path) -> str | None:
+    """The ``OWNER/REPO`` slug of the tree's origin remote, or None.
+
+    Compare links are written against the tree's own remote: the
+    URL is read from git's configuration of origin (an https or
+    ssh github.com remote), never assumed. A tree whose remote
+    cannot be read in that shape gets headings without links —
+    the bracketed form stands either way.
+    """
+    url = _git_text(root, "remote", "get-url", "origin")
+    if not url:
+        return None
+    match = re.search(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?$", url.strip())
+    if not match:
+        return None
+    return f"{match.group(1)}/{match.group(2)}"
+
+
+def _compare_url(slug: str, base: Version | None, version: Version) -> str:
+    """The compare link for one version heading: against the
+    previous release's tag, or — for the line's first recorded
+    release — against the tag itself (GitHub renders a lone tag's
+    page for the compare path)."""
+    if base is None:
+        return f"https://github.com/{slug}/releases/tag/v{version}"
+    return f"https://github.com/{slug}/compare/v{base}...v{version}"
+
+
 def render_section(version: Version, entries: list[Entry], date_str: str) -> str:
-    """The CHANGELOG.md section for a release, entries in filename order."""
-    lines = [f"## {version} — {date_str}", ""]
-    for entry in sorted(entries, key=lambda e: e.name):
-        summary_lines = entry.summary.splitlines()
-        lines.append(f"- {summary_lines[0]}")
-        for extra in summary_lines[1:]:
-            lines.append(f"  {extra}" if extra.strip() else "")
+    """The CHANGELOG.md section for a release, in Keep-a-Changelog
+    form (issue #850): a bracketed, dated heading — its compare
+    link is a reference, defined in the file's link block (see
+    ``render_link_block``) — and the entries grouped under the
+    six categories, in the categories' standing order, filename
+    order within a group. An entry carrying no category cannot
+    be rendered honestly and refuses: classification is its
+    remedy.
+    """
+    for entry in entries:
+        if entry.kind is None:
+            raise EntryError(
+                f"{entry.name}: the entry declares no 'kind:' — the "
+                "assembled file groups entries under their Keep-a-"
+                "Changelog category, so an unclassified entry cannot "
+                "be assembled. Classify it (added, changed, "
+                "deprecated, removed, fixed, security) and re-run"
+            )
+    lines = [f"## [{version}] - {date_str}", ""]
+    for kind in KINDS:
+        group = sorted(
+            (entry for entry in entries if entry.kind == kind),
+            key=lambda e: e.name,
+        )
+        if not group:
+            continue
+        lines.append(f"### {kind.capitalize()}")
         lines.append("")
+        for entry in group:
+            summary_lines = entry.summary.splitlines()
+            lines.append(f"- {summary_lines[0]}")
+            for extra in summary_lines[1:]:
+                lines.append(f"  {extra}" if extra.strip() else "")
+            lines.append("")
     return "\n".join(lines).rstrip() + "\n"
+
+
+def render_link_block(
+    versions: list[Version], slug: str, *, unreleased: bool = False
+) -> str:
+    """The compare-link definitions for a whole changelog, in
+    standing order: the Unreleased link first (while the section
+    stands), then each version against its predecessor, the
+    oldest against its own tag. ``versions`` is newest-first,
+    the order the file's headings stand in. A version heading
+    repeated by a version-line restart (the superseded lineage's
+    record lower in the file) defines once — the newest section
+    carries the link; the older record's heading stands as
+    history, unrewritten."""
+    distinct: list[Version] = []
+    for version in versions:
+        if version not in distinct:
+            distinct.append(version)
+    lines: list[str] = []
+    if unreleased and distinct:
+        lines.append(
+            f"[Unreleased]: https://github.com/{slug}"
+            f"/compare/v{distinct[0]}...HEAD"
+        )
+    for index, version in enumerate(distinct):
+        base = distinct[index + 1] if index + 1 < len(distinct) else None
+        lines.append(f"[{version}]: {_compare_url(slug, base, version)}")
+    return "\n".join(lines) + "\n" if lines else ""
+
+
+def _split_link_block(text: str) -> tuple[str, dict[str, str]]:
+    """Split a changelog into (body, link definitions): the
+    trailing block of ``[label]: url`` lines at the file's foot
+    is the link block; everything above it is the body. A file
+    whose foot carries no definitions returns an empty mapping.
+    """
+    lines = text.rstrip().splitlines()
+    defs: dict[str, str] = {}
+    while lines:
+        match = _LINK_DEF_RE.match(lines[-1])
+        if not match:
+            break
+        defs[match.group(1)] = match.group(2)
+        lines.pop()
+    return "\n".join(lines).rstrip() + "\n", defs
+
+
+def ensure_unreleased(changelog_text: str) -> str:
+    """The changelog text carrying its ``## [Unreleased]`` section.
+
+    The section stands above the newest version heading (or at
+    the end of a changelog with no version heading yet), empty:
+    pending changes live in the entry files, and the section is
+    the assembled file's standing promise of where they land.
+    A text already carrying the heading stands unchanged.
+    """
+    if any(
+        line.strip() == UNRELEASED_HEADING
+        for line in changelog_text.splitlines()
+    ):
+        return changelog_text
+    offset = 0
+    for line in changelog_text.splitlines(keepends=True):
+        if _heading_version(line) is not None:
+            head = changelog_text[:offset]
+            tail = changelog_text[offset:]
+            return head.rstrip() + "\n\n" + UNRELEASED_HEADING + "\n\n" + tail
+        offset += len(line)
+    return changelog_text.rstrip() + "\n\n" + UNRELEASED_HEADING + "\n"
 
 
 def insert_section(changelog_text: str, section: str) -> str:
@@ -966,7 +1161,9 @@ def insert_section(changelog_text: str, section: str) -> str:
     The newest version section is the first heading any recognized
     shape parses — on a Keep-a-Changelog file that is the newest
     bracketed heading, so the new section lands above it rather than
-    appended below the old record. Only a changelog with no version
+    appended below the old record. The ``## [Unreleased]`` section
+    stands above the insertion point and stays there: the new
+    section lands under it. Only a changelog with no version
     heading at all gets its first section appended at the end.
     """
     offset = 0
@@ -1113,7 +1310,12 @@ def _base_pool(
         if text is None:
             continue
         try:
-            entries.append(parse_entry(name, text))
+            # The base is a standing record: an entry written before
+            # the kind: category existed parses under the migration
+            # tolerance (kind None) — the check judges the change
+            # against it, and the new tree's own entries are held
+            # to the current format by the working-side read.
+            entries.append(parse_entry(name, text, require_kind=False))
         except EntryError as exc:
             problems.append(f"(at base) {exc}")
     return names, entries, texts[CHANGELOG_REL] or "", problems
@@ -1328,9 +1530,23 @@ def assemble(
     section = render_section(version, entries, date_str)
     ships = any(entry.ship for entry in entries)
     if not dry_run:
-        changelog_path.write_text(
-            insert_section(changelog_text, section), encoding="utf-8"
-        )
+        # The assembled file stands in Keep-a-Changelog form: the
+        # Unreleased section heads it, and the compare-link block
+        # at its foot is re-rendered whole from the headings the
+        # file now carries (issue #850) — a tree whose repo slug
+        # cannot be read keeps bracketed headings without links.
+        new_text = insert_section(ensure_unreleased(changelog_text), section)
+        slug = _repo_slug(root)
+        if slug is not None:
+            body, _defs = _split_link_block(new_text)
+            new_text = (
+                body.rstrip()
+                + "\n\n"
+                + render_link_block(
+                    changelog_versions(body), slug, unreleased=True
+                )
+            )
+        changelog_path.write_text(new_text, encoding="utf-8")
         for entry in entries:
             (unreleased / entry.name).unlink()
         _stamp_version_files(root, version)

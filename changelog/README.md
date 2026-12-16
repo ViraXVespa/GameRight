@@ -22,17 +22,28 @@ PR as the change:
   by the landing step when the change lands (see "Landing a
   change" below), never claimed when the entry is written — so
   two entries in flight have no number to collide over.
-- **Format:** two header lines, a blank line, then a plain-words
+- **Format:** three header lines, a blank line, then a plain-words
   summary of the change:
 
   ```
   bump: minor
   ship: yes
+  kind: added
 
   What changed, in plain words.
   ```
 
-- **bump** is `major`, `minor`, or `patch`.
+- **bump** is `major`, `minor`, or `patch` — the compatibility the
+  change declares (see "Choosing a bump" below).
+- **kind** is the entry's Keep a Changelog category — `added`,
+  `changed`, `deprecated`, `removed`, `fixed`, or `security` —
+  the group its summary stands under in the assembled file
+  (issue #850). An entry without one cannot be assembled: the
+  tooling names it wherever a pool is judged or a standing record
+  is read. Entries written before the category existed gain one
+  by classification — read the summary, name the kind of change
+  it records, add the line; that classification pass is the
+  category's whole migration.
 - **reset** (optional, rare) declares a version-line restart: an entry
   carrying `reset: M.m.p` makes its release take exactly that version
   instead of the derived one. It exists for renames and new lineages —
@@ -48,15 +59,23 @@ PR as the change:
   produce — and validated for internal consistency (top heading equal
   to the stamped package version, the whole pending pool consumed)
   instead of by derivation.
-- **Choosing a bump:** `patch` is the default. Routine work —
-  fixes, docs, batch ports, incremental additions of the ordinary
-  kind — declares `patch`. Minors and majors are incremented only
-  on demand: a minor bump happens at a Grok Build week start; a
-  major bump happens at release milestones. In a pooled repo the
-  derived version takes the largest pending bump, so one stray
-  minor pulls the whole release up with it; in a sequential repo
-  each bump steps the chain once, from wherever it stands — the
-  larger bumps are deliberate acts either way, not habits.
+- **Choosing a bump:** a bump declares the change's compatibility
+  (issue #851): `major` for a breaking change, `minor` for an
+  additive one (new capability, nothing existing changed in a way
+  a consumer must answer), `patch` for a fix — a repair, a docs
+  correction, an internal change with no consumer-facing surface.
+  The deriver applies SemVer's arithmetic: at 1.0 and beyond the
+  declared bump steps its own position; below 1.0 it applies
+  SemVer §4's reading — the 0.x line carries no stable-API
+  contract, so the leftmost non-zero position carries the
+  significance: on a 0.y.z line a breaking or additive declaration
+  steps the minor position, and on a 0.0.z line every declaration
+  steps the patch position. In a pooled repo the derived version
+  takes the largest pending bump, so one stray declaration pulls
+  the whole release up with it; in a sequential repo each bump
+  steps the chain once, from wherever it stands — the declaration
+  is a compatibility claim either way, made per change, not a
+  calendar habit.
 - **ship** says whether the change affects the tools' behavior for the
   game repos that consume them: `ship: yes` for tool behavior,
   `ship: no` for repo-internal changes (docs, CI, release machinery).
@@ -166,8 +185,15 @@ PYTHONPATH=src:packages/gameright-core/src python3 -m gameright doc changelog ch
 ```
 
 A change set fails if it adds no entry, adds more than one, or adds a
-malformed one (missing bump, missing `ship`, empty summary, or a
-filename that collides with an entry already pending) — and, in a
+malformed one (missing bump, missing `ship`, missing or unknown
+`kind`, empty summary, or a
+filename that collides with an entry already pending). The
+one-entry rule counts the change's own entries — the file it
+adds, and corrections that change what a standing entry declares
+or says; a correction verified against the base read to change
+neither (a format migration's classification pass, which only
+completes a header) is not the change's entry and rides beside
+it, however many standing entries the migration touches — and, in a
 sequential repo, if a new entry's claimed filename is not the chain's
 next step; the failure states the expected filename. A sequential
 entry under its versionless working name claims no step, so the
@@ -225,7 +251,13 @@ PYTHONPATH=src:packages/gameright-core/src python3 -m gameright doc changelog as
 ```
 
 Assemble derives the version, writes the pending entries into
-`CHANGELOG.md` under a `## M.m.p — YYYY-MM-DD` heading, stamps that
+`CHANGELOG.md` under a `## [M.m.p] - YYYY-MM-DD` heading — the
+assembled file stands in Keep a Changelog form (issue #850): a
+`## [Unreleased]` section heads it (empty between releases; the
+pending entries live in their files), each release's entries stand
+grouped under their `kind` categories, and a compare-link block at
+the file's foot defines every heading's link against the tree's
+own origin remote — then stamps that
 version into every version file in the tree — discovered, not listed:
 the root and `packages/*/` pyprojects, and every `__init__.py` that
 assigns `__version__` — and deletes the entry files. All of that rides in

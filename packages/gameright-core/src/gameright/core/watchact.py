@@ -582,7 +582,7 @@ def _landing_plan(git: Git, base_ref: str, branch_entries: list[str]):
     if added_names is None:
         return None
     entries, problems = changelogpool.load_entries(
-        git.root / changelog.UNRELEASED_REL, mode
+        git.root / changelog.UNRELEASED_REL, mode, require_kind=False
     )
     if problems:
         return None

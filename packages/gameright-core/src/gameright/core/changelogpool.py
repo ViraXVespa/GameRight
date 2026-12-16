@@ -68,6 +68,13 @@ from pathlib import Path
 BUMPS = ("patch", "minor", "major")  # in rising order of weight
 _BUMP_WEIGHT = {name: i for i, name in enumerate(BUMPS)}
 
+# The Keep-a-Changelog categories an entry's ``kind:`` header
+# declares — exactly the six the assembled file groups under
+# (issue #850, audit R5). The header value is the lowercase
+# name; the assembled section heads each group with the
+# capitalized form.
+KINDS = ("added", "changed", "deprecated", "removed", "fixed", "security")
+
 ENTRY_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$")
 WORKING_RE = re.compile(r"^next-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$")
 _VERSION_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
@@ -102,10 +109,15 @@ class Entry:
     # promise; None under a versionless working name, whose number the
     # landing step assigns (#655)
     slug: str
-    bump: str  # major | minor | patch
+    bump: str  # major | minor | patch — the compatibility the change
+    # declares: major = breaking, minor = additive, patch = fix (#851)
     ship: bool
     summary: str
     reset: Version | None = None  # declared version-line restart target
+    kind: str | None = None  # the entry's Keep-a-Changelog category
+    # (added | changed | deprecated | removed | fixed | security);
+    # None only for an entry read under the category's migration
+    # tolerance — see parse_entry
 
     @property
     def unlabelled(self) -> bool:
@@ -123,13 +135,31 @@ def parse_version(text: str) -> Version:
 
 
 def apply_bump(version: Version, bump: str) -> Version:
+    """Raise a version by one declared bump.
+
+    A bump declares compatibility (issue #851, audit R6): major
+    is a breaking change, minor an additive one, patch a fix.
+    At 1.0 and beyond the deriver applies SemVer's arithmetic
+    outright. Below 1.0 it applies SemVer §4's reading: the
+    0.x line carries no stable-API contract, so the leftmost
+    non-zero position carries the significance a major bump
+    carries later — on a 0.y.z line a breaking or additive
+    declaration steps the minor position, and on a 0.0.z line
+    every declaration steps the patch position.
+    """
+    if bump not in BUMPS:
+        raise EntryError(f"unknown bump {bump!r}; expected one of {BUMPS}")
+    if version.major == 0:
+        if version.minor == 0:
+            return Version(0, 0, version.patch + 1)
+        if bump == "patch":
+            return Version(0, version.minor, version.patch + 1)
+        return Version(0, version.minor + 1, 0)
     if bump == "major":
         return Version(version.major + 1, 0, 0)
     if bump == "minor":
         return Version(version.major, version.minor + 1, 0)
-    if bump == "patch":
-        return Version(version.major, version.minor, version.patch + 1)
-    raise EntryError(f"unknown bump {bump!r}; expected one of {BUMPS}")
+    return Version(version.major, version.minor, version.patch + 1)
 
 
 def largest_bump(bumps: list[str]) -> str | None:
@@ -138,11 +168,20 @@ def largest_bump(bumps: list[str]) -> str | None:
     return max(bumps, key=lambda b: _BUMP_WEIGHT[b])
 
 
-def parse_entry(name: str, text: str) -> Entry:
+def parse_entry(name: str, text: str, *, require_kind: bool = True) -> Entry:
     """Parse one entry file's contents. Raises EntryError if malformed.
 
-    Format: ``key: value`` header lines (``bump`` and ``ship`` required;
-    ``reset`` optional), a blank line, then the plain-words summary.
+    Format: ``key: value`` header lines (``bump``, ``ship`` and
+    ``kind`` required; ``reset`` optional), a blank line, then the
+    plain-words summary. ``kind`` is the entry's Keep-a-Changelog
+    category (issue #850): the assembled file groups under it, so
+    an entry that declares none cannot be assembled honestly.
+    The one tolerance is the migration's: a reader judging a
+    standing record written before the category existed (the
+    base side of a change check, a landed pool's labels) passes
+    ``require_kind=False`` and gets the entry with ``kind``
+    None — the absence is named where the record is judged as
+    a pool (see load_entries), never silently filled in.
     """
     match = ENTRY_RE.match(name)
     if match:
@@ -168,7 +207,7 @@ def parse_entry(name: str, text: str) -> Entry:
             index += 1
             break
         key, sep, value = line.partition(":")
-        if not sep or key.strip() not in ("bump", "ship", "reset"):
+        if not sep or key.strip() not in ("bump", "ship", "reset", "kind"):
             break
         header[key.strip()] = value.strip()
         index += 1
@@ -179,6 +218,18 @@ def parse_entry(name: str, text: str) -> Entry:
     ship_raw = header.get("ship", "")
     if ship_raw not in ("yes", "no"):
         raise EntryError(f"{name}: header needs 'ship: yes|no'")
+    kind = header.get("kind", "")
+    if kind not in KINDS:
+        if kind or require_kind:
+            raise EntryError(
+                f"{name}: header needs 'kind: added|changed|deprecated|"
+                "removed|fixed|security' — the entry's Keep-a-Changelog "
+                "category, the group its summary stands under in the "
+                "assembled file. Entries written before the category "
+                "existed gain one by classification: read the summary, "
+                "name the kind of change it records, add the line"
+            )
+        kind = None
     reset = None
     if "reset" in header:
         try:
@@ -197,11 +248,12 @@ def parse_entry(name: str, text: str) -> Entry:
         ship=ship_raw == "yes",
         summary=summary,
         reset=reset,
+        kind=kind,
     )
 
 
 def load_entries(
-    unreleased: Path, mode: str = "sequential"
+    unreleased: Path, mode: str = "sequential", *, require_kind: bool = True
 ) -> tuple[list[Entry], list[str]]:
     """Parse every entry file in the unreleased folder.
 
@@ -213,6 +265,16 @@ def load_entries(
     signature is evaluated before it; in a pooled pool, whose entries
     name the derived version, a working name comes back as a problem
     instead.
+
+    ``require_kind`` is the category's migration tolerance (issue
+    #850): a pool read to be judged or assembled requires every
+    entry's ``kind:``; a pool read as a standing record (a base
+    ref's pool, a landed pool's labels) tolerates the absence —
+    the entry parses with ``kind`` None, and the absence is
+    named by the surfaces that judge standing records
+    (``standing_label_problems``) and refused by the ones that
+    would render from the pool (assemble), never silently
+    filled in.
     """
     entries: list[Entry] = []
     problems: list[str] = []
@@ -222,7 +284,11 @@ def load_entries(
         if path.suffix != ".md" or path.name == "README.md":
             continue
         try:
-            entry = parse_entry(path.name, path.read_text(encoding="utf-8"))
+            entry = parse_entry(
+                path.name,
+                path.read_text(encoding="utf-8"),
+                require_kind=require_kind,
+            )
         except EntryError as exc:
             problems.append(str(exc))
             continue
