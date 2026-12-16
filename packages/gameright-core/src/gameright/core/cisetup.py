@@ -89,6 +89,15 @@ on the tree never gets a job:
   standalone it is the flat INFO sweep, which cannot fail, so
   a job for it would be a vacuous green — its tier judgement
   rides this surface, where the ruleset drives it.
+- **affected-tests** — the tree carries at least one
+  ``test_*.py`` file (issues #844, #868). The job is the
+  prove job's shape — pull-request only, the same base-ref
+  fetch — running the selection the change set earns
+  (``prove affected-tests --pr --run``): the tests a change
+  touches, derived from the tree's own import graph, run
+  under one verdict. A testless tree gets no job: the
+  selection would select nothing on every change, a
+  vacuous green.
 
 A routes.yaml that is present but unreadable, or a code_roots /
 file_types declaration the readers refuse, is a problem in plain
@@ -332,6 +341,7 @@ SURFACE_TITLES = {
     "file-cap": "file cap check (prove file-cap)",
     "script-cap": "script cap check (prove script-cap)",
     "prove": "diff-driven prove (prove prove)",
+    "affected-tests": "affected-test selection (prove affected-tests)",
     "registry": "registry surfaces (regenerated at landing, no check)",
     "benchmark-summaries": "benchmark summaries (regenerated at landing, no check)",
     "workflows": "CI workflows (regenerated at landing, no check)",
@@ -867,6 +877,17 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         # workflow. No job stands in the checks workflow:
         # the sweep is an actor over open PRs, not a check.
         surfaces.add("pr-sweep")
+    if any(
+        name.startswith("test_") and name.endswith(".py")
+        for _dirpath, filenames in _walk(root)
+        for name in filenames
+    ):
+        # The affected-tests surface (issues #844, #868):
+        # the tree carries tests for the selection to
+        # select among. A testless tree earns no job — the
+        # selection would select nothing on every change,
+        # a vacuous green.
+        surfaces.add("affected-tests")
 
     # The coordination checks (issue #556): the shared
     # scenario profile's surfaces, earned by the profile AND
