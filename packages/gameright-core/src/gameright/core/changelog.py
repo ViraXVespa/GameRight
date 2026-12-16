@@ -465,7 +465,8 @@ class ChangeSet:
     # entries' raw texts by name, for the deleted entries — a rename's
     # byte-exactness is judged on these, never on the parsed projection
     pending_entry_texts: dict[str, str] = field(default_factory=dict)  # the
-    # new tree's raw texts by name, for the entries this change touches
+    # new tree's raw texts by name, for the entry paths the diff adds or
+    # modifies — read from the tree whether or not the entry parses
 
 
 @dataclass
@@ -624,16 +625,26 @@ def _pool_assignment_verdict(cs: ChangeSet) -> Verdict | None:
     }
     if deleted_names != {entry.name for entry in cs.removed}:
         return None
-    if added_names != cs.added_names:
-        return None
-    if any(entry.name not in cs.added_names for entry in cs.touched):
-        return None
+    # The shape is judged on the diff's raw entry pairs alone, never on
+    # the parsed pool's accounting (cs.added_names / cs.touched): a
+    # standing entry written before a header existed drops out of the
+    # parsed pool under the header rules of the day (issue #861), and
+    # the assignment route exists exactly for pools that predate the
+    # current rules. The pair set, the recomputation, and the raw
+    # texts are the whole evidence.
     if len(cs.entry_pairs) != len(deleted_names) + len(added_names):
         return None
 
     from .changelogland import plan_landing
 
-    problems = list(cs.problems)
+    # The verdict's problems are its own — the recomputation's, the
+    # comparison's, the byte check's. The gather's parse problems are
+    # NOT inherited: they judge the standing pool's health under the
+    # header rules of the day (a pool written before the kind: header
+    # carries one per entry, issue #861), which is the landed-tree
+    # check's verdict to give, not a reason to refuse the assignment
+    # that numbers the pool.
+    problems: list[str] = []
     pool = sorted(
         (entry for entry in cs.base_pending if entry.unlabelled),
         key=lambda entry: entry.name,
@@ -1439,9 +1450,22 @@ def gather_changeset(
             if removed_texts[f"{UNRELEASED_REL}/{entry.name}"] is not None
         }
     pending_entry_texts: dict[str, str] = {}
-    for entry in touched:
+    # The texts are read for every entry path the diff adds or modifies,
+    # straight from the tree — never only for the entries that parsed.
+    # The pool-assignment judge (issue #857) weighs a rename target's
+    # bytes whether or not the entry parses under the header rules of
+    # the day: a standing entry written before a header existed (the
+    # kind: category, issue #850) drops out of the parsed pool, and a
+    # judge fed only the parsed projection would refuse the exact
+    # assignment it exists to certify (issue #861).
+    text_names = {entry.name for entry in touched} | {
+        path.rsplit("/", 1)[-1]
+        for status, path in entry_pairs
+        if status in ("A", "M")
+    }
+    for name in text_names:
         try:
-            pending_entry_texts[entry.name] = (unreleased / entry.name).read_text(
+            pending_entry_texts[name] = (unreleased / name).read_text(
                 encoding="utf-8"
             )
         except (OSError, UnicodeDecodeError):
