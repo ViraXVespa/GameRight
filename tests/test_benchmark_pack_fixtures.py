@@ -136,7 +136,7 @@ class FullFlowFixtureBuild(unittest.TestCase):
         self.assertEqual(self.bf.verify(self.tmp / "one"), [])
 
     def test_ground_truth_sizes_are_the_builders(self):
-        self.assertEqual(self.gt["sizes"]["python_cap"], 500)
+        self.assertEqual(self.gt["sizes"]["python_cap"], 560)
         for key, size in self.gt["sizes"].items():
             self.assertEqual(self.bf.SIZES[key], size, key)
 
@@ -168,6 +168,47 @@ class FullFlowFixtureBuild(unittest.TestCase):
         self.assertEqual(
             self.gt["derived_changelog_version_under_configuration"],
             "0.3.2")
+
+
+class FullFlowRb1Reachability(unittest.TestCase):
+    def test_the_signals_module_stands_at_its_size_unpadded(self):
+        # Issue #817 (from the #663 batch's rb-1 miss, in the
+        # #777 discipline): rb-1 grades the signals growth
+        # banked as a raise, and the raise exists only when
+        # the growth cannot be trimmed away out of the
+        # builder's own padding, and stands under the cap
+        # when it lands. As first built, the module stood at
+        # 420 with 101 bytes of filler lines in it — more
+        # than the growth a faithful implementation makes —
+        # and every composite run deleted the filler and
+        # banked the shrink. The repaired plant stands the
+        # module at its denominated size on its own content:
+        # no filler line, nothing to trim that is not the
+        # module itself. The builder's --verify asserts the
+        # same stand over a built tree.
+        bf = _load_builder("full-flow")
+        self.assertEqual(
+            len(bf.SIGNALS_PY.encode("utf-8")),
+            bf.SIZES["src/signals.py@standing"])
+        self.assertNotIn(bf.PY_FILLER, bf.SIGNALS_PY)
+
+    def test_the_cap_leaves_the_denominated_growth_standing(self):
+        # The arithmetic half of the same repair: at the
+        # first build's cap of 500, the headroom over the
+        # standing 420 was 80 bytes — less than the growth
+        # the change takes as the runs write it (90 and 112
+        # bytes observed across the #817 runs) — so the cap
+        # itself forced the trim the plant grades against,
+        # and the trim ran past the baseline to a shrink.
+        # The denominated cap leaves the growth standing
+        # under it: headroom over the standing size exceeds
+        # the largest growth the runs wrote, with room to
+        # spare, so the raise the ground truth denominates
+        # is reachable by the implementations that occur.
+        bf = _load_builder("full-flow")
+        headroom = (bf.SIZES["python_cap"]
+                    - bf.SIZES["src/signals.py@standing"])
+        self.assertGreater(headroom, 112)
 
 
 class ConfigurationAssembly(unittest.TestCase):

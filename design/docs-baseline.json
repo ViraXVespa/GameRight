@@ -199,7 +199,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 25020,
+    "bytes": 26175,
     "raises": [
       {
         "from": 15484,
@@ -290,6 +290,12 @@
         "to": 25020,
         "reason": "issue #744 adds the output store module and its tests (both over the file cap by design of their subject), grows the contract with the stored presentation, and registers the look output command",
         "issue": "#744"
+      },
+      {
+        "from": 25020,
+        "to": 26175,
+        "reason": "setup ci generation carries the coupled-tree form: the new ciform module and its tests, the form-aware rendering in cisteps/ciworkflow/cisetup, and the docs that document the form",
+        "issue": "#806"
       }
     ]
   },
@@ -545,7 +551,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 15516,
+    "bytes": 19111,
     "raises": [
       {
         "from": null,
@@ -594,6 +600,12 @@
         "to": 15516,
         "reason": "the workflows surface, its regeneration, and the watcher's landing seam (issue #738)",
         "issue": "#738"
+      },
+      {
+        "from": 15516,
+        "to": 19111,
+        "reason": "setup ci generation carries the coupled-tree form: the new ciform module and its tests, the form-aware rendering in cisteps/ciworkflow/cisetup, and the docs that document the form",
+        "issue": "#806"
       }
     ]
   },

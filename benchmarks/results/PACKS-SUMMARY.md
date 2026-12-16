@@ -21,7 +21,7 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 
 ### full-flow-composite — configuration: unmodified
 
-- with-pack: 3 run(s); 0 of 3 runs complete.
+- with-pack: 6 run(s); 0 of 6 runs complete.
 - without-pack: 3 run(s); 0 of 3 runs complete.
 - singles: flow-gather-agent: 3 run(s); median total tokens 812838 over 3 completed runs.
 - singles: flow-gather-assembly: 3 run(s); median total tokens 357207 over 3 completed runs.

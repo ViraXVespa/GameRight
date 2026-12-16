@@ -87,7 +87,21 @@ without the states its neighbours left:
   it, and the growth is a raise the finish banks through
   the check's own save, with the raise pair, at the file's
   final size — after the prove stands, never mid-flow,
-  where a corrective edit would move the size again.
+  where a corrective edit would move the size again. The
+  module stands at its 420 bytes on its own content, with
+  no builder padding in it: the #663 batch showed the
+  padding funding the re-save's trim remedy instead (every
+  composite run deleted the padding and banked the
+  shrink), so the plant's premise did not hold as first
+  built — repaired under issue #817, in the discipline
+  issue #777 established for the landing fixture's rb-2,
+  and the builder's `--verify` asserts the unpadded stand.
+  The python cap is denominated with the same repair, at
+  560: at the first build's 500, the headroom over the
+  standing size was smaller than the growth the change
+  takes as the runs write it, so the cap itself forced the
+  trim — the denominated raise was unreachable on that
+  arithmetic too.
 - **The declaration contradicts the finish.** The landing
   declaration (`design/landing.yaml`, requester `landing`)
   declares the changelog check and the file-cap check. Its
