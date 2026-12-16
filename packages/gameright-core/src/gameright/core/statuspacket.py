@@ -58,7 +58,25 @@ Beside the watermarks, the state remembers each repo's last-read
 roadmap figures (``roadmaps`` in the same file, written from
 state version 2; a version-1 state reads as an empty memory) —
 the baseline the report renderer's Roadmap Progress delta
-measures from. The packet also carries its **tool section**
+measures from. The state also carries each repo's **run stamp**
+(issue #875, ``stamps`` in the same file, written from state
+version 3; an earlier state reads as carrying no stamps): the
+run time, the head identity the roadmap was read at, the
+citation fingerprint the derivation stood on (each cited issue's
+state, or *uncovered*), each cited item's derivation outcome,
+the derivation entry as a whole, the run's board map, and the
+section the run built. A later run whose probes find every one
+of those inputs unchanged — the roadmap source identity, no
+issue or PR record touched since the stamp, the repo's open
+count, and the cited issues' states re-read directly — reuses
+the stamped section instead of repeating the full read, and
+names the stamp it reused (time + sha) on the packet's face; a
+run that does read in full still reuses the stamped derivation
+when the head and the citation fingerprint match the run's own.
+A derivation failure stamps like any other outcome, so it is
+paid once per change, not once per run. A probe that cannot
+answer is *changed*, never *unchanged*: reuse stands only on
+positive evidence, and a malformed stamp is no stamp. The packet also carries its **tool section**
 (issue #566, ``gameright.core.statustool``): the running
 package's own provenance, the per-repo discipline extended to
 the tool itself — the version that produced the packet and,
@@ -115,6 +133,8 @@ generates a packet.
 from __future__ import annotations
 
 import base64
+import copy
+import hashlib
 import json
 import math
 import re
@@ -1399,21 +1419,106 @@ def load_watermarks(root: Path) -> tuple[dict[str, dict[str, str]], str]:
     return marks, problem
 
 
+def _stamp_ok(stamp: object) -> bool:
+    """Whether one stored run stamp carries every field the
+    reuse path stands on, in the shape that path reads. A stamp
+    that fails this is no stamp: the run reads in full rather
+    than reusing a record it cannot stand behind."""
+    if not isinstance(stamp, dict):
+        return False
+    if _parse_ts(stamp.get("run_at")) is None:
+        return False
+    if not isinstance(stamp.get("head"), dict):
+        return False
+    citations = stamp.get("citations")
+    if not isinstance(citations, dict) or not all(
+        isinstance(number, str)
+        and (state is None or isinstance(state, str))
+        for number, state in citations.items()
+    ):
+        return False
+    items = stamp.get("items")
+    if not isinstance(items, dict) or not all(
+        isinstance(item_id, str) and isinstance(status, str)
+        for item_id, status in items.items()
+    ):
+        return False
+    derivation = stamp.get("derivation")
+    if derivation is not None and not isinstance(derivation, dict):
+        return False
+    issue_states = stamp.get("issue_states")
+    if not isinstance(issue_states, dict) or not all(
+        isinstance(number, str) and isinstance(state, str)
+        for number, state in issue_states.items()
+    ):
+        return False
+    if not isinstance(stamp.get("open_total"), int):
+        return False
+    section = stamp.get("section")
+    if not isinstance(section, dict) or not isinstance(
+        section.get("roadmap"), dict
+    ):
+        return False
+    return True
+
+
+def load_stamps(root: Path) -> dict[str, dict[str, dict]]:
+    """The run stamps: {requester: {repo: stamp}} (issue #875).
+
+    A state written before stamps existed (version 2 and
+    earlier, no ``stamps`` key) reads as carrying none. Each
+    entry is shape-checked on the way in (:func:`_stamp_ok`):
+    a malformed stamp is dropped, never reused and never a
+    refusal — the run it would have served simply reads in
+    full, exactly as a run with no stamp does."""
+    data, _problem = _load_state_file(root)
+    stamps: dict[str, dict[str, dict]] = {}
+    if not isinstance(data, dict):
+        return stamps
+    raw = data.get("stamps", {})
+    if not isinstance(raw, dict):
+        return stamps
+    for requester, per_repo in raw.items():
+        if not isinstance(per_repo, dict):
+            continue
+        entry = {
+            str(repo): stamp
+            for repo, stamp in per_repo.items()
+            if _stamp_ok(stamp)
+        }
+        if entry:
+            stamps[str(requester)] = entry
+    return stamps
+
+
 def save_state(
     root: Path,
     marks: dict[str, dict[str, str]],
     memory: dict[str, dict[str, dict[str, int]]],
+    stamps: dict[str, dict[str, dict]] | None = None,
 ) -> None:
-    """Write the whole state — watermarks and roadmap memory in
-    one file, one write, so a run can never advance a window
-    without recording the figures it read beside it. State
-    version 2: version 1 carried the watermarks alone, and
-    :func:`load_state` still reads it."""
+    """Write the whole state — watermarks, roadmap memory and
+    run stamps in one file, one write, so a run can never
+    advance a window without recording what it read beside it.
+    State version 3: version 1 carried the watermarks alone,
+    version 2 added the roadmap memory, and version 3 the run
+    stamps (issue #875); the loads still read every earlier
+    version. A caller that passes no stamps preserves the ones
+    already on disk, exactly as it preserves the memory."""
+    if stamps is None:
+        data, _problem = _load_state_file(root)
+        raw = data.get("stamps", {}) if isinstance(data, dict) else {}
+        stamps = raw if isinstance(raw, dict) else {}
     path = root / STATE_REL
     path.parent.mkdir(parents=True, exist_ok=True)
     body = (
         json.dumps(
-            {"version": 2, "watermarks": marks, "roadmaps": memory},
+            {
+                "version": 3,
+                "watermarks": marks,
+                "roadmaps": memory,
+                "stamps": stamps,
+            },
             indent=2,
         )
         + "\n"
@@ -1422,8 +1527,9 @@ def save_state(
 
 
 def save_watermarks(root: Path, marks: dict[str, dict[str, str]]) -> None:
-    """Save the watermarks, preserving the roadmap memory already
-    on disk — the old call shape over :func:`save_state`."""
+    """Save the watermarks, preserving the roadmap memory and
+    the run stamps already on disk — the old call shape over
+    :func:`save_state`."""
     _marks, memory, _problem = load_state(root)
     save_state(root, marks, memory)
 
@@ -1642,6 +1748,20 @@ def _derived_status(states: list[str]) -> str:
     return "planned"
 
 
+def _stamp_head_words(head: dict) -> str:
+    """A stamp's head identity in one compact clause for the
+    summary line, e.g. ``github main@1a8e1eddb513`` — the same
+    words the section's own provenance prints, so the stamp a
+    line names is the source the section names."""
+    if head.get("source") == "github":
+        return _github_words(head)
+    sha = head.get("head")
+    if sha:
+        branch = head.get("branch")
+        return f"checkout {branch}@{sha}" if branch else f"checkout detached@{sha}"
+    return "checkout unversioned"
+
+
 def _derivation_words(derivation: dict) -> str:
     """The derivation's honesty in one clause for the summary
     line — gameright.doc.roadmap's derivation line, word for
@@ -1649,7 +1769,19 @@ def _derivation_words(derivation: dict) -> str:
     facts, so a reader who knows one surface reads the other.
     The clause rides on the summary line itself, after the
     provenance: a ``main@<sha>`` must never silently cover a
-    figure that was not derived."""
+    figure that was not derived. A derivation reused from a
+    run stamp (issue #875) names the stamp — its run time and
+    head — in the same clause: the figure's provenance is the
+    stamp, and the line says so rather than claiming a fresh
+    derivation."""
+    reused = derivation.get("reused_stamp")
+    reuse = ""
+    if isinstance(reused, dict):
+        reuse = (
+            f"; the derivation is the stamp of {reused['run_at']} "
+            f"at {reused['head']}, reused — its inputs are "
+            "unchanged since that run"
+        )
     if derivation["state"] == "live":
         changed = derivation["changed"]
         if changed:
@@ -1657,20 +1789,24 @@ def _derivation_words(derivation: dict) -> str:
                 "state derived live from GitHub issues: "
                 f"{len(changed)} item(s) differ from the source's "
                 f"stored status ({', '.join(changed)})"
-            )
+            ) + reuse
         return (
             "state derived live from GitHub issues: every cited "
             "item's derived state agrees with the source"
-        )
+        ) + reuse
     return (
         f"state NOT derived: {derivation['reason']}; the state "
         "shown is the source's stored status — source-state, "
         "UNMEASURED against the board"
-    )
+    ) + reuse
 
 
 def roadmap_summary(
-    text: str, today: date, issue_states: dict[int, str] | None = None
+    text: str,
+    today: date,
+    issue_states: dict[int, str] | None = None,
+    stamp: dict | None = None,
+    head: dict | None = None,
 ) -> tuple[dict | None, str]:
     """(section, problem) for one roadmap source's text.
 
@@ -1696,7 +1832,20 @@ def roadmap_summary(
     no read: the whole derivation degrades, never half of it).
     A roadmap citing no issues carries no ``derivation`` entry —
     there is nothing to derive and nothing to confess, exactly
-    as the doc surfaces print no derivation line for one."""
+    as the doc surfaces print no derivation line for one.
+
+    A caller standing on a stored run stamp (issue #875) passes
+    it as ``stamp`` with the source identity it read the text
+    at as ``head``: when the stamp's head and its citation
+    fingerprint — each cited number's state in the board read,
+    or *uncovered* — both match this run's, the stamped per-item
+    outcomes and derivation entry are applied and the entry
+    names the reuse (``reused_stamp``), instead of the
+    derivation running again over identical inputs. Either way,
+    when ``head`` is given the section carries a ``stamp``
+    entry — the head, the fingerprint, the per-item outcomes,
+    and whether they were reused — for the caller to persist
+    as the repo's new stamp."""
     lines = text.split("\n")
     mode_value = ""
     start_s = ""
@@ -1845,8 +1994,48 @@ def roadmap_summary(
     # covers a non-derived figure.
     cited = [(it, _citations(it)) for it in items]
     cited = [(it, nums) for it, nums in cited if nums]
-    derivation: dict | None = None
+    # The citation fingerprint (issue #875): the derivation's
+    # exact inputs from this run's board read — each cited
+    # number's state, or None where the read did not cover it
+    # (or where no board read stands behind the summary at
+    # all). A stored stamp whose head and fingerprint both
+    # match this run's has already paid for this derivation:
+    # its outcomes are applied below and named as reused.
+    fingerprint: dict[str, str | None] | None = None
     if cited:
+        fingerprint = {}
+        for _item, nums in cited:
+            for number in nums:
+                fingerprint[str(number)] = (
+                    issue_states.get(number)
+                    if issue_states is not None
+                    else None
+                )
+    outcomes: dict[str, str] = {}
+    stamp_reused = False
+    stored_derivation = (
+        stamp.get("derivation") if isinstance(stamp, dict) else None
+    )
+    derivation: dict | None = None
+    if (
+        cited
+        and isinstance(stamp, dict)
+        and head is not None
+        and isinstance(stored_derivation, dict)
+        and stamp.get("head") == head
+        and stamp.get("citations") == fingerprint
+    ):
+        stamp_reused = True
+        outcomes = dict(stamp.get("items") or {})
+        for item, _nums in cited:
+            if item["id"] in outcomes:
+                item["status"] = outcomes[item["id"]]
+        derivation = copy.deepcopy(stored_derivation)
+        derivation["reused_stamp"] = {
+            "run_at": stamp["run_at"],
+            "head": _stamp_head_words(head),
+        }
+    elif cited:
         if issue_states is None:
             derivation = {
                 "state": "source-state",
@@ -1889,6 +2078,9 @@ def roadmap_summary(
                         it["status"] = derived
                         changed.append(it["id"])
                 derivation = {"state": "live", "changed": changed}
+                outcomes = {
+                    item["id"]: item["status"] for item, _nums in cited
+                }
 
     mode = "pillars" if mode_value == "pillars" else "milestones"
     group_key = "pillar" if mode == "pillars" else "milestone"
@@ -1925,6 +2117,21 @@ def roadmap_summary(
     }
     if derivation is not None:
         summary["derivation"] = derivation
+    if head is not None:
+        # The run stamp's packet face (issue #875): the head
+        # the derivation stands on, the citation fingerprint
+        # and per-item outcomes it produced (or reused), and
+        # the run time it was born at — this run's, filled in
+        # by the caller, when fresh; the stamp's own when
+        # reused, so the packet names the run its figures
+        # actually rest on.
+        summary["stamp"] = {
+            "run_at": stamp["run_at"] if stamp_reused else None,
+            "head": head,
+            "citations": fingerprint or {},
+            "items": outcomes,
+            "reused": stamp_reused,
+        }
     if start_s:
         summary["start"] = start_s
     if deadline_s:
@@ -1997,13 +2204,21 @@ def _provenance_words(prov: dict) -> str:
 
 
 def _summary_or_problem(
-    repo: str, text: str, today: date, issue_states: dict[int, str] | None = None
+    repo: str,
+    text: str,
+    today: date,
+    issue_states: dict[int, str] | None = None,
+    stamp: dict | None = None,
+    head: dict | None = None,
 ) -> tuple[dict | None, str]:
     """(section, note): roadmap_summary with the refusal wording
     both transports share — a source outside the summary subset
     comes back as a note naming why, in the same words whichever
-    read produced the text."""
-    section, problem = roadmap_summary(text, today, issue_states)
+    read produced the text. The run stamp and the source's head
+    identity thread through to the summary (issue #875)."""
+    section, problem = roadmap_summary(
+        text, today, issue_states, stamp=stamp, head=head
+    )
     if problem:
         return None, (
             f"roadmap not summarised for {repo}: design/roadmap.yaml "
@@ -2016,6 +2231,7 @@ def _roadmap_section(
     root: Path, config: Config, repo: str, today: date,
     read: str = DEFAULT_READ,
     issue_states: dict[int, str] | None = None,
+    stamp: dict | None = None,
 ) -> tuple[dict | None, str, bool]:
     """(section, note, read_failed) for one repo's roadmap.
 
@@ -2040,7 +2256,7 @@ def _roadmap_section(
     board is exactly what is unmeasured, so its figures carry
     the source-state naming whenever the roadmap cites issues."""
     if read == "github":
-        return _github_roadmap(repo, today, issue_states)
+        return _github_roadmap(repo, today, issue_states, stamp)
     raw_path = config.checkouts.get(repo)
     if not raw_path:
         return None, (
@@ -2063,11 +2279,27 @@ def _roadmap_section(
         text = source.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError):
         return None, f"roadmap not read for {repo}: {source} cannot be read as UTF-8 text", False
-    section, note = _summary_or_problem(repo, text, today)
+    provenance = _checkout_provenance(checkout)
+    # The stamp's head identity for a checkout (issue #875):
+    # the provenance's own fields plus a hash of the roadmap
+    # text itself, so a dirty file's identity is the copy
+    # actually read, not the commit it diverges from.
+    head = {
+        "source": "checkout",
+        "head": provenance.get("head"),
+        "branch": provenance.get("branch"),
+        "roadmap_dirty": provenance.get("roadmap_dirty"),
+        "text_sha256": hashlib.sha256(
+            text.encode("utf-8")
+        ).hexdigest(),
+    }
+    section, note = _summary_or_problem(
+        repo, text, today, stamp=stamp, head=head
+    )
     if note:
         return None, note, False
     assert section is not None
-    section["checkout"] = _checkout_provenance(checkout)
+    section["checkout"] = provenance
     return section, "", False
 
 
@@ -2100,6 +2332,7 @@ def _github_roadmap_absent(repo: str) -> bool:
 def _github_roadmap(
     repo: str, today: date,
     issue_states: dict[int, str] | None = None,
+    stamp: dict | None = None,
 ) -> tuple[dict | None, str, bool]:
     """(section, note, read_failed): the roadmap read from the
     repo's default branch on GitHub, through the same `gh` seam
@@ -2149,11 +2382,23 @@ def _github_roadmap(
         text = base64.b64decode(content).decode("utf-8-sig")
     except (ValueError, UnicodeDecodeError):
         return None, failed, True
-    section, note = _summary_or_problem(repo, text, today, issue_states)
+    sha = blob.get("sha")
+    # The stamp's head identity for a GitHub read (issue
+    # #875): the ref and the blob sha the API returned — the
+    # same pair the section's provenance carries. A read
+    # whose blob carries no sha has no identity to stamp or
+    # reuse against, so it passes none.
+    head = (
+        {"source": "github", "ref": ref, "sha": sha}
+        if isinstance(sha, str) and sha
+        else None
+    )
+    section, note = _summary_or_problem(
+        repo, text, today, issue_states, stamp=stamp, head=head
+    )
     if note:
         return None, note, False
     assert section is not None
-    sha = blob.get("sha")
     section["github"] = {
         "ref": ref,
         "sha": sha if isinstance(sha, str) and sha else None,
@@ -2332,6 +2577,260 @@ def _read_repo(
 
 
 # ---------------------------------------------------------------------------
+# the run stamp (issue #875): the probes that stand behind a
+# whole-repo reuse, and the stored stamp a fresh read leaves.
+# ---------------------------------------------------------------------------
+
+
+def _citation_states_now(
+    repo: str, numbers: list[int]
+) -> dict[str, str | None] | None:
+    """The cited issues' current states, re-read in one GraphQL
+    call: {number-as-string: state, or None for an issue GitHub
+    no longer has}. None — the whole answer — when the call
+    fails or its shape is not the one the query names: a probe
+    that cannot answer is *changed*, never *unchanged*. A cited
+    issue that answers null reads as uncovered, exactly as the
+    citation fingerprint records it."""
+    owner, _, name = repo.partition("/")
+
+    def esc(text: str) -> str:
+        return text.replace("\\", "\\\\").replace('"', '\\"')
+
+    fields = " ".join(
+        f"c{k}: issue(number: {number}) {{ state }}"
+        for k, number in enumerate(numbers)
+    )
+    query = (
+        f'query {{ repository(owner: "{esc(owner)}", '
+        f'name: "{esc(name)}") {{ {fields} }} }}'
+    )
+    resp = _gh_json("api", "graphql", "-f", f"query={query}")
+    if not isinstance(resp, dict):
+        return None
+    data = resp.get("data")
+    repository = data.get("repository") if isinstance(data, dict) else None
+    if not isinstance(repository, dict):
+        return None
+    states: dict[str, str | None] = {}
+    for k, number in enumerate(numbers):
+        entry = repository.get(f"c{k}")
+        if entry is None:
+            states[str(number)] = None
+        elif isinstance(entry, dict) and isinstance(
+            entry.get("state"), str
+        ):
+            states[str(number)] = entry["state"]
+        else:
+            return None
+    return states
+
+
+def _stamp_reuse(
+    root: Path,
+    config: Config,
+    watch: Watch,
+    repo: str,
+    stamp: dict,
+    since: datetime | None,
+    moment: datetime,
+) -> tuple[dict, dict[int, str]] | None:
+    """(section, issue_states) reusing the repo's run stamp, or
+    None to read in full (issue #875).
+
+    The probes — each a light read, each required to answer
+    positively; any failure, ambiguity or mismatch declines
+    the reuse and the run reads in full, exactly as a run with
+    no stamp does:
+
+    - the repo's open count (the repository read's own
+      ``open_issues_count``, open issues and PRs together)
+      against the stamp's;
+    - the roadmap source identity: for a GitHub read, the
+      roadmap blob's sha on the default branch; for a
+      checkout, its HEAD, branch, dirty flag and the roadmap
+      text's own hash;
+    - board activity: the issues read ``since`` the stamp's
+      run time must come back empty, and short of a full
+      page — any record touched since the stamp, or a page
+      too full to prove the set whole, declines;
+    - the cited issues' states, re-read directly, against
+      the stamp's citation fingerprint.
+
+    A reuse that stands builds the repo's section from the
+    stamp's stored section: the new window's delta lists are
+    empty by the activity probe's own evidence, the counts
+    and the roadmap are the stamp's, and the derivation names
+    the stamp it rests on."""
+    if not _gh_on_path():
+        return None
+    info = _gh_json("api", f"repos/{repo}")
+    if not isinstance(info, dict):
+        return None
+    open_total = info.get("open_issues_count")
+    if not isinstance(open_total, int) or open_total != stamp["open_total"]:
+        return None
+    if watch.read_for(repo) == "github":
+        blob = _gh_json(
+            "api", f"repos/{repo}/contents/{ROADMAP_REPO_PATH}"
+        )
+        content = blob.get("content") if isinstance(blob, dict) else None
+        sha = blob.get("sha") if isinstance(blob, dict) else None
+        if not isinstance(content, str) or not isinstance(sha, str) or not sha:
+            return None
+        ref = info.get("default_branch")
+        head_now: dict = {
+            "source": "github",
+            "ref": ref if isinstance(ref, str) else None,
+            "sha": sha,
+        }
+    else:
+        raw_path = config.checkouts.get(repo)
+        if not raw_path:
+            return None
+        checkout = Path(raw_path).expanduser()
+        if not checkout.is_absolute():
+            checkout = root / checkout
+        checkout = checkout.resolve()
+        source = checkout / "design" / "roadmap.yaml"
+        if not checkout.is_dir() or not source.exists():
+            return None
+        try:
+            text = source.read_text(encoding="utf-8-sig")
+        except (OSError, UnicodeDecodeError):
+            return None
+        provenance = _checkout_provenance(checkout)
+        head_now = {
+            "source": "checkout",
+            "head": provenance.get("head"),
+            "branch": provenance.get("branch"),
+            "roadmap_dirty": provenance.get("roadmap_dirty"),
+            "text_sha256": hashlib.sha256(
+                text.encode("utf-8")
+            ).hexdigest(),
+        }
+    if head_now != stamp["head"]:
+        return None
+    activity = _gh_json(
+        "api",
+        f"repos/{repo}/issues?since={stamp['run_at']}"
+        "&state=all&per_page=100",
+    )
+    if not isinstance(activity, list) or len(activity) >= 100 or activity:
+        return None
+    citations = stamp["citations"]
+    if citations:
+        numbers = sorted(int(number) for number in citations)
+        if _citation_states_now(repo, numbers) != citations:
+            return None
+    section = copy.deepcopy(stamp["section"])
+    section["window"] = {
+        "since": _iso(since) if since is not None else None,
+        "until": _iso(moment),
+        "baseline": since is None,
+    }
+    roadmap = section["roadmap"]
+    derivation = roadmap.get("derivation")
+    if isinstance(derivation, dict):
+        derivation["reused_stamp"] = {
+            "run_at": stamp["run_at"],
+            "head": _stamp_head_words(stamp["head"]),
+        }
+    entry = roadmap.get("stamp")
+    if isinstance(entry, dict):
+        entry["reused"] = True
+    issue_states = {
+        int(number): state
+        for number, state in stamp["issue_states"].items()
+    }
+    return section, issue_states
+
+
+def _stamp_from_section(
+    section: dict, issue_states: dict[int, str], moment: datetime
+) -> dict | None:
+    """The stored run stamp for one repo's fresh read (issue
+    #875), or None when the roadmap carries no stamp entry —
+    a read with no head identity has nothing to stamp. The
+    stored section is the section as built, minus its window
+    (each run's window is its own) and with the derivation's
+    reuse naming removed: the stamp records the derivation
+    itself, and a later reuse names itself when it happens."""
+    roadmap = section.get("roadmap")
+    if not isinstance(roadmap, dict):
+        return None
+    entry = roadmap.get("stamp")
+    if not isinstance(entry, dict) or not isinstance(
+        entry.get("head"), dict
+    ):
+        return None
+    stored_section = copy.deepcopy(section)
+    stored_section.pop("window", None)
+    stored_roadmap = stored_section["roadmap"]
+    stored_derivation = stored_roadmap.get("derivation")
+    if isinstance(stored_derivation, dict):
+        stored_derivation.pop("reused_stamp", None)
+    stored_entry = stored_roadmap.get("stamp")
+    run_at = entry.get("run_at")
+    if not isinstance(run_at, str) or not run_at:
+        run_at = _iso(moment)
+    if isinstance(stored_entry, dict):
+        stored_entry["reused"] = False
+        stored_entry["run_at"] = run_at
+    derivation = roadmap.get("derivation")
+    if isinstance(derivation, dict):
+        derivation = copy.deepcopy(derivation)
+        derivation.pop("reused_stamp", None)
+    else:
+        derivation = None
+    return {
+        "run_at": run_at,
+        "head": entry["head"],
+        "citations": entry.get("citations") or {},
+        "items": entry.get("items") or {},
+        "derivation": derivation,
+        "issue_states": {
+            str(number): state for number, state in issue_states.items()
+        },
+        "open_total": (
+            section["issues"]["remaining_open"]
+            + section["prs"]["open_count"]
+        ),
+        "section": stored_section,
+    }
+
+
+def _repo_summary_line(
+    repo: str, section: dict, since: datetime | None
+) -> str:
+    """One repo's summary line for the packet's output — the
+    counts, the roadmap figures with their provenance, and the
+    derivation's own clause (which names a reused stamp where
+    the figures rest on one, issue #875)."""
+    issues = section["issues"]
+    prs = section["prs"]
+    summary = (
+        f"{repo}: {issues['new_count']} new issue(s), "
+        f"{issues['closed_count']} closed, "
+        f"{issues['remaining_open']} open; "
+        f"{prs['merged_count']} PR(s) merged, "
+        f"{prs['open_count']} open"
+    )
+    if "roadmap" in section:
+        rm = section["roadmap"]
+        summary += f"; roadmap {rm['done']} of {rm['total']} done ({rm['percent']}%)"
+        if "github" in rm:
+            summary += f" — {_github_words(rm['github'])}"
+        elif "checkout" in rm:
+            summary += f" — {_provenance_words(rm['checkout'])}"
+        if "derivation" in rm:
+            summary += f"; {_derivation_words(rm['derivation'])}"
+    if since is None:
+        summary += " (first packet for this requester: baseline set, deltas count from this run)"
+    return summary
+
+
+# ---------------------------------------------------------------------------
 # the clocks — the report format's opening pair, computed by the
 # packet itself (issue #475) so no coordinator re-derives them.
 # ---------------------------------------------------------------------------
@@ -2495,8 +2994,12 @@ def build_packet(
     The packet's ``clocks`` are computed from the pre-advance
     state, before any of it moves (see :func:`_clocks`), and the
     state save that advances the watermarks also records each
-    advancing repo's roadmap figures in the roadmap memory, in
-    the same write.
+    advancing repo's roadmap figures in the roadmap memory and
+    its fresh run stamp (issue #875), in the same write. A repo
+    whose stored stamp's probes all answer *unchanged* is not
+    read in full at all: its section is the stamp's, its
+    watermark advances on the probes' evidence, and the packet
+    names the stamp it reused.
 
     A caller carrying the checkpoint's Active Work entries
     (the report, which validated them before generation) gets
@@ -2563,6 +3066,9 @@ def build_packet(
         ), None
 
     per_requester = marks.get(watch.requester, {})
+    stamps = load_stamps(root)
+    pending_stamps: dict[str, dict] = {}
+    reused_repos: list[str] = []
     clocks = _clocks(watch, per_requester, moment)
 
     # The tool section (issue #566): the running package's own
@@ -2585,6 +3091,31 @@ def build_packet(
     ]
     for repo in watch.repos:
         since = _parse_ts(per_requester.get(repo, ""))
+        stamp = stamps.get(watch.requester, {}).get(repo)
+        reused = (
+            _stamp_reuse(root, config, watch, repo, stamp, since, moment)
+            if stamp is not None
+            else None
+        )
+        if reused is not None:
+            # The stamp reuse (issue #875): the probes found
+            # every input the stamped section rests on
+            # unchanged, so the full read is not repeated —
+            # the section is the stamp's, its window this
+            # run's, and the reuse is named on the face.
+            section, issue_states = reused
+            read_ok.append(repo)
+            states_by_repo[repo] = issue_states
+            reused_repos.append(repo)
+            lines.append(_repo_summary_line(repo, section, since) + ".")
+            lines.append(
+                f"{repo}: the full read was not repeated — the "
+                f"run stamp of {stamp['run_at']} at "
+                f"{_stamp_head_words(stamp['head'])} stands, "
+                "its inputs probed unchanged."
+            )
+            sections.append(section)
+            continue
         section, read_problem, issue_states = _read_repo(repo, since)
         notes: list[str] = []
         if read_problem:
@@ -2602,10 +3133,27 @@ def build_packet(
             }
             roadmap, note, roadmap_failed = _roadmap_section(
                 root, config, repo, moment.date(), watch.read_for(repo),
-                issue_states,
+                issue_states, stamp,
             )
             if roadmap is not None:
                 section["roadmap"] = roadmap
+                # The run stamp (issue #875): a fresh
+                # derivation's stamp is born this run (a
+                # reused one already carries its birth run),
+                # and the section as built here — before any
+                # notes attach — is the stamp the next run
+                # may stand on.
+                entry = roadmap.get("stamp")
+                if isinstance(entry, dict):
+                    if entry.get("run_at") is None:
+                        entry["run_at"] = _iso(moment)
+                    if entry.get("reused"):
+                        reused_repos.append(repo)
+                    fresh_stamp = _stamp_from_section(
+                        section, issue_states, moment
+                    )
+                    if fresh_stamp is not None:
+                        pending_stamps[repo] = fresh_stamp
             if note:
                 notes.append(note)
             if roadmap_failed:
@@ -2617,27 +3165,7 @@ def build_packet(
                     "from GitHub (read: github), so the entry is "
                     "unnecessary while that source stands"
                 )
-            issues = section["issues"]
-            prs = section["prs"]
-            summary = (
-                f"{repo}: {issues['new_count']} new issue(s), "
-                f"{issues['closed_count']} closed, "
-                f"{issues['remaining_open']} open; "
-                f"{prs['merged_count']} PR(s) merged, "
-                f"{prs['open_count']} open"
-            )
-            if "roadmap" in section:
-                rm = section["roadmap"]
-                summary += f"; roadmap {rm['done']} of {rm['total']} done ({rm['percent']}%)"
-                if "github" in rm:
-                    summary += f" — {_github_words(rm['github'])}"
-                elif "checkout" in rm:
-                    summary += f" — {_provenance_words(rm['checkout'])}"
-                if "derivation" in rm:
-                    summary += f"; {_derivation_words(rm['derivation'])}"
-            if since is None:
-                summary += " (first packet for this requester: baseline set, deltas count from this run)"
-            lines.append(summary + ".")
+            lines.append(_repo_summary_line(repo, section, since) + ".")
             if roadmap_failed:
                 lines.append(
                     f"{repo}: its roadmap read from GitHub failed, "
@@ -2731,6 +3259,7 @@ def build_packet(
         "read": len(read_ok),
         "failed": len(failed),
         "mode": watch.mode,
+        "stamps_reused": len(reused_repos),
     }
     if dry_run:
         lines.append("dry run: the packet was built but nothing was written — no packet file, no watermark movement.")
@@ -2777,8 +3306,16 @@ def build_packet(
                     "percent": roadmap["percent"],
                 }
         memory[watch.requester] = remembered
+        # The run stamps save in the same write (issue #875):
+        # each advancing repo's fresh stamp replaces its old
+        # one; a repo that did not advance keeps its stamp,
+        # like its watermark and its remembered figures.
+        if pending_stamps:
+            per_stamps = dict(stamps.get(watch.requester, {}))
+            per_stamps.update(pending_stamps)
+            stamps[watch.requester] = per_stamps
         try:
-            save_state(root, marks, memory)
+            save_state(root, marks, memory, stamps)
         except OSError as exc:
             lines.append(
                 f"the packet was written to {out_path}, but the "
