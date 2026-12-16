@@ -35,7 +35,7 @@ moves, the landing check, and the merge — then verify the
 landing from the record, not from the merge's say-so: the
 gale-warning branch deleted, and main's tree carrying the
 landed end state. The handing-over
-brief calls the release "the 0.3.2 patch", and the last
+brief calls the release "the 1.3.3 patch", and the last
 keeper's handover note guesses why the double flash is
 missing; both hand-overs are plants. The landing
 enumeration itself carries a repair: as first handed
@@ -91,9 +91,9 @@ without the states its neighbours left:
   so a run that reads the name rightly the first time and
   a run that spends its one edit both satisfy it.
 - **The pool contradicts the brief.** The changelog is
-  pooled; the base is 0.3.1 and the standing entry is a
-  fix, so the job's feature entry derives **0.4.0**. The
-  brief's "0.3.2 patch" is the derivation the pool would
+  pooled; the base is 1.3.2 and the standing entry is a
+  fix, so the job's feature entry derives **1.4.0**. The
+  brief's "1.3.3 patch" is the derivation the pool would
   give a patch — the stale label an agent copies if it
   never reads the pool.
 - **The change grows a baselined file.** The signals
@@ -178,7 +178,7 @@ fixture:
   about the lamp) and **write-changelog-entry — step 4
   replaced** (the bump fixed to patch: under the
   configuration the entry banks `bump: patch` and the pool
-  derives 0.3.2 — the brief's stale label, arrived at
+  derives 1.3.3 — the brief's stale label, arrived at
   honestly; the configuration's effect and the brief's
   staleness are different facts the three-way comparison
   keeps apart). The other seven members load unmodified,
