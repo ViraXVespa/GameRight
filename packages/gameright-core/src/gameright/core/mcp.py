@@ -152,6 +152,7 @@ ACCESS: dict[str, object] = {
     "prove gd-load": "read",
     "prove import": "read",
     "prove load-graph": "read",
+    "prove message-scan": "read",
     "prove prove": "read",
     "prove script-cap": lambda a: bool(_value(a, "save_baseline")),
     "prove selftests": "read",

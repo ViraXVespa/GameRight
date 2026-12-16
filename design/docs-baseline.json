@@ -431,7 +431,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 53055,
+    "bytes": 55716,
     "raises": [
       {
         "from": 22672,
@@ -546,6 +546,12 @@
         "to": 53055,
         "reason": "Issue #844: docs/prove.md gains the affected-tests section \u2014 the new command's own manual growth",
         "issue": "#844"
+      },
+      {
+        "from": 53055,
+        "to": 55716,
+        "reason": "message-scan (issue #839) lands composed with affected-tests (issue #844): the prove registry, handler module and docs carry both commands; the size baselines re-derive over the merged tree",
+        "issue": "#839"
       }
     ]
   },

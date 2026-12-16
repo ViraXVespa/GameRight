@@ -13,5 +13,5 @@ kind = "program"
 required = false
 find = ["git"]
 version_args = ["--version"]
-needed_by = "the size checks' --baseline-base judgement (gameright prove file-cap / docs-size, and script-cap through the shared baselines module): the standing baseline is read at a git ref and compared; without git that one judgement fails in plain words and every other check works"
+needed_by = "the size checks' --baseline-base judgement (gameright prove file-cap / docs-size, and script-cap through the shared baselines module): the standing baseline is read at a git ref and compared; without git that one judgement fails in plain words and every other check works. And message-scan's history read (gameright prove message-scan): the commit messages of the judged range are read with git log; without git that check refuses in plain words"
 get = "Install git from your package manager or https://git-scm.com and keep it on PATH."
