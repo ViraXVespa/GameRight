@@ -508,29 +508,35 @@
     "bytes": 22055
   },
  {
-  "path": "packages/gameright-core/src/gameright/core/flowcheck.py",
-  "bytes": 48527,
-  "raises": [
-   {
-    "from": null,
-    "to": 33444,
-    "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
-    "issue": "#552"
-   },
-   {
-    "from": 33444,
-    "to": 41602,
-    "reason": "Issue #552 S2: flowcheck.py grows by the experiment-descriptor machinery (parser, application read, handler wiring); test_flowstore.py is the slice's new suite",
-    "issue": "#552"
-   },
-   {
-    "from": 41602,
-    "to": 48527,
-    "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery; definitions.py and mcp.py grow by the flow gather registration and its write classification; the surface pins in test_flowcheck.py and test_federation.py move to the four-command flow group; the run record stands at flow-runs/ at the tree root, outside the assembly builder's design-documents sweep. Re-banked on the merged tree after origin/main moved (#578, #587, #520 landed)",
-    "issue": "#552"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/flowcheck.py",
+    "bytes": 50959,
+    "raises": [
+      {
+        "from": null,
+        "to": 33444,
+        "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
+        "issue": "#552"
+      },
+      {
+        "from": 33444,
+        "to": 41602,
+        "reason": "Issue #552 S2: flowcheck.py grows by the experiment-descriptor machinery (parser, application read, handler wiring); test_flowstore.py is the slice's new suite",
+        "issue": "#552"
+      },
+      {
+        "from": 41602,
+        "to": 48527,
+        "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery; definitions.py and mcp.py grow by the flow gather registration and its write classification; the surface pins in test_flowcheck.py and test_federation.py move to the four-command flow group; the run record stands at flow-runs/ at the tree root, outside the assembly builder's design-documents sweep. Re-banked on the merged tree after origin/main moved (#578, #587, #520 landed)",
+        "issue": "#552"
+      },
+      {
+        "from": 48527,
+        "to": 50959,
+        "reason": "the stop-routing build's own growth: the new flowstops module and its suite, flowcheck's integration, and the flow and credits pages",
+        "issue": "#749"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/flowprove.py",
   "bytes": 43628,
@@ -603,6 +609,18 @@
    }
   ]
  },
+ {
+    "path": "packages/gameright-core/src/gameright/core/flowstops.py",
+    "bytes": 18698,
+    "raises": [
+      {
+        "from": null,
+        "to": 18698,
+        "reason": "the stop-routing build's own growth: the new flowstops module and its suite, flowcheck's integration, and the flow and credits pages",
+        "issue": "#749"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/src/gameright/core/found.py",
     "bytes": 64319,
@@ -1944,6 +1962,18 @@
   ]
  },
  {
+    "path": "packages/gameright-core/tests/test_flowstops.py",
+    "bytes": 14004,
+    "raises": [
+      {
+        "from": null,
+        "to": 14004,
+        "reason": "the stop-routing build's own growth: the new flowstops module and its suite, flowcheck's integration, and the flow and credits pages",
+        "issue": "#749"
+      }
+    ]
+  },
+ {
   "path": "packages/gameright-core/tests/test_flowstore.py",
   "bytes": 18112,
   "raises": [
@@ -3094,29 +3124,41 @@
   ]
  },
  {
-  "path": "packages/gameright-prove/src/gameright/prove/caseledger.py",
-  "bytes": 11919,
-  "raises": [
-   {
-    "from": null,
-    "to": 11919,
-    "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
-    "issue": "#545"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/src/gameright/prove/caseledger.py",
+    "bytes": 11919,
+    "raises": [
+      {
+        "from": null,
+        "to": 11919,
+        "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
+        "issue": "#545"
+      },
+      {
+        "from": 11919,
+        "to": 13225,
+        "reason": "prove selection discipline (issue #747) on the tree merged with the component tier (issue #748): baselines re-derived over the merged tree",
+        "issue": "#747"
+      }
+    ]
+  },
  {
-  "path": "packages/gameright-prove/src/gameright/prove/caserunner.py",
-  "bytes": 10466,
-  "raises": [
-   {
-    "from": null,
-    "to": 10466,
-    "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
-    "issue": "#545"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/src/gameright/prove/caserunner.py",
+    "bytes": 10466,
+    "raises": [
+      {
+        "from": null,
+        "to": 10466,
+        "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
+        "issue": "#545"
+      },
+      {
+        "from": 10466,
+        "to": 15670,
+        "reason": "prove selection discipline (issue #747) on the tree merged with the component tier (issue #748): baselines re-derived over the merged tree",
+        "issue": "#747"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-prove/src/gameright/prove/cases.py",
   "bytes": 20202,
@@ -3250,6 +3292,12 @@
         "to": 19766,
         "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
         "issue": "#748"
+      },
+      {
+        "from": 19766,
+        "to": 25776,
+        "reason": "prove selection discipline (issue #747) on the tree merged with the component tier (issue #748): baselines re-derived over the merged tree",
+        "issue": "#747"
       }
     ]
   },
@@ -3380,6 +3428,12 @@
         "to": 19505,
         "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
         "issue": "#748"
+      },
+      {
+        "from": 19505,
+        "to": 20321,
+        "reason": "prove selection discipline (issue #747) on the tree merged with the component tier (issue #748): baselines re-derived over the merged tree",
+        "issue": "#747"
       }
     ]
   },
@@ -3398,6 +3452,12 @@
         "to": 19988,
         "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
         "issue": "#748"
+      },
+      {
+        "from": 19988,
+        "to": 20632,
+        "reason": "prove selection discipline (issue #747) on the tree merged with the component tier (issue #748): baselines re-derived over the merged tree",
+        "issue": "#747"
       }
     ]
   },
@@ -3426,17 +3486,23 @@
   ]
  },
  {
-  "path": "packages/gameright-prove/tests/test_casederive.py",
-  "bytes": 11075,
-  "raises": [
-   {
-    "from": null,
-    "to": 11075,
-    "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
-    "issue": "#545"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/tests/test_casederive.py",
+    "bytes": 11075,
+    "raises": [
+      {
+        "from": null,
+        "to": 11075,
+        "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
+        "issue": "#545"
+      },
+      {
+        "from": 11075,
+        "to": 11628,
+        "reason": "prove selection discipline (issue #747) on the tree merged with the component tier (issue #748): baselines re-derived over the merged tree",
+        "issue": "#747"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-prove/tests/test_cases.py",
   "bytes": 17874,
