@@ -431,7 +431,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 55716,
+    "bytes": 56231,
     "raises": [
       {
         "from": 22672,
@@ -552,6 +552,12 @@
         "to": 55716,
         "reason": "message-scan (issue #839) lands composed with affected-tests (issue #844): the prove registry, handler module and docs carry both commands; the size baselines re-derive over the merged tree",
         "issue": "#839"
+      },
+      {
+        "from": 55716,
+        "to": 56231,
+        "reason": "issue #901: the --emit-ci provenance discipline is documented where the command's modes are described; docs/prove.md grows by the change's own words",
+        "issue": "#901"
       }
     ]
   },

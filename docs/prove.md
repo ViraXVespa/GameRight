@@ -696,6 +696,15 @@ gameright prove affected-tests [--root <tree>] [--base <ref> | --files <a,b,...>
   Actions workflow (the affected job plus one gated job per
   declared guard) an adopter's CI runs instead of a copied
   selector.
+- **The generated workflow carries its provenance:** every
+  job it emits installs the latest published gameright at
+  run time, names the build it resolved on its face, and
+  asks that build whether it carries the selection command
+  before running it. A build predating the command stands
+  the job down named and green — the installed build, the
+  missing command, and the reason on the job's face — and
+  the job activates itself on the first run whose installed
+  release carries the command (issue #901).
 
 ## Caption correspondence: `gameright prove caption-correspondence`
 
