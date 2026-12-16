@@ -376,7 +376,13 @@ def prove_diff(
         if script_cap is None:
             run("script-cap", _godot_missing("script-cap"))
         else:
-            run("script-cap", script_cap(root, baseline_base=_base_for("script-cap")))
+            _sc_base = _base_for("script-cap")
+            run(
+                "script-cap",
+                script_cap(root, baseline_base=_sc_base)
+                if _sc_base is not None
+                else script_cap(root),
+            )
     if _selected("gd-load", has_gd) and gates:
         gd_load = _godot_tool("gameright.godot.gates", "gd_load")
         if gd_load is None:
@@ -387,14 +393,23 @@ def prove_diff(
                 gd_load(root, base=range_spec, timeout=timeout),
             )
     if _selected("file-cap", has_cap):
-        run("file-cap", file_cap(root, baseline_base=_base_for("file-cap")))
+        _fc_base = _base_for("file-cap")
+        run(
+            "file-cap",
+            file_cap(root, baseline_base=_fc_base)
+            if _fc_base is not None
+            else file_cap(root),
+        )
     if _selected("load-graph", has_docs):
         run("load-graph", load_graph(root))
     if _selected("docs-size", has_docs):
         if rules is None:
+            _ds_base = _base_for("docs-size")
             run(
                 "docs-size",
-                docs_size(root, baseline_base=_base_for("docs-size")),
+                docs_size(root, baseline_base=_ds_base)
+                if _ds_base is not None
+                else docs_size(root),
             )
         else:
             entry = rules["docs-size"]
@@ -405,7 +420,11 @@ def prove_diff(
                     limit=entry["limit"],
                     tiers=entry["tiers"],
                     components=entry["components"],
-                    baseline_base=_base_for("docs-size"),
+                    **(
+                        {"baseline_base": _base_for("docs-size")}
+                        if _base_for("docs-size") is not None
+                        else {}
+                    ),
                 ),
             )
     if _selected("contracts", tools_trigger):

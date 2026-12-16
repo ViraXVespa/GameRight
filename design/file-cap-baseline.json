@@ -3411,7 +3411,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
-    "bytes": 26691,
+    "bytes": 27237,
     "raises": [
       {
         "from": 12726,
@@ -3446,6 +3446,12 @@
       {
         "from": 25776,
         "to": 26691,
+        "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
+        "issue": "#828"
+      },
+      {
+        "from": 26691,
+        "to": 27237,
         "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
         "issue": "#828"
       }
