@@ -702,6 +702,12 @@
         "to": 64319,
         "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
         "issue": "#748"
+      },
+      {
+        "from": 64319,
+        "to": 64987,
+        "reason": "Issue #832: the never-raises decode repair grows found.py by its replacement-decoding contract and test_found.py by the regression tests pinning it",
+        "issue": "#832"
       }
     ]
   },
@@ -725,7 +731,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 37457,
+    "bytes": 37530,
     "raises": [
       {
         "from": 31698,
@@ -948,6 +954,12 @@
         "to": 37457,
         "reason": "the opposite-route review build on the merged tree: the flow review command beside the landing queue's watch queue, its module and tests banked against the new main",
         "issue": "#746"
+      },
+      {
+        "from": 37457,
+        "to": 37530,
+        "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
+        "issue": "#836"
       }
     ]
   },
@@ -2095,7 +2107,15 @@
  },
  {
     "path": "packages/gameright-core/tests/test_found.py",
-    "bytes": 37498
+    "bytes": 37498,
+    "raises": [
+      {
+        "from": 37498,
+        "to": 40767,
+        "reason": "Issue #832: the never-raises decode repair grows found.py by its replacement-decoding contract and test_found.py by the regression tests pinning it",
+        "issue": "#832"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/tests/test_generate.py",
@@ -2667,7 +2687,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
-    "bytes": 17052,
+    "bytes": 17488,
     "raises": [
       {
         "from": 14614,
@@ -2698,6 +2718,12 @@
         "to": 17052,
         "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
         "issue": "#757"
+      },
+      {
+        "from": 17052,
+        "to": 17488,
+        "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
+        "issue": "#836"
       }
     ]
   },
@@ -2711,7 +2737,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 203612,
+    "bytes": 215990,
     "raises": [
       {
         "from": 177294,
@@ -2748,6 +2774,12 @@
         "to": 203612,
         "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
         "issue": "#757"
+      },
+      {
+        "from": 203612,
+        "to": 215990,
+        "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
+        "issue": "#836"
       }
     ]
   },
@@ -2815,7 +2847,7 @@
   },
  {
     "path": "packages/gameright-doc/tests/test_roadmap.py",
-    "bytes": 131821,
+    "bytes": 132857,
     "raises": [
       {
         "from": 107507,
@@ -2846,6 +2878,12 @@
         "to": 131821,
         "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
         "issue": "#757"
+      },
+      {
+        "from": 131821,
+        "to": 132857,
+        "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
+        "issue": "#836"
       }
     ]
   },
@@ -2874,6 +2912,18 @@
  {
     "path": "packages/gameright-doc/tests/test_roadmap_labels.py",
     "bytes": 16208
+  },
+ {
+    "path": "packages/gameright-doc/tests/test_roadmap_milestones.py",
+    "bytes": 16122,
+    "raises": [
+      {
+        "from": null,
+        "to": 16122,
+        "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
+        "issue": "#836"
+      }
+    ]
   },
  {
     "path": "packages/gameright-doc/tests/test_roadmap_packet_parity.py",
