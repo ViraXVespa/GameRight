@@ -272,6 +272,40 @@ jobs:
         run: |
           gameright prove file-cap --root .
 
+  floor-check:
+    if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Restore the pip download cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-gameright-${{ github.run_id }}
+          restore-keys: |
+            pip-${{ runner.os }}-gameright-
+      - name: Install gameright (latest)
+        run: |
+          python3 -m pip install gameright
+      - name: Report the installed gameright version
+        run: |
+          resolved="$(python3 -m pip show gameright | grep '^Version:' | cut -d ' ' -f 2)"
+          if [ -z "$resolved" ]; then
+            echo "The installed gameright version could not be named, so this run proves against nothing it can cite." >&2
+            exit 1
+          fi
+          echo "gameright $resolved — the latest published release, resolved at run time"
+          {
+            echo "## gameright $resolved"
+            echo "This job installed the latest published gameright at run time and proves against $resolved (issue #392: provenance replaces the pin)."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Check the language-version floors
+        run: |
+          gameright prove floor-check --root .
+
   script-cap:
     if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest

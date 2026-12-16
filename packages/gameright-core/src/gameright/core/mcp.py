@@ -149,6 +149,7 @@ ACCESS: dict[str, object] = {
     "prove dupes": "read",
     "prove extract": "read",
     "prove file-cap": lambda a: bool(_value(a, "save_baseline")),
+    "prove floor-check": "read",  # judges declared floors; writes nothing
     "prove gd-load": "read",
     "prove import": "read",
     "prove load-graph": "read",
