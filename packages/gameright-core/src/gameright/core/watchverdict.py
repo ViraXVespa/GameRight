@@ -629,21 +629,31 @@ def apply_check_runs(
     pull-request read for the same PR, when the desk
     saved one — notes its mergeable fact before the
     groups judge, so the condition rides this path
-    exactly as it rides the webhook path."""
+    exactly as it rides the webhook path. A run
+    carrying no head sha of its own — the connector's
+    reduced read is that shape — groups under the PR
+    read's head sha when one stands beside the read:
+    the restoration lives here, in the machinery, not
+    in each consumer of the fallback path. Runs with
+    a sha keep their own grouping untouched, and a
+    read with neither run shas nor a PR read settles
+    nothing, as before."""
     entry = find_registration(state, repo, pr)
     if entry is None:
         return []
+    beside_sha = ""
     if isinstance(pr_read, dict):
         pr_obj = pr_read.get("pull_request")
         if not isinstance(pr_obj, dict):
             pr_obj = pr_read
         fact_sha = ((pr_obj.get("head") or {}).get("sha")) or ""
+        beside_sha = fact_sha
         note_mergeable(state, repo, pr, mergeable_from_pr(pr_obj), fact_sha)
     groups: dict[str, list[dict]] = {}
     for run in payload.get("check_runs") or []:
         fact = {k: run.get(k) or "" for k in ("name", "status")}
         fact["conclusion"] = run.get("conclusion")
-        groups.setdefault(run.get("head_sha") or "", []).append(fact)
+        groups.setdefault(run.get("head_sha") or beside_sha, []).append(fact)
     events = []
     for sha, runs in groups.items():
         if not sha:
