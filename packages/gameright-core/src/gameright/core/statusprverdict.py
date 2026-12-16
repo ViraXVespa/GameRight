@@ -21,8 +21,24 @@ _GREEN = GREEN_CONCLUSIONS
 _MERGEABLE_STATES = ("clean", "unstable", "behind", "blocked", "has_hooks")
 
 
+def _describe(fact: dict) -> str:
+    """One judged run's identity, as the verdict
+    names it: the job's name with its run and suite
+    where the read carries them."""
+    text = fact["name"]
+    if fact.get("run_id") is not None:
+        text += f" (run {fact['run_id']}"
+        if fact.get("suite") is not None:
+            text += f", suite {fact['suite']}"
+        text += ")"
+    elif fact.get("suite") is not None:
+        text += f" (suite {fact['suite']})"
+    return text
+
+
 def merge_verdict(kept: list[dict], pr: dict | None,
-                  scan_lines=None, scan_fields=None) -> Found:
+                  scan_lines=None, scan_fields=None,
+                  contests=None) -> Found:
     if pr is not None and pr["state"] == "closed":
         # Closed without a merge instant (the merged
         # case is the landing verdict, judged before
@@ -37,6 +53,10 @@ def merge_verdict(kept: list[dict], pr: dict | None,
             + list(scan_lines or []),
             status="FAIL",
             fields={"state": "closed-unmerged", "runs": len(kept),
+                    "judged_runs": [_describe(fact) for fact in kept],
+                    "contested": sorted(
+                        contest["name"] for contest in (contests or [])
+                    ),
                     **(scan_fields or {})},
         )
     lines: list[str] = []
@@ -52,6 +72,10 @@ def merge_verdict(kept: list[dict], pr: dict | None,
         "settled": len(settled),
         "outstanding": len(outstanding),
         "failing": sorted(fact["name"] for fact in failing),
+        "judged_runs": [_describe(fact) for fact in kept],
+        "contested": sorted(
+            contest["name"] for contest in (contests or [])
+        ),
     }
     if pr is not None:
         fields["mergeable_state"] = pr["mergeable_state"]
@@ -87,6 +111,28 @@ def merge_verdict(kept: list[dict], pr: dict | None,
             f"PR verify: all {len(settled)} kept run(s) stand "
             "settled and green (success, or skipped/neutral by the "
             "workflow's own design)."
+        )
+    # The dual-event contests (issue #865): a name
+    # whose suites disagreed, judged on the failing
+    # run with the green run set aside — each contest
+    # names the judged run(s) and the set-aside
+    # run(s), so the read shows what it judged.
+    for contest in contests or []:
+        judged = ", ".join(
+            f"{_describe(fact)} ({fact['conclusion'] or fact['status']})"
+            for fact in contest["judged"]
+        )
+        aside = ", ".join(
+            f"{_describe(fact)} ({fact['conclusion'] or fact['status']})"
+            for fact in contest["aside"]
+        )
+        lines.append(
+            f"PR verify: '{contest['name']}' stands in more than "
+            f"one check suite on this head and the suites "
+            f"disagree — the verdict judges {judged}; set aside: "
+            f"{aside}. Where clusters disagree a failure "
+            f"dominates: the newest cluster alone never carries "
+            f"a name over a failure standing in another suite."
         )
     if pr is not None and pr["head_sha"] and kept:
         shas = {fact["head_sha"] for fact in kept if fact["head_sha"]}

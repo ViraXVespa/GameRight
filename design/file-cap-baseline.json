@@ -313,7 +313,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 95095,
+    "bytes": 95091,
     "raises": [
       {
         "from": 35011,
@@ -1459,6 +1459,18 @@
    }
   ]
  },
+ {
+    "path": "packages/gameright-core/src/gameright/core/statusprverdict.py",
+    "bytes": 11878,
+    "raises": [
+      {
+        "from": null,
+        "to": 11878,
+        "reason": "status pr-verify dual-event judging (issue #865): statusprverdict.py and its test file grow over the file-cap band with the per-suite cluster rule and its witnesses; definitions.py shrinks under the tightened pr-verify help",
+        "issue": "#865"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/statusreceipts.py",
   "bytes": 25535,
@@ -2641,6 +2653,18 @@
    }
   ]
  },
+ {
+    "path": "packages/gameright-core/tests/test_statusprverify.py",
+    "bytes": 15005,
+    "raises": [
+      {
+        "from": null,
+        "to": 15005,
+        "reason": "status pr-verify dual-event judging (issue #865): statusprverdict.py and its test file grow over the file-cap band with the per-suite cluster rule and its witnesses; definitions.py shrinks under the tightened pr-verify help",
+        "issue": "#865"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_statusreceipts.py",
   "bytes": 16524,
