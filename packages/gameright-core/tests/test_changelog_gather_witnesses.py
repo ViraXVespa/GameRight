@@ -225,7 +225,7 @@ class CorrectionShapeTests(unittest.TestCase):
                 self._classify(
                     r, "bump: patch\nship: no\nkind: fixed\n\nA small fix.\n"
                 )
-                write_entry(r, "0.4.0-new.md", MINOR)
+                write_entry(r, "0.7.0-new.md", MINOR)
 
             branch_change(root, change)
             verdict = check_against(root)
@@ -253,7 +253,7 @@ class CorrectionShapeTests(unittest.TestCase):
                     r,
                     "bump: patch\nship: no\nkind: fixed\n\nA rewritten summary.\n",
                 )
-                write_entry(r, "0.4.0-new.md", MINOR)
+                write_entry(r, "0.7.0-new.md", MINOR)
 
             branch_change(root, change)
             verdict = check_against(root)
