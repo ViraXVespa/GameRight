@@ -467,6 +467,11 @@ class ChangeSet:
     pending_entry_texts: dict[str, str] = field(default_factory=dict)  # the
     # new tree's raw texts by name, for the entry paths the diff adds or
     # modifies — read from the tree whether or not the entry parses
+    standing_problems: list[str] = field(default_factory=list)  # the
+    # standing pool's parse problems under the standing-record
+    # tolerance, gathered with the pool (issue #872): findings about
+    # the corpus, which the landed-tree surfaces judge — a change's
+    # verdict never inherits them
 
 
 @dataclass
@@ -1364,9 +1369,51 @@ def gather_changeset(
     # The pool is loaded under it, so a versionless working name is
     # an entry only where the mode gives it meaning (#655).
     derivation, mode_problem = read_mode(unreleased.parent)
-    pending, problems = load_entries(unreleased, derivation)
+    # The gather loads the pool under two jurisdictions (issue
+    # #872). The corpus the verdict derives over is read under
+    # the standing-record tolerance — the read _base_pool gives
+    # the base side — so a standing entry written before a header
+    # existed STANDS in the pool (kind None) instead of dropping
+    # out of the parsed projection. The strict load is taken too,
+    # for its problems alone: a problem the strict load names for
+    # an entry the change itself writes seeds the verdict, as it
+    # always has; a problem it names for any other entry is a
+    # finding about the standing corpus, carried separately as
+    # standing_problems — exactly what the landed-tree check (the
+    # strict load, on the tree where the corpus stands) would
+    # name, reported beside the verdict and never inherited into
+    # it. A strictness change therefore binds the entries written
+    # after it lands; the corpus it lands over is judged where it
+    # stands, not retroactively in every open change.
+    pending, _tolerant_problems = load_entries(
+        unreleased, derivation, require_kind=False
+    )
+    strict_entries, strict_problems = load_entries(unreleased, derivation)
+    own_names = {
+        path.rsplit("/", 1)[-1]
+        for status, path in entry_pairs
+        if status in ("A", "M")
+    } - {"README.md"}
+
+    def _own_problem(problem: str) -> bool:
+        return any(problem.startswith(f"{name}:") for name in own_names)
+
+    problems = [p for p in strict_problems if _own_problem(p)]
+    standing_problems = [p for p in strict_problems if not _own_problem(p)]
     if mode_problem:
         problems.append(mode_problem)
+    if own_names:
+        # The change's own entries stand in the pool as their
+        # strict parses (the tolerant read of a kind-less own
+        # entry must not soften what the verdict derives over),
+        # and an own entry the strict load refused does not stand
+        # at all — its problem above already speaks for it.
+        strict_by_name = {entry.name: entry for entry in strict_entries}
+        pending = [
+            strict_by_name.get(entry.name, entry)
+            for entry in pending
+            if entry.name not in own_names or entry.name in strict_by_name
+        ]
     diff_added = {
         path.rsplit("/", 1)[-1]
         for status, path in pairs
@@ -1494,6 +1541,7 @@ def gather_changeset(
         other_paths=other_paths,
         base_entry_texts=base_entry_texts,
         pending_entry_texts=pending_entry_texts,
+        standing_problems=standing_problems,
     )
 
 
@@ -1988,7 +2036,14 @@ def changelog(ctx) -> tuple[str, dict]:
             )
     for problem in verdict.problems:
         ctx.out.line(f"problem: {problem}")
+    for problem in cs.standing_problems:
+        # The standing pool's health is a finding beside the
+        # verdict, never a part of it (issue #872): the landed-tree
+        # check (this command with no diff) is where it is judged.
+        ctx.out.line(f"standing: {problem}")
     fields: dict = {"action": "check", "mode": verdict.mode, "derivation": cs.derivation}
+    if cs.standing_problems:
+        fields["standing_problems"] = len(cs.standing_problems)
     if verdict.positions:
         fields["positions"] = ",".join(
             f"{name}={position}"
