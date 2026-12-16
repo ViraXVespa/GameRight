@@ -40,8 +40,9 @@ The workflow fires on pull_request, push, and manual dispatch
 (issue #334): a direct push to the default branch would
 otherwise land with no checks at all — the hole the audit
 found in this repo's own hand-written CI. The jobs sort by
-guard: the diff-driven jobs (changelog, prove) need a PR base
-ref, so they run on pull_request only; the plain tree checks
+guard: the diff-driven jobs (changelog, prove,
+affected-tests) need a PR base ref, so they run on
+pull_request only; the plain tree checks
 carry the auto-render workflow's default-branch guard, so a
 default-branch push runs them while a PR-branch push —
 already covered by the pull_request runs — does not pay twice.
@@ -74,8 +75,9 @@ check run with the skipped conclusion — instead of the
 check, so its green reads as a skip, not a pass; every
 later step carries the gate's condition. The diff-driven
 jobs are never gated: the changelog check is diff-scoped
-by its own tooling, and the prove umbrella is itself the
-selection. Where any job is gated the workflow carries a
+by its own tooling, and the prove umbrella and
+affected-test selection are themselves selections. Where
+any job is gated the workflow carries a
 concurrency block in the consumer's idiom — a PR's
 superseded runs cancel, pushes to the default branch
 never do — because gated jobs answer run for every
@@ -133,7 +135,7 @@ SURFACE_ORDER = (
     "benchmark-summaries",
     "contracts", "load-graph", "routes", "claims", "decisions",
     "gates", "tasks", "file-cap", "script-cap", "deps", "prove",
-    "workflows",
+    "affected-tests", "workflows",
 )
 
 # Surfaces detected and reported but deliberately given no job.
@@ -595,6 +597,57 @@ def _prove_job(
     ]
 
 
+def _affected_tests_job(form: CoupledForm | None = None) -> list[str]:
+    # The prove job's shape, for the selection command
+    # (issues #844, #868): the selection is diff-driven, so
+    # the job reads the change set against the base ref and
+    # runs the tests the selection names. The command takes
+    # the base as a single ref — its own read diffs
+    # {base}...HEAD — so the step names the fetched base
+    # the prove job's shape already stands on. No second
+    # step past the run: the registry-divergence fallback's
+    # premise is the umbrella's published judge, and this
+    # job's verdict is the test run itself.
+    #
+    # The coupled form (issue #806) takes the consumer's
+    # standing shape, like the prove job's: the full
+    # checkout (the selection's diff is a genuine read of
+    # git history), the base ref read directly, pull
+    # requests only.
+    if form is not None:
+        return [
+            "  affected-tests:",
+            "    if: github.event_name == 'pull_request'",
+            "    # Full history on purpose: the selection reads",
+            "    # the change set as a three-dot diff against",
+            "    # origin/<base ref> — a genuine read of git",
+            "    # history, so this job keeps the full checkout.",
+            "    # No guard gate: the selection is itself the",
+            "    # selection.",
+            *_job_setup_steps(form, full_history=True),
+            "      - name: Run the affected tests",
+            "        env:",
+            "          BASE_REF: origin/${{ github.base_ref }}",
+            *_run_lines(
+                "gameright prove affected-tests --root . "
+                '--base "$BASE_REF" --pr --run'
+            ),
+        ]
+    return [
+        "  affected-tests:",
+        "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
+        *_job_setup_steps(),
+        *_fetch_base_step(with_tags=False),
+        "      - name: Run the affected tests",
+        "        env:",
+        "          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}",
+        *_run_lines(
+            "gameright prove affected-tests --root . "
+            '--base "$BASE_REF" --pr --run'
+        ),
+    ]
+
+
 # The plain jobs: surface key -> (job, step name, command,
 # board read). A board-read job's check reads the board
 # through `gh` — the roadmap check, whose derivation reads
@@ -673,6 +726,7 @@ SURFACE_TOOLSETS = {
     "file-cap": "gameright-prove",
     "script-cap": "gameright-godot",
     "prove": "gameright-prove",
+    "affected-tests": "gameright-prove",
 }
 
 
@@ -680,11 +734,13 @@ def surface_command(key: str) -> str:
     """The command a job surface's job runs, without its
     tree arguments — the denomination the generation-time
     words name. The plain jobs carry theirs in _PLAIN_JOBS;
-    the two diff-driven jobs name theirs here."""
+    the diff-driven jobs name theirs here."""
     if key in _PLAIN_JOBS:
         return _PLAIN_JOBS[key][2].partition(" --")[0]
     if key == "changelog":
         return "gameright doc changelog check"
+    if key == "affected-tests":
+        return "gameright prove affected-tests"
     return "gameright prove prove"
 
 
@@ -783,7 +839,8 @@ GUARDED_HEADER = [
     "# companion check run — so its green reads as a skip, not a",
     "# pass (issue #806). The diff-driven jobs are never gated:",
     "# the changelog check is diff-scoped by its own tooling, and",
-    "# the prove umbrella is itself the selection.",
+    "# the prove umbrella and affected-test selection are",
+    "# themselves selections.",
 ]
 
 # The concurrency block a gated workflow carries, in the
@@ -894,6 +951,8 @@ def render_workflow(
             lines += _prove_job(
                 form, _common_baseline_base(baseline_bases, surfaces)
             )
+        elif key == "affected-tests":
+            lines += _affected_tests_job(form)
         else:
             job, step_name, command, board_read = _PLAIN_JOBS[key]
             base = (
