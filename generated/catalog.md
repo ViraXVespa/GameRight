@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 152 commands · sha256: 3c91b85265c9d0b49ec141cda801ba750e9d7ee85035b734941655b6c75078d0
+Producer: gameright 0.3.2 · registry: 153 commands · sha256: b03e60ed7e14d1624991f0fa163800060bb38eb99c751cab9ec05e81fe6afa0c
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1126,6 +1126,15 @@ Arguments:
 - `--remove` (option, str) — Patch: comma-separated listed paths to remove from the row.
 - `--rename` (option, str) — Patch: comma-separated old=new path renames within the row.
 - `--dry-run` (flag) — Patch/sync: print what would change; write nothing.
+
+### `gameright doc drift`
+
+Restated-fact drift guard: judge the facts the tree declares in design/drift.toml — a value, a set, a byte-identical copy, or relative links, each restated in more than one home — and fail naming both statements and their homes when the restatements disagree.
+
+Arguments:
+
+- `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
+- `--file` (option, str) — Declarations file, relative to the root (default: design/drift.toml).
 
 ### `gameright doc mcp`
 
