@@ -1450,7 +1450,18 @@ class DriftReadTests(TreeCase):
         self.run_issues(gh)
         self.assertTrue(gh.calls)
         for call in gh.calls:
-            self.assertIn(call[:2], [("issue", "list"), ("issue", "view")])
+            if call[0] == "api":
+                # The milestone axis's one read (#836): the
+                # repo's milestone list, a GET with no write
+                # flags — a read, never a write.
+                self.assertIn("milestones?state=all", call[1])
+                self.assertNotIn("-X", call)
+                self.assertNotIn("-f", call)
+                self.assertNotIn("-F", call)
+            else:
+                self.assertIn(
+                    call[:2], [("issue", "list"), ("issue", "view")]
+                )
 
     def test_unclaimed_labelled_issue_drifts(self):
         gh = clean_gh()
@@ -1586,8 +1597,17 @@ class DriftReadTests(TreeCase):
             found = self.roadmap("issues")
         self.assertEqual(found.status, "PASS")
         self.assertEqual(found.fields["repo"], "Owner/Repo")
-        repos = {call[call.index("--repo") + 1] for call in gh.calls}
+        repos = {
+            call[call.index("--repo") + 1]
+            for call in gh.calls if "--repo" in call
+        }
         self.assertEqual(repos, {"Owner/Repo"})
+        # The milestone axis's read names the same repo in its
+        # api path instead of a --repo flag (#836).
+        api_paths = [call[1] for call in gh.calls if call[0] == "api"]
+        self.assertTrue(
+            all(p.startswith("repos/Owner/Repo/") for p in api_paths)
+        )
 
     def test_no_origin_and_no_repo_is_info(self):
         with mock.patch.object(
@@ -2224,17 +2244,23 @@ class McpSurfaceTests(unittest.TestCase):
     def test_read_write_split_per_action(self):
         registry, _server = self._server()
         command = registry.get("doc", "roadmap")
-        writes = {"init", "pillar", "milestone", "add", "set", "render", "sync"}
+        writes = {"init", "pillar", "milestone", "add", "set", "render", "sync", "milestones"}
         for action in roadmap_mod.ACTIONS:
             self.assertEqual(
                 mcp.command_writes(command, {"action": action}),
                 action in writes,
                 action,
             )
-        # sync's --dry-run is the one sync shape that only reads.
+        # sync's --dry-run is the one sync shape that only reads;
+        # the milestones adoption's --dry-run is the same shape.
         self.assertFalse(
             mcp.command_writes(
                 command, {"action": "sync", "dry_run": True}
+            )
+        )
+        self.assertFalse(
+            mcp.command_writes(
+                command, {"action": "milestones", "dry_run": True}
             )
         )
 
