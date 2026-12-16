@@ -97,7 +97,14 @@ on the tree never gets a job:
   touches, derived from the tree's own import graph, run
   under one verdict. A testless tree gets no job: the
   selection would select nothing on every change, a
-  vacuous green.
+  vacuous green. The published form's job carries a carry
+  probe (issue #897): the command stands in the tree ahead
+  of the release that carries it, and the job installs the
+  latest published build, so until that release publishes
+  the probe stands the job down with the reason named on
+  its face instead of letting the run die on argument
+  parsing; the first run whose installed release carries
+  the command runs the selection with no further change.
 
 A routes.yaml that is present but unreadable, or a code_roots /
 file_types declaration the readers refuse, is a problem in plain
