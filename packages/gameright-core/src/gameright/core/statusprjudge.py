@@ -13,6 +13,105 @@ from datetime import datetime
 from .found import Found
 from .statusprscan import scan_payload, scan_section
 from .statusprverdict import landing_verdict, merge_verdict
+from .watchverdict import GREEN_CONCLUSIONS
+
+
+def _settled(fact: dict) -> bool:
+    return fact["status"] == "completed"
+
+
+def _failing(fact: dict) -> bool:
+    return _settled(fact) and fact["conclusion"] not in GREEN_CONCLUSIONS
+
+
+def _judge_clusters(
+    facts: list[dict],
+) -> tuple[list[dict], list[dict]]:
+    """(kept runs, contests) over one read's facts.
+
+    The kept set is chosen per name in two steps.
+    Within one check suite, the newest cluster rules
+    as it always has: every run standing at the
+    suite's latest ``started_at`` for that name, so a
+    re-run inside a suite supersedes and duplicate
+    names in one second are each read. Across suites
+    the newest cluster alone is never the rule when
+    the suites disagree (issue #865): one head can
+    carry two Actions runs under different events —
+    a push run and a pull_request run on the same
+    commit — and the read carries no event field, so
+    where one suite's standing run for a name stands
+    settled and failing and another's stands green,
+    the failure dominates and the green run is set
+    aside, named in the contest. Where no suite
+    fails, the newest cluster across suites rules as
+    before; an unsettled suite beside a failure is
+    judged beside it, so the head reads as a wait,
+    never green over either."""
+    by_name: dict[str, list[dict]] = {}
+    for fact in facts:
+        by_name.setdefault(fact["name"], []).append(fact)
+    kept: list[dict] = []
+    contests: list[dict] = []
+    for name in sorted(by_name):
+        groups: dict[object, list[dict]] = {}
+        for fact in by_name[name]:
+            groups.setdefault(fact.get("suite"), []).append(fact)
+        standings: list[list[dict]] = []
+        for group in groups.values():
+            latest = None
+            for fact in group:
+                if fact["started"] is not None and (
+                    latest is None or fact["started"] > latest
+                ):
+                    latest = fact["started"]
+            standings.append(
+                [fact for fact in group if fact["started"] == latest]
+            )
+        if len(standings) == 1:
+            kept.extend(standings[0])
+            continue
+        failing_idx = {
+            i for i, s in enumerate(standings) if any(_failing(f) for f in s)
+        }
+        unsettled_idx = {
+            i
+            for i, s in enumerate(standings)
+            if any(not _settled(f) for f in s)
+        }
+        if failing_idx:
+            judged = [
+                fact
+                for i, s in enumerate(standings)
+                if i in failing_idx or i in unsettled_idx
+                for fact in s
+            ]
+            aside = [
+                fact
+                for i, s in enumerate(standings)
+                if i not in failing_idx and i not in unsettled_idx
+                for fact in s
+            ]
+            kept.extend(judged)
+            if aside:
+                contests.append(
+                    {"name": name, "judged": judged, "aside": aside}
+                )
+            continue
+        latest = None
+        for s in standings:
+            for fact in s:
+                if fact["started"] is not None and (
+                    latest is None or fact["started"] > latest
+                ):
+                    latest = fact["started"]
+        kept.extend(
+            fact
+            for s in standings
+            for fact in s
+            if fact["started"] == latest
+        )
+    return kept, contests
 
 
 def _parse_ts(value: object) -> datetime | None:
@@ -26,8 +125,11 @@ def _parse_ts(value: object) -> datetime | None:
         return None
 
 
-def check_facts(payload: object) -> tuple[list[dict] | None, str | None]:
-    """(kept runs, problem) for one check-runs read.
+def check_facts(
+    payload: object,
+) -> tuple[list[dict] | None, list[dict], str | None]:
+    """(kept runs, contests, problem) for one
+    check-runs read.
 
     The payload must be the canonical read's shape —
     a mapping with a ``check_runs`` list. Anything
@@ -35,15 +137,18 @@ def check_facts(payload: object) -> tuple[list[dict] | None, str | None]:
     payload (the refused route's shape: a ``state``
     and a ``statuses`` list, no ``check_runs``) is
     named as that route's answer, so the artifact is
-    recognisable on sight. Kept runs are the newest
-    cluster per name: every run standing at its
-    name's latest ``started_at``."""
+    recognisable on sight. Kept runs are chosen by
+    ``_judge_clusters``: the newest cluster per name
+    within a check suite, and across suites a settled
+    failure dominating a disagreeing green (issue
+    #865), with each such contest naming the judged
+    and set-aside runs."""
     if not isinstance(payload, dict):
-        return None, "the check-runs read is not the canonical read's shape (no object at its head)"
+        return None, [], "the check-runs read is not the canonical read's shape (no object at its head)"
     runs = payload.get("check_runs")
     if not isinstance(runs, list):
         if "statuses" in payload or "state" in payload:
-            return None, (
+            return None, [], (
                 "the check-runs read is a combined-status payload — "
                 "the refused route's shape: get_status is not part of "
                 "the route, and its answer (total_count 0 / \"pending\" "
@@ -51,7 +156,7 @@ def check_facts(payload: object) -> tuple[list[dict] | None, str | None]:
                 "instrument artifact, never evidence about a PR; "
                 "re-read through get_check_runs and re-run"
             )
-        return None, (
+        return None, [], (
             "the check-runs read carries no check_runs list — it is "
             "not the canonical read's shape; re-read through "
             "get_check_runs and re-run"
@@ -60,6 +165,7 @@ def check_facts(payload: object) -> tuple[list[dict] | None, str | None]:
     for run in runs:
         if not isinstance(run, dict):
             continue
+        suite = run.get("check_suite")
         facts.append(
             {
                 "name": str(run.get("name") or ""),
@@ -67,18 +173,12 @@ def check_facts(payload: object) -> tuple[list[dict] | None, str | None]:
                 "conclusion": run.get("conclusion"),
                 "started": _parse_ts(run.get("started_at")),
                 "head_sha": run.get("head_sha"),
+                "run_id": run.get("id"),
+                "suite": suite.get("id") if isinstance(suite, dict) else None,
             }
         )
-    latest: dict[str, datetime | None] = {}
-    for fact in facts:
-        name = fact["name"]
-        if name not in latest or (
-            fact["started"] is not None
-            and (latest[name] is None or fact["started"] > latest[name])
-        ):
-            latest[name] = fact["started"]
-    kept = [fact for fact in facts if fact["started"] == latest[fact["name"]]]
-    return kept, None
+    kept, contests = _judge_clusters(facts)
+    return kept, contests, None
 
 
 def pr_facts(payload: object) -> tuple[dict | None, str | None]:
@@ -109,7 +209,7 @@ def judge(checks_payload: object, pr_payload: object | None,
     """The verdict over the handed reads. Pure: the
     reads are values, the verdict is derived, and no
     state stands that the reads do not carry."""
-    kept, problem = check_facts(checks_payload)
+    kept, contests, problem = check_facts(checks_payload)
     if problem is not None:
         return Found(
             lines=[f"PR verify refused: {problem}. No verdict was derived."],
@@ -132,5 +232,5 @@ def judge(checks_payload: object, pr_payload: object | None,
     scan_lines, scan_fields = scan_section(scan_payload(pr_payload))
     if pr is not None and pr["state"] == "closed" and pr["merged_at"]:
         return landing_verdict(pr, issue_payload, scan_lines, scan_fields)
-    return merge_verdict(kept, pr, scan_lines, scan_fields)
+    return merge_verdict(kept, pr, scan_lines, scan_fields, contests)
 

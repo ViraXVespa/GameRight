@@ -23,6 +23,15 @@ tree, with no Godot runtime:
                 ``file_types`` section in design/routes.yaml (or the
                 python + gdscript defaults) — the generic answer to
                 the Godot toolset's script-cap (issue #101)
+    message-scan
+                commit messages in a git range judged for armed
+                strings (issue #839): the built-in classes refuse
+                the CI-skip directive's bracketed and trailer
+                forms, a tree's own classes stand in
+                design/message-scan.toml, a hit names its class
+                only and a carrying subject is quoted redacted —
+                the generic answer to DepthDriver's local
+                tools/message_scan.py
     selftests   run a target repo's own selftests (demo: selftests)
     affected    affected-test selection for adopter CI (issue #844):
                 the tests a change set touches, derived from the
@@ -107,6 +116,8 @@ mode), ``filecap``, ``loadgraph``, ``contracts``, ``catalogs``,
 ``captioncorr`` / ``captionparse`` (caption-correspondence,
 the rendered-vs-denominated equality check over a built
 artefact and its rendered-text extraction half, issue #640),
+``messagescan`` (message-scan, the armed-string judgement over
+commit messages, issue #839),
 ``cases`` (the prove-cases declaration and its validation),
 ``casecoverage`` (the cases listing and the coverage read),
 ``caseledger`` (the verdict ledger, the case fingerprints
@@ -312,6 +323,15 @@ from .diffsemantics import (
     diff_stale,
 )
 from .captioncorr import caption_correspondence
+from .messagescan import (
+    MESSAGE_SCAN_CONFIG,
+    Refusal,
+    default_classes,
+    load_config_classes,
+    message_scan,
+    redact,
+    scan_message,
+)
 from .affected import (
     AFFECTED_FILE,
     Declaration,
@@ -407,6 +427,17 @@ def contracts(ctx) -> tuple[str, dict]:
 
 def catalogs(ctx) -> tuple[str, dict]:
     return _emit(ctx, catalogs_check(_root(ctx), ctx.registry))
+
+
+def message_scan_cmd(ctx) -> tuple[str, dict]:
+    return _emit(
+        ctx,
+        message_scan(
+            _root(ctx),
+            getattr(ctx.args, "range", None),
+            getattr(ctx.args, "config", None),
+        ),
+    )
 
 
 def load_graph_cmd(ctx) -> tuple[str, dict]:
