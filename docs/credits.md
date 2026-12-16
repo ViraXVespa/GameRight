@@ -92,3 +92,12 @@ surfaces carry pointers to this page.
   vocabulary, the flow check proves coverage over every
   outcome the enabled steps can return, and the
   recurrence rule stands as the table's own built-in row.
+  Its reviewer role
+  is the prior art for the review-seat skill
+  (issue #750): ADE carries the review as a role — a
+  per-role voice, files outside the card's paths named
+  for the reviewer to judge, one light round and none
+  for prose — and GameRight carries the same judgement
+  as a bundled skill, review-the-diff, since the seat's
+  inputs are judgement all the way down: the done line
+  read first, strays weighed, the verdict in its grammar.
