@@ -1,7 +1,7 @@
 """Tests for the generated CI surface's provenance discipline (issue #901).
 
-Split from test_affected.py at the file cap: the ``--emit-ci``
-template's carry-probe witnesses live here. Every job the
+The ``--emit-ci`` template's carry-probe witnesses live in
+their own module, at the file cap. Every job the
 template emits installs the latest published gameright at run
 time and runs a command from it, so every job names the
 installed build on its face and asks it whether it carries
