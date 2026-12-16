@@ -2264,6 +2264,30 @@ reason named — red (the failing runs named),
 unsettled, conflicting, draft, or an unread half,
 which certifies nothing.
 
+Every run in the payload is accounted for (issue
+#898). The lift from the raw payload is an explicit
+projection, and a run it cannot attribute is named
+on the verdict as a loss, with its reason: a record
+that is not a check-run object, or carries no name,
+is misshapen; a run carrying a head that is not the
+PR read's head is a head mismatch — evidence about
+another head, neither judged as this one's nor
+dropped in silence (the lifted `head_sha` is spent
+on this attribution); a run with no readable
+`started_at` the cluster rule cannot place beside
+the stamped runs of its name is unseparable. A
+superseded run is no loss — its cluster's standing
+run represents it, by the dedupe rule above. A
+verdict computed over losses states the partial
+read on its face and does not certify: the state
+reads `partial-read`, NOT MERGEABLE, with the
+remedy (re-read the check state for the PR's head
+and re-run) — the read never reads cleaner than
+its evidence. The sweep's per-head read inherits
+the accounting: a head whose runs could not be
+attributed reads `partial`, never `empty`, so no
+cure is named over an unattributed read.
+
 The verdict also carries a body scan (issue #787)
 over the PR read's own text — the body, and the
 comments where the read carries them. Twice on the

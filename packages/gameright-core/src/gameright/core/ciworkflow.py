@@ -51,6 +51,22 @@ diff-driven jobs on the same terms: its selection reads the
 change set against the base ref, so it runs on PRs only —
 beside manual dispatch in the published form.
 
+The published form carries one more step the other jobs do
+not (issue #897): a carry probe between the version report
+and the base fetch, asking the installed build whether it
+carries the selection command at all. The command entered
+the tree ahead of the release that carries it, and the job
+installs the latest published build — so until that release
+publishes, an unprobed run step dies on argument parsing,
+in seconds, on every PR. The probe names the stand-down on
+the job's face (the log, a warning annotation, the step
+summary) and the fetch and run steps stand down on its
+output; the first run whose installed release carries the
+command runs the selection with no further change — the
+surface activates with its release. The coupled form needs
+no probe: its install is the tree itself, which carries
+the command by construction.
+
 The prove job alone carries a second step past its check
 (issue #502): the registry-divergence fallback emitted by
 :mod:`gameright.core.ciprove`. It is a dependent step, not an
@@ -654,6 +670,55 @@ def _prove_job(
     ]
 
 
+# The condition the published affected-tests job's fetch
+# and run steps carry: they stand only when the carry probe
+# found the selection command in the installed build.
+_AFFECTED_TESTS_CARRIED_IF = (
+    "        if: steps.affected_tests_carry.outputs.carried == 'true'"
+)
+
+
+def _affected_tests_carry_step() -> list[str]:
+    # The carry probe (issue #897): the selection command
+    # stands in the tree ahead of the release that carries
+    # it, and the published form installs the latest
+    # published build — so until that release publishes, the
+    # run step would die on argument parsing, in seconds, on
+    # every PR, a standing red that teaches its readers to
+    # ignore reds. The probe asks the installed build the
+    # very question the run would answer — the command's own
+    # --help, against the very install the version report
+    # just named — and on a build without the command it
+    # names the stand-down on the job's face: the log, a
+    # warning annotation, and the step summary carry the
+    # installed build, the missing command, and this issue.
+    # The step itself passes either way; the fetch and run
+    # steps stand down on its output. The first run whose
+    # installed release carries the command runs the
+    # selection with no further change: the surface
+    # activates with its release.
+    script = "\n".join(
+        [
+            "if gameright prove affected-tests --help >/dev/null 2>&1; then",
+            '  echo "carried=true" >> "$GITHUB_OUTPUT"',
+            '  echo "The installed build ($(gameright --version)) carries prove affected-tests: the selection runs below."',
+            "else",
+            '  echo "carried=false" >> "$GITHUB_OUTPUT"',
+            '  echo "::warning::affected-tests stands down: the installed build ($(gameright --version)) does not carry prove affected-tests yet (issue #897) — the selection does not run on this change."',
+            "  {",
+            '    echo "## affected-tests: standing down"',
+            '    echo "The build this job installed at run time — $(gameright --version), the latest published release, named in the version report above — does not carry \\`prove affected-tests\\` yet: the command stands in the tree, ahead of the release that carries it, so the selection cannot run and does not pretend to. The job activates itself, with no further change, on the first run whose installed release carries the command (issue #897)."',
+            '  } >> "$GITHUB_STEP_SUMMARY"',
+            "fi",
+        ]
+    )
+    return [
+        "      - name: Ask the installed build whether it carries the selection",
+        "        id: affected_tests_carry",
+        *_run_lines(script),
+    ]
+
+
 def _affected_tests_job(form: CoupledForm | None = None) -> list[str]:
     # The prove job's shape, for the selection command
     # (issues #844, #868): the selection is diff-driven, so
@@ -690,12 +755,23 @@ def _affected_tests_job(form: CoupledForm | None = None) -> list[str]:
                 '--base "$BASE_REF" --pr --run'
             ),
         ]
+    # The published form carries the carry probe (issue
+    # #897, _affected_tests_carry_step): the fetch and the
+    # run stand down on its verdict, so a build without the
+    # command ends the job at the probe's named stand-down
+    # instead of at the run's argument parsing. The coupled
+    # form above needs no probe: its install is the tree
+    # itself, which carries the command by construction.
+    fetch = _fetch_base_step(with_tags=False)
+    fetch = [fetch[0], _AFFECTED_TESTS_CARRIED_IF, *fetch[1:]]
     return [
         "  affected-tests:",
         "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
         *_job_setup_steps(),
-        *_fetch_base_step(with_tags=False),
+        *_affected_tests_carry_step(),
+        *fetch,
         "      - name: Run the affected tests",
+        _AFFECTED_TESTS_CARRIED_IF,
         "        env:",
         "          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}",
         *_run_lines(
