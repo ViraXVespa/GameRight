@@ -1,0 +1,33 @@
+# GameRight brand declaration (dd.brand/1)
+# The brand call is Marketing's (correction, 2026-12-15): the Plex
+# superfamily — IBM Plex Sans for display and text, IBM Plex Mono for
+# code and labels — over the ad's proven palette, formalized as tokens.
+# Face files are carried in brand-type/ (SIL Open Font License 1.1;
+# IBM Plex is an open font family). This declaration's product home is
+# the GameRight repo; it is filed here, with the surface that consumes
+# it, until that landing.
+schema: dd.brand/1
+name: GameRight
+wordmark:
+  text: GAMERIGHT
+  face: display
+  weight: 700
+  color: ink
+  tracking: 0.02
+mark:
+  text: GR
+type:
+  display: {file: brand-type/IBMPlexSans-Bold.ttf, family: IBM Plex Sans, weights: [700]}
+  text: {file: brand-type/IBMPlexSans-Regular.ttf, family: IBM Plex Sans, weights: [400]}
+  text-medium: {file: brand-type/IBMPlexSans-Medium.ttf, family: IBM Plex Sans, weights: [500]}
+  mono: {file: brand-type/IBMPlexMono-Regular.ttf, family: IBM Plex Mono, weights: [400]}
+  mono-bold: {file: brand-type/IBMPlexMono-Bold.ttf, family: IBM Plex Mono, weights: [700]}
+lockups:
+  forms: [horizontal, stacked, wordmark, mark]
+  clear_space: 0.25
+  min_height: 24
+  heights: [64, 128, 256]
+tokens:
+  colors: {ink: "#E8E6DF", ember: "#E8764A", gold: "#E8C874", coal: "#0A0A10", mute: "#9694A0", card: "#12121C", line: "#343444"}
+  spacing: {unit: 8}
+  motion: {crossfade: 0.5}

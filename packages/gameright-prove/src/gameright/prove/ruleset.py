@@ -109,7 +109,16 @@ _RULE_ENTRY_KEYS = (
     "allow",
     "always",
     "components",
+    "baseline-base",
 )
+
+# The checks whose ruleset entry may carry a `baseline-base`
+# ref (issue #828): the three checks that take the flag
+# standalone (#472) — docs-size, file-cap and script-cap each
+# judge their standing size baseline against its version at
+# the ref. No other check takes the flag, so a declaration
+# on any other check is refused, in the allow/tiers shape.
+_BASELINE_BASE_CHECKS = ("docs-size", "file-cap", "script-cap")
 
 # The checks whose ruleset entry may carry an `allow` list
 # (issue #546): diff-drift's confessed file|symbol pairs — a
@@ -147,14 +156,15 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
         "allow": (),
         "always": False,
         "components": tuple(DEFAULT_PROVE_RULES[name].get("components", ())),
+        "baseline_base": None,
     }
     if not isinstance(spec, dict):
         return None, (
             f"{PROVE_RULES_FILE}: the entry for check {name!r} is "
             f"{spec!r}, not a mapping of settings — write it as a "
             "mapping (enabled / when / classes / limit / tiers / "
-            "allow / always / components), or as an empty entry "
-            "to keep the defaults"
+            "allow / always / components / baseline-base), or as "
+            "an empty entry to keep the defaults"
         )
     for key in spec:
         if key not in _RULE_ENTRY_KEYS:
@@ -162,7 +172,7 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
                 f"{PROVE_RULES_FILE}: check {name!r} declares "
                 f"{key!r}, which is not a prove-rules setting (the "
                 "settings are enabled, when, classes, limit, tiers, "
-                "allow, always, components)"
+                "allow, always, components, baseline-base)"
             )
     if "enabled" in spec:
         raw = str(spec["enabled"]).strip().lower()
@@ -272,6 +282,24 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
         if components_problem:
             return None, components_problem
         entry["components"] = components
+    if "baseline-base" in spec:
+        if name not in _BASELINE_BASE_CHECKS:
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} declares a "
+                "baseline-base, but only docs-size, file-cap and "
+                "script-cap take --baseline-base — their standing "
+                "size baselines are the ones judged against the "
+                "ref; move the declaration to one of those checks"
+            )
+        raw = spec["baseline-base"]
+        if not isinstance(raw, str) or not raw.strip() or len(raw.strip().split()) != 1:
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} sets "
+                f"baseline-base to {raw!r} — write one git ref "
+                '(e.g. baseline-base: "origin/main"), the ref the '
+                "standing baseline is judged against"
+            )
+        entry["baseline_base"] = raw.strip()
     return entry, ""
 
 
@@ -418,7 +446,7 @@ def prove_ruleset(root: Path) -> tuple[dict | None, str]:
     The ruleset is the default ruleset with the file's per-check
     overrides merged over it, keyed by check name; each entry is
     {enabled, when, classes, limit, tiers, allow, always,
-    components} (when/limit
+    components, baseline_base} (when/limit/baseline_base
     None when the check or the file does not set them; tiers is
     docs-size's declared tier tuple, empty when undeclared;
     allow is diff-drift's confessed file|symbol pairs, empty
@@ -426,7 +454,10 @@ def prove_ruleset(root: Path) -> tuple[dict | None, str]:
     denomination, False unless the tree declares it — issue
     #747; components is docs-size's declared
     component tuple for the component tier, empty when
-    undeclared). ruleset is None
+    undeclared; baseline_base is the ref a baseline check
+    (docs-size / file-cap / script-cap) judges its standing
+    baseline against, declared per check (issue #828), None
+    when undeclared). ruleset is None
     when the tree
     carries no ruleset file — the umbrella then runs the defaults
     with exactly its long-standing behaviour and output. A present

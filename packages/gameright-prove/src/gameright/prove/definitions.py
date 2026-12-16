@@ -173,6 +173,7 @@ def register(registry: Registry) -> None:
                 Arg("range", help="Git range to prove (e.g. origin/main...HEAD); default: the working tree."),
                 Arg("timeout", type="int", default=120, help="Seconds allowed per selftest when selftests are selected (default 120)."),
                 Arg("gates", kind="flag", help="Also run the Godot-runtime gate gd-load over the changed scripts."),
+                Arg("baseline-base", help="Judge each selected baseline check's (docs-size / file-cap / script-cap) standing baseline against its version at this git ref, overriding any per-check baseline-base the tree's prove ruleset declares (issue #828)."),
                 Arg("case", help="Run only this one prove case by name — declared in design/prove_cases.yaml, or derived from the shot flows on disk (shot-<flow>) — whatever the change set selects: one case, one verdict, recorded in the ledger."),
             ),
         )

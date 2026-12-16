@@ -1,0 +1,160 @@
+{
+  "schema": "dd.brand-manifest/1",
+  "brand": "GameRight",
+  "declaration_sha256": "db77e7f351ddc124012961cc8850e3928404f6cdabdca0bbe4fd0b3ed774e577",
+  "faces": {
+    "display": {
+      "file": "brand-type/IBMPlexSans-Bold.ttf",
+      "family": "IBM Plex Sans",
+      "sha256": "823080c99bf5e226541aeef4c92da2a81a10102e7c54423507551a66ced25441"
+    },
+    "mono": {
+      "file": "brand-type/IBMPlexMono-Regular.ttf",
+      "family": "IBM Plex Mono",
+      "sha256": "365da3f9151f345f2ad3d7fe99db2c29a4a9a6331323a0315a8fc0e38530ba99"
+    },
+    "mono-bold": {
+      "file": "brand-type/IBMPlexMono-Bold.ttf",
+      "family": "IBM Plex Mono",
+      "sha256": "fc95742e6d5ad88c8e468019a9de2a0f2a4cb6762c4b3e3ebfaed337f7761957"
+    },
+    "text": {
+      "file": "brand-type/IBMPlexSans-Regular.ttf",
+      "family": "IBM Plex Sans",
+      "sha256": "1fb42ec91b69b3545f15d7cfda148ae20bc2cb17aaed79eea9b7d3941cb71e4d"
+    },
+    "text-medium": {
+      "file": "brand-type/IBMPlexSans-Medium.ttf",
+      "family": "IBM Plex Sans",
+      "sha256": "296bbcdc58d7576041cac510175c24bc629d2c1c45ccd25034cd9903d97d4478"
+    }
+  },
+  "tokens": {
+    "colors": {
+      "ink": "#E8E6DF",
+      "ember": "#E8764A",
+      "gold": "#E8C874",
+      "coal": "#0A0A10",
+      "mute": "#9694A0",
+      "card": "#12121C",
+      "line": "#343444"
+    },
+    "spacing": {
+      "unit": 8
+    },
+    "motion": {
+      "crossfade": 0.5
+    }
+  },
+  "min_height": 24,
+  "lockups": [
+    {
+      "form": "horizontal",
+      "height": 64,
+      "file": "lockup-horizontal-64.png",
+      "sha256": "2cecd38f2dde6145e8ac4da81f4f794bcee4819769ea65326ece013417c861f8",
+      "colors": [
+        "#E8E6DF"
+      ]
+    },
+    {
+      "form": "horizontal",
+      "height": 128,
+      "file": "lockup-horizontal-128.png",
+      "sha256": "8e6467407b745db97a26700fcb5082b3a280d9fa2ec54014894f707d775bd5c5",
+      "colors": [
+        "#E8E6DF"
+      ]
+    },
+    {
+      "form": "horizontal",
+      "height": 256,
+      "file": "lockup-horizontal-256.png",
+      "sha256": "6a2769ab4beb66c12de2647dce47f148a0ea27f1c5c7fb937ebd4748e9b20231",
+      "colors": [
+        "#E8E6DF"
+      ]
+    },
+    {
+      "form": "stacked",
+      "height": 64,
+      "file": "lockup-stacked-64.png",
+      "sha256": "c18b3c409b8bdb4b7b8bbcb0a5656340db5d4cc74306f3a4e3296848d13c02b3",
+      "colors": [
+        "#E8E6DF"
+      ]
+    },
+    {
+      "form": "stacked",
+      "height": 128,
+      "file": "lockup-stacked-128.png",
+      "sha256": "06223a8bc14da265e87bcd4a8f3c18bdc502ee1aaf009d175731c79c1d1e5727",
+      "colors": [
+        "#E8E6DF"
+      ]
+    },
+    {
+      "form": "stacked",
+      "height": 256,
+      "file": "lockup-stacked-256.png",
+      "sha256": "a86cf204a86ee7ae56ba616a62e17a098a311783ef94377de7305f2c972b7d68",
+      "colors": [
+        "#E8E6DF"
+      ]
+    },
+    {
+      "form": "wordmark",
+      "height": 64,
+      "file": "lockup-wordmark-64.png",
+      "sha256": "640fdaac60a92246c97952e326c1fcbd12451a9208ef6a7f7b55939f7a2a5521",
+      "colors": [
+        "#E8E6DF"
+      ]
+    },
+    {
+      "form": "wordmark",
+      "height": 128,
+      "file": "lockup-wordmark-128.png",
+      "sha256": "8fa4b9c164725a5b8d05fba184983459ebce129d9535e10b20e17e6e6b787bfb",
+      "colors": [
+        "#E8E6DF"
+      ]
+    },
+    {
+      "form": "wordmark",
+      "height": 256,
+      "file": "lockup-wordmark-256.png",
+      "sha256": "75da7f62d965eafe44f8f749f83ea436a284e99f4138074a3e75f7ec8f9cfbe4",
+      "colors": [
+        "#E8E6DF"
+      ]
+    },
+    {
+      "form": "mark",
+      "height": 64,
+      "file": "lockup-mark-64.png",
+      "sha256": "3eada322c7a661ccfb2dbef3ca7d0b33a76ba89a971b9d664d587b2c0f51233e",
+      "colors": [
+        "#E8E6DF"
+      ]
+    },
+    {
+      "form": "mark",
+      "height": 128,
+      "file": "lockup-mark-128.png",
+      "sha256": "517ac59937f603f787ebb156146df00e5fe2340299c17b92ccc3e18032ea30bf",
+      "colors": [
+        "#E8E6DF"
+      ]
+    },
+    {
+      "form": "mark",
+      "height": 256,
+      "file": "lockup-mark-256.png",
+      "sha256": "606d65796fd41bde3892f6ee87244ba413d408765963e7880cda788f9b76a866",
+      "colors": [
+        "#E8E6DF"
+      ]
+    }
+  ]
+}

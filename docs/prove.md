@@ -328,6 +328,23 @@ edited by hand. The base check judges size entries only, and
 a baseline that does not stand at the ref is not judged: its
 introduction lands whole in one reviewed change.
 
+The base a tree judges against is declared per check in
+its prove ruleset (issue #828): a `baseline-base: REF`
+entry on docs-size, file-cap or script-cap — the only
+checks that take the flag, beside their `limit`/`tiers`
+— and the declaration stands in both forms the checks
+run in. Under the prove umbrella each selected check
+judges against its own declared ref (an umbrella
+`--baseline-base REF` overrides every check's
+declaration for that run). In CI, `gameright setup ci`
+reads the same declaration and emits `--baseline-base`
+on the generated file-cap and script-cap jobs, checking
+out the full history there so the declared ref resolves
+on pull requests and on pushes alike; docs-size rides
+the prove job, whose umbrella reads the declaration
+itself, and the prove job also carries the flag where
+every declared baseline check agrees on one ref.
+
 A baseline carried as branch content collides at the merge
 whenever a sibling landing moved the same file — both
 branches banked their growth honestly against the same

@@ -413,7 +413,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 50171,
+    "bytes": 51030,
     "raises": [
       {
         "from": 22672,
@@ -516,6 +516,12 @@
         "to": 50171,
         "reason": "prove selection discipline (issue #747) on the tree merged with the component tier (issue #748): baselines re-derived over the merged tree",
         "issue": "#747"
+      },
+      {
+        "from": 50171,
+        "to": 51030,
+        "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
+        "issue": "#828"
       }
     ]
   },
