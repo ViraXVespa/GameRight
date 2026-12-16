@@ -787,7 +787,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 37530,
+    "bytes": 37596,
     "raises": [
       {
         "from": 31698,
@@ -3239,7 +3239,7 @@
   },
  {
     "path": "packages/gameright-godot/tests/test_prove.py",
-    "bytes": 25058,
+    "bytes": 25570,
     "raises": [
       {
         "from": 25058,
@@ -3541,7 +3541,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 22590,
+    "bytes": 23111,
     "raises": [
       {
         "from": 10352,
@@ -3748,20 +3748,8 @@
     "bytes": 54837
   },
  {
-    "path": "packages/gameright-prove/src/gameright/prove/messagescan.py",
-    "bytes": 14464,
-    "raises": [
-      {
-        "from": null,
-        "to": 14464,
-        "reason": "message-scan (issue #839) adds a prove check module and its suite, grows the prove registry and handler module, and documents the check in docs/prove.md",
-        "issue": "#839"
-      }
-    ]
-  },
- {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 21403,
+    "bytes": 21880,
     "raises": [
       {
         "from": 13871,
@@ -4009,18 +3997,6 @@
    }
   ]
  },
- {
-    "path": "packages/gameright-prove/tests/test_message_scan.py",
-    "bytes": 12667,
-    "raises": [
-      {
-        "from": null,
-        "to": 12667,
-        "reason": "message-scan (issue #839) adds a prove check module and its suite, grows the prove registry and handler module, and documents the check in docs/prove.md",
-        "issue": "#839"
-      }
-    ]
-  },
  {
     "path": "packages/gameright-prove/tests/test_parser_equivalence.py",
     "bytes": 11746

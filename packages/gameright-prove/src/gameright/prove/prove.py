@@ -33,6 +33,13 @@ tree, with no Godot runtime:
                 the generic answer to DepthDriver's local
                 tools/message_scan.py
     selftests   run a target repo's own selftests (demo: selftests)
+    affected    affected-test selection for adopter CI (issue #844):
+                the tests a change set touches, derived from the
+                tree's own import graph and its design/affected.yaml
+                declaration, each selected test named with its
+                derivation; the guard and e2e gates the placeholder
+                tools/affected_tests.py answered, and the generated
+                CI surface (--emit-ci) that replaces the copied tool
     cases       the tree's own prove cases — declared in
                 design/prove_cases.yaml and derived from the
                 shot flows on disk (issue #545, slice S4) —
@@ -325,6 +332,19 @@ from .messagescan import (
     redact,
     scan_message,
 )
+from .affected import (
+    AFFECTED_FILE,
+    Declaration,
+    Selection,
+    all_test_files,
+    e2e_needed,
+    guard_needed,
+    load_declaration,
+    needed_guards,
+    select_affected,
+)
+from .affectedmap import module_name, test_module
+from .affectedrun import affected, changed_files, render_ci_workflow
 from .triage import surface_commands
 from .triagereport import triage_report
 
@@ -599,6 +619,24 @@ def cases_cmd(ctx) -> tuple[str, dict]:
 
 def coverage_cmd(ctx) -> tuple[str, dict]:
     return _emit(ctx, prove_coverage(_root(ctx)))
+
+
+def affected_cmd(ctx) -> tuple[str, dict]:
+    return _emit(
+        ctx,
+        affected(
+            _root(ctx),
+            base=getattr(ctx.args, "base", None) or None,
+            files_arg=getattr(ctx.args, "files", None) or None,
+            pr=bool(getattr(ctx.args, "pr", False)),
+            all_tests=bool(getattr(ctx.args, "all", False)),
+            run=bool(getattr(ctx.args, "run", False)),
+            guard=getattr(ctx.args, "guard", None) or None,
+            guards=bool(getattr(ctx.args, "guards", False)),
+            e2e=bool(getattr(ctx.args, "e2e_needed", False)),
+            emit_ci=getattr(ctx.args, "emit_ci", None) or None,
+        ),
+    )
 
 
 def caption_correspondence_cmd(ctx) -> tuple[str, dict]:

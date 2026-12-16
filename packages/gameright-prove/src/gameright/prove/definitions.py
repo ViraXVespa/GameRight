@@ -133,6 +133,26 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="affected-tests",
+            group="prove",
+            help="Affected-test selection for adopter CI (issue #844), the coupled form of a tree's tools/affected_tests.py placeholder: select the tests a change set touches, derived from the tree's own import graph and its design/affected.yaml declaration, each selected test named with its derivation. A full trigger or an unmapped change selects the whole suite; --pr unions the always-run set; --run runs the selection; --guard/--guards and --e2e-needed answer the gates; --emit-ci writes the generated CI workflow.",
+            handler="gameright.prove.prove:affected_cmd",
+            args=(
+                prove_root,
+                Arg("base", help="Diff base for the change set (default: the merge-base of HEAD with origin/main)."),
+                Arg("files", help="Name the change set explicitly instead of reading it from git: comma-separated repo-relative paths."),
+                Arg("pr", kind="flag", help="Select what the PR path runs: the affected tests plus the declaration's always-run set."),
+                Arg("all", kind="flag", help="Select the whole suite."),
+                Arg("run", kind="flag", help="Run the selected tests with unittest instead of only listing them."),
+                Arg("guard", help="Print true/false: does the change touch this declared guard's inputs?"),
+                Arg("guards", kind="flag", help="Print the guards the change can stale, one per line."),
+                Arg("e2e-needed", kind="flag", help="Print true/false: does the change touch the declaration's e2e patterns?"),
+                Arg("emit-ci", help="Write the generated CI workflow to this repo-relative path and stop."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="selftests",
             group="prove",
             help="Run a target repo's own selftests: its unittest suite and its --selftest scripts.",

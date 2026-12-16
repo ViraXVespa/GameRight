@@ -136,6 +136,7 @@ ACCESS: dict[str, object] = {
     # is given (issue #442), and baselines only when --save is
     # given (issue #725).
     "prove about": "read",
+    "prove affected-tests": lambda a: bool(_value(a, "emit_ci")),
     "prove baselines": lambda a: bool(_value(a, "save")),
     "prove build": "read",
     "prove caption-correspondence": "read",
