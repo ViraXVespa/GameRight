@@ -541,11 +541,27 @@ def render_site(
 # minute; elapsed time counts only from a sourced start (a claim
 # or a worker-start event in the journal), and anything else reads
 # "elapsed unknown" rather than a fabricated number.
+#
+# Viewer lines (issue #951, the Author's denomination and her
+# rendering term, 2026-12-17): an item may carry a line of at
+# most 15 words in plain language for an outside viewer —
+# authored by the worker doing the work on its own emission, or
+# extracted by the journal's derivation from the text the event
+# carries, the item's served fields naming which (`line`,
+# `line_source`). The line lives on the item's face: it renders
+# inline on the item's standing line, visible at first paint —
+# "the idea is that it's something people can watch" — never
+# only behind a tap. The in-hand line itself keeps its own
+# denomination (repo, number, short title — nothing else); the
+# viewer line stands as its own sentence beside it.
 
 # The §3.6 envelope the journal's endpoint serves and the page
 # folds. The generator no longer reads a journal — the tuple
 # stands here as the contract's denomination in the codebase,
 # and the demo's tests pin the page's feed shape against it.
+# `line` is the envelope's own field (the authored viewer line);
+# `line_source` is the derivation's, served beside the envelope
+# on each item (issue #951).
 ENVELOPE_FIELDS = (
     "event_id",
     "type",
@@ -559,6 +575,8 @@ ENVELOPE_FIELDS = (
     "refs",
     "summary",
     "source_hash",
+    "line",
+    "line_source",
 )
 
 
@@ -685,6 +703,7 @@ ul.lines { list-style: none; margin: 0; padding: 0; }
   text-transform: uppercase; color: var(--muted); margin-right: 6px; }
 .when { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .sum { display: block; margin: 2px 0; }
+.vline { display: block; font-size: 14px; font-style: italic; color: var(--ink); margin: 2px 0; }
 .meta { font-size: 12px; color: var(--muted); }
 .meta a, .sum a { color: #7aa5e8; }
 .empty {
@@ -1083,11 +1102,23 @@ function fold(events) {
         items.set(ref.key, { key: ref.key, repo: ref.repo,
           number: ref.number, kind: ref.kind, url: ref.url || "",
           title: ref.title || "", latest: null, workLatest: null,
-          desk: null, worker: null, events: [] });
+          desk: null, worker: null, events: [],
+          line: "", lineSource: "" });
       }
       item = items.get(ref.key);
       item.events.push(e);
       item.latest = e;
+      // The item's viewer line (#951): the newest movement that
+      // carries one denominates it, with that movement's
+      // provenance — an authored line from the worker's own
+      // emission, or the derivation's extraction. Events arrive
+      // in the order they happened, so a later lined movement
+      // replaces an earlier one; a movement with no line
+      // displaces nothing.
+      if (e.line) {
+        item.line = e.line;
+        item.lineSource = e.line_source || "";
+      }
       if (!COMMENTS.has(normType(e.type))) item.workLatest = e;
       if (!item.title) item.title = itemTitle(e);
       if (ref.repo && !item.repo) item.repo = ref.repo;
@@ -1767,6 +1798,8 @@ function deskPanelBody(n, now) {
     const cur = workerCurrent(w);
     if (cur) {
       li.appendChild(itemLine(cur));
+      const vline = viewerLineEl(cur);
+      if (vline) li.appendChild(vline);
     } else {
       li.appendChild(document.createTextNode(
         "working — its emission names no item"));
@@ -1779,6 +1812,8 @@ function deskPanelBody(n, now) {
     if (i.kind === "job") continue;
     const li = el("li");
     li.appendChild(itemLine(i));
+    const vline = viewerLineEl(i);
+    if (vline) li.appendChild(vline);
     li.appendChild(el("span", "meta",
       stateWord(stateType(i)) + " · " +
       ago(i.workLatest.occurred_at, now)));
@@ -1807,6 +1842,8 @@ function workerPanelBody(n, now) {
   const cur = workerCurrent(w);
   if (cur) {
     box.appendChild(itemLine(cur));
+    const vline = viewerLineEl(cur);
+    if (vline) box.appendChild(vline);
     const start = workerStart(w);
     box.appendChild(el("span", "meta",
       (start ? "on this for " + span(start, now)
@@ -1820,6 +1857,17 @@ function workerPanelBody(n, now) {
   return box;
 }
 
+// An item's viewer line as its own element (#951): the plain-
+// language sentence an outside viewer reads on the item's face.
+// It stands inline on the standing item line — visible at first
+// paint, never only behind a tap (the Author's rendering term:
+// "the idea is that it's something people can watch"). The
+// line's provenance stands in the feed (`line_source`) for any
+// reader to check; the page does not badge it.
+function viewerLineEl(item) {
+  if (!item.line) return null;
+  return el("span", "vline", item.line);
+}
 function lineFor(item, now, cls, words) {
   const basis = item.workLatest || item.latest;
   const li = el("li", cls || "");
@@ -1840,6 +1888,8 @@ function lineFor(item, now, cls, words) {
     sum.appendChild(liveChip(item.repo + "/" + item.number));
   }
   li.appendChild(sum);
+  const vline = viewerLineEl(item);
+  if (vline) li.appendChild(vline);
   const word = (words && words[normType(basis.type)]) ||
     stateWord(basis.type);
   li.appendChild(el("span", "meta",

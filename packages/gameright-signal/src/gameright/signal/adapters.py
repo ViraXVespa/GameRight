@@ -49,6 +49,7 @@ class RuntimeAdapter:
             sub_contact=worker.sub_contact, worker=worker.worker_id,
             refs={"issue_ref": worker.issue_ref},
             summary=f"Worker {worker.worker_id} started ({worker.issue_ref})",
+            line=worker.line,
         )
 
     def report_finished(self, worker: WorkerRecord, now: float, proof_ref: str = ""):
@@ -59,6 +60,7 @@ class RuntimeAdapter:
             sub_contact=worker.sub_contact, worker=worker.worker_id,
             refs={"issue_ref": worker.issue_ref, "proof_ref": proof_ref},
             summary=f"Worker {worker.worker_id} finished",
+            line=worker.line,
         )
 
     def poll(self, now: float) -> list:

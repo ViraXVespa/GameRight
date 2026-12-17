@@ -29,7 +29,12 @@ One small HTTP service, standard library only:
   from the same store the webhook intake appends to, so
   freshness is the intake's own (seconds, driven by deliveries
   at movement time), never an export cadence. CORS on this route
-  names the demo's origin. The envelope also carries
+  names the demo's origin. Each served event is an **item** of
+  the board and carries its viewer line where derivation
+  denominates one (``lines.py``): ``line`` with ``line_source``
+  (``authored`` | ``extracted``), derived at serve time from the
+  stored event — the journal itself is never rewritten to hold
+  a derivation. The envelope also carries
   ``viewers``: the count of distinct viewer identities that
   have read the feed inside the trailing viewer window (60
   seconds), this read included — the denomination recorded on
@@ -64,7 +69,25 @@ from .envelope import Event
 from .githubadapter import AdapterConfig
 from .github_webhook import events_from_webhook
 from .journal import open_journal
+from .lines import served_fields
 from .tokens import TokenStore
+
+
+def _served_event(event: Event) -> dict:
+    """One event as a served item: the envelope's fields, with
+    the derivation's viewer-line fields standing in place of the
+    stored authored field. An item that carries a line carries
+    ``line`` and ``line_source``; an item that carries none
+    carries neither — the stored envelope's bare ``line`` field
+    (the authored input, empty for most events) is an intake
+    shape, not a served one."""
+    data = event.to_dict()
+    fields = served_fields(event)
+    if fields:
+        data.update(fields)
+    else:
+        data.pop("line", None)
+    return data
 
 FEED_ENVELOPE = "signaling-journal/1"
 FEED_WINDOW_SECONDS = 24 * 60 * 60
@@ -235,7 +258,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     "envelope": FEED_ENVELOPE,
                     "served_at": served_at,
                     "viewers": watching,
-                    "events": [ev.to_dict() for ev in events],
+                    "events": [_served_event(ev) for ev in events],
                 }, cors_origin=FEED_ORIGIN)
                 return
             if self.path.startswith("/tail"):
@@ -250,7 +273,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                         pass
                 read = journal.read(from_seq=from_seq)
                 self._send(200, {
-                    "events": [{"seq": seq, "event": ev.to_dict()} for seq, ev in read.events],
+                    "events": [{"seq": seq, "event": _served_event(ev)} for seq, ev in read.events],
                     "dead_letters": read.dead_letters,
                     "latest": journal.count(),
                 })

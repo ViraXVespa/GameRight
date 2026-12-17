@@ -110,6 +110,50 @@ class FeedRouteTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(body["events"], [])
 
+    def test_feed_serves_an_authored_line_with_its_provenance(self):
+        now = time.time()
+        self.journal.append(make_event(
+            "worker.started", occurred_at=now - HOUR, observed_at=now - HOUR,
+            provenance="reported", source_key="feed:authored", source_record={},
+            ingress="test", repo="ViraXVespa/GameRight",
+            summary="Worker w-1 started (GameRight#951)",
+            line="Giving the board a voice an outside viewer can follow",
+        ))
+        _, _, body = self.get_feed()
+        (served,) = body["events"]
+        self.assertEqual(
+            served["line"], "Giving the board a voice an outside viewer can follow"
+        )
+        self.assertEqual(served["line_source"], "authored")
+
+    def test_feed_serves_an_extracted_line_with_its_provenance(self):
+        now = time.time()
+        self.journal.append(make_event(
+            "issue.updated", occurred_at=now - HOUR, observed_at=now - HOUR,
+            provenance="observed", source_key="feed:extracted", source_record={},
+            ingress="test", repo="ViraXVespa/GameRight",
+            summary="## The download page works again for every visitor",
+        ))
+        _, _, body = self.get_feed()
+        (served,) = body["events"]
+        self.assertEqual(served["line"], "The download page works again for every visitor")
+        self.assertEqual(served["line_source"], "extracted")
+
+    def test_feed_serves_no_line_fields_where_no_line_exists(self):
+        now = time.time()
+        self.journal.append(make_event(
+            "issue.updated", occurred_at=now - HOUR, observed_at=now - HOUR,
+            provenance="observed", source_key="feed:plain", source_record={},
+            ingress="test", repo="ViraXVespa/GameRight",
+            # Twenty words with no clause boundary anywhere: the
+            # source cannot cut clean, so the item carries no line.
+            summary=" ".join(["word"] * 20),
+        ))
+        _, _, body = self.get_feed()
+        (served,) = body["events"]
+        self.assertNotIn("line", served)
+        self.assertNotIn("line_source", served)
+
     def test_feed_counts_its_reader_as_a_viewer(self):
         _, _, body = self.get_feed()
         self.assertEqual(body["viewers"], 1)

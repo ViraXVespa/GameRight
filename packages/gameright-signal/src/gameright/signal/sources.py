@@ -113,6 +113,12 @@ class WorkerRecord:
     last_heartbeat: float = 0.0
     finished_at: float | None = None
     heartbeat_interval: float = 900.0  # the declared interval (§5 #4)
+    # The worker's own viewer line (#951): plain language for an
+    # outside viewer, at most 15 words, authored by the worker
+    # doing the work at the moment of movement and carried on the
+    # started/finished emission it already sends — never written
+    # by anyone else on the worker's behalf.
+    line: str = ""
 
     def record_dict(self) -> dict:
         return asdict(self)
