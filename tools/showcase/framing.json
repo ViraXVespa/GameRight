@@ -360,6 +360,9 @@
     "setup ci": {
       "produces": "Writes .github/workflows/gameright.yml tailored to the tree's surfaces — plus the auto-render workflow with --auto-render; --check reports drift instead of writing."
     },
+    "setup merge-driver": {
+      "produces": "Generated files merged by regeneration instead of as text: --install wires the clone's merge driver (.gitattributes routing plus the git config naming it); the resolver regenerates every conflicted generated file from the merged tree, verifies it convergent, and stages it — a delete against a change, a still-conflicted source, a failed render and a non-converging regeneration each refused in plain words and left conflicted."
+    },
     "setup install-check": {
       "produces": "The install's read-back: the installed GameRight distributions judged against the expected version — a stale one refused in plain words naming both versions and the upgrade command, an absent one stated as a fact, the distance stated as unknown when no source can denominate it."
     },

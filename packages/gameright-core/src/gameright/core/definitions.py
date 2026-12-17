@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``setup ci``, ``setup starter``, ``status packet``, ``status report``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status claims-sweep``, ``status claims-event``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status pr-sweep``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``setup ci``, ``setup merge-driver``, ``setup starter``, ``status packet``, ``status report``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status claims-sweep``, ``status claims-event``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status pr-sweep``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -87,6 +87,40 @@ def register(registry: Registry) -> None:
                     "auto-render",
                     kind="flag",
                     help="Also generate .github/workflows/gameright-autorender.yml: on every push to the default branch it re-renders the tree's generated surfaces (the roadmap render, the code-map sync and the showcase site today) and commits any changes back, so they never sit stale on the default branch.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="merge-driver",
+            group="setup",
+            help="Generated files, merged by regeneration instead of as text (issue #840). With no flag, the resolver: in a tree where a merge has stopped on conflicts, every conflicted file a generated surface owns (the same declarations the auto-render reads — the registry surfaces, the roadmap render, the code-map sync, the size baselines, the CI workflows, a carried showcase site, the benchmark summaries) is regenerated from the merged tree through its surface's render, verified convergent (the render runs twice and must settle), and staged; a file one side deleted while the other changed it, a file whose sources are themselves still conflicted, a render that fails, and a regeneration that does not converge are each refused in plain words and left conflicted, and files no surface owns are listed as hand-resolution and never touched. --install wires the merge driver once per clone: a .gitattributes block routing the tree's declared generated paths to the gameright-regen driver, plus this clone's git config naming its command — the driver itself never merges and never regenerates mid-merge (the tree then holds pre-merge sources, so a regeneration would bake one side in); it leaves the file conflicted and names the resolver on stderr, where git passes it through. --uninstall removes the block and the config. --list prints the declared generated paths and their surfaces.",
+            handler="gameright.core.mergeregen:merge_driver",
+            args=(
+                Arg(
+                    "root",
+                    help="Repo tree to act on (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "install",
+                    kind="flag",
+                    help="Wire the clone's merge driver: write the .gitattributes block for the tree's declared generated paths and the git config naming the driver command.",
+                ),
+                Arg(
+                    "uninstall",
+                    kind="flag",
+                    help="Remove the .gitattributes block and this clone's merge-driver config.",
+                ),
+                Arg(
+                    "list",
+                    kind="flag",
+                    help="Print the tree's declared generated paths and the surfaces owning them; write nothing.",
+                ),
+                Arg(
+                    "resolve",
+                    kind="flag",
+                    help="Regenerate every conflicted generated file from the merged tree and stage it (the default act, named for scripts).",
                 ),
             ),
         )

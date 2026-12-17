@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 157 commands · sha256: 4d1702f7602f75b259b18d3915fc2a3cdebc0ceff65983d2219eef5b207ee17e
+Producer: gameright 0.3.2 · registry: 158 commands · sha256: 022d367f8f51503e2c5a9736d73e2fb62f005ee0fd523e255847fae95b3fc4a1
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1330,6 +1330,18 @@ Arguments:
 
 - `--root` (option, str) — Tree the expected version may be read from when it is a GameRight checkout (default: the project tree the working directory is in).
 - `--expect` (option, str) — The version the route denominates as expected; wins over the checkout's version and the published line.
+
+### `gameright setup merge-driver`
+
+Generated files, merged by regeneration instead of as text (issue #840). With no flag, the resolver: in a tree where a merge has stopped on conflicts, every conflicted file a generated surface owns (the same declarations the auto-render reads — the registry surfaces, the roadmap render, the code-map sync, the size baselines, the CI workflows, a carried showcase site, the benchmark summaries) is regenerated from the merged tree through its surface's render, verified convergent (the render runs twice and must settle), and staged; a file one side deleted while the other changed it, a file whose sources are themselves still conflicted, a render that fails, and a regeneration that does not converge are each refused in plain words and left conflicted, and files no surface owns are listed as hand-resolution and never touched. --install wires the merge driver once per clone: a .gitattributes block routing the tree's declared generated paths to the gameright-regen driver, plus this clone's git config naming its command — the driver itself never merges and never regenerates mid-merge (the tree then holds pre-merge sources, so a regeneration would bake one side in); it leaves the file conflicted and names the resolver on stderr, where git passes it through. --uninstall removes the block and the config. --list prints the declared generated paths and their surfaces.
+
+Arguments:
+
+- `--root` (option, str) — Repo tree to act on (default: the project tree the working directory is in).
+- `--install` (flag) — Wire the clone's merge driver: write the .gitattributes block for the tree's declared generated paths and the git config naming the driver command.
+- `--uninstall` (flag) — Remove the .gitattributes block and this clone's merge-driver config.
+- `--list` (flag) — Print the tree's declared generated paths and the surfaces owning them; write nothing.
+- `--resolve` (flag) — Regenerate every conflicted generated file from the merged tree and stage it (the default act, named for scripts).
 
 ### `gameright setup proof`
 

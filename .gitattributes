@@ -1,0 +1,20 @@
+# gameright-regen:begin
+# Generated files: merge by regeneration, never as text.
+# This block is written by `gameright setup merge-driver
+# --install` and refreshed on every install; the driver
+# it names is wired per clone in git config, which is
+# not committed.
+design/file-cap-baseline.json merge=gameright-regen
+design/docs-baseline.json merge=gameright-regen
+design/script-cap-baseline.json merge=gameright-regen
+benchmarks/results/*SUMMARY.md merge=gameright-regen
+design/code-map.md merge=gameright-regen
+generated/catalog.md merge=gameright-regen
+generated/mcp_tools.json merge=gameright-regen
+ROADMAP.md merge=gameright-regen
+roadmap-badge.json merge=gameright-regen
+site/** merge=gameright-regen
+.github/workflows/gameright.yml merge=gameright-regen
+.github/workflows/gameright-autorender.yml merge=gameright-regen
+.github/workflows/gameright-pr-sweep.yml merge=gameright-regen
+# gameright-regen:end
