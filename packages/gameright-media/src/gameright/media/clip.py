@@ -22,7 +22,10 @@ Inputs are paths as given (never resolved under --root); --root only
 places the default output folder (``<root>/_logs/clip/``) and the
 ``tools/data/movies.json`` that named --box regions read. Outputs are
 never committed anywhere by this command — it writes the one file it
-is asked for. Captions use --font, else fontconfig's sans.
+is asked for. Captions use --font, else the platform's default
+sans: fontconfig's match where fontconfig stands, and on
+Windows a font file from the platform's font directories
+(fontconfig does not exist there).
 """
 from __future__ import annotations
 
@@ -35,6 +38,7 @@ import tempfile
 from pathlib import Path
 
 from gameright.core.found import Found, _rel, _root
+from gameright.core.platformfact import is_windows
 
 X_MAX = {"w": 1280, "h": 720, "sec": 140.0, "mb": 512.0, "gif_mb": 15.0}
 H264 = ["-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
@@ -281,6 +285,19 @@ def join(srcs: list[Path], fade: float, out: Path, transition: str = "fade", fir
 def _font(font: str) -> str:
     if font:
         return font
+    if is_windows():
+        # fontconfig does not exist on the platform (issue
+        # #946, class W4-M1): the default font is a font file
+        # from the platform's own font directories, found the
+        # panel-book way — fonts are files. Arial stands
+        # first in that search: the platform's sans, covering
+        # the arrow the fc-match query below names (charset
+        # 2192). No file found reads as no fontfile, the same
+        # empty-handed form a failed fc-match returns.
+        from .panelbook_draw import find_font
+
+        found = find_font("regular")
+        return str(found) if found is not None else ""
     p = subprocess.run(["fc-match", "-f", "%{file}", "sans:charset=2192"],
                        capture_output=True, text=True)
     return p.stdout.strip() if p.returncode == 0 else ""
