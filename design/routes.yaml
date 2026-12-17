@@ -28,6 +28,31 @@ ship:
 # tools/data/), which this tree does not carry.
 code_roots: [packages]
 
+# file_components: the component tier for file-cap (issue #748),
+# adopted against the published 0.3.3 build in the release task's
+# completion stream (issue #887). Each package is a subsystem
+# whose growth is judged as a whole: a component carries no limit
+# of its own — its budget is the total banked for it in
+# design/file-cap-baseline.json, under the baseline's raise
+# discipline.
+file_components:
+  core:
+    paths: [packages/gameright-core/*]
+  doc:
+    paths: [packages/gameright-doc/*]
+  prove:
+    paths: [packages/gameright-prove/*]
+  media:
+    paths: [packages/gameright-media/*]
+  look:
+    paths: [packages/gameright-look/*]
+  img:
+    paths: [packages/gameright-img/*]
+  godot:
+    paths: [packages/gameright-godot/*]
+  godot-shot:
+    paths: [packages/gameright-godot-shot/*]
+
 # stray_ok: the top-level folders whose .gd files are fixture
 # code, not live scripts in the wrong home (issue #283) — the
 # benchmark subject trees and the sample project. script-cap

@@ -1136,5 +1136,41 @@
         "issue": "#745"
       }
     ]
+  },
+ {
+    "component": "doors",
+    "bytes": 49558,
+    "raises": [
+      {
+        "from": null,
+        "to": 49558,
+        "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the manuals, guides and doors components' totals banked as first records, judged by the published 0.3.3 build",
+        "issue": "#887"
+      }
+    ]
+  },
+ {
+    "component": "guides",
+    "bytes": 620347,
+    "raises": [
+      {
+        "from": null,
+        "to": 620347,
+        "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the manuals, guides and doors components' totals banked as first records, judged by the published 0.3.3 build",
+        "issue": "#887"
+      }
+    ]
+  },
+ {
+    "component": "manuals",
+    "bytes": 108656,
+    "raises": [
+      {
+        "from": null,
+        "to": 108656,
+        "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the manuals, guides and doors components' totals banked as first records, judged by the published 0.3.3 build",
+        "issue": "#887"
+      }
+    ]
   }
 ]

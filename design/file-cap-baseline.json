@@ -4882,5 +4882,101 @@
         "issue": "#747"
       }
     ]
+  },
+ {
+    "component": "core",
+    "bytes": 4049595,
+    "raises": [
+      {
+        "from": null,
+        "to": 4049595,
+        "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
+        "issue": "#887"
+      }
+    ]
+  },
+ {
+    "component": "doc",
+    "bytes": 856785,
+    "raises": [
+      {
+        "from": null,
+        "to": 856785,
+        "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
+        "issue": "#887"
+      }
+    ]
+  },
+ {
+    "component": "godot",
+    "bytes": 606414,
+    "raises": [
+      {
+        "from": null,
+        "to": 606414,
+        "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
+        "issue": "#887"
+      }
+    ]
+  },
+ {
+    "component": "godot-shot",
+    "bytes": 522490,
+    "raises": [
+      {
+        "from": null,
+        "to": 522490,
+        "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
+        "issue": "#887"
+      }
+    ]
+  },
+ {
+    "component": "img",
+    "bytes": 166676,
+    "raises": [
+      {
+        "from": null,
+        "to": 166676,
+        "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
+        "issue": "#887"
+      }
+    ]
+  },
+ {
+    "component": "look",
+    "bytes": 92652,
+    "raises": [
+      {
+        "from": null,
+        "to": 92652,
+        "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
+        "issue": "#887"
+      }
+    ]
+  },
+ {
+    "component": "media",
+    "bytes": 498475,
+    "raises": [
+      {
+        "from": null,
+        "to": 498475,
+        "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
+        "issue": "#887"
+      }
+    ]
+  },
+ {
+    "component": "prove",
+    "bytes": 1136567,
+    "raises": [
+      {
+        "from": null,
+        "to": 1136567,
+        "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
+        "issue": "#887"
+      }
+    ]
   }
 ]
