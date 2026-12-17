@@ -481,7 +481,8 @@ class CarriedSourceTests(unittest.TestCase):
         root = self.tree(PLANT_TEXT)
         found = deps._carried_source(_RootedCtx(str(root)), [])
         self.assertEqual(
-            found, (deps.CARRIED_OWNER, root / deps.MANIFEST_NAME)
+            (found[0], found[1].resolve()),
+            (deps.CARRIED_OWNER, (root / deps.MANIFEST_NAME).resolve()),
         )
 
     def test_root_arg_without_a_manifest_contributes_nothing(self):
@@ -514,9 +515,11 @@ class CarriedSourceTests(unittest.TestCase):
             deps, "manifest_sources", return_value=[fixture]
         ):
             sources = deps.deps_sources(_RootedCtx(str(root)))
+        self.assertEqual(sources[0], fixture)
+        self.assertEqual(sources[1][0], deps.CARRIED_OWNER)
         self.assertEqual(
-            sources,
-            [fixture, (deps.CARRIED_OWNER, root / deps.MANIFEST_NAME)],
+            sources[1][1].resolve(),
+            (root / deps.MANIFEST_NAME).resolve(),
         )
 
 
@@ -557,8 +560,8 @@ class CarriedHandlerTests(unittest.TestCase):
         self.assertEqual(fields["checked"], 2)
         self.assertEqual(fields["missing_required"], 1)
         self.assertEqual(
-            fields["carried_manifest"],
-            str(root / deps.MANIFEST_NAME),
+            Path(fields["carried_manifest"]).resolve(),
+            (root / deps.MANIFEST_NAME).resolve(),
         )
         self.assertTrue(
             any(
@@ -666,7 +669,7 @@ class ManifestPathTests(unittest.TestCase):
         bundle.parent.mkdir()
         bundle.write_text(MANIFEST, encoding="utf-8")
         self.point_module_at(fake)
-        self.assertEqual(deps.manifest_path(), bundle)
+        self.assertEqual(deps.manifest_path(), bundle.resolve())
         # And the resolution is usable end to end: the manifest loads.
         names = {d.name for d in deps.parse_manifest(deps.manifest_path().read_text(encoding="utf-8"))}
         self.assertIn("godot", names)
@@ -681,7 +684,7 @@ class ManifestPathTests(unittest.TestCase):
         own = checkout / deps.MANIFEST_NAME
         own.write_text(MANIFEST, encoding="utf-8")
         self.point_module_at(fake)
-        self.assertEqual(deps.manifest_path(), own)
+        self.assertEqual(deps.manifest_path(), own.resolve())
 
     def test_missing_bundle_keeps_the_historical_answer(self):
         # A broken install (no checkout manifest, no bundle) still
@@ -690,7 +693,7 @@ class ManifestPathTests(unittest.TestCase):
         site = self.base / "venv" / "lib" / "site-packages"
         fake = self.fake_installed_file(site)
         self.point_module_at(fake)
-        self.assertEqual(deps.manifest_path(), site / deps.MANIFEST_NAME)
+        self.assertEqual(deps.manifest_path(), (site / deps.MANIFEST_NAME).resolve())
 
     def test_bundled_copy_is_identical_to_the_checkout_manifest(self):
         # The bundle is a copy of the one declaration, not a second

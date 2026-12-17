@@ -2529,13 +2529,19 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cideviations.py",
-    "bytes": 15541,
+    "bytes": 15597,
     "raises": [
       {
         "from": null,
         "to": 15541,
         "reason": "Issue #846: the declared-deviation mechanism \u2014 the new cideviations module (the declaration read, the workflow block machinery, the deviated judgement) and its witness suite are the fix itself, and cisetup grows by the check's integration",
         "issue": "#846"
+      },
+      {
+        "from": 15541,
+        "to": 15597,
+        "reason": "the #946 witness loop's fourth class: path fixtures denominate expected paths in resolved form, separators in the platform form, write-backs in the denominated byte form",
+        "issue": "#946"
       }
     ]
   },
@@ -2739,7 +2745,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_deps.py",
-    "bytes": 37071,
+    "bytes": 37277,
     "raises": [
       {
         "from": 28963,
@@ -2758,6 +2764,12 @@
         "to": 37071,
         "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
         "issue": "#952"
+      },
+      {
+        "from": 37071,
+        "to": 37277,
+        "reason": "the #946 witness loop's fourth class: path fixtures denominate expected paths in resolved form, separators in the platform form, write-backs in the denominated byte form",
+        "issue": "#946"
       }
     ]
   },
@@ -3123,7 +3135,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_found.py",
-    "bytes": 42219,
+    "bytes": 42230,
     "raises": [
       {
         "from": 37498,
@@ -3136,6 +3148,12 @@
         "to": 42219,
         "reason": "the case-runner quoting fix (issue #925): the subset reader's double-quoted escape decoder, the declaration-time split validation, and their witnesses",
         "issue": "#925"
+      },
+      {
+        "from": 42219,
+        "to": 42230,
+        "reason": "the #946 witness loop's fourth class: path fixtures denominate expected paths in resolved form, separators in the platform form, write-backs in the denominated byte form",
+        "issue": "#946"
       }
     ]
   },
@@ -3501,7 +3519,15 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statusdecisions.py",
-    "bytes": 21492
+    "bytes": 21507,
+    "raises": [
+      {
+        "from": 21492,
+        "to": 21507,
+        "reason": "the #946 witness loop's fourth class: path fixtures denominate expected paths in resolved form, separators in the platform form, write-backs in the denominated byte form",
+        "issue": "#946"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/tests/test_statusdispatch.py",
@@ -3537,7 +3563,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statuslanding.py",
-    "bytes": 39661,
+    "bytes": 39697,
     "raises": [
       {
         "from": null,
@@ -3579,6 +3605,12 @@
         "from": 38606,
         "to": 39661,
         "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      },
+      {
+        "from": 39661,
+        "to": 39697,
+        "reason": "the #946 witness loop's fourth class: path fixtures denominate expected paths in resolved form, separators in the platform form, write-backs in the denominated byte form",
         "issue": "#946"
       }
     ]
@@ -5687,7 +5719,7 @@
   },
  {
     "component": "core",
-    "bytes": 4253102,
+    "bytes": 4253426,
     "raises": [
       {
         "from": null,
@@ -5783,6 +5815,12 @@
         "from": 4252878,
         "to": 4253102,
         "reason": "flow-fixture cure: newline arguments lengthen four baselined test files",
+        "issue": "#946"
+      },
+      {
+        "from": 4253102,
+        "to": 4253426,
+        "reason": "the #946 witness loop's fourth class: path fixtures denominate expected paths in resolved form, separators in the platform form, write-backs in the denominated byte form",
         "issue": "#946"
       }
     ]

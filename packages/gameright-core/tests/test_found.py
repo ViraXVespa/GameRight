@@ -865,7 +865,7 @@ class GitRunnerTests(unittest.TestCase):
             code, out, err = found_module._git(Path("/tree"), "rev-parse", "HEAD")
         self.assertEqual((code, out, err), (0, "abc\n", ""))
         argv = run.call_args.args[0]
-        self.assertEqual(argv[:3], ["git", "-C", "/tree"])
+        self.assertEqual(argv[:3], ["git", "-C", str(Path("/tree"))])
         self.assertEqual(run.call_args.kwargs["timeout"], 60)
 
     def test_nonzero_keeps_stderr(self):
