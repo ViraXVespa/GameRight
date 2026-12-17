@@ -56,6 +56,7 @@ def register(registry: Registry) -> None:
         args=(
             Arg("type", kind="positional", help="Event type, e.g. worker.started."),
             Arg("summary", help="One-line summary of the movement."),
+            Arg("line", help="The worker's own viewer line: plain language for an outside viewer, at most 15 words, written by the worker doing the work at the moment of movement (issue #951). Over the limit the line is refused, never trimmed."),
             Arg("repo", help="Repo the movement belongs to, owner/name."),
             Arg("issue", type="int", help="Issue number the movement references."),
             Arg("pr", type="int", help="PR number the movement references."),

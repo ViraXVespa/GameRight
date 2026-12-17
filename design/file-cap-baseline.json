@@ -5641,7 +5641,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 13500,
+    "bytes": 14460,
     "raises": [
       {
         "from": null,
@@ -5653,6 +5653,12 @@
         "from": 10391,
         "to": 13500,
         "reason": "GR #951: the feed envelope's viewer count \u2014 the ViewerWindow counter and its forwarded-identity denomination in the signal serving layer (publish.py), and the window's denominating tests (test_feed_route.py)",
+        "issue": "#951"
+      },
+      {
+        "from": 13500,
+        "to": 14460,
+        "reason": "Viewer lines (issue #951): the signal envelope's authored line field, the derivation module and its tests, the served item fields, and the vocabulary's documentation",
         "issue": "#951"
       }
     ]
@@ -5702,6 +5708,18 @@
         "to": 27840,
         "reason": "The §13 settlement's confirming measurement lands (GR #969): the harness is one denominated measurement whole — the store plateaus, the concurrent-ingress pair, the authentication attack cases, and the live-read trials in a single scripted run, as the settlement's record on #952 denominates it.",
         "issue": "#969"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/tests/test_feed_route.py",
+    "bytes": 10928,
+    "raises": [
+      {
+        "from": null,
+        "to": 10928,
+        "reason": "Viewer lines (issue #951): the signal envelope's authored line field, the derivation module and its tests, the served item fields, and the vocabulary's documentation",
+        "issue": "#951"
       }
     ]
   },
@@ -6043,7 +6061,7 @@
   },
  {
     "component": "signal",
-    "bytes": 412272,
+    "bytes": 432686,
     "raises": [
       {
         "from": null,
@@ -6055,6 +6073,12 @@
         "from": 407314,
         "to": 412272,
         "reason": "GR #951: the feed envelope's viewer count \u2014 the ViewerWindow counter and its forwarded-identity denomination in the signal serving layer (publish.py), and the window's denominating tests (test_feed_route.py)",
+        "issue": "#951"
+      },
+      {
+        "from": 412272,
+        "to": 432686,
+        "reason": "Viewer lines (issue #951): the signal envelope's authored line field, the derivation module and its tests, the served item fields, and the vocabulary's documentation",
         "issue": "#951"
       }
     ]

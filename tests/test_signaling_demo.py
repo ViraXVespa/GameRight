@@ -31,6 +31,10 @@ an export. These tests pin the promises the page now makes:
   work is in hand — its state from its own lifecycle alone,
   comment traffic forming no lines, and in-hand lines naming
   the work (repo, number, short title) and nothing else;
+- an item's viewer line (issue #951) renders inline on the
+  item's standing line, visible at first paint — the Author's
+  rendering term: it is something people can watch, never a
+  detail hidden behind a tap;
 - determinism: the page is a pure function of the generator's
   inputs, so the landing regeneration can keep it fresh like
   every other page.
@@ -93,6 +97,8 @@ class SignalingShellTests(unittest.TestCase):
                 "refs",
                 "summary",
                 "source_hash",
+                "line",
+                "line_source",
             ),
         )
 
@@ -189,6 +195,21 @@ class SignalingPageTests(unittest.TestCase):
         page = self._page().lower()
         for forbidden in ("mascot", "slot grid", "scene"):
             self.assertNotIn(forbidden, page)
+
+    def test_viewer_lines_live_on_the_items_face(self):
+        # The Author's rendering term (#951, 2026-12-17): the
+        # viewer line renders inline on the item's standing line,
+        # visible at first paint — never only behind a tap. The
+        # fold carries the newest lined movement's line onto the
+        # item, and the standing item line renders it.
+        page = self._page()
+        self.assertIn("item.line = e.line", page)
+        self.assertIn("e.line_source", page)
+        self.assertIn("function viewerLineEl(item)", page)
+        self.assertIn('el("span", "vline", item.line)', page)
+        self.assertIn(".vline {", page)
+        # The standing item line (waiting / landed) renders it.
+        self.assertIn("if (vline) li.appendChild(vline);", page)
 
     def test_page_renders_desks_and_workers_by_colour(self):
         page = self._page()

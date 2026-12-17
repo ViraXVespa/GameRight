@@ -33,6 +33,23 @@ state resolves it live from the source at handling time, and if
 the journal and the source ever disagree, the source wins and
 the journal gets a correction event. History is never edited.
 
+An event may also carry a **viewer line** (the `line` field):
+at most 15 words of plain language for an outside viewer,
+written by the worker doing the work at the moment of movement —
+on a worker lifecycle, a field of the `worker.started` /
+`worker.finished` emission itself (`gameright signal publish
+worker.started --line "..."`), never a separate act and never
+written by anyone else on the worker's behalf. The envelope
+holds the words verbatim and refuses a line over the limit
+rather than trimming it. Where no line was authored, the served
+item may carry one **extracted** from the text the event itself
+carries — its heading, bold lead, or first sentence, cut at a
+clause boundary — and the served item names the line's
+provenance (`line_source`: `authored` or `extracted`) beside it,
+so a fallback line is never dressed up as an authored one. No
+model stands anywhere in that path; a source that cannot yield
+a clean line inside the limit yields none.
+
 ## The pieces
 
 - **Adapters** translate each source's movement into envelope

@@ -103,6 +103,7 @@ def publish_cmd(ctx) -> tuple[str, dict]:
             "source_key": getattr(ctx.args, "source_key") or f"cli:{event_type}:{now}",
             "source_hash": "", "repo": getattr(ctx.args, "repo", "") or "",
             "refs": refs, "summary": getattr(ctx.args, "summary", "") or "",
+            "line": getattr(ctx.args, "line", "") or "",
         })
         return _emit(ctx, Found(
             lines=[f"published at seq {result['seq']} (inserted: {result['inserted']})"],
@@ -115,6 +116,7 @@ def publish_cmd(ctx) -> tuple[str, dict]:
         ingress=getattr(ctx.args, "ingress", "") or "cli",
         repo=getattr(ctx.args, "repo", "") or "", refs=refs,
         summary=getattr(ctx.args, "summary", "") or "",
+        line=getattr(ctx.args, "line", "") or "",
     )
     result = journal.append(event)
     journal.close()

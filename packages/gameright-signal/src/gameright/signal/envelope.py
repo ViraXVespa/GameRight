@@ -21,6 +21,18 @@ dedupe mechanism:
 ``occurred_at`` is the source's clock; ``observed_at`` is ours. Both
 ride along so clock skew is visible, never silent (§4.5: elapsed
 times are computed from timestamps, never narrated).
+
+An event may also carry a **viewer line** (``line``, the Author's
+denomination on #951, 2026-12-17): at most 15 words of plain
+language for an outside viewer, written by the worker doing the
+work at the moment of movement, as a field on the emission it
+already sends. The envelope holds the authored words verbatim and
+refuses a line over the limit — the store never trims an author's
+words into the limit, because a machine cut wearing the author's
+name would falsify the line's provenance. Where no line was
+authored, derivation at serve time may extract one from the text
+the event itself carries (see ``lines.py``); the authored field
+here is the only line the journal ever stores.
 """
 
 from __future__ import annotations
@@ -34,6 +46,16 @@ from zoneinfo import ZoneInfo
 SCHEMA_VERSION = 1
 
 PROVENANCES = ("reported", "observed", "derived")
+
+#: The viewer line's limit, in words (the Author's denomination
+#: on #951): a line is narration for an audience, short enough to
+#: read at a glance on the board's face.
+LINE_WORD_LIMIT = 15
+
+
+def line_word_count(text: str) -> int:
+    """A line's length in words: whitespace-separated tokens."""
+    return len(text.split())
 
 #: The deployment's display timezone: signals render their times
 #: in it, always with the zone named (§4.5 provenance). A
@@ -84,6 +106,7 @@ class Event:
     repo: str = ""
     refs: dict = field(default_factory=dict)
     summary: str = ""
+    line: str = ""
     schema: int = SCHEMA_VERSION
     event_id: str = ""
 
@@ -92,6 +115,12 @@ class Event:
             raise ValueError(f"provenance must be one of {PROVENANCES}: {self.provenance!r}")
         if self.schema != SCHEMA_VERSION:
             raise UnknownSchema(f"event schema {self.schema}, this build reads {SCHEMA_VERSION}")
+        if self.line.strip() and line_word_count(self.line) > LINE_WORD_LIMIT:
+            raise ValueError(
+                f"a viewer line is at most {LINE_WORD_LIMIT} words: "
+                f"this one carries {line_word_count(self.line)} — the line is "
+                "refused, never trimmed, so the words on the board stay the author's"
+            )
         if not self.event_id:
             object.__setattr__(self, "event_id", self._derive_id())
 
@@ -111,7 +140,15 @@ class Event:
         return f"{self.type}|{self.source_key}"
 
     def canonical(self) -> str:
-        return json.dumps(asdict(self), sort_keys=True, separators=(",", ":"))
+        data = asdict(self)
+        # An event that carries no authored line canonicalizes
+        # exactly as it did before the field existed, so every
+        # event already chained in a standing journal verifies
+        # byte-identically; an authored line is part of its own
+        # event's chained record.
+        if not self.line:
+            data.pop("line", None)
+        return json.dumps(data, sort_keys=True, separators=(",", ":"))
 
     def to_dict(self) -> dict:
         return asdict(self)

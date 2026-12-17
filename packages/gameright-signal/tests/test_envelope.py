@@ -56,3 +56,39 @@ class EnvelopeTests(unittest.TestCase):
         data["schema"] = 99
         with self.assertRaises(UnknownSchema):
             Event.from_dict(data)
+
+    def test_authored_line_round_trips_verbatim(self):
+        line = "Fixing the download page so players can get the game again"
+        event = sample(line=line)
+        assert event.line == line
+        assert Event.from_dict(event.to_dict()) == event
+
+    def test_a_line_at_the_limit_stands(self):
+        fifteen = " ".join(f"word{i}" for i in range(15))
+        assert sample(line=fifteen).line == fifteen
+
+    def test_a_line_over_the_limit_is_refused_never_trimmed(self):
+        sixteen = " ".join(f"word{i}" for i in range(16))
+        with self.assertRaises(ValueError):
+            sample(line=sixteen)
+
+    def test_an_event_without_a_line_canonicalizes_as_before(self):
+        # Chain continuity: the canonical form of a line-less
+        # event carries exactly the field set it carried before
+        # the line existed, so a standing journal's history
+        # verifies byte-identically.
+        import json as _json
+
+        keys = set(_json.loads(sample().canonical()))
+        assert "line" not in keys
+        assert keys == {
+            "type", "occurred_at", "observed_at", "provenance",
+            "source_key", "source_hash", "ingress", "sub_contact",
+            "worker", "repo", "refs", "summary", "schema", "event_id",
+        }
+
+    def test_an_authored_line_is_part_of_the_chained_record(self):
+        import json as _json
+
+        keys = set(_json.loads(sample(line="A line the author wrote").canonical()))
+        assert "line" in keys
