@@ -850,7 +850,7 @@ class HandlerTests(unittest.TestCase):
         self.assertEqual(status, "PASS")
         self.assertEqual(fields["state"], "clear")
         self.assertEqual(
-            fields["config"], str(root / "custom" / "checks.yaml")
+            fields["config"], str((root / "custom" / "checks.yaml").resolve())
         )
 
     def test_the_default_requester_does_not_see_a_profile_declaration(self):
@@ -913,13 +913,13 @@ class HandlerTests(unittest.TestCase):
         self.assertEqual(status, "FAIL")
         self.assertEqual(fields["state"], "missed")
         self.assertEqual(
-            fields["config"], str(root / "design" / "landing.yaml")
+            fields["config"], str((root / "design" / "landing.yaml").resolve())
         )
         status, fields, _text = self.call(root, requester="hub")
         self.assertEqual(status, "PASS")
         self.assertEqual(fields["state"], "clear")
         self.assertEqual(
-            fields["config"], str(root / "custom" / "checks.yaml")
+            fields["config"], str((root / "custom" / "checks.yaml").resolve())
         )
 
     def test_config_direct_skips_a_broken_status_config(self):

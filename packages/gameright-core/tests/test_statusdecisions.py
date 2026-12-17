@@ -540,7 +540,7 @@ class ConfigAndHandlerTests(unittest.TestCase):
             status, fields = statusdecisions.decisions_check(ctx)
         self.assertEqual(status, "PASS")
         self.assertEqual(fields["state"], "sound")
-        self.assertIn("reg/custom.md", out.buffered[0])
+        self.assertIn(str(Path("reg") / "custom.md"), out.buffered[0])
 
     def test_handler_register_override_skips_the_config(self):
         tmp = tempfile.TemporaryDirectory()

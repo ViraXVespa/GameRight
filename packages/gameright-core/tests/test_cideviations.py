@@ -326,7 +326,7 @@ class CheckIntegrationTests(unittest.TestCase):
     def test_declared_removal_reads_clean_with_declarations(self):
         root = self.generated_tree({DECLARATIONS_REL: DECLARATION})
         workflow = root / WORKFLOW_REL
-        workflow.write_text(drop_job(workflow.read_text(), "roadmap"))
+        workflow.write_text(drop_job(workflow.read_text(), "roadmap"), newline="\n")
         found = build_ci(root, check=True)
         self.assertEqual(found.status, "PASS")
         self.assertEqual(
@@ -338,7 +338,7 @@ class CheckIntegrationTests(unittest.TestCase):
     def test_the_same_removal_undeclared_reads_as_drift(self):
         root = self.generated_tree()
         workflow = root / WORKFLOW_REL
-        workflow.write_text(drop_job(workflow.read_text(), "roadmap"))
+        workflow.write_text(drop_job(workflow.read_text(), "roadmap"), newline="\n")
         found = build_ci(root, check=True)
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields.get("error"), "workflow-stale")
@@ -353,7 +353,7 @@ class CheckIntegrationTests(unittest.TestCase):
     def test_declaration_for_a_job_the_render_dropped_is_stale(self):
         root = self.generated_tree({DECLARATIONS_REL: DECLARATION})
         workflow = root / WORKFLOW_REL
-        workflow.write_text(drop_job(workflow.read_text(), "roadmap"))
+        workflow.write_text(drop_job(workflow.read_text(), "roadmap"), newline="\n")
         (root / "design/roadmap.yaml").unlink()
         found = build_ci(root, check=True)
         self.assertEqual(found.status, "FAIL")
@@ -393,7 +393,7 @@ class CheckIntegrationTests(unittest.TestCase):
         )
         root = self.generated_tree({DECLARATIONS_REL: declaration})
         workflow = root / WORKFLOW_REL
-        workflow.write_text(workflow.read_text() + "\n" + JOB_OWN)
+        workflow.write_text(workflow.read_text() + "\n" + JOB_OWN, newline="\n")
         found = build_ci(root, check=True)
         self.assertEqual(found.status, "PASS")
         self.assertEqual(
