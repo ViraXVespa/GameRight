@@ -4579,7 +4579,7 @@
   },
  {
     "path": "packages/gameright-godot/tests/test_prove.py",
-    "bytes": 28866,
+    "bytes": 29159,
     "raises": [
       {
         "from": 25058,
@@ -4592,16 +4592,28 @@
         "to": 28866,
         "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
         "issue": "#873"
+      },
+      {
+        "from": 28866,
+        "to": 29159,
+        "reason": "the #946 witness loop's W4 godot forms: the ship fake in the platform's executable form, plants denominated, the refusal expectation resolved, the case-variant witness denominated",
+        "issue": "#946"
       }
     ]
   },
  {
     "path": "packages/gameright-godot/tests/test_ship.py",
-    "bytes": 46549,
+    "bytes": 46633,
     "raises": [
       {
         "from": 46206,
-        "to": 46549,
+        "to": 46290,
+        "reason": "the #946 witness loop's W4 godot forms: the ship fake in the platform's executable form, plants denominated, the refusal expectation resolved, the case-variant witness denominated",
+        "issue": "#946"
+      },
+      {
+        "from": 46290,
+        "to": 46633,
         "reason": "the #946 witness loop's W4 godot templates plant: the fixture denominates the templates install by platform",
         "issue": "#946"
       }
@@ -6043,7 +6055,7 @@
   },
  {
     "component": "godot",
-    "bytes": 612223,
+    "bytes": 614317,
     "raises": [
       {
         "from": null,
@@ -6071,7 +6083,13 @@
       },
       {
         "from": 611880,
-        "to": 612223,
+        "to": 613974,
+        "reason": "the #946 witness loop's W4 godot forms: the ship fake in the platform's executable form, plants denominated, the refusal expectation resolved, the case-variant witness denominated",
+        "issue": "#946"
+      },
+      {
+        "from": 613974,
+        "to": 614317,
         "reason": "the #946 witness loop's W4 godot templates plant: the fixture denominates the templates install by platform",
         "issue": "#946"
       }
