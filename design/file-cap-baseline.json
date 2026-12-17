@@ -1627,7 +1627,15 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusgauges.py",
-    "bytes": 30954
+    "bytes": 31580,
+    "raises": [
+      {
+        "from": 30954,
+        "to": 31580,
+        "reason": "the offline posture: reachability.py's probe module and the posture naming in statustool, setupinstall and statusgauges",
+        "issue": "#948"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusissuesort.py",
@@ -5041,7 +5049,7 @@
   },
  {
     "component": "core",
-    "bytes": 4111515,
+    "bytes": 4123306,
     "raises": [
       {
         "from": null,
@@ -5069,7 +5077,13 @@
       },
       {
         "from": 4089933,
-        "to": 4111515,
+        "to": 4101724,
+        "reason": "the offline posture: reachability.py's probe module and the posture naming in statustool, setupinstall and statusgauges",
+        "issue": "#948"
+      },
+      {
+        "from": 4101724,
+        "to": 4123306,
         "reason": "the platform module (platformfact.py), its starter/record wiring and the platform tests' full-surface guard, issue #946's first act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
       }
