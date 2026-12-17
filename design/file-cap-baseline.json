@@ -187,7 +187,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 120527,
+    "bytes": 120541,
     "raises": [
       {
         "from": 36981,
@@ -362,6 +362,12 @@
         "to": 120527,
         "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
         "issue": "#946"
+      },
+      {
+        "from": 120527,
+        "to": 120541,
+        "reason": "issue #1009: the pr-sweep cure axis gains the settled-red trigger; statusprsweep.py carries the new leg and cure text, test_statusprsweep.py its pins, cisetup.py the widened workflow header",
+        "issue": "#1009"
       }
     ]
   },
@@ -2091,7 +2097,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusprsweep.py",
-    "bytes": 28564,
+    "bytes": 30564,
     "raises": [
       {
         "from": null,
@@ -2110,6 +2116,12 @@
         "to": 28564,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 28564,
+        "to": 30564,
+        "reason": "issue #1009: the pr-sweep cure axis gains the settled-red trigger; statusprsweep.py carries the new leg and cure text, test_statusprsweep.py its pins, cisetup.py the widened workflow header",
+        "issue": "#1009"
       }
     ]
   },
@@ -3773,13 +3785,19 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statusprsweep.py",
-    "bytes": 17104,
+    "bytes": 20540,
     "raises": [
       {
         "from": null,
         "to": 17104,
         "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
         "issue": "#838"
+      },
+      {
+        "from": 17104,
+        "to": 20540,
+        "reason": "issue #1009: the pr-sweep cure axis gains the settled-red trigger; statusprsweep.py carries the new leg and cure text, test_statusprsweep.py its pins, cisetup.py the widened workflow header",
+        "issue": "#1009"
       }
     ]
   },
@@ -5893,7 +5911,7 @@
   },
  {
     "component": "core",
-    "bytes": 4258187,
+    "bytes": 4263637,
     "raises": [
       {
         "from": null,
@@ -6014,6 +6032,12 @@
         "to": 4258187,
         "reason": "the #946 witness loop's W3 find: the CLI's console streams denominated UTF-8 at the entry, with its hostile-code-page witness",
         "issue": "#946"
+      },
+      {
+        "from": 4258187,
+        "to": 4263637,
+        "reason": "issue #1009: the pr-sweep cure axis gains the settled-red trigger; statusprsweep.py carries the new leg and cure text, test_statusprsweep.py its pins, cisetup.py the widened workflow header",
+        "issue": "#1009"
       }
     ]
   },
