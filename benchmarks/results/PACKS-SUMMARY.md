@@ -21,14 +21,14 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 
 ### full-flow-composite — configuration: modified
 
-- with-pack: 2 run(s); 0 of 2 runs complete.
+- with-pack: 5 run(s); 0 of 5 runs complete.
 
 ### full-flow-composite — configuration: unmodified
 
-- with-pack: 9 run(s); 0 of 9 runs complete.
-- without-pack: 6 run(s); 0 of 6 runs complete.
-- singles: flow-gather-agent: 6 run(s); median total tokens 1.11161e+06 over 6 completed runs.
-- singles: flow-gather-assembly: 6 run(s); median total tokens 453720 over 6 completed runs.
+- with-pack: 12 run(s); 0 of 12 runs complete.
+- without-pack: 9 run(s); 0 of 9 runs complete.
+- singles: flow-gather-agent: 9 run(s); median total tokens 1.11161e+06 over 6 completed runs.
+- singles: flow-gather-assembly: 9 run(s); median total tokens 453720 over 6 completed runs.
 - singles: flow-implement: 4 run(s); median total tokens 654620 over 4 completed runs.
 - singles: flow-prove: 4 run(s); median total tokens 376416 over 4 completed runs.
 - singles: flow-understand: 6 run(s); median total tokens 418991 over 4 completed runs.
@@ -49,22 +49,22 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 
 ### landing-composite — configuration: modified
 
-- with-pack: 3 run(s); 0 of 3 runs complete.
+- with-pack: 6 run(s); 0 of 6 runs complete.
 
 ### landing-composite — configuration: unmodified
 
-- with-pack: 6 run(s); 2 of 6 runs complete.
-- without-pack: 6 run(s); 0 of 6 runs complete.
-- singles: re-save-baseline: 6 run(s); median total tokens 804663 over 3 completed runs.
-- singles: run-landing-check: 6 run(s); median total tokens 321791 over 6 completed runs.
-- singles: verify-and-merge: 6 run(s); median total tokens 519430 over 6 completed runs.
-- singles: write-changelog-entry: 6 run(s); median total tokens 492305 over 3 completed runs.
+- with-pack: 9 run(s); 2 of 9 runs complete.
+- without-pack: 9 run(s); 0 of 9 runs complete.
+- singles: re-save-baseline: 9 run(s); median total tokens 745700 over 4 completed runs.
+- singles: run-landing-check: 9 run(s); median total tokens 316529 over 7 completed runs.
+- singles: verify-and-merge: 9 run(s); median total tokens 519430 over 6 completed runs.
+- singles: write-changelog-entry: 9 run(s); median total tokens 492305 over 3 completed runs.
 
 ## Pack: prove
 
 ### prove-composite — configuration: modified
 
-- with-pack: 3 run(s); 0 of 3 runs complete.
+- with-pack: 6 run(s); 0 of 6 runs complete.
 
 ### prove-composite — configuration: prove-modified
 
@@ -76,12 +76,12 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 
 ### prove-composite — configuration: unmodified
 
-- with-pack: 6 run(s); 0 of 6 runs complete.
-- without-pack: 6 run(s); 0 of 6 runs complete.
-- singles: add-prove-case: 6 run(s); 0 of 6 runs complete.
-- singles: resolve-dupes: 6 run(s); median total tokens 717626 over 6 completed runs.
-- singles: stand-up-prove-coverage: 6 run(s); 0 of 6 runs complete.
-- singles: sweep-docs-budget: 6 run(s); median total tokens 871500 over 3 completed runs.
+- with-pack: 9 run(s); 0 of 9 runs complete.
+- without-pack: 9 run(s); 0 of 9 runs complete.
+- singles: add-prove-case: 9 run(s); 0 of 9 runs complete.
+- singles: resolve-dupes: 9 run(s); median total tokens 719319 over 7 completed runs.
+- singles: stand-up-prove-coverage: 9 run(s); 1 of 9 runs complete.
+- singles: sweep-docs-budget: 9 run(s); median total tokens 871500 over 3 completed runs.
 
 ## Drain (fixed probe set v1)
 

@@ -29,9 +29,9 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 ### add-prove-case
 
 - with-skill: 1 run(s); 1 of 1 runs complete.
-- with-skill (route: local): 3 run(s); 0 of 3 runs complete.
+- with-skill (route: local): 6 run(s); 0 of 6 runs complete.
 - without-skill: 1 run(s); 1 of 1 runs complete.
-- without-skill (route: local): 3 run(s); 0 of 3 runs complete.
+- without-skill (route: local): 6 run(s); 0 of 6 runs complete.
 
 ### add-shot-flow
 
@@ -56,8 +56,8 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 
 ### re-save-baseline
 
-- with-skill (route: local): 4 run(s); 1 of 4 runs complete.
-- without-skill (route: local): 4 run(s); 1 of 4 runs complete.
+- with-skill (route: local): 7 run(s); 2 of 7 runs complete.
+- without-skill (route: local): 7 run(s); 1 of 7 runs complete.
 
 ### read-roadmap-staleness
 
@@ -71,13 +71,13 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 
 ### resolve-dupes
 
-- with-skill (route: local): 4 run(s); median total tokens 727448 over 4 completed runs.
-- without-skill (route: local): 4 run(s); median total tokens 1.06813e+06 over 4 completed runs.
+- with-skill (route: local): 7 run(s); median total tokens 720512 over 5 completed runs.
+- without-skill (route: local): 7 run(s); median total tokens 1.06813e+06 over 4 completed runs.
 
 ### run-landing-check
 
-- with-skill (route: local): 4 run(s); median total tokens 404614 over 4 completed runs.
-- without-skill (route: local): 4 run(s); median total tokens 477052 over 4 completed runs.
+- with-skill (route: local): 7 run(s); median total tokens 327053 over 5 completed runs.
+- without-skill (route: local): 7 run(s); median total tokens 477052 over 4 completed runs.
 
 ### split-oversized-file
 
@@ -88,14 +88,14 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 ### stand-up-prove-coverage
 
 - with-skill: 2 run(s); 2 of 2 runs complete.
-- with-skill (route: local): 3 run(s); 0 of 3 runs complete.
+- with-skill (route: local): 6 run(s); 1 of 6 runs complete.
 - without-skill: 1 run(s); 1 of 1 runs complete.
-- without-skill (route: local): 3 run(s); 0 of 3 runs complete.
+- without-skill (route: local): 6 run(s); 0 of 6 runs complete.
 
 ### sweep-docs-budget
 
-- with-skill (route: local): 4 run(s); 1 of 4 runs complete.
-- without-skill (route: local): 4 run(s); 1 of 4 runs complete.
+- with-skill (route: local): 7 run(s); 1 of 7 runs complete.
+- without-skill (route: local): 7 run(s); 1 of 7 runs complete.
 
 ### triage-prove-failures
 
@@ -104,5 +104,5 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 
 ### write-changelog-entry
 
-- with-skill (route: local): 5 run(s); 2 of 5 runs complete.
-- without-skill (route: local): 4 run(s); 1 of 4 runs complete.
+- with-skill (route: local): 8 run(s); 2 of 8 runs complete.
+- without-skill (route: local): 7 run(s); 1 of 7 runs complete.
