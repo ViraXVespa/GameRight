@@ -763,17 +763,24 @@ def make_itch_tree(
 
 
 class TemplatesCase(TreeCase):
-    """The export-templates install lives under XDG_DATA_HOME on
-    Linux; point it at the fixture tree and lay the marker down (or
-    deliberately not)."""
+    """The export-templates install lives where the platform's
+    Godot keeps it — %APPDATA%\\Godot on Windows, XDG_DATA_HOME/godot
+    elsewhere (issue #946); point the platform's own variable at
+    the fixture tree and lay the marker down (or deliberately not)."""
 
     def templates_env(self, install: bool = True):
-        xdg = self.root / "xdg"
-        folder = xdg / "godot" / "export_templates" / "4.7.2.stable"
+        if os.name == "nt":
+            base = self.root / "appdata"
+            folder = base / "Godot" / "export_templates" / "4.7.2.stable"
+            env = {"APPDATA": str(base)}
+        else:
+            base = self.root / "xdg"
+            folder = base / "godot" / "export_templates" / "4.7.2.stable"
+            env = {"XDG_DATA_HOME": str(base)}
         folder.mkdir(parents=True, exist_ok=True)
         if install:
             (folder / "version.txt").write_text("4.7.2.stable\n", encoding="utf-8")
-        return mock.patch.dict(os.environ, {"XDG_DATA_HOME": str(xdg)})
+        return mock.patch.dict(os.environ, env)
 
 
 class PresetDetailsTests(TreeCase):
