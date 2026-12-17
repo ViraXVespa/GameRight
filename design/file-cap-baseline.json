@@ -5381,12 +5381,18 @@
   },
  {
     "path": "packages/gameright-prove/tests/test_caseexec.py",
-    "bytes": 10511,
+    "bytes": 11129,
     "raises": [
       {
         "from": null,
         "to": 10511,
         "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      },
+      {
+        "from": 10511,
+        "to": 11129,
+        "reason": "the #946 witness loop's W2 case forms: the prove case fixtures declare the interpreter single-quoted, the grammar witnesses write it escaped",
         "issue": "#946"
       }
     ]
@@ -5587,13 +5593,19 @@
   },
  {
     "path": "packages/gameright-prove/tests/test_prove_selection.py",
-    "bytes": 16012,
+    "bytes": 16016,
     "raises": [
       {
         "from": null,
         "to": 16012,
         "reason": "prove selection discipline (issue #747) on the tree merged with the component tier (issue #748): baselines re-derived over the merged tree",
         "issue": "#747"
+      },
+      {
+        "from": 16012,
+        "to": 16016,
+        "reason": "the #946 witness loop's W2 case forms: the prove case fixtures declare the interpreter single-quoted, the grammar witnesses write it escaped",
+        "issue": "#946"
       }
     ]
   },
@@ -5977,7 +5989,7 @@
   },
  {
     "component": "prove",
-    "bytes": 1161725,
+    "bytes": 1162347,
     "raises": [
       {
         "from": null,
@@ -6013,6 +6025,12 @@
         "from": 1160005,
         "to": 1161725,
         "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      },
+      {
+        "from": 1161725,
+        "to": 1162347,
+        "reason": "the #946 witness loop's W2 case forms: the prove case fixtures declare the interpreter single-quoted, the grammar witnesses write it escaped",
         "issue": "#946"
       }
     ]
