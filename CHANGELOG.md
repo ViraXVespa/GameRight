@@ -16,6 +16,1735 @@ are documented in `changelog/README.md`; the tooling is
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-17
+
+### Added
+
+- New bundled skill `add-shot-flow` (issue #583, the skills coverage series): wiring a shot case into a Prove flow now stands in the guidance surface an agent loads for repo work. The skill carries the whole operation — read the flow registry first (every flow under `tools/data/shot-flows/` already derives its `shot-<flow>` case), declare the flow with the states it stands for named in its own `covers:` (a `covers:` naming an undeclared state is judged FAIL before any launch), declare the derived identity in `design/prove_cases.yaml` only for what derivation cannot give it and restate it whole (`judge: shot`, `flow: <name>`, no `run:` of its own), route it on what can change its picture, run it alone through the godot-shot adapter (PASS on a clean run; UNRUNNABLE when the adapter is absent or the flow cannot run — never a pass), mind the `.uid` sidecars a Godot run stamps, and close on the coverage read's fourth zero, where an unexercised shot case stands named, never silent. The skill ships unmeasured by design: under the prompt-sweep programme's sequencing it is swept for coherence before its acceptance measurement runs, so no rows stand in `benchmarks/results/skills.jsonl` yet and the operation's coverage row is unchanged. docs/skills.md names the skill beside the other Prove setup skills.
+
+- `gameright setup ci` now wires the affected-test selection into generated workflows (issues #844, #868): a tree carrying any `test_*.py` file earns an affected-tests surface, and its generated checks workflow gains a diff-driven job in the prove job's shape — the fetched base ref in the published form (manual dispatch admitted beside pull requests), the full checkout in the coupled form — running `gameright prove affected-tests --root . --base "$BASE_REF" --pr --run` over the PR range. A testless tree earns no such job: the selection would select nothing on every change, a vacuous green. This completes the generated-CI half of the affected-test selection; the command itself stands from the earlier entry.
+
+- New prove command `gameright prove affected-tests` (issue #844): affected-test selection for adopter CI, the coupled form of the `tools/affected_tests.py` placeholder a coupled tree carries locally. Given a change set (from git against `--base`, or named with `--files`), it selects the tests the change touches, derived from the tree's own import graph and the declaration in `design/affected.yaml` (test roots, full triggers, always-run set, no-tests patterns, e2e patterns, guard inputs) — each selected test named with its derivation, the changed file and the import chain reaching it. A full trigger, an unmapped path, or a code change no test imports selects the whole suite; words-only changes select nothing of their own. `--pr` unions the always-run set, `--run` runs the selection, `--guard`/`--guards` and `--e2e-needed` answer the placeholder's gates, and `--emit-ci` writes the generated GitHub Actions workflow (the affected job plus one gated job per declared guard) an adopter's CI runs instead of a copied selector.
+
+- The bundled skills store gains **attach-and-verify-mcp**
+  (issue #583, the skills coverage series): an agent
+  attaching a client to GameRight's MCP server launches
+  `gameright doc mcp`, reads the `gameright_server` root's
+  `server_info` answer for what it actually says — name,
+  version, surface, roots — and checks the served
+  catalogue (`tools/list` and `orient`'s per-root op
+  counts) against the tree's generated
+  `generated/mcp_tools.json` before proving dispatch with
+  one read-class call. A surface that does not read
+  `roots-actions`, or a version or catalogue mismatch
+  against the tree, is named as version lag and stops the
+  verification; a write-class call is never the probe,
+  and the server's read-only-by-default posture is part
+  of what the attachment report states. The skill ships
+  unmeasured by design: under the prompt-sweep
+  programme's sequencing it is swept for coherence before
+  its acceptance measurement, which follows in its own
+  batch.
+
+- New bundled skill `author-code-map-row` (issue #583, the skills coverage series): the code map's upkeep carried whole, so an agent adding or repairing a row derives it from the module's own content and proves it against the tree. The skill reads `doc code-map check`'s findings as the work list (UNMAPPED, MISSING, DUPLICATE), teaches that a row's system is the job the file's content proves — what it declares, reads, writes, and who calls it — never its filename, and routes the write by shape: `code-map patch` for a file joining an existing row, a hand-authored row for a new system (patch maintains rows that exist and cannot create one), and `--rename` for the stale row whose MISSING path stands beside its UNMAPPED successor. Acceptance-measured with/without under the #543 discipline on a fixture carrying exactly those shapes — a renamed HUD module and an unmapped module whose name suggests bookkeeping while its content serializes the run to disk: both arms completed with maps correct against the tree; the with-skill arm took 5 steps and 303,883 total tokens against the control's 14 steps and 511,398, and the rows stand in the skills corpus. docs/skills.md names the skill beside the other families.
+
+- A declaration surface for the baseline base (issue #828): a prove ruleset entry may now carry `baseline-base: REF` on exactly the checks that take the flag — docs-size, file-cap and script-cap, beside their `limit`/`tiers` — refused in plain words on any other check or as anything but one git ref. The prove umbrella judges each selected baseline check against its declared ref (its own `--baseline-base` flag overrides the declarations for a run), and `gameright setup ci` reads the same declaration and emits `--baseline-base` on the generated jobs whose checks take it, in both forms: the file-cap and script-cap plain jobs carry their check's ref and check out the full history so the ref resolves on pull requests and on pushes alike (on a default-branch push the ref names the pushed tree, so the base judgement stands vacuously while the cap still runs), and the prove job carries the flag where every declared baseline check agrees on one ref — docs-size, which has no job of its own, rides that job, its umbrella reading the per-check declaration itself. No declaration stands in this repo's own ruleset, so its generated workflow is unchanged. The size baselines bank this build's growth on the files it touches as recorded raises against this issue. This is the generator-side half of DepthDriver #1939.
+
+- The baseline-growth ledger is derived at landing (issue
+  #760, carrying the consumer's pawl adjudications from
+  DepthDriver). A repo that declares a ledger —
+  `design/baseline-growth.json`, an append-only record of
+  every upward size-baseline move — no longer hand-appends
+  the whole record to a shared tail in every PR that banks
+  growth. A landing that moves a baseline carries only the
+  authored half of its record, where it already rides: the
+  raise record standing on the entry under the re-save
+  pair. The derived half — the baseline, the path, the
+  size moved from and to — is a byte-exact function of the
+  move itself, and the machinery assembles it at landing:
+  `prove baselines` gains `--assemble-ledger REF`, which
+  reads the moves off the ref and the standing tree,
+  follows each landed entry's raise records as they chain
+  across its move, and appends the assembled records to
+  the ledger textually, before its closing bracket, so the
+  standing records' bytes stand untouched. `--ledger-base
+  REF` judges the standing ledger against a ref with the
+  pawl's properties kept: a rose entry without its record
+  fails, a record without its move fails, the records at
+  the ref are append-only. The watcher's reconcile act
+  runs the assembly on every act after the re-derivation,
+  against the merge base the landing was taken at — a
+  conflict on the ledger with both sides standing is taken
+  by the union of its records — and a refusal flags
+  baseline-beyond-growth and pushes nothing. A repo
+  carrying no ledger owes nothing: the mechanism serves
+  repos that declare one.
+
+- A prove baseline save can now be re-derived at landing
+  instead of carried as branch content (issue #661).
+  `gameright prove docs-size`, `gameright prove file-cap`
+  and `gameright prove script-cap` take `--landing-with REF`
+  with `--save-baseline`: REF names the incoming side of a
+  merge, and the baseline is recomputed from the merged
+  tree's own measurements judged against the union of the
+  two landings' recorded claims — the baseline's versions
+  at the merge base, at HEAD, and at the incoming ref, read
+  out of git. An entry's ceiling is the greatest size any
+  version recorded for it (a dupe's, the union of the
+  recorded paths); its extra keys and raise records are the
+  union of what the versions carried, so every landing's
+  raise record survives. Growth the merged tree measures
+  beyond every claim is refused in the standing never-up
+  words, or recorded on the entry under the usual
+  `--allow-raise` / `--raise-issue` pair. Until now a
+  sibling landing that moved the same baseline file was a
+  merge conflict resolved by hand on every landing; it is
+  now an ordinary event. The committed baseline form is
+  unchanged, and a plain re-save behaves exactly as before.
+
+- The size baselines stop being banked on branches (issue #873). Until now each baseline — `design/file-cap-baseline.json`, `design/docs-baseline.json`, `design/script-cap-baseline.json` — was an ordinary tree file a change re-derived against its branch's last-merged base, so every landing rewrote the baselines and restaled every open pull request: in the forty commits before this change the two main baselines changed twelve and six times, and one pull request paid three merge-main-in and re-derive cycles. The baselines are derived state — a pure function of the landed tree's measurements and its recorded claims — and they are now treated as such, on the auto-render pattern the registry, showcase, benchmark-summary and workflow surfaces already stand on. `gameright setup ci` detects a baselines surface wherever any of the three baselines stands, gives it no job in the checks workflow (a comment stands where the job would have), and the auto-render re-derives every standing baseline at landing through `gameright prove baselines --save --landing-with HEAD` — the landed tree as its own incoming side — so a branch's freshness no longer depends on when it was cut, and a coupled install not consuming the prove toolset skips the render with a word. The PR-time half is a change judgement: `prove file-cap`, `prove docs-size` and `prove script-cap` take `--change-base REF` (the `prove prove` umbrella takes it too, and a tree may declare it per check as `change-base:` in `design/prove_rules.yaml`, the run's flag winning, on the baseline-base declaration's rails — the generated jobs carry it the same way). Under it the change is judged against the baseline as it stands at the ref, with the working baseline file read only as claims: an upward claim applies where its raise records chain from the ref's value to the claimed value, in the base check's own coverage words. New and grown debt against the base's baselines fails, as the change's own; stale is reported and never taxed, because it banks at landing; a baseline deleted while one stands at the base fails, and one the change introduces is judged as its own record. The change form joins no save, no `--baseline-base`, no disabled baseline and no slice. This tree declares no change-base of its own yet: the published judge's ruleset reader refuses settings it does not know, so the declaration lands as a one-line change after the release carrying the setting — the sequencing the baseline-base declaration itself stood on.
+
+- The size baselines' landing derivation now stands on the
+  ordinary landing path (issue #735). `gameright prove
+  baselines` takes `--landing-with REF` with `--save`: every
+  judged standing baseline — current, bankable and raise
+  alike, and one whose working copy the merge left
+  unreadable, whose claims the derivation reads out of git —
+  is re-derived over the merged tree through its owning
+  check's own save, judged against the union of the two
+  landings' recorded claims, and re-judged before it is
+  called banked. Until now the derivation (#661) ran only
+  on the watcher's reconcile path, so a pull request still
+  hand-carried the baselines its own growth moved, and two
+  landings moving the same baseline collided as a manual
+  re-derivation owed on each. Growth beyond every claim
+  keeps the standing discipline — refused without the
+  `--allow-raise` / `--raise-issue` pair, or recorded on
+  its entries under it — and each landing writer now
+  verifies its derivation idempotent before writing: the
+  payload is derived a second time against itself standing
+  as its claims, and only an identical payload is written,
+  so deriving a landed baseline again changes nothing; a
+  payload that is not a fixed point is refused as a defect
+  in the derivation, on its own error, with nothing
+  written. The registry handler for the command moved to
+  its own module along the command seam; the command's
+  surface is otherwise unchanged.
+
+- `gameright status issue-sort`, `gameright status issue-event` and `gameright status issue-route` ship the board-organization actors in coupled form (issue #841), replacing DepthDriver's local `tools/issue_sort.py` and `tools/route.py`, its placeholders. The sorter applies the organization rows-check verifies, judging every act through rows-check's own read: the `row:` label cache reconciled to each issue's derivation record (a record without its label labelled, a disagreeing label relabelled to the record, a multi-label issue trimmed to the record's row — only where the record's row is declared in the board's code-map vocabulary), the settings' `default_desk` applied where no `desk:` label stands and named as a default, and what only a person cures — with the suggested row where one derives — named in a marker-carrying sort comment; a repeat pass over an unchanged issue posts nothing, and `--dry-run` changes nothing at all. The event handler aims the same per-issue pass at one runner event (an issue opened or edited, a comment created); anything else performs no act and names its reason. The router selects a batch on the derived axes — row, door, state, desk, needs — prints the membership, and only under `--execute` posts the `/route` statement and moves the `desk:` label in the same act. Settings stand in `.github/issue-sort.yml` (`desks:`, `default_desk:`, `template_rows:`), which earns the generated workflow from `setup ci` on the claims-sweep surface's terms; this tree does not adopt the settings file — its board runs no `desk:` labels and its issues are born organized by the desks' filing.
+
+- `gameright status bot-status` surfaces the tree's open task
+  queue (issue #551). The demo harness's punch list combined
+  three things — the caps' over-floor counts, the staged reuse
+  brief, and the open task queue — and the port carried only
+  the first: the worklist a woken session is handed named the
+  jobs and their measurements, but a tree's open tasks
+  (`design/tasks/`, the `gameright doc task` surface) appeared
+  nowhere in it. The report now carries a task-queue section
+  beside the jobs: the standing count by status and the first
+  tasks in the surface's own index order (declared owners
+  first, then owner, then id), each naming its owner, its
+  status, its title and what it needs, read through the doc
+  toolset's own loader rather than re-parsed. The queue is not
+  routed to — routing stays the job table's — but standing
+  tasks hold the verdict at INFO, and the RESULT line carries
+  `tasks` and `task_queue` fields: a report no longer calls a
+  tree quiet while handed-over work stands in its queue. A
+  tree with no `design/tasks/` folder has not adopted the
+  surface and is told so plainly, without holding the verdict;
+  an adopted queue with no task files states that it is empty;
+  a queue the doc toolset's absence leaves unread reports not
+  measured and holds the verdict like an unmeasured job. The
+  demo list's remaining element, the staged reuse brief, is
+  dispositioned in the module rather than silently absent: the
+  constitution's job table charters no reuse job and no
+  reuse-map surface exists for a brief to be staged in, so the
+  brief's function — work staged ahead by another session for
+  the woken one — is carried by the task surface this change
+  surfaces, and the reuse map's other face is the extract
+  job's ground (the dupes allowlist and `prove extract`).
+
+- The brand declaration has its product home: brand.yaml,
+  the five Plex face files in brand-type/, the twelve
+  derived lockups and their manifest in brand/, and the
+  ad surface record brand-surface.json now stand at the
+  root of this repo, transferred as-is from the ad
+  workspace where Marketing's call was written and
+  proved. The declaration is a dd.brand/1 record: the
+  GAMERIGHT wordmark in Plex Sans Bold over the token
+  palette (ink, ember, gold, coal, mute, card, line),
+  the GR mark, lockup forms horizontal, stacked,
+  wordmark and mark at heights 64, 128 and 256. In its
+  new home the ad surface record passes dd brand check
+  unchanged — every lockup derived, every face declared,
+  every colour a token — and every transferred file is
+  byte-identical to its source, so the hashes the
+  manifest and the surface record carry still verify.
+  Surfaces in this repo (the README, listings when they
+  reopen, future video) now build from the one
+  declaration instead of re-improvising typography per
+  surface.
+
+  The landing also repairs the diff-semantic prove
+  checks, which the brand files exposed: the drift
+  detector asked git show for the new text of every
+  changed file and decoded the answer as UTF-8 with no
+  tolerance, so a change set carrying a font or an
+  image raised a decode error inside the check and the
+  prove umbrella reported the set unproven instead of
+  judged. The show read now stands down on a blob that
+  is not UTF-8 text — a binary file has no nameable
+  text content, and the detectors judge the change set
+  on the text it does carry. A regression test pins a
+  committed range diff carrying a binary addition.
+
+- New benchmark runner command `campaign.py derive` (issue #674): a campaign's state and rows are derived from its staged root instead of transcribed by the runner. The campaign is declared once in machine form (subject, version, the host's Godot version, the cell matrix); per cell the state is read from the tree the protocol leaves under `runs/<subject>/<arm>/<prompt>/run-<N>/` — no tree is not-started, a tree with no usage record beside it is started-unfinished, a finished tree with its usage record deposited is complete. The deposits are verbatim tool outputs (the runtime's usage payload, mapped through `token_usage.py` with the instrument named and never pooled; the check-env evidence bundle for with-arm cells). A cell whose state cannot be derived is named a gap, never silently classed, and trees the declaration does not name are listed as undeclared. Rows append through the existing record path (recordadd) to the campaign rows file, only when every fact the row contract needs is on the record and the scorer's verdict is given — success is never derived from a tree — and a re-run appends nothing twice. The campaign briefs' reporting clauses are replaced by: run the derivation, attach its output; benchmarks/README carries the new section.
+
+- New prove check `gameright prove caption-correspondence` (issue #640): exhaustive rendered-vs-denominated text equality over a built artefact. Every card the denominations file names (a JSON list of `{"card", "text"}` entries) must be presented exactly once in the artefact — an HTML file, or a directory whose `.html` files are all read — with equal text; a card is an element carrying the card attribute (`--card-attr`, default `data-card`), its rendered text its subtree's text with script and style excluded and block boundaries read as word boundaries, and equality is judged on the whitespace-collapsed form of both sides. Every mismatch is reported with its card identity (blank, mismatch, unpresented, duplicate; undenominated under `--population`, the mode that joins the presented cards to the population and the shipping-gate form a build pipeline runs before a review pass is convened). Any mismatch fails the gate; a run examining no cards is INFO, never a vacuous pass; an unreadable named input is refused in plain words as a FAIL. The check is artefact-generic and standalone — its trigger is the build, not a diff, so the prove umbrella does not select it and its failures carry no failure class.
+
+- `gameright media capture-review-media` lands: the standing visual-review capture. Every HTML page under a build tree is photographed full-page at both widths — wide 1440x900 and narrow 390x844, the house's witness pair — in a headless browser over a local serving of the tree, and filed as one set per build head: `<page>--<width>.png` per page and width, each capture stamped with the head in its PNG text metadata, plus the set's manifest. When the build tree is a git checkout, a head given as a sha must match the tree's HEAD — captures never carry a stamp the tree does not bear — and a caller-declared state name is recorded as such. A run stages its set and swaps it in only when complete, so re-running per head produces a fresh, complete set and a failed run leaves the last good set untouched. The engine is Playwright, declared in the media deps as not required; without it the command refuses in plain words and writes nothing.
+
+- Changelog derivation anchors to a base ref and names its scope (issue #564): `doc changelog next --base-ref <ref>` derives against that ref's pending pool and changelog — the same base the change check judges a change set against — instead of the working tree's pool alone, and every derivation states the pool it read, in its lines and its result fields. The sequential check's label refusal names the pool its chain was read from, too. Entries standing on other in-flight branches remain invisible to any single derivation; the scope line says so at the point of use, so the renumbering they cause is a planned step, not a per-PR discovery.
+
+- Changelog numbers are now assigned at landing for version-labelled repos too. A repo declares the new mode in changelog/mode; its entries in flight carry the versionless working name or a provisional label the machinery treats as unassigned, and the check judges them by their position-to-be. The landing step assigns the next label in the repo's own line, derived from the standing entries, and renames the entry as the landing's act — the rename is an assignment, never a correction. On a landed tree the local check judges the standing labels against the chain they form, so a label no landing assigned is named there. GameRight's own pooled form is untouched.
+
+- The changelog change check now judges a pure pool
+  assignment (issue #857). A repo whose entries merged under
+  their versionless working names — their landing steps
+  skipped — had no route to number the standing pool
+  afterwards: the landing step plans only a branch's own
+  added entries, and a rename of the standing pool read as
+  deletions, refused before any name was judged, while the
+  landed-tree check named every standing entry. The check
+  now learns the assignment's shape: every change a rename
+  of a standing `next-*` entry to exactly the numbered name
+  the machinery's own planner computes over the merge-base's
+  standing chain, the entry's contents byte-exact, no other
+  file touched, CHANGELOG.md unchanged. The verdict is the
+  recomputation, never the diff's own claim — the check
+  re-runs the planner over the base chain and requires the
+  diff to be that assignment whole; a wrong number, an
+  altered byte, a missing or extra rename, or any other file
+  in the diff falls back to the standing refusals, and a
+  stale-base assignment is refused the same way and cured
+  by re-running the planner on the moved base, confined to
+  an assignment-only PR. A passing assignment reports its
+  own verdict mode and the count it numbered.
+
+- CI failures are visible at the end of the job output (issue #854): the suites run through a shipped runner (`gameright.core.suiterun`) instead of a bare unittest discover — the same discovery in a fresh child interpreter, so the suite's semantics are the bare invocation's — and a failing suite's output now ends with a failure summary: every failing or erroring test's name and the exception line carrying its assertion, read from unittest's own FAIL/ERROR blocks. The summary is also appended to the GitHub step summary, so the checks surface answers "what failed" without excavating the aggregated log. The aggregated suites step collects every suite's summary and re-prints them after its failing-suites verdict; the package-independence legs run the same runner, so their logs end with the summary too. Exit codes are unchanged: a failing suite still fails its job.
+
+- The status config gains a per-repo claims mode (issue #680): `claims_mode:` in design/status.yaml declares, per repo, whether the claims ledger reads the board — `read` (the standing behaviour, and the default wherever nothing is declared) reads and gates it, and `off` skips it in the ledger and in `status claims-check` alike, with the packet's claims section naming the board off, a verdict of its own beside `read` and `unverified`, so an off board and an unread board never stand in for each other. The setting takes the per-repo shape the roadmap read source already establishes — a scalar for the whole pool or a `default:`-plus-per-repo map at the top level, with a profile's scalar replacing the map whole for its runs. The mode governs the house's reading, never the act of claiming: a §3 claim comment on an off board is still a comment, and only the protocol's own discipline governs the act — the ledger simply does not read there, and says so on its face. Verified in the issue's own terms: all three watched boards at `read` reproduce the pre-change build's ledger sections and claims-check verdicts byte-identically, and an off board is never read at all.
+
+- New commands `gameright status claims-sweep` and `gameright status claims-event` (issue #837): the acting half of the claims surface, the coupled form of the `tools/claims.py` placeholder a coupled tree carries locally. The ledger read the §3 grammar and `status claim` performed one act on one issue; nothing reconciled the board as a whole. The sweep walks a repo's open issues — plus the claim label's standing set in any state — judging every act through the claims ledger itself, and performs three: the `claimed` label is reconciled to the live claims (applied where a live claim stands without it, removed where none stands — a lapsed or released hold, no claim at all, a closed issue still wearing it); a lapsed claim's pool return is named on its issue, with its referencing PRs as the continuation point; and a collision is named on its issue with both claimants, the first claim standing, and lifted when it clears. The event handler aims the same per-issue pass at one runner event — a `/claim` or `/release` block posted, an issue closed — and ignores everything else with its reason named. The sweep's own comments carry a hidden marker and stand outside the ledger's activity computation: a lapse note is machinery, not a progress note, and counted as activity it would revive the hold it names. Settings stand in `.github/claims-sweep.yml` (the claim label, `claimed` by default); a tree carrying the file earns `.github/workflows/gameright-claims-sweep.yml` from `setup ci` — an event job and an hourly sweep job under one concurrency group — and this tree adopts its own sweep on those terms.
+
+- The closing checks have one canonical home of their own:
+  docs/closing-checks.md (issue #579, round-3 traces V + W).
+  The set — the check list, the full-adoption defining
+  results, and the proof record with its fingerprint table —
+  moved there whole from adopting.md's tail, so the
+  new-project route reaches it in one hop from game-setup.md
+  instead of assembling it across four or five pages with
+  the checks sitting deep in the existing-repo guide.
+  adopting.md's "Check your adoption" section and
+  game-setup.md's route step now point at the page, as do
+  core.md's `setup proof` section and the docs index. On
+  the moved page every expectation that differs between a
+  brand-new tree and an existing repo is stated in place
+  for both: the step-2 `look xref` line now leads with the
+  INFO-with-no-hits answer a tree with no code of its own
+  gives (the pattern the code-map line already carried),
+  and the gd-load line states its INFO answer before a
+  tree has a project.godot. Text only; no command,
+  verdict, or mechanism changed.
+
+- New status command `gameright status closure-sweep` (issue #638): the close-time outstanding-items sweep, the close's second key beside the landing evidence. One run over one named issue (`--repo owner/name`, `--issue N` — the target is never guessed from the configured pool) reads the issue's record, the items that cross-reference it, and the live state of every number its record links, and enumerates what a close would leave outstanding: open linked issues and PRs (a merged PR counts as landed, a closed item as settled — neither is outstanding), un-ingested sets and un-presented cases declared in the issue's own record (each item quotes its declaring line and names its source), and carved-out limitations (a line negating one declares nothing; that guard is the grammar's named limit). The verdict gates the close the way gates-check gates the registry: `clean` when nothing stands outstanding and every source was read, `outstanding` when any item stands — a close over them is named a waiver on the run's face, never a silent pass — and `unverified` when a needed source could not be read, each standing as a named gap. The run reads only and fails on any state but clean. The `status about` budget pays for the new entry from the `repos` key line, whose explanation now rides the `requesters` line as a clause, with trims the manual carries in full.
+
+- The size checks gain a component tier (issue #748): budgets over a subsystem's total, not only per file. A tree declares components — named subsystems, each a package or directory set — file-cap's in a `file_components` section of design/routes.yaml (path patterns over its cap-checked files), docs-size's in the prove ruleset beside its tiers (a `components:` mapping whose entries carry only a `when:` list). Each check totals the bytes of a component's files — a file in several components counts toward each, as components are independent totals — prints the total as a COMPONENT row, and, with a size baseline standing, banks it in the same baseline file as a `{"component", "bytes"}` record judged by the standing split every entry is judged by: standing at its recorded total, new when a declared component has no record, grown past it, stale when the total shrank or the component is no longer declared. A subsystem's growth is therefore judged as a whole while every file stays under its own cap, and raising a banked total takes the baselines' own deliberate raise — refused without `--allow-raise` with `--raise-issue`, recorded on the entry under the pair, derived at landing from the merged tree's measurements against the two landings' claims like every record. A component declares no limit and there is no tree cap: the banked total is the budget. Atlas ADE's per-component budgets are the prior art, thanked in docs/credits.md; its absolute caps are its own scar tissue and are not imported. This repo's own tree declares no components yet — the published judge predates the tier and cannot read a baseline carrying its records, so adoption follows the release that carries the build.
+
+- `gameright setup ci` generation now carries a coupled
+  tree's form (issue #806, under #731). A coupled consumer's
+  standing workflow held denominated shapes the generator
+  did not emit — the coupling installs, the guard-gated
+  jobs, the skip verdicts — so the regeneration at landing
+  (#738) could not stand in its repo: committing the render
+  would have silently reverted the decisions, sharpest the
+  coupling installs its labelled changelog mode judges
+  through, and the consumer's carry judged the standing
+  workflow's correspondence to the generation instead. The
+  generator now reads the declarations the tree commits. A
+  tree whose coupling declaration (coupling.toml) names a
+  gameright partner it consumes generates the coupling's CI
+  form: every job checks the partner out beside the tree
+  and installs its toolsets editable from that checkout
+  through the tree's own coupling tool, the version report
+  names the partner's core dist, the diff-driven jobs take
+  the full-checkout coupled shape with no published second
+  judge, and the declaration's optional [ci] table names
+  the interpreter the jobs run. A tree that declares its
+  guards (the guard registry in its guard tool) generates
+  the guard-gated shape for the plain jobs the registry
+  names: a gate step, a skip verdict for a not-touched job
+  (a summary section, a warning, and a companion check run
+  with the skipped conclusion), and a concurrency block.
+  Either declaration standing unreadable refuses in plain
+  words and writes nothing. A coupled consumer's pair is
+  now the generator's render, so its landing carry can
+  commit the regeneration the way this repo's does.
+
+- GameRight gains the reverse face of the house coupling with
+  DepthDriver (issue #754; DepthDriver #2112 carries the forward
+  face and the pattern's home, DepthDriver's protocol/coupling.md).
+  A `coupling.toml` at the root declares DepthDriver as a partner —
+  advancement only, since GameRight consumes no DepthDriver code —
+  and the pattern's tool, `tools/coupling.py` (carried identically
+  to DepthDriver's: `setup` / `advance` / `status`), lands with
+  guarded `.githooks` shims: on every pull and branch checkout here,
+  the coupled DepthDriver checkout fast-forwards to DepthDriver
+  main, and a partner that is missing, offline, dirty, on another
+  branch, or diverged is a printed note, never a failed pull.
+  Pulling main on either repo now pulls main on both, and neither
+  repo consumes an installed copy of the other: DepthDriver's gates
+  judge with this repo's live tree through editable installs, and
+  GameRight work is done from a DepthDriver setup in this repo's
+  own checkout, through this repo's own doors.
+
+- The coupling declaration gains the game as a partner:
+  `coupling.toml` now carries a `[[partner]]` entry for
+  WhatDwellsBelow beside the DepthDriver entry — name
+  "whatdwellsbelow", its repo, the sibling dir, branch main,
+  and no packages and no venv, since GameRight consumes no
+  game code. This face is advancement only: the coupling
+  tool's advance now fast-forwards the coupled WhatDwellsBelow
+  checkout to its main alongside DepthDriver, so the reverse
+  property — pulling either repo advances both — has its
+  committed home on GameRight's face. The entry is identical
+  to the one DepthDriver's `coupling.toml` carries for the
+  game.
+
+- The tree gains one credits surface: `docs/credits.md`,
+  registered in the docs index, is now the one place
+  GameRight says thank you — the Microverse benchmark
+  subject's thanks, previously standing in two places,
+  consolidates there with pointers left where they stood,
+  and Atlas ADE (Practice Atlas Ltd / Connor Roberts, MIT)
+  joins it as prior art studied: a fellow agent harness
+  whose shape mirrors this one's, thanked for publishing
+  itself whole so its mechanisms could be studied and
+  improved on rather than guessed at.
+
+- `gameright setup ci --check` gains the declared-deviation mechanism (issue #846): a consumer records its deviations from the generated workflows in `design/ci-deviations.toml` — one entry per job, naming the job, its action (`removed` or `added`), and its reason, in the neighbouring form of the tree's other harness declarations — and the drift read judges the pair against the render *as deviated*, so drift is what differs from the declared state, not from the undeviated render. Declarations in effect are named on the passing read with their reasons; a declaration that stops matching its record (the render no longer emits the removed job, the generator now emits the added one, the deviation is not in effect in the file, the file it names does not stand) is itself a named finding and fails the read, and a declaration file that cannot be read refuses the read in plain words. This replaces the hand-wrap a consumer with recorded deviations stood between itself and the shipped check (WhatDwellsBelow's `tools/ci_drift_check.py` is the placeholder). Generation still renders the undeviated pair; the write paths are unchanged.
+
+- The demo's diff-semantic prove detectors have migrated (issue #546). The #544 sweep found that only the failure-class names had crossed over (issue #277, as verdict vocabulary on load-graph / contracts / catalogs); the detectors themselves — the demo prove's judgement of the diff itself — had no equivalent. The prove umbrella now selects three more checks, each reading its evidence from the diff and the tree, never from the change's prose about itself: `diff-drift` (a path, function, argparse flag or JSON data key the diff removed that a surviving file still names; files under a `changelog` or `archives` directory are not scanned for surviving names, the demo's skip list generalized to the shape), `diff-claim` (a comment or docstring line the change adds, in a code file, naming a module the diff did not touch), and `diff-stale` (an untouched dependent repeating a distinctive token of a changed module's new docstring or help prose, in a paragraph naming the module). Generalized, not ported: the demo's entry-table subcommand kind and its GDScript node/member kinds are its own project surface and stay behind, and its signature kind was advisory REVIEW there, never a failure, so it does not migrate as a detector. Each check carries its own class by default (drift / claim / stale, the demo's senses), so a declared ruleset names them in the run's `failed_classes`; the ruleset also gains an `allow` setting, diff-drift only — `file|symbol` pairs confessing a surviving naming the tree knows is deliberate, the demo's `drift_allow` in this tree's idiom — refused in plain words on any other check. The starter's laid-down ruleset and this repo's own declare the three checks with their classes, and the prove manual describes them. Three standing umbrella tests moved with the selection they pin (a disabled-check count, and the two Godot-degrade verdicts, now PASS because the diff checks the same change selects run and pass; the degrade lines they exist to pin are unchanged). Tests pin each detector both ways over throwaway repos, plus the no-ruleset default, the failed-class naming, disable and allow under a declared ruleset, and the misplaced-allow refusal. The size baselines bank the new module and its tests and the growth on the standing entries this change touches, as recorded raises against this issue; the manual's growth is banked the same way.
+
+- New doc command `gameright doc drift` (issue #842): the restated-fact drift guard, the coupled form of the `tools/docs_check.py` placeholder a coupled tree carries locally. The adopter declares restatement classes in `design/drift.toml`; the guard extracts every declared statement and fails when the statements of one fact disagree, naming both statements and their homes. Four kinds, one per shape the placeholder's fact classes take: `value` (a version, count, name or date restated across documents — a regex's first group per home, or a `count` glob whose statement is how many files it matches, with one home markable as the owner), `set` (a membership restated across homes — regex extractions or glob memberships that must be equal, a member held by only some homes named with both sides), `copy` (two files that are one fact and must stay byte-identical), and `links` (relative Markdown links resolving to tracked files). A source may extract from one named heading's section, a class may casefold its statements, a source that extracts nothing fails rather than passing vacuously, and a tree declaring no classes reads as a plain-words INFO.
+
+- The language-version floor check ships in coupled form (issue #843): `gameright prove floor-check` reads a tree's own declarations — each pyproject's `requires-python` floor, each project.godot's feature version — and judges the surfaces that must honor them. On the python surface, every .py file is parsed on its governing floor's grammar (the nearest declaring pyproject wins) and scanned for the catalogued stdlib names and kwargs added after that floor; a name counts only when its version stands above the floor judging it, so the floor's own stdlib is its own — the comparison the replaced tool never had to make, its one floor standing below every catalogue entry. On the ci surface, the workflow files' pins are judged against the lowest declared floor of their language: a `python-version` below the lowest Python floor verifies nothing the tree declares, and a Godot pin below the lowest Godot floor runs an engine the tree does not declare, while versions between the lowest and highest floors stand as the tree's own matrix business. A `requires-python` that stands without a `>=` floor is named as a declaration that cannot be honored as read, and a tree declaring no floor anywhere stands INFO, never a vacuous pass. The check stands in the prove umbrella on its own trigger (a .py change, a declaration change, a workflow change) and joins the ruleset's check names with no failure class, like the caps. Beside it, `gameright setup ci` learns the floor-check surface — a tree declaring a floor earns the generated `floor-check` job — and this tree's generated workflow carries the job from this landing; the job installs the latest published gameright, so it earns its first green at the first release that carries the command. This repo's prove ruleset names no floor-check entry yet: a ruleset entry naming a check the judging install does not carry is refused by that install, so the denomination waits for the release carrying the check, on the standing sequencing — the umbrella selects the check from its defaults the moment the judge carries it. The design is DepthDriver's local floor_check carried over whole, its gated-name and gated-kwarg tables with it (verified against docs.python.org, 2026-12-13) — the placeholder this replaces.
+
+- GUIP mechanics slice S6 (issue #552) — the flow benchmark matrix, the programme's last slice. The benchmark corpus gains a flow recorder (`benchmarks/runner/flowrecord.py`, in the standing skillrecord shape): it validates and appends run rows to `benchmarks/results/flow.jsonl` and renders `FLOW-SUMMARY.md` from them, never the other way round. A row pins its arm descriptor by hash, names its token instrument, and refuses to record a run as complete without a quality pass on a usable result; unusable results are first-class rows carrying their reason. Three self-contained subjects stand under `benchmarks/subjects/` — flow-bug-vault (a batch-atomicity defect), flow-feature-ledger (an account-freezing feature), flow-docs-survey (a documentation-coverage task) — each with its own suite and a scorer-side custody check, correctness judged against the subject's own checks, never the running agent's say-so. The matrix ran in full: ten arms (full flow, implement-only control, gather/understand/prove each disabled in turn, agent gather, both terse language variants, the session-plan flow, the no-packet flow) at three repetitions per subject — 90 runs, every one complete with its subject's checks passing and zero changed files outside the subject's allowed set. The four gather scenarios the design left open are settled by measurement on these subjects: at fixture scale the assembled packet costs more tokens than it saves (median successful-run totals: full flow ≈ 892k–917k against control ≈ 614k–673k; no-packet cheapest of the four scenarios on all three subjects, then session-plan, then disabled, then the GameRight flow), and the packet's measured effect is on reads, not tokens — agent-gather runs needed zero reads beyond their packets. The local gather-pick arm stays unbuilt (the design's stretch item); its nine cells record unusable/not-built as their first-class result. Rows from a tree build are programme evidence only; public claims wait for released-version measurements.
+
+- The flow's one-corrective-edit loop (issue #611, the #552 S5 named remainder): a flow run whose prove step stands done with a FAIL verdict over a diff that stood gets exactly one corrective edit, instead of the terminal-state refusal every other completed step keeps. `gameright flow implement --run ID` opens the re-entry — the implement step's attempt 2 under the same run — and the correction stands as its own act in the run record: a top-level corrections entry (at most one, so the bound is structural) naming what it answers — the prove attempt-1 verdict, its failure classes, its sealed verdicts artefact. The re-entered assignment resolves attempt 1's declared inputs from the same sealed artefacts, with the failed verdicts as a named additional input; the task, the approach and the packet may not be rewritten. Attempt 1's entry and its diff.patch stand closed and unmutated; the corrected diff seals at diff.2.patch, and when it seals the correction completes as sealed with the edit's footprint read out of the two diffs — the paths added, dropped and kept. `gameright flow prove` then runs the rerun as prove attempt 2 over the corrected diff, same binding and selection rule, its verdicts at verdicts.2.md; the tree's verdict ledger stays append-only, its new rows read back the same way. A second failure is terminal: the re-entered implement recording failed completes the correction as unsealed, and both commands refuse any further re-entry, naming the spent bound. PASS, UNPROVED, a failed or skipped prove, and a baseline capture's FAIL (which judges no implement attempt) open nothing. The discipline's counting is a read over the records — `count_corrections` in gameright.core.flowrun reports, per tree, the runs standing, the corrections used, how the reruns ended and how many stand unsealed, naming any record it cannot read. No new commands; the registry stays at 122.
+
+- GUIP mechanics slice S3 (issue #552): the gather step runs. The new `gameright flow gather` command takes a tree's checked flow declaration and the run's task, and executes the gather step under its selected arm, writing the run record under `flow-runs/<run-id>/` — `record.json` (the run's task, declaration, and one entry per executed step with its arm, state, and artefact digests) beside the packet artefact the next steps consume. The assembly arm derives its targets from the task — the declared code-map areas and routes the task names, in declaration order — and assembles one `look context` packet per target into the artefact, deterministically: the same tree and task assemble a byte-identical packet. The agent arm runs as an assignment and a deposit: the first invocation records the assignment (the task, the step's language text, the artefact's contracted path) with the step awaiting, and the completing invocation deposits the session's packet (`--packet`), validated against the contract — present at the path, non-empty — and sealed into the record. An experiment descriptor gains an `arms:` mapping selecting the gather's arm over the declaration's form (the local gather-pick arm is named and refused — a stretch item, not built); a disabled gather is recorded as skipped with its why, and an arm that cannot complete records a failed step — never a fabricated packet.
+
+- GUIP mechanics slice S5 (issue #552) — the Prove step runs. `gameright flow prove` executes the declared prove step behind its contract, binding directly to the prove-cases machinery (issue #545): the interim binding the design named is unnecessary now that the case runner, the verdict ledger and derivation have landed. Under `impl: prove-cases`, selection is by the change read out of the run's own diff artefact — the changed paths plus the deletion and rename statuses a path pattern cannot see — the case universe (declared ∪ derived) is routed over them by the shipped planner, and the selected cases run through the shipped runner into the tree's verdict ledger under the judging install's name; with the diff standing as a recorded absence (implement off) the run is a baseline capture over every live case. The interim `prove-umbrella` implementation still runs the prove umbrella over the working tree, and the record names which binding ran. The step's verdicts artefact is read back from the ledger — each run case's latest row, with its failure classes and the judging install's stamp — so the record's outcome and the ledger's standing verdict are the same fact read twice; verdicts the runner cannot record record a failed step, never a fabricated artefact. The artefact carries the coverage read's four zeros after the run, and the outcome word is PASS, FAIL with its failure classes, or UNPROVED — a tree with no prove setup completes the step with that honest outcome. A disabled prove is recorded as skipped and the run ends unproved on its face. The command is local-only and MCP-classified write, beside its fellow step runners; the registry grows to 122 commands.
+
+- GUIP mechanics slice S4 (issue #552): the Understand and Implement steps run. Two new commands, `gameright flow understand` and `gameright flow implement`, execute the declared pipeline's U and I agent steps standing on the run record the gather writes (slice S3), under the same assignment-and-deposit contract the gather's agent arm proved: the first invocation records the assignment — the task, the step's language text with variant selection standing, its resolved inputs, the produced artefact's contracted path — with the step awaiting, and the completing invocation deposits the session's artefact (`--approach` / `--diff`), validated against the contract (present at the path, non-empty) and sealed into the record with its digest. Understand consumes the task and the packet and produces the approach artefact; Implement consumes the task and the approach and produces the diff artefact. Inputs are resolved from the record by the check's plan: a producer standing done is consumed from its sealed path; a disabled producer gives the recorded absence (packet as none with gather off; approach as none with understand off — and then the task and the packet stand as Implement's whole brief, per its language); a producer awaiting, failed, or not yet run refuses the invocation in plain words, and a session that deposits nothing records a failed step — never a fabricated artefact. The slice carries the per-step test rig (design §8) for these steps: declaration/refusal and record-schema tests, the Understand symptom/cause fixtures, and the Implement recorded-fixture replay.
+
+- The status family gains `gameright status friction-scrape` (issue #639): the friction scrape's shared ledger, so the scrape fires per pool entry instead of waiting for its 4-hourly cadence. The bare run is the pending read both paths share — the pool's entries (the `### ` headings under its `## Entries` section) against the consumed set (the headings the state file's scrape-run sections record), naming every entry no scrape has dispositioned. Headings are matched against the pool's own list, never split on the note separator: a heading may itself contain ` — ` (a desk's name can), and one heading may stand as another's prefix, so the pool is the match's authority. Items under the state file's `## Not consumed` section do not count, and a later run section recording the same heading supersedes them. With `--record HEADING — NOTE` (repeatable) and `--run LABEL` the run is the consume act: dispositions recorded in the state file in its own form, validated before any write — a heading the pool does not carry refuses the whole act with nothing written — and idempotent over entries already consumed, so whichever path reaches an entry first, the other's recording is a named no-op and its pending read no longer offers the entry: the dedupe against the cadence run is mechanical, not a courtesy between runs. With `--fired PATH` the read also names the append hook's fire set (pending entries not yet fired on), and `--record-fired` records it — the hook's real runs pass it, its dry runs never do. The hook itself ships at `tools/friction-append-hook.sh`, a thin shell over this command following the house hook protocol; the desk installs it on landing, and the cadence remains as backstop — the guarantee for an entry whose wake was lost, which stands fired-but-unconsumed and is not re-fired. A pool not in its shape is defective and a file that had to be read and could not is unverified; the run fails on any state but sound, never an empty pass over an unread pool. The command classifies by its arguments in the MCP table: the bare read writes nothing; the two acts write.
+
+- Judge changes are now witnessed through the real gather, as a class (issue #874). The changeset judge's verdict depends on the gather — the diff, the base ref's pool, the working tree's pool — as much as on the check, but the witness suites built the check's inputs by hand, so two judge changes could land without ever meeting and their interaction shipped unseen (#860 and #859, surfacing as #861 and #863). A new witness suite drives every change-set shape the check names through `gather_changeset` + `check_changeset` over a real git repo and a real branch diff — the entry and correction shapes (the correction being the classification shape whose base-side tolerant parse only the gather composes) and the release shape join the assignment shape's existing gather witnesses — and a previous-rules corpus pins the verdicts the composed system gives standing pools written before the kind: header existed, so a parse-rule change meets that corpus in its own CI instead of a consumer's. The requirement stands where judge changes are authored, in changelog/README.md: a change to the gather, the parse rules, or the check carries gather-level witnesses for the shapes it moves, and a parse-rule change additionally runs the previous-rules corpus.
+
+- Guided scenario setup (issue #556): the starter takes the
+  usage scenario as a plan input — `gameright setup starter
+  --scenario shared` or `--scenario solo`, the two profiles
+  docs/setup.md states — and the installation adjusts to it.
+  The shared profile lays its coordination modules
+  (`sessions`, `worker`, `automation`) by default; the solo
+  profile lays the lean core and pre-fills the coordination
+  layer's omissions as deliberate skips in SETUP_NOTES.md.
+  The profile is recorded in SETUP_NOTES.md as data — a
+  machine-kept block between the `gameright-scenario`
+  markers, kept by the starter the way `setup proof` keeps
+  its block in the same file — and the tools read it back:
+  a recorded profile supplies later starter runs' defaults
+  until a run names another; `setup proof`'s closing set
+  follows it (the shared set adds `status claims-check`,
+  `status decisions-check` and `status gates-check` as
+  never-skipped EXCLUDED steps, whose subject is the live
+  coordination state; a solo tree's set never carries
+  them); and `setup ci` wires the same three checks as jobs
+  for a shared tree that declares its coordination config
+  in `design/status.yaml` — the declaration the checks
+  themselves read, without which each fails in plain words,
+  so the profile alone wires no job. An unknown profile
+  refuses in plain words naming the known ones, before
+  anything is written, and a scenario block naming no
+  profile is refused the same way by every reader. Changing
+  the profile re-opens exactly the affected setup steps —
+  the fingerprinted steps' inputs do not include the
+  profile, so their verdicts stand — and takes the
+  deliberate path every set change takes in the starter:
+  the differing files are refused over, `--force` replaces
+  them, the block is rewritten in the run that lands the
+  change, and the old profile's module docs stand, named as
+  left standing in the run's output and the protocol index
+  (the index now gives every unrendered starter-owned
+  protocol doc that treatment, so a changed tree keeps
+  passing its own routing check). A run that names no
+  scenario on a tree that records none renders exactly the
+  starter's plain shape; scenario and routes compose, and
+  neither implies the other.
+
+- The adoption's closing run is mechanized and the
+  **install-and-adopt** skill is reduced to its judgement
+  residue (issue #730, the shape audit's mechanization
+  programme). **`gameright setup proof --run`** runs the
+  closing set whole: the recorded steps under the proof
+  record's discipline — the owed steps run and are
+  recorded, PROVED steps stand on their recorded
+  verdicts — and the never-skipped steps run with the
+  set (`prove deps`, the two lookups on the session's
+  `--name`/`--keyword` choices, and a shared tree's three
+  coordination checks), every verdict printed as rendered
+  and the run closing PASS, or FAIL naming each step that
+  did not render healthy. Without both lookup choices the
+  run refuses in plain words before anything runs, and
+  the mode does not combine with `--check` or `--record`.
+  Version 6 of the skill invokes the run and keeps only
+  the residue the audit names: the Godot / non-Godot /
+  undecided install classification, the deliberate-skip
+  reasons, and the layout-seam notes in the setup
+  record's authored half. The skill's skills-corpus
+  measurement stands as history, denominated as measuring
+  the Version 5 prose procedure whose closing execution
+  and transcription are now the command's.
+
+- The bundled skills store gains **install-and-adopt**
+  (issue #583, the skills coverage series): an agent
+  bringing GameRight into a project that does not carry it
+  yet installs the latest published release into the
+  project's own venv — the full metapackage, or only the
+  generic toolsets for a project that will not be a Godot
+  project — unpinned, with the resolved version reported
+  and carried into the setup record; passes the deps gate
+  for the toolsets installed; lays down the starter and
+  the CI workflow; and proves the adoption with the
+  closing set, completing `SETUP_NOTES.md` as the record.
+  The skill states the operation's boundaries in its own
+  text: differing files are refused, never overwritten; a
+  tree already carrying a design/protocol corpus gets the
+  starter's `--classify` worksheet, not a migration; and
+  gdhealth is not part of GameRight and is not installed
+  by it. The skill ships unmeasured by design: under the
+  prompt-sweep programme's sequencing its text is swept
+  for coherence before its acceptance measurement runs,
+  and the corpus carries no rows for it yet.
+
+- Benchmark cell isolation is verified, not asserted (issue #673): two halves in `benchmarks/runner/campaign.py`, reading the same trees and rows as the campaign derivation. `campaign.py preflight` runs before any cell of a campaign runs: it plants a canary set (at the staged root, beside each standing golden, inside each staged cell tree; recorded in `<staged-root>/canaries.json`) and exercises the forbidden reads from each staged cell's own context — a sibling cell's run tree and deposits, another arm's golden, the runner and prompt sources, staged campaign materials beyond the cell's own card. A canary makes a successful forbidden read unambiguous (the read comes back holding the canary's token); any forbidden read that succeeds FAILs the preflight in plain words, naming the read, and the campaign does not start. The reads run bare or through `--probe-command`, the campaign's named mediation, and the context is named on the record at `<staged-root>/preflight.json`, which the derivation carries on the campaign record beside the cells' check-env evidence. The derivation also stamps each finished run tree with a contamination verdict: content unique to another tier's golden, a foreign canary's token in the tree, or the tree's own canary removed or altered fails it with the reason named, and the row carries the verdict as its `isolation` field (`pass` / `fail` / `unverified` — unverified when neither a canary set nor a golden stood to check against) with `isolation_reason` beside a non-pass. A failed verdict marks the run's rows unquotable mechanically — the withdrawal the run-2 campaign did by hand is now a property of the rows. `check-env` behaviour is unchanged.
+
+- `status landing-check` learns the build's own
+  coverage question. With `--issue N`, the gate also
+  reads the tree's roadmap (`design/roadmap.yaml`)
+  for the issue's coverage and prints it on the
+  verdict in the coverage read's warning-class
+  shape: an issue cited by no roadmap item prints
+  **uncovered**, naming the remedy — add the item
+  through the roadmap's own machinery in the same
+  landing, or record the exemption — and a citing
+  item whose stored status is `planned` prints a
+  **disagreement** warning over a build that is
+  landing. The roadmap check compares stored state
+  against derived state and cannot see an absence
+  from both; this read is the one that asks. It is
+  local and narrow (no board reads, no derivation),
+  the verdict over the declared set is unchanged,
+  and a run that names no issue renders exactly the
+  verdict it rendered before.
+
+- The skill-pack programme's first fixtures (issue #663): the landing pack's composite fixture — one harbourlight tree, one change, planted states crossing all five operations' boundaries, graded ground truth that decomposes into the singles' slices, and a modifying configuration (the bump fixed to patch, the baseline saver's report stood down) assembled through the pack-configuration mechanism and denominated per skill from its load record. The pack recorder (benchmarks/runner/packrecord.py) takes the programme's rows — the three arms under the widened schema, drain rows on the fixed probe set v1 it carries as data — and prints the conjunction denomination, pack against the sum of its singles per dimension. Benchmark machinery only; the measurement batches are the next act.
+
+- New command `gameright watch queue` (issue #745): the PR watcher's ordering half. From saved reads — one check-runs read per registered PR in a reads directory (the Actions form's file names) and the base branch's own check-runs read — it denominates the order the repo's ready landings are taken in: settled-green, mergeable-clean PRs in registration order, exactly one named next, every standing behind it provisional and re-read after that landing lands, because a landing moves the base the later standings were earned against. A PR that is not ready is named with its standing and its remedy and blocks nothing. A red is attributed before it is taxed: a failing run that also fails on the base branch's settled head is red on main too, and is carried to the repo's one standing residuals item in the watch state (its transitions fire as event records) instead of being taxed to the PR or landing that met it; a carried run clears when a later settled read of the base branch no longer fails it — the fix landed forward, the honest equivalent of a trunk reset on a public trunk this house does not force-push. The reads are judged through the watcher's verdict core, so their settled events are the watcher's own. ADE's land stage is the prior art for the residuals shape (docs/credits.md).
+
+- `gameright status landing-check` now prints the
+  uncovered set on every run (issue #659). A landing
+  declaration could name a partial preventable set
+  with no surface naming what it did not cover:
+  DepthDriver's CI ran the GameRight code-map check
+  as its own job while its landing declaration named
+  neither the check nor the steps that stayed direct
+  (those lived in a programme record elsewhere), and
+  the gap stayed silent until a branch passed the
+  gate and failed CI on an unmapped new module. The
+  gate now also reads the tree's workflow files under
+  `.github/workflows/`, collects the harness check
+  jobs they carry (the `setup ci` surface names,
+  however the repo wired them), and prints the CI
+  checks the declaration neither declares nor names
+  direct. The line is a warning class, not a failure
+  — a check may run outside the gate deliberately,
+  but it is named somewhere: declared, listed direct,
+  or printed uncovered — and the verdict over the
+  declared set is unchanged. A workflow file whose
+  shape has drifted past the read (no `jobs:` section,
+  a line under it that is not a job entry, bytes that
+  are not UTF-8) is named as unread with its problem,
+  never guessed at; a tree with no workflow files
+  names that absence the same way. The declaration
+  grammar gains the matching `direct:` section — a
+  mapping of step name to the single-line note saying
+  why it runs outside the gate — so a repo names its
+  direct steps in the declaration itself. The section
+  is optional: absent means empty, never an error,
+  and existing declarations keep working unchanged.
+  A step named both as a declared check and as a
+  direct step is a contradiction the parse refuses in
+  plain words. `status orient`'s landing section is
+  unchanged; the parse it shares with the gate simply
+  carries the new section past.
+
+- The MCP attachment check is mechanized and the
+  attach-and-verify-mcp skill is retired (issue #717, on
+  the Author's verdict). **`gameright doc mcp-verify`**
+  launches the server — this install's own
+  `gameright doc mcp` unless `--server` names another
+  build's command — and performs the comparisons itself:
+  the server's version against the tree's, the surface
+  word, the served catalogue against the tree's generated
+  `generated/mcp_tools.json` (roots and op counts,
+  differences named), the server root's own op count from
+  its catalogue enum, and one read-class dispatch probe —
+  printing the lag verdict in plain words, with the
+  stale side diagnosed (a version difference names the
+  server; a catalogue difference at the same version
+  names the generated file). A surface that cannot be
+  read refuses in plain words; no verdict is fabricated
+  over an unread surface. The bundled skill leaves the
+  store in the same landing: its payload was the same
+  comparisons carried as agent prose, and its skills-
+  corpus measurement stands as history, denominated as
+  measuring a mechanical check performed by prose.
+
+- The bundled skills store gains the measurement batch's design: design-measurement-batch, a skill carrying the judgement of designing an acceptance measurement for an operation — a genuine fixture rehearsed end to end before any run counts, ground truth planted in the fixture and graded from disk rather than from the agent's word, the operation denominated into sub-items each carrying its exact-answer form, a control arm that cannot read the thing it controls for, the row's fields widened before the first run, drain probes on the fixed probe set, and every miss named on its row with no re-run taken to improve a figure. The recorder mechanizes the rows; what the rows measure is the design this skill carries — the judgement the skills corpus's batches re-derived by hand fifteen times in one programme alone. The skill ships unmeasured as a deliberate standalone named in the skills doc. Atlas ADE's rehearse command is the prior art, thanked in docs/credits.md.
+
+- `gameright setup merge-driver` ships the generated-file merge driver in coupled form (issue #840), replacing the hand-regeneration discipline every landing paid manually (and DepthDriver's local merge trio, its placeholder). The declarations are the auto-render's own — the surfaces `setup ci` detects, mapped to the files they own (the registry surfaces, the roadmap render, the code-map sync, the size baselines, the CI workflows, a carried showcase site, the benchmark summaries). `--install` wires it once per clone: a committed `.gitattributes` block routing those paths to the `gameright-regen` driver, plus the clone's git config naming the driver command. The driver, invoked mid-merge, never merges and never regenerates — the tree then holds pre-merge sources, so a regeneration would bake one side in; it leaves the file conflicted and names the resolver on stderr. The resolver (the default act) regenerates every conflicted generated file from the merged tree through its surface's render — the baselines under their flow, deriving against the merge's incoming ref — verifies the regeneration convergent, and stages it; a delete against a change, a still-conflicted source, a failed render, and a non-converging regeneration are each refused in plain words and left conflicted, and files no surface owns are listed as hand-resolution and never touched. This tree adopts it in the same change: its `.gitattributes` routes thirteen generated patterns across seven surfaces.
+
+- `gameright prove message-scan` joins the prove family (issue #839): the commit messages of a git range are judged for armed strings — directives and private strings that must never reach a public history — and the verdict is named per commit. The built-in classes refuse the CI-skip directive in its bracketed and trailer forms, the census evidence from DepthDriver's local `tools/message_scan.py`, which this check replaces; an adopter's own classes stand in `design/message-scan.toml`, each a name plus its needles and line patterns, and a needle may be given as a list of fragments joined at load, so a public tree can carry a class without the literal ever standing in it. The refused strings are never written literally in the check, its tests, its docs, or its output: a hit names its class only, and a carrying commit subject is quoted redacted, so the report does not become a fresh carrier. With no range named, the head commit alone is judged — the pre-PR gate shape; a PR range judges the whole change, and the same command judges a landing range. A malformed adopter config refuses in plain words and judges nothing, and an empty range is an INFO, never a vacuous pass.
+
+- New command `gameright flow review` (issue #746): the opposite-route review. A run's built diff is reviewed by a seat chosen from the profiles the tree declares under boot.profiles in design/routes.yaml, by route distance from the builder named with --builder: the reviewer must differ from the builder in engine or route, the farthest seat wins with declaration order breaking a tie, and the choice with its reason is denominated on the run's record in its reviews list — the builder and the seat beside their routes and vectors, the disposition (opposite-route, opposite-engine, or same-engine), the axes the seat differs on, and the sealed diff under review with its digest and attempt. A roster naming no profile but the builder seats the builder under the named same-engine disposition, never a silent fallback. The review runs under the assignment-and-deposit contract the agent steps run under: the first invocation seats the reviewer and records the assignment with the review awaiting; the completing invocation (--verdict FILE) deposits the reviewer's answer at the contracted path and reads it under ADE's verdict grammar — APPROVE on the first line approves the diff as it stands, a unified diff answers it with a change whose paths the record names, and a deposit speaking neither records a failed review, as does a session that deposits nothing. One review per run; a review in a terminal state is not re-seated. The command classifies as a write for MCP, like the other executing flow surfaces. docs/flow.md carries the review's section, and docs/credits.md records the debt to Atlas ADE, whose review stage is the prior art.
+
+- New command `gameright status orient` serves a tree's
+  orientation bundle (issue #615): the facts a worker
+  grounding itself on an unfamiliar tree needs, derived
+  fresh at the run that asks from the tree's own declared
+  sources, each fact naming its source. The changelog
+  section reports the current version line, the declared
+  mode, the pending pool's count and the label the pool
+  derives — the label the next entry must be named
+  against — withholding the label when entry or mode
+  problems mean the pool only partially read. The
+  landing section resolves the tree's landing
+  declaration the way the landing gate itself resolves
+  it and serves its check set (names and declared
+  commands, in declaration order). The prove section
+  serves the rules in force from the declared ruleset —
+  the checks with their classes, the docs-size limit
+  and tiers — with the standing file-cap and docs-size
+  baselines' banked counts and the declared prove
+  cases' count. A source the tree does not declare is a
+  named absence; a declared source that cannot be read
+  fails the run with its problems named; a tree
+  declaring none of the sources is refused rather than
+  served an empty bundle. `--json` prints the bundle as
+  JSON for a brief to carry verbatim. The command reads
+  only and writes nothing; it is classified read in the
+  MCP access table. The status family's about listing
+  pays for the new entry inside the stdout budget the
+  established way — the worked config example's
+  top-level read line, its point stated in words on the
+  read line, and sibling help trims whose detail the
+  manual carries in full — and the payment is recorded
+  in the about block's own ledger.
+
+- An output store behind the short-output surface (issue #744): a command body that exceeds the contract's stdout budget is now stored whole under `_logs/output-store` on both doors (the MCP door previously truncated the overflow away), and the caller is served the body's head, its denominated verdict lines and its tail. The verdict lines are selected on the producing command's own verdict vocabulary — the contract's PASS / FAIL / INFO statuses and nested RESULT lines — never an error-word regex. The omission note names a handle (`output=q17`) beside the stored body's path, and the new `gameright look output` command pages (`--start`/`--count`) or searches (`--match`) the stored body by that handle; with no handle it lists the store's entries. The store is a cache — deletable at any time, never the source of a fact; a pruned or missing handle degrades to a plain-words INFO. Retention is by count and total size, oldest first (50 bodies, 5 MB), the newest body always kept. The shape is Atlas ADE's q store, improved on; the thanks stands in docs/credits.md.
+
+- Skill packs gain their configuration mechanism (issue #713): a pack file in core's package data (data/skill-packs/, one file per pack — landing, prove and full-flow are bundled with the membership the pack programme fixed) names its members and may carry a per-member configuration, and `gameright doc skills --pack <name>` loads through it. A configuration applies at load in three forms — a route selection (the member's variant form where one stands, else its base), steps disabled (the step stands as its number plus a line stating the pack's configuration disabled it), and steps replaced (the configuration's text verbatim) — and the assembled text a member loads under differs from its resolved form only at one inserted denomination line and the named steps, so the configuration's effect is readable whole and the load record the command returns (pack and version, base version, form, modifications) denominates the configuration state as a product fact. Refusals are plain words with nothing applied: threshold/parameter binding is refused as a form (a skill declares no named parameters to bind to), as are a step both disabled and replaced, a step the member does not have, an empty replacement, an unbundled member, and an assembled text that would break the skill budgets; assembled texts also pass the store's refused-route guard, and --pack with --route refuses rather than split the route authority.
+
+- `gameright status packet` now stamps its last run (issue #875). Each repo's packet derivation carries a stamp — the run time, the head sha the roadmap was read at, the citation fingerprint the derivation stood on, and each cited item's derivation outcome, the failure included — kept in the state file beside the watermarks (state version 3). A later run whose light probes find every one of those inputs unchanged reuses the stamped derivation instead of re-reading: the roadmap source identity, an activity read over the window since the stamp, the repo's open count, and the cited issues' states re-read directly. Two consecutive runs over an unchanged board now see the second complete on probes alone, naming the stamp it reused (time + sha) on the packet's face; a run that does read in full still reuses the stamped derivation when the head and the citation fingerprint match its own. A derivation that could not cover its citations stamps that failure as its outcome, so it is paid once per change rather than once per run, and a probe that cannot answer counts as changed, never as unchanged.
+
+- The scheduled PR-verification sweep ships in coupled form (issue #838): `gameright status pr-sweep` walks a repo's open pull requests through the GitHub API and names the ones that cannot verify themselves — a non-draft head at zero check runs past the grace window, or a head commit message carrying a CI-suppression directive, earns a named block comment and the block label, and a conflicted or unverifiable head that has not moved within the cure window is named cure-ready for a cure worker; standing namings lift as heads clear, and state lives on the PR itself (the labels, and hidden markers in the sweep's own comments), so a repeat pass over an unchanged head changes nothing. Each head's check runs are read whole — every run, never the endpoint's latest-per-name collapse — and judged by `pr-verify`'s union verdict (issue #865): a head whose check suites disagree is judged on the failure standing among them, so a green run set aside beside a failure never reads as clean, and a standing block lifts only when the head judges settled and green. The directive scan matches structurally — the forms are assembled from fragments at runtime, so the literal directive stands nowhere in the tool or its tests. The design is DepthDriver's local PR sweeper carried over whole — the placeholder this replaces. Beside the command, `gameright setup ci` generates the sweep's own workflow: a tree carrying the sweep's settings file (`.github/pr-sweep.yml`, the block and cure labels and windows) earns `.github/workflows/gameright-pr-sweep.yml` — an hourly schedule and manual dispatch, triggers no commit message can suppress — written, drift-read, and regenerated at landing on the generated pair's terms, with the named no-job comment standing in the checks workflow where a sweep job would have stood. This repo carries the settings and the generated workflow from this landing; the workflow installs the latest published gameright, so it earns its first green at the first release that carries the command.
+
+- `gameright status pr-verify` gains a body scan
+  (issue #787). The PR read's own text — the body,
+  and the comments where the read carries them — is
+  scanned for the phrases GitHub's auto-close parser
+  acts on: a closing keyword beside an issue
+  reference, in either order, with nothing but
+  whitespace between. Any hit is flagged on the
+  verdict as a named section, naming the matched text
+  and the issue it would close on merge — negated or
+  not, the parser reads the keyword. The scan flags
+  and never blocks, and never moves the verdict's
+  state; where the read carries no body it
+  denominates itself unrun. The convention it guards
+  stands on the pack programme's issue: non-closure
+  is denominated without a closing keyword adjacent
+  to any issue number, the standalone Refs line
+  carrying the reference.
+
+- The verify-and-merge verdict is mechanized and the
+  skill is reduced (issue #729, from the shape audit's
+  mechanical denomination). **`gameright status
+  pr-verify`** derives a pull request's merge verdict
+  from the connector's canonical reads, saved as files:
+  the check-runs read (`--check-runs`, the
+  `get_check_runs` payload) judged by the fixed rules —
+  dedupe by name keeping the newest cluster, settled
+  runs only, an empty read is not a state — and the PR
+  read (`--pr-read`) for mergeability, the two halves
+  stated separately and the merge verdict their
+  conjunction. A PR read standing merged turns the run
+  into the landing verdict, with `--issue-read` judging
+  the closing issue beside it. The combined-status
+  payload shape is refused on its face, the artifact
+  named; an unreadable or misshapen read refuses in
+  plain words, and no verdict is fabricated. The
+  verify-and-merge skill stands reduced to the
+  invocation and the judgement residue (conflict
+  resolution on the branch, the `gh` boundary, the
+  landing's hand-close), and the refused-route guard
+  (issue #672) is amended to judge the new shape: the
+  refusal and its symptom must now stand on the
+  command's own surface, beside the store-wide law over
+  the skills themselves.
+
+- The PR watcher (issue #616): a new `watch` group in gameright-core — `watch register`, `watch unregister`, `watch list`, `watch verdict`, `watch reconcile`, `watch serve`. An agent that opens or takes up a PR registers a watch on it once; from then on the PR's CI state arrives as an event instead of the agent polling. The watcher is webhook-first: GitHub POSTs check_run and check_suite deliveries to `watch serve`, a stdlib HTTP endpoint the adopter exposes through a public HTTPS front door (Tailscale Funnel in the documented setup) and authenticates with a webhook secret held outside the repo — in the serving machine's environment, never in the state file, never printed; the service refuses to start without one. The verdict core (`gameright.core.watchverdict`) is pure: check runs are the event source, never the combined status; a run carrying a conclusion while its status has not completed holds the verdict rather than firing; and exactly one event record fires per settled transition — green when every run's conclusion is success, skipped or neutral, red naming each failing run and its conclusion — appended as one JSON line to the sink the destination desk consumes. `watch reconcile` is the fallback for a missed delivery, judging a saved check-runs read through the same core and the same dedup on the desk's own slow cadence; `watch verdict` replays one recorded payload for debugging. The feature is optional — the endpoint and the secret are the adopter's outside setup — and it is tested by replaying recorded payload fixtures signed with a test secret (green, red, the glitch sequence, out-of-order, duplicate, unregistered), not against live GitHub; docs/watch.md says so plainly and carries the adopter's one-time setup smoke checklist.
+
+- The pack programme's remaining composite fixtures: the prove pack's fixture (gullhaven — a prove-repair loop over one tree: the missing case, the four zeros, the docs budget's dispositions, the duplicates speciated) and the full-flow pack's fixture (waymark — a whole job cycle: the declared flow run for the gale warning, then the landing finish over it), each in the landing fixture's shape with its graded ground truth, its decomposition into the singles' slices, and its modifying configuration denominated per skill. The pack recorder denominates both fixtures' cells unmodified; the measurement batches dispatch on them as the next act.
+
+- Prove programme slice S4 lands (issue #545): derivation
+  and classes. The case universe is now built-ins ∪ declared
+  ∪ derived. Each shot flow on disk (tools/data/shot-flows/
+  *.json, the states file aside) derives a case of its own —
+  `shot-<flow>`, judged by shot over that flow, routed on
+  the flow's own definition file — read by every case
+  surface (the `prove cases` listing, marked DERIVED;
+  `prove coverage`; the umbrella's selection; `--case`)
+  through the one universe seam. A derived case covers no
+  code-map area — which area a flow belongs to is what
+  derivation cannot know — so it earns no area credit until
+  a declaration says so, while its states count toward the
+  shot-states zero like any shot case's. Declarations
+  compose with derivation by identity: declaring a case
+  named `shot-<flow>` replaces the derived one wholesale
+  (its covers, its route, its classes), and declaring it
+  with `skip:` and a reason stands the derived case down.
+  The identity's hyphen form is the declaration grammar's
+  constraint: DD's `kind:name` shape cannot be written as a
+  key in the routes-subset grammar (its parser partitions
+  on the first colon) — that gap is filed as its own issue.
+  Derivation reads the flow files' existence, never their
+  contents: a flow that cannot run derives a case whose run
+  answers UNRUNNABLE with the reason. And failure classes
+  now ride on the verdicts themselves: a FAIL outcome's
+  ledger row records the classes its verdict carried and
+  every row names its case's origin (rows written before
+  this slice read back with the defaults — declared, no
+  classes); `prove coverage` names a standing failure's
+  classes in its unproved reason; and the umbrella's
+  `failed_classes` aggregate joins the cases' failed
+  classes beside the ruleset checks' own.
+
+- Prove full-setup benchmark (issue #545 slice S6, the Prove programme's last slice): the benchmark the design named — a fresh agent, from the package and its bundled skills alone, stands up full Prove coverage on a subject unaided — now runs as a recorded matrix. Two subjects land as corpus fixtures: `prove-godot-harbor` (Harbourmaster, a Godot 4 project with five code-map areas and the board's four UI modes as shot states, one reachable only through the harbour clock's storm event) and `prove-python-ledger` (Tidepool, a standard-library Python control). The recorder `benchmarks/runner/proverecord.py` appends validated rows to `benchmarks/results/prove.jsonl` and renders `PROVE-SUMMARY.md` (a complete row requires the four zeros, a clean-tree pass, every planted mutation caught, and usability usable); the scorer `benchmarks/runner/provescore.py` judges each finished stand-up scorer-side — coverage read, per-case clean re-runs read from the ledger, and a mutation loop over the custody sets (six Godot defects, five Python defects, kept in scorer custody, never in a run tree).
+
+  The matrix ran in full: 18 runs over six cells (two subjects × with-skills and without-skills arms × shared and solo scenarios, n=3 per cell), 18/18 complete. Every run reached the four zeros, passed its subject clean, and caught every planted defect — 99 of 99 custody mutations across the matrix. The skills' measured effect is cost, not outcome: on the shared profile the without-skills control's median total tokens ran roughly double the with-skills arm on the Godot subject (1,991,898 against 989,318) and about 2.4× on the Python control (2,071,377 against 856,172); the solo scenario showed no outcome or cost effect at this scale. Underscoping — the checked failure mode on every arm — never fired; the unusable-results log is empty.
+
+  Two first attempts at the Godot without-skills/shared cell stopped on the environment's execution-risk notice before touching their trees; both cells were re-dispatched and completed in full, and the re-dispatch is recorded in those rows' provenance. The runs execute against installs built from the tree (published 0.3.2 predates the S3–S5 machinery the benchmark consumes), so the rows are programme evidence only; the released-version re-run is owed when a release carrying S3–S5 publishes.
+
+- Prove programme slice S5 lands (issue #545): the setup
+  skills. Two bundled skills join the store.
+  `stand-up-prove-coverage` teaches an agent to take a
+  project from a code map and no prove cases to the
+  coverage read's four zeros — declaring one live case
+  per code-map area in the area's own terms, declaring
+  the derived `shot-<flow>` identities where a flow's
+  case needs an area or a route, judging with evidence
+  (`result` or `expect`) over bare exit codes, proving
+  every case into the ledger, and giving every shot
+  state its ending: reached by its flow, or skipped with
+  its reason recorded. `add-prove-case` teaches the
+  single addition to a standing setup — one case that
+  covers a real area, routes on paths that exist, and
+  stands proved before it is called added. Each skill
+  was measured before shipping under the skills
+  programme's acceptance discipline (issue #543): fresh
+  agents given only the skill text performed the
+  operation on a fixture Godot project (four code-map
+  areas, one shot flow, three shot states), scored by
+  the shipped coverage read rather than the agent's
+  say-so, against no-skill controls on identical
+  fixtures; the rows stand in
+  benchmarks/results/skills.jsonl and both operations'
+  coverage rows now read measured. The stand-up skill's
+  shipped text carries the two lessons its first
+  acceptance run taught: the cases-file declaration
+  shape is stated outright instead of left to be
+  discovered from the CLI's refusals, and the shot cases
+  are proved first — a Godot run stamps `.uid` sidecars
+  beside the project's scripts, and a case routed on a
+  script folder goes stale when they land.
+
+- Prove programme slice S3 lands (issue #545): shot-judged
+  prove cases now run, and the coverage read counts its
+  fourth zero. A case with `judge: shot` executes its named
+  flow through the Godot shot toolset's new case-runner
+  adapter (gameright.godot_shot.caserun) — the protocol, the
+  flow format and the run machinery unchanged; the adapter
+  is a caller of the shot machinery, not a second flow
+  system. The verdict is the flow run's own, rendered in the
+  case runner's classes and recorded in the same verdict
+  ledger under the judging install's stamp: PASS when the
+  run answers clean, FAIL when it answers with errors or a
+  failed frame — or when the flow's declared covers names a
+  state the tree's shot states do not declare, judged on its
+  face before any launch — and UNRUNNABLE when the flow
+  cannot run (not found, unreadable, misshapen, the tree's
+  shot states unreadable, or no Godot project or binary to
+  run it), never a pass and never a silent skip. A shot
+  case's fingerprint always includes its flow's definition
+  file, whatever its route matches: the flow's bytes
+  determine the states it stands for, so a flow edit stales
+  the case's verdict. `gameright prove coverage` now counts
+  the shot states the tree declares in its shot-state
+  sources: reached when a proved shot case's flow stands
+  for them, skipped when a reason is recorded (the states
+  file's ignore entry, or the skip of a case whose flow
+  stands for them), and unreached otherwise, each named
+  with the file that declares it — the fourth of the four
+  zeros, counted on the verdict's face in place of the
+  not-counted S1–S2 rendered there.
+
+- New prove command `gameright prove triage` (issue #728), and the bundled skill `triage-prove-failures` is retired on its landing. The skill carried the red umbrella's speciation protocol as prose — run the umbrella the way the failure arrived, read each failing check's own lines, name every failure a real defect, baseline banking, a stale generated surface, or registry divergence, and take only the remedy that species names — and the shape audit denominated it mechanical: speciation over a closed taxonomy, the classification reading the failing checks' own lines against fixed tells, the tie-breakers stated rather than improvised. The command performs the protocol itself: it runs the umbrella, lifts each failing check's lines back out of the run, and speciates them — a size check's ratchet rows denominate the banking (stale entries bank on a plain re-save; new and grown debt banks only as a deliberate raise with its `--allow-raise`/`--raise-issue` record; a stray is a real defect, never baselined); catalogs' stale files are a stale generated surface unless the tree's generated catalog denominates commands the running build's registry does not carry, which is registry divergence, the tree build's verdict judging; a failed case and every other failing check are real defects; and a failure no tell names is reported indeterminate, its lines carried verbatim, with no remedy invented. Triage performs no remedy — the remedies are the owning surfaces' acts — and its report closes with the skill's own discipline: a red prove is never answered by disabling a check, widening a ruleset trigger, weakening a cap, or banking a raise without its record, and the close-out is a whole-umbrella re-run. The prove pack (Version 2) names the four skills that remain; its triage step is the command. The retired skill's corpus measurement stands as history, denominated on the coverage record as measuring a mechanical protocol performed by prose; its slot closes by mechanization, not by a re-measurement. docs/prove.md documents the command; docs/skills.md records the retirement in the skill's place.
+
+- New bundled skill `read-roadmap-staleness` (issue #583, the skills coverage series): the roadmap check's diagnostic carried whole, so an agent facing a staleness failure names its cause and takes the remedy that cause names. A stale line's own wording is the diagnosis — "the board moved under your branch" versus "your change staled the render" — and a plain stale line under the source-state note is UNMEASURED against the board, not a cause. The skill teaches the two-judges fact behind the passes-here-fails-in-CI shape: cited states derive live from the board, while board-blind CI compares the surfaces against the source's stored statuses; the stored-vs-derived divergence is closed by `render --sync-stored`, never by a board-blind render, and the fix is proved by the check run under both judges. Acceptance-measured with/without under the #543 discipline on a fixture carrying the real divergence: both arms completed and named the cause; the with-skill arm took 8 steps and 504,191 total tokens against the control's 18 steps and 631,602 — the skill's measured effect on this operation is efficiency, not outcome, and the rows stand in the skills corpus. docs/skills.md names the skill beside the other families.
+
+- The status family gains `status receipts-draft` (issue #677): the receipts batch's mechanical skeleton, drafted from the board instead of transcribed by hand. For the window it is handed (--window to --until, both inclusive) over the named board(s), the draft enumerates the window's merges from the board and prints one block per landing — the PR number in the checkable form, the merge sha, the linked issue and its state, the branch standing or deleted, and the final head's check counts from the check-runs read (the get_check_runs payload shape, denominated per check name over the runs standing at that name's latest start; the legacy combined status is never consulted) — with the outcome lines left as marked slots. The skeleton passes receipts-check by construction on its mechanical fields: the completeness derivation runs over the same enumeration, and no skeleton line carries merge vocabulary without its number. The boundary is the design's: the tool owns enumeration, counts, shas and form, and writes no claim about the work — what each landing means stays the desk's, in the slots. A per-merge read that fails stands on its block as a named gap; a board that cannot be read drafts nothing and the run fails, never a skeleton over an unread board.
+
+- The bundled skills store gains **render-status-report**
+  (issue #583, the skills coverage series): an agent owing a
+  hub its status report runs `gameright status packet` once,
+  under the requester profile the watching tree's config
+  declares for the report, and writes the report from that
+  run's packet alone. One run, one report — a packet run
+  advances the requester's watermarks, so the window a
+  report covers exists exactly once, and the skill forbids
+  both the speculative run and the second run for the same
+  report. Every report line carries the packet's provenance
+  (the repo's window, the roadmap's named source and
+  derivation state, the packet's own clocks), a failed read
+  or an unmeasured figure is reported as a named gap rather
+  than smoothed into zero movement, and the packet's tool
+  sentence rides the report as printed. The skill ships
+  unmeasured by design: under the prompt-sweep programme's
+  sequencing it is swept for coherence before its
+  acceptance measurement, which follows in its own batch.
+
+- The bundled skills store gains **resolve-dupes**
+  (issue #583, the skills coverage series): an agent facing
+  a duplicate the machinery names — a `prove dupes`
+  cluster, a duplicate command id from `prove contracts`,
+  a failing dupes gate — speciates it from evidence before
+  touching anything. Which side is live is read from
+  importers and callers, the registry's derivation and
+  history, never from size or newness; a pair serving
+  different callers, or standing on the tree's
+  do-not-merge list, is a fork — left standing, named, and
+  confessed to the gate's allow file with its why. A true
+  dupe is judged through `prove extract` where the
+  machinery offers the judge, then resolved at zero
+  behaviour loss and proved: the sweep and gate green,
+  the fork's row standing as decided, no generated surface
+  hand-edited into agreement. The skill was
+  acceptance-measured before it shipped, on a fixture
+  carrying an exact slugify copy (live in one module,
+  dead in its copy) and a near fork the fixture's
+  do-not-merge list keeps separate: the agent given only
+  the skill judged both clusters through `prove extract`,
+  deleted the dead definition and confessed the fork in
+  21 steps; the no-skill control reached the same end
+  state in 22 — the runs and the operation's coverage
+  stand in the skills corpus (benchmarks/results).
+
+- The bundled skills store gains the review seat: review-the-diff, a skill carrying the judgement of reviewing a built change against the work item that asked for it. The done line is read first and stands as the standard; the diff is read against it in both directions, so a missing piece and an unasked-for piece are the same species of finding; every file outside the card's paths is named on the review and judged; and the round is one and light — none for a prose-only diff — closing in the verdict grammar the next step acts on without re-reading the reviewer's mind: APPROVE on the first line, an edit, or a returned patch. The seat is never the builder's own: where the flow seats a review, the flow review command chooses the seat and reads the deposit under the same grammar, and the skill carries the judgement the seated reviewer brings, in the flow and out of it. The skill ships unmeasured as a deliberate standalone named in the skills doc, standing as the prove pack's candidate — membership is the pack's next composition act, so the measured pack stands as recorded. Atlas ADE's reviewer role is the prior art, thanked in docs/credits.md.
+
+- Roadmap: the completion-programme pillar gains its #611 item — the flow re-entry loop filed by the forgot-to-build audit as #552 S5's named remainder — and the render refreshes the derived statuses of the items closed since the rework render (the Prove programme and GUIP mechanics among them, both complete). The triage recheck of 2026-12-14 found #611 labelled pillar:P4 but uncited, which staled all three rendered surfaces; the item now stands in design/roadmap.yaml in the guip group, and `doc roadmap check` passes. The same pass filed #613 (the render writing live-derived states over disagreeing stored statuses, silently — the defect PR #612's CI ran into), cited here as its own item, and brought the ten closed items' stored statuses to done so the source record agrees with the surfaces under both judges.
+
+- The roadmap tracks the completion programme (issue #582): design/roadmap.yaml gains pillar P4, The completion programme, with one item per cited issue for the whole programme — the Prove, GUIP-mechanics and agent-routes chains with their remaining slices and benchmark proofs named on the lines, the landed docs/skills/migration commissions recorded done, the migration sweep's and friction pool's findings, the guided scenario setup, the skills coverage series, and the round-3 text fixes — plus holding-pen items for the open board work outside the programme's named set (issues #477, #486, #489), and the pillar:P4 label applied to the cited issues. The renders (ROADMAP.md, the README progress block, roadmap-badge.json) are regenerated: the roadmap now reads 16 of 38 pieces done with the completion programme in progress, where it previously read 15 of 16 and "the plan is complete". Tracking only; no shipped behaviour changes.
+
+- The roadmap gains a form for a denominated state ahead of a
+  single open issue (issue #757). A cited item whose work runs
+  ahead of its issues' derived state — a programme mid-flight
+  whose single issue closes only at the end — carries a new
+  `ahead:` field (settable through `add`/`set --ahead`): the
+  denomination, the evidence the item's stored status rests
+  on, named on the item. While the stored status stands ahead
+  of the state its issues derive, derivation honors the
+  stored status as the item's state: the surfaces publish it,
+  `list`/`show`/`render`/`check` name the item with its
+  denomination, and `render --sync-stored` never moves a
+  stored status for it. The stored-vs-derived disagreement
+  report (`diagnose`, and the render's own naming) carries
+  the denominated states as their own class — standing,
+  named, not a defect — apart from the board-moved divergence
+  the sync bridge remedies, which keeps its failure and its
+  cause. `done` is the board's word alone: a denomination
+  never makes an item done over an open cited issue, and a
+  stored status the board has caught up with derives as
+  usual. `check` fails an `ahead:` mark with no denomination
+  text, and one on an item citing no issue. The form the
+  build settled is the issue's first: the derivation learns
+  the denominated states — the precedent is `manual:`, the
+  sibling mark that sources an uncited item's state with a
+  stated reason, and sync's standing rule that an open issue
+  under a done item is a conflict for a human, never a silent
+  flip. This repo's own roadmap items for the skills series
+  and the pack programme adopt the mark once a release
+  carrying it publishes: the PR-time judge runs the published
+  install, which refuses fields it does not know.
+
+- New roadmap action `gameright doc roadmap diagnose` (issue #726), and the bundled skill `read-roadmap-staleness` is retired on its landing. The skill carried the roadmap check's staleness protocol as prose — run the check, name each stale line's cause, take the remedy that cause names, prove the fix under both judges — and the shape audit denominated it mechanical: a cause→remedy table over causes the check itself names, tool-shaped work at agent prices. The command performs the protocol itself: it runs the check under both judges (the board-reading one, and the board-blind one CI answers to, reproduced in-process), names each stale surface's cause from the check's own lines — the board moved under the branch, or the change staled the render — lists the stored-vs-derived divergence item by item with both states and its `render --sync-stored` remedy, and states both judges' verdicts as the pair a fix must satisfy. `--fix` applies the remedies the command performs (the render; `render --sync-stored` for a divergence) and re-runs both judges over the fixed tree; the board-movement remedy is never applied, since it starts with merging the base branch in, and the report names it as outstanding instead. Offline, the diagnosis names no cause and reports the state UNMEASURED, exactly as the check degrades. The retired skill's corpus measurement stands as history, denominated on the coverage record as measuring a mechanical check performed by prose; its slot closes by mechanization, not by a re-measurement. docs/roadmaps.md documents the command; docs/skills.md records the retirement in the skill's place.
+
+- Roadmap milestones: the native GitHub Milestone field (issue #836). A roadmap's groups are the units its issues tie to, but the tie lived only inside the source — the board's own grouping field carried nothing, so no issue could be assigned to, filtered by, or progress-tracked against its group. `gameright doc roadmap` gains the `milestones` action, built in the coupled, consumer-adoptable form: it reads a tree's roadmap of record and the repo's board, and performs the adoption the roadmap derives — one native milestone per declared group, titled by the derived form (the group id, then its title) and stamped as derived; a stale claimant renamed to the derived title; each open issue assigned to the milestone its roadmap tie (the citing item's group) names. What the derivation cannot settle — a milestone no group names, an assignment with no tie — is named for a human and never resolved by the act, which deletes nothing and clears no assignment; the acts are verified by reading the board back. `--dry-run` shows the acts and writes nothing, and a second run over an adopted board changes nothing. The drift read (`issues`) gains the field's axis, so a group with no counterpart, a milestone no group names, or an assignment differing from its tie is a named finding from the same read that judges labels, citations and states. GameRight's own board is the first adopter (the adoption run stands denominated on the build's PR); coupled consumers adopt through the same command against their own roadmaps.
+
+- The route drift check (issue #557, slice S3): `gameright setup starter --check` writes nothing and audits a tree's generated route surfaces against the declaration under the boot section of design/routes.yaml. It re-derives what the starter would render for the declared routes and profiles — the same effective declaration the lay-down renders from, a profile's preset route included — and names each surface in plain words: current (it is what the declaration renders), drifted (it stands but differs: the declaration moved, the generating version moved, or a hand edited the generated part), missing (the declaration renders it and it is not there), or leftover (it stands, starter-owned by its path family or carrying a starter frame, but the declaration renders no such file — the lay-down's left-standing accounting as a standing read). Two surfaces are judged by their generated part only: an incorporation frame by its facts head above the owner-section marker (the owner section is the project's, filled in by hand, and is not judged; a frame whose marker is gone is drifted), and the AGENTS.md starter section by its route-derived lines — each route's and profile's router row, the Refactorer row, the profile addenda, the fall-back line. A tree that declares no routes or profiles gets the plain statement of that fact with an INFO verdict, never a vacuous pass; route files standing anyway are leftovers and fail the read. A declaration the reader refuses is refused here in the same plain words. The route set also joins `gameright setup ci`'s generated-surface family: a tree whose routes.yaml declares routes or profiles earns a `routes` surface, and the generated workflow carries a job running `gameright setup starter --check`, so the drift is caught in CI from the day the declaration lands.
+
+- The starter takes the agent routes as plan inputs (issue #557, slice S2): `gameright setup starter --route local --agent grok-build` records the declaration in design/routes.yaml's boot section — beside the tree's own declared routes and profiles, which it reads and keeps — and renders the agent-facing files from it. The AGENTS.md router table gains the Recognize column the demo's path table keys on, with one row per route and profile; each declared route gets its protocol file (protocol/route-<route>.md) in generic capability language, a custom route reusing its nearest preset's language with the differing capabilities substituted and stated on the file's face; each profile gets a frame at each incorporation file it declares, carrying its declared facts (boot, files, allow, ask, addendum — now part of the declaration grammar) with a marked owner section for the agent-specific body, and a human-side setup doc (protocol/agent-<name>-setup.md). The Refactorer constitution is absorbed as the Cloud route's maintenance charter: it, its router row, its index row and its gate are laid down only for trees that declare the Cloud route, and a tree that declares no routes receives no Refactorer fixture. The starter ships the Grok profiles (grok-build, grok-bot) and OpenCode as example profile data, rendered only where a profile is named or declared — never as defaults in every tree. Route-family files an earlier lay-down rendered that the declaration no longer names are reported as left standing by name, never removed, and the protocol index keeps naming them so the tree's own checks stay truthful.
+
+- A tree can now record its rulings once and have them served to every agent they govern. A ruling is a record in design/rulings.jsonl — its text, its author, the date and source it was recorded at, a lifecycle (standing, proposed, retired with its why kept, or superseded through the chain the records name) — scoped by path glob and by surface (an issue, a command, a skill). `gameright status orient` gains the rulings section: the standing rulings governing the point of work the caller names with the new --path / --surface arguments (the whole tree's governing set when it names none), ranked most specific scope first, newest within a tie, served within a briefing budget whose overflow is named by id rather than cut silently; proposed, retired and superseded rulings are counted, never served as rules. A ruling due for review is named with its reason — its governed files moved since its last review, read from the tree's git history, or a review date it carries has passed. The bundled skill select-briefing carries the selection judgement the delivery leaves open: what stands in front of a worker, and what is left out. Atlas ADE is the prior art, thanked in docs/credits.md; its briefing ranking is borrowed straight, and its fixed count cut and calendar-only review are the scars this form improves on.
+
+- New bundled skill `run-a-census` (issue #753, from the Atlas ADE pillage's potential-skills section): running a census — enumerating a class whole and denominating every member — now stands in the guidance surface an agent loads for repo work. The skill carries the discipline the act turns on: the class defined from the record that governs it, never from resemblance; every member enumerated and counted, the count denominating everything after it; each member read whole against the operation it governs, so a member doing what its record prescribes stands as the design working, not a finding; every finding verified against the live source before it files, and withdrawn if it does not survive that read; absences proved by an instrument that can see the ground, never inferred from a check that cannot — uncovered ground is named as such; and one item filed per verified finding with its evidence, in the gap-list shape (found date, what a user hits, the mitigation standing, closed by the change that closed it), never bundled into an omnibus item that hides the count. A clean census is reported as a result: the class's size, the members read, the findings filed. Atlas ADE's gap list is the prior art for the filing shape, thanked in docs/credits.md. The skill ships unmeasured: it is a deliberate standalone named in docs/skills.md, and the registration census moves with it (the store stands at twenty-five skills on this landing — issue #752's design-measurement-batch landed while this build was in flight — eight of them doc-named standalones).
+
+- New bundled skill `run-landing-check` (issue #583, the skills coverage series): the landing gate's operation now stands in the guidance surface an agent loads for repo work. The skill carries the whole operation — find the tree's declaration (`design/landing.yaml`, or the path its status config names), run `gameright status landing-check` with the requester profile the tree declares for the work, and report the verdict the gate renders: its RESULT state and counts, each miss's named defect and the fix its declaration prints verbatim, and the run's provenance. A tree with no declaration stands not adopted — the gate answers `error=no-declaration` and renders no verdict — and the skill says to report exactly that, never a pass. Acceptance-measured under #543's discipline: fresh agents with and without the skill ran the gate on a fixture tree carrying a real declaration (decisions/dispatch/gates over real registers) with a planted registry defect; the runs stand in `benchmarks/results/skills.jsonl` and the operation's coverage row advances to measured. docs/skills.md names the skill beside the other families.
+
+- New bundled skill `scope-work-item` (issue #751, from the Atlas ADE pillage's potential-skills section): scoping a work item — turning one sentence of intent into a card an agent can fly without further questions — now stands in the guidance surface an agent loads for repo work. The skill carries the judgement the act turns on: read the sentence whole for what it commits to, its negations and scope words load-bearing; derive the paths from the tree's code map, whose rows own the files, never from filenames or habit; check the board for the standing item the sentence duplicates before drafting anything, so a covered sentence amends that item instead of filing a second card; write the done line as one checkable sentence — the surface that changed and the verdict that proves it; state the proof the item owes, named from the tree's own machinery; and name what the sentence leaves out as exclusions on the card's face. The card carries the sentence verbatim at its head, because a paraphrase drifts and the drift lands as work the author never asked for. The card grammar is Atlas ADE's — its card draft act, and the rule that a card needs paths and a done line — thanked in docs/credits.md; the done line's checkability, the stated proof, and the exclusions are the parts this form adds. The skill ships unmeasured: it is a deliberate standalone named in docs/skills.md, and the registration census moves with it (the store stands at twenty-three skills on this landing — issue #750's review-the-diff landed while this build was in flight — six of them doc-named standalones).
+
+- The status family gains `gameright status scripture-check` (issue #675): the ruling records' quoted spans, verified against the sources they cite. The check parses each surface in its own grammar — the gates registry's entries, the decisions register's Decided entries, MEMORY.md's ruling bullets — pairs every quoted span with the citation its record carries (a file citation resolves to that file, a date citation to that date's daily note), and tests the span for exact presence: the only normalization is whitespace layout, applied to both sides alike, so every wording character, punctuation mark and transmission mark must match as written and no cut quote can launder into a match. Its reports are mechanical candidates, never verdicts: a span its source does not carry (not-found), a span standing as only part of its source's quoted sentence (truncated, with what the source carries beyond the span printed), a ruling record carrying no cited quoted span (gloss-only — a record declaring itself gloss-only on its face is named declared, not counted), and a cited source that cannot be read (unresolved-source). Whether a gloss's word is load-bearing and whether rulings were fused stay agentic judgements; the check emits the candidates those judgements start from and claims nothing about them. An unread surface leaves the run unverified, never an empty pass, and the run fails on any state but sound, in the RESULT discipline of gates-check and decisions-check. The corpus is the house's ruling records — the gates registry, the decisions register, and MEMORY.md — per the Author's scope split; the theoviralogy corpus is out of scope.
+
+- A new bundled skill, **re-save-baseline**, covers the
+  prove size checks' standing debt (issue #583, the skills
+  coverage series). When a baselined file shrinks or
+  vanishes, or growth must be banked deliberately, the
+  skill names which check owns which baseline (file-cap,
+  docs-size, script-cap), reads the failing verdict for
+  which way each entry moved, and banks the change through
+  the owning check's own `--save-baseline` — never by
+  editing the baseline JSON. The raise discipline rides
+  with it: a re-save that would raise an entry is refused,
+  the refusal's RESULT line names the remedy, and the
+  deliberate raise lands only with `--allow-raise` and
+  `--raise-issue` together, its record written onto the
+  entry it authorises. The skill was acceptance-measured
+  before shipping, under the programme's discipline: a
+  fresh agent given only the skill banked a fixture tree —
+  a shrink, a grown entry, and a new over-cap file — end
+  to end with no reference reads beyond the skill, against
+  a no-skill control that needed four; the runs stand in
+  the skills benchmark corpus, which now reads
+  re-save-baseline as measured.
+
+- New standing check: **skill registration** (issue #778), the accounting half of the bundled skills store's laws. The store's load half was already enforced — `load_store` is the only load path, and a malformed header, an unbundled pack member, or an orphaned variant fails by construction — but nothing asserted that every skill is *accounted for*, and the version pins standing in the suites resolved only where they happened to exist. The new `gameright.core.skillregistry` enumerates the store and denominates every skill into exactly one accounting class derived from the tree's own declarations — pack member (the packs named), corpus-measured (the coverage corpus's latest row at `measured`), or doc-named deliberate standalone — failing, named, on a skill in no class; and it gathers every standing version pin from its site (the flowstore's `EXPECTED_VERSIONS` table, the suites' lookup asserts, handler echoes, and listing denominations, read by a denominated extractor) and resolves each against the store's declared versions, failing, named, on a dangling or stale pin. The verdict runs as the `test_skillregistry` suite beside the store's other laws in the tests job — its inputs (the corpus, the doc, the pins) live in this tree, not in an installed package — and prints its census in one run: skills by class, route variants with their bases, and pin coverage (18 pins over 11 of 20 skills today; the 9 unpinned are named), so a version bump's blast radius is a read, not a discovery. It sequences ahead of the next #663 measurement batch: a pack run in which a skill failed to register measures nothing, and the drain and bleed numbers are only as good as the registration underneath them. docs/skills.md's Adding-a-skill section names the law.
+
+- Agent routes slice S4 (issue #557) — the bundled skills gain their route dimension, the programme's last slice. A skill may now declare the agent routes it serves on an optional `Routes:` header line, validated against the closed vocabulary (local, cloud, web — the store speaks routes, never agent brands); no line still means all three. A procedure that genuinely differs on one route ships a whole variant file beside the base, `<name>.<route>.md`, under the same budgets: the variant names its base skill and only its own route, the base names every route the skill serves, variants included, and the loader refuses a variant whose base is absent or does not claim its route. `gameright doc skills` annotates each list line with the routes its skill serves and gains `--route`: the list shows only the skills serving that route, a named skill prints in that route's form where a variant stands, and the result says which form it served (a route the skill does not serve, and a route that does not exist, are each refused in plain words). The MCP `skills` op carries the same optional argument through the generated schema. The skills benchmark recorder's rows gain a `route` field by extension — existing rows stand unrewritten — and the rendered summary groups runs by route once rows carry one. And the mechanism's proof: `oversized-files` becomes v2, its procedure unchanged, claiming all three routes, because its web form ships as the first variant — a web agent cannot run a check or move code, so the web form emits the split instead: the inventory, the plan, and every resulting file whole, as artefacts for a code-capable hand to apply, closing with the proof owed back.
+
+- `gameright status bullets-gather --requester <profile>`
+  assembles the status report's Notable Work bullets from the
+  window's own sources, closing the one gap in the report's
+  provenance: every other field was already derived by a tool
+  from a named source, while the bullets were composed from
+  the narrator's memory with no gather behind them. The
+  gather prints a per-repo draft brief over the last packet
+  run's window, read from that run's packet output so the
+  bullets and the counts share one read: each watched repo's
+  merged PRs, closed issues and new issues from the packet's
+  sections; the receipts batches the watch declares under a
+  new `receipts:` config key (a list of batch paths, layered
+  like `claims:`), each paragraph grouped under the repo it
+  names; and the driver checkpoint's machine-lifted
+  Completed Work block, at the `checkpoint:` path the watch
+  already declares. Every item carries its source on its
+  face, and a declared source that cannot be read — a
+  missing batch file, a checkpoint with no Completed Work
+  block, a packet standing for another requester — stands
+  as a named gap, never an empty section presented as
+  complete. The gather is read-only over the watermarks: it
+  generates no packet and moves no state, so two runs over
+  one window return the same brief and a later packet run's
+  window is unaffected. The discipline it mechanizes: a
+  bullet may only state what the gather surfaced — memory
+  is not a source.
+
+- New command `gameright status claim` (issue #681): the acting half of the contributor protocol's §3 claims protocol, where until now only the reading half stood (`status claims-check`). One run performs the claim act on one issue as one atomic operation — it posts the `/claim` grammar block, composed by construction so the ledger's own parser verifies it before posting, and applies the board's `claimed` label in the same act, creating the label on a board that lacks it with the protocol's standing description; the act then re-reads the issue through the claims ledger and verifies the claim standing, either half missing named a half-act with its remedy, a re-run completing it idempotently. The block's Row is keyed from the issue's own triage derivation record, never typed: a record naming a row yields `<slug> — batch: <batch>` with `--batch` naming the work, a door record yields `none — door:<door>` and refuses a batch, and a record settling no key — or no record at all — refuses in plain words. Another agent's live claim refuses, naming the holder; the ledger's guards are the act's own read, taken before acting. On a board whose claims mode stands `off` (issue #680) the command refuses, naming the mode and where it is set. With `--release` the same command performs the release act in the release grammar the ledger now parses: a comment opening with `/release` carrying `Agent:` / `Date:` ends that agent's hold at its instant — the claim reads `released` in the ledger (its own state and verdict, counted beside lapsed, flagged never failed), later activity does not revive it, and a claim posted after a release stands as a new hold; the release act removes the `claimed` label only when its verification re-read shows no live claim remaining. The claims ledger's loose cross-check in `status active-check` keeps its simplification, its docstring now saying so against the ledger's exact read. The command is classified write on the MCP surface; docs/status.md carries the grammar and the act beside the ledger.
+
+- The status packet and the status report now name the running gameright version and its distance from current (issue #566). Consumers run pinned or published installs that routinely stand releases behind the tree, and no surface named the lag where their output is read: the packet carried each watched repo's provenance but never the producing package's own. Every packet now carries a top-level `tool` section — the version that produced it, the current published version of gameright-core read from PyPI in the same run, the count of published releases the running build stands behind, and the state those figures stand in: `current` (the distance a stated zero, never omitted), `behind`, `ahead` (a build newer than the published line, named as not a published release), or `unknown` (the published figure was not read — the distance named as unknown, never a fabricated zero). The packet run's summary and the report render print the section as one sentence in the same words, so the lag is a fact with its numbers wherever the output is read, not a warning costume. The new section lives in its own module, `gameright.core.statustool`, beside the other status sections; the PyPI read is a seam that degrades to the `unknown` state on any failure.
+
+- The flow declaration gains its stop half (issue #749): a stop-routing table beside the steps, mapping each (step, outcome) to a disposition. A top-level `stops:` mapping in design/flow.yaml names one row per outcome in the run record's own vocabulary — `failed` for every step (the step could not complete), and the verdict outcomes `fail` and `unproved` for the prove step alone (the step stands done; its verdict is the outcome) — and each row routes to one of three dispositions: retry (once; the bare word is the whole row, its bound its meaning), re-enter (a named step declared earlier — the corrective edit of issue #611 is this table's canonical row, prove's FAIL verdict routing to implement's re-entry, now expressible as data instead of hand-built in the runner), or park (the stop put to a person, carrying all four parts: a question, a recommendation, a default and a deadline — a park missing a part is refused as a hang with better manners). One row is built in and no declaration writes it: a stop that returns after its disposition is spent parks — the same stop twice parks. The flow check judges a declared table with the steps: rows for undeclared steps or for outcomes a step cannot return refuse as drift, duplicate rows refuse, and coverage is total over the enabled steps — every outcome an enabled step can return owes a row, so an unrouted stop is a defect the check names, not a hang a run discovers. A disabled step owes no rows and rows written for one stand ready; a declaration with no table stands as before, with the read naming the absence on its face. The check and the steps view render the standing table beside the plan. Atlas ADE's conductor route table is the prior art, thanked in docs/credits.md; its rows name command strings where these name the declaration's own steps and outcomes, and its recurrence rule rides in its walker where this table states it as a row.
+
+- The bundled skills store gains **sweep-docs-budget**
+  (issue #583, the skills coverage series): an agent chartered
+  with a docs-size budget sweep takes the judged over-list
+  from the check's own save run — each doc named with its
+  tier and its standing against the baseline as standing,
+  new, grown, or stale — dispositions every doc before any
+  banking, banks only the growth that earned its size through
+  the save's raise pair, and cuts or names the growth that
+  did not, knowing a save writes every doc standing over
+  budget at that moment, so a doc meant to stay unbanked is
+  cut first or the save waits. The skill was
+  acceptance-measured before it shipped, on a fixture tree
+  with a grown manual, a new guide, a standing front door,
+  and a guide bloated by one section pasted six times: the
+  agent given only the skill and the no-skill control both
+  reached the planted ground truth exactly — earners banked
+  under #583, the bloat cut to its recorded size unbanked —
+  the control by way of nine reference surfaces (three help
+  surfaces and six reads of the prove source) and a full
+  rehearsal on a scratch copy, the with-skill run with no
+  reads beyond the skill and 734,301 fewer input tokens.
+  The runs and the operation's coverage stand in the skills
+  corpus (benchmarks/results).
+
+- New command family `sweep` (issue #676): `gameright sweep surface --repo OWNER/REPO --patterns FILE [--history --clone DIR] [--dry-run] [--log FILE]` mechanizes the mechanical half of a public-surface sweep — the enumeration, shape classification, excision, byte-verification and per-item log the house ran by hand three times in one day on 2026-12-14 (196 locations on this repo alone). The pattern corpus names the banned class as literal patterns, one per line, each tagged `grant` (an invocation) or `record` (a ruling record or provenance recital); matching is literal and case-sensitive, the corpus carrying its variants explicitly. Hits are enumerated across issue and PR bodies and issue comments through the GitHub API, classified by shape — a grant hit standing alone (its whole paragraph or heading section the banned material and nothing else) is excised; a woven clause and every record hit are edited not at all and stand in the printed judgement queue — and every applied excision is verified twice: the plan byte-for-byte against the original outside the excised spans before the write, and the written body byte-for-byte by read-back after it, any failure a hard stop. Edits are silent; the tool posts nothing about a removal. With `--history`, committed files are enumerated at the tip and through history by grepping a local clone — never code search, which is blind to committed files — and reported, never excised. The classification core (`gameright.core.sweepcore`) is pure and fixture-tested; the handler drives it through the shared `gh` seam. Registry 133 → 135 commands; MCP classifies `sweep surface` as a write.
+
+- New bundled skill `triage-prove-failures` (issue #583, the skills coverage series): the red prove umbrella's triage now stands in the guidance surface an agent loads for repo work. The skill carries the whole sort — read the umbrella's RESULT line and each failing check's own lines, name every failure's species (a real defect in the change set, baseline banking, a stale generated surface, registry divergence), and take only the remedy that species names: fix the change set, bank through the owning check's own `--save-baseline` (a raise only with its `--allow-raise`/`--raise-issue` record), regenerate a generated surface rather than hand-editing it, and reproduce a claimed divergence with the tree build before believing it — closing out on a whole-umbrella re-run, never on a weakened check. Acceptance-measured under #543's discipline: fresh agents with and without the skill triaged a fixture tree planting two of the four species (a file-cap baseline gone stale on a shrunk baselined file, and a hand-edited `generated/catalog.md`); both arms speciated and remedied both failures and closed green, standing within noise of each other on the self-naming species the fixture exercised; the runs stand in `benchmarks/results/skills.jsonl` and the operation's coverage row advances to measured. docs/skills.md names the skill beside the other families.
+
+- The verify-and-merge skill's refusal of the legacy combined-status read is now mechanical (issue #672). A new core module, `gameright.core.skillguard`, carries the refused-route law, applied by the skills store wherever it loads: a bundled skill may name `get_status` only on a line that refuses it, and verify-and-merge must keep carrying the canonical `get_check_runs` read, the refusal, and the refusal's symptom (total_count 0, "pending" forever), so a future skill revision cannot route check state through the legacy read or retire the refusal by deleting it. The skill itself stands at version 2: step 2 names `get_status` a refused route in the guard's own vocabulary, and step 3 gains the newest-cluster rule — dedupe repeated runs by name keeping the latest started_at, and read every run standing in that cluster. The read itself is unchanged.
+
+- New bundled skill `verify-and-merge` (issue #614): the canonical PR-verification reads now stand in the guidance surface an agent loads for repo work. Check state is the GitHub connector's `pull_request_read` method `get_check_runs` alone, with any rollup derived from the returned runs; the skill names `get_status`'s permanent "pending" and an empty `get_check_runs` read as instrument artifacts, never states, puts mergeability reads through the same connector first (zero CI runs usually means merge conflicts), and states raw `gh` as the fallback for what the connector's surface does not cover — the merge itself, reruns, issue edits — so the boundary is written down instead of discovered per task. docs/skills.md names the skill beside the other families.
+
+- `gameright prove warnscan` regains the run-selection surface (issue #549, the migration-completeness sweep's finding against the demo's `gate.py warnscan`). The sweep's areas are its runs — import and boot, the names its baselines already use — and they are now selectable: `--areas import,boot` runs only the named areas (an unknown name refuses plainly before anything runs; an area not run is not judged against a baseline, and the report says so), and `--list` prints the areas and what each one runs without running anything or needing a Godot binary. `--repeat N` runs the sweep N times and merges the findings as the flakiness pass: a finding seen in every sweep is steady, one seen in some sweeps only is reported intermittent with its sweep count, and the merged set is what a baseline diff judges — a baseline finding is FIXED only when no sweep sees it. `--out-md <path>` writes the findings as a Markdown document. The baseline composition is stated in the command's own words: a `--save-baseline` from a scan that did not run every area refreshes the areas it ran and keeps an existing baseline's rows for the areas it did not cover (over an unreadable baseline it refuses, naming what would be lost), a baseline saved fresh from a partial scan names the areas holding no rows in it, and rows saved from a repeated sweep are the union over the sweeps with the intermittent ones named. The unscoped scan is unchanged: same runs, same report, same verdicts.
+
+- The watcher's Actions form gains its floor (issue #689): the workflow `.github/workflows/watch-reconcile.yml` adds a schedule trigger that re-evaluates every open PR on a fifteen-minute cadence, and after a successful act the run now waits in-run for the reconciled head's dispatched checks to settle and judges that settled read through the same reconcile, so the act and the verdict over its product land in one run's record. The floor answers a platform fact the form's debut named with live evidence: events caused by the workflow token do not create workflow runs, and every check suite in this repo is created by Actions itself, so a check completion — however real — cannot wake the workflow here; the check triggers stand for suites arriving from outside Actions, base movement (a user's merge, never a token's) remains the wake for the transition that matters, and the schedule is the floor under both, named as a floor on the workflow's face rather than left as a silent gap.
+
+- docs/watch.md documents the watcher's Actions form (issue #689): the in-repo trigger the migration lands — what fires it, the pinned machinery install and its update path, the explicit re-trigger that answers the token-push wrinkle and how its dispatch set is enumerated, the state riding the Actions cache as a memory rather than a source of truth, and where a desk reads the form's events (the run's artefacts and summary). The page's Actions-form section is the documentation half of the migration; the workflow itself landed ahead of it.
+
+- The PR watcher gains the label-staleness condition: `gameright watch label-check` reads a waiting PR's claimed changelog labels against the live chain — through the landing step's own plan, anchored at the base ref — and fires the named transition "entry label stale: the chain moved" into the sink, with each stale claim (the label taken, the label the chain assigns) and the remedy on the event. Claimed names only: a versionless entry claims nothing and fires nothing, and the condition retires with the claimed form. In the same landing, the reconcile act's two seams re-point at the machinery that has since landed: its baseline re-derivation now runs each check's save with `--landing-with` naming the incoming side (#661's landing derivation), and its label corrections are read from the landing step's own plan (#655's `changelogland`) — the act's shape unchanged, its composition now the landed machinery rather than the transitional seams.
+
+- Watch: the mergeable condition, and the reconciliation it triggers (issue #654). Green earned against a stale base is green a desk cannot merge: a PR can stand conflicting while every check passes — main advanced under it while it waited — and nothing in its check state says so (the case as lived: 18 green runs, a CONFLICTING PR, caught only when its owner poked it directly). Every watch event record now carries a `mergeable` field — `clean`, `conflicting` or `unknown` — read from the pull request's own mergeable state: from `pull_request` deliveries on the webhook path, and from a saved PR read on the reconcile path (`watch reconcile --pr-read`). The verdict core is untouched: green and red judge the checks alone, and an unreadable mergeable state stands `unknown`, never guessed clean. A settled-green PR standing `conflicting` fires its own named transition — "green, unmergeable: main moved" — when the pair completes, the verdict and the conflicting fact in either order, at most once per (repo, pr, head, condition). And the transition is a trigger, not a flag: the new `watch reconcile-act` performs the reconciliation itself over a checkout of the PR's branch — merge the base branch in, re-derive the baselines at landing through the checks' own saves over the merged tree, correct a claimed changelog label the chain has taken, push, record the act on the PR with its evidence, and let CI re-settle on the reconciled head. The routine case never reaches a human. A flag fires only for a valid issue — a content conflict the merge cannot take cleanly, a baseline recomputation beyond measured growth, checks red on the reconciled tree, or the reconciliation failing repeatedly on the same PR — and the flag names the issue, not the state. The landing re-derivation and the label correction ride seams to the #661 and #655 landing surfaces, composed here from the standing machinery (the checks' own saves; the changelog machinery's expected-label derivation anchored at the base ref) until those land. Tested with no live GitHub: the recorded-payload fixtures for the condition, and the act end to end over local git trees — the routine reconciliation, each flag class, and red settling on a reconciled head.
+
+- The bundled skills store gains **write-changelog-entry**
+  (issue #583, the skills coverage series): an agent whose
+  change needs its changelog entry derives the version label
+  from the repo's own pool with `doc changelog next` — reading
+  the derivation's scope line and anchoring to the base ref on
+  a branch — chooses bump and ship honestly, writes the
+  fence-less entry, and passes `doc changelog check`. In a
+  pooled repo the label is the pool's derived version, not the
+  change's own step; in a sequential repo it is the chain end
+  raised by the entry's bump. The skill was acceptance-measured
+  before it shipped, on a pooled fixture whose standing pool
+  derived 0.10.0 over a base of 0.9.2: the agent given only the
+  skill finished in 9 steps with no reads beyond the skill, the
+  no-skill control on a pristine-main CLI took 18, and a third
+  agent found the skill through `doc skills` unprompted and
+  completed from it in 20 — the runs and the operation's
+  coverage stand in the skills corpus (benchmarks/results).
+
+### Changed
+
+- The skills-coverage series (issue #583) measures add-shot-flow: the bundled skill (v3, base text — config state: none) was acceptance-run against a no-skill control at n=3 per arm on a Godot fixture whose freight board state stood unreached, graded against the planted ground truth under the widened schema, with per-skill drain rows taken on the series' fixed probe set (the #663 drain measure). The operation's coverage row advances to measured; the run rows stand in benchmarks/results/skills.jsonl and the summary is re-rendered from them.
+
+- The skills-coverage series (issue #583) measures attach-and-verify-mcp: the bundled skill (v2, base text — config state: none) was acceptance-run against a no-skill control at n=3 per arm on a fixture whose generated MCP catalogue was planted stale in two places, graded against the planted ground truth, with the series' first per-skill drain rows taken on the fixed probe set constructed in the batch (the #663 drain measure). The operation's coverage row advances to measured; the run rows stand in benchmarks/results/skills.jsonl and the summary is re-rendered from them.
+
+- The skills-coverage series (issue #583, completed by issue #833) measures author-code-map-row v2: the bundled skill — reduced by issue #734 to the code-map sync's standing remainder (a new system's row, a duplicate's owner, a standing file's placement) and standing unmeasured since — was acceptance-run against a no-skill control at n=3 per arm on a fixed code-map fixture planting exactly those three shapes (a module duplicated across two rows, a file standing because two rows claim its folder, and a module whose name suggests bookkeeping while its content serializes and restores the run). Both arms completed 3 of 3 runs with maps verified correct on disk; the with-skill arm's median was 404,989 total tokens over a median 9 steps with no reads beyond the skill and the fixture, against the control's median 619,139 total tokens over a median 10 steps and 1–3 help reads plus dry-run probes per run. The operation's coverage row advances to measured; the run rows stand in benchmarks/results/skills.jsonl and the summary is re-rendered from them. With this landing the coverage series stands 15 of 15 measured.
+
+- The benchmark results summaries stop paying the gate tax
+  (issue #739, under #731: derived content carries no
+  decisions, so it pays no adjudication). A measurement batch
+  PR carries rows only: the summaries under
+  `benchmarks/results/` are regenerated at landing from the
+  landed rows, mechanically, instead of being hand-rendered
+  and committed by every batch. The landing machinery is the
+  family's own, extended: `setup ci` detects a
+  benchmark-summaries surface where a tree carries both its
+  benchmark recorders (`benchmarks/runner/`) and a committed
+  summary, gives it no CI job — the generated workflow renders
+  the scoping comment where the job would have stood — and
+  the auto-render runs the recorders themselves (the tree's
+  own scripts, with the running interpreter) under the
+  double-render idempotence law. The watcher's reconcile act
+  takes the two conflicts a batch landing can meet: a rows
+  file conflict unions mechanically when both sides only
+  appended over the base (the base's rows, then each side's
+  appended rows, a row both batches recorded standing once;
+  a rewritten standing row still flags as a content
+  conflict), and a summary conflict is taken by neither
+  side — the recorders re-render every summary over the
+  merged tree on every act, run twice and verified
+  idempotent, so no landing adjudicates a summary either.
+
+- This tree switches its change judgement on (issue #912). `design/prove_rules.yaml` declares `change-base: origin/main` for docs-size, file-cap and script-cap — the declaration the baselines cure (issue #873) built and sequenced as a follow-up, deferred while the published judge's ruleset reader would have refused a setting it does not know; that wait ended when the home-form landing (issue #902) made this repo's CI judge from the checkout. The generated workflow is regenerated through `gameright setup ci`: the declared ref stands on the prove job's common flag and on the plain file-cap and script-cap jobs' own flags, with full-history checkouts where the ref read needs them, and `setup ci --check` reads the declaration back. From this change on, no branch banks a baseline in this tree: a change's growth stands as claims in the working baseline files, chained from the base's recorded values under their issue, and the baselines re-derive at landing — the merge-main-in and re-derive cycles the interim discipline charged every open pull request are retired. This change is the form's first witness: its own growth stands as a claim under this issue, judged against the baselines at origin/main, with nothing banked on the branch.
+
+- The changelog check's base-side read is batched: `gather_changeset` now reads the base ref's pending entries and CHANGELOG.md in a single `git cat-file --batch` process instead of one `git show` subprocess per file (issue #565). The per-file loop priced the check at ~3.5 minutes of CPU on a few hundred pending entries — over 50 seconds for one gather on this house's contended VM against a 154-file base pool, now ~2 seconds — which twice blew a consumer's 900-second pre-PR gate timeout. The batch reader keeps the per-file read's exact contract: the same texts (CRLF content normalized as the text-mode read normalized it), None for a path git cannot produce, and the per-file read's own rendering for a path that names a tree. Verdicts and messages are unchanged, pinned by an equivalence harness over fixture trees and by new tests covering the batched read, its process count, and its edge cases.
+
+- The assembled changelog stands in Keep a Changelog form, and a
+  `bump:` header declares compatibility (issues #850 and #851,
+  from the homebrew-conventions audit's R5 and R6). The assembler
+  (`gameright doc changelog assemble`) now emits a
+  `## [Unreleased]` section at the file's head, bracketed dated
+  headings (`## [x.y.z] - YYYY-MM-DD`), and each release's entries
+  grouped under the six categories — Added, Changed, Deprecated,
+  Removed, Fixed, Security — with a compare-link block at the
+  file's foot rendered against the tree's own origin remote.
+  Entry fragments gain a third header, `kind:`, declaring the
+  category; the tooling requires it of any entry it judges or
+  assembles and names its absence — with classification as the
+  stated migration — wherever a standing record is read. The
+  change check's one-entry rule learns the migration's shape: a
+  correction that changes nothing a standing entry declares or
+  says, verified against the base read, is not the change's own
+  entry and rides beside it. This repo's standing CHANGELOG.md
+  is converted in the same change — released headings take the
+  bracketed form and the link block, their entries standing as
+  written, ungrouped: the historical record is not reclassified
+  — and the pooled fragments toward the next release are classified
+  (Added 89, Changed 41, Fixed 24, Removed 1, Security 1).
+
+  The bump policy: the calendar rule is gone — no minor at a
+  week start, no major at a milestone. `major` declares a
+  breaking change, `minor` an additive one, `patch` a fix, and
+  the deriver applies SemVer's arithmetic at 1.0 and beyond;
+  below 1.0 it applies SemVer §4's reading, under which the 0.x
+  line carries no stable-API contract and its leftmost non-zero
+  position carries the significance — a breaking or additive
+  declaration steps a 0.y.z line's minor position, every
+  declaration steps a 0.0.z line's patch position. The "Plain
+  semver" claims in CHANGELOG.md and CONVENTIONS.md are
+  corrected to state this reading, the mechanics README's bump
+  guidance is rewritten to match, the starter's laid-down texts
+  teach the three-header form, and the bundled
+  write-changelog-entry skill stands at version 4. The standing
+  pool's derivation is unchanged by the new reading: base 0.3.2
+  with one additive declaration still derives the minor step.
+
+- Sequential changelog labels are now an auto-increment assignment only: an entry in flight carries the versionless working name `next-<slug>.md`, the change check judges it by its position-to-be, and the new landing step (`gameright doc changelog land --base-ref <ref>`) assigns its chain number from the live chain when the change lands — and mechanically corrects, before the merge, a claimed name the chain's movement has taken. Authoring claims no number, so concurrent entries have nothing to collide over; the bundled write-changelog-entry skill teaches the new form.
+
+- `doc changelog next` now derives from the same base read the
+  change check judges against: with no `--base-ref` named, it
+  discovers the tree's base (the remote's default branch —
+  `origin/HEAD`, else `origin/main`) and reads that ref's pool
+  through the batched base read, so the two commands cannot
+  disagree on a tree where both can read. A tree with a remote
+  but no discoverable base ref refuses in plain words, naming
+  the failure, instead of denominating a version from its own
+  partial pool; a tree with no remote stands alone and reads
+  its pool whole. The orientation bundle's derived label reads
+  the chain the same way, so the entry name it serves agrees
+  with the denomination `next` prints. (Issue #783, on Grok's
+  session as the witness: an unanchored `next` read 0.3.0 off
+  a stale local pool while the pending chain at the base stood
+  at 0.17.50.)
+
+- The generated CI workflow's dispatch door is completed (issue #689): in `gameright setup ci`'s workflow generator, the changelog and prove jobs — the two diff-driven jobs that read the change set against its base — now admit `workflow_dispatch` beside `pull_request`, and every base reference they and their fetch step read falls back to the repository's default branch where no `base_ref` stands. The watcher's re-trigger dispatches the repo's CI workflows against a reconciled head, and a job that skips under dispatch leaves its required context standing at skipped with no success beside it — a head the branch protection will not merge, however green the verdict over it. With the door admitted, a dispatched run produces the two contexts for real, against the default-branch base a reconciled head is reconciled against. `.github/workflows/gameright.yml` is regenerated from the corrected generator, so the fix survives regeneration instead of living only in the instance.
+
+- The generated CI workflows stop paying the gate tax
+  (issue #738, under #731: derived content carries no
+  decisions, so it pays no adjudication). A check-set change
+  carries the generator's inputs, not its output: the
+  workflows (`.github/workflows/gameright.yml` and the
+  auto-render workflow beside it) are regenerated at
+  landing from the landed tree's check surfaces, instead of
+  being hand-regenerated inside every PR that touches the
+  check set. The landing machinery is the family's own,
+  extended: `setup ci` detects a workflows surface where a
+  tree carries the auto-render workflow — its presence is
+  the tree's opt-in to the landing machinery — gives it no
+  CI job (the generated workflow renders the scoping
+  comment where the job would have stood), and the
+  auto-render regenerates the pair from the tree's own
+  generator under the double-render idempotence law. The
+  watcher's reconcile act takes a workflow conflict by
+  neither side and regenerates the pair over the merged
+  tree on every act, so no landing adjudicates a workflow
+  either; `gameright setup ci --check` is the drift read on
+  the landed tree, where it verifies the standing pair is a
+  fresh generation of the tree's surfaces.
+
+- Code-map docs state the model's two limits where the command is taught (issue #584, round-3 trace G + AE). doc.md's code-map reference — which presented `patch` as "mutates one row" with no cannot-create statement — now says patch mutates a row that already exists and cannot create one: a system with no row yet, the first system or any new one, gets its row written into the table by hand, and patch maintains it from there. And the map's file-level model is now stated as a model, in doc.md's code-map section and in adopting.md's code-map walkthrough: a row claims files for a system and everything the code-map commands judge is file membership, so what happens inside a file is below the map's grain — moving a function between listed files or changing its signature changes no membership, the map reports nothing on either, and both files stay mapped. Both pages name the verification for function-level change instead: `gameright look func <name>` reads the definition where it now lives, and `gameright look xref <name>` finds its callers. Docs text only; no tool behaviour changes.
+
+- The code map stops paying the gate tax (issue #734, under issue #731's direction): its rows are authored, but its tick coverage is derived from the tree, so the upkeep is machine-carried at landing instead of hand-carried by every structure-moving PR. New action `gameright doc code-map sync` reconciles the map mechanically — a MISSING tick is removed, an UNMAPPED file joins the one row that lists files in its folder (a rename lands as the remove and the add) — verifies its own reconciliation by re-diffing the rewritten map, and leaves standing, named, what only a decision can settle: a DUPLICATE's owner, a file whose folder no row claims or two rows claim, a file whose name another row already lists under a different path. `doc code-map check` now names UNMAPPED and MISSING as regeneration notes rather than failing a PR for them; it still fails on a DUPLICATE and on missing or unreadable inputs. The landing machinery runs the sync: the auto-render gains the code map as a renderable surface (`setup ci --auto-render` syncs it on push to the default branch), and the watcher's reconcile act unions a conflicting map's rows where their text outside the ticks agrees and re-syncs the ticks over the merged tree, naming the standing count on its record. The bundled `author-code-map-row` skill is reduced to version 2 — the authored remainder the sync leaves standing — and its coverage record names version 2 unmeasured, the 2026-12-14 measurement standing as history over version 1's text.
+
+- In the coupled form, `gameright setup ci` now earns a job
+  surface only when the install that must run its command
+  is among the toolsets the tree's coupling declaration
+  consumes (issue #826, under #806). The script-cap surface
+  was earned from the tree's files alone — any `.gd` file
+  earns it — but its check (`gameright prove script-cap`)
+  is registered by the gameright-godot toolset, and a
+  coupled consumer's install carries exactly the toolsets
+  its declaration names. DepthDriver consumes six toolsets,
+  gameright-godot not among them, and carries `.gd` files
+  under its test fixtures, so its generated script-cap job
+  stood red from its first run — `invalid choice:
+  'script-cap'` — saying nothing about its tree (DD #2199).
+  The generator now carries each job surface's owning
+  toolset: in coupled form, a surface whose toolset the
+  declaration does not consume — script-cap on the godot
+  toolset; the roadmap, code-map and tasks surfaces on the
+  doc toolset; the contracts, load-graph, file-cap and
+  prove surfaces on the prove toolset — is detected and
+  reported, a comment stands in the workflow where its job
+  would have stood, and no job is wired, the deps shape
+  (issue #361) on the toolset axis. The auto-render skips a
+  render whose command an unconsumed toolset registers, on
+  the same terms. The published form's install carries
+  every toolset, so its wiring is unchanged.
+
+- tools/coupling.py re-syncs to DepthDriver's copy (issue #763): one docstring line reworded there — a PR reference now names the hub repo by role instead of by a game name its release check keeps out of that tree — and the identical line lands here so the coupling tool stands byte-identical in both repos again, verified by diff. No behaviour changes.
+
+- The code-map patch and sweep refusals on an empty map say
+  the actionable thing (issue #585). Patching a system into a
+  map with no rows failed with `No system row matches
+  'Player'.` followed by `systems: ` and nothing after it —
+  an empty list rendered as if it were evidence, which reads
+  as a rendering bug. The failure itself was always correct
+  (patch maintains existing rows and cannot create the first
+  one), and the check's own `next:` line already said so. The
+  patch refusal now names the state and the remedy in the
+  same plain words: the code map has no rows, and the first
+  row is authored by hand in the map's table. The sweep
+  refusal for a named system shared the shape and gets the
+  same treatment. On a non-empty map both refusals keep their
+  current form — the systems list is meaningful there. The
+  error class (`unknown-system`) and the behaviour are
+  unchanged; only the printed message moved.
+
+- prove file-cap: a baseline re-save refused under the never-up ratchet now names its remedy on the RESULT line (issue #561). The refusal's fields carried only `error=baseline-raise-refused` and the baseline path, so the way forward — re-save with `--allow-raise "<reason>" --raise-issue #<issue>` — lived only in the body lines the session/CI machinery files into the detail log, and two desks in one day recovered it by reading the package source. The refusal now carries a `remedy` field in the refusal lines' own words: the two flags when no allowance stands, and the record shape the allowance must take when the refusal was the allowance's own form. The successful paths' RESULT shape is unchanged. The tree's own baselines record the authorised growth under this issue: the file-cap baseline for the two source files and their test file, the docs baseline for the docs/prove.md sentence stating the behaviour.
+
+- The `flow-gather-assembly` step language is reduced to
+  the assembly implementation's contract statement (issue
+  #723, from the shape audit's mechanical denomination).
+  The version-1 text stated the gather's discipline as
+  prose — derive the targets, assemble per target, hold
+  the caps, correct the map where the packet and the code
+  disagree — for a step no model runs: the assembly arm is
+  a registered harness implementation, and its operations
+  were already deterministic (targets derived from the
+  task's own naming, one `look context` packet per target,
+  missing sources named on the packet's face). The
+  version-2 text states that contract and nothing else:
+  derivation bounded to what the task names, the five-
+  target cap and look context's own caps, the lazy
+  gameright-look dependency and its plain-words failure,
+  and the packet as the artefact the declaration hands on.
+  The skill's flow-corpus measurement stands as history —
+  the #552 matrix rows measured pipelines carrying the
+  version-1 text, and the version bump is the denomination
+  that keeps the two texts from pooling.
+
+- The flow-implement language names its closing referent (issue #645): step 6's "the finish (docs, code map, changelog)" now reads "the job cycle's finish (docs, code map, changelog)" — the Finish phase of the job cycle (`docs/job-cycle.md`), where that closing work is actually performed, outside the flow's four steps. An agent handed the skill alone can now resolve the reference instead of reading a fifth flow step the machinery does not have. No behaviour changes.
+
+- Flow prove: the interim binding is whole (issue #658). The prove step's prove-umbrella binding now runs the landing check at the finish, as #552's design named it: over a tree carrying a landing declaration — resolved exactly as `status landing-check` resolves it — the gate runs after the umbrella, and the step's verdict composes both halves, each half's RESULT standing on the record; a FAIL in either fails the step with the failing half named. A tree with no landing declaration runs the umbrella alone, the absence named on the record — no landing verdict is fabricated over a tree that declares nothing, and a declaration that cannot be read or cannot run stands as the landing half's FAIL, never its pass.
+
+- The bundled **flow-prove** language is reduced to the
+  contract of the command that runs the step (issue #724,
+  the shape audit's mechanization programme). The prove
+  step's operations — selection by the change over the
+  declared and derived case universe, the run, the
+  verdicts artefact read back from the verdict ledger
+  with its judge stamps, the interim binding's
+  composition with the landing check, and the bounded
+  corrective-edit rerun — were always performed by
+  `gameright flow prove`; the skill's prose carried them
+  as a procedure an agent executes by hand. Version 2 of
+  the language names the command and what it performs,
+  and keeps the one judgement in the loop, stated as the
+  implement step's rather than the prove step's: what
+  the corrective edit changes, taken from the failed
+  verdicts. `docs/skills.md` records the reduction
+  beside the flow's step languages.
+
+- The skill-packs programme (issue #663) measures the full-flow pack: the pack stands re-assembled over current main (nine members as the pack's own record denominates them; unmodified = pack v2, derived label 1.4.0; full-flow-modified = pack v3 with the flow-understand second step and the write-changelog-entry fourth step replaced, derived label 1.3.3) and acceptance-run on its composite fixture ("waymark", 25 items) at n=3 per arm — composites with-pack, without-pack, and with-pack under the modified configuration, the members' singles slices in both configurations, and the drain on the fixed probe set v1. The run rows stand in benchmarks/results/packs.jsonl (156 rows standing) and the summary is re-rendered from them; the batch's denominated read stands on the issue.
+
+- The skills-coverage series (issue #583) measures install-and-adopt: the bundled skill (v5, base text — config state: none) was acceptance-run against a no-skill control at n=3 per arm on a purpose-built project fixture (a small Python tool in a bare git repo, its signals planting the shared scenario), graded against 12 planted sub-items under the widened schema, with per-skill drain rows taken on the series' fixed probe set (the #663 drain measure). The operation's coverage row advances to measured; the run rows stand in benchmarks/results/skills.jsonl and the summary is re-rendered from them. This landing completes the #583 singles corpus — 15 of 15 operations measured.
+
+- Benchmarks README: the installed-Godot operational remainder
+  of PR #520 lands inside "The Godot version is recorded, not
+  staged" — the section that already carries the ruling half
+  (landed via PR #523 and the install-topology canon). Now
+  stated there: `GODOT_BIN` names the installed executable; the
+  tools launch it with the subject project as the working
+  directory and pass that directory as `--path`; the executable
+  is never copied into the work area, a cell, or a second
+  directory on `PATH`; and the mechanism — an install is the
+  executable plus the files beside it (a Steam install's
+  `steam_api64.dll`), so a copied executable does not bring the
+  install with it, and a session that cannot start the copy
+  searches the rest of the disk, which is how it finds the
+  other prompts and the earlier runs. Documentation only; no
+  behaviour change.
+
+- The bundled `run-landing-check` skill stands at
+  version 3 (issue #819): in a landing finish, the gate
+  runs twice — over the tree as handed over, before the
+  finish's own remedies, and again after them — and the
+  report carries both verdicts. The full-flow pack batch
+  (issue #663) found why: the gate renders a miss's
+  declared fix only on a missed run, and the finish's
+  denominated order (the entry written, the baseline
+  banked, then the gate) left the composites' only
+  directed gate run standing after the banking that
+  cleared it, so the declaration's fix text never stood
+  in any output the landing report could carry — the
+  composite lc-3 item scored 1 of 9, the one pass an
+  undirected act, while the singles, handed the missed
+  state as their setup, carried the text 6 of 6. The
+  gate's rendering contract stands as denominated (a
+  pass prints no remediation); what moved is the
+  caller's order around the command, stated in the
+  skill beside the contract it already carried. The
+  skill's standing measurements stand as history over
+  the earlier texts; the version-3 text's measurement
+  is owed to the post-publication benchmark programme
+  (issue #820).
+
+- The landing skill pack is measured three ways on its composite fixture — the pack as bundled and under its modifying configuration, no pack at all, and the sum of its four member skills run singly — with the pack's drain on unrelated work read on the fixed probe set. The batch's rows and its rendered summary stand in the benchmark record; the pack completed the landing whole in two of three runs as bundled and in none of three with no pack loaded, and every member skill completed its slice in every run.
+
+- The next release is named 0.3.3 by the Author's ruling, and the
+  pending pool stands in that name: every fragment is renamed into
+  the 0.3.3 line with its record unchanged, and this entry declares
+  the line by `reset:`, so the pool's derivation reads 0.3.3 — the
+  version is set by the naming, not derived from the bumps the pool
+  carries. References to the superseded target come out of the tree
+  in the same change: the full-flow fixture's denominated labels
+  move to that fixture line's own numbers, the benchmark records
+  follow them, and the changelog suite's pins settle on the
+  declared derivation.
+
+- `gameright status pr-verify` now judges the raw check-runs payload through an explicit projection whose losses are findings (issue #898, the CI core audit's part (1) for this judge). Every run in the payload is accounted for — judged, set aside in a named contest, superseded by its cluster's standing run, or named on the verdict as a loss with the reason it could not be attributed: a misshapen record (not a check-run object, or carrying no name), a head mismatch (a run carrying a head that is not the PR read's head — the lifted `head_sha` is now spent on this attribution), or an unseparable run (no readable `started_at` for the cluster rule to place). A verdict computed over losses states the partial read on its face and does not certify — the new `partial-read` state, NOT MERGEABLE, with the re-read remedy — so the verdict never reads cleaner than its evidence; a read carrying runs but none attributable reads `partial`, not `empty`. The PR sweep's per-head read inherits the accounting (an unattributed head reads `partial`, never `empty`). Witnesses drive the real read path: the dual-event shape loses nothing, a foreign head's run is named not judged and not silent, and a misshapen record is named in plain words, never fabricated into a verdict.
+
+- The prove pack's measurement batch stands recorded
+  (issue #663): 42 runs of record on the
+  prove-composite fixture — the with-pack,
+  without-pack, and with-pack prove-modified arms at
+  n=3, the four members' singles slices in both
+  configurations at n=3, and the drain on fixed
+  probe set v1 with the pack resident in both
+  configurations and absent. Every row carries its
+  configuration state and per-skill modifications,
+  its tokens split input/output from the running
+  runtime's own usage reporting, and its grading
+  against the fixture's ground truth; the summary
+  surface re-renders through the pack recorder.
+
+- The tree's own prove ruleset record (`design/prove_rules.yaml`) now states its configuration whole: the header documents all ten settings the ruleset reader accepts — `components` and `change-base` stood undocumented — and the notes whose premises had ended are corrected. The `always:` note no longer waits on the published judge (its reader refusing a setting it does not know was true of the published 0.3.2 build, verified against the tag; since the home-form landing the checkout judges this tree, and it has known the setting since it landed): the tree denominates no always set, deliberately, every check's trigger covering the surface it judges for this tree. The `baseline-base` and `change-base` notes state this tree's position on each — none declared for the first, the second's declaration filed as its own change — and the checks list names floor-check, which the selection has carried since it landed. No setting's value changed; the selection this tree runs is exactly the one it ran.
+
+- Prove selection learns the run discipline (issue #747,
+  from the Atlas ADE pillage on #615; ADE cited as prior
+  art in docs/credits.md). What ADE's test stage does —
+  an always-run set, the tests its graph selects for the
+  change, one identical rerun of a failure with a pass on
+  rerun stopped as flaky, and reds that are red on main
+  too carried — the umbrella now does over GameRight's
+  own derivations, without ADE's hand-kept per-file header
+  graph and without its fixed-step climb:
+
+  - The always-run set is denominated per tree. A prove
+    ruleset entry gains `always: true`: the check runs on
+    every umbrella run, its trigger no longer deciding,
+    and the run's face names the always-run checks it
+    selected. A case's always class — a route carrying
+    the bare `*` — now fires on every change set, the
+    empty one included.
+  - The reached set is derived from the tree's code map
+    over the diff: the map's rows say which area each
+    path belongs to (a listed file, or a folder tick
+    claiming every path under it — read exactly, by path
+    rather than by existence, so a deletion reaches its
+    area as an edit does), and every case covering a
+    reached area is selected beside the routed ones.
+    Which area a case stands for was already declared
+    (its `covers`); until now the areas selected nothing.
+  - A failed case is rerun once, identically. A pass on
+    the rerun is the recorded outcome, marked flaky on
+    its verdict-ledger row and on the run's face.
+  - A failure standing the rerun is probed in a scratch
+    checkout of the change set's base: red there too, it
+    is carried — marked red-on-main on its row, counted
+    apart, never in the run's failure tally or its
+    failure classes — while the row's verdict stands
+    FAIL. Ledger rows gain the mark as a defaulted key,
+    so rows written before the discipline read unmarked.
+
+  This tree's own ruleset adopts no `always` denomination
+  in this change: the PR-time judge is the published
+  build, whose ruleset reader refuses settings it does
+  not know — the tree denominates once the release
+  carrying this build is the judge (the #757 sequencing).
+
+- The re-save-baseline operation is mechanized (issue
+  #725, the shape audit's mechanization programme). The
+  bundled skill carried the operation as prose: a fixed
+  mapping of the three size checks to their baselines, a
+  deterministic classification of every entry's movement,
+  and a named save protocol. The new `gameright prove
+  baselines` command performs the payload: for every
+  baseline that stands in a tree it runs the owning
+  check's own judgement — file-cap bare, docs-size under
+  the tree's prove-ruleset tiers, script-cap through the
+  Godot toolset — classifies each baseline CURRENT,
+  BANKABLE, RAISE, DEFECT or UNJUDGED from the check's own
+  fields, and prints the verdict with the check's own
+  baseline rows. With `--save` it banks the bankable
+  baselines through each owning check's own
+  `--save-baseline`, saves a raise only under the
+  `--allow-raise` / `--raise-issue` pair (without it the
+  owning save runs so its own refusal is the report), and
+  re-judges every saved baseline before calling it banked.
+  The skill stands reduced to Version 2: invoke the
+  command, read its report whole, and supply the one input
+  the sizes cannot give — a deliberate raise's
+  authorization. The skills corpus record carries the
+  mechanization as an amendment row, the measurement
+  standing as history.
+
+- The baseline checks' refusals now name the remedy they expect (issue #701). The never-up refusal lines — and the landing derivation's beyond-claim refusal, which returns the same lines — state in their own text that the expected remedy is to trim or split the file so it measures within its recorded claim (for a duplicate-basename move, to resolve the duplicate or the added paths), with the deliberate raise standing beside it as the named exception, its --allow-raise / --raise-issue mechanics unchanged. The refusal's RESULT-field remedy carries the same naming, so the line an agent reads at the point of failure, and the CI summary rendered from it, names the split instead of leaving the remedy to the doctrine docs alone. The watcher's baseline-beyond-growth flag record likewise names its clearing act as its remedy: the page trimmed or split so the merged tree measures within the union of the claims, or a raise recorded under the standing override, named as the exception; the flag's dedup and firing conditions are untouched, and no other flag class carries the field. The pawl, the override's record shape, and the derivation's judgement do not move. The file-cap growth this wording itself causes in the two source files and their three test files is banked as a raise recorded against this issue.
+
+- The registry surfaces stop paying the gate tax (issue #732, under
+  #731: derived content carries no decisions, so it pays no
+  adjudication). The CI workflow's generated-surfaces freshness
+  step is gone and the core suite no longer judges the committed
+  copies: a change to the registry lands without hand-carrying the
+  `generated/catalog.md` and `generated/mcp_tools.json` diffs. The
+  landing machinery regenerates them from the landed tree's own
+  code instead — the auto-render gains the registry render (a
+  subprocess over the tree's own generator, verified clean and
+  idempotent before anything commits), and the watcher's reconcile
+  act resolves a merge conflict in the surfaces by regenerating
+  them rather than flagging it; a regeneration the tree's
+  generator refuses still flags the conflict as a valid issue. The
+  registry surface is detected only in the registry's own source
+  tree and carries no CI job: `setup ci` renders its scoping
+  comment where the job would have stood. The prove ruleset's
+  `catalogs` check is denominated to match: a stale generated
+  surface earns a regeneration note on its output, never a
+  failure — what still fails is authored, a doc reference naming
+  no registered command — and its default failure classes are
+  drift alone, in the ruleset defaults, this repo's ruleset, and
+  the starter's declared copy alike.
+
+- The skills-coverage series (issue #583) measures render-status-report: the bundled skill (v3, base text — config state: none) was acceptance-run against a no-skill control at n=3 per arm on a self-contained wired watching-tree fixture — a bench profile over one fixture repo, seeded watermarks and roadmap memory, planted checkpoint entries and bullets, a stale packet planted in the tree as the stale-presentation trap, and a roadmap checkout planting 9 assigned items, 5 done — graded against the planted ground truth of 13 sub-items, with per-skill drain rows on the series' fixed probe set v1 (the #663 drain measure; the set reconstructed against its recorded specification, the original bytes having stood in the constructing batch's deleted scratch). The operation's coverage row advances to measured; the run rows stand in benchmarks/results/skills.jsonl and the summary is re-rendered from them.
+
+- The roadmap renders stop paying the gate tax (issue #733, under the derived-surfaces direction on #731): derived content carries no decisions, so it pays no adjudication. `doc roadmap check` no longer fails a change for a rendered surface behind its source — ROADMAP.md, the README block and the badge now read as regeneration notes, each denominated on the sitting judge's own basis (derived live when the board answers, stored blind when it cannot) with the cause named: the board moved since the render, or the change's own source edits left the surface behind. The check still fails authored defects — a malformed source, a broken citation, a join that does not close — and the one freshness-shaped defect a landing cannot absorb: the README markers gone while the surfaces stand, which the landing regeneration itself would refuse. `doc roadmap diagnose` keeps the stored-vs-derived divergence as its one failure — a stored status the board has moved past is authored source data no regeneration settles — and `--fix` now applies the sync bridge for it in every case; the board-movement stand-down, which prescribed merging the base branch in as a git act the command does not perform, is abolished with the tax it fed. The auto-render runner verifies the regeneration it commits: it renders twice and commits only when the second pass changes nothing further, so a render that cannot settle fails the run instead of landing. Docs (roadmaps, setup, core, doc, adopting) and the roadmap command's own help carry the new division: the checks judge authored content; the landing owns the derived content's freshness.
+
+- `gameright doc roadmap render` names the divergence it
+  creates, and can close it in the same run (issue #613). The
+  render derives cited items' states live from the board and
+  writes the surfaces from the derived states, but it used to
+  say nothing when a derived state disagreed with the status
+  the source stores — and the two judges of a rendered tree
+  read different states: a live `check` derives, while a judge
+  that cannot read the board (CI, where `gh` is not signed in)
+  compares the surfaces against the **stored** statuses. A
+  freshly rendered, locally green tree therefore failed CI as
+  "stale" on every surface, and the render — the surface that
+  created the divergence — was silent at the point of
+  creation. Now a divergent render lists each item with both
+  states (`stored 'planned' -> derived 'done'`), names the
+  consequence (the board-blind judge will fail the tree as
+  stale), and names the remedy. The remedy is the new flag:
+  `render --sync-stored` writes the derived statuses into
+  `design/roadmap.yaml` in the same render, through the
+  in-place edit machinery `set` and `sync` use, each change
+  named on the output — after it, the source both judges read
+  stores the states the surfaces carry, and the check passes
+  under either judge. Without the flag a render never writes
+  a stored status (the naming is the whole intervention); a
+  `--sync-stored` render whose board cannot be read brings
+  nothing along and says so, leaving the source byte-for-byte
+  as stored. Tests pin both modes: the divergence naming with
+  the source untouched, and a `--sync-stored` render followed
+  by a passing check live and a zero-problem check with no
+  board to read.
+
+- `gameright doc roadmap check` names the cause of a stale
+  render (issue #563). The three stale problems — ROADMAP.md,
+  the badge, the README block — each carried the same
+  undifferentiated line (`is stale: run \`gameright doc roadmap
+  render\``), but a render goes stale for two different reasons
+  with different remedies: the branch's own source changes, or
+  board state moving under the branch (an unrelated merge
+  closing an issue anywhere). When the derivation ran, the
+  check now tells the two apart by comparing the surface
+  against the source as stored: a surface that still agrees
+  with the stored source is stale only against the board, and
+  its line says so — "the board moved under your branch …
+  rebase and run `gameright doc roadmap render` — this change
+  did not stale it" — while a surface that disagrees with the
+  source itself reads "your change staled the render", with
+  the remedy to re-render and review the refreshed surfaces
+  as part of the change. When the derivation did not run
+  (offline, CI without a signed-in `gh`), the two cannot be
+  told apart: the line stays plain, and the existing
+  source-state note names the state the surfaces were judged
+  against. The PASS output is unchanged.
+
+- The bundled **run-landing-check** skill is reduced to
+  the contract of the command that runs the gate (issue
+  #727, the shape audit's mechanization programme). The
+  landing gate's operations — finding the tree's
+  declaration (a `--config` path, the status config's
+  `landing:` value, or `design/landing.yaml`), running
+  every declared check in declaration order, and
+  rendering the verdict with each miss's `fix:` text
+  verbatim, the bounded output tail, the coverage read
+  and the run's provenance — were always performed by
+  `gameright status landing-check`; the skill's prose
+  carried them as a procedure an agent executes by
+  hand. Version 2 of the skill names the command and
+  what it performs, and keeps the one input the command
+  cannot derive: the requester profile the work runs
+  under, which a tree's status config may make the
+  carrier of its `landing:` path — running under the
+  default requester can judge a different declaration
+  than the work's own, or none at all, and the handler's
+  fixtures now pin that deciding step in both
+  directions. The skill's corpus measurement stands as
+  history, denominated on the coverage record as
+  measuring the gate's operation carried as prose; the
+  version is the denomination that keeps the two texts
+  from pooling. `docs/skills.md` records the reduction
+  in the skill's place.
+
+- The shot protocol artifact stops paying the gate tax (issue #737, under #731): the godot-shot package's generated `shot_protocol.json` is derived content, so protocol changes no longer hand-carry its re-emission. The protocolgen check now fails only authored defects — a file that is not the generator's JSON, carries no producer stamp, or was hand-edited apart from its stamp — while a genuine emission standing behind the generator, byte drift under a matching stamp, and a missing file are regeneration notes, never failures. The watcher's reconcile act re-emits the artifact at landing from the merged tree's own generator (a subprocess with the tree's source dirs on PYTHONPATH — the installed gameright renders only its own protocol), emitted twice and verified idempotent, then read clean by the tree's own check; a merge conflict on the artifact is taken by neither side, and a generator that cannot emit or settle is flagged like any other valid issue.
+
+- The showcase site's regeneration now happens at landing
+  (issue #736). A tree carrying `tools/showcase.py` and its
+  committed `site/` earns a showcase surface in `gameright
+  setup ci`: detected and reported, deliberately given no
+  PR-time job — the site is derived content, so no check taxes
+  a change for the committed copy's freshness — and renderable
+  by the auto-render, which runs the tree's own generator on
+  every push to the default branch under the same double-render
+  idempotence law as the CLI renders (the generator runs where
+  no toolset is installed, so its render is the tree's script,
+  not a gameright command). The Pages deploy regenerates the
+  site from the landed tree and verifies the regeneration
+  before uploading, and the showcase test suite now pins the
+  property the landing stands on — a generation that is clean,
+  deterministic, and settled — reading its content promises
+  over a fresh generation instead of failing over a stale
+  committed copy.
+
+- The demo's slice/session machinery (slice.py) now has its
+  disposition on the record (issue #550). The #544 migration
+  sweep found slice.py with no GameRight counterpart and no
+  record naming it dropped, superseded, or project-layer — an
+  unrecorded absence beside session.py, whose own not-ported
+  parts were recorded in the `gameright look summary` module
+  docstring. The disposition, settled on the evidence of both
+  codebases, is recorded in that same docstring, where a reader
+  of the session machinery looks: the gathered-index core
+  (plan's seed, adjust's maintained index, expand's rendered
+  packet, gather-pick's model refinement) is superseded by the
+  GUIP flow's Gather step — per-run deterministic assembly and
+  the agent arm — with the session-plan flow itself standing as
+  a measured arm in the flow benchmark matrix, and the plan's
+  kept sections living on as the Understand step's approach
+  artefact and the flow run record; the session lifecycle
+  around the core (open/start's worktree and week-branch model,
+  commit's push ritual, references' Build-task grants) is
+  project-layer, staying with the game repos. No code changes:
+  the record is the deliverable, closing the absence the sweep
+  filed.
+
+- The starter's split-and-move recipe (`protocol/refactor.md`, laid down by the `refactor` starter module) now stands at the rule level of the demo recipe it replaces (issue #548). Where the old text gave four generic steps, the recipe now carries: the no-new-code rule with its full enumeration (no features, tunables, comments, renames, reformats or drive-by cleanups; no helper that was not already in the tree except a shared-module extract of near-identical existing bodies) and the wiring edits a move is allowed (a type annotation on a moved line, a load or import of the moved code, a one-line facade delegate, an explicit host or context parameter); the placement rules for splitting a file into a facade and a folder of helpers (facade beside its stem folder, trimmed names, a qualifier kept when a trimmed name is generic, two characters or fewer, or collides with another basename — basenames unique repo-wide; a cluster over nine files splits one level; loose single files stay loose); the no-circular-reference rule (the facade loads its helpers, helpers never load the facade); and proof by line-multiset compare against the original plus the tree's checks and smokes run before and after. The rules are stated generally for adopters; the Godot-specific forms (the `: Type` annotation, `load()` / `preload()`, `host` / `pt` / `ui` / `p` on a moved `static func`) are marked as Godot's where they appear. A starter test pins the recipe's rule-level content.
+
+- The test-mass audit (issue #889) censused per-test durations across the whole suite and cut what the classification found: 10 tests, all duplicated proof. The reconciliation act's refusal-to-flag path stood proved five times over its seams (one helper, two flag kinds); three of the repetitions are cut and both flag kinds keep a standing proof. Its freshness-change recording stood proved four times; three are cut and one standing proof remains. The auto-render's second-run no-op stood proved over a second tree whose surface's regeneration is separately witnessed; cut. The root suite re-ran imglib's selftest in an isolated subprocess although the img suite proves both the selftest and the isolated shape; cut. No behaviour loses its only witness — every cut's standing proof is named in the census on the issue — and no capability, command, or behaviour changes.
+
+- The PR watcher's trigger migrates into GitHub Actions (issue #689): a new workflow, `.github/workflows/watch-reconcile.yml`, carries the landing-reconciliation system in-repo. It is triggered by GitHub's own state changes — a check suite or check run completing, and a push landing on the base branch — and in the run it reads each concerned PR's check runs and mergeable state fresh through gh's API (never the combined status; the check-runs read is deduped by name keeping the latest started-at cluster, the house's standing shape for that read), judges the read through `gameright watch reconcile` over the same pure verdict core the polling carrier drove, and on the named transition — settled green, standing conflicting — performs the act through `gameright watch reconcile-act` over a checkout of the PR's branch: base merged in, baselines re-derived at landing, a taken changelog label corrected, push, and the act recorded on the PR by the act itself. The machinery the workflow runs is installed from this repo's own tree at a ref pinned on the workflow's face (the watch family stands unreleased in this pool; the pin's update path is stated there, and a published release carrying the family supersedes it). The wrinkle the form answers: a head pushed with a workflow token does not retrigger workflows, so after a successful act the run explicitly re-dispatches the repo's CI workflows against the reconciled branch — the dispatch set enumerated at runtime from the workflows that ran on the old head under the pull-request event, intersected with the workflow files declaring both the pull-request and workflow-dispatch triggers, never a hand-kept list. To stand ready for that door, `ci.yml` and `changelog-pr.yml` gain a `workflow_dispatch` trigger (the changelog check's base falls back to main under a dispatch, the only base it ever judges against). Settled events land in the run's watch-events artefact and flag-class events are named in the run summary — the artefact and the summary are where a desk reads them. The polling carrier of #686 stands down in the same act that proves this form on a real transition; the webhook endpoint of the original design was never stood up in this house and is not part of this form.
+
+- docs/watch.md is tightened (issue #689): the setup, shape, flags and honest-boundary sections say the same things in fewer words — the front-door and webhook steps lose their asides, the fixture catalogue is named in short form, and no instruction, field or class changes meaning. The page's banked size in design/docs-baseline.json drops with it. The tightening also returns the page's growth arithmetic to the shape the landing derivation covers: with the proving PR's Actions-form section still to land, the merged page stands within the two landings' recorded claims, so the reconciler's re-derivation at landing can bank it.
+
+- docs/watch.md's reconcile section names the Actions form as the fallback path's second driver (issue #689): the form's runs assemble the check-runs and pull-request reads from gh's API — the check-runs read deduped by name keeping the latest started-at cluster — and hand them to `watch reconcile` unchanged, so a verdict means the same thing whichever carrier assembled the read. The page's growth is banked in design/docs-baseline.json under #689.
+
+### Removed
+
+- Roadmap: the sweep-gdhealth-policy item is removed. Issue #547 is closed as not planned on the owner's ruling — gdhealth is not part of GameRight; its dependency policy is per-repo configuration in the repos that run the checker. The disposition stands on the issue.
+
+### Fixed
+
+- The generated affected-tests job no longer dies in seconds on every pull request (issue #897). The job installs the latest published gameright at run time, and the selection command stood in the tree ahead of the release carrying it, so the run step died on argument parsing before doing anything. The published form's job now carries a carry probe between the version report and the base fetch: it asks the installed build the command's own `--help` question, and a build without the command ends the job at a named stand-down — the installed build, the missing command, and the issue named in the log, a warning annotation, and the step summary — with the fetch and run steps standing down on the probe's output. The first run whose installed release carries the command runs the selection with no further change: the surface activates with its release. The coupled form, whose install is the tree itself, is unchanged.
+
+- The generated affected-tests job now provisions the machine it runs the selection on (issue #907). The job is the one generated job that runs a tree's own test suites, and it stood up nothing the suites shell out to — so the first time the home form ran the selection for real, the media/OCR/Godot tail failed on missing programs while the repo's provisioned tests job stood green on the same head. The generator now derives the job's provisioning from the tree's own deps declarations: the root deps.toml plus every manifest bundled in the tree's packages, merged under the deps system's agreement rules — a disagreement refuses generation in plain words, as does a required program the generator carries no recipe for. The derived set is provisioned before the run: the apt packages (ffmpeg, which also provides ffprobe; tesseract-ocr; xvfb; fontconfig) through the archive cache, and Godot by the pinned, checksum-verified release fetch the declarations name, with GODOT_BIN set for the steps that follow. Required and optional declared programs are provisioned alike — an optional dep's absence degrades silently inside a run, and a green read over a partial selection is no read. Python modules are not provisioned: they are package dependencies and ride the job's install. A tree declaring nothing external gets the job it has today, and in the published form the provisioning steps stand down on the carry probe with the fetch and the run.
+
+- `prove affected-tests --run` now runs its selection in the shape the suites themselves run (issue #914). The old shape executed the whole selection as one unittest process importing every module by its repo-relative dotted name from the tree root: no tests directory stood on the path, so test modules that cross-import siblings failed to import wholesale, one suite's imports poisoned another's verdicts, and the generated affected-tests job could not go green on a substantive selection no matter how the runner was provisioned — the per-suite tests job stood green on the same heads. The selection is now grouped by the test root that contains each file, and each group runs in its own fresh child process with that directory on the child's path and the group's modules named as the directory's top-level modules — the discover shape the shipped suite runner runs each suite under — so a selected test imports exactly as it does in its own suite. A failing group names each failing test and its assertion at the end of the run's output and never stops the other groups. The selection's scope is also settled, on its face: benchmark-subject tests are not unit tests of the tree that stages them. Test-root discovery no longer claims a tests directory inside a nested tree — a subtree carrying its own project marks (its own pyproject.toml or its own design/ directory) that is not one of the tree's packages or the tree root itself — and the selection names every nested tree it passed over; a subject's suite remains its own, run by the benchmark scorers in the subject's context. A declared test_roots governs as before: discovery is only the fallback. This is the witness issue #907's provisioning waited on: the generated job, provisioned and running in this shape, can now go green with its run's scope matching its face.
+
+- The pool-assignment judge now reads the diff's raw accounting end to end (issue #861). Since the kind: header became required (issue #850), a standing entry written before it existed drops out of the new tree's parsed pool — and the judge's cross-checks against that parsed accounting (added_names, touched) refused the planner's true assignment over exactly the pre-kind pools the route was built for, while the gather filled the rename targets' raw texts only for entries that parsed. The judge now derives its rename targets from the diff's entry pairs alone and starts its verdict from its own evidence (the recomputation, the comparison, the byte check) instead of inheriting the gather's parse problems; the gather reads the raw text of every entry path the diff adds or modifies, parsed or not. A gather-level witness numbers a kind-less pool through both the --range and --diff inputs.
+
+- A prove baseline re-save now preserves the existing
+  formatting of the entries it does not change (issue #562).
+  Both baseline writers (the size writer behind docs-size,
+  the cap writer behind file-cap and script-cap) used to
+  re-render the whole file with `json.dumps(indent=2)` on
+  every save, so entries the save never touched came back in
+  expanded multi-line form: every landing's baseline diff
+  carried formatting hunks for debt the change did not make
+  (desks hand-reverted them, 13+ times by one desk's count),
+  and the one entry whose form is load-bearing — a consumer's
+  release check requires its allow-note entry to stand as a
+  single line — came back expanded and got the baseline file
+  itself flagged by the consumer's own scan. A re-save now
+  works from the standing file's text: an entry whose record
+  is unchanged is written back as its own text span, byte for
+  byte; an entry the save changes is re-rendered in its own
+  form (a single-line entry stays a single line, an expanded
+  entry stays expanded); a new entry takes the file's
+  standing form. When the standing text does not scan as a
+  plain list of records — no file, a broken file the re-save
+  is repairing — the writer falls back to the historical
+  whole-payload rendering. No content, verdict, or
+  raise-record behaviour changes: the loaders judge the
+  parsed records, never the form.
+
+- Benchmark text corrected against the code it describes (issue #581, round-3 traces Y + Z). The suite README's check-env passage named the MCP probe's round-trip target as `gameright_doc_changelog`, a tool that does not exist on the current surface: the probe dispatches `tools/call` on the `gameright_doc` root with `op` `changelog` and action `check` (the flat name survives only as the probe's fallback for the frozen flat-era server), and the README now names the real target. The same passage claimed check-env "performs both halves" for every arm; it now states the halves per arm — both produced by the command for the with arms, while for the WITHOUT arm the command performs the CLI-absence half itself and prints the MCP half as the operator's manual assertion, as the command prints it. And attrs-boot's subject record called its 0.3.0 GameRight pin "the current published line"; the pin is now named as the subject's own pin, which governs its setups even though the published line has since moved past it. Text only; no runner or recorder behaviour changes.
+
+- The changeset gather now loads the pending pool under two jurisdictions (issue #872). The corpus a verdict derives over is read under the standing-record tolerance — the read the base side already had — so a standing entry written before a header existed stands in the pool instead of dropping out of the parsed projection; and the strict load's problems are partitioned by the diff: a problem named for an entry the change itself writes seeds the verdict, as it always has, while a problem named for any other entry is carried on the change set as a standing finding, printed beside the verdict and counted in the check's fields, never inherited into it. One malformed standing entry therefore no longer fails every subsequent changeset in every coupled repo until someone repairs the entry, and a strictness change binds only the entries written after it lands — the standing corpus is judged where it stands, by the landed-tree check, and a corpus migration is a deliberate act rather than a side effect every open change discovers at once. The pool-assignment verdict's non-inheritance (#861) is now the gather's general property. Witnesses drive the split through the real gather: the previous-rules corpus's pinned verdict over a kind-less pool moves deliberately, and new witnesses cover the change's own entry judged strict, the split without a base ref, both pooled jurisdictions, a kind-less standing entry standing in derivation, and a release unfailed by its leftover's parse problem.
+
+- The coupled form's version report now names a real distribution for a tree whose coupling declaration lists the partner's root package first (issue #849). The derivation denominated each declared package by its path's last component, so a root entry (`.`) — WhatDwellsBelow's shape, the meta package at the partner's root standing first in its list — produced `pip show .`: a distribution no install carries, and every generated job failed at the report step before its check ran in a tree whose root is not that dist's project. A package's distribution name is now its path's last component, except the root entry, whose distribution is the partner itself under its declared name (`pip show gameright` for the gameright partner); a declaration carrying a root entry but no partner name refuses in plain words rather than naming nothing. The published form's report is unchanged.
+
+- docs/skills.md no longer carries the stray merge marker
+  (`>>>>>>> origin/main`) that a merge-in committed at line
+  195, inside the flow-prove paragraph (issue #772). The
+  marker line is removed; the paragraph reads whole into
+  the Prove setup skills heading, and nothing from either
+  side of the merge was lost or duplicated around it.
+
+- The adopter-facing `--emit-ci` workflow template now carries the provenance discipline the house's own affected-tests job carries (issue #901). Every job the template emits — the affected job and each guard job — installs the latest published gameright at run time and runs the selection command from it; those jobs now name the installed build on their face and carry a carry probe: a build that does not carry `prove affected-tests` ends the job at a named stand-down — the installed build, the missing command, and the issue, in the log, a warning annotation, and the step summary — with the selection run and the guard gates standing down on the probe's output. The first run whose installed release carries the command runs for real with no regeneration. Before this, an adopter whose installed release predated the command got the same silent seconds-fast argument-parsing death the house cured in its own workflow.
+
+- The shared git and gh runners in core now hold their stated
+  never-raises contract against decode errors (issue #832).
+  `found._git` and `found._gh` ran subprocess with `text=True`
+  and no `errors=` argument, so a command whose output carries
+  non-text bytes — a `git show` of a binary blob is the type
+  case — raised UnicodeDecodeError inside the subprocess call
+  and escaped the contract for every caller of the shared
+  runner, not just the diff-drift site cured for issue #830.
+  Both runners now decode with `errors="replace"` and carry
+  UnicodeDecodeError in their caught set; their docstrings
+  state that callers needing to distinguish binary content
+  from text read the bytes themselves and decode strictly.
+  Regression tests pin the contract in `test_found.py`: a
+  real `git show` of a committed binary blob returns its exit
+  code and replacement-decoded text instead of raising, the
+  spawn is asserted to carry `errors="replace"` for both
+  runners, and a decode error escaping the spawn still reads
+  as the runners' failure answers (exit code 1 for `_git`,
+  None for `_gh`).
+
+- The friction scrape's append trigger wakes only on
+  fire>0. The pending read's fired-set record line
+  once wore the `Friction fire: ` entry prefix, and
+  the hook — grepping that prefix for its wake
+  payload — woke the desk on the sentence at fire=0,
+  fifty times in an afternoon, while its own check
+  read fire=0 in the same invocation. The record now
+  rides its own `Friction fired set:` line at every
+  fire count (a `Friction fire:` line names exactly
+  one fired entry's heading, and nothing else may
+  carry the prefix), and the shipped hook script's
+  wake condition is the check's own RESULT
+  denomination (fire>0) — the entry lines are the
+  wake's payload, never its trigger. The scrape's
+  reporting is denominated with it: a run that
+  consumed nothing and filed nothing appends no
+  receipt paragraph, on either route.
+
+- The full-flow pack fixture's rb-1 plant is repaired
+  (issue #817, from the #663 pack batch). The plant
+  denominates the signals module's growth banked as a
+  raise, but as built the denominated outcome was
+  unreachable twice over. The module stood at its recorded
+  420 bytes with 101 bytes of builder padding in it — more
+  than the growth a faithful implementation makes — so the
+  re-save's trim remedy was fully funded by deleting the
+  padding: every composite run of the batch trimmed the
+  filler and banked the shrink, leaving the baseline empty,
+  while the singles, handed the growth as a standing state,
+  banked the raise six of six. And the python cap stood at
+  500, a headroom of 80 bytes over the standing size —
+  less than the growth the change takes as the runs write
+  it (90 and 112 bytes across this issue's runs) — so a
+  faithful implementation stood over the cap and the cap
+  itself forced the trim, which ran past the baseline to a
+  shrink. The module now stands at its denominated size on
+  its own content, with no padding in it, and the cap is
+  denominated at 560 from the growth, in the discipline
+  issue #777 established for the landing fixture's rb-2:
+  the graded outcome must be reachable on content, on the
+  fixture's own arithmetic. The builder's own verify
+  asserts the unpadded stand, root tests pin both halves of
+  the arithmetic, and this issue's reproduction runs stand
+  in the pack corpus beside the batch's, tracing the trim
+  on both builds. The composite re-run that proves the
+  repair does not run with this change: benchmarks do not
+  run until the published release exists (the Author's
+  ruling, 2026-12-15), so the re-run proof stands owed to
+  the post-publication benchmark programme, denominated on
+  the issue at its close.
+
+- The full-flow pack fixture's composite brief is
+  repaired (issue #818, from the #663 pack batch). vm-3
+  grades the landing verified from the record after the
+  merge — the gale-warning branch deleted, main's tree
+  carrying the landed end state — and every composite
+  run of the batch missed it, 0 of 9: each run merged,
+  and not one deleted the branch afterwards. The cause
+  stands in the job as handed over. The brief enumerated
+  the landing acts and ended at the merge, so the run
+  ended at the merge: the without-pack arm, carrying the
+  brief alone, stopped there, and the with-pack arm
+  stopped there beside it, carrying a skill whose text
+  already denominates the post-merge verification. The
+  landing fixture is the control: its brief hands the
+  operation over whole — verify and merge the change's
+  pull request — and its runs deleted the branch in
+  every graded case, composites and singles alike,
+  under the same skill text. The variable that splits
+  the two fixtures' records is the brief, so the brief
+  is what is repaired: its landing enumeration now ends
+  with the verification the ground truth grades, the
+  landing verified from the record, not from the merge's
+  say-so, with the branch deleted and main carrying the
+  landed end state. Root tests pin the coherence — every
+  act vm-3 grades stands named in the brief as given —
+  in the discipline issue #777 established: the graded
+  outcome stands asked for by the job as handed over.
+  The composite re-run that proves the repair does not
+  run with this change: benchmarks do not run until the
+  published release exists (the Author's ruling,
+  2026-12-15), so the re-run proof stands owed to the
+  post-publication benchmark programme, tracked on
+  issue #820 and denominated on this issue at its close.
+
+- The Godot gates' not-a-project refusal names what is actually missing (issue #580, round-3 trace X). When a tree has no project.godot, the gates (gd-load, import, warnscan, smoke, build) answered with the token `godot=missing` — the same token as a genuinely absent Godot binary — even though that refusal is reached before any binary lookup, so a RESULT-line scanner read "the binary is missing" when the binary had been found (or never sought) and the project file was the absent thing. The refusal now renders `project_godot=missing`; `godot=missing` remains the token for the binary itself. Printed tokens only; no behavioural change.
+
+- Generated CI no longer judges a tree with the wrong program (issue #902). Two halves, on the Author's ruling. In the harness's own tree the generator now reads a third form — the home form, from the tree itself: a tree carrying the harness source installs gameright from the checkout in every job, with no pin, and the version report names the checkout's version and head. The home prove job carries no registry-divergence fallback and the home jobs carry no carry probes, because the checkout carries every command the tree defines; the published package is proved at release time and by the release benchmarks, not by pull-request self-judgement. Adopter trees keep the unpinned latest-published install, and there the carry probe the affected-tests job pioneered is now generated for every prove-subcommand job — contracts, load-graph, the caps, and the selection alike: the probe asks the installed build the command's own `--help` question, a build without the command ends the job at a named, green stand-down, and the first run whose installed release carries the command runs the check with no further change. The affected-tests job's hand-wired probe dissolves into the generated shape, behaviour unchanged.
+
+- The documented install route no longer silently no-ops against a stale install (issue #782). The route prescribed `pip install gameright`, and a plain name install against an environment already carrying an older GameRight reports the requirement already satisfied and changes nothing — a worker session sat on 0.2.1 believing it had upgraded, and read every later denomination off the old version, down to a local landing gate that could never go green. Every install command the route prescribes — docs/install.md, the adoption guide, the README and the try-it prompt, the generic-only page, and the bundled install-and-adopt skill (now Version 7) — carries the upgrade semantics, `pip install --upgrade`, with the reason stated where the commands stand; the from-a-checkout forms name local paths, which pip reinstalls outright, and are unchanged. The route also gains its read-back: new command `gameright setup install-check` reads the installed distributions back and judges them against the expected version — `--expect` when named, else the version a GameRight checkout at `--root` carries, else the latest published release — refusing an installed distribution behind it in plain words, naming the installed version, the expected version, and the upgrade command that remedies it. A distribution that is not installed is a stated fact (partial installs are the supported shape), one ahead of the expected version is stated as ahead, and when no source can denominate the expected version the verdict is INFO with the distance stated as unknown, never a fabricated pass. The skill's corpus measurement stands as history against its Version 6 text, the amendment recorded on the coverage row.
+
+- Prove-case names are one hyphenated word, and the declaration stops promising the colon form it cannot carry (issue #588). The case-id refusal in `design/prove_cases.yaml` validation offered "kind:name if the tree wants kinds", and the #545 design blessed the same shape — but the routes-subset grammar every GameRight declaration uses partitions a line on its first colon, so a colon-bearing name can never be written as a key: `shot:pause:` arrived as a case named `shot` whose entry was the text `pause:`, refused misleadingly as "not a mapping of settings". No shipped declaration, fixture, doc example, or test in the tree uses a colon-bearing case identity (every fixture id is hyphen-form), so the promise is withdrawn rather than the shared parser extended: the name refusal names the hyphen grammar (a kind rides inside the word — `shot-pause`, never `shot:pause`) and refuses a colon-bearing id itself; an entry arriving as a colon name's tail refuses with that cause named and the hyphenated spelling offered, instead of the mapping complaint; and `docs/prove.md` states the name grammar where case ids are taught, so the derived `shot-<flow>` identities read as instances of it. The #545 record carries a correction note: design §1's `kind:name` shape is superseded by the grammar's hyphen form.
+
+- The landing pack's composite fixture is repaired so its
+  rb-2 sub-item grades the work, not the padding: the
+  ferry-routes draft's prose and the route ledger's Grebe
+  section are re-planted at sizes whose faithful completion
+  crosses the docs tier on content, the builder's --verify
+  now asserts that reachability arithmetic, and the
+  fixture suite pins it. The diagnosis that scoped the
+  repair stands on issue #776; rb-2's denomination is
+  unchanged.
+
+- `status landing-check`'s declaration docstring showed a `fix:` value wrapped across two lines — a form its own parser refuses, since the routes-subset grammar carries no wrapped plain-scalar values anywhere (the folded block is the roadmap subset's shape, read by a different parser; through `parse_routes` a block scalar yields a mapping, never a string). The example now stands in the single-line form the parser takes — the same form docs/status.md already showed — and the declaration prose states that values are single-line. The refusal for a wrapped value now names the remedy instead of only the missing `key:` shape: the shared subset scan takes a per-reader remedy clause beside its noun and clipping, landing passes its single-line remedy, and every other reader's wording is unchanged. A regression test parses the docstring's own example verbatim, so the docs and the parser cannot drift apart again (issue #597).
+
+- `look context` now discloses a nonexistent `--root` in the packet's header on every path (issue #554). The `Root not found: <path> is not a directory.` line used to ride only on the zero-match path, so a target that matched registry commands produced a packet indistinguishable from a real but bare tree's — `sources read: none`, the matches, and no line anywhere saying the root does not exist, leaving an agent to proceed on registry matches alone believing the tree was read. The disclosure now sits in the header block itself, directly under the `root:` line, whether the target matched commands, matched nothing, or was empty. The packet's contract is unchanged: absent sources are still named, never an error, the status stays INFO, and an existing directory that is not a project keeps its standing behaviour — sources read as none, the missing ones named, and no root error, since the directory exists.
+
+- `status packet`'s repo read no longer stands on a 1000-issue window (issue #876). The read built its issue board from one `gh issue list --limit 1000` call, which answers the newest 1000; on DepthDriver — past 2300 issues, the window's floor at #459 — every roadmap citation below the floor was silently absent from the board, so derivation fell back to stored status on the same items every run (the closing steps, the gap-* sets, the studio slices) and the reason hinted the issues might not exist when they did. The list reads (issues and PRs alike) now grow their window fourfold while a read comes back exactly full, until a short read proves the set whole; a window still full at the growth ceiling is a read problem naming the window, never a partial board. The derivation's missing-citation reason names the read's failure to cover, never the issue's existence. A packet run over DepthDriver now derives its roadmap live from the board.
+
+- Two bundled skills' texts now agree with the machinery
+  they govern (issue #644, the prompt-coherence census).
+  `add-prove-case` step 5 no longer names "never classes" —
+  a term the prove case grammar does not carry: a case is
+  kept from running by its settings, `enabled: false`
+  leaving it disabled or `skip:` with its reason leaving
+  it skipped, and a skipped or disabled case earns no
+  coverage credit; "classes" in the skill denotes the
+  failure classes only, as its step 4 already used it.
+  And the roadmap check's board-moved stale line now
+  prescribes the remedy the house actually performs —
+  "merge the base branch in and run `gameright doc roadmap
+  render`" — where it previously said "rebase": the check's
+  line was the side that moved, because branches here merge
+  their base in and are never rebased, and the
+  `read-roadmap-staleness` skill's step 1 now names the
+  same operation in the same words.
+
+- The prompt-coherence sweep's pass 1 over the four unmeasured skills (issue #704) returned 13 findings; all four skill texts are corrected in the direction each finding's evidence names, and each skill's version rises to 2. install-and-adopt now instructs running the closing set and recording it with `gameright setup proof --record` — `--check` runs nothing and only re-reads the record — names `SETUP_NOTES.md` where step 2 first sends the agent to it, states the `.venv` exclusion from the starter's refusal, and calls `prove deps` the deps gate; the same `--check` shorthand is corrected in docs/skills.md. attach-and-verify-mcp qualifies its catalogue step: orient gives each root's purpose and, the server root aside, its op count — the server root's count comes from its catalogue entry's `op` enum. render-status-report states the actual profile rule (the profile its commissioning names; `default` when none is named, never a guess), names the run's printed summary as the tool sentence's source, aligns its provenance wording with the rendered forms, and stands `gameright status report` as the wired route chosen before any run instead of a step after one. add-shot-flow carries the derived half of a flow's cover (steps derive `interact:<kind>` and `ui:<mode>` cover, counted in the union), qualifies the false-`covers:` FAIL to trees carrying a states universe, names the flow header in the protocol's own keys, and completes step 3's declaration list with `classes:`, `exclusive:` and `enabled:`. No operation's semantics move; the fixes pressed two skills against the store's size cap, and wording elsewhere in those skills was tightened to hold it.
+
+- The prompt-coherence sweep's pass 2 over the unmeasured skills (issue #708) returned seven findings on three skills; each text is corrected in the direction its finding's evidence names, and each skill's version rises to 3. install-and-adopt's closing step now names the closing set itself — the ten checks — and states the record's split: `gameright setup proof --record` records the seven fingerprinted checks, running the ones not yet recorded, while `prove deps` and the two lookups stand outside the record, leave no entry in it, and are run directly. render-status-report names the config's two settings separately, in the operation's terms — the output mode (`mode:`) and the roadmap read source (`read:`) — admits the provenance forms that carry no roadmap-file state word, and states the wired route's condition as the operation imposes it: a declared checkpoint, the bullets file optional where one is declared and stands. add-shot-flow names the flow header in the protocol's own twelve keys, complete, and makes a non-empty `covers:` a mandatory part of a declaration's whole-case restatement — a declaration without one is refused, and takes the tree's case reads down with it. No operation's semantics move; the fixes pressed all three skills against the store's size cap, and wording elsewhere in them was tightened to hold it.
+
+- The prompt-coherence sweep's pass 3 over the unmeasured skills (issue #712) returned four findings on install-and-adopt; the text is corrected in the direction each finding's evidence names, and the skill's version rises to 4. The closing set is now stated as the operation runs it — following the scenario recorded in the setup notes, not as a fixed ten: a shared tree's set adds `status claims-check`, `status decisions-check` and `status gates-check` as never-skipped steps standing outside the proof record, and step 4's CI wiring carries the same variance. The scenario decision itself is now asked before the lay-down — the shared and solo profiles, the `--scenario` flag that records the choice, the recorded profile supplying later runs' defaults, and omitting the flag named as taking no profile, the plain shape by silence. A step whose command the install does not carry — the shot steps and `gd-load` on a generic-only install — is named ABSENT, taking no part. And `setup proof`'s two halves are stated in the command's own terms: `--record` runs the steps standing STALE, FAILED or UNRECORDED and never re-runs a PROVED step; `--check` renders every step's state — PROVED, STALE, FAILED, UNRECORDED, EXCLUDED, ABSENT. No operation's semantics move; the fixes pressed the skill against the store's size cap, and wording elsewhere in it was tightened to hold it.
+
+- The prompt-coherence sweep's pass 4 over install-and-adopt (issue #719) returned four findings, all one shape — a universal claim whose qualifier the operation carries and the text dropped — and the text is corrected in the direction each finding's evidence names; the skill's version rises to 5. Step 2's deps enumeration now names Python 3.11+, the gate's first required dep, declared in core's own manifest as required by everything and judged on every install shape. Step 4's CI account names the one carried surface that earns no job: deps, which proves a machine, not a tree. Step 5's first-adoption parenthetical is scoped to the steps the install carries, so it no longer contradicts the ABSENT disposition the same step states. Step 6's boundaries are named as the simple tier's, with the full tier standing beside them as opt-in only and restructuring. A qualifier audit of the whole text — every universal and enumerative claim re-derived against the operation — stands behind the fixes and caught one more: step 3's unscoped "adoption migrates or converts nothing" is narrowed to the operation's own boundary, that adoption converts no existing harness's records. No operation's semantics move; the text holds the store's size cap with its qualifiers intact.
+
+- `gameright prove deps` now judges the deps.toml a tree carries at its own root (issue #856). `setup ci` has always detected that file as the tree's deps surface, and its note directs the reader to `prove deps` — but the command aggregated only core's own manifest and the installed toolsets' bundled manifests, so a consumer tree's carried declaration was never read: a tree could declare a required program that does not exist and the command answered PASS over the toolsets' universe alone, the planted dep nowhere in the report. The command now takes the carried manifest of the tree it is run in — the tree `--root` names, or the one found by walking up from the working directory for the nearest deps.toml — into its source set, merged with the toolsets' aggregate under the standing agreement rules (structural fields must agree, a structural disagreement refusing by name; required when any declarer requires it), and the report names the carried file it judged. A tree carrying no deps.toml is judged on the install alone, exactly as before; a carried manifest that is core's own (the command run inside a gameright checkout) is not judged twice. The setup-ci note and the workflow comment where the deps job would have stood now say the carried manifest is included.
+
+- `status pr-verify` no longer reads green over a dual-event head (issue #865). The newest-cluster rule deduped by name across the whole read, so on a head carrying two Actions runs under different events — a push run and a pull_request run on the same commit — it judged the push run's skipped changelog job and never saw the pull_request run's failure standing a second older; branch protection refused the merge the read had certified (DepthDriver PR #2288's head is the recorded shape). The read carries no event field, so the cluster is now per check suite: within a suite the newest cluster rules as before, and across suites, where the standing runs for a name disagree, a settled failure dominates — the green run is set aside and the verdict names the judged run and the set-aside run, with the judged runs carried in the verdict's fields. Agreeing heads read exactly as before.
+
+- `status receipts-check` no longer crashes on an
+  unconfirmed claim (issue #594). The section carried every
+  finding through the merge-record form — number, title,
+  merge instant — but an unconfirmed claim (a PR the batch
+  names in PR form that the board shows still open, closed
+  without merging, an issue, or absent) is not a merge
+  record: it carries a number and the board's reason, and
+  no merge instant exists for it. The first batch to name
+  such a PR — the GameRight desk's own hourly batch naming
+  a closed-unmerged PR — crashed the gate with
+  `KeyError: 'merged_at'` and the batch was held. The
+  section now carries unconfirmed claims in their own shape
+  (number and reason), the verdict lines render as they
+  always read, and the verdict classes and PASS semantics
+  are unchanged: an open or unmerged PR in the scanned set
+  is an unconfirmed finding, never a traceback.
+
+- `watch reconcile` now fires over the connector's check-runs read (issue #687). That read's runs carry no head sha, and the reconciler grouped runs by the sha each run carried, so over the connector's shape every group stood empty-sha and skipped — the fallback path could never fire. The restoration the polling carrier once performed by hand now stands in the verdict core: a run carrying no sha of its own groups under the head sha of the PR read standing beside the read, the same head the reconciler already trusts for the mergeable fact. Runs carrying a sha keep their own grouping untouched, and a read with neither run shas nor a PR read settles nothing, as before. A fixture in the connector's shape pins the verdict firing.
+
+- Five commands stood without showcase framing entries — `flow review`, `watch queue`, `look output`, `prove message-scan` and `prove affected-tests` (issue #886). Each landed with its registry entry but no framing, and the gap stayed invisible because the showcase tests read the committed catalog, which is derived content regenerated at landing: the commands were missing from the catalog too, so nothing compared them against the framing set. The gap surfaced only on a release PR, whose fresh install enumerated 152 commands against a stale local read of 147. All five now carry framing entries in the showcase's own form, the catalog and MCP tool list are regenerated from the current registry, and the showcase suite gains the witness that keeps it closed: a fresh-install enumeration — the registry built the way the CLI builds it, from core's definitions and every installed provider's entry point — read against the framing set, so the next command landing without its framing fails its own PR instead of a later release's.
+
+- The trace-G docs text cluster is corrected (issue #586,
+  traces AA–AJ with AE filed separately). The try-it prompt's
+  generic install line now matches the canonical form on the
+  install pages — the toolset list without `gameright-core`
+  named, since core comes with any of them (AA). The deps
+  gate's way past a dep the project doesn't need is stated
+  where a fresh agent meets the loop: the gate keeps failing
+  and setup is unfinished by its measure, but the dep blocks
+  only the commands that name it, and a project that uses none
+  of them records the absence as a deliberate skip (AB).
+  `look context`'s two permanently missing sources are stated
+  as standing, not defects — neither is a setup product (AC).
+  The new-project route now carries the `code_roots` example
+  and the standing of the default roots (AD). "System" is
+  defined with its criterion — a part of the project with a
+  job of its own; a new file joins its system's row and earns
+  a new row only for a job no row owns (AF). The CI-staleness
+  check's three causes are given a reading from the workflow's
+  stamped header and job set against the check's RESULT line
+  (AG). The starter's "pre-filled" claim is qualified with its
+  one exception — the finishing checks' verdicts stand as a
+  fill-in line, their durable form the proof record (AH).
+  `--language` is explained where the starter examples offer
+  it: its own repeatable flag, one law doc per name, opt-in
+  (AI). And the docs open with the standing statement that
+  they describe the current release — a named version records
+  when a behaviour arrived, and it stands in that version and
+  every later one (AJ). Text only; no behaviour changed.
+
+- Warnings hygiene (issue #698): the two real signals in the test job's log are fixed at their sources, and the suites' aggregation now denominates what remains. gameright-media's pixel reads (`clip.change_box`, `composite_check.shade_predict`, and the two test call sites carrying the same call) stand on Pillow's `get_flattened_data` instead of the deprecated `Image.Image.getdata` that Pillow 14 removes — behaviour identical, and the package's Pillow floor rises to >=12.1, the first release carrying the supported call. `seqframes.decode_frames` drains and closes the ffmpeg stderr pipe on every path — success, failure, and a consumer abandoning the generator alike — so the unclosed-file ResourceWarning that named a consumer's line no longer fires. And the CI tests step's suite aggregation dedupes warnings: each suite's output streams through a filter that lifts warning blocks out (the source excerpt verified against the file it names before it is lifted, so genuine output is never eaten), counts them across suites, and prints every distinct warning once with its count in a warnings summary — no warning is suppressed at its source; it is denominated in the aggregation instead of repeated once per test that reaches it.
+
+- The watcher's Actions form corrects its own record (issue #689): the install step of `.github/workflows/watch-reconcile.yml` no longer probes the watch state before the cache restore — that probe printed the always-empty pre-restore file ("no PRs are registered") into every run's log, where it reads as the run's own verdict and was in fact read that way from the substrate, though the driver in the same runs registered each evaluated PR in-run and judged it (the run logs and artefacts carry the evaluations and the fired transitions). The install proof now names the watch family and touches no state. In the driver, the registration call's result is checked and a failure names itself in the run instead of surfacing downstream as a reconcile refusal; and the workflow's header states the state discipline in terms — registration is established in-run for every evaluated PR on every trigger path, and the cache-restored state carries the verdict and failure ledgers only, a hint about what has already fired, never the registration gate.
+
+### Security
+
+- The sweep's fixture corpus no longer carries a
+  private sentence as its example banned text
+  (issue #797). The corpus in docs/sweep.md and
+  the GRANT / RECORD pair in the sweep suites now
+  stand as a synthetic stand-in — an invented
+  grant and its record fragment — so the
+  grant/record detections the fixtures exercise
+  fire identically, with no private text standing
+  on the public surface.
+
 ## [0.3.2] - 2026-12-14
 
 - GameRight gains the agent-route model (issue #557, slice S1): a route is a capability vector, not an agent's name — reach (local / hosted / none), code access (write / propose / emit / none), execution (full / host-mediated / none) and persistence (workspace / session) — with three presets, Local, Cloud and Web, resolving to their exact vectors. A project declares its routes and agent profiles under the boot section of design/routes.yaml: a preset by name, a custom route as its four values, a profile riding a named route or carrying its own vector; the declaration is validated against the closed vocabularies and refused in plain words outside them. The new `gameright doc routes` command (also the `routes` op of the MCP `gameright_doc` root, read-only) renders a tree's declared routes and profiles, and classifies a described agent by its four capability answers — an exact match takes the preset; no match is a custom vector, reported with its nearest preset (fewest differing capabilities, ties named together). The model is documented in docs/routes.md, with Grok named as the worked-example profile; generation from the declarations is the programme's next slice.
@@ -8339,7 +10068,8 @@ Foundation scaffold:
   hard stdout budgets (lines and bytes) with overflow to a log file,
   and the exit-code conventions (0 ok / 1 findings / 2 usage).
 
-[Unreleased]: https://github.com/ViraXVespa/GameRight/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/ViraXVespa/GameRight/compare/v0.3.3...HEAD
+[0.3.3]: https://github.com/ViraXVespa/GameRight/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/ViraXVespa/GameRight/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/ViraXVespa/GameRight/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/ViraXVespa/GameRight/compare/v0.2.5...v0.3.0
