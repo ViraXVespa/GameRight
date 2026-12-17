@@ -124,7 +124,11 @@ def file_cap(
     design/file-cap-baseline.json when it stands, "" disables
     the ratchet — and `save_baseline` writes the current
     over-cap map to the named file instead of judging against
-    one. The baseline covers the dupe debt too (issue #338):
+    one. A recorded entry is judged against its file's
+    measured size wherever the file stands against the cap
+    (issue #924): growth on a recorded entry inside the band
+    is growth on baselined debt, and a save banks it under
+    the raise pair instead of writing the entry away. The baseline covers the dupe debt too (issue #338):
     it records each duplicate basename with the paths it
     stands at, and a recorded dupe stands at exactly its
     recorded paths — more paths is new debt, fewer or changed
@@ -466,12 +470,14 @@ def file_cap(
                 root, save_baseline, over_map, dupe_map, claims,
                 allowance=allow_raise,
                 components=None if sliced else component_totals,
+                measured=sized,
             )
         else:
             refused = _write_cap_baseline(
                 root, save_baseline, over_map, dupe_map,
                 allowance=allow_raise,
                 components=None if sliced else component_totals,
+                measured=sized,
             )
         if defect:
             return Found(
@@ -495,11 +501,19 @@ def file_cap(
                     "remedy": _raise_refusal_remedy(allow_raise),
                 },
             )
+        # The written baseline's own count of size entries —
+        # the tracked universe (issue #924) can stand wider
+        # than the over map, and the report names what was
+        # written, read back from the file itself.
+        written_sizes, _w_dupes, _w_comps, _w_problem = (
+            _load_cap_baseline(root, save_baseline)
+        )
+        written = len(written_sizes or {})
         if landing_with is not None:
             lines.append(
                 f"baseline: re-derived at landing with "
-                f"{landing_with} — wrote {len(over_map)} standing "
-                f"over-cap file(s) and {len(dupe_map)} duplicate "
+                f"{landing_with} — wrote {written} standing "
+                f"file(s) and {len(dupe_map)} duplicate "
                 f"basename(s) to {save_baseline} from the merged "
                 "tree's measurements, judged against the two "
                 "landings' recorded claims, and verified "
@@ -517,14 +531,14 @@ def file_cap(
                 fields={
                     **fields,
                     "baseline": save_baseline,
-                    "baselined": len(over_map),
+                    "baselined": written,
                     "dupes_baselined": len(dupe_map),
                     "landing_with": landing_with,
                 },
             )
         lines.append(
-            f"baseline: wrote {len(over_map)} standing over-cap "
-            f"file(s) and {len(dupe_map)} duplicate basename(s) "
+            f"baseline: wrote {written} standing file(s) and "
+            f"{len(dupe_map)} duplicate basename(s) "
             f"to {save_baseline}"
             + (
                 f"; {len(component_totals)} component total(s) "
@@ -539,7 +553,7 @@ def file_cap(
             fields={
                 **fields,
                 "baseline": save_baseline,
-                "baselined": len(over_map),
+                "baselined": written,
                 "dupes_baselined": len(dupe_map),
             },
         )
@@ -628,15 +642,15 @@ def file_cap(
             status="FAIL" if problems else "PASS",
             fields=fields,
         )
-    standing, new, grown, stale = _baseline_split(over_map, recorded)
+    standing, new, grown, stale = _baseline_split(over_map, recorded, sized)
     if change_base is not None:
         lines += _change_baseline_lines(
             "file-cap", baseline_rel, change_base, recorded,
-            standing, new, grown, stale, over_map,
+            standing, new, grown, stale, sized,
         )
     else:
         lines += _baseline_lines(
-            "file-cap", baseline_rel, recorded, standing, new, grown, stale, over_map
+            "file-cap", baseline_rel, recorded, standing, new, grown, stale, sized
         )
     d_standing, d_new, d_grown, d_stale = _dupe_split(dupe_map, recorded_dupes)
     if recorded_dupes or dupe_map:

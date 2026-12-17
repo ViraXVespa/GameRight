@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
 from gameright.prove import caserunner
-from gameright.prove.prove import execute_cases, read_ledger
+from gameright.prove.prove import execute_cases, prove_cases, read_ledger
 from test_caseledger import LedgerTests
 from test_caserunner import FAKE_JUDGE, PY, make_tree, parse, run, write
 
@@ -140,3 +140,53 @@ class JudgeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class QuotedCommandTests(unittest.TestCase):
+    """Issue #925: a case whose run carries a quoted
+    argument, declared the YAML-canonical way — a
+    double-quoted scalar with escaped quotes — executes
+    as written, and a command whose quoting does not
+    close is refused at declaration, by name."""
+
+    def test_escaped_double_quoted_run_executes_as_written(self):
+        # The declaration text as it stands in the file:
+        # run: "PY -c \"print('12 cases')\"" — the reader
+        # decodes the escapes, the executor's shell split
+        # then keeps the code one argument.
+        decl = (
+            "cases:\n  inline:\n    covers: [boot]\n"
+            f'    run: "{PY} -c \\"print(\'12 cases\')\\""\n'
+            "    judge: expect\n"
+            '    expect_present: ["12 cases"]\n'
+        )
+        root = make_tree(decl)
+        case = parse(root)["inline"]
+        self.assertEqual(case.run, f"{PY} -c \"print('12 cases')\"")
+        outcomes, problem = run(root, [case])
+        self.assertEqual(problem, "")
+        self.assertEqual(outcomes[0].verdict, "PASS")
+
+    def test_single_quoted_run_executes_as_written(self):
+        decl = (
+            "cases:\n  inline:\n    covers: [boot]\n"
+            f"    run: '{PY} -c \"print(12)\"'\n"
+            "    judge: expect\n"
+            '    expect_present: ["12"]\n'
+        )
+        root = make_tree(decl)
+        outcomes, problem = run(root, [parse(root)["inline"]])
+        self.assertEqual(problem, "")
+        self.assertEqual(outcomes[0].verdict, "PASS")
+
+    def test_unbalanced_quote_refused_at_declaration(self):
+        root = make_tree(
+            "cases:\n  bad:\n    covers: [boot]\n"
+            '    run: python3 -c "print(1)\n'
+            "    judge: exit\n"
+        )
+        cases, problem = prove_cases(root)
+        self.assertIsNone(cases)
+        self.assertIn("'bad'", problem)
+        self.assertIn("quoting does not close", problem)
+
