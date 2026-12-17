@@ -4,6 +4,8 @@ Rendered by `runner/flowrecord.py render` from `flow.jsonl`. Do not edit by hand
 
 Rows from tree builds are programme evidence only; public claims wait for released-version measurements (the #110/#188 bar). Medians are over successful runs only, quoted at n>=3 successful runs; failed runs count in the cell's success rate. An efficiency figure counts only on a usable result (design §5).
 
+Scope: the flow subjects are tiny planted trees (2–3.5 KB); these figures measure those shapes.
+
 ## Cells
 
 | Subject | Arm | G scenario | Runs | Complete | Success rate | Median total tokens (successful) |

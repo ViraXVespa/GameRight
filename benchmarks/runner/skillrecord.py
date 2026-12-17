@@ -188,6 +188,11 @@ def render_summary(run_rows: list[dict], coverage_rows: list[dict]) -> str:
         "bar). Medians are over completed runs at n>=3; below that the "
         "runs are listed, not summarised.",
         "",
+        "Scope: the operations are measured on the programme's "
+        "fixture trees — the pack fixtures and the singles slices "
+        "cut from them; these figures measure performance on trees "
+        "like the fixtures, not on a real adopter's repo.",
+        "",
         "## Coverage",
         "",
         "| Operation | Skill | State |",
@@ -199,7 +204,20 @@ def render_summary(run_rows: list[dict], coverage_rows: list[dict]) -> str:
     for operation in sorted(latest):
         row = latest[operation]
         lines.append(f"| {operation} | {row['skill'] or '—'} | {row['state']} |")
-    lines += ["", "## Runs", ""]
+    lines += [
+        "",
+        "Custody, stated once where the two sections meet: an "
+        "operation denominated unmeasured in Coverage has no "
+        "fixture and ground truth in custody, whatever runs stand "
+        "under its name in Runs below. Those runs are programme "
+        "history — they measured what they measured when they "
+        "ran — and no current grade stands against a custody "
+        "ground truth for the operation. Coverage denominates "
+        "custody, not history.",
+        "",
+        "## Runs",
+        "",
+    ]
     operations = sorted({row["operation"] for row in run_rows})
     if not operations:
         lines.append("No runs recorded yet.")

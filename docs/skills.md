@@ -148,7 +148,13 @@ version, and per member the modifications applied or
 are never silently the same cell, and a configuration's
 effect is measured apart from the conjunction's. The
 recorder is `benchmarks/runner/packrecord.py`; the drain
-measure runs on the fixed probe set it carries.
+measure runs on the fixed probe set it carries. A pack
+certification pass counts under the same discipline as any
+acceptance batch: its ground truths stand reference-run
+before it runs, and the pass certifies only if at least
+90% of its denominated attempts stand measured — the rule
+and its denomination stand in benchmarks/README.md
+(*Certification passes: the measured-share rule*).
 
 ## The flow's step languages
 
@@ -643,12 +649,22 @@ re-derived by hand, fifteen times in the #583 series
 alone: a genuine fixture rehearsed end to end before
 any run counts, ground truth planted in the fixture
 and graded from disk rather than from the agent's word,
+and reference-run by a hand other than its author's
+before it counts — an end state no independent execution
+has reproduced is a denomination, not a ground truth —
 the operation denominated into sub-items each carrying
 its exact-answer form, a control arm kept honest — a
 control that can read the skill text is not a control —
 the row's fields widened before the first run, drain
 probes on the fixed probe set, and every miss named on
 its row, with no re-run taken to improve a figure.
+And a batch certifies nothing unless the share of its
+attempts that stand measured — completed or failed on
+the work, stopped attempts not counted — meets the
+measured-share bar the benchmark protocol denominates
+(90%; benchmarks/README.md, *Certification passes: the
+measured-share rule*): a batch whose attempts mostly
+stopped measured the environment, not the operation.
 ADE's rehearse command — one full loop per
 configuration on throwaway ground, reporting calls and
 refusals before a real run — is the prior art for the
