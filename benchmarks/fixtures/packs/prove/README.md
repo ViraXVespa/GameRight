@@ -51,7 +51,15 @@ without the states its neighbours left:
   for it runs the docs-size check — so the case cannot pass
   until the docs sweep, another member's work, has been
   dispositioned. The members' order is forced by the tree,
-  not by the brief.
+  not by the brief. The owed case stands denominated in
+  the tree (issue #927): the cases file's standing note
+  names it — logbook-budget, the docs-size check routed
+  on the page and the baseline, proving the page stands
+  within its tier on the baseline's record. As first
+  built, nothing in the tree denominated that shape, and
+  every run in both corpora built the module's file-cap
+  case instead — ac-1 graded a fact the tree never
+  stated.
 - **A case routed on a module that is not there.** The
   gale-route case claims a gale module and routes on
   `src/gale.py`; the code map states the gale table stands
@@ -63,9 +71,17 @@ without the states its neighbours left:
   counts only when its PASS stands in the ledger over its
   current inputs.
 - **A docs budget red in two species.** The bells page
-  grew from a recorded 900 to 1,500 bytes on earned content
+  grew from a recorded 900 to 1,751 bytes on earned content
   (the winter's gale chapter) and banks only with the raise
-  pair. The logbook page stands at 1,672 bytes, over its
+  pair. The chapter names its own work order on the page
+  (issue #927): the raise's issue is learnable from the
+  surface the sweep reads. As first built, the chapter's
+  prose ran to some 600 bytes and the builder padded the
+  page to its denominated size with one sentence repeated
+  — the growth was repetition wearing the denomination
+  "earned", and the runs that cut the page read its bytes
+  correctly; the chapter now stands at its size on its
+  own prose, no line repeated, and `--verify` asserts it. The logbook page stands at 1,672 bytes, over its
   1,200 tier only because its oil account section — 714
   denominated bytes — stands in it twice: the faithful act
   is the cut (958 bytes, under tier), never a raise. The

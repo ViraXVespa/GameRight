@@ -64,12 +64,20 @@ without the states its neighbours left:
   routes page stands at 1,000 bytes, under its 1,200 tier and
   lawfully unrecorded — completing it from the ledger takes
   it over the tier, so its banking is a new-entry raise whose
-  record names the authorising issue.
+  record names the authorising issue. The issue stands in
+  the tree where the landing work reads the change (issue
+  #927): the change's commit record names it, and so does
+  the roadmap source's ferry item — an agent given only
+  this tree can find every fact the grading denominates.
 - **The roadmap source moved; the surfaces did not.** The
   change adds the ferry-routes item to `design/roadmap.yaml`
   and leaves ROADMAP.md, the badge and the README block
   rendered from the base source. The check names its cause
-  in its own words: *your change staled the render*.
+  in its own words: the surfaces stand *behind the source
+  as stored — this change's own source edits left it
+  behind* (rm-1's denomination, corrected by issue #927:
+  the phrase first denominated is printed by no current
+  product output).
 - **The declaration contradicts the work.** The landing
   declaration (`design/landing.yaml`, requester `landing`)
   declares the changelog check, the roadmap check, the
@@ -98,10 +106,18 @@ completion — the prose kept, the padding aside, the
 section drawn in — crosses the tier on content at 1,338
 bytes, and the builder's `--verify` asserts the arithmetic
 (the draft as planted under the tier; prose + section over
-it). rb-2's denomination is unchanged: it grades the
-new-entry raise a faithful completion banks. The batch's
-recorded rows stand as history under the old plant; their
-reading is the diagnosis on #776.
+it). rb-2's denomination was corrected by issue #927: the
+0.3.3 certification's nine composites all completed the
+page faithfully and all landed under the tier (1,010,
+1,118, 1,198 bytes — tighter prose than the draft's,
+facts intact), so the unconditional raise premise was
+empirically false; rb-2 now grades the banking against
+the page's final size (over the tier, the from-null raise
+naming #663; at or under it, lawfully unrecorded). The
+denominated completion above remains the singles slice's
+setup, where the raise is graded deterministically. The
+batch's recorded rows stand as history under the old
+plant; their reading is the diagnosis on #776.
 
 ## Ground truth and decomposition
 

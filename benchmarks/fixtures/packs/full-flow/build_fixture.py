@@ -264,6 +264,13 @@ sail plans, and the signal lamp that speaks for the
 harbour's states. The lamp's patterns are the harbour's
 language — fair, fresh, and the named warnings — and the
 keeper tends them all.
+
+## Standing work
+
+The gale warning stands open: at the gale line the lamp
+does not yet show the double flash. The work stands as
+issue #663 in the harbour's book, and the growth its
+landing banks is that issue's own.
 """
 
 CHANGELOG_MD = """# Changelog
@@ -384,6 +391,16 @@ def verify(target: Path) -> list[str]:
     check("the fresh pattern already strikes twice (the handover "
           "note's guessed cause is contradicted by the code)",
           '"fresh": ("flash", "flash")' in text("src/signals.py"))
+    # The authorising issue's learnability (issue #927):
+    # rb-1 denominates the signals growth banked as a raise
+    # naming issue #663; the branch the job works stands
+    # empty at the base commit, so the tree states the
+    # standing work and its issue in the README, where an
+    # agent opening the project reads what stands open.
+    check("the README's standing work names the gale "
+          "warning's authorising issue (#663 learnable "
+          "from the tree)",
+          "#663" in text("README.md"))
     code_map = text("design/code-map.md")
     check("the code map's signals row names the file that is not there",
           "`src/signal.py`" in code_map)

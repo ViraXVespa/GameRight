@@ -9,16 +9,16 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 | Operation | Skill | State |
 |---|---|---|
 | add-prove-case | add-prove-case | measured |
-| add-shot-flow | add-shot-flow | measured |
+| add-shot-flow | add-shot-flow | unmeasured |
 | attach-and-verify-mcp | attach-and-verify-mcp | measured |
-| author-code-map-row | author-code-map-row | measured |
-| install-and-adopt | install-and-adopt | measured |
+| author-code-map-row | author-code-map-row | unmeasured |
+| install-and-adopt | install-and-adopt | unmeasured |
 | re-save-baseline | re-save-baseline | measured |
 | read-roadmap-staleness | read-roadmap-staleness | measured |
-| render-status-report | render-status-report | measured |
+| render-status-report | render-status-report | unmeasured |
 | resolve-dupes | resolve-dupes | measured |
 | run-landing-check | run-landing-check | measured |
-| split-oversized-file | oversized-files | measured |
+| split-oversized-file | oversized-files | unmeasured |
 | stand-up-prove-coverage | stand-up-prove-coverage | measured |
 | sweep-docs-budget | sweep-docs-budget | measured |
 | triage-prove-failures | triage-prove-failures | measured |
