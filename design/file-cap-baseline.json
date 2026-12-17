@@ -4223,7 +4223,15 @@
   },
  {
     "path": "packages/gameright-doc/tests/test_prune.py",
-    "bytes": 10075
+    "bytes": 10117,
+    "raises": [
+      {
+        "from": 10075,
+        "to": 10117,
+        "reason": "the #946 witness loop's W4 doc forms: the prune plants take the denominated byte form, the scaffold index read spells paths as the index does",
+        "issue": "#946"
+      }
+    ]
   },
  {
     "path": "packages/gameright-doc/tests/test_roadmap.py",
@@ -4315,7 +4323,15 @@
   },
  {
     "path": "packages/gameright-doc/tests/test_scaffold.py",
-    "bytes": 19503
+    "bytes": 19515,
+    "raises": [
+      {
+        "from": 19503,
+        "to": 19515,
+        "reason": "the #946 witness loop's W4 doc forms: the prune plants take the denominated byte form, the scaffold index read spells paths as the index does",
+        "issue": "#946"
+      }
+    ]
   },
  {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/definitions.py",
@@ -5989,7 +6005,7 @@
   },
  {
     "component": "doc",
-    "bytes": 863751,
+    "bytes": 863805,
     "raises": [
       {
         "from": null,
@@ -6008,6 +6024,12 @@
         "to": 863751,
         "reason": "Issue #1007: gameright-signal's governance registration \u2014 its file-cap component's first record and the doc component's growth on the registration surfaces \u2014 and the code-map check's unplaceable class (codemap.py, codemapsync.py, test_codemap.py)",
         "issue": "#1007"
+      },
+      {
+        "from": 863751,
+        "to": 863805,
+        "reason": "the #946 witness loop's W4 doc forms: the prune plants take the denominated byte form, the scaffold index read spells paths as the index does",
+        "issue": "#946"
       }
     ]
   },

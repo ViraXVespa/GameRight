@@ -464,7 +464,7 @@ class StarterTreeTests(TreeCase):
         # them in its indexes: section instead).
         design_index = self.read("design/README.md")
         for path in sorted((self.root / "design").rglob("*.md")):
-            rel = str(path.relative_to(self.root))
+            rel = path.relative_to(self.root).as_posix()
             if rel == "design/README.md" or rel.startswith(
                 ("design/tasks/", "design/refs/", "design/changelog/")
             ):
@@ -472,7 +472,7 @@ class StarterTreeTests(TreeCase):
             self.assertIn(rel, design_index, f"{rel} carries no design index row")
         protocol_index = self.read("protocol/README.md")
         for path in sorted((self.root / "protocol").rglob("*.md")):
-            rel = str(path.relative_to(self.root))
+            rel = path.relative_to(self.root).as_posix()
             if rel == "protocol/README.md":
                 continue
             self.assertIn(rel, protocol_index, f"{rel} carries no protocol index row")
