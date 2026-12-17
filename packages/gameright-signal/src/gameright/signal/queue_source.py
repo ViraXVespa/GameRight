@@ -5,9 +5,9 @@ movement suite, \u00a79), snapshot_from_state (the plain-dict
 builder both sources share), and LiveQueueSource (one SSH read
 of the real queue on the GPU host).
 
-Split from queue_adapter.py at the desk's landing call (issue
-#952); the read model stands in queue_model.py and the differ
-in queue_adapter.py, whose docstring carries the adapter's
+Split from queue_adapter.py at its own joints; the read
+model stands in queue_model.py and the differ in
+queue_adapter.py, whose docstring carries the adapter's
 denominations whole.
 """
 
@@ -18,7 +18,7 @@ import subprocess
 import time
 
 from .queue_model import (
-    JobRecord, QueueReadError, ResultRecord, SECTIONS,
+    JobRecord, QueueConfig, QueueReadError, ResultRecord, SECTIONS,
     QueueSnapshot, StagedEntry, epoch_of)
 
 
@@ -91,14 +91,16 @@ def snapshot_from_state(state: dict, now) -> QueueSnapshot:
     return snap
 
 
-# The live read: one SSH call to the GPU host, mirroring the queue
+# The live read: one SSH call to the queue host, mirroring the queue
 # client's own routes — the queue folders' JSON records and the
-# feeder registry — emitted as one JSON document. Read-only; the
-# adapter never writes to the host.
-_LIVE_PS = r"""
+# staged registry — emitted as one JSON document. Read-only; the
+# adapter never writes to the host. The queue directory is the
+# deployment's declared fact (QueueConfig.queue_dir), rendered
+# into the script at read time; no deployment's path ships here.
+_LIVE_PS_TEMPLATE = r"""
 $ProgressPreference = 'SilentlyContinue'
 $ErrorActionPreference = 'Stop'
-$q = 'C:\Users\Vira\Muse\queue'
+$q = '__QUEUE_DIR__'
 $sections = @{ pending = $true; running = $true; done = $true; staged = $true }
 function Read-Json($path) {
   try { Get-Content -Raw -LiteralPath $path | ConvertFrom-Json }
@@ -155,34 +157,54 @@ try {
 """
 
 
-class LiveQueueSource(QueueSource):
-    """Reads the real queue on the GPU host over SSH (the same
-    route and config the queue client itself uses)."""
+def live_ps(queue_dir: str) -> str:
+    """The live read script, with the deployment's queue
+    directory rendered in (single quotes doubled \u2014 PowerShell's
+    escape inside a single-quoted string)."""
+    return _LIVE_PS_TEMPLATE.replace(
+        "__QUEUE_DIR__", queue_dir.replace("'", "''"))
 
-    def __init__(self, ssh_config: str = "/home/hatch/.ssh/config",
-                 host: str = "vira-laptop", clock=None, runner=None):
-        self._ssh_config = ssh_config
-        self._host = host
+
+class LiveQueueSource(QueueSource):
+    """Reads the real queue on the deployment's queue host over
+    SSH (the same route and config the queue client itself uses).
+    The host, the queue directory, and the ssh client config are
+    the deployment's declared facts (QueueConfig); undeclared,
+    the source cannot read and says so \u2014 a failed read, never a
+    silent empty queue."""
+
+    def __init__(self, config: QueueConfig | None = None,
+                 clock=None, runner=None):
+        self._config = config or QueueConfig()
         self._clock = clock or time.time
         self._runner = runner or subprocess.run
 
     def snapshot(self) -> QueueSnapshot:
+        config = self._config
+        if not config.host or not config.queue_dir:
+            raise QueueReadError(
+                "the live queue source has no deployment "
+                "configuration: QueueConfig.host and "
+                "QueueConfig.queue_dir must be declared")
         # One command string, as the queue client's own ssh route
         # passes it; the script rides as an EncodedCommand so no
         # quoting between here and PowerShell can mangle it.
         import base64
         encoded = base64.b64encode(
-            _LIVE_PS.encode("utf-16le")).decode("ascii")
-        cmd = ["ssh", "-F", self._ssh_config, self._host,
-               f"powershell -NoProfile -EncodedCommand {encoded}"]
+            live_ps(config.queue_dir).encode("utf-16le")).decode("ascii")
+        cmd = ["ssh"]
+        if config.ssh_config:
+            cmd += ["-F", config.ssh_config]
+        cmd += [config.host,
+                f"powershell -NoProfile -EncodedCommand {encoded}"]
         try:
             proc = self._runner(cmd, capture_output=True, text=True,
                                 timeout=120)
         except (OSError, subprocess.SubprocessError) as exc:
-            raise QueueReadError(f"ssh to {self._host} failed: {exc}")
+            raise QueueReadError(f"ssh to {config.host} failed: {exc}")
         if proc.returncode != 0:
             raise QueueReadError(
-                f"queue read on {self._host} exited {proc.returncode}: "
+                f"queue read on {config.host} exited {proc.returncode}: "
                 f"{(proc.stderr or '').strip()[:200]}")
         text = (proc.stdout or "").lstrip("﻿")
         start = text.find("{")

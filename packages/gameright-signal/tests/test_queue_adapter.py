@@ -14,10 +14,25 @@ from datetime import datetime, timedelta, timezone
 from gameright.signal.queue_adapter import (
     JOB_FAILED, JOB_FINISHED, JOB_QUEUED, JOB_REPEATING, JOB_STARTED,
     TENANT_IDLE, TENANT_VERIFICATION_ONLY, DictQueueSource,
-    LiveQueueSource, QueueAdapter, QueueReadError, classify_job,
-    snapshot_from_state, JobRecord)
+    LiveQueueSource, QueueAdapter, QueueConfig, QueueReadError,
+    classify_job, live_ps, snapshot_from_state, JobRecord)
 
 T0 = datetime(2026, 12, 17, 5, 0, tzinfo=timezone.utc)
+
+# This house's deployment, declared as configuration: the host
+# and queue directory the live source reads, the coordinator
+# that owns DepthDriver's queue work, the staged registry's
+# surface name, and the run shape this deployment counts as
+# verification. The adapter ships none of these as defaults.
+HOUSE = QueueConfig(
+    host="vira-laptop",
+    queue_dir=r"C:\Users\Vira\Muse\queue",
+    ssh_config="/home/hatch/.ssh/config",
+    queue_repo="DepthDriver",
+    sub_contacts={"DepthDriver": "DepthDriver HQ"},
+    staged_surface="feeder",
+    verification_markers=(("dd", "smoke"),),
+)
 
 
 class Clock:
@@ -89,7 +104,7 @@ class AdapterSequences(unittest.TestCase):
     def setUp(self):
         self.clock = Clock()
         self.source = DictQueueSource({}, clock=self.clock)
-        self.adapter = QueueAdapter(self.source)
+        self.adapter = QueueAdapter(self.source, config=HOUSE)
 
     def poll(self, state):
         self.clock.step()
@@ -347,8 +362,8 @@ class JournalBinding(unittest.TestCase):
 
 class Classification(unittest.TestCase):
 
-    def classify(self, **overrides):
-        return classify_job(JobRecord.from_dict(job(**overrides)))
+    def classify(self, config=HOUSE, **overrides):
+        return classify_job(JobRecord.from_dict(job(**overrides)), config)
 
     def test_explicit_field_wins(self):
         self.assertEqual(self.classify(job_class="verification"),
@@ -357,9 +372,28 @@ class Classification(unittest.TestCase):
                                        job_class="productive"),
                          "productive")
 
-    def test_smoke_dd_run_is_verification(self):
+    def test_declared_marker_run_is_verification(self):
+        # The house deployment declares (dd, smoke) as its
+        # verification marker; the shape is the deployment's fact.
         self.assertEqual(self.classify(kind="dd", args=["smoke", "--x"],
                                        issue=None), "verification")
+
+    def test_unconfigured_no_marker_is_declared(self):
+        # Shipped defaults carry no deployment's markers: the same
+        # run shape is unclassified until a deployment declares it.
+        self.assertEqual(self.classify(None, kind="dd", args=["smoke"],
+                                       issue=None), "unclassified")
+        self.assertEqual(classify_job(
+            JobRecord.from_dict(job(kind="dd", args=["smoke"],
+                                    issue=None))), "unclassified")
+
+    def test_another_deployments_markers(self):
+        other = QueueConfig(verification_markers=(("ci", "verify"),))
+        self.assertEqual(self.classify(other, kind="ci",
+                                       args=["verify", "--all"],
+                                       issue=None), "verification")
+        self.assertEqual(self.classify(other, kind="dd", args=["smoke"],
+                                       issue=None), "unclassified")
 
     def test_issue_linked_is_productive(self):
         self.assertEqual(self.classify(), "productive")
@@ -408,7 +442,8 @@ class SnapshotShapes(unittest.TestCase):
             stderr = ""
             stdout = "﻿" + json.dumps(blob)
 
-        source = LiveQueueSource(runner=lambda *a, **k: Proc(),
+        source = LiveQueueSource(config=HOUSE,
+                                 runner=lambda *a, **k: Proc(),
                                  clock=lambda: T0)
         snap = source.snapshot()
         self.assertEqual(snap.running["job-r"].started_at,
@@ -421,9 +456,29 @@ class SnapshotShapes(unittest.TestCase):
             stderr = "host unreachable"
             stdout = ""
 
-        source = LiveQueueSource(runner=lambda *a, **k: Proc())
+        source = LiveQueueSource(config=HOUSE,
+                                 runner=lambda *a, **k: Proc())
         with self.assertRaises(QueueReadError):
             source.snapshot()
+
+    def test_live_source_unconfigured_cannot_read(self):
+        # No deployment declared: the read fails as a read error
+        # naming the missing configuration — never a silent
+        # empty queue, and the runner is never invoked.
+        def runner(*a, **k):
+            raise AssertionError("runner invoked unconfigured")
+
+        source = LiveQueueSource(runner=runner)
+        with self.assertRaises(QueueReadError) as ctx:
+            source.snapshot()
+        self.assertIn("QueueConfig", str(ctx.exception))
+
+    def test_live_script_carries_the_declared_queue_dir(self):
+        script = live_ps(r"C:\Users\Vira\Muse\queue")
+        self.assertIn("$q = 'C:\\Users\\Vira\\Muse\\queue'", script)
+        other = live_ps("/srv/queue")
+        self.assertIn("$q = '/srv/queue'", other)
+        self.assertNotIn("Vira", other)
 
 
 if __name__ == "__main__":
