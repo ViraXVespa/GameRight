@@ -296,7 +296,7 @@ from .ciworkflow import (
     surface_command,
     unwired_surfaces,
 )
-from . import generate, scenarioprofile
+from . import generate, platformfact, scenarioprofile
 from .agentroutes import RouteError
 from .ciprovision import (
     provisioning_field,
@@ -859,6 +859,15 @@ def regenerate_workflows(root: Path) -> Found:
     for problem in provisioning_problems:
         if problem not in problems:
             problems.append(problem)
+    # The tree's recorded platform (issue #946): the runner
+    # denomination follows it, and a platform with no
+    # denominated runner form refuses generation here, in
+    # the same plain words, before anything is written.
+    platform = platformfact.recorded_platform(root)
+    try:
+        platformfact.runner_denomination(platform)
+    except ValueError as exc:
+        problems.append(str(exc))
     if problems:
         lines = [
             "The tree's check surfaces could not be read, so no "
@@ -872,13 +881,13 @@ def regenerate_workflows(root: Path) -> Found:
             fields={"error": "surfaces-unreadable", "surfaces": 0},
         )
     expected = [
-        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, provisioning)),
+        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, provisioning, platform)),
     ]
     if (root / AUTORENDER_WORKFLOW_REL).is_file():
         expected.append(
             (
                 AUTORENDER_WORKFLOW_REL,
-                render_autorender_workflow(__version__, form),
+                render_autorender_workflow(__version__, form, platform),
             )
         )
     if (root / SWEEP_WORKFLOW_REL).is_file():
@@ -891,7 +900,7 @@ def regenerate_workflows(root: Path) -> Found:
         expected.append(
             (
                 SWEEP_WORKFLOW_REL,
-                render_sweep_workflow(__version__, form),
+                render_sweep_workflow(__version__, form, platform),
             )
         )
     fields = {
@@ -1325,6 +1334,15 @@ def build_ci(
     for problem in provisioning_problems:
         if problem not in problems:
             problems.append(problem)
+    # The tree's recorded platform (issue #946): the runner
+    # denomination follows it, and a platform with no
+    # denominated runner form refuses generation here, in
+    # the same plain words, before anything is written.
+    platform = platformfact.recorded_platform(root)
+    try:
+        platformfact.runner_denomination(platform)
+    except ValueError as exc:
+        problems.append(str(exc))
     if problems:
         lines = [
             "The tree's check surfaces could not be read, so no workflow "
@@ -1468,13 +1486,13 @@ def build_ci(
 
     # (rel, fresh text, existing text) for each file this run manages.
     managed: list[tuple[str, str, str | None]] = [
-        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, provisioning), _read_existing(root / WORKFLOW_REL))
+        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, provisioning, platform), _read_existing(root / WORKFLOW_REL))
     ]
     if auto_render and renderable:
         managed.append(
             (
                 AUTORENDER_WORKFLOW_REL,
-                render_autorender_workflow(__version__, form),
+                render_autorender_workflow(__version__, form, platform),
                 _read_existing(root / AUTORENDER_WORKFLOW_REL),
             )
         )
@@ -1487,7 +1505,7 @@ def build_ci(
         managed.append(
             (
                 SWEEP_WORKFLOW_REL,
-                render_sweep_workflow(__version__, form),
+                render_sweep_workflow(__version__, form, platform),
                 _read_existing(root / SWEEP_WORKFLOW_REL),
             )
         )
@@ -1499,7 +1517,7 @@ def build_ci(
         managed.append(
             (
                 CLAIMS_SWEEP_WORKFLOW_REL,
-                render_claims_sweep_workflow(__version__, form),
+                render_claims_sweep_workflow(__version__, form, platform),
                 _read_existing(root / CLAIMS_SWEEP_WORKFLOW_REL),
             )
         )
@@ -1511,13 +1529,13 @@ def build_ci(
         managed.append(
             (
                 ISSUE_SORT_WORKFLOW_REL,
-                render_issue_sort_workflow(__version__, form),
+                render_issue_sort_workflow(__version__, form, platform),
                 _read_existing(root / ISSUE_SORT_WORKFLOW_REL),
             )
         )
 
     if check:
-        return _check_ci(root, managed, auto_render, renderable, fields, form, provisioning)
+        return _check_ci(root, managed, auto_render, renderable, fields, form, provisioning, platform)
 
     differing = [rel for rel, text, existing in managed if existing is not None and existing != text]
     if differing and not force:
@@ -1727,6 +1745,7 @@ def _check_ci(
     fields: dict,
     form: CiForm = None,
     provisioning=None,
+    platform: str | None = None,
 ) -> Found:
     """The drift read for ``build_ci``: every managed file, reported."""
     checks = list(managed)
@@ -1740,7 +1759,7 @@ def _check_ci(
         if existing is not None:
             if renderable:
                 checks.append(
-                    (AUTORENDER_WORKFLOW_REL, render_autorender_workflow(__version__, form), existing)
+                    (AUTORENDER_WORKFLOW_REL, render_autorender_workflow(__version__, form, platform), existing)
                 )
             else:
                 checks.append((AUTORENDER_WORKFLOW_REL, "", existing))
@@ -1881,7 +1900,7 @@ def _check_ci(
 # ---------------------------------------------------------------------------
 
 def render_autorender_workflow(
-    version: str, form: CiForm = None
+    version: str, form: CiForm = None, platform: str | None = None
 ) -> str:
     """The auto-render workflow text, as `version` generates it.
 
@@ -1938,7 +1957,7 @@ def render_autorender_workflow(
         "jobs:",
         "  autorender:",
         "    if: github.event_name == 'workflow_dispatch' || github.ref_name == github.event.repository.default_branch",
-        *_job_setup_steps(form),
+        *_job_setup_steps(form, platform=platform),
         "      - name: Re-render the generated surfaces and commit any changes back",
         "        env:",
         "          BRANCH: ${{ github.ref_name }}",
@@ -1951,7 +1970,7 @@ def render_autorender_workflow(
 
 
 def render_sweep_workflow(
-    version: str, form: CiForm = None
+    version: str, form: CiForm = None, platform: str | None = None
 ) -> str:
     """The PR-sweep workflow text, as `version` generates it
     (issue #838).
@@ -2019,7 +2038,7 @@ def render_sweep_workflow(
         "      issues: write",
         "      pull-requests: read",
         "      checks: read",
-        *_job_setup_steps(form),
+        *_job_setup_steps(form, platform=platform),
         "      - name: Sweep the open pull requests",
         "        env:",
         "          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
@@ -2029,7 +2048,7 @@ def render_sweep_workflow(
 
 
 def render_claims_sweep_workflow(
-    version: str, form: CiForm = None
+    version: str, form: CiForm = None, platform: str | None = None
 ) -> str:
     """The claims-sweep workflow text, as `version`
     generates it (issue #837).
@@ -2107,7 +2126,7 @@ def render_claims_sweep_workflow(
         "    permissions:",
         "      contents: read",
         "      issues: write",
-        *_job_setup_steps(form),
+        *_job_setup_steps(form, platform=platform),
         "      - name: Handle the claim event",
         "        env:",
         "          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
@@ -2117,7 +2136,7 @@ def render_claims_sweep_workflow(
         "    permissions:",
         "      contents: read",
         "      issues: write",
-        *_job_setup_steps(form),
+        *_job_setup_steps(form, platform=platform),
         "      - name: Sweep the claim board",
         "        env:",
         "          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
@@ -2127,7 +2146,7 @@ def render_claims_sweep_workflow(
 
 
 def render_issue_sort_workflow(
-    version: str, form: CiForm = None
+    version: str, form: CiForm = None, platform: str | None = None
 ) -> str:
     """The issue-sort workflow text, as `version`
     generates it (issue #841).
@@ -2206,7 +2225,7 @@ def render_issue_sort_workflow(
         "    permissions:",
         "      contents: read",
         "      issues: write",
-        *_job_setup_steps(form),
+        *_job_setup_steps(form, platform=platform),
         "      - name: Handle the sort event",
         "        env:",
         "          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
@@ -2216,7 +2235,7 @@ def render_issue_sort_workflow(
         "    permissions:",
         "      contents: read",
         "      issues: write",
-        *_job_setup_steps(form),
+        *_job_setup_steps(form, platform=platform),
         "      - name: Sort the issue board",
         "        env:",
         "          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
