@@ -187,7 +187,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 120527,
+    "bytes": 120541,
     "raises": [
       {
         "from": 36981,
@@ -362,6 +362,12 @@
         "to": 120527,
         "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
         "issue": "#946"
+      },
+      {
+        "from": 120527,
+        "to": 120541,
+        "reason": "issue #1009: the pr-sweep cure axis gains the settled-red trigger; statusprsweep.py carries the new leg and cure text, test_statusprsweep.py its pins, cisetup.py the widened workflow header",
+        "issue": "#1009"
       }
     ]
   },
@@ -535,7 +541,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 110014,
+    "bytes": 108583,
     "raises": [
       {
         "from": 35011,
@@ -878,12 +884,6 @@
         "to": 108583,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
-      },
-      {
-        "from": 108583,
-        "to": 110014,
-        "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
-        "issue": "#1046"
       }
     ]
   },
@@ -1093,7 +1093,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 39289,
+    "bytes": 39097,
     "raises": [
       {
         "from": 31698,
@@ -1376,12 +1376,6 @@
         "to": 39097,
         "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
         "issue": "#952"
-      },
-      {
-        "from": 39097,
-        "to": 39289,
-        "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
-        "issue": "#1046"
       }
     ]
   },
@@ -1834,18 +1828,6 @@
     "bytes": 37889
   },
  {
-    "path": "packages/gameright-core/src/gameright/core/statusfigures.py",
-    "bytes": 27635,
-    "raises": [
-      {
-        "from": null,
-        "to": 27635,
-        "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
-        "issue": "#1046"
-      }
-    ]
-  },
- {
     "path": "packages/gameright-core/src/gameright/core/statusgates.py",
     "bytes": 19976
   },
@@ -2115,7 +2097,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusprsweep.py",
-    "bytes": 28564,
+    "bytes": 30564,
     "raises": [
       {
         "from": null,
@@ -2134,6 +2116,12 @@
         "to": 28564,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 28564,
+        "to": 30564,
+        "reason": "issue #1009: the pr-sweep cure axis gains the settled-red trigger; statusprsweep.py carries the new leg and cure text, test_statusprsweep.py its pins, cisetup.py the widened workflow header",
+        "issue": "#1009"
       }
     ]
   },
@@ -2835,7 +2823,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14037,
+    "bytes": 13989,
     "raises": [
       {
         "from": 12127,
@@ -3022,12 +3010,6 @@
         "to": 13989,
         "reason": "the board-organization actors: the statusissuesort module, its witnesses, and the three commands' registry growth (issue #841)",
         "issue": "#841"
-      },
-      {
-        "from": 13989,
-        "to": 14037,
-        "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
-        "issue": "#1046"
       }
     ]
   },
@@ -3606,18 +3588,6 @@
     "bytes": 20851
   },
  {
-    "path": "packages/gameright-core/tests/test_statusfigures.py",
-    "bytes": 14786,
-    "raises": [
-      {
-        "from": null,
-        "to": 14786,
-        "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
-        "issue": "#1046"
-      }
-    ]
-  },
- {
     "path": "packages/gameright-core/tests/test_statusgates.py",
     "bytes": 15066
   },
@@ -3815,13 +3785,19 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statusprsweep.py",
-    "bytes": 17104,
+    "bytes": 20540,
     "raises": [
       {
         "from": null,
         "to": 17104,
         "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
         "issue": "#838"
+      },
+      {
+        "from": 17104,
+        "to": 20540,
+        "reason": "issue #1009: the pr-sweep cure axis gains the settled-red trigger; statusprsweep.py carries the new leg and cure text, test_statusprsweep.py its pins, cisetup.py the widened workflow header",
+        "issue": "#1009"
       }
     ]
   },
@@ -5748,6 +5724,18 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/conventions.py",
+    "bytes": 10455,
+    "raises": [
+      {
+        "from": null,
+        "to": 10455,
+        "reason": "GR #971: the successor parser's cure \u2014 a prose mention no longer manufactures a successor record, and the keyed Successor declaration line is read as the declaration text; conventions.py crosses the per-file cap on that substance, and the signal component grows by the cure and its drill/conventions tests",
+        "issue": "#971"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py",
     "bytes": 27042,
     "raises": [
@@ -5941,7 +5929,7 @@
   },
  {
     "component": "core",
-    "bytes": 4302279,
+    "bytes": 4263637,
     "raises": [
       {
         "from": null,
@@ -6065,9 +6053,9 @@
       },
       {
         "from": 4258187,
-        "to": 4302279,
-        "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
-        "issue": "#1046"
+        "to": 4263637,
+        "reason": "issue #1009: the pr-sweep cure axis gains the settled-red trigger; statusprsweep.py carries the new leg and cure text, test_statusprsweep.py its pins, cisetup.py the widened workflow header",
+        "issue": "#1009"
       }
     ]
   },
@@ -6289,7 +6277,7 @@
   },
  {
     "component": "signal",
-    "bytes": 440826,
+    "bytes": 443725,
     "raises": [
       {
         "from": null,
@@ -6320,6 +6308,12 @@
         "to": 440826,
         "reason": "The worker's face and the board's top and bottom (issue #951): the label field through the envelope, sources and adapters; the page's rework in the generator (the bottom strip, the worker face, d3-hierarchy layout) with its vendored library; the vocabulary documentation's label paragraph",
         "issue": "#951"
+      },
+      {
+        "from": 440826,
+        "to": 443725,
+        "reason": "GR #971: the successor parser's cure \u2014 a prose mention no longer manufactures a successor record, and the keyed Successor declaration line is read as the declaration text; conventions.py crosses the per-file cap on that substance, and the signal component grows by the cure and its drill/conventions tests",
+        "issue": "#971"
       }
     ]
   }

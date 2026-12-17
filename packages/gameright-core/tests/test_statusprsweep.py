@@ -6,8 +6,10 @@ client recording its acts: the zero-runs block and its
 lift, the directive leg (its message assembled from
 fragments here too — the literal directive stands
 nowhere in this file), the draft and grace exclusions,
-the cure axis and its lift, the not-ours label, the
-settings parse, and the handler's refusals. The
+the cure axis and its lift, the standing-red cure
+trigger (issue #1009) and its pins, the not-ours
+label, the settings parse, and the handler's
+refusals. The
 union-verdict pins (issue #865) drive the dual-event
 shape — one name standing in two check suites, the
 suites disagreeing — through the sweep's own read
@@ -211,6 +213,58 @@ class CureAxisTests(unittest.TestCase):
                     commits={"abc1234": commit(age_minutes=10)}, runs={"abc1234": green_runs(3)})
         self.assertEqual(sweep(gh).sweep(), [(7, "clean")])
 
+    def test_a_settled_red_unmoved_head_is_named_cure_ready(self):
+        # Issue #1009's specimen, in fixture form: the
+        # head verifies — settled and red — and has not
+        # moved past the cure window. No block stands
+        # (the head can verify itself); the cure naming
+        # carries the standing failures by name.
+        runs = [run("prove", conclusion="failure", age_minutes=80),
+                run("tests", conclusion="success", age_minutes=80)]
+        gh = FakeGh([make_pr()], commits={"abc1234": commit(age_minutes=90)},
+                    runs={"abc1234": runs})
+        outcome = sweep(gh).sweep()
+        self.assertEqual(outcome, [(7, "cure-ready")])
+        self.assertEqual(len(gh.posted), 1)
+        self.assertIn("gr-pr-sweep:cure", gh.posted[0][1])
+        self.assertIn("settled check runs stand **red**", gh.posted[0][1])
+        self.assertIn("`prove`", gh.posted[0][1])
+        self.assertEqual(gh.added, [(7, "cure-ready")])
+
+    def test_a_settled_red_but_moving_head_is_not_named(self):
+        runs = [run("prove", conclusion="failure", age_minutes=5),
+                run("tests", conclusion="success", age_minutes=5)]
+        gh = FakeGh([make_pr()], commits={"abc1234": commit(age_minutes=10)},
+                    runs={"abc1234": runs})
+        self.assertEqual(sweep(gh).sweep(), [(7, "clean")])
+        self.assertEqual(gh.posted, [])
+        self.assertEqual(gh.added, [])
+
+    def test_an_unsettled_head_is_a_wait_not_a_red_stall(self):
+        # A settled failure beside a run still in flight
+        # reads unsettled under the union verdict — a
+        # wait, not a colour — so no stall is named over
+        # it however old the head stands.
+        runs = [run("prove", conclusion="failure", age_minutes=80),
+                run("tests", conclusion=None, status="in_progress",
+                    age_minutes=80)]
+        gh = FakeGh([make_pr()], commits={"abc1234": commit(age_minutes=90)},
+                    runs={"abc1234": runs})
+        self.assertEqual(sweep(gh).sweep(), [(7, "clean")])
+        self.assertEqual(gh.posted, [])
+
+    def test_a_red_head_that_moves_lifts_the_cure_naming(self):
+        cure = {"user": {"type": "Bot"},
+                "body": statusprsweep.marker("cure", head="old5678",
+                                             moved=stamp(NOW - timedelta(hours=3)))}
+        runs = [run("prove", conclusion="failure", age_minutes=5)]
+        gh = FakeGh([make_pr(labels=("cure-ready",))],
+                    commits={"abc1234": commit(age_minutes=5)},
+                    runs={"abc1234": runs},
+                    comments={7: [cure]})
+        self.assertEqual(sweep(gh).sweep(), [(7, "cure-lifted")])
+        self.assertEqual(gh.removed, [(7, "cure-ready")])
+
     def test_a_moved_head_lifts_the_cure_naming(self):
         cure = {"user": {"type": "Bot"},
                 "body": statusprsweep.marker("cure", head="old5678",
@@ -248,21 +302,32 @@ class UnionVerdictTests(unittest.TestCase):
         gh = FakeGh([make_pr(labels=("ci-suppressed",))],
                     commits={"abc1234": commit()}, runs={"abc1234": runs},
                     comments={7: [self.standing_block()]})
-        self.assertEqual(sweep(gh).sweep(), [(7, "block-held")])
-        self.assertEqual(gh.posted, [])
+        # The block holds — the contested head never
+        # lifts it — and the cure axis composes beside
+        # it: the head also stands settled-red and
+        # unmoved past the cure window (issue #1009),
+        # so it is named cure-ready in the same pass.
+        # The block itself is not reposted.
+        self.assertEqual(sweep(gh).sweep(), [(7, "block-held+cure-ready")])
+        self.assertEqual(len(gh.posted), 1)
+        self.assertIn("gr-pr-sweep:cure", gh.posted[0][1])
         self.assertEqual(gh.removed, [])
 
     def test_a_contested_head_without_a_block_is_no_finding(self):
-        # Red is the merge gate's business: the sweep
-        # posts nothing and labels nothing over a head
-        # that verifies — even one that verifies red.
+        # Red in motion is the merge gate's business:
+        # the sweep posts nothing and labels nothing over
+        # a head that verifies — even one that verifies
+        # red — while the head is still moving (inside
+        # the cure window). Standing red past that window
+        # is the cure axis's stall (issue #1009), pinned
+        # in CureAxisTests below.
         runs = [
             run("tests", conclusion="failure", age_minutes=10,
                 suite=101, run_id=1),
             run("tests", conclusion="success", age_minutes=9,
                 suite=202, run_id=2),
         ]
-        gh = FakeGh([make_pr()], commits={"abc1234": commit()},
+        gh = FakeGh([make_pr()], commits={"abc1234": commit(age_minutes=10)},
                     runs={"abc1234": runs})
         self.assertEqual(sweep(gh).sweep(), [(7, "clean")])
         self.assertEqual(gh.posted, [])

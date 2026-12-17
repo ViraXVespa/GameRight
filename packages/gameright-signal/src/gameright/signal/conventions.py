@@ -162,11 +162,32 @@ class Successor:
         return self.terminal or not self.missing
 
 
+def _keyed_declaration(text: str) -> str:
+    """The declaration carried as its own keyed line —
+    "**Successor declaration (§4.2):** <the declaration>" — the
+    house's written form on real faces. The parenthetical suffix
+    keeps the line outside the field grammar, so it is read here:
+    the value after the key's colon is the declaration text."""
+    for line in text.splitlines():
+        stripped = line.strip().lstrip("-* ").replace("**", "")
+        if stripped.lower().startswith("successor declaration") and ":" in stripped:
+            return stripped.split(":", 1)[1].strip()
+    return ""
+
+
 def parse_successor(text: str) -> Successor | None:
     block = find_block(text, "successor declaration", "successor:")
     fields = parse_fields(block or text)
     raw = fields.get("successor", "")
-    if not raw and "successor" not in (block or text).lower():
+    if not raw:
+        raw = _keyed_declaration(block or text)
+    if not raw and not block:
+        # No Successor field and no declaration block: the word in
+        # prose is not a declaration, and no record stands (the
+        # handover drill's find, #971 — a prose mention once
+        # manufactured an empty record here, the brief rendered it
+        # as a dangling "successor: ()" line, and the finish gate
+        # reported a declaration that was never made).
         return None
     if raw.lower().startswith("none"):
         return Successor(terminal=True)
