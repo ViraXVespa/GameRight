@@ -1321,19 +1321,25 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/routedecl.py",
-    "bytes": 11431,
+    "bytes": 15707,
     "raises": [
       {
         "from": null,
         "to": 11431,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 11431,
+        "to": 15707,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the declaration reader gains the skills fact — the placement record, its validation in plain words, and the fact's place in the profile grammar beside the operator fact",
+        "issue": "#947"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/routedrift.py",
-    "bytes": 15104,
+    "bytes": 16496,
     "raises": [
       {
         "from": null,
@@ -1346,12 +1352,18 @@
         "to": 15104,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 15104,
+        "to": 16496,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the drift read judges placed skills — a stale or edited placement as drifted, a missing one by name, a removed profile's placements as leftovers",
+        "issue": "#947"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/routegen.py",
-    "bytes": 41589,
+    "bytes": 44127,
     "raises": [
       {
         "from": null,
@@ -1364,6 +1376,12 @@
         "to": 41589,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 41589,
+        "to": 44127,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the shipped examples gain skills placements and the claude profile, the declaration writer renders the skills fact, and the profile setup doc gains the placed-skills section",
+        "issue": "#947"
       }
     ]
   },
@@ -1465,7 +1483,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 150221,
+    "bytes": 150934,
     "raises": [
       {
         "from": 110355,
@@ -1556,6 +1574,12 @@
         "to": 150221,
         "reason": "the platform module (platformfact.py), its starter/record wiring and the platform tests' full-surface guard, issue #946's first act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
+      },
+      {
+        "from": 150221,
+        "to": 150934,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the starter's rendered set gains the profiles' placed skills, and a placement conflict fails the lay-down naming the profiles and the path",
+        "issue": "#947"
       }
     ]
   },
@@ -2927,14 +2951,20 @@
   },
  {
   "path": "packages/gameright-core/tests/test_routedrift.py",
-  "bytes": 15667,
+  "bytes": 16324,
   "raises": [
    {
     "from": null,
     "to": 15667,
     "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
     "issue": "#557"
-   }
+   },
+      {
+        "from": 15667,
+        "to": 16324,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the drift pins move with the placements — a clean tree's current count and a removed profile's leftover count now include its placed skills",
+        "issue": "#947"
+      }
   ]
  },
  {
@@ -2982,6 +3012,18 @@
         "to": 22856,
         "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
         "issue": "#856"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_skillplace.py",
+    "bytes": 12438,
+    "raises": [
+      {
+        "from": null,
+        "to": 12438,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the placement suite — the declaration's parse and refusals, the rendering and its route-variant forms, the starter's lay-down, and the drift read of placed skills",
+        "issue": "#947"
       }
     ]
   },
@@ -5075,7 +5117,7 @@
   },
  {
     "component": "core",
-    "bytes": 4144202,
+    "bytes": 4177479,
     "raises": [
       {
         "from": null,
@@ -5118,6 +5160,12 @@
         "to": 4144202,
         "reason": "the platform module (platformfact.py), its starter/record wiring and the platform tests' full-surface guard, issue #946's first act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
+      },
+      {
+        "from": 4144202,
+        "to": 4177479,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the placement build's core growth — the new skillplace module and its suite, the skills fact, the generation and lay-down wiring, and the drift read's placement surfaces",
+        "issue": "#947"
       }
     ]
   },
