@@ -24,8 +24,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from gameright.core import cli, scenarioprofile, skills
 from gameright.core.found import _git
+from gameright.core.registry import GROUP_NAMES, load_registry
 from gameright.core.starter import build_starter
 from gameright.core.statuspacket import build_packet
+
+
+def _full_surface() -> bool:
+    """Every built-in toolset installed (the full-install CI
+    job): the starter itself refuses without the doc
+    toolset, so the end-to-end witness stands only there —
+    the step-7 independence legs run each package's suite
+    alone (the convention test_cli's guard states)."""
+    groups = {c.group for c in load_registry().commands()}
+    return set(GROUP_NAMES) <= groups
+
+
+requires_full_surface = unittest.skipUnless(
+    _full_surface(), "needs every toolset installed (full-install job)"
+)
 
 
 def make_tree(files):
@@ -226,6 +242,7 @@ class InstructionPostureTests(unittest.TestCase):
         self.assertEqual(skills.posture_heading("write-tests", root), [])
 
 
+@requires_full_surface
 class NoneTreeEndToEndTests(unittest.TestCase):
     """The issue's named witness: a tree with the toggle
     off runs its local surfaces end to end with every
