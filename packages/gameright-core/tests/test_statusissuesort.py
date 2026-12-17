@@ -18,7 +18,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from gameright.core import definitions, statusrows
+from gameright.core import definitions, mcp, statusrows
 from gameright.core import statusissuesort as sort_mod
 from gameright.core.cli import Context
 from gameright.core.contract import Reporter
@@ -572,6 +572,30 @@ class HandlerTests(unittest.TestCase):
                 SimpleNamespace(**base), {"GITHUB_TOKEN": "t"},
             )
             self.assertEqual(fields["error"], "unknown-desk")
+
+
+class RegistrationTests(unittest.TestCase):
+    def test_all_three_commands_register_as_writes(self):
+        registry = Registry()
+        definitions.register(registry)
+        sort_cmd = registry.get("status", "issue-sort")
+        self.assertEqual(
+            sort_cmd.handler,
+            "gameright.core.statusissuesort:issue_sort",
+        )
+        event = registry.get("status", "issue-event")
+        self.assertEqual(
+            event.handler,
+            "gameright.core.statusissuesort:issue_event",
+        )
+        route = registry.get("status", "issue-route")
+        self.assertEqual(
+            route.handler,
+            "gameright.core.statusissuesort:issue_route",
+        )
+        self.assertEqual(mcp.ACCESS["status issue-sort"], "write")
+        self.assertEqual(mcp.ACCESS["status issue-event"], "write")
+        self.assertEqual(mcp.ACCESS["status issue-route"], "write")
 
 
 if __name__ == "__main__":

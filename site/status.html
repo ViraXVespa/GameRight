@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 158 commands · sha256: 022d367f8f51503e2c5a9736d73e2fb62f005ee0fd523e255847fae95b3fc4a1 -->
+<!-- producer: gameright 0.3.2 · registry: 161 commands · sha256: 916480bb57cd398a5496e8f1bcdb7761db23aca736db618da812b543fefd76bc -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -200,6 +200,36 @@ RESULT INFO group=status</pre>
 <p>Cross-check the watched repos&#x27; roadmap gauges: each repo&#x27;s committed roadmap-badge.json against the packet&#x27;s recomputed figures — a divergence is named with both figures, failing the run; an unreadable badge leaves the gauge UNMEASURED. Reads only.</p>
 <p class="label">What it produces</p>
 <p>The roadmap gauges cross-checked at read time: each watched repo&#x27;s committed roadmap-badge.json read through the same transport as its roadmap in the same run and compared against the packet&#x27;s recomputed figures — a divergence named with both figures and failing the run, a badge that cannot be read leaving the gauge UNMEASURED with its reason, never a stale figure carried as current — and every configured checkout named with its measured state (missing, unversioned, current, behind with the commit count, ahead, diverged, or unmeasured with its reason), whatever the read mode, writing nothing and moving no watermark.</p>
+<p class="label">Who it is for</p>
+<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-status-issue-event" data-command="status issue-event">
+<h3><code>gameright status issue-event</code></h3>
+<p>Handle one board event (GITHUB_EVENT_PATH / GITHUB_EVENT_NAME): an issue opened or edited, or a comment created, gets the sorter&#x27;s per-issue pass; anything else is ignored, its reason named. Settings: .github/issue-sort.yml; acts through the GitHub API (GITHUB_TOKEN).</p>
+<p class="label">What it produces</p>
+<p>The sorter&#x27;s per-issue pass aimed by one board event, read from the payload the runner hands it: an issue opened or edited, or a comment created — a comment can carry the record — gets the pass; a bot&#x27;s comment, a pull-request event and an unhandled event perform no act, and the run&#x27;s outcome names the reason, so the event stream&#x27;s noise costs the board nothing.</p>
+<p class="label">Who it is for</p>
+<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-status-issue-route" data-command="status issue-route">
+<h3><code>gameright status issue-route</code></h3>
+<p>Route a batch selected on the derived axes (--row, --door, --state, --desk, --needs) to a desk (--to-desk): the membership prints first, and only --execute posts the /route statement and moves the desk: label. Settings: .github/issue-sort.yml; acts through the GitHub API (GITHUB_TOKEN).</p>
+<p class="label">What it produces</p>
+<p>A batch of issues selected on the derived axes — row (the derivation record first, the cache label second, a disagreement named as a stale cache, the derivation winning), door (the tree&#x27;s routes join), state (the consolidated vocabulary derived from the labels, never itself a label), desk, needs — its membership printed first, and only under --execute routed: the /route statement posted in the claims grammar&#x27;s form and the desk: label moved to the destination in the same act, the destinations validated against the settings&#x27; desk vocabulary where one is declared. Exceptions and underived records under a row selection are named, never silently routed.</p>
+<p class="label">Who it is for</p>
+<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-status-issue-sort" data-command="status issue-sort">
+<h3><code>gameright status issue-sort</code></h3>
+<p>Sort a repo&#x27;s open issues once, judging each through the rows check&#x27;s own read: the row: label cache reconciled to the derivation record, the settings&#x27; default desk applied where no desk stands, each act and the suggested row named in a sort comment. Settings: .github/issue-sort.yml; acts through the GitHub API (GITHUB_TOKEN).</p>
+<p class="label">What it produces</p>
+<p>A repo&#x27;s open issues sorted once, every act judged through the rows check&#x27;s own read, so the actor can never disagree with the check about what an issue needs: the row: label cache reconciled to each issue&#x27;s derivation record — a record standing without its label labelled, a disagreeing label relabelled to the record (dropped where the record says none), a multi-label issue trimmed to the record&#x27;s row — only where the record&#x27;s row is declared in the board&#x27;s own code-map vocabulary, an undeclared row named on the issue and never labelled; the settings&#x27; default desk applied where no desk: label stands and named as a default; and what only a person cures named in a marker-carrying sort comment, with the suggested row where one derives — from the settings&#x27; template defaults keyed by a standing label, else from the code-map ownership of the files the body names — a suggestion, never the record. A repeat pass over an unchanged issue posts nothing, and --dry-run changes nothing at all.</p>
 <p class="label">Who it is for</p>
 <p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
 <p class="label">Try it</p>
