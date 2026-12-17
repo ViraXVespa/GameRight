@@ -541,7 +541,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 108583,
+    "bytes": 109884,
     "raises": [
       {
         "from": 35011,
@@ -884,6 +884,12 @@
         "to": 108583,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 108583,
+        "to": 109884,
+        "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
+        "issue": "#1046"
       }
     ]
   },
@@ -1093,7 +1099,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 39097,
+    "bytes": 39289,
     "raises": [
       {
         "from": 31698,
@@ -1376,6 +1382,12 @@
         "to": 39097,
         "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
         "issue": "#952"
+      },
+      {
+        "from": 39097,
+        "to": 39289,
+        "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
+        "issue": "#1046"
       }
     ]
   },
@@ -1828,6 +1840,18 @@
     "bytes": 37889
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/statusfigures.py",
+    "bytes": 27635,
+    "raises": [
+      {
+        "from": null,
+        "to": 27635,
+        "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
+        "issue": "#1046"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/statusgates.py",
     "bytes": 19976
   },
@@ -1959,7 +1983,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 145330,
+    "bytes": 145937,
     "raises": [
       {
         "from": 98532,
@@ -2080,6 +2104,12 @@
         "to": 145330,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 145330,
+        "to": 145937,
+        "reason": "status figures-check: the about-budget payment \u2014 contract budget constants, the statuspacket ledger paragraph, and the budget pins in the closure, scripture and cli tests",
+        "issue": "#1046"
       }
     ]
   },
@@ -2745,7 +2775,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 14983,
+    "bytes": 15028,
     "raises": [
       {
         "from": 13633,
@@ -2788,6 +2818,12 @@
         "to": 14983,
         "reason": "the #946 witness loop's W3 find: the CLI's console streams denominated UTF-8 at the entry, with its hostile-code-page witness",
         "issue": "#946"
+      },
+      {
+        "from": 14983,
+        "to": 15028,
+        "reason": "status figures-check: the about-budget payment \u2014 contract budget constants, the statuspacket ledger paragraph, and the budget pins in the closure, scripture and cli tests",
+        "issue": "#1046"
       }
     ]
   },
@@ -2823,7 +2859,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 13989,
+    "bytes": 14037,
     "raises": [
       {
         "from": 12127,
@@ -3010,6 +3046,12 @@
         "to": 13989,
         "reason": "the board-organization actors: the statusissuesort module, its witnesses, and the three commands' registry growth (issue #841)",
         "issue": "#841"
+      },
+      {
+        "from": 13989,
+        "to": 14037,
+        "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
+        "issue": "#1046"
       }
     ]
   },
@@ -3588,6 +3630,18 @@
     "bytes": 20851
   },
  {
+    "path": "packages/gameright-core/tests/test_statusfigures.py",
+    "bytes": 14786,
+    "raises": [
+      {
+        "from": null,
+        "to": 14786,
+        "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
+        "issue": "#1046"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/tests/test_statusgates.py",
     "bytes": 15066
   },
@@ -3849,7 +3903,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statusscripture.py",
-    "bytes": 12291,
+    "bytes": 12356,
     "raises": [
       {
         "from": null,
@@ -3874,6 +3928,12 @@
         "to": 12291,
         "reason": "the about-budget payment's pin growth in the two test files (issue #841)",
         "issue": "#841"
+      },
+      {
+        "from": 12291,
+        "to": 12356,
+        "reason": "status figures-check: the about-budget payment \u2014 contract budget constants, the statuspacket ledger paragraph, and the budget pins in the closure, scripture and cli tests",
+        "issue": "#1046"
       }
     ]
   },
@@ -5941,7 +6001,7 @@
   },
  {
     "component": "core",
-    "bytes": 4263637,
+    "bytes": 4308525,
     "raises": [
       {
         "from": null,
@@ -6068,6 +6128,18 @@
         "to": 4263637,
         "reason": "issue #1009: the pr-sweep cure axis gains the settled-red trigger; statusprsweep.py carries the new leg and cure text, test_statusprsweep.py its pins, cisetup.py the widened workflow header",
         "issue": "#1009"
+      },
+      {
+        "from": 4263637,
+        "to": 4307729,
+        "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
+        "issue": "#1046"
+      },
+      {
+        "from": 4307729,
+        "to": 4308525,
+        "reason": "status figures-check: the about-budget payment \u2014 contract budget constants, the statuspacket ledger paragraph, and the budget pins in the closure, scripture and cli tests",
+        "issue": "#1046"
       }
     ]
   },
@@ -6199,7 +6271,7 @@
   },
  {
     "component": "look",
-    "bytes": 93416,
+    "bytes": 93473,
     "raises": [
       {
         "from": null,
@@ -6218,6 +6290,12 @@
         "to": 93416,
         "reason": "the #946 witness loop's W4 tail, class W4-L1: the look default-root pair restores the working directory before the temporary tree is deleted",
         "issue": "#946"
+      },
+      {
+        "from": 93416,
+        "to": 93473,
+        "reason": "status figures-check: the about-budget payment \u2014 contract budget constants, the statuspacket ledger paragraph, and the budget pins in the closure, scripture and cli tests",
+        "issue": "#1046"
       }
     ]
   },

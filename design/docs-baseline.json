@@ -1007,7 +1007,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 121387,
+    "bytes": 124203,
     "raises": [
       {
         "from": 63392,
@@ -1164,6 +1164,12 @@
         "to": 121387,
         "reason": "the offline posture: docs/status.md states the posture at the packet's tool section",
         "issue": "#948"
+      },
+      {
+        "from": 121387,
+        "to": 124203,
+        "reason": "status figures-check: the figures-check section in docs/status.md",
+        "issue": "#1046"
       }
     ]
   },
@@ -1253,7 +1259,7 @@
   },
  {
     "component": "guides",
-    "bytes": 647361,
+    "bytes": 650172,
     "raises": [
       {
         "from": null,
@@ -1344,6 +1350,12 @@
         "to": 647361,
         "reason": "README names the tenth distribution: the gameright-signal table row and the corrected count lines; docs index gains the signal entry",
         "issue": "#1022"
+      },
+      {
+        "from": 647361,
+        "to": 650172,
+        "reason": "status figures-check: the figures-check section in docs/status.md",
+        "issue": "#1046"
       }
     ]
   },
