@@ -12,7 +12,9 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal.envelope import make_event  # noqa: E402
-from gameright.signal.journal import JsonlJournal, SqliteJournal, TokenStore  # noqa: E402
+from gameright.signal.journal import SqliteJournal  # noqa: E402
+from gameright.signal.journal_jsonl import JsonlJournal  # noqa: E402
+from gameright.signal.tokens import TokenStore  # noqa: E402
 
 
 def event(i: int, ingress: str = "test"):

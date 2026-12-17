@@ -33,7 +33,8 @@ from pathlib import Path
 from gameright.core.found import Found
 
 from .envelope import make_event
-from .journal import SqliteJournal, TokenStore
+from .journal import SqliteJournal
+from .tokens import TokenStore
 
 SETUP_STEPS = [
     "gameright signal setup --root <deployment-dir> --repos owner/repo[,owner/repo...] [--agent NAME ...]",

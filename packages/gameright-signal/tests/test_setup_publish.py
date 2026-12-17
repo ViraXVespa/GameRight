@@ -17,7 +17,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from gameright.signal.journal import SqliteJournal, TokenStore, open_journal  # noqa: E402
+from gameright.signal.journal import SqliteJournal, open_journal  # noqa: E402
+from gameright.signal.tokens import TokenStore  # noqa: E402
 from gameright.signal.publish import make_handler, publish_event  # noqa: E402
 from gameright.signal.setup import load_deployment, run_setup  # noqa: E402
 

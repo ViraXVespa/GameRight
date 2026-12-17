@@ -18,11 +18,13 @@ from .census import run_census
 from .envelope import make_event
 from .finish import generate_handover
 from .githubadapter import AdapterConfig
-from .journal import TokenStore, open_journal
+from .journal import open_journal
+from .tokens import TokenStore
 from .metrics import compute_measures, render_measures
 from .publish import publish_event, serve
 from .setup import SETUP_STEPS, load_deployment, run_setup
-from .sources import FileGates, GhGitHubSource
+from .sources import FileGates
+from .sources_live import GhGitHubSource
 
 
 def _emit(ctx, found: Found) -> tuple[str, dict]:

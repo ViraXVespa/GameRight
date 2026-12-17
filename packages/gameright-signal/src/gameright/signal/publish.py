@@ -31,8 +31,10 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .envelope import Event
-from .githubadapter import AdapterConfig, events_from_webhook
-from .journal import TokenStore, open_journal
+from .githubadapter import AdapterConfig
+from .github_webhook import events_from_webhook
+from .journal import open_journal
+from .tokens import TokenStore
 
 
 def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: AdapterConfig | None = None):

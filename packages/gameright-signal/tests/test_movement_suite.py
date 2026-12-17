@@ -359,7 +359,8 @@ def test_item8_duplicate_intake_fires_once(tmp_path):
         "comment": {"id": 555, "body": "a ruling", "created_at": "2026-12-17T12:01:00Z",
                     "user": {"login": "ViraXVespa"}},
     }
-    from gameright.signal.githubadapter import AdapterConfig, events_from_webhook
+    from gameright.signal.githubadapter import AdapterConfig
+    from gameright.signal.github_webhook import events_from_webhook
 
     world.ingest(events_from_webhook(AdapterConfig(repos=(R,)), "issue_comment", payload,
                                      observed_at=world.now))
@@ -473,7 +474,7 @@ def test_item10_concurrent_ingress(tmp_path):
     import threading
     from http.server import ThreadingHTTPServer
 
-    from gameright.signal.journal import TokenStore
+    from gameright.signal.tokens import TokenStore
     from gameright.signal.publish import make_handler, publish_event
 
     tokens = TokenStore(tmp_path / "tokens.json")
