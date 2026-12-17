@@ -19,6 +19,13 @@ The floor is GENERATED, never hand-written:
   with no honest capture carries a plain-words "produces" line in
   the framing instead; a command with neither fails the build.
 
+The site also carries the signaling demo (issue #953) under
+``signaling/``: a simple page rendering the signaling journal's
+live movements across the three repos, generated from the journal
+export of record at ``tools/showcase/signaling-journal.jsonl``
+(see ``tools/signaling_demo_feed.py``). It is a demo surface, not
+the plan's §6 overview, which stays scrapped.
+
 Validation is part of generation: every catalog command must be
 framed (an example or a produces line) and every framing key must
 name a real command, so a registry change cannot land without its
@@ -273,9 +280,21 @@ def _esc(text: str) -> str:
     return html.escape(text, quote=True)
 
 
-def _page(title: str, body: str, stamp: dict | None = None) -> str:
+def _page(
+    title: str,
+    body: str,
+    stamp: dict | None = None,
+    *,
+    stylesheet: str | None = "style.css",
+    head_extra: str = "",
+) -> str:
     stamp_comment = (
         f"<!-- producer: {stamp_text(stamp)} -->\n" if stamp is not None else ""
+    )
+    link = (
+        f'<link rel="stylesheet" href="{stylesheet}">\n'
+        if stylesheet is not None
+        else ""
     )
     return (
         "<!DOCTYPE html>\n"
@@ -283,7 +302,7 @@ def _page(title: str, body: str, stamp: dict | None = None) -> str:
         '<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f"<title>{_esc(title)}</title>\n"
-        '<link rel="stylesheet" href="style.css">\n</head>\n<body>\n'
+        f"{link}{head_extra}</head>\n<body>\n"
         f"{body}\n</body>\n</html>\n"
     )
 
@@ -362,6 +381,7 @@ def render_site(
     examples: dict[str, str],
     version: str,
     stamp: dict | None = None,
+    journal: list[dict] | None = None,
 ) -> dict[str, str]:
     """{relative path: content} for the whole site, deterministically."""
     departments = framing["departments"]
@@ -467,7 +487,392 @@ def render_site(
     )
     files["style.css"] = STYLE_CSS
     files[".nojekyll"] = ""
+    # The signaling demo (issue #953): the page and its feed, under
+    # signaling/ so the floor's own pages are untouched.
+    files["signaling/index.html"] = _signaling_page(stamp)
+    files["signaling/movements.json"] = _signaling_feed(list(journal or []))
     return files
+
+
+# --------------------------------------------------------------------------
+# the signaling demo (issue #953)
+# --------------------------------------------------------------------------
+#
+# A simple Pages surface that renders the signaling journal's live
+# movements across the three repos — what is moving, where, and
+# what is waiting — so the Author can watch the coordination work
+# as the build lands. It is deliberately NOT the plan's §6
+# overview (scrapped): no scene, no graph, one column of movement
+# lines, phone-first.
+#
+# The page consumes journal events in the plan §3.6 envelope and
+# nothing else; the envelope is the contract between this page and
+# the prototype's journal (issue #952), which never share code.
+# The journal export of record lives at
+# tools/showcase/signaling-journal.jsonl — until the prototype's
+# journal exports its own stream, tools/signaling_demo_feed.py
+# builds the export from live GitHub reads. The generator renders
+# the export into signaling/movements.json beside the page;
+# regeneration is the only way either file changes.
+#
+# Discipline the page is built under (plan §3.7/§4.5): every line
+# carries its provenance and source time; current state is
+# resolved live from GitHub when the page renders, never read
+# from a maintained copy; a stale feed renders as stale, visibly.
+
+SIGNALING_JOURNAL_PATH = Path("tools") / "showcase" / "signaling-journal.jsonl"
+
+ENVELOPE_FIELDS = (
+    "event_id",
+    "type",
+    "occurred_at",
+    "observed_at",
+    "provenance",
+    "ingress",
+    "sub_contact",
+    "worker",
+    "repo",
+    "refs",
+    "summary",
+    "source_hash",
+)
+
+
+def load_journal(root: Path) -> tuple[list[dict], list[str]]:
+    """The journal export of record, validated against the §3.6
+    envelope. A missing export is an empty journal (the demo
+    renders its empty state); a malformed line is a build problem
+    that names its line — the page never renders a half-read
+    envelope as if it were whole."""
+    path = root / SIGNALING_JOURNAL_PATH
+    if not path.is_file():
+        return [], []
+    events: list[dict] = []
+    problems: list[str] = []
+    for lineno, line in enumerate(
+        path.read_text(encoding="utf-8").splitlines(), start=1
+    ):
+        if not line.strip():
+            continue
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            problems.append(
+                f"signaling journal line {lineno} is not JSON — the "
+                "export is malformed; regenerate it"
+            )
+            continue
+        if not isinstance(event, dict):
+            problems.append(
+                f"signaling journal line {lineno} is not an event object"
+            )
+            continue
+        missing = [field for field in ENVELOPE_FIELDS if field not in event]
+        if missing:
+            problems.append(
+                f"signaling journal line {lineno} lacks envelope "
+                f"field(s): {', '.join(missing)}"
+            )
+            continue
+        if not isinstance(event["refs"], list):
+            problems.append(
+                f"signaling journal line {lineno} carries refs that "
+                "are not a list"
+            )
+            continue
+        events.append(event)
+    events.sort(key=lambda e: (str(e["occurred_at"]), str(e["event_id"])))
+    return events, problems
+
+
+def _signaling_feed(events: list[dict]) -> str:
+    """The feed the demo page fetches: the journal events, in
+    journal order, under the export's own as-of time — the newest
+    observed_at the export carries, so the page can show the
+    feed's age from the feed itself."""
+    exported_at = max((str(e["observed_at"]) for e in events), default=None)
+    feed = {
+        "envelope": "signaling-journal/1",
+        "exported_at": exported_at,
+        "events": events,
+    }
+    return json.dumps(feed, indent=1, sort_keys=True) + "\n"
+
+
+SIGNALING_CSS = """\
+:root {
+  --ink: #1c2333; --muted: #5a6478; --paper: #f7f5f0; --card: #ffffff;
+  --line: #ddd6c8; --move: #1e7d32; --wait: #9a6200; --waitbg: #fdf3d8;
+  --bad: #8c1d18; --merged: #5b4bc4;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 16px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--ink); background: var(--paper);
+}
+.sig-head, .sig-main, .sig-foot { max-width: 620px; margin: 0 auto; padding: 0 16px; }
+.sig-head { padding-top: 20px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+.sub { color: var(--muted); margin: 0 0 8px; }
+.feedline, .liveline { font-size: 13px; color: var(--muted); margin: 0; }
+.stale {
+  max-width: 588px; margin: 12px auto 0; padding: 10px 16px;
+  background: var(--bad); color: #fff; font-weight: 600; border-radius: 6px;
+}
+h2 {
+  font-size: 15px; text-transform: uppercase; letter-spacing: .06em;
+  margin: 22px 0 8px;
+}
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; }
+.dot-move { background: var(--move); }
+.dot-wait { background: var(--wait); }
+ul.items, ol.stream { list-style: none; margin: 0; padding: 0; }
+.items li, .stream li {
+  background: var(--card); border: 1px solid var(--line);
+  border-left: 3px solid var(--line); border-radius: 6px;
+  padding: 8px 10px; margin: 0 0 8px;
+}
+.items li.move { border-left-color: var(--move); }
+.items li.wait { border-left-color: var(--wait); background: var(--waitbg); }
+.stream li.landed { opacity: .72; }
+.repo {
+  font-size: 11px; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--muted); margin-right: 6px;
+}
+.when { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.sum { display: block; margin: 2px 0; }
+.meta { font-size: 12px; color: var(--muted); }
+.meta a { color: inherit; }
+.chip {
+  display: inline-block; font-size: 11px; border: 1px solid var(--line);
+  border-radius: 999px; padding: 0 7px; margin-left: 6px; background: var(--paper);
+}
+.chip.live-open { color: var(--move); border-color: var(--move); }
+.chip.live-closed { color: var(--bad); border-color: var(--bad); }
+.chip.live-merged { color: var(--merged); border-color: var(--merged); }
+.none { color: var(--muted); }
+.sig-foot { color: var(--muted); font-size: 13px; padding-bottom: 28px; }
+a { color: #2456a6; }
+"""
+
+SIGNALING_BODY = """\
+<header class="sig-head">
+<h1>Signaling — live movement</h1>
+<p class="sub">The coordination journal across DepthDriver, WhatDwellsBelow
+and GameRight: what is moving, where, and what is waiting.</p>
+<p id="feedline" class="feedline">reading the journal…</p>
+<p id="liveline" class="liveline"></p>
+</header>
+<div id="stale" class="stale" hidden></div>
+<main class="sig-main">
+<section>
+<h2><span class="dot dot-move"></span>Moving now</h2>
+<ul id="moving" class="items"></ul>
+<p id="moving-none" class="none" hidden>Nothing in flight in the current export.</p>
+</section>
+<section>
+<h2><span class="dot dot-wait"></span>Waiting</h2>
+<ul id="waiting" class="items"></ul>
+<p id="waiting-none" class="none" hidden>Nothing is waiting.</p>
+</section>
+<section>
+<h2>Latest movements</h2>
+<ol id="stream" class="stream"></ol>
+</section>
+</main>
+<footer class="sig-foot">
+<p>Every line is a journal fact with its provenance and source time; the
+state chips are resolved live from GitHub when this page renders, and a
+line whose live read fails stands on the journal's record with its
+as-of time. Waiting is a position, not a mood: an item waits when its
+latest movement is a wait — staged for a channel, green at the merge
+slot, gated, stalled, or past its declared expectation.</p>
+</footer>
+<script>
+"use strict";
+// The classification is the demo's denomination of the signal
+// catalogue (plan §5): an item's position is its latest movement.
+const MOVING = new Set(["claim_taken", "worker_started", "pr_opened",
+  "pr_updated", "job_started", "issue_opened", "issue_reopened",
+  "author_commented"]);
+const WAITING = new Set(["job_queued", "pr_green", "pr_ci_red",
+  "pr_conflicted", "gate_changed", "question_deadline", "stall",
+  "worker_died", "flag_raised", "duplicate_detected",
+  "proofless_closure", "system_unhealthy"]);
+const TERMINAL = new Set(["pr_merged", "pr_closed", "worker_finished",
+  "job_finished", "job_failed", "issue_closed"]);
+const OWNER = "ViraXVespa";
+const STALE_MS = 60 * 60 * 1000;
+const TZ = "America/Chicago";
+const fmtTime = new Intl.DateTimeFormat("en-US", { timeZone: TZ,
+  hour: "2-digit", minute: "2-digit", hour12: false });
+const fmtDay = new Intl.DateTimeFormat("en-US", { timeZone: TZ,
+  month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
+  hour12: false });
+
+function ago(iso, now) {
+  const ms = Math.max(0, now - Date.parse(iso));
+  const min = Math.floor(ms / 60000);
+  if (min < 1) return "just now";
+  if (min < 60) return min + "m ago";
+  const h = Math.floor(min / 60);
+  if (h < 24) return h + "h " + (min % 60) + "m ago";
+  return Math.floor(h / 24) + "d ago";
+}
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
+}
+function primaryRef(e) { return (e.refs && e.refs[0]) || null; }
+function itemKey(e) {
+  const r = primaryRef(e);
+  if (r) return e.repo + "#" + r.number;
+  return e.repo + ":" + (e.worker || e.type);
+}
+function refLink(r) {
+  const a = el("a", null, "#" + r.number);
+  if (typeof r.url === "string" && r.url.indexOf("https://github.com/") === 0) {
+    a.href = r.url;
+  }
+  return a;
+}
+function lineFor(e, now, cls) {
+  const li = el("li", cls || "");
+  const r = primaryRef(e);
+  li.appendChild(el("span", "repo", e.repo));
+  li.appendChild(el("span", "when",
+    fmtDay.format(Date.parse(e.occurred_at)) + " · " + ago(e.occurred_at, now)));
+  li.appendChild(el("span", "sum", e.summary));
+  const meta = el("span", "meta", e.provenance + " · " + e.type.replace(/_/g, " "));
+  if (r) {
+    meta.appendChild(document.createTextNode(" · "));
+    meta.appendChild(refLink(r));
+    const chip = el("span", "chip", "journal only");
+    chip.dataset.live = e.repo + "/" + r.number;
+    meta.appendChild(chip);
+  }
+  if (e.worker) meta.appendChild(document.createTextNode(" · " + e.worker));
+  li.appendChild(meta);
+  return li;
+}
+function render(feed) {
+  const now = Date.now();
+  const events = (feed.events || []).slice();
+  const feedline = document.getElementById("feedline");
+  const stale = document.getElementById("stale");
+  if (!events.length) {
+    feedline.textContent = "The journal export is empty — no movements recorded yet.";
+    stale.hidden = true;
+  } else {
+    const newest = events[events.length - 1];
+    feedline.textContent = events.length + " movements · newest " +
+      fmtDay.format(Date.parse(newest.occurred_at)) + " · feed as of " +
+      fmtDay.format(Date.parse(feed.exported_at)) + " CST";
+    const age = now - Date.parse(feed.exported_at);
+    if (age > STALE_MS) {
+      stale.hidden = false;
+      stale.textContent = "This feed is stale — its newest movement is " +
+        fmtDay.format(Date.parse(feed.exported_at)) + " (" +
+        ago(feed.exported_at, now) + "). The journal export has not " +
+        "advanced; every line below is history, not current state.";
+    } else {
+      stale.hidden = true;
+    }
+  }
+  // Fold the journal per item: the latest movement is the position.
+  const latest = new Map();
+  for (const e of events) latest.set(itemKey(e), e);
+  const moving = [], waiting = [];
+  for (const e of latest.values()) {
+    if (MOVING.has(e.type)) moving.push(e);
+    else if (WAITING.has(e.type)) waiting.push(e);
+  }
+  const byTime = (a, b) => Date.parse(b.occurred_at) - Date.parse(a.occurred_at);
+  moving.sort(byTime); waiting.sort(byTime);
+  const movingList = document.getElementById("moving");
+  const waitingList = document.getElementById("waiting");
+  movingList.replaceChildren(...moving.map(e => lineFor(e, now, "move")));
+  waitingList.replaceChildren(...waiting.map(e => lineFor(e, now, "wait")));
+  document.getElementById("moving-none").hidden = moving.length > 0;
+  document.getElementById("waiting-none").hidden = waiting.length > 0;
+  const stream = events.slice().reverse().slice(0, 40);
+  document.getElementById("stream").replaceChildren(
+    ...stream.map(e => lineFor(e, now, TERMINAL.has(e.type) ? "landed" : "")));
+  resolveLive(events);
+}
+function resolveLive(events) {
+  const wanted = new Map();
+  for (const e of events) {
+    const r = primaryRef(e);
+    if (r && !wanted.has(e.repo + "/" + r.number)) {
+      wanted.set(e.repo + "/" + r.number, r);
+    }
+  }
+  const keys = Array.from(wanted.keys()).slice(-40);
+  let settled = 0, read = 0;
+  const finish = () => {
+    document.getElementById("liveline").textContent =
+      "live states resolved " + fmtTime.format(new Date()) + " CST · " +
+      read + " of " + keys.length + " read from GitHub" +
+      (read < keys.length
+        ? " — the rest stand on the journal's record"
+        : "");
+  };
+  if (!keys.length) { finish(); return; }
+  for (const key of keys) {
+    const r = wanted.get(key);
+    fetch("https://api.github.com/repos/" + OWNER + "/" + r.repo +
+          "/issues/" + r.number,
+          { headers: { "Accept": "application/vnd.github+json" } })
+      .then(resp => { if (!resp.ok) throw new Error(resp.status); return resp.json(); })
+      .then(data => {
+        read += 1;
+        let label = data.state, cls = "chip live-" + data.state;
+        if (data.pull_request && data.pull_request.merged_at) {
+          label = "merged"; cls = "chip live-merged";
+        } else if (data.state === "open") {
+          cls = "chip live-open";
+        } else {
+          cls = "chip live-closed";
+        }
+        document.querySelectorAll('[data-live="' + key + '"]').forEach(chip => {
+          chip.textContent = "live · " + label;
+          chip.className = cls;
+        });
+      })
+      .catch(() => { /* the line stands on the journal's record */ })
+      .finally(() => { settled += 1; if (settled === keys.length) finish(); });
+  }
+}
+function load() {
+  fetch("movements.json", { cache: "no-store" })
+    .then(resp => { if (!resp.ok) throw new Error(resp.status); return resp.json(); })
+    .then(render)
+    .catch(() => {
+      document.getElementById("feedline").textContent =
+        "The journal feed could not be read — nothing on this page is current.";
+      const stale = document.getElementById("stale");
+      stale.hidden = false;
+      stale.textContent = "Feed unreadable. Treat every line below as unverified.";
+    });
+}
+load();
+setInterval(load, 60000);
+</script>
+"""
+
+
+def _signaling_page(stamp: dict | None) -> str:
+    return _page(
+        "GameRight — signaling: live movement",
+        SIGNALING_BODY,
+        stamp,
+        stylesheet=None,
+        head_extra=f"<style>\n{SIGNALING_CSS}</style>\n",
+    )
 
 
 # --------------------------------------------------------------------------
@@ -565,6 +970,8 @@ def _build_site(
     generated/catalog.md again."""
     groups, framing, examples, version = load_inputs(root)
     problems = validate(groups, framing, examples, root)
+    journal, journal_problems = load_journal(root)
+    problems.extend(journal_problems)
     catalog_text = (root / "generated" / "catalog.md").read_text(encoding="utf-8")
     stamp = catalog_stamp(catalog_text)
     if stamp is None:
@@ -575,7 +982,12 @@ def _build_site(
         )
     if problems:
         return {}, problems, groups, stamp
-    return render_site(groups, framing, examples, version, stamp), [], groups, stamp
+    return (
+        render_site(groups, framing, examples, version, stamp, journal=journal),
+        [],
+        groups,
+        stamp,
+    )
 
 
 def build(root: Path) -> tuple[dict[str, str], list[str]]:
@@ -659,7 +1071,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     site.mkdir(parents=True, exist_ok=True)
     for rel, content in files.items():
-        (site / rel).write_text(content, encoding="utf-8")
+        target = site / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
     print(f"wrote {len(files)} files to site/ ({total_commands} commands)")
     print(f"RESULT PASS files={len(files)} commands={total_commands}")
     return 0
