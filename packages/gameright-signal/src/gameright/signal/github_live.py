@@ -15,48 +15,29 @@ from __future__ import annotations
 
 import json
 import subprocess
+import time
 from typing import Callable
 
 from .githubadapter import parse_ts
+from .github_checks import checks_state  # noqa: F401 - the rollup
+# vocabulary stands in github_checks.py (split at the file cap,
+# GR #957); it is re-exported here, the namespace its consumers
+# already read it through.
 from .sources import CommentRecord, IssueRecord, PRRecord
 
-
-RED_CONCLUSIONS = frozenset(
-    {"FAILURE", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE", "STALE"}
-)
-
-
-def checks_state(rollup: list[dict]) -> tuple[str, int]:
-    """A PR head's CI state from its check rollup, in
-    ``sources.py``'s rollup vocabulary: (word, count).
-
-    The word is one of "failure", "success", "pending", "none"
-    (``PRRecord.checks``). The count is the number of runs on the
-    head — the fact §5 #6 needs to name a zero-CI conflict as a
-    conflict, not a CI failure.
-    """
-    count = len(rollup)
-    if count == 0:
-        return "none", 0
-    if any((run.get("conclusion") or "") in RED_CONCLUSIONS for run in rollup):
-        return "failure", count
-    if all((run.get("status") or "") == "COMPLETED" for run in rollup):
-        return "success", count
-    return "pending", count
-
-
-
-# ----------------------------------------------------------------
-# Production source: GitHub read through `gh`, in sources.py
-# records. Populates the fields the derivations read — mergeable,
-# the checks rollup word, review comments — and re-reads the
-# board on every call: a poll source that caches would diff
-# against its own memory, not the board.
-# ----------------------------------------------------------------
 
 
 def _subprocess_runner(argv: list[str]) -> str:
     return subprocess.run(argv, capture_output=True, text=True, check=True).stdout
+
+
+#: How long after a merge a PR's record still earns the per-PR
+#: enrichment read (its closing refs are the ones the router
+#: reads when resolving the closures that merge caused). Seven
+#: days denominates the reconciliation fallback's plausible
+#: catch window: a desk act runs oftener than that, or the
+#: movement is older than the window the fallback exists for.
+MERGED_ENRICH_WINDOW_SECONDS = 7 * 24 * 3600
 
 
 class GhCliSource:
@@ -64,10 +45,35 @@ class GhCliSource:
     gh — issues with labels, state, timestamps; PRs with mergeable
     state and the check rollup, the PR-watcher route's own source
     for CI). The runner is injectable so the mapping is testable
-    without a network."""
+    without a network.
 
-    def __init__(self, runner: Callable[[list[str]], str] = _subprocess_runner) -> None:
+    Transport (GR #957, cured on that issue's face): the board
+    reads are the REST list endpoints through ``gh api
+    --paginate`` — complete at any board size. The windowed
+    GraphQL list form this source first shipped with both timed
+    out on the house's real boards (the full field set over
+    hundreds of PRs) and silently truncated the board at its
+    limit, so a pass diffed a window and called it the board.
+    The fields the REST lists do not carry — mergeable, the
+    merge-state word, the check rollup, closing refs — are read
+    per PR (``gh pr view``) for exactly the PRs whose derivations
+    can read them: open PRs (the poll differ reads mergeable and
+    checks only under an open new record) and PRs merged inside
+    ``MERGED_ENRICH_WINDOW_SECONDS``. Every other closed PR
+    carries mergeable=None, checks="none", closing_refs=() —
+    the boundary stands in the record rather than fabricating
+    reads for dead heads. A failed enrichment degrades that one
+    PR's derivation fields for the pass and the pass continues;
+    a failed board read raises — no board, no pass."""
+
+    def __init__(
+        self,
+        runner: Callable[[list[str]], str] = _subprocess_runner,
+        *,
+        now: Callable[[], float] = time.time,
+    ) -> None:
         self.runner = runner
+        self._now = now
 
     def _json(self, args: list[str]) -> object:
         return json.loads(self.runner(["gh", *args]))
@@ -107,14 +113,15 @@ class GhCliSource:
 
     def issues(self, repo: str) -> list[IssueRecord]:
         rows = self._json(
-            [
-                "issue", "list", "--repo", repo, "--state", "all", "--limit", "500",
-                "--json", "number,title,state,labels,author,body,createdAt,updatedAt,closedAt,url",
-            ]
-        )
+            ["api", f"repos/{repo}/issues?state=all&per_page=100", "--paginate"]
+        ) or []
         comments = self._comments_by_number(repo)
         records = []
         for row in rows:
+            if "pull_request" in row:
+                # The issues endpoint carries PRs too; they are
+                # read as PRs (prs()), never as issues.
+                continue
             number = int(row["number"])
             records.append(
                 IssueRecord(
@@ -122,58 +129,87 @@ class GhCliSource:
                     number=number,
                     title=row.get("title", ""),
                     state=str(row.get("state", "open")).lower(),
-                    author=(row.get("author") or {}).get("login", ""),
+                    author=(row.get("user") or {}).get("login", ""),
                     labels=tuple(label["name"] for label in row.get("labels", [])),
                     body=row.get("body") or "",
                     comments=tuple(self._comment_record(c) for c in comments.get(number, [])),
-                    created_at=parse_ts(row.get("createdAt")),
-                    updated_at=parse_ts(row.get("updatedAt")),
-                    closed_at=parse_ts(row.get("closedAt")) if row.get("closedAt") else None,
+                    created_at=parse_ts(row.get("created_at")),
+                    updated_at=parse_ts(row.get("updated_at")),
+                    closed_at=parse_ts(row.get("closed_at")) if row.get("closed_at") else None,
                 )
             )
         return records
 
+    def _pr_view(self, repo: str, number: int) -> dict | None:
+        """One PR's enrichment read — the fields the REST list
+        does not carry. A failed read returns None: the PR's
+        derivation fields degrade for this pass (see the class
+        docstring), the pass itself does not die with it."""
+        try:
+            view = self._json(
+                [
+                    "pr", "view", str(number), "--repo", repo, "--json",
+                    "mergeable,mergeStateStatus,statusCheckRollup,closingIssuesReferences",
+                ]
+            )
+        except Exception:
+            return None
+        return view if isinstance(view, dict) else None
+
+    @staticmethod
+    def _view_fields(view: dict) -> tuple[bool | None, str, tuple[int, ...]]:
+        """(mergeable, checks word, closing refs) from one
+        enrichment payload, in the record's vocabulary."""
+        if view.get("mergeStateStatus") == "DIRTY" or view.get("mergeable") == "CONFLICTING":
+            mergeable: bool | None = False
+        elif view.get("mergeable") == "MERGEABLE":
+            mergeable = True
+        else:
+            mergeable = None
+        checks_word, _count = checks_state(view.get("statusCheckRollup") or [])
+        closing_refs = tuple(
+            int(ref["number"]) for ref in view.get("closingIssuesReferences", [])
+        )
+        return mergeable, checks_word, closing_refs
+
     def prs(self, repo: str) -> list[PRRecord]:
         rows = self._json(
-            [
-                "pr", "list", "--repo", repo, "--state", "all", "--limit", "500",
-                "--json",
-                "number,title,state,labels,author,body,createdAt,updatedAt,mergedAt,"
-                "headRefOid,mergeable,mergeStateStatus,statusCheckRollup,closingIssuesReferences,url",
-            ]
-        )
+            ["api", f"repos/{repo}/pulls?state=all&per_page=100", "--paginate"]
+        ) or []
         comments = self._comments_by_number(repo)
+        now = self._now()
         records = []
         for row in rows:
             number = int(row["number"])
-            gh_state = str(row.get("state", "OPEN")).upper()
-            if row.get("mergeStateStatus") == "DIRTY" or row.get("mergeable") == "CONFLICTING":
-                mergeable: bool | None = False
-            elif row.get("mergeable") == "MERGEABLE":
-                mergeable = True
-            else:
-                mergeable = None
-            checks_word, _count = checks_state(row.get("statusCheckRollup") or [])
+            merged_at = parse_ts(row.get("merged_at")) if row.get("merged_at") else None
+            state = str(row.get("state", "open")).lower()
+            mergeable: bool | None = None
+            checks_word = "none"
+            closing_refs: tuple[int, ...] = ()
+            if state == "open" or (
+                merged_at is not None and now - merged_at <= MERGED_ENRICH_WINDOW_SECONDS
+            ):
+                view = self._pr_view(repo, number)
+                if view is not None:
+                    mergeable, checks_word, closing_refs = self._view_fields(view)
             records.append(
                 PRRecord(
                     repo=repo,
                     number=number,
                     title=row.get("title", ""),
-                    state="open" if gh_state == "OPEN" else "closed",
-                    merged=bool(row.get("mergedAt")) or gh_state == "MERGED",
-                    merged_at=parse_ts(row.get("mergedAt")) if row.get("mergedAt") else None,
-                    author=(row.get("author") or {}).get("login", ""),
+                    state=state,
+                    merged=merged_at is not None,
+                    merged_at=merged_at,
+                    author=(row.get("user") or {}).get("login", ""),
                     labels=tuple(label["name"] for label in row.get("labels", [])),
                     body=row.get("body") or "",
                     comments=tuple(self._comment_record(c) for c in comments.get(number, [])),
-                    created_at=parse_ts(row.get("createdAt")),
-                    updated_at=parse_ts(row.get("updatedAt")),
-                    head_sha=row.get("headRefOid", ""),
+                    created_at=parse_ts(row.get("created_at")),
+                    updated_at=parse_ts(row.get("updated_at")),
+                    head_sha=(row.get("head") or {}).get("sha", ""),
                     mergeable=mergeable,
                     checks=checks_word,
-                    closing_refs=tuple(
-                        int(ref["number"]) for ref in row.get("closingIssuesReferences", [])
-                    ),
+                    closing_refs=closing_refs,
                 )
             )
         return records

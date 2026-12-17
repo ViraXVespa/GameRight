@@ -4732,17 +4732,29 @@
     "bytes": 18534
   },
  {
-  "path": "packages/gameright-media/src/gameright/media/clip.py",
-  "bytes": 50030,
-  "raises": [
-   {
-    "from": 50019,
-    "to": 50030,
-    "reason": "issue #698: the seqframes stderr close and the get_flattened_data migration lengthen these files; growth is the fix itself, banked at landing",
-    "issue": "#698"
-   }
-  ]
- },
+    "path": "packages/gameright-media/src/gameright/media/clip.py",
+    "bytes": 51631,
+    "raises": [
+      {
+        "from": 50019,
+        "to": 50030,
+        "reason": "issue #698: the seqframes stderr close and the get_flattened_data migration lengthen these files; growth is the fix itself, banked at landing",
+        "issue": "#698"
+      },
+      {
+        "from": 50030,
+        "to": 50875,
+        "reason": "the #946 witness loop's W4 tail, class W4-M1: media's font finding denominated per platform in panelbook_draw, and clip's default-font resolution reads it on Windows",
+        "issue": "#946"
+      },
+      {
+        "from": 50875,
+        "to": 51631,
+        "reason": "the #946 witness loop's W4 tail, class W4-M3: clip's filter-embedded paths take the filter grammar's escaping",
+        "issue": "#946"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-media/src/gameright/media/compose.py",
     "bytes": 41809
@@ -6259,13 +6271,25 @@
   },
  {
     "component": "media",
-    "bytes": 498475,
+    "bytes": 502072,
     "raises": [
       {
         "from": null,
         "to": 498475,
         "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
         "issue": "#887"
+      },
+      {
+        "from": 498475,
+        "to": 501316,
+        "reason": "the #946 witness loop's W4 tail, class W4-M1: media's font finding denominated per platform in panelbook_draw, and clip's default-font resolution reads it on Windows",
+        "issue": "#946"
+      },
+      {
+        "from": 501316,
+        "to": 502072,
+        "reason": "the #946 witness loop's W4 tail, class W4-M3: clip's filter-embedded paths take the filter grammar's escaping",
+        "issue": "#946"
       }
     ]
   },
@@ -6325,7 +6349,7 @@
   },
  {
     "component": "signal",
-    "bytes": 443725,
+    "bytes": 450123,
     "raises": [
       {
         "from": null,
@@ -6362,6 +6386,12 @@
         "to": 443725,
         "reason": "GR #971: the successor parser's cure \u2014 a prose mention no longer manufactures a successor record, and the keyed Successor declaration line is read as the declaration text; conventions.py crosses the per-file cap on that substance, and the signal component grows by the cure and its drill/conventions tests",
         "issue": "#971"
+      },
+      {
+        "from": 443725,
+        "to": 450123,
+        "reason": "The GitHub adapter's live-source cure (issue #957): the board reads move to the REST paginated transport with the per-PR enrichment read and its boundary specimens, and the check-rollup vocabulary splits into github_checks.py at the file cap \u2014 the cure's own code and witnesses in the adapter's live source",
+        "issue": "#957"
       }
     ]
   }
