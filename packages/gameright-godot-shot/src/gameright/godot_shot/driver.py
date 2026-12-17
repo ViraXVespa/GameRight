@@ -9,7 +9,7 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-from gameright.core import contract
+from gameright.core import contract, enginefact
 from gameright.core.found import Found, _missing_root, _rel, _root
 
 from .flows import (
@@ -82,11 +82,40 @@ def _preflight(root: Path, godot_arg: str) -> tuple[str, Found | None]:
     if not root.is_dir():
         return "", _missing_root(root, "a shot run")
     if not (root / "project.godot").is_file():
-        return "", Found(
-            lines=[
+        # The tree's engine fact (issue #949): when the tree
+        # declares an engine, the refusal names it — the
+        # declared engine is the reason this Godot surface
+        # stands down, stated instead of left to inference.
+        # No fact stands: the standing words, unchanged.
+        engine, declared, problem = enginefact.tree_engine(root)
+        if problem is not None:
+            return "", Found(
+                lines=[problem],
+                fields={"root": str(root), "found": 0},
+            )
+        if declared and engine == enginefact.GODOT:
+            lines = [
+                f"No project.godot under {root}.",
+                "The tree declares engine: godot in SETUP_NOTES.md, "
+                "but no project.godot stands at its root — the "
+                "declaration and the tree disagree, and a shot run "
+                "launches the project.godot, not the declaration.",
+            ]
+        elif declared:
+            lines = [
+                f"No project.godot under {root}.",
+                f"The tree declares engine: {engine} in "
+                "SETUP_NOTES.md; shot runs launch a Godot project, "
+                "and this tree declares it serves another engine. "
+                "Pass --root with a Godot game repo tree.",
+            ]
+        else:
+            lines = [
                 f"No project.godot under {root}.",
                 "Shot runs launch a Godot project; pass --root with a game repo tree.",
-            ],
+            ]
+        return "", Found(
+            lines=lines,
             fields={"root": str(root), "found": 0},
         )
     binary = godot_binary(godot_arg)

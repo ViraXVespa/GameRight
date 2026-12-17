@@ -157,13 +157,13 @@ class PollCommentsTest(unittest.TestCase):
         board.add_issue(make_issue(repo=GR, number=9))
         return board
 
-    def test_vira_comment_fires_once(self):
+    def test_principal_comment_fires_once(self):
         board = self.board()
         state = baselined(board)
         board.now = E("2026-12-17T05:10:00Z")
         board.add_comment(GR, 9, "ViraXVespa", "a ruling")
         events, state = poll(board, state)
-        self.assertEqual(types(events), ["comment.created", "vira.commented"])
+        self.assertEqual(types(events), ["comment.created", "principal.commented"])
         events, _ = poll(board, state)
         self.assertEqual(events, [])
 

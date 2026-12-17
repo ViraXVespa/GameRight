@@ -35,9 +35,23 @@ SCHEMA_VERSION = 1
 
 PROVENANCES = ("reported", "observed", "derived")
 
-#: The house's display timezone: signals render their times in it,
-#: always with the zone named (§4.5 provenance).
-HOUSE_TZ = ZoneInfo("America/Chicago")
+#: The deployment's display timezone: signals render their times
+#: in it, always with the zone named (§4.5 provenance). A
+#: deployment declares its zone in its configuration
+#: (deployment.json's `display_tz`, applied by
+#: configure_display_tz when a deployment is loaded); a deployment
+#: that declares none renders in UTC.
+_display_tz = ZoneInfo("UTC")
+
+
+def configure_display_tz(name: str) -> None:
+    """Apply the deployment's declared display timezone."""
+    global _display_tz
+    _display_tz = ZoneInfo(name)
+
+
+def display_tz() -> ZoneInfo:
+    return _display_tz
 
 
 class UnknownSchema(Exception):
@@ -53,7 +67,7 @@ def hash_record(record: dict) -> str:
 
 def format_ts(ts: float) -> str:
     """An epoch timestamp rendered for a signal line, zone named."""
-    return datetime.fromtimestamp(ts, HOUSE_TZ).strftime("%Y-%m-%d %H:%M:%S %Z")
+    return datetime.fromtimestamp(ts, _display_tz).strftime("%Y-%m-%d %H:%M:%S %Z")
 
 
 @dataclass(frozen=True)

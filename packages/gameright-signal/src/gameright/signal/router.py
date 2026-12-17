@@ -59,6 +59,19 @@ CATALOGUE = {
 
 CRITICAL_KINDS = {"gpu.finished", "gate.changed", "flag", "worker.died", "proofless"}
 
+#: The routing vocabulary's role receivers (the house-ism sweep's
+#: cure, #951): the type names the role; the deployment names its
+#: holder. ORCHESTRATOR — the deployment's coordinating seat.
+#: PRINCIPAL — the person whose decision or attention an item
+#: waits on (a gate's release, flag ageing's final escalation, a
+#: reserved question's deadline). The flag receiver — the desk
+#: that owns flag ingestion — is deployment-declared (the
+#: Router's flag_receiver, from deployment.json), defaulting to
+#: the role name.
+ORCHESTRATOR = "orchestrator"
+PRINCIPAL = "principal"
+DEFAULT_FLAG_RECEIVER = "flag-desk"
+
 FLAG_AGEING = (4 * 3600, 12 * 3600, 20 * 3600)
 GREEN_PR_STALL = 15 * 60
 GPU_UNSUBMITTED_STALL = 60
@@ -132,7 +145,8 @@ class Router:
         repos: list[str] | None = None,
         sink: ListSink | None = None,
         staging_provider=None,
-        author_logins: tuple[str, ...] = ("ViraXVespa",),
+        flag_receiver: str = DEFAULT_FLAG_RECEIVER,
+        principal_logins: tuple[str, ...] = (),
     ):
         self.journal = journal
         self.github = github
@@ -141,7 +155,8 @@ class Router:
         self.repos = repos or []
         self.sink = sink or ListSink()
         self.staging_provider = staging_provider or (lambda: [])
-        self.author_logins = author_logins
+        self.flag_receiver = flag_receiver
+        self.principal_logins = principal_logins
         self.questions = QuestionManager()
         self._cursor = 0
         self._seen: set[str] = set()
@@ -175,7 +190,7 @@ class Router:
                 self._cursor = seq
             if seq not in self._dead_signaled:
                 self._dead_signaled.add(seq)
-                self._emit("unhealthy", "main",
+                self._emit("unhealthy", ORCHESTRATOR,
                            f"Journal row {seq} is unreadable and was dead-lettered: {raw} "
                            f"(as of {format_ts(now)})",
                            {}, "journal.dead_letter", now, now)
@@ -241,13 +256,13 @@ class Router:
             "claimant": claim.claimant, "claimed_at": event.occurred_at,
             "deadline": deadline, "expected": claim.expected,
         }
-        self._emit("claim.taken", "main",
+        self._emit("claim.taken", ORCHESTRATOR,
                    f"Claim taken on {repo}#{number} by {claim.claimant}: expected "
                    f"{claim.expected} by {claim.by_when} (armed {format_ts(now)})",
                    {"issue": number, "repo": repo}, event.type, event.occurred_at, now)
 
     def _on_worker_started(self, event: Event, now: float) -> None:
-        self._emit("worker.started", "main",
+        self._emit("worker.started", ORCHESTRATOR,
                    f"Worker {event.worker} started on {event.refs.get('issue_ref', '')} "
                    f"({format_ts(event.occurred_at)}, {event.provenance} via {event.ingress})",
                    dict(event.refs), event.type, event.occurred_at, now)
@@ -261,19 +276,19 @@ class Router:
             if issue is not None:
                 verdict = check_finish(issue)
                 if not verdict.ok:
-                    self._emit("proofless", "main",
+                    self._emit("proofless", ORCHESTRATOR,
                                f"Finish reported for {repo}#{number} by {event.worker} is refused: "
                                f"{'; '.join(verdict.missing)} — a finish without proof does not exist "
                                f"as a finish (§4.3, {format_ts(now)})",
                                {"issue": number, "repo": repo}, event.type, event.occurred_at, now)
                     return
-                self._emit("worker.finished", "main",
+                self._emit("worker.finished", ORCHESTRATOR,
                            f"Worker {event.worker} finished {repo}#{number} with its proof packet "
                            f"on the face (verified live {format_ts(now)})",
                            {"issue": number, "repo": repo}, event.type, event.occurred_at, now)
                 self._fire_successor(repo, number, verdict.successor, event, now, trigger="on-finish")
                 return
-        self._emit("worker.finished", "main",
+        self._emit("worker.finished", ORCHESTRATOR,
                    f"Worker {event.worker} finished {issue_ref} ({format_ts(event.occurred_at)})",
                    dict(event.refs), event.type, event.occurred_at, now)
 
@@ -285,7 +300,7 @@ class Router:
                 gates=self.gates.gates() if self.gates is not None else [],
                 sub_contact=event.sub_contact, worker=event.worker, now=now,
             )
-        self._emit("worker.died", "main",
+        self._emit("worker.died", ORCHESTRATOR,
                    f"Worker {event.worker} heartbeat lost (last beat "
                    f"{format_ts(float(event.refs.get('last_heartbeat', event.occurred_at)))}); "
                    f"handover brief generated from the records ({format_ts(now)})",
@@ -296,7 +311,7 @@ class Router:
         pr = self._live_pr(repo, number)
         if pr is not None and pr.state != "open":
             return  # already superseded live (e.g. merged before its open was handled)
-        self._emit("pr.opened", "main",
+        self._emit("pr.opened", ORCHESTRATOR,
                    f"PR {repo}#{number} opened ({format_ts(event.occurred_at)} via {event.ingress})",
                    {"pr": number, "repo": repo}, event.type, event.occurred_at, now)
 
@@ -345,7 +360,7 @@ class Router:
     def _on_pr_merged(self, event: Event, now: float) -> None:
         repo, number = event.repo, int(event.refs.get("pr", 0))
         self._green_since.pop((repo, number), None)
-        self._emit("pr.merged", "main",
+        self._emit("pr.merged", ORCHESTRATOR,
                    f"PR {repo}#{number} merged ({format_ts(event.occurred_at)}, observed via {event.ingress})",
                    {"pr": number, "repo": repo}, event.type, event.occurred_at, now)
         closing = list(event.refs.get("closing_refs") or [])
@@ -387,13 +402,13 @@ class Router:
             target_number = int(target_match.group(1))
             verdict = self.check_dispatch(repo, target_number)
             if not verdict.allowed:
-                self._emit("gate.changed" if verdict.kind == "gate" else "duplicate", "main",
+                self._emit("gate.changed" if verdict.kind == "gate" else "duplicate", ORCHESTRATOR,
                            f"Successor dispatch for {repo}#{target_number} (declared on "
                            f"{repo}#{number}) refused: {verdict.reason} "
                            f"(carrier: {verdict.carrier}) ({format_ts(now)})",
                            {"issue": target_number, "repo": repo}, event.type, event.occurred_at, now)
                 return
-        self._emit("pr.merged", "main",
+        self._emit("pr.merged", ORCHESTRATOR,
                    f"Successor for {repo}#{number} prepared (notify-only): {successor.target} "
                    f"→ {successor.owner} on {successor.trigger} ({format_ts(now)})",
                    {"issue": number, "repo": repo}, event.type, event.occurred_at, now,
@@ -405,7 +420,7 @@ class Router:
         repo, number = event.repo, int(event.refs.get("issue", 0))
         self._claims.pop((repo, number), None)
         self._stall_stage.pop((repo, number), None)
-        self._emit("claim.taken", "main",
+        self._emit("claim.taken", ORCHESTRATOR,
                    f"Claim on {repo}#{number} released — its stall timer is disarmed "
                    f"({format_ts(event.occurred_at)} via {event.ingress})",
                    {"issue": number, "repo": repo}, event.type, event.occurred_at, now)
@@ -419,7 +434,7 @@ class Router:
                 for text in [issue.body or "", *[c.body for c in issue.comments]]:
                     self.questions.observe(repo, number, text)
 
-    def _on_vira_commented(self, event: Event, now: float) -> None:
+    def _on_principal_commented(self, event: Event, now: float) -> None:
         # §5 #19, settled by the plan (the desk's ruling, 2026-12-17):
         # the Author's comment is a first-class movement event of its
         # own type — the issue's face state is re-derived on arrival.
@@ -447,7 +462,7 @@ class Router:
             return
         verdict = check_finish(issue)
         if not verdict.ok:
-            self._emit("proofless", "main",
+            self._emit("proofless", ORCHESTRATOR,
                        f"{repo}#{number} closed with no proof on its face: "
                        f"{'; '.join(verdict.missing)} — the closure is unproven until the record "
                        f"carries it (§5 #14, flagged {format_ts(now)})",
@@ -474,7 +489,7 @@ class Router:
 
     def _on_gpu_job_started(self, event: Event, now: float) -> None:
         self._gpu_idle_signaled = False
-        self._emit("gpu.started", "main",
+        self._emit("gpu.started", ORCHESTRATOR,
                    f"GPU tenant: job {event.refs.get('job_id')} started "
                    f"({event.refs.get('issue') or ''}, {format_ts(event.occurred_at)})",
                    dict(event.refs), event.type, event.occurred_at, now)
@@ -483,7 +498,7 @@ class Router:
         self._after_gpu_finish(event, now, failed=False)
 
     def _on_gpu_job_failed(self, event: Event, now: float) -> None:
-        self._emit("gpu.finished", "main",
+        self._emit("gpu.finished", ORCHESTRATOR,
                    f"Queue job {event.refs.get('job_id')} FAILED — a queue defect, signaled at once "
                    f"({format_ts(now)})",
                    dict(event.refs), event.type, event.occurred_at, now)
@@ -502,7 +517,7 @@ class Router:
         staged_next = event.refs.get("staged_next")
         desk_staged = [j for j in self.staging_provider() if j.kind == "productive"]
         if staged_next:
-            self._emit("gpu.finished", "main",
+            self._emit("gpu.finished", ORCHESTRATOR,
                        f"GPU job {event.refs.get('job_id')} {'failed' if failed else 'finished'}; "
                        f"next productive job staged in the feeder: {staged_next} — submission "
                        f"packet prepared (notify-only) ({format_ts(now)})",
@@ -510,21 +525,21 @@ class Router:
                        packet={"action": "submit_queue_job", "job": staged_next})
         elif desk_staged:
             nxt = desk_staged[0]
-            self._emit("gpu.finished", "main",
+            self._emit("gpu.finished", ORCHESTRATOR,
                        f"GPU job {event.refs.get('job_id')} {'failed' if failed else 'finished'}; "
                        f"next productive job desk-staged: {nxt.id} ({nxt.issue_ref}) — submission "
                        f"packet prepared (notify-only) ({format_ts(now)})",
                        {**event.refs, "next_job": nxt.id}, event.type, event.occurred_at, now,
                        packet={"action": "submit_queue_job", "job": nxt.id, "issue_ref": nxt.issue_ref})
         else:
-            self._emit("gpu.finished", "main",
+            self._emit("gpu.finished", ORCHESTRATOR,
                        f"GPU job {event.refs.get('job_id')} {'failed' if failed else 'finished'} and NO "
                        f"productive successor is staged — the channel is about to idle; staging "
                        f"owner: HQ ({format_ts(now)})",
                        dict(event.refs), event.type, event.occurred_at, now)
 
     def _on_gpu_job_repeating(self, event: Event, now: float) -> None:
-        self._emit("gpu.finished", "main",
+        self._emit("gpu.finished", ORCHESTRATOR,
                    f"Queue job {event.refs.get('job_id')} is running again after a "
                    f"{event.refs.get('prior_result_status')} finish — the restart-loop wedge, "
                    f"a queue defect ({format_ts(now)})",
@@ -537,13 +552,13 @@ class Router:
         staged = [j for j in self.staging_provider() if j.kind == "productive"]
         naming = (f" Productive work stands desk-staged ({staged[0].issue_ref}) — submit it."
                   if staged else " No productive successor is staged; staging owner: HQ.")
-        self._emit("gpu.finished", "main",
+        self._emit("gpu.finished", ORCHESTRATOR,
                    f"GPU tenant idle: no job running, none pending, none staged.{naming} "
                    f"({format_ts(now)})",
                    dict(event.refs), event.type, event.occurred_at, now)
 
     def _on_gpu_tenant_verification_only(self, event: Event, now: float) -> None:
-        self._emit("gpu.queued", "main",
+        self._emit("gpu.queued", ORCHESTRATOR,
                    f"GPU tenant busy only with verification (job {event.refs.get('tenant_job')}) "
                    f"while productive work waits ({event.refs.get('waiting_issue') or event.refs.get('waiting_job')}) "
                    f"— the ordering problem, named while it stands ({format_ts(now)})",
@@ -555,23 +570,23 @@ class Router:
         # adapter (a gate label changed on an issue's face).
         if "to" in event.refs:
             to = event.refs.get("to")
-            receivers = "main"
+            receivers = ORCHESTRATOR
             summary = (f"Gate {event.refs.get('gate')} {event.refs.get('from')} → {to} "
                        f"({format_ts(event.occurred_at)} via the registry)")
             if to == "released":
-                receivers = "vira"
+                receivers = PRINCIPAL
                 summary += " — held work whose gate this was can move on its on-gate-release trigger."
             self._emit("gate.changed", receivers, summary, dict(event.refs), event.type, event.occurred_at, now)
             return
-        self._emit("gate.changed", "main",
+        self._emit("gate.changed", ORCHESTRATOR,
                    f"Gate label changed on {event.repo}#{event.refs.get('issue')}: "
                    f"{event.summary} ({format_ts(event.occurred_at)} via {event.ingress})",
                    dict(event.refs), event.type, event.occurred_at, now)
 
     def _on_flag_raised(self, event: Event, now: float) -> None:
-        if event.refs.get("author_flag"):
+        if event.refs.get("principal_flag"):
             self._flag_age_signaled.setdefault(str(event.refs.get("flag")), set())
-            self._emit("flag", "hq",
+            self._emit("flag", self.flag_receiver,
                        f"The Author's flag {event.refs.get('flag')} raised on "
                        f"{event.refs.get('subject')} ({format_ts(event.occurred_at)}) — ingestion starts now",
                        dict(event.refs), event.type, event.occurred_at, now)
@@ -612,11 +627,11 @@ class Router:
         packet and signal — or refuse, naming the carrier (§5 #18)."""
         verdict = self.check_dispatch(repo, issue_number)
         if not verdict.allowed:
-            return self._emit("gate.changed" if verdict.kind == "gate" else "duplicate", "main",
+            return self._emit("gate.changed" if verdict.kind == "gate" else "duplicate", ORCHESTRATOR,
                               f"Dispatch for {repo}#{issue_number} refused before it starts: "
                               f"{verdict.reason} (carrier: {verdict.carrier}) ({format_ts(now)})",
                               {"issue": issue_number, "repo": repo}, "dispatch.check", now, now)
-        return self._emit("duplicate", "main",
+        return self._emit("duplicate", ORCHESTRATOR,
                           f"Dispatch packet prepared (notify-only) for {repo}#{issue_number}: "
                           f"{target} → {owner} ({format_ts(now)})",
                           {"issue": issue_number, "repo": repo}, "dispatch.check", now, now,
@@ -649,7 +664,7 @@ class Router:
                            {"issue": number, "repo": repo}, "timer.stall", deadline, now)
             elif stage == 1 and now > deadline + window:
                 self._stall_stage[(repo, number)] = 2
-                self._emit("stall", "main",
+                self._emit("stall", ORCHESTRATOR,
                            f"{repo}#{number} still quiet at second expiry (declared expectation "
                            f"was {format_ts(deadline)}) ({format_ts(now)})",
                            {"issue": number, "repo": repo}, "timer.stall", deadline, now)
@@ -674,7 +689,7 @@ class Router:
             if staged and not running:
                 finish_at = self._gpu_finish_at
                 self._gpu_finish_at = None
-                self._emit("stall", "main",
+                self._emit("stall", ORCHESTRATOR,
                            f"Staged GPU job {staged[0].id} ({staged[0].issue_ref}) unsubmitted "
                            f"{int(now - finish_at)}s after the channel freed ({format_ts(now)})",
                            {"job": staged[0].id}, "timer.stall", finish_at + GPU_UNSUBMITTED_STALL, now)
@@ -694,7 +709,7 @@ class Router:
             for threshold in FLAG_AGEING:
                 if now - raised >= threshold and threshold not in signaled:
                     signaled.add(threshold)
-                    receiver = "vira" if threshold >= FLAG_AGEING[-1] else "main"
+                    receiver = PRINCIPAL if threshold >= FLAG_AGEING[-1] else ORCHESTRATOR
                     self._emit("flag", receiver,
                                f"The Author's flag {flag_id} is {int(threshold // 3600)}h old and "
                                f"unresolved (raised {format_ts(raised)}, read live {format_ts(now)})",
@@ -711,14 +726,14 @@ class Router:
                     refs={"issue": question.issue},
                     summary=f"Decision default applied on {question.repo}#{question.issue}: {question.packet.default}",
                 ))
-                self._emit("question.deadline", "main",
+                self._emit("question.deadline", ORCHESTRATOR,
                            f"Decision packet on {question.repo}#{question.issue} reached its deadline; "
                            f"default applied and recorded: {question.packet.default} ({format_ts(now)})",
                            {"issue": question.issue, "repo": question.repo}, "timer.question", now, now,
                            packet={"action": "post_comment", "repo": question.repo,
                                    "issue": question.issue, "body": outcome.record_text})
             else:
-                self._emit("question.deadline", "vira",
+                self._emit("question.deadline", PRINCIPAL,
                            f"Reserved decision packet on {question.repo}#{question.issue} is at its "
                            f"deadline — escalation only, nothing applied. Question: "
                            f"{question.packet.question} | Recommendation: {question.packet.recommendation} "
@@ -729,7 +744,7 @@ class Router:
         for name, watermark in list(self._watermarks.items()):
             if now - watermark > WATERMARK_STALE and name not in self._stale_signaled:
                 self._stale_signaled.add(name)
-                self._emit("unhealthy", "main",
+                self._emit("unhealthy", ORCHESTRATOR,
                            f"Adapter {name} watermark stale since {format_ts(watermark)} "
                            f"(>{WATERMARK_STALE}s, read {format_ts(now)}) — movement from that "
                            "source is not current",

@@ -407,6 +407,21 @@ ACCESS: dict[str, object] = {
     # direction for a read-only default.
     "sweep about": "read",
     "sweep surface": "write",
+    # signal — the movement-signaling module: the reads (about,
+    # tail, census, metrics, handover) resolve live or read the
+    # journal and write nothing; setup lays down a deployment,
+    # publish appends to a journal (or posts to an endpoint),
+    # serve executes the intake server, and token writes when
+    # it issues or revokes — list only reads.
+    "signal about": "read",
+    "signal census": "read",
+    "signal handover": "read",
+    "signal metrics": "read",
+    "signal tail": "read",
+    "signal publish": "write",
+    "signal serve": "write",
+    "signal setup": "write",
+    "signal token": lambda a: _value(a, "action") in ("issue", "revoke"),
 }
 
 

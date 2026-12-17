@@ -58,7 +58,7 @@ from pathlib import Path
 
 from . import statusclaimact, statusclaimboard, statuspacket
 from . import statusclaimrelease
-from .found import Found, _root
+from .found import Found, _root, github_stand_down, read_only_stand_down
 from .statuspacket import _gh_on_path
 
 
@@ -185,6 +185,18 @@ def run_claim(
 def claim(ctx) -> tuple[str, dict]:
     """Handler for ``gameright status claim``."""
     args = ctx.args
+    for gate in (
+        github_stand_down(
+            _root(ctx), "The claim",
+            "the claim's read of the issue and its comments",
+        ),
+        read_only_stand_down(
+            _root(ctx), "The claim", "the claim's comment on the issue",
+        ),
+    ):
+        if gate is not None:
+            ctx.out.extend(gate.lines)
+            return gate.status, dict(gate.fields)
     found = run_claim(
         _root(ctx),
         requester=str(

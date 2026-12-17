@@ -21,12 +21,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from gameright.core.ciform import CoupledForm, HomeForm
+from gameright.core import platformfact
 from gameright.core.ciprovision import (
     EMPTY_PROVISIONING,
     GODOT_VERSION,
     Provisioning,
     provisioning_field,
+    provisioning_head,
     provisioning_note,
+    provisioning_steps,
     read_provisioning,
 )
 from gameright.core.cisetup import WORKFLOW_REL, build_ci, render_workflow
@@ -182,6 +185,58 @@ class DerivationTests(unittest.TestCase):
         self.assertIsNone(spec)
         self.assertEqual(len(problems), 1)
 
+    def test_the_derivation_carries_the_trees_recorded_platform(self):
+        # Issue #946: the provisioning's platform is the
+        # tree's recorded fact — a tree whose SETUP_NOTES
+        # carries a windows platform block derives a
+        # windows provisioning; no block, the linux form.
+        files = {
+            "deps.toml": manifest(
+                ("ffmpeg", "program", True, '"ffmpeg"'),
+            ),
+        }
+        with make_tree(files) as root:
+            spec, problems = read_provisioning(Path(root))
+            self.assertEqual(problems, [])
+            self.assertEqual(spec.platform, "linux")
+            platformfact.write_block(
+                Path(root) / "SETUP_NOTES.md", "windows", "2026-12-17")
+            spec, problems = read_provisioning(Path(root))
+            self.assertEqual(problems, [])
+            self.assertEqual(spec.platform, "windows")
+
+
+class WindowsProvisioningTests(unittest.TestCase):
+    """Issue #946: the provisioning steps' windows form —
+    the Godot fetch names the win64 archive, the apt
+    install becomes a verification naming the declared
+    programs, and no apt cache head stands."""
+
+    WIN_SPEC = Provisioning(
+        ("ffmpeg", "tesseract-ocr"), GODOT_VERSION, (), platform="windows"
+    )
+
+    def test_the_steps_take_the_windows_form(self):
+        steps = "\n".join(provisioning_steps(self.WIN_SPEC))
+        self.assertIn(f"Godot_v{GODOT_VERSION}-stable_win64.exe.zip", steps)
+        self.assertIn(f"Godot_v{GODOT_VERSION}-stable_win64.exe", steps)
+        self.assertNotIn("apt-get", steps)
+        self.assertNotIn("linux.x86_64", steps)
+        self.assertIn(
+            "Verify the declared external deps stand on the runner",
+            steps,
+        )
+        self.assertIn("ffmpeg ffprobe tesseract", steps)
+        self.assertEqual(provisioning_head(self.WIN_SPEC), [])
+
+    def test_the_linux_form_stands_as_before(self):
+        steps = "\n".join(provisioning_steps(SPEC))
+        self.assertIn(f"Godot_v{GODOT_VERSION}-stable_linux.x86_64.zip", steps)
+        self.assertIn("apt-get", steps)
+        self.assertNotIn("Verify the declared external deps", steps)
+        self.assertNotEqual(provisioning_head(SPEC), [])
+
+
     def test_the_field_and_note_name_the_spec(self):
         self.assertEqual(
             provisioning_field(SPEC),
@@ -194,6 +249,34 @@ class DerivationTests(unittest.TestCase):
         self.assertIn("viewer", note)
         self.assertIsNone(provisioning_note(EMPTY_PROVISIONING))
         self.assertEqual(provisioning_field(EMPTY_PROVISIONING), "")
+
+
+class PlatformGenerationTests(unittest.TestCase):
+    """Issue #946: generation follows the tree's recorded
+    platform — a windows tree's workflow stands its jobs
+    on the windows runner with the bash denomination, and
+    a platform with no denominated runner form refuses
+    generation in plain words, writing nothing."""
+
+    def test_a_windows_tree_generates_the_windows_form(self):
+        with make_tree({"CHANGELOG.md": "# Changelog\n"}) as root:
+            platformfact.write_block(
+                Path(root) / "SETUP_NOTES.md", "windows", "2026-12-17")
+            found = build_ci(Path(root))
+            self.assertEqual(found.status, "PASS", found.lines)
+            text = (Path(root) / WORKFLOW_REL).read_text(encoding="utf-8")
+        self.assertIn("runs-on: windows-latest", text)
+        self.assertNotIn("ubuntu-latest", text)
+        self.assertIn("shell: bash", text)
+
+    def test_an_undenominated_platform_refuses_generation(self):
+        with make_tree({}) as root:
+            platformfact.write_block(
+                Path(root) / "SETUP_NOTES.md", "macos", "2026-12-17")
+            found = build_ci(Path(root))
+            self.assertEqual(found.status, "FAIL")
+            self.assertIn("macos", "\n".join(found.lines))
+            self.assertFalse((Path(root) / WORKFLOW_REL).exists())
 
 
 class RenderTests(unittest.TestCase):

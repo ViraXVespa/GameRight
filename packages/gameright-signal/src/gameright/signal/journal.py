@@ -121,12 +121,28 @@ class SqliteJournal:
 
     def append(self, event: Event) -> AppendResult:
         with self._lock:
-            existing = self._db.execute(
-                "SELECT seq FROM events WHERE dedupe_key = ?", (event.dedupe_key,)
-            ).fetchone()
-            if existing is not None:
-                return AppendResult(int(existing[0]), False)
-            chain = _chain(self._last_chain, event)
+            # GR #983's cure: the whole check-chain-insert runs in one
+            # IMMEDIATE transaction, and the chain head is re-read
+            # inside it. Two writer instances (or processes) on one
+            # journal therefore serialize on the write lock, and each
+            # append chains over the head the previous one committed
+            # — never over this instance's snapshot, which is how two
+            # writers used to fork the chain while dedupe held.
+            self._db.execute("BEGIN IMMEDIATE")
+            try:
+                existing = self._db.execute(
+                    "SELECT seq FROM events WHERE dedupe_key = ?", (event.dedupe_key,)
+                ).fetchone()
+                if existing is not None:
+                    self._db.commit()
+                    return AppendResult(int(existing[0]), False)
+                head = self._db.execute(
+                    "SELECT chain FROM events ORDER BY seq DESC LIMIT 1"
+                ).fetchone()
+                chain = _chain(head[0] if head else GENESIS, event)
+            except Exception:
+                self._db.rollback()
+                raise
             try:
                 cur = self._db.execute(
                     "INSERT INTO events (event_id, dedupe_key, type, occurred_at,"
@@ -183,6 +199,24 @@ class SqliteJournal:
                 "SELECT seq, envelope FROM events ORDER BY seq DESC LIMIT ?", (n,)
             )
         result.events.reverse()
+        return result
+
+    def read_window(self, since: float, page: int = 4096) -> ReadResult:
+        """The serving route's read (the §13 settlement's tail-window
+        build): the events at or after ``since``, gathered by tail
+        pages widening from the head until the page's oldest event
+        passes the window's start (or the page covers the journal),
+        then filtered to the window. Cost tracks the window's size,
+        not the journal's — the denominated form on #969."""
+        n = page
+        while True:
+            result = self.tail(n)
+            if len(result.events) < n or not result.events:
+                break
+            if min(ev.occurred_at for _, ev in result.events) <= since:
+                break
+            n *= 2
+        result.events = [(s, ev) for s, ev in result.events if ev.occurred_at >= since]
         return result
 
     def count(self) -> int:

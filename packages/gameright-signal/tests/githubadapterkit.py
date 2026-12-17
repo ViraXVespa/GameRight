@@ -24,6 +24,9 @@ GR = "ViraXVespa/GameRight"
 
 CONFIG = ga.AdapterConfig(
     repos=(DD, GR),
+    # The fixture deployment declares its principal, as a
+    # deployment does: the board owner's login.
+    principal_login="ViraXVespa",
     claim_boards={DD: ga.CLAIM_VIA_LABEL, GR: ga.CLAIM_VIA_COMMENT},
 )
 

@@ -32,6 +32,16 @@ The packet's summary lines and the report render print the
 section through :func:`section_line`, so the wording lives in
 exactly one place and both surfaces say the same sentence.
 
+When the published read fails because the network is
+unreachable, the section carries the offline posture
+(``posture: offline``, issue #948; reachability.py is the
+posture's home): the ``unknown`` state's sentence then names
+the posture as the cause, so the packet — the run's opening
+surface — states the posture once, where its other
+degradations can point back to it. A read that fails for
+another reason names no posture: the posture is stated when
+it is the cause, not as a guess at one.
+
 MCP classification rides the packet's: the section is computed
 inside the packet build, so a packet run stays a **write** and
 a ``--dry-run`` stays a read, exactly as
@@ -43,7 +53,7 @@ import json
 import re
 import urllib.request
 
-from . import __version__
+from . import __version__, reachability
 
 # The dist whose code produces the packet. Its published
 # version is the suite's current line: every GameRight dist
@@ -133,6 +143,8 @@ def section_for_packet(running: str | None = None) -> dict:
         return section
     read = _pypi_read(DIST)
     if read is None:
+        if reachability.offline():
+            section["posture"] = reachability.OFFLINE
         return section
     latest = read["latest"]
     latest_key = _version_key(latest)
@@ -178,6 +190,12 @@ def section_line(section: dict) -> str:
             f"gameright {version} — ahead of the current "
             f"published release ({published}); this build is "
             "not a published release."
+        )
+    if section.get("posture") == reachability.OFFLINE:
+        return (
+            f"gameright {version} — the current published release "
+            f"was not read this run — {reachability.posture_line()}, "
+            "so the distance from current is unknown, not zero."
         )
     return (
         f"gameright {version} — the current published release "

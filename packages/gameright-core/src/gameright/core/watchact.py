@@ -142,9 +142,11 @@ from . import (
     changelogland,
     changelogpool,
     generate,
+    platformfact,
     watch,
     watchverdict,
 )
+from .found import git_stand_down, github_stand_down, read_only_stand_down
 
 # The baselines the landing re-derivation recomputes,
 # by the check that owns each one's save (#661's set:
@@ -684,7 +686,7 @@ def default_rederive(checkout, landing_with: str | None = None) -> tuple[list[st
     design = root / "design"
     if not design.is_dir():
         return derived, skipped, None
-    cli = Path(sys.executable).with_name("gameright")
+    cli = platformfact.sibling_program("gameright")
     program = [str(cli)] if cli.exists() else ["gameright"]
     for path in sorted(design.glob("*-baseline.json")):
         rel = f"design/{path.name}"
@@ -742,7 +744,7 @@ def default_sync_map(checkout) -> tuple[int, str | None]:
     root = Path(checkout).expanduser()
     if not (root / CODE_MAP_REL).is_file():
         return 0, None
-    cli = Path(sys.executable).with_name("gameright")
+    cli = platformfact.sibling_program("gameright")
     program = [str(cli)] if cli.exists() else ["gameright"]
     proc = subprocess.run(
         [*program, "doc", "code-map", "sync", "--root", str(root)],
@@ -940,7 +942,7 @@ def default_assemble_ledger(checkout, landing_base: str) -> tuple[list[str], str
     root = Path(checkout).expanduser()
     if not (root / LEDGER_REL).is_file():
         return [], None
-    cli = Path(sys.executable).with_name("gameright")
+    cli = platformfact.sibling_program("gameright")
     program = [str(cli)] if cli.exists() else ["gameright"]
     proc = subprocess.run(
         [
@@ -1555,6 +1557,20 @@ def reconcile_act_command(ctx) -> tuple[str, dict]:
     checkout = str(getattr(ctx.args, "checkout", "") or "")
     if not checkout:
         return watch._refusal(ctx, ["watch reconcile-act names the checkout of the PR's branch (--checkout). Nothing was written."], "bad-registration")
+    for gate in (
+        github_stand_down(
+            Path(checkout).expanduser(), "The reconcile act",
+            "the act's merge of the pull request and its label correction",
+        ),
+        read_only_stand_down(
+            Path(checkout).expanduser(), "The reconcile act",
+            "the act's merge of the pull request",
+        ),
+    ):
+        if gate is not None:
+            for line in gate.lines:
+                ctx.out.line(line)
+            return gate.status, dict(gate.fields)
     path = watch.state_path(ctx)
     state, problem = watch.load_state(path)
     if problem:
@@ -1652,6 +1668,14 @@ def label_check_command(ctx) -> tuple[str, dict]:
     checkout = str(getattr(ctx.args, "checkout", "") or "")
     if not checkout:
         return watch._refusal(ctx, ["watch label-check names the checkout of the PR's branch (--checkout). Nothing was written."], "bad-registration")
+    down = git_stand_down(
+        Path(checkout).expanduser(), "The label check",
+        "the read of the checkout's chain against the claimed labels",
+    )
+    if down is not None:
+        for line in down.lines:
+            ctx.out.line(line)
+        return down.status, dict(down.fields)
     path = watch.state_path(ctx)
     state, problem = watch.load_state(path)
     if problem:

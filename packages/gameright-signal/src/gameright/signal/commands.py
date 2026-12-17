@@ -60,6 +60,8 @@ def setup_cmd(ctx) -> tuple[str, dict]:
         _split(getattr(ctx.args, "agents", "")),
         port=int(getattr(ctx.args, "port", 8790) or 8790),
         host=getattr(ctx.args, "host", None) or "127.0.0.1",
+        display_tz=getattr(ctx.args, "tz", None) or "UTC",
+        flag_receiver=getattr(ctx.args, "flag_receiver", None) or "flag-desk",
     )
     return _emit(ctx, found)
 
@@ -70,6 +72,7 @@ def serve_cmd(ctx) -> tuple[str, dict]:
         config = load_deployment(deployment)
         adapter_config = AdapterConfig(
             repos=tuple(config.get("repos", [])),
+            principal_login=config.get("principal_login", ""),
             claim_boards=dict(config.get("claim_boards", {})),
         )
         serve(config["journal"], config["tokens"], config["webhook_secret"], config["host"],

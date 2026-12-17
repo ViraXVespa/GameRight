@@ -88,7 +88,7 @@ class World:
             gates=self.gates, repos=[R], sink=self.sink,
             staging_provider=lambda: list(self.staging),
         )
-        self.a_gh = GitHubAdapter(AdapterConfig(repos=(R,)), sink=lambda event: None, source=self.gh)
+        self.a_gh = GitHubAdapter(AdapterConfig(repos=(R,), principal_login="ViraXVespa"), sink=lambda event: None, source=self.gh)
         # The suite scripts this house's queue, so its world
         # declares this house's deployment configuration for the
         # queue adapter (host facts are unused over the fixture
@@ -104,7 +104,7 @@ class World:
             ))
         self.a_runtime = RuntimeAdapter(self.runtime)
         self.a_gates = GatesAdapter(self.gates)
-        self.a_flags = FlagsAdapter(self.flags)
+        self.a_flags = FlagsAdapter(self.flags, principal_persons=("Vira",))
 
     def advance(self, seconds: float) -> float:
         self.now += seconds
