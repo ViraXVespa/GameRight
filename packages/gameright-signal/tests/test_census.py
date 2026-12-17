@@ -11,9 +11,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal.census import run_census  # noqa: E402
 from gameright.signal.sources import FixtureGitHub, IssueRecord  # noqa: E402
+import unittest
 
 R = "ViraXVespa/GameRight"
-
 
 def board() -> FixtureGitHub:
     gh = FixtureGitHub(now=1000.0)
@@ -39,19 +39,22 @@ def board() -> FixtureGitHub:
     return gh
 
 
-def test_census_counts_each_shape():
-    result = run_census(board(), [R])[R]
-    assert result["open"] == 8
-    assert result["carried"] == 1
-    assert result["lost"] == 4
-    assert result["lost_issues"] == [3, 4, 5, 7]
-    assert "no blocker referenced" in result["lost_detail"]["3"]
+class CensusTests(unittest.TestCase):
+    """The suite in unittest form — CI's suites run unittest
+    discovery in a plain interpreter, the house's standing form."""
 
+    def test_census_counts_each_shape(self):
+        result = run_census(board(), [R])[R]
+        assert result["open"] == 8
+        assert result["carried"] == 1
+        assert result["lost"] == 4
+        assert result["lost_issues"] == [3, 4, 5, 7]
+        assert "no blocker referenced" in result["lost_detail"]["3"]
 
-def test_census_clean_board_finds_zero():
-    gh = FixtureGitHub(now=1000.0)
-    gh.add_issue(IssueRecord(repo=R, number=1, title="carried", state="open",
-                             labels=("awaiting-verdict",), body="the verdict is the wait"))
-    gh.add_issue(IssueRecord(repo=R, number=2, title="plain", state="open"))
-    result = run_census(gh, [R])[R]
-    assert result["lost"] == 0 and result["carried"] == 1
+    def test_census_clean_board_finds_zero(self):
+        gh = FixtureGitHub(now=1000.0)
+        gh.add_issue(IssueRecord(repo=R, number=1, title="carried", state="open",
+                                 labels=("awaiting-verdict",), body="the verdict is the wait"))
+        gh.add_issue(IssueRecord(repo=R, number=2, title="plain", state="open"))
+        result = run_census(gh, [R])[R]
+        assert result["lost"] == 0 and result["carried"] == 1

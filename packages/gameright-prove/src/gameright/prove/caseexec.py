@@ -24,12 +24,12 @@ from __future__ import annotations
 
 import importlib
 import os
-import shlex
 import subprocess
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from gameright.core import platformfact
 from gameright.core.found import Found
 from gameright.core.registry import Registry
 
@@ -159,7 +159,7 @@ def _run_command(
     could not run at all; the caller classes that
     UNRUNNABLE, never a verdict."""
     try:
-        tokens = [os.path.expanduser(t) for t in shlex.split(command_line)]
+        tokens = [os.path.expanduser(t) for t in platformfact.split_command(command_line)]
     except ValueError as exc:
         return None, "", f"the declared command does not split into an argv ({exc})"
     if not tokens:

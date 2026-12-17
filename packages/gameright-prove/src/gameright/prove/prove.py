@@ -148,7 +148,7 @@ bottom.
 
 from __future__ import annotations
 
-from gameright.core.found import Found, _root
+from gameright.core.found import Found, _root, git_stand_down
 
 from .baselines import (
     FILE_CAP_BASELINE,
@@ -639,6 +639,14 @@ def coverage_cmd(ctx) -> tuple[str, dict]:
 
 
 def affected_cmd(ctx) -> tuple[str, dict]:
+    down = git_stand_down(
+        _root(ctx), "The affected-tests selection",
+        "the derivation of the change set from the tree's "
+        "revisions — there is no git history to derive it "
+        "from",
+    )
+    if down is not None:
+        return _emit(ctx, down)
     return _emit(
         ctx,
         affected(

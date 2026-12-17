@@ -97,6 +97,20 @@ importable without the `gameright` CLI or the rest of this repo.
   surface and importing nothing back. The fifth built-in toolset
   to split out (step 4), combined with the library's fold (step 6).
 
+- `gameright-signal/` — the signal toolset: the excludable
+  movement-signaling module (its commands: `signal setup` /
+  `signal serve` / `signal publish` / `signal tail` /
+  `signal census` / `signal metrics` / `signal handover` /
+  `signal token` / `signal about`), registered through the same
+  entry point. The append-only event journal (SQLite, the
+  settled store) with the §3.6 envelope, the GitHub and GPU
+  queue adapters of record, the router, the reconciler with
+  its lost-waits census, the shipped setup surface, and the
+  efficiency instrumentation — the module the signaling build
+  (#951) ships as GameRight's opening component. Core never
+  imports it: an install without this distribution has no
+  signal group, which is its excludability.
+
 Future extractions land here the same way. A package here may later
 graduate to its own repo, at which point this repo consumes it like
 any other user.

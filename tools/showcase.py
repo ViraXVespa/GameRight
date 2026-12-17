@@ -19,12 +19,13 @@ The floor is GENERATED, never hand-written:
   with no honest capture carries a plain-words "produces" line in
   the framing instead; a command with neither fails the build.
 
-The site also carries the signaling demo (issue #953) under
-``signaling/``: a simple page rendering the signaling journal's
-live movements across the three repos, generated from the journal
-export of record at ``tools/showcase/signaling-journal.jsonl``
-(see ``tools/signaling_demo_feed.py``). It is a demo surface, not
-the plan's §6 overview, which stays scrapped.
+The site also carries the signaling demo (issues #953, #962) under
+``signaling/``: a page rendering the signaling journal as the
+house at work — the desks by colour, their workers on their
+work, and what is waiting. The page is a static shell that
+fetches the live journal's serving endpoint at view time (the
+Author's correction, 2026-12-17: the board's data path is the
+live journal, not an export).
 
 Validation is part of generation: every catalog command must be
 framed (an example or a produces line) and every framing key must
@@ -381,7 +382,6 @@ def render_site(
     examples: dict[str, str],
     version: str,
     stamp: dict | None = None,
-    journal: list[dict] | None = None,
 ) -> dict[str, str]:
     """{relative path: content} for the whole site, deterministically."""
     departments = framing["departments"]
@@ -487,41 +487,55 @@ def render_site(
     )
     files["style.css"] = STYLE_CSS
     files[".nojekyll"] = ""
-    # The signaling demo (issue #953): the page and its feed, under
-    # signaling/ so the floor's own pages are untouched.
+    # The signaling demo (issues #953, #962): the page shell, under
+    # signaling/ so the floor's own pages are untouched. The shell
+    # fetches the live journal at view time; the generator renders
+    # no feed for it.
     files["signaling/index.html"] = _signaling_page(stamp)
-    files["signaling/movements.json"] = _signaling_feed(list(journal or []))
     return files
 
 
 # --------------------------------------------------------------------------
-# the signaling demo (issue #953)
+# the signaling demo (issues #953, #962)
 # --------------------------------------------------------------------------
 #
-# A simple Pages surface that renders the signaling journal's live
-# movements across the three repos — what is moving, where, and
-# what is waiting — so the Author can watch the coordination work
-# as the build lands. It is deliberately NOT the plan's §6
-# overview (scrapped): no scene, no graph, one column of movement
-# lines, phone-first.
+# A Pages surface that renders the signaling journal as the house
+# at work: the desks — each by its own colour — their workers
+# visualized on the work in their hands, and what is waiting.
+# #953 first shipped this home as a movement feed; the Author's
+# verdict (2026-12-17) was that a feed is the plumbing, not the
+# point, so #962 rebuilt the rendering around the fold: the
+# journal folds per item, per worker, per desk, and the page
+# renders current state only — never the stream. The design
+# record is the plan's §6 record and the Author's phone writeup:
+# desks as squares in distinct colours (similar colours
+# separated), workers as triangles in shades of their desk's
+# colour, depth levels Main Chat / +Desks / +Workers, and the
+# animations-off state as the working state this build delivers.
 #
 # The page consumes journal events in the plan §3.6 envelope and
 # nothing else; the envelope is the contract between this page and
 # the prototype's journal (issue #952), which never share code.
-# The journal export of record lives at
-# tools/showcase/signaling-journal.jsonl — until the prototype's
-# journal exports its own stream, tools/signaling_demo_feed.py
-# builds the export from live GitHub reads. The generator renders
-# the export into signaling/movements.json beside the page;
-# regeneration is the only way either file changes.
+# The board's data path is the live journal (the Author's
+# correction, 2026-12-17): the generated page is a static shell
+# that fetches the journal's serving endpoint at view time — the
+# endpoint URL is the §13 settlement's to name, and the page's
+# JOURNAL_URL constant is the one line that changes when it
+# lands. The generator renders no feed for this page; an
+# export-fed board is the lag the Author named as failure.
 #
-# Discipline the page is built under (plan §3.7/§4.5): every line
-# carries its provenance and source time; current state is
-# resolved live from GitHub when the page renders, never read
-# from a maintained copy; a stale feed renders as stale, visibly.
+# Discipline the page is built under (plan §3.7/§4.5): current
+# state is resolved live from GitHub when the page renders, never
+# read from a maintained copy; a stale feed renders as stale,
+# visibly — and the bar is seconds, so the banner fires at one
+# minute; elapsed time counts only from a sourced start (a claim
+# or a worker-start event in the journal), and anything else reads
+# "elapsed unknown" rather than a fabricated number.
 
-SIGNALING_JOURNAL_PATH = Path("tools") / "showcase" / "signaling-journal.jsonl"
-
+# The §3.6 envelope the journal's endpoint serves and the page
+# folds. The generator no longer reads a journal — the tuple
+# stands here as the contract's denomination in the codebase,
+# and the demo's tests pin the page's feed shape against it.
 ENVELOPE_FIELDS = (
     "event_id",
     "type",
@@ -538,172 +552,244 @@ ENVELOPE_FIELDS = (
 )
 
 
-def load_journal(root: Path) -> tuple[list[dict], list[str]]:
-    """The journal export of record, validated against the §3.6
-    envelope. A missing export is an empty journal (the demo
-    renders its empty state); a malformed line is a build problem
-    that names its line — the page never renders a half-read
-    envelope as if it were whole."""
-    path = root / SIGNALING_JOURNAL_PATH
-    if not path.is_file():
-        return [], []
-    events: list[dict] = []
-    problems: list[str] = []
-    for lineno, line in enumerate(
-        path.read_text(encoding="utf-8").splitlines(), start=1
-    ):
-        if not line.strip():
-            continue
-        try:
-            event = json.loads(line)
-        except json.JSONDecodeError:
-            problems.append(
-                f"signaling journal line {lineno} is not JSON — the "
-                "export is malformed; regenerate it"
-            )
-            continue
-        if not isinstance(event, dict):
-            problems.append(
-                f"signaling journal line {lineno} is not an event object"
-            )
-            continue
-        missing = [field for field in ENVELOPE_FIELDS if field not in event]
-        if missing:
-            problems.append(
-                f"signaling journal line {lineno} lacks envelope "
-                f"field(s): {', '.join(missing)}"
-            )
-            continue
-        if not isinstance(event["refs"], list):
-            problems.append(
-                f"signaling journal line {lineno} carries refs that "
-                "are not a list"
-            )
-            continue
-        events.append(event)
-    events.sort(key=lambda e: (str(e["occurred_at"]), str(e["event_id"])))
-    return events, problems
-
-
-def _signaling_feed(events: list[dict]) -> str:
-    """The feed the demo page fetches: the journal events, in
-    journal order, under the export's own as-of time — the newest
-    observed_at the export carries, so the page can show the
-    feed's age from the feed itself."""
-    exported_at = max((str(e["observed_at"]) for e in events), default=None)
-    feed = {
-        "envelope": "signaling-journal/1",
-        "exported_at": exported_at,
-        "events": events,
-    }
-    return json.dumps(feed, indent=1, sort_keys=True) + "\n"
-
-
 SIGNALING_CSS = """\
 :root {
-  --ink: #1c2333; --muted: #5a6478; --paper: #f7f5f0; --card: #ffffff;
-  --line: #ddd6c8; --move: #1e7d32; --wait: #9a6200; --waitbg: #fdf3d8;
-  --bad: #8c1d18; --merged: #5b4bc4;
+  --ink: #ece9e0; --muted: #9aa1ad; --paper: #101216; --card: #1a1d24;
+  --card2: #22262f; --line: #333947;
+  --move: #43b581; --wait: #e0a52e; --blocked: #e0524d; --idle: #7a8191;
+  --merged: #8f7ff5;
 }
 * { box-sizing: border-box; }
 body {
   margin: 0;
+  background: var(--paper); color: var(--ink);
   font: 16px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  color: var(--ink); background: var(--paper);
 }
-.sig-head, .sig-main, .sig-foot { max-width: 620px; margin: 0 auto; padding: 0 16px; }
-.sig-head { padding-top: 20px; }
-h1 { font-size: 22px; margin: 0 0 4px; }
-.sub { color: var(--muted); margin: 0 0 8px; }
+.sig-head, .sig-main, .sig-foot { max-width: 620px; margin: 0 auto; padding: 0 14px; }
+.sig-head { padding-top: 18px; }
+h1 { font-size: 22px; margin: 0 0 2px; }
+.sub { color: var(--muted); margin: 0 0 10px; font-size: 14px; }
+.monitors { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+.monitor {
+  flex: 1 1 70px; background: var(--card); border: 1px solid var(--line);
+  border-top: 3px solid var(--mc, var(--line)); border-radius: 8px;
+  padding: 6px 10px 4px; min-width: 70px;
+}
+.monitor b { display: block; font-size: 20px; line-height: 1.15; }
+.monitor span { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.depthbar { display: flex; gap: 6px; margin: 0 0 6px; }
+.depthbar button {
+  flex: 1; background: var(--card); color: var(--muted);
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 6px 4px; font-size: 13px; cursor: pointer;
+}
+.depthbar button.on { color: var(--ink); border-color: var(--ink); font-weight: 600; }
 .feedline, .liveline { font-size: 13px; color: var(--muted); margin: 0; }
 .stale {
-  max-width: 588px; margin: 12px auto 0; padding: 10px 16px;
-  background: var(--bad); color: #fff; font-weight: 600; border-radius: 6px;
+  max-width: 592px; margin: 12px auto 0; padding: 10px 14px;
+  background: var(--blocked); color: #fff; font-weight: 600; border-radius: 6px;
 }
+.pulse {
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 12px; margin: 14px 0 4px; font-size: 14px;
+}
+.pulse p { margin: 3px 0; }
+.pulse .k { color: var(--muted); text-transform: uppercase; font-size: 11px; letter-spacing: .05em; margin-right: 8px; }
+.pulse .loud { color: var(--blocked); font-weight: 700; text-transform: uppercase; }
 h2 {
-  font-size: 15px; text-transform: uppercase; letter-spacing: .06em;
-  margin: 22px 0 8px;
+  font-size: 14px; text-transform: uppercase; letter-spacing: .06em;
+  margin: 22px 0 8px; color: var(--muted);
 }
-.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; }
-.dot-move { background: var(--move); }
-.dot-wait { background: var(--wait); }
-ul.items, ol.stream { list-style: none; margin: 0; padding: 0; }
-.items li, .stream li {
+.desk {
+  background: var(--card); border: 1px solid var(--line);
+  border-left: 5px solid hsl(var(--dh), var(--ds), var(--dl));
+  border-radius: 8px; margin: 0 0 12px; overflow: hidden;
+}
+.desk-head {
+  width: 100%; display: flex; align-items: center; gap: 9px;
+  background: none; border: 0; color: var(--ink); text-align: left;
+  padding: 10px 12px 4px; cursor: pointer; font: inherit;
+}
+.fig { flex: 0 0 auto; width: 15px; height: 15px; background: hsl(var(--dh), var(--ds), var(--dl)); }
+.fig.square { border-radius: 3px; }
+.fig.circle { border-radius: 50%; }
+.fig.tri {
+  width: 16px; height: 14px; background: hsl(var(--dh), var(--ds), var(--wl, var(--dl)));
+  clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 0;
+}
+.desk-name { font-weight: 700; font-size: 17px; }
+.desk-counts { color: var(--muted); font-size: 12px; margin-left: auto; text-align: right; white-space: nowrap; }
+.desk-work { padding: 0 12px 8px 36px; color: var(--ink); font-size: 14px; margin: 0; }
+.desk-work .none, .none { color: var(--muted); }
+.workers { list-style: none; margin: 0; padding: 2px 10px 10px; }
+.desk.collapsed .workers, .depth-2 .workers { display: none; }
+.depth-1 #moving-wrap, .depth-1 #waiting-wrap, .depth-1 #landed-wrap { display: none; }
+.worker {
+  background: var(--card2); border: 1px solid var(--line);
+  border-left: 4px solid hsl(var(--dh), var(--ds), var(--wl, var(--dl)));
+  border-radius: 6px; margin: 0 0 8px; padding: 8px 10px;
+}
+.worker-head { display: flex; align-items: center; gap: 8px; width: 100%;
+  background: none; border: 0; color: var(--ink); font: inherit;
+  text-align: left; padding: 0; cursor: pointer; }
+.wname { font-weight: 600; font-size: 14px; }
+.state { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-left: auto; white-space: nowrap; }
+.state.move { color: var(--move); }
+.state.wait { color: var(--wait); }
+.state.blocked { color: var(--blocked); }
+.state.idle { color: var(--idle); }
+.witem { display: block; margin: 5px 0 0 24px; font-size: 14px; }
+.witem .repo { font-size: 11px; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--muted); margin-right: 6px; }
+.wmeta { display: block; margin: 2px 0 0 24px; font-size: 12px; color: var(--muted); }
+.wdetail { margin: 6px 0 0 24px; font-size: 13px; color: var(--muted);
+  border-top: 1px dashed var(--line); padding-top: 6px; }
+.wdetail a { color: #7aa5e8; }
+.chip {
+  display: inline-block; font-size: 11px; border: 1px solid var(--line);
+  border-radius: 999px; padding: 0 7px; margin-left: 6px; color: var(--muted);
+}
+.chip.live-open { color: var(--move); border-color: var(--move); }
+.chip.live-closed { color: var(--blocked); border-color: var(--blocked); }
+.chip.live-merged { color: var(--merged); border-color: var(--merged); }
+ul.lines { list-style: none; margin: 0; padding: 0; }
+.lines li {
   background: var(--card); border: 1px solid var(--line);
   border-left: 3px solid var(--line); border-radius: 6px;
-  padding: 8px 10px; margin: 0 0 8px;
+  padding: 8px 10px; margin: 0 0 8px; font-size: 14px;
 }
-.items li.move { border-left-color: var(--move); }
-.items li.wait { border-left-color: var(--wait); background: var(--waitbg); }
-.stream li.landed { opacity: .72; }
-.repo {
-  font-size: 11px; font-weight: 700; letter-spacing: .04em;
-  text-transform: uppercase; color: var(--muted); margin-right: 6px;
-}
+.lines li.wait { border-left-color: var(--wait); }
+.lines li.blocked { border-left-color: var(--blocked); }
+.lines li.landed { border-left-color: var(--merged); }
+.repo { font-size: 11px; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--muted); margin-right: 6px; }
 .when { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .sum { display: block; margin: 2px 0; }
 .meta { font-size: 12px; color: var(--muted); }
-.meta a { color: inherit; }
-.chip {
-  display: inline-block; font-size: 11px; border: 1px solid var(--line);
-  border-radius: 999px; padding: 0 7px; margin-left: 6px; background: var(--paper);
+.meta a, .sum a { color: #7aa5e8; }
+.empty {
+  text-align: center; color: var(--muted); padding: 44px 12px 30px;
+  font-size: 19px;
 }
-.chip.live-open { color: var(--move); border-color: var(--move); }
-.chip.live-closed { color: var(--bad); border-color: var(--bad); }
-.chip.live-merged { color: var(--merged); border-color: var(--merged); }
-.none { color: var(--muted); }
 .sig-foot { color: var(--muted); font-size: 13px; padding-bottom: 28px; }
-a { color: #2456a6; }
+a { color: #7aa5e8; }
 """
 
 SIGNALING_BODY = """\
 <header class="sig-head">
-<h1>Signaling — live movement</h1>
-<p class="sub">The coordination journal across DepthDriver, WhatDwellsBelow
-and GameRight: what is moving, where, and what is waiting.</p>
+<h1>Signaling — the house at work</h1>
+<p class="sub">Who is working on what, right now — the desks, their
+workers, and what is waiting. DepthDriver, WhatDwellsBelow, GameRight.</p>
+<div class="monitors" id="monitors"></div>
+<div class="depthbar" role="group" aria-label="Depth">
+<button type="button" data-depth="1">Main Chat</button>
+<button type="button" data-depth="2">+ Desks</button>
+<button type="button" data-depth="3" class="on">+ Workers</button>
+</div>
 <p id="feedline" class="feedline">reading the journal…</p>
 <p id="liveline" class="liveline"></p>
 </header>
 <div id="stale" class="stale" hidden></div>
-<main class="sig-main">
-<section>
-<h2><span class="dot dot-move"></span>Moving now</h2>
-<ul id="moving" class="items"></ul>
-<p id="moving-none" class="none" hidden>Nothing in flight in the current export.</p>
+<main class="sig-main depth-3" id="main">
+<div id="pulse" class="pulse" hidden></div>
+<section id="moving-wrap">
+<h2>The desks</h2>
+<div id="moving" class="desks"></div>
+<p id="empty" class="empty" hidden>No one&rsquo;s here! Connect your
+agent(s) to begin!</p>
+<p id="nodesks" class="none" hidden>No desk has logged a signal in the
+journal yet.</p>
 </section>
-<section>
-<h2><span class="dot dot-wait"></span>Waiting</h2>
-<ul id="waiting" class="items"></ul>
+<section id="waiting-wrap">
+<h2>Waiting</h2>
+<ul id="waiting" class="lines"></ul>
+<p id="waiting-more" class="none" hidden></p>
 <p id="waiting-none" class="none" hidden>Nothing is waiting.</p>
 </section>
-<section>
-<h2>Latest movements</h2>
-<ol id="stream" class="stream"></ol>
+<section id="landed-wrap" hidden>
+<h2>Landed in the last hour</h2>
+<ul id="landed" class="lines"></ul>
+<p id="landed-more" class="none" hidden></p>
 </section>
 </main>
 <footer class="sig-foot">
-<p>Every line is a journal fact with its provenance and source time; the
-state chips are resolved live from GitHub when this page renders, and a
-line whose live read fails stands on the journal's record with its
-as-of time. Waiting is a position, not a mood: an item waits when its
-latest movement is a wait — staged for a channel, green at the merge
-slot, gated, stalled, or past its declared expectation.</p>
+<p>This page is current state, folded from the signaling journal: an
+item&rsquo;s position is its latest movement, and an item stands with
+the worker of its latest claim — a release or a landing moves it. A
+desk appears when its first signal is logged; its colour is its own,
+and its workers wear shades of it. Squares are desks, triangles are
+workers. Every state chip is resolved live from GitHub when this page
+renders, and a line whose live read fails stands on the journal&rsquo;s
+record with its as-of time. The journal names a desk or a
+worker only where the movement itself carries one — a claim, a
+worker event — so movement nobody has claimed stands under
+Waiting. This page reads the journal live at view time; its
+freshness is the journal&rsquo;s own, and a served feed older
+than a minute wears the stale banner above, not a
+&ldquo;live&rdquo; label. Waiting is a
+position, not a mood: an item waits when its latest movement is a
+wait — staged for a channel, green at the merge slot, gated, stalled,
+or past its declared expectation.</p>
 </footer>
 <script>
 "use strict";
-// The classification is the demo's denomination of the signal
-// catalogue (plan §5): an item's position is its latest movement.
-const MOVING = new Set(["claim_taken", "worker_started", "pr_opened",
-  "pr_updated", "job_started", "issue_opened", "issue_reopened",
-  "author_commented"]);
-const WAITING = new Set(["job_queued", "pr_green", "pr_ci_red",
-  "pr_conflicted", "gate_changed", "question_deadline", "stall",
-  "worker_died", "flag_raised", "duplicate_detected",
-  "proofless_closure", "system_unhealthy"]);
-const TERMINAL = new Set(["pr_merged", "pr_closed", "worker_finished",
-  "job_finished", "job_failed", "issue_closed"]);
+// The fold is the demo's denomination of the signal catalogue
+// (plan §5) over the §3.6 envelope: the journal folds per item,
+// per worker, per desk, and the page renders the fold — never the
+// stream. Type strings arrive in either spelling the house uses
+// (claim_taken / claim.taken); they are matched normalized.
+const MOVING = new Set(["claim taken", "worker started", "pr opened",
+  "pr updated", "job started", "issue opened", "issue reopened",
+  "author commented", "vira commented", "comment created"]);
+const WAITING = new Set(["job queued", "pr green", "gate changed",
+  "question deadline", "stall"]);
+const BLOCKED = new Set(["ci red", "pr ci red", "pr conflicted",
+  "worker died", "flag raised", "duplicate detected",
+  "proofless closure", "system unhealthy"]);
+const TERMINAL = new Set(["pr merged", "pr closed", "worker finished",
+  "job finished", "job failed", "issue closed"]);
+const STATE_WORDS = {
+  "claim taken": "working", "worker started": "working",
+  "issue opened": "working", "issue reopened": "working",
+  "author commented": "working", "vira commented": "working",
+  "comment created": "working",
+  "pr opened": "in review", "pr updated": "in review",
+  "job started": "on the channel",
+  "job queued": "queued for the channel",
+  "pr green": "green — at the merge slot",
+  "gate changed": "gated", "question deadline": "waiting on a decision",
+  "stall": "stalled",
+  "ci red": "CI red", "pr ci red": "CI red",
+  "pr conflicted": "conflicted", "worker died": "worker down",
+  "flag raised": "flagged", "duplicate detected": "duplicate — stood down",
+  "proofless closure": "closed without proof",
+  "system unhealthy": "system unhealthy",
+  "pr merged": "merged", "pr closed": "closed",
+  "worker finished": "finished", "job finished": "finished",
+  "job failed": "failed", "issue closed": "closed",
+  "claim released": "released"
+};
 const OWNER = "ViraXVespa";
-const STALE_MS = 60 * 60 * 1000;
+// The board's data path is the live journal (the Author's
+// correction, 2026-12-17): this page fetches the journal's
+// serving endpoint at view time — never an export. The endpoint
+// URL is the §13 settlement's to name (the read contract stands
+// on #952's face); this constant is the one line that changes
+// when the settlement lands. Empty means not denominated yet,
+// and the page renders that state honestly rather than falling
+// back to a lagging feed.
+const JOURNAL_URL = "";
+// Position words for the Waiting lines: a waiting item is named
+// by where it stands, not by the verb of its last movement — an
+// opened issue nobody has claimed is unclaimed, not "working".
+const POSITION_WORDS = {
+  "issue opened": "unclaimed",
+  "issue reopened": "unclaimed",
+  "pr opened": "at the merge slot — in review",
+  "pr updated": "at the merge slot — in review"
+};
+const STALE_MS = 60 * 1000;
+const LANDED_MS = 60 * 60 * 1000;
 const TZ = "America/Chicago";
 const fmtTime = new Intl.DateTimeFormat("en-US", { timeZone: TZ,
   hour: "2-digit", minute: "2-digit", hour12: false });
@@ -711,6 +797,49 @@ const fmtDay = new Intl.DateTimeFormat("en-US", { timeZone: TZ,
   month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
   hour12: false });
 
+// Desk colours: the house's desks, denominated. Similar colours
+// are separated around the wheel; a desk the table does not know
+// takes a spare hue by hash, so a new desk appears coloured, not
+// broken. Workers wear shades of their desk's colour.
+const DESK_TABLE = [
+  [/main/i, "Main Chat", 45, 72, 46, "circle"],
+  [/depthdriver|\\bhq\\b/i, "DepthDriver HQ", 18, 82, 46, "square"],
+  [/gameright/i, "GameRight desk", 152, 52, 40, "square"],
+  [/whatdwellsbelow|wdb/i, "WhatDwellsBelow hub", 252, 45, 62, "square"],
+  [/market/i, "Marketing", 332, 52, 52, "square"],
+  [/critic/i, "The Critic", 210, 62, 48, "square"],
+  [/street/i, "Man on the Street", 220, 10, 62, "square"],
+  [/grok/i, "Grok", 184, 72, 36, "square"]
+];
+const SPARE_HUES = [96, 282, 24, 198, 348, 130];
+function deskStyle(name) {
+  for (const row of DESK_TABLE) {
+    if (row[0].test(name)) {
+      return { label: row[1], h: row[2], s: row[3], l: row[4], shape: row[5] };
+    }
+  }
+  let hash = 0;
+  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return { label: name, h: SPARE_HUES[hash % SPARE_HUES.length],
+    s: 45, l: 48, shape: "square" };
+}
+const SHADE_STEPS = [58, 42, 68, 32, 50, 74];
+
+function normType(t) {
+  return String(t || "").toLowerCase().replace(/[._]+/g, " ").trim();
+}
+function typeClass(t) {
+  const n = normType(t);
+  if (MOVING.has(n)) return "move";
+  if (WAITING.has(n)) return "wait";
+  if (BLOCKED.has(n)) return "blocked";
+  if (TERMINAL.has(n)) return "terminal";
+  if (n === "claim released") return "released";
+  return "move";
+}
+function stateWord(t) {
+  return STATE_WORDS[normType(t)] || normType(t) || "working";
+}
 function ago(iso, now) {
   const ms = Math.max(0, now - Date.parse(iso));
   const min = Math.floor(ms / 60000);
@@ -719,6 +848,15 @@ function ago(iso, now) {
   const h = Math.floor(min / 60);
   if (h < 24) return h + "h " + (min % 60) + "m ago";
   return Math.floor(h / 24) + "d ago";
+}
+function span(iso, now) {
+  const ms = Math.max(0, now - Date.parse(iso));
+  const min = Math.floor(ms / 60000);
+  if (min < 1) return "under a minute";
+  if (min < 60) return min + "m";
+  const h = Math.floor(min / 60);
+  if (h < 24) return h + "h " + (min % 60) + "m";
+  return Math.floor(h / 24) + "d " + (h % 24) + "h";
 }
 function el(tag, cls, text) {
   const node = document.createElement(tag);
@@ -730,7 +868,17 @@ function primaryRef(e) { return (e.refs && e.refs[0]) || null; }
 function itemKey(e) {
   const r = primaryRef(e);
   if (r) return e.repo + "#" + r.number;
-  return e.repo + ":" + (e.worker || e.type);
+  return null;
+}
+function itemTitle(e) {
+  // The item's name comes from the movement that opened it: a
+  // headed summary's tail ("Issue #952 claimed — <the work>").
+  // Later movements rename nothing — their summaries describe
+  // the movement, not the work.
+  const s = String(e.summary || "");
+  const head = /^(Issue|PR) #\\d+ /.test(s);
+  if (head && s.indexOf(" — ") >= 0) return s.slice(s.indexOf(" — ") + 3);
+  return "";
 }
 function refLink(r) {
   const a = el("a", null, "#" + r.number);
@@ -739,79 +887,409 @@ function refLink(r) {
   }
   return a;
 }
-function lineFor(e, now, cls) {
-  const li = el("li", cls || "");
-  const r = primaryRef(e);
-  li.appendChild(el("span", "repo", e.repo));
-  li.appendChild(el("span", "when",
-    fmtDay.format(Date.parse(e.occurred_at)) + " · " + ago(e.occurred_at, now)));
-  li.appendChild(el("span", "sum", e.summary));
-  const meta = el("span", "meta", e.provenance + " · " + e.type.replace(/_/g, " "));
-  if (r) {
-    meta.appendChild(document.createTextNode(" · "));
-    meta.appendChild(refLink(r));
-    const chip = el("span", "chip", "journal only");
-    chip.dataset.live = e.repo + "/" + r.number;
-    meta.appendChild(chip);
-  }
-  if (e.worker) meta.appendChild(document.createTextNode(" · " + e.worker));
-  li.appendChild(meta);
-  return li;
+function liveChip(key) {
+  const chip = el("span", "chip", "journal only");
+  chip.dataset.live = key;
+  return chip;
 }
+
+function fold(events) {
+  const items = new Map();
+  const desks = new Map();
+  const workers = new Map();
+  function deskOf(name) {
+    if (!desks.has(name)) {
+      desks.set(name, { name, style: deskStyle(name), workers: [],
+        last: null });
+    }
+    return desks.get(name);
+  }
+  function workerOf(deskName, workerName) {
+    const key = deskName + "|" + workerName;
+    if (!workers.has(key)) {
+      const w = { key, desk: deskName, name: workerName, items: [],
+        direct: [], last: null, shade: 0 };
+      workers.set(key, w);
+      deskOf(deskName).workers.push(w);
+    }
+    return workers.get(key);
+  }
+  for (const e of events) {
+    const key = itemKey(e);
+    let item = null;
+    if (key) {
+      if (!items.has(key)) {
+        const r = primaryRef(e);
+        items.set(key, { key, repo: e.repo, number: r.number,
+          kind: r.kind || "issue", url: r.url || "", title: "",
+          latest: null, desk: null, worker: null, events: [] });
+      }
+      item = items.get(key);
+      item.events.push(e);
+      item.latest = e;
+      if (!item.title) item.title = itemTitle(e);
+      if (normType(e.type) === "claim released") {
+        item.worker = null;
+      } else if (e.worker) {
+        item.worker = e.worker;
+        item.desk = e.sub_contact || item.desk || e.worker;
+      } else if (e.sub_contact) {
+        item.desk = e.sub_contact;
+      }
+    }
+    if (e.worker) {
+      const w = workerOf(e.sub_contact || e.worker, e.worker);
+      w.direct.push(e);
+      if (!w.last || e.occurred_at > w.last) w.last = e.occurred_at;
+      if (item) item.desk = e.sub_contact || item.desk;
+    } else if (e.sub_contact) {
+      const d = deskOf(e.sub_contact);
+      if (!d.last || e.occurred_at > d.last) d.last = e.occurred_at;
+    }
+  }
+  for (const item of items.values()) {
+    if (!item.title) item.title = String(item.latest.summary || "");
+    if (item.worker) {
+      const w = workerOf(item.desk || item.worker, item.worker);
+      w.items.push(item);
+      if (!w.last || item.latest.occurred_at > w.last) {
+        w.last = item.latest.occurred_at;
+      }
+    }
+  }
+  for (const d of desks.values()) {
+    d.workers.forEach((w, i) => { w.shade = SHADE_STEPS[i % SHADE_STEPS.length]; });
+    for (const w of d.workers) {
+      if (w.last && (!d.last || w.last > d.last)) d.last = w.last;
+    }
+  }
+  return { items, desks, workers };
+}
+
+function workerCurrent(w) {
+  let best = null;
+  for (const item of w.items) {
+    if (typeClass(item.latest.type) === "terminal") continue;
+    if (typeClass(item.latest.type) === "released") continue;
+    if (!best || item.latest.occurred_at > best.latest.occurred_at) best = item;
+  }
+  return best;
+}
+function workerState(w) {
+  const cur = workerCurrent(w);
+  if (!cur) return { cls: "idle", word: "idle", item: null };
+  const cls = typeClass(cur.latest.type);
+  return { cls: cls === "terminal" ? "idle" : cls,
+    word: stateWord(cur.latest.type), item: cur };
+}
+function taskStart(w, item) {
+  let start = null;
+  for (const e of item.events) {
+    const n = normType(e.type);
+    if (n === "claim taken" || n === "worker started") {
+      if (!start || e.occurred_at < start) start = e.occurred_at;
+    }
+  }
+  return start;
+}
+
+function monitor(label, value, hue) {
+  const m = el("div", "monitor");
+  if (hue) m.style.setProperty("--mc", hue);
+  m.appendChild(el("b", null, String(value)));
+  m.appendChild(el("span", null, label));
+  return m;
+}
+
 function render(feed) {
   const now = Date.now();
   const events = (feed.events || []).slice();
   const feedline = document.getElementById("feedline");
   const stale = document.getElementById("stale");
   if (!events.length) {
-    feedline.textContent = "The journal export is empty — no movements recorded yet.";
+    feedline.textContent = "The journal is empty — no movements recorded yet.";
     stale.hidden = true;
   } else {
     const newest = events[events.length - 1];
-    feedline.textContent = events.length + " movements · newest " +
-      fmtDay.format(Date.parse(newest.occurred_at)) + " · feed as of " +
-      fmtDay.format(Date.parse(feed.exported_at)) + " CST";
-    const age = now - Date.parse(feed.exported_at);
+    feedline.textContent = "live from the journal · served " +
+      fmtDay.format(Date.parse(feed.served_at)) + " CST · newest movement " +
+      fmtDay.format(Date.parse(newest.occurred_at));
+    const age = now - Date.parse(feed.served_at);
     if (age > STALE_MS) {
       stale.hidden = false;
-      stale.textContent = "This feed is stale — its newest movement is " +
-        fmtDay.format(Date.parse(feed.exported_at)) + " (" +
-        ago(feed.exported_at, now) + "). The journal export has not " +
-        "advanced; every line below is history, not current state.";
+      stale.textContent = "This feed is stale — the journal served it " +
+        ago(feed.served_at, now) + " (" +
+        fmtDay.format(Date.parse(feed.served_at)) +
+        "). The bar is seconds; every line below is history, " +
+        "not current state.";
     } else {
       stale.hidden = true;
     }
   }
-  // Fold the journal per item: the latest movement is the position.
-  const latest = new Map();
-  for (const e of events) latest.set(itemKey(e), e);
-  const moving = [], waiting = [];
-  for (const e of latest.values()) {
-    if (MOVING.has(e.type)) moving.push(e);
-    else if (WAITING.has(e.type)) waiting.push(e);
-  }
-  const byTime = (a, b) => Date.parse(b.occurred_at) - Date.parse(a.occurred_at);
-  moving.sort(byTime); waiting.sort(byTime);
-  const movingList = document.getElementById("moving");
-  const waitingList = document.getElementById("waiting");
-  movingList.replaceChildren(...moving.map(e => lineFor(e, now, "move")));
-  waitingList.replaceChildren(...waiting.map(e => lineFor(e, now, "wait")));
-  document.getElementById("moving-none").hidden = moving.length > 0;
-  document.getElementById("waiting-none").hidden = waiting.length > 0;
-  const stream = events.slice().reverse().slice(0, 40);
-  document.getElementById("stream").replaceChildren(
-    ...stream.map(e => lineFor(e, now, TERMINAL.has(e.type) ? "landed" : "")));
-  resolveLive(events);
-}
-function resolveLive(events) {
-  const wanted = new Map();
-  for (const e of events) {
-    const r = primaryRef(e);
-    if (r && !wanted.has(e.repo + "/" + r.number)) {
-      wanted.set(e.repo + "/" + r.number, r);
+  const { items, desks } = fold(events);
+  // Counters — the monitors.
+  let movingCount = 0, waitingCount = 0, workerTotal = 0;
+  for (const d of desks.values()) {
+    for (const w of d.workers) {
+      workerTotal += 1;
+      const st = workerState(w);
+      if (st.cls === "move") movingCount += 1;
+      if (st.cls === "wait" || st.cls === "blocked") waitingCount += 1;
     }
   }
-  const keys = Array.from(wanted.keys()).slice(-40);
+  const monitors = document.getElementById("monitors");
+  monitors.replaceChildren(
+    monitor("Desks", desks.size, "#8f7ff5"),
+    monitor("Workers", workerTotal, "#43b581"),
+    monitor("Moving", movingCount, "#43b581"),
+    monitor("Waiting", waitingCount, "#e0a52e"));
+  // Pulse — only the lines the journal can carry.
+  const pulseLines = [];
+  const jobItems = [...items.values()].filter(i =>
+    normType(i.latest.type).indexOf("job") === 0);
+  if (jobItems.length) {
+    const j = jobItems.sort((a, b) =>
+      Date.parse(b.latest.occurred_at) - Date.parse(a.latest.occurred_at))[0];
+    const jc = typeClass(j.latest.type);
+    const p = el("p");
+    p.appendChild(el("span", "k", "GPU channel"));
+    if (jc === "terminal") {
+      p.appendChild(el("span", "loud", "idle"));
+      p.appendChild(document.createTextNode(
+        " — last job " + stateWord(j.latest.type) + " " +
+        ago(j.latest.occurred_at, now)));
+    } else {
+      p.appendChild(document.createTextNode(
+        j.repo + " #" + j.number + " — " + stateWord(j.latest.type) +
+        " · " + ago(j.latest.occurred_at, now)));
+    }
+    pulseLines.push(p);
+  }
+  const green = [...items.values()].filter(i =>
+    normType(i.latest.type) === "pr green");
+  if (green.length) {
+    green.sort((a, b) => Date.parse(a.latest.occurred_at) -
+      Date.parse(b.latest.occurred_at));
+    const p = el("p");
+    p.appendChild(el("span", "k", "Merge slot"));
+    p.appendChild(document.createTextNode(
+      green.length + " green, waiting to land — oldest " +
+      green[0].repo + " #" + green[0].number + " (" +
+      ago(green[0].latest.occurred_at, now) + ")"));
+    pulseLines.push(p);
+  }
+  const forAuthor = [...items.values()].filter(i => {
+    const n = normType(i.latest.type);
+    return n === "gate changed" || n === "flag raised" ||
+      n === "question deadline";
+  });
+  if (forAuthor.length) {
+    const p = el("p");
+    p.appendChild(el("span", "k", "Waiting on the Author"));
+    p.appendChild(document.createTextNode(forAuthor.map(i =>
+      i.repo + " #" + i.number + " (" + stateWord(i.latest.type) + ")"
+    ).join(" · ")));
+    pulseLines.push(p);
+  }
+  const stalled = [...items.values()].filter(i => {
+    const n = normType(i.latest.type);
+    return n === "stall" || n === "worker died";
+  });
+  if (stalled.length) {
+    stalled.sort((a, b) => Date.parse(a.latest.occurred_at) -
+      Date.parse(b.latest.occurred_at));
+    const p = el("p");
+    p.appendChild(el("span", "k", "Stalled"));
+    p.appendChild(document.createTextNode(
+      stalled.length + " — oldest " + stalled[0].repo + " #" +
+      stalled[0].number + ", " + stateWord(stalled[0].latest.type) +
+      " " + ago(stalled[0].latest.occurred_at, now)));
+    pulseLines.push(p);
+  }
+  const health = el("p");
+  health.appendChild(el("span", "k", "Health"));
+  health.appendChild(document.createTextNode(events.length
+    ? "live as of " + fmtTime.format(Date.parse(feed.served_at)) + " CST"
+    : "no journal served yet"));
+  pulseLines.push(health);
+  const pulse = document.getElementById("pulse");
+  pulse.replaceChildren(...pulseLines);
+  pulse.hidden = false;
+  // The desks, at work.
+  const deskList = [...desks.values()].sort((a, b) => {
+    const am = a.style.label === "Main Chat" ? 0 : 1;
+    const bm = b.style.label === "Main Chat" ? 0 : 1;
+    if (am !== bm) return am - bm;
+    return Date.parse(b.last || 0) - Date.parse(a.last || 0);
+  });
+  const movingBox = document.getElementById("moving");
+  movingBox.replaceChildren(...deskList.map(d => deskPanel(d, now)));
+  document.getElementById("empty").hidden =
+    !(deskList.length === 0 && items.size === 0);
+  document.getElementById("nodesks").hidden = deskList.length > 0;
+  // Waiting — positions no worker's card carries.
+  const waitingItems = [...items.values()].filter(i => {
+    if (i.worker) return false;
+    const c = typeClass(i.latest.type);
+    return c === "wait" || c === "blocked" ||
+      (i.latest && normType(i.latest.type) === "issue opened") ||
+      (i.latest && normType(i.latest.type) === "issue reopened");
+  }).sort((a, b) => Date.parse(a.latest.occurred_at) -
+    Date.parse(b.latest.occurred_at));
+  const waitingList = document.getElementById("waiting");
+  waitingList.replaceChildren(...waitingItems.slice(0, 12)
+    .map(i => lineFor(i, now, "", POSITION_WORDS)));
+  document.getElementById("waiting-none").hidden = waitingItems.length > 0;
+  const wmore = document.getElementById("waiting-more");
+  wmore.hidden = waitingItems.length <= 12;
+  if (waitingItems.length > 12) {
+    wmore.textContent = "+ " + (waitingItems.length - 12) +
+      " more waiting — the oldest are shown";
+  }
+  // Landed in the last hour.
+  const landed = [...items.values()].filter(i =>
+    typeClass(i.latest.type) === "terminal" &&
+    now - Date.parse(i.latest.occurred_at) <= LANDED_MS)
+    .sort((a, b) => Date.parse(b.latest.occurred_at) -
+      Date.parse(a.latest.occurred_at));
+  const landedWrap = document.getElementById("landed-wrap");
+  landedWrap.hidden = landed.length === 0;
+  document.getElementById("landed").replaceChildren(
+    ...landed.slice(0, 8).map(i => lineFor(i, now, "landed")));
+  const more = document.getElementById("landed-more");
+  more.hidden = landed.length <= 8;
+  if (landed.length > 8) {
+    more.textContent = "+ " + (landed.length - 8) + " more in the last hour";
+  }
+  resolveLive(items);
+}
+
+function deskPanel(d, now) {
+  const panel = el("section", "desk");
+  panel.style.setProperty("--dh", d.style.h);
+  panel.style.setProperty("--ds", d.style.s + "%");
+  panel.style.setProperty("--dl", d.style.l + "%");
+  const head = el("button", "desk-head");
+  head.type = "button";
+  head.appendChild(el("span", "fig " + d.style.shape));
+  head.appendChild(el("span", "desk-name", d.style.label));
+  let mv = 0, wt = 0, bk = 0;
+  for (const w of d.workers) {
+    const st = workerState(w);
+    if (st.cls === "move") mv += 1;
+    if (st.cls === "wait") wt += 1;
+    if (st.cls === "blocked") bk += 1;
+  }
+  const counts = d.workers.length + (d.workers.length === 1
+    ? " worker" : " workers") +
+    (mv ? " · " + mv + " moving" : "") +
+    (wt ? " · " + wt + " waiting" : "") +
+    (bk ? " · " + bk + " blocked" : "") +
+    (d.last ? " · last " + ago(d.last, now) : "");
+  head.appendChild(el("span", "desk-counts", counts));
+  head.addEventListener("click", () => panel.classList.toggle("collapsed"));
+  panel.appendChild(head);
+  const work = el("p", "desk-work");
+  const currents = d.workers.map(w => workerCurrent(w)).filter(Boolean);
+  if (currents.length) {
+    work.textContent = currents.map(i =>
+      "#" + i.number + " " + i.title).join("  ·  ");
+  } else {
+    const s = el("span", "none",
+      d.workers.length ? "idle — nothing in hand right now"
+        : "no workers yet");
+    work.appendChild(s);
+  }
+  panel.appendChild(work);
+  const list = el("ul", "workers");
+  list.replaceChildren(...d.workers.map(w => workerCard(w, d, now)));
+  panel.appendChild(list);
+  return panel;
+}
+
+function workerCard(w, d, now) {
+  const st = workerState(w);
+  const li = el("li", "worker");
+  li.style.setProperty("--wl", w.shade + "%");
+  const head = el("button", "worker-head");
+  head.type = "button";
+  head.appendChild(el("span", "fig tri"));
+  head.appendChild(el("span", "wname", w.name));
+  head.appendChild(el("span", "state " + st.cls, st.word));
+  li.appendChild(head);
+  const detail = el("div", "wdetail");
+  detail.hidden = true;
+  head.addEventListener("click", () => { detail.hidden = !detail.hidden; });
+  if (st.item) {
+    const item = st.item;
+    const line = el("span", "witem");
+    line.appendChild(el("span", "repo", item.repo));
+    line.appendChild(refLink({ number: item.number, url: item.url }));
+    line.appendChild(document.createTextNode(" " + item.title));
+    line.appendChild(liveChip(item.repo + "/" + item.number));
+    li.appendChild(line);
+    const start = taskStart(w, item);
+    const meta = el("span", "wmeta",
+      (start ? "on this for " + span(start, now)
+        : "elapsed unknown") +
+      " · last movement " + ago(item.latest.occurred_at, now));
+    li.appendChild(meta);
+    detail.appendChild(document.createTextNode(
+      item.repo + " #" + item.number + " — " + item.title + " · " +
+      stateWord(item.latest.type) + " · " + item.latest.provenance +
+      " · " + fmtDay.format(Date.parse(item.latest.occurred_at)) +
+      " CST · "));
+    const a = refLink({ number: item.number, url: item.url });
+    a.textContent = "open on GitHub";
+    detail.appendChild(a);
+  } else {
+    const landed = w.items.filter(i =>
+      typeClass(i.latest.type) === "terminal")
+      .sort((a, b) => Date.parse(b.latest.occurred_at) -
+        Date.parse(a.latest.occurred_at))[0];
+    const meta = el("span", "wmeta", landed
+      ? "last landed " + landed.repo + " #" + landed.number + " " +
+        ago(landed.latest.occurred_at, now)
+      : "no movement in the current export");
+    li.appendChild(meta);
+    detail.appendChild(document.createTextNode(landed
+      ? "Idle. Last landed: " + landed.repo + " #" + landed.number +
+        " — " + landed.title + " (" +
+        ago(landed.latest.occurred_at, now) + ")."
+      : "Idle — no movement in the current export."));
+  }
+  li.appendChild(detail);
+  return li;
+}
+
+function lineFor(item, now, cls, words) {
+  const li = el("li", cls || "");
+  if (!cls) {
+    const c = typeClass(item.latest.type);
+    if (c === "wait" || c === "blocked") li.className = c;
+  }
+  li.appendChild(el("span", "repo", item.repo));
+  li.appendChild(el("span", "when",
+    fmtDay.format(Date.parse(item.latest.occurred_at)) + " · " +
+    ago(item.latest.occurred_at, now)));
+  const sum = el("span", "sum");
+  sum.appendChild(refLink({ number: item.number, url: item.url }));
+  sum.appendChild(document.createTextNode(" " + item.title));
+  sum.appendChild(liveChip(item.repo + "/" + item.number));
+  li.appendChild(sum);
+  const word = (words && words[normType(item.latest.type)]) ||
+    stateWord(item.latest.type);
+  li.appendChild(el("span", "meta",
+    word + " · " + item.latest.provenance));
+  return li;
+}
+
+function resolveLive(items) {
+  const wanted = new Map();
+  for (const item of items.values()) {
+    wanted.set(item.repo + "/" + item.number, item);
+  }
+  const keys = [...wanted.keys()];
   let settled = 0, read = 0;
   const finish = () => {
     document.getElementById("liveline").textContent =
@@ -823,9 +1301,9 @@ function resolveLive(events) {
   };
   if (!keys.length) { finish(); return; }
   for (const key of keys) {
-    const r = wanted.get(key);
-    fetch("https://api.github.com/repos/" + OWNER + "/" + r.repo +
-          "/issues/" + r.number,
+    const item = wanted.get(key);
+    fetch("https://api.github.com/repos/" + OWNER + "/" + item.repo +
+          "/issues/" + item.number,
           { headers: { "Accept": "application/vnd.github+json" } })
       .then(resp => { if (!resp.ok) throw new Error(resp.status); return resp.json(); })
       .then(data => {
@@ -847,27 +1325,60 @@ function resolveLive(events) {
       .finally(() => { settled += 1; if (settled === keys.length) finish(); });
   }
 }
+
+document.querySelectorAll(".depthbar button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".depthbar button").forEach(b =>
+      b.classList.toggle("on", b === btn));
+    const main = document.getElementById("main");
+    main.classList.remove("depth-1", "depth-2", "depth-3");
+    main.classList.add("depth-" + btn.dataset.depth);
+  });
+});
+
 function load() {
-  fetch("movements.json", { cache: "no-store" })
+  if (!JOURNAL_URL) {
+    // The endpoint is not denominated yet: the page says so,
+    // plainly, and renders the empty house — it does not fall
+    // back to an export to look alive.
+    render({ envelope: "signaling-journal/1", served_at: null, events: [] });
+    document.getElementById("feedline").textContent =
+      "The live journal endpoint is not denominated yet — the §13 " +
+      "settlement names it, and this page lights up when it stands.";
+    const stale = document.getElementById("stale");
+    stale.hidden = false;
+    stale.textContent = "Not connected to the live journal yet. " +
+      "Nothing on this page is current.";
+    return;
+  }
+  fetch(JOURNAL_URL, { cache: "no-store" })
     .then(resp => { if (!resp.ok) throw new Error(resp.status); return resp.json(); })
-    .then(render)
+    .then(data => {
+      if (!data || !Array.isArray(data.events) || !data.served_at) {
+        throw new Error("the journal's answer is not the denominated feed shape");
+      }
+      render(data);
+    })
     .catch(() => {
       document.getElementById("feedline").textContent =
-        "The journal feed could not be read — nothing on this page is current.";
+        "The live journal could not be read — nothing on this page is current.";
       const stale = document.getElementById("stale");
       stale.hidden = false;
-      stale.textContent = "Feed unreadable. Treat every line below as unverified.";
+      stale.textContent = "Journal unreadable. Treat every line below as unverified.";
     });
 }
 load();
-setInterval(load, 60000);
+setInterval(load, 10000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) load();
+});
 </script>
 """
 
 
 def _signaling_page(stamp: dict | None) -> str:
     return _page(
-        "GameRight — signaling: live movement",
+        "GameRight — signaling: the house at work",
         SIGNALING_BODY,
         stamp,
         stylesheet=None,
@@ -970,8 +1481,6 @@ def _build_site(
     generated/catalog.md again."""
     groups, framing, examples, version = load_inputs(root)
     problems = validate(groups, framing, examples, root)
-    journal, journal_problems = load_journal(root)
-    problems.extend(journal_problems)
     catalog_text = (root / "generated" / "catalog.md").read_text(encoding="utf-8")
     stamp = catalog_stamp(catalog_text)
     if stamp is None:
@@ -983,7 +1492,7 @@ def _build_site(
     if problems:
         return {}, problems, groups, stamp
     return (
-        render_site(groups, framing, examples, version, stamp, journal=journal),
+        render_site(groups, framing, examples, version, stamp),
         [],
         groups,
         stamp,

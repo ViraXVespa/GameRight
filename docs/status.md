@@ -160,7 +160,16 @@ Top level: `requester`, `mode`, `generated_at`, `clocks`,
   run's summary and the report render both print the section
   as one sentence — `gameright 0.2.0 — 4 published releases
   behind current (0.3.2).` — so the lag is named wherever the
-  output is read.
+  output is read. When the published read failed because the
+  network is unreachable, the section also carries
+  `posture: "offline"` and its sentence names the posture —
+  the run's one statement of the condition its other
+  reachability degradations (the gauges' unmeasured board
+  reads, setup install's unread published line) share as
+  their cause, each naming the posture in the same words
+  where it degrades (issue #948). A read that fails for
+  another reason carries no posture: it is named when it is
+  the cause, not as a guess at one.
 
 - `issues.new` / `issues.closed`: `{number, title}` lists for
   the window, with `new_count` / `closed_count` beside them, and

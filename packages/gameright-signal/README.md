@@ -71,7 +71,8 @@ pip install ./packages/gameright-core ./packages/gameright-signal
 
 ```
 gameright signal setup --root <deployment-dir> \
-    --repos owner/repo[,owner/repo...] [--agents main,worker-a] [--port 8790]
+    --repos owner/repo[,owner/repo...] [--agents orchestrator,worker-a] [--port 8790] \
+    [--tz America/Chicago] [--flag-receiver <desk>]
 ```
 
 This writes the journal (`journal.db`, SQLite), the token file
@@ -80,6 +81,11 @@ This writes the journal (`journal.db`, SQLite), the token file
 secret); prints each agent's publish token **once** — store each
 where its agent reads it — and proves the stand-up against itself:
 a `deployment.started` event appended, read back, chain verified.
+`deployment.json` also carries the deployment's own declarations:
+`display_tz` (the timezone signal times render in — UTC until a
+deployment declares its own) and `flag_receiver` (the desk flag
+signals route to, named by its role until the deployment names
+its holder).
 
 **2. Serve the endpoint.**
 

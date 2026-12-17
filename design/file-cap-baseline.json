@@ -13,7 +13,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
-    "bytes": 92353,
+    "bytes": 93692,
     "raises": [
       {
         "from": 43454,
@@ -68,6 +68,12 @@
         "to": 92353,
         "reason": "changelog.py grows with the two-jurisdiction gather and its handler findings; the gather-witness suite grows with the split's witnesses (issue #872)",
         "issue": "#872"
+      },
+      {
+        "from": 92353,
+        "to": 93692,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
@@ -157,19 +163,25 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciprovision.py",
-    "bytes": 15394,
+    "bytes": 18514,
     "raises": [
       {
         "from": null,
         "to": 15394,
         "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
         "issue": "#907"
+      },
+      {
+        "from": 15394,
+        "to": 18514,
+        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 116079,
+    "bytes": 117985,
     "raises": [
       {
         "from": 36981,
@@ -326,12 +338,24 @@
         "to": 116079,
         "reason": "the board-organization actors: the statusissuesort module, its witnesses, and the three commands' registry growth (issue #841)",
         "issue": "#841"
+      },
+      {
+        "from": 116079,
+        "to": 116800,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
+      },
+      {
+        "from": 116800,
+        "to": 117985,
+        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisteps.py",
-    "bytes": 13297,
+    "bytes": 14382,
     "raises": [
       {
         "from": null,
@@ -344,12 +368,18 @@
         "to": 13297,
         "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
         "issue": "#902"
+      },
+      {
+        "from": 13297,
+        "to": 14382,
+        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 61400,
+    "bytes": 62131,
     "raises": [
       {
         "from": 10995,
@@ -482,12 +512,18 @@
         "to": 61400,
         "reason": "the board-organization actors: the statusissuesort module, its witnesses, and the three commands' registry growth (issue #841)",
         "issue": "#841"
+      },
+      {
+        "from": 61400,
+        "to": 62131,
+        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 105982,
+    "bytes": 108583,
     "raises": [
       {
         "from": 35011,
@@ -818,6 +854,18 @@
         "to": 105982,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 105982,
+        "to": 106840,
+        "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
+        "issue": "#949"
+      },
+      {
+        "from": 106840,
+        "to": 108583,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
@@ -864,29 +912,35 @@
     ]
   },
  {
-  "path": "packages/gameright-core/src/gameright/core/flowprove.py",
-  "bytes": 43628,
-  "raises": [
-   {
-    "from": null,
-    "to": 33180,
-    "reason": "GUIP S5 (issue #552): the new flowprove step-runner module and its test rig land at their working size, beside flowsteps.py's banked precedent; the command registration grows definitions.py and the surface pins grow their test files",
-    "issue": "#552"
-   },
-   {
-    "from": 33180,
-    "to": 37092,
-    "reason": "Merge of origin/main (PR #632, issue #611) into #615: the two branches banked disjoint file-cap growth; the merged baseline is re-derived by the check's own save over the merged tree",
-    "issue": "#615"
-   },
-   {
-    "from": 37092,
-    "to": 43628,
-    "reason": "issue #658 binds the landing-check half into flow prove: flowprove.py and its test rig grow by the binding and its four acceptance fixtures",
-    "issue": "#658"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/flowprove.py",
+    "bytes": 43957,
+    "raises": [
+      {
+        "from": null,
+        "to": 33180,
+        "reason": "GUIP S5 (issue #552): the new flowprove step-runner module and its test rig land at their working size, beside flowsteps.py's banked precedent; the command registration grows definitions.py and the surface pins grow their test files",
+        "issue": "#552"
+      },
+      {
+        "from": 33180,
+        "to": 37092,
+        "reason": "Merge of origin/main (PR #632, issue #611) into #615: the two branches banked disjoint file-cap growth; the merged baseline is re-derived by the check's own save over the merged tree",
+        "issue": "#615"
+      },
+      {
+        "from": 37092,
+        "to": 43628,
+        "reason": "issue #658 binds the landing-check half into flow prove: flowprove.py and its test rig grow by the binding and its four acceptance fixtures",
+        "issue": "#658"
+      },
+      {
+        "from": 43628,
+        "to": 43957,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/src/gameright/core/flowreview.py",
     "bytes": 33462,
@@ -949,7 +1003,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/found.py",
-    "bytes": 67074,
+    "bytes": 71541,
     "raises": [
       {
         "from": 58290,
@@ -974,12 +1028,18 @@
         "to": 67074,
         "reason": "the case-runner quoting fix (issue #925): the subset reader's double-quoted escape decoder, the declaration-time split validation, and their witnesses",
         "issue": "#925"
+      },
+      {
+        "from": 67074,
+        "to": 71541,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/generate.py",
-    "bytes": 25497,
+    "bytes": 25798,
     "raises": [
       {
         "from": 21455,
@@ -992,12 +1052,18 @@
         "to": 25497,
         "reason": "issue #732's build: the registry regeneration machinery (generate.run_tree_generate, the cisetup registry surface, the watchact regeneration seam) and its tests",
         "issue": "#732"
+      },
+      {
+        "from": 25497,
+        "to": 25798,
+        "reason": "the generated surfaces' denominated write form and its witness test, issue #946's fourth act",
+        "issue": "#946"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 38424,
+    "bytes": 39097,
     "raises": [
       {
         "from": 31698,
@@ -1274,18 +1340,30 @@
         "to": 38424,
         "reason": "the board-organization actors: the statusissuesort module, its witnesses, and the three commands' registry growth (issue #841)",
         "issue": "#841"
+      },
+      {
+        "from": 38424,
+        "to": 39097,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mergeregen.py",
-    "bytes": 31518,
+    "bytes": 31866,
     "raises": [
       {
         "from": null,
         "to": 31518,
         "reason": "the merge driver module and its witnesses, the new command's registration and classification, and the pins that move with one new core command",
         "issue": "#840"
+      },
+      {
+        "from": 31518,
+        "to": 31866,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
@@ -1302,20 +1380,44 @@
     ]
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/platformfact.py",
+    "bytes": 13423,
+    "raises": [
+      {
+        "from": null,
+        "to": 11085,
+        "reason": "the platform module (platformfact.py), its starter/record wiring and the platform tests' full-surface guard, issue #946's first act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      },
+      {
+        "from": 11085,
+        "to": 13423,
+        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/routedecl.py",
-    "bytes": 11431,
+    "bytes": 15707,
     "raises": [
       {
         "from": null,
         "to": 11431,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 11431,
+        "to": 15707,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the declaration reader gains the skills fact — the placement record, its validation in plain words, and the fact's place in the profile grammar beside the operator fact",
+        "issue": "#947"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/routedrift.py",
-    "bytes": 15104,
+    "bytes": 16496,
     "raises": [
       {
         "from": null,
@@ -1328,12 +1430,18 @@
         "to": 15104,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 15104,
+        "to": 16496,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the drift read judges placed skills — a stale or edited placement as drifted, a missing one by name, a removed profile's placements as leftovers",
+        "issue": "#947"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/routegen.py",
-    "bytes": 41589,
+    "bytes": 44127,
     "raises": [
       {
         "from": null,
@@ -1346,6 +1454,12 @@
         "to": 41589,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 41589,
+        "to": 44127,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the shipped examples gain skills placements and the claude profile, the declaration writer renders the skills fact, and the profile setup doc gains the placed-skills section",
+        "issue": "#947"
       }
     ]
   },
@@ -1358,6 +1472,18 @@
         "to": 15883,
         "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
         "issue": "#743"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/src/gameright/core/scenarioprofile.py",
+    "bytes": 14298,
+    "raises": [
+      {
+        "from": null,
+        "to": 14298,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
@@ -1411,7 +1537,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/skills.py",
-    "bytes": 18112,
+    "bytes": 20511,
     "raises": [
       {
         "from": null,
@@ -1442,12 +1568,18 @@
         "to": 18112,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 18112,
+        "to": 20511,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 144276,
+    "bytes": 155431,
     "raises": [
       {
         "from": 110355,
@@ -1526,12 +1658,36 @@
         "to": 144276,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 144276,
+        "to": 148869,
+        "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
+        "issue": "#949"
+      },
+      {
+        "from": 148869,
+        "to": 150221,
+        "reason": "the platform module (platformfact.py), its starter/record wiring and the platform tests' full-surface guard, issue #946's first act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      },
+      {
+        "from": 150221,
+        "to": 150934,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the starter's rendered set gains the profiles' placed skills, and a placement conflict fails the lay-down naming the profiles and the path",
+        "issue": "#947"
+      },
+      {
+        "from": 150934,
+        "to": 155431,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusactive.py",
-    "bytes": 23644,
+    "bytes": 23910,
     "raises": [
       {
         "from": 21896,
@@ -1544,6 +1700,12 @@
         "to": 23644,
         "reason": "Issue #837: the claims-sweep pair, re-derived on the tree merged with origin/main (PRs #909 and #913 landed during the build): the new statusclaimssweep module at family size, the sweep's wiring, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth",
         "issue": "#837"
+      },
+      {
+        "from": 23644,
+        "to": 23910,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
@@ -1585,19 +1747,33 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusclaimssweep.py",
-    "bytes": 31062,
+    "bytes": 32188,
     "raises": [
       {
         "from": null,
         "to": 31062,
         "reason": "Issue #837: the claims-sweep pair, re-derived on the tree merged with origin/main (PRs #909 and #913 landed during the build): the new statusclaimssweep module at family size, the sweep's wiring, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth",
         "issue": "#837"
+      },
+      {
+        "from": 31062,
+        "to": 32188,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusdecisions.py",
-    "bytes": 56536
+    "bytes": 56803,
+    "raises": [
+      {
+        "from": 56536,
+        "to": 56803,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusdispatch.py",
@@ -1609,23 +1785,43 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusgauges.py",
-    "bytes": 30954
+    "bytes": 33479,
+    "raises": [
+      {
+        "from": 30954,
+        "to": 31580,
+        "reason": "the offline posture: reachability.py's probe module and the posture naming in statustool, setupinstall and statusgauges",
+        "issue": "#948"
+      },
+      {
+        "from": 31580,
+        "to": 33479,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusissuesort.py",
-    "bytes": 52397,
+    "bytes": 53654,
     "raises": [
       {
         "from": null,
         "to": 52397,
         "reason": "the board-organization actors: the statusissuesort module, its witnesses, and the three commands' registry growth (issue #841)",
         "issue": "#841"
+      },
+      {
+        "from": 52397,
+        "to": 53654,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuslanding.py",
-    "bytes": 45463,
+    "bytes": 45601,
     "raises": [
       {
         "from": null,
@@ -1650,12 +1846,26 @@
         "to": 45463,
         "reason": "issue #722: the issue-coverage read lands in statuslanding, the module that owns both coverage reads; its suite grows with it",
         "issue": "#722"
+      },
+      {
+        "from": 45463,
+        "to": 45601,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusmechanism.py",
-    "bytes": 37684
+    "bytes": 37714,
+    "raises": [
+      {
+        "from": 37684,
+        "to": 37714,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusorient.py",
@@ -1701,7 +1911,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 140929,
+    "bytes": 145330,
     "raises": [
       {
         "from": 98532,
@@ -1816,6 +2026,12 @@
         "to": 140929,
         "reason": "the about-budget payment's pin growth in the two test files (issue #841)",
         "issue": "#841"
+      },
+      {
+        "from": 140929,
+        "to": 145330,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
@@ -1833,7 +2049,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusprsweep.py",
-    "bytes": 27939,
+    "bytes": 28564,
     "raises": [
       {
         "from": null,
@@ -1846,6 +2062,12 @@
         "to": 27939,
         "reason": "Issue #898: the pr-verify projection and its losses grow statusprjudge.py (new over the cap), statusprverdict.py, statusprsweep.py, the pr-verify witnesses in test_statusprverify.py, and the status manual's pr-verify section \u2014 the build itself",
         "issue": "#898"
+      },
+      {
+        "from": 27939,
+        "to": 28564,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
@@ -1947,7 +2169,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/watchact.py",
-    "bytes": 74803,
+    "bytes": 75689,
     "raises": [
       {
         "from": null,
@@ -2020,6 +2242,18 @@
         "to": 74803,
         "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
         "issue": "#850"
+      },
+      {
+        "from": 74803,
+        "to": 74815,
+        "reason": "the platform module (platformfact.py), its starter/record wiring and the platform tests' full-surface guard, issue #946's first act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      },
+      {
+        "from": 74815,
+        "to": 75689,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
@@ -2139,7 +2373,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_changelog.py",
-    "bytes": 92255,
+    "bytes": 92275,
     "raises": [
       {
         "from": 61772,
@@ -2164,6 +2398,12 @@
         "to": 92255,
         "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
         "issue": "#850"
+      },
+      {
+        "from": 92255,
+        "to": 92275,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
       }
     ]
   },
@@ -2295,13 +2535,19 @@
   },
  {
     "path": "packages/gameright-core/tests/test_ciprovision.py",
-    "bytes": 17879,
+    "bytes": 21516,
     "raises": [
       {
         "from": null,
         "to": 17879,
         "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
         "issue": "#907"
+      },
+      {
+        "from": 17879,
+        "to": 21516,
+        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
@@ -2409,7 +2655,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 13862,
+    "bytes": 13910,
     "raises": [
       {
         "from": 13633,
@@ -2440,12 +2686,18 @@
         "to": 13862,
         "reason": "the about-budget payment's pin growth in the two test files (issue #841)",
         "issue": "#841"
+      },
+      {
+        "from": 13862,
+        "to": 13910,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
       }
     ]
   },
  {
     "path": "packages/gameright-core/tests/test_deps.py",
-    "bytes": 36842,
+    "bytes": 37071,
     "raises": [
       {
         "from": 28963,
@@ -2458,6 +2710,12 @@
         "to": 36842,
         "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
         "issue": "#856"
+      },
+      {
+        "from": 36842,
+        "to": 37071,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
       }
     ]
   },
@@ -2817,13 +3075,19 @@
   },
  {
     "path": "packages/gameright-core/tests/test_generate.py",
-    "bytes": 18935,
+    "bytes": 20019,
     "raises": [
       {
         "from": 15593,
         "to": 18935,
         "reason": "issue #732's build: the registry regeneration machinery (generate.run_tree_generate, the cisetup registry surface, the watchact regeneration seam) and its tests",
         "issue": "#732"
+      },
+      {
+        "from": 18935,
+        "to": 20019,
+        "reason": "the generated surfaces' denominated write form and its witness test, issue #946's fourth act",
+        "issue": "#946"
       }
     ]
   },
@@ -2882,15 +3146,45 @@
     ]
   },
  {
+    "path": "packages/gameright-core/tests/test_platformfact.py",
+    "bytes": 10028,
+    "raises": [
+      {
+        "from": null,
+        "to": 10028,
+        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_posture.py",
+    "bytes": 10698,
+    "raises": [
+      {
+        "from": null,
+        "to": 10698,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
+      }
+    ]
+  },
+ {
   "path": "packages/gameright-core/tests/test_routedrift.py",
-  "bytes": 15667,
+  "bytes": 16324,
   "raises": [
    {
     "from": null,
     "to": 15667,
     "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
     "issue": "#557"
-   }
+   },
+      {
+        "from": 15667,
+        "to": 16324,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the drift pins move with the placements — a clean tree's current count and a removed profile's leftover count now include its placed skills",
+        "issue": "#947"
+      }
   ]
  },
  {
@@ -2906,17 +3200,23 @@
     ]
   },
  {
-  "path": "packages/gameright-core/tests/test_scenarioprofile.py",
-  "bytes": 16438,
-  "raises": [
-   {
-    "from": null,
-    "to": 16438,
-    "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
-    "issue": "#556"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_scenarioprofile.py",
+    "bytes": 20375,
+    "raises": [
+      {
+        "from": null,
+        "to": 16438,
+        "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
+        "issue": "#556"
+      },
+      {
+        "from": 16438,
+        "to": 20375,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/tests/test_setuproof.py",
     "bytes": 22856,
@@ -2962,6 +3262,18 @@
         "to": 15107,
         "reason": "the prove triage command's handler, registration, MCP classification and pack pin (issue #728), re-derived on the merged tree after #769 landed",
         "issue": "#728"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_skillplace.py",
+    "bytes": 12438,
+    "raises": [
+      {
+        "from": null,
+        "to": 12438,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the placement suite — the declaration's parse and refusals, the rendering and its route-variant forms, the starter's lay-down, and the drift read of placed skills",
+        "issue": "#947"
       }
     ]
   },
@@ -3135,7 +3447,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statuslanding.py",
-    "bytes": 38606,
+    "bytes": 39661,
     "raises": [
       {
         "from": null,
@@ -3172,21 +3484,33 @@
         "to": 38606,
         "reason": "issue #722: the issue-coverage read lands in statuslanding, the module that owns both coverage reads; its suite grows with it",
         "issue": "#722"
+      },
+      {
+        "from": 38606,
+        "to": 39661,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
  {
-  "path": "packages/gameright-core/tests/test_statusmechanism.py",
-  "bytes": 25901,
-  "raises": [
-   {
-    "from": 25285,
-    "to": 25901,
-    "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
-    "issue": "#566"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_statusmechanism.py",
+    "bytes": 26845,
+    "raises": [
+      {
+        "from": 25285,
+        "to": 25901,
+        "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
+        "issue": "#566"
+      },
+      {
+        "from": 25901,
+        "to": 26845,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/tests/test_statusorient.py",
     "bytes": 20101,
@@ -3587,7 +3911,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 215990,
+    "bytes": 218030,
     "raises": [
       {
         "from": 177294,
@@ -3630,6 +3954,12 @@
         "to": 215990,
         "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
         "issue": "#836"
+      },
+      {
+        "from": 215990,
+        "to": 218030,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
@@ -3805,7 +4135,15 @@
   },
  {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/driver.py",
-    "bytes": 19637
+    "bytes": 20993,
+    "raises": [
+      {
+        "from": 19637,
+        "to": 20993,
+        "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
+        "issue": "#949"
+      }
+    ]
   },
  {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/flows.py",
@@ -3813,7 +4151,15 @@
   },
  {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/images.py",
-    "bytes": 50630
+    "bytes": 50672,
+    "raises": [
+      {
+        "from": 50630,
+        "to": 50672,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      }
+    ]
   },
  {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/imgops.py",
@@ -3833,7 +4179,15 @@
   },
  {
     "path": "packages/gameright-godot-shot/tests/test_shot2.py",
-    "bytes": 139581
+    "bytes": 141051,
+    "raises": [
+      {
+        "from": 139581,
+        "to": 141051,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      }
+    ]
   },
  {
     "path": "packages/gameright-godot/src/gameright/godot/definitions/prove.py",
@@ -3860,26 +4214,40 @@
     ]
   },
  {
-  "path": "packages/gameright-godot/src/gameright/godot/gates.py",
-  "bytes": 58209,
-  "raises": [
-   {
-    "from": 46156,
-    "to": 46284,
-    "reason": "#580: the not-a-project token fix (2-line comment + longer field key in gates.py; the distinctness test pins in test_gates.py)",
-    "issue": "#580"
-   },
-   {
-    "from": 46284,
-    "to": 58209,
-    "reason": "Issue #549: warnscan's run-selection surface (areas/list/repeat/out-md, scoped-save merge) lands in gates.py with its pins in test_gates.py and the new args in definitions/prove.py \u2014 the growth is the feature itself, in the files that already carry warnscan",
-    "issue": "#549"
-   }
-  ]
- },
+    "path": "packages/gameright-godot/src/gameright/godot/gates.py",
+    "bytes": 59135,
+    "raises": [
+      {
+        "from": 46156,
+        "to": 46284,
+        "reason": "#580: the not-a-project token fix (2-line comment + longer field key in gates.py; the distinctness test pins in test_gates.py)",
+        "issue": "#580"
+      },
+      {
+        "from": 46284,
+        "to": 58209,
+        "reason": "Issue #549: warnscan's run-selection surface (areas/list/repeat/out-md, scoped-save merge) lands in gates.py with its pins in test_gates.py and the new args in definitions/prove.py \u2014 the growth is the feature itself, in the files that already carry warnscan",
+        "issue": "#549"
+      },
+      {
+        "from": 58209,
+        "to": 59135,
+        "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
+        "issue": "#949"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-godot/src/gameright/godot/lint.py",
-    "bytes": 65309
+    "bytes": 66604,
+    "raises": [
+      {
+        "from": 65309,
+        "to": 66604,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
+      }
+    ]
   },
  {
     "path": "packages/gameright-godot/src/gameright/godot/look.py",
@@ -4035,7 +4403,15 @@
  },
  {
     "path": "packages/gameright-look/src/gameright/look/look.py",
-    "bytes": 33263
+    "bytes": 33561,
+    "raises": [
+      {
+        "from": 33263,
+        "to": 33561,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
+      }
+    ]
   },
  {
     "path": "packages/gameright-look/tests/test_look.py",
@@ -4101,13 +4477,19 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/affectedrun.py",
-    "bytes": 10584,
+    "bytes": 10955,
     "raises": [
       {
         "from": null,
         "to": 10584,
         "reason": "the affected run-shape change grows affected.py (the discovery scope record) and affectedrun.py (the per-suite run machinery) past the cap; both are this change's own code",
         "issue": "#914"
+      },
+      {
+        "from": 10584,
+        "to": 10955,
+        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
@@ -4245,13 +4627,19 @@
  },
  {
     "path": "packages/gameright-prove/src/gameright/prove/caseexec.py",
-    "bytes": 10069,
+    "bytes": 10111,
     "raises": [
       {
         "from": null,
         "to": 10069,
         "reason": "prove selection discipline (issue #747) on the tree merged with the component tier (issue #748): baselines re-derived over the merged tree",
         "issue": "#747"
+      },
+      {
+        "from": 10069,
+        "to": 10111,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
@@ -4293,7 +4681,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/cases.py",
-    "bytes": 21083,
+    "bytes": 21701,
     "raises": [
       {
         "from": null,
@@ -4324,6 +4712,12 @@
         "to": 21083,
         "reason": "the case-runner quoting fix (issue #925): the subset reader's double-quoted escape decoder, the declaration-time split validation, and their witnesses",
         "issue": "#925"
+      },
+      {
+        "from": 21083,
+        "to": 21701,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
@@ -4619,7 +5013,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 23747,
+    "bytes": 24043,
     "raises": [
       {
         "from": 13871,
@@ -4710,6 +5104,12 @@
         "to": 23747,
         "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
+      },
+      {
+        "from": 23747,
+        "to": 24043,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
@@ -4806,6 +5206,18 @@
         "to": 11628,
         "reason": "prove selection discipline (issue #747) on the tree merged with the component tier (issue #748): baselines re-derived over the merged tree",
         "issue": "#747"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-prove/tests/test_caseexec.py",
+    "bytes": 10511,
+    "raises": [
+      {
+        "from": null,
+        "to": 10511,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
@@ -5016,8 +5428,128 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py",
+    "bytes": 27042,
+    "raises": [
+      {
+        "from": null,
+        "to": 26536,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
+      },
+      {
+        "from": 26536,
+        "to": 27042,
+        "reason": "The naming cure lands on main (GR #957, the sweep on GR #951): the principal identity becomes adapter configuration (principal_login / principal_persons, no person default) and the emitted type is principal.commented \u2014 the cure's own plumbing in the adapter of record.",
+        "issue": "#957"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/journal.py",
+    "bytes": 10226,
+    "raises": [
+      {
+        "from": null,
+        "to": 10226,
+        "reason": "The serving route lands (GR #986): publish.py gains the public feed route and its contract docstring, journal.py gains the tail-window read and the #983 chain cure \u2014 the module's own growth, declared in its landing change.",
+        "issue": "#986"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/publish.py",
+    "bytes": 10391,
+    "raises": [
+      {
+        "from": null,
+        "to": 10391,
+        "reason": "The serving route lands (GR #986): publish.py gains the public feed route and its contract docstring, journal.py gains the tail-window read and the #983 chain cure \u2014 the module's own growth, declared in its landing change.",
+        "issue": "#986"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/queue_adapter.py",
+    "bytes": 25112,
+    "raises": [
+      {
+        "from": null,
+        "to": 25112,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/router.py",
+    "bytes": 40588,
+    "raises": [
+      {
+        "from": null,
+        "to": 40584,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
+      },
+      {
+        "from": 40584,
+        "to": 40588,
+        "reason": "The naming cure lands on main (GR #957, the sweep on GR #951): the router's principal_logins configuration replaces the person-named author_logins beside main's flag_receiver \u2014 the cure's own lines in the one router class.",
+        "issue": "#957"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/tests/test_movement_suite.py",
+    "bytes": 22984,
+    "raises": [
+      {
+        "from": null,
+        "to": 22949,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
+      },
+      {
+        "from": 22949,
+        "to": 22984,
+        "reason": "The naming cure lands on main (GR #957, the sweep on GR #951): the suite's duplicate-intake witness declares its principal by configuration and asserts principal.commented, in the suite's unittest form.",
+        "issue": "#957"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/tests/test_queue_adapter.py",
+    "bytes": 17255,
+    "raises": [
+      {
+        "from": null,
+        "to": 17255,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/tests/test_setup_publish.py",
+    "bytes": 10842,
+    "raises": [
+      {
+        "from": null,
+        "to": 10839,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
+      },
+      {
+        "from": 10839,
+        "to": 10842,
+        "reason": "The naming cure lands on main (GR #957, the sweep on GR #951): the flag-receiver witness's event ref follows the rename (principal_flag for author_flag) \u2014 the cure's own conforming line in the endpoint's test file.",
+        "issue": "#957"
+      }
+    ]
+  },
+ {
     "component": "core",
-    "bytes": 4089933,
+    "bytes": 4245074,
     "raises": [
       {
         "from": null,
@@ -5042,24 +5574,84 @@
         "to": 4089933,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 4089933,
+        "to": 4101724,
+        "reason": "the offline posture: reachability.py's probe module and the posture naming in statustool, setupinstall and statusgauges",
+        "issue": "#948"
+      },
+      {
+        "from": 4101724,
+        "to": 4122620,
+        "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
+        "issue": "#949"
+      },
+      {
+        "from": 4122620,
+        "to": 4144202,
+        "reason": "the platform module (platformfact.py), its starter/record wiring and the platform tests' full-surface guard, issue #946's first act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      },
+      {
+        "from": 4144202,
+        "to": 4177479,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the placement build's core growth \u2014 the new skillplace module and its suite, the skills fact, the generation and lay-down wiring, and the drift read's placement surfaces",
+        "issue": "#947"
+      },
+      {
+        "from": 4177479,
+        "to": 4180580,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      },
+      {
+        "from": 4180580,
+        "to": 4229449,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
+      },
+      {
+        "from": 4229449,
+        "to": 4230661,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
+      },
+      {
+        "from": 4230661,
+        "to": 4243689,
+        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      },
+      {
+        "from": 4243689,
+        "to": 4245074,
+        "reason": "the generated surfaces' denominated write form and its witness test, issue #946's fourth act",
+        "issue": "#946"
       }
     ]
   },
  {
     "component": "doc",
-    "bytes": 856785,
+    "bytes": 858825,
     "raises": [
       {
         "from": null,
         "to": 856785,
         "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
         "issue": "#887"
+      },
+      {
+        "from": 856785,
+        "to": 858825,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
  {
     "component": "godot",
-    "bytes": 606791,
+    "bytes": 611880,
     "raises": [
       {
         "from": null,
@@ -5072,18 +5664,42 @@
         "to": 606791,
         "reason": "issue #924's cure: size-baseline entries are judged and banked against measured sizes; the growth is the fix and its witnesses",
         "issue": "#924"
+      },
+      {
+        "from": 606791,
+        "to": 610585,
+        "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
+        "issue": "#949"
+      },
+      {
+        "from": 610585,
+        "to": 611880,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
  {
     "component": "godot-shot",
-    "bytes": 522490,
+    "bytes": 528224,
     "raises": [
       {
         "from": null,
         "to": 522490,
         "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
         "issue": "#887"
+      },
+      {
+        "from": 522490,
+        "to": 526712,
+        "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
+        "issue": "#949"
+      },
+      {
+        "from": 526712,
+        "to": 528224,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
@@ -5101,13 +5717,19 @@
   },
  {
     "component": "look",
-    "bytes": 92652,
+    "bytes": 92950,
     "raises": [
       {
         "from": null,
         "to": 92652,
         "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
         "issue": "#887"
+      },
+      {
+        "from": 92652,
+        "to": 92950,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
@@ -5125,7 +5747,7 @@
   },
  {
     "component": "prove",
-    "bytes": 1155877,
+    "bytes": 1161725,
     "raises": [
       {
         "from": null,
@@ -5144,6 +5766,24 @@
         "to": 1155877,
         "reason": "issue #924's cure: size-baseline entries are judged and banked against measured sizes; the growth is the fix and its witnesses",
         "issue": "#924"
+      },
+      {
+        "from": 1155877,
+        "to": 1159040,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      },
+      {
+        "from": 1159040,
+        "to": 1160005,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
+      },
+      {
+        "from": 1160005,
+        "to": 1161725,
+        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   }
