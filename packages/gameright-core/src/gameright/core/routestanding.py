@@ -25,6 +25,13 @@ judges by:
   render: the protocol path family's files, the charter when
   it is not rendered, and any frame standing anywhere whose
   origin profile is no longer rendered there.
+
+A fourth reader serves the skills placements (issue
+#947): a placed skill is a whole rendering, not a frame,
+so it is compared by its bytes in the check itself; what
+stands here is its claim of origin — the provenance
+comment skillplace renders under the frontmatter — and
+the scan that finds a removed profile's placements by it.
 """
 from __future__ import annotations
 
@@ -48,6 +55,18 @@ _FRAME_MARKERS = (
         r"The ([a-z0-9][a-z0-9-]*) profile's incorporation file, "
         r"laid down by `gameright setup starter`"
     ),
+)
+
+# A placed skill's claim of origin (skillplace renders it
+# as an HTML comment under the frontmatter): the bundled
+# skill it renders, its version and form, and the profile
+# it was placed for. A standing SKILL.md carrying the claim
+# is a starter placement, wherever it stands — that is how
+# a removed profile's placements are found.
+_PLACEMENT_MARKER = re.compile(
+    r"Placed by `gameright setup starter` from the bundled "
+    r"skill `[^`]+` \(v\d+, the [a-z]+ form\) for the "
+    r"`([a-z0-9][a-z0-9-]*)` profile"
 )
 
 # How much of a standing file the leftover scan reads: both
@@ -157,6 +176,56 @@ def _standing_leftovers(
             if profile is not None:
                 leftovers[rel] = profile
     return sorted(leftovers.items())
+
+
+def _placement_profile(text: str) -> str | None:
+    """The profile a standing placed skill names as its
+    origin, from its claim-of-origin comment — or None when
+    the text is not a starter placement."""
+    match = _PLACEMENT_MARKER.search(text)
+    return match.group(1) if match else None
+
+
+def _standing_placement_leftovers(
+    root: Path, expected: dict[str, str]
+) -> list[tuple[str, str]]:
+    """(rel, profile) for every starter-placed skill
+    standing in the tree that the declaration does not
+    render (issue #947): a SKILL.md anywhere whose claim of
+    origin names a placement the current declaration no
+    longer renders — the profile was removed, its skills
+    directory moved, or the skill's placed form changed."""
+    leftovers: list[tuple[str, str]] = []
+    for dirpath, filenames in _walk(root):
+        for name in filenames:
+            if name != "SKILL.md":
+                continue
+            path = dirpath / name
+            rel = _rel(root, path)
+            if rel in expected:
+                continue
+            try:
+                head = path.read_bytes()[:_SCAN_BYTES].decode(
+                    "utf-8", errors="ignore"
+                )
+            except OSError:
+                continue
+            profile = _placement_profile(head)
+            if profile is not None:
+                leftovers.append((rel, profile))
+    return sorted(leftovers)
+
+
+def _placement_leftover_line(rel: str, profile: str) -> str:
+    """The report line for one leftover placed skill."""
+    return (
+        f"{rel} carries the skill placement the starter laid "
+        f"down for the {profile} profile, but the declaration "
+        "renders no such file — the profile, its skills "
+        "placement, or the route its placement takes is no "
+        "longer declared. Delete it by hand, or declare it "
+        "again. Nothing was written."
+    )
 
 
 def _leftover_line(rel: str, profile: str | None) -> str:

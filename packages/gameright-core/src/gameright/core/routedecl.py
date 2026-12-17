@@ -34,8 +34,11 @@ facts slice S2's generation renders from: ``boot`` (the
 command or first message that starts it), ``files`` (its
 incorporation files: a mapping of tree-relative path to
 what the file is), ``allow`` / ``ask`` (its permission
-facts — lists of plain-words lines), and ``addendum`` (a
-fragment merged into the router file's starter section).
+facts — lists of plain-words lines), ``addendum`` (a
+fragment merged into the router file's starter section),
+and ``skills`` (its skills placement, issue #947: the
+directory the starter lays the bundled skills down under
+for this profile's agent, in the placement form it names).
 The facts live here because design/routes.yaml is the one
 declaration home — the generation (routegen.py) reads
 them from here and keeps no second copy.
@@ -63,6 +66,31 @@ class Route:
     preset: str | None  # the preset name when the entry IS a preset
 
 
+# The closed vocabulary of skills placement forms (issue
+# #947): the shapes skillplace renders a bundled skill into
+# at a profile's declared skills directory. One member
+# today — the Agent Skills standard's folder form, which
+# every agent the shipped profiles name documents as its
+# own convention. A future agent whose documented
+# convention genuinely differs joins the vocabulary as a
+# second form; an unknown form is refused below, in plain
+# words.
+SKILLS_FORMS = ("folder",)
+
+
+@dataclass(frozen=True)
+class SkillsPlacement:
+    """A profile's skills placement declaration (issue
+    #947): where the starter lays the bundled skills for
+    this profile's agent, in what form, and — where it
+    differs from the profile's own route — which route's
+    forms are placed."""
+
+    dir: str
+    form: str = "folder"
+    route: str | None = None
+
+
 @dataclass(frozen=True)
 class Profile:
     name: str
@@ -76,11 +104,16 @@ class Profile:
     allow: tuple[str, ...] = ()
     ask: tuple[str, ...] = ()
     addendum: str | None = None
+    # The skills placement (issue #947): where the starter
+    # lays the bundled skills for this profile's agent, or
+    # None — a profile receives placements only when its
+    # declaration carries the fact.
+    skills: SkillsPlacement | None = None
 
 
 # The profile keys that are facts, not routing: everything a
 # profile entry may carry beside `route` and the four axes.
-FACT_KEYS = ("boot", "files", "allow", "ask", "addendum")
+FACT_KEYS = ("boot", "files", "allow", "ask", "addendum", "skills")
 
 
 def _check_file_path(profile: str, path: str) -> None:
@@ -104,6 +137,83 @@ def _check_file_path(profile: str, path: str) -> None:
             "file path (no leading slash, no '..', no drive "
             "tricks) — it is written at exactly this path"
         )
+
+
+def _check_skills_dir(profile: str, path: str) -> None:
+    """A skills placement directory: tree-relative, a
+    directory (not a file), and free of the characters the
+    subset grammar cannot carry as a mapping value."""
+    bad = (
+        not path
+        or path.startswith("/")
+        or path.endswith("/")
+        or ".." in path.split("/")
+        or ":" in path
+        or "\\" in path
+        or "//" in path
+        or path[0] in "[{'\"#"
+    )
+    if bad:
+        raise RouteError(
+            f"profile {profile!r} declares the skills "
+            f"placement directory {path!r}, which is not a "
+            "plain tree-relative directory path (no leading "
+            "slash, no trailing slash, no '..', no drive "
+            "tricks) — placements are written under exactly "
+            "this directory"
+        )
+
+
+def _skills_fact(name: str, entry: dict) -> SkillsPlacement | None:
+    """A profile entry's skills placement fact, validated
+    (issue #947). Absent, the profile receives no
+    placements: placement is declared, never inferred from
+    the agent's brand."""
+    raw = entry.get("skills")
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise RouteError(
+            f"profile {name!r}: skills must be a mapping — "
+            f"dir, and optionally form and route; it is "
+            f"{_shape(raw)}"
+        )
+    for key in raw:
+        if key not in ("dir", "form", "route"):
+            raise RouteError(
+                f"profile {name!r}: the skills placement "
+                f"carries {key!r}, which is not part of it — "
+                "a placement names dir, and may name form "
+                "and route"
+            )
+    directory = raw.get("dir")
+    if not isinstance(directory, str) or not directory.strip():
+        raise RouteError(
+            f"profile {name!r}: the skills placement must "
+            "name its dir — the tree-relative directory the "
+            "bundled skills are laid down under for this "
+            "profile's agent"
+        )
+    _check_skills_dir(name, directory)
+    form = raw.get("form", "folder")
+    if form not in SKILLS_FORMS:
+        raise RouteError(
+            f"profile {name!r}: the skills placement form "
+            f"{form!r} is not a form the starter renders — "
+            f"the forms are {', '.join(SKILLS_FORMS)}, the "
+            "Agent Skills standard's shape, which every "
+            "agent the shipped profiles name documents as "
+            "its own convention"
+        )
+    route = raw.get("route")
+    if route is not None and route not in PRESETS:
+        raise RouteError(
+            f"profile {name!r}: the skills placement route "
+            f"{route!r} is not a route — the routes are "
+            "local, cloud and web; omit the line to place "
+            "the profile's own route's forms"
+        )
+    return SkillsPlacement(directory, form, route)
 
 
 def _profile_facts(name: str, entry: dict):
@@ -152,7 +262,10 @@ def _profile_facts(name: str, entry: dict):
                 "without asking, or must ask for first"
             )
         lists[key] = tuple(raw)
-    return boot, tuple(files), lists["allow"], lists["ask"], addendum
+    return (
+        boot, tuple(files), lists["allow"], lists["ask"], addendum,
+        _skills_fact(name, entry),
+    )
 
 
 def _shape(value: object) -> str:
@@ -233,8 +346,8 @@ def declared_routes(data: dict) -> tuple[list[Route], list[Profile]]:
                     f"profile {name!r} carries {key!r}, which is not "
                     "part of a profile declaration: a profile names a "
                     "route (or declares its own four capabilities), "
-                    "and may carry the facts boot, files, allow, ask "
-                    "and addendum"
+                    "and may carry the facts boot, files, allow, ask, "
+                    "addendum and skills"
                 )
         facts = _profile_facts(name, entry)
         if "route" in entry:

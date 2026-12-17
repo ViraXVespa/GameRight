@@ -28,9 +28,10 @@ Two disciplines from the design:
 
 The shipped example profiles (EXAMPLE_PROFILES) are the design's
 worked example: Grok Build and Grok Bot, whose demo files are
-the template this programme generalizes, and OpenCode, whose
+the template this programme generalizes, OpenCode, whose
 demo addendum (`.opencode/AGENTS.md`) is the addendum shape's
-evidence. They are data in the declaration's own shape, read
+evidence, and Claude, the second of the two shapes the Local
+route's own text names. They are data in the declaration's own shape, read
 through the same reader a tree's declaration is read through —
 never a default: a tree receives a profile's files only when
 the profile is named (`--agent`) or declared.
@@ -66,6 +67,32 @@ EXAMPLE_PROFILES: dict[str, dict] = {
                 "folder is trusted"
             ),
         },
+        "skills": {"dir": ".grok/skills"},
+        "allow": [
+            "the same-system work the task names",
+            "running the project's own tools and checks",
+        ],
+        "ask": [
+            "a design decision",
+            "a new cross-system owner",
+            "replacing a named live module",
+        ],
+    },
+    "claude": {
+        "route": "local",
+        "boot": (
+            "The user's first message names the command to run, or "
+            "says the gather already refined the packet; work starts "
+            "from that message, in the worktree the user opened"
+        ),
+        "files": {
+            "CLAUDE.md": (
+                "Claude Code's project instruction file: the frame "
+                "points a Claude Code session at this tree's "
+                "AGENTS.md router and carries the profile's facts"
+            ),
+        },
+        "skills": {"dir": ".claude/skills"},
         "allow": [
             "the same-system work the task names",
             "running the project's own tools and checks",
@@ -83,6 +110,7 @@ EXAMPLE_PROFILES: dict[str, dict] = {
             "command, then open one job file: one flow, one branch, "
             "one pull request, then stop and report"
         ),
+        "skills": {"dir": ".agents/skills"},
         "allow": [
             "git add, git commit and git push on its own bot/* branches",
             "opening the one pull request its flow produces",
@@ -100,6 +128,7 @@ EXAMPLE_PROFILES: dict[str, dict] = {
             "The user opens the project in OpenCode; the session "
             "starts from the user's first message"
         ),
+        "skills": {"dir": ".opencode/skills"},
         "addendum": (
             "When using write or edit tools, always write the "
             "complete file content: never omit any section, function "
@@ -486,6 +515,29 @@ def setup_doc(profile: Profile) -> tuple[str, str, str]:
         lines.append("")
         for path, what in profile.files:
             lines.append(f"- `{path}` — {what}")
+    if profile.skills is not None:
+        taken = profile.skills.route or profile.route
+        forms_line = (
+            f"the {taken} route's forms (a skill's variant for "
+            "that route where one stands, else its base form)"
+            if taken
+            else "the base forms"
+        )
+        lines += ["", "## Placed skills", ""]
+        lines.append(
+            "The starter also laid GameRight's bundled skills "
+            f"under `{profile.skills.dir}/` — one folder per "
+            "skill, each holding a `SKILL.md` in this agent's "
+            f"native form, taking {forms_line}. They are "
+            "generated from the bundled store (the text of "
+            "record is the bundled skill — "
+            "`gameright doc skills <name>` prints it), never "
+            "edited by hand: a bundled skill that advances is "
+            "re-laid by re-running `gameright setup starter "
+            "--force`, and `gameright setup starter --check` "
+            "reads the placements against the store and names "
+            "a stale one as drift."
+        )
     if profile.allow:
         lines += ["", "## What it may do without asking", ""]
         lines += [f"- {item}" for item in profile.allow]
@@ -648,6 +700,12 @@ def boot_decl_lines(routes: list[Route], profiles: list[Profile]) -> list[str]:
                 lines.append("      files:")
                 for path, what in profile.files:
                     lines.append(f"        {path}: {_yaml_scalar_out(what)}")
+            if profile.skills is not None:
+                lines.append("      skills:")
+                lines.append(f"        dir: {profile.skills.dir}")
+                lines.append(f"        form: {profile.skills.form}")
+                if profile.skills.route is not None:
+                    lines.append(f"        route: {profile.skills.route}")
             for key, items in (("allow", profile.allow), ("ask", profile.ask)):
                 if items:
                     lines.append(f"      {key}:")
