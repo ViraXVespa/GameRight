@@ -5,10 +5,12 @@ test_caserunner."""
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
+from gameright.core import platformfact
 from gameright.prove import caserunner
 from gameright.prove.prove import execute_cases, prove_cases, read_ledger
 from test_caseledger import LedgerTests
@@ -189,4 +191,68 @@ class QuotedCommandTests(unittest.TestCase):
         self.assertIsNone(cases)
         self.assertIn("'bad'", problem)
         self.assertIn("quoting does not close", problem)
+
+
+class WindowsGrammarTests(unittest.TestCase):
+    """Issue #946: the case runner's split follows the
+    platform's grammar (platformfact.split_command). Under
+    the Windows grammar a backslash is a path character:
+    a declared Windows path reaches its command intact,
+    where the POSIX split eats the backslashes; the
+    declaration refusal names the grammar it judged by."""
+
+    def windows(self):
+        return mock.patch.object(
+            platformfact, "detect_platform", lambda: "windows")
+
+    def test_a_backslash_argument_arrives_intact(self):
+        decl = (
+            "cases:\n  inline:\n    covers: [boot]\n"
+            f'    run: "{PY} -c \\"import sys; print(sys.argv[1])\\" '
+            '\\"C:\\\\games\\\\wdb\\\\check.py\\""\n'
+            "    judge: expect\n"
+            '    expect_present: ["C:\\games\\wdb\\check.py"]\n'
+        )
+        root = make_tree(decl)
+        with self.windows():
+            case = parse(root)["inline"]
+            outcomes, problem = run(root, [case])
+        self.assertEqual(problem, "")
+        self.assertEqual(outcomes[0].verdict, "PASS")
+
+    def test_a_bare_windows_path_is_a_command_form(self):
+        decl = (
+            "cases:\n  tool:\n    covers: [boot]\n"
+            '    run: "C:\\\\tools\\\\check"\n'
+            "    judge: exit\n"
+        )
+        root = make_tree(decl)
+        with self.windows():
+            case = parse(root)["tool"]
+        self.assertEqual(case.run, "C:\\tools\\check")
+        self.assertEqual(case.run_kind, "command")
+
+    def test_the_refusal_names_the_windows_grammar(self):
+        root = make_tree(
+            "cases:\n  bad:\n    covers: [boot]\n"
+            '    run: python3 -c "print(1)\n'
+            "    judge: exit\n"
+        )
+        with self.windows():
+            cases, problem = prove_cases(root)
+        self.assertIsNone(cases)
+        self.assertIn("quoting does not close", problem)
+        self.assertIn("Windows quoting", problem)
+
+    def test_the_refusal_names_the_posix_grammar_off_windows(self):
+        root = make_tree(
+            "cases:\n  bad:\n    covers: [boot]\n"
+            '    run: python3 -c "print(1)\n'
+            "    judge: exit\n"
+        )
+        with mock.patch.object(
+                platformfact, "detect_platform", lambda: "linux"):
+            cases, problem = prove_cases(root)
+        self.assertIsNone(cases)
+        self.assertIn("POSIX quoting", problem)
 

@@ -23,7 +23,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from gameright.core import definitions, found, mcp, statusmechanism, statuspacket, statustool
+from gameright.core import definitions, found, mcp, platformfact, statusmechanism, statuspacket, statustool
 from gameright.core.registry import Context, Registry
 from gameright.core.contract import Reporter
 from gameright.core.statusmechanism import (
@@ -698,6 +698,27 @@ class PacketSectionTests(unittest.TestCase):
         self.assertEqual(found.fields["mechanism_check"], "defective")
         self.assertEqual(found.fields["mechanism_problems"], 1)
         self.assertIn("mechanism-less", text)
+
+
+class SubstrateSplitPlatformTests(unittest.TestCase):
+    """Issue #946: a declared substrate command is split
+    with the platform's grammar — under the Windows
+    grammar a backslash path argument arrives intact."""
+
+    def test_a_backslash_argument_arrives_intact_on_windows(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            script = root / "echo_arg.py"
+            script.write_text(
+                "import sys\nprint(sys.argv[1])\n", encoding="utf-8")
+            command = (
+                f'{sys.executable} {script} "C:\\queue\\status.py"')
+            with mock.patch.object(
+                    platformfact, "detect_platform", lambda: "windows"):
+                output, problem = statusmechanism._substrate_output(
+                    command, root)
+            self.assertEqual(problem, "")
+            self.assertEqual(output.strip(), "C:\\queue\\status.py")
 
 
 if __name__ == "__main__":

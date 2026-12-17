@@ -16,11 +16,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from gameright.core import cli, generate, mcpverify
+from gameright.core import cli, generate, mcpverify, platformfact
 from gameright.core.registry import load_registry
 
 
@@ -191,6 +192,24 @@ class HandlerTests(unittest.TestCase):
         self.assertEqual(code, 1)
         text = "\n".join(lines)
         self.assertIn("could not start the MCP server", text)
+        self.assertNotIn("verdict:", text)
+
+    def test_the_server_command_splits_by_the_windows_grammar(self):
+        # Issue #946: the --server command is split with the
+        # platform's grammar — under the Windows grammar the
+        # backslash path stays one argument, and the refusal
+        # names the command as split (backslashes intact,
+        # where the POSIX split would eat them).
+        self.write_catalogue(generate.mcp_tools(load_registry()))
+        with mock.patch.object(
+                platformfact, "detect_platform", lambda: "windows"):
+            code, lines = self.run_verify(
+                "--server", "C:\\tools\\server.exe --serve")
+        self.assertEqual(code, 1)
+        text = "\n".join(lines)
+        self.assertIn(
+            "could not start the MCP server "
+            "(C:\\tools\\server.exe --serve)", text)
         self.assertNotIn("verdict:", text)
 
     def test_the_probe_is_read_class_in_the_registry(self):

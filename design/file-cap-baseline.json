@@ -1687,7 +1687,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuslanding.py",
-    "bytes": 45463,
+    "bytes": 45601,
     "raises": [
       {
         "from": null,
@@ -1712,12 +1712,26 @@
         "to": 45463,
         "reason": "issue #722: the issue-coverage read lands in statuslanding, the module that owns both coverage reads; its suite grows with it",
         "issue": "#722"
+      },
+      {
+        "from": 45463,
+        "to": 45601,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusmechanism.py",
-    "bytes": 37684
+    "bytes": 37714,
+    "raises": [
+      {
+        "from": 37684,
+        "to": 37714,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusorient.py",
@@ -3016,18 +3030,6 @@
     ]
   },
  {
-    "path": "packages/gameright-core/tests/test_skillplace.py",
-    "bytes": 12438,
-    "raises": [
-      {
-        "from": null,
-        "to": 12438,
-        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the placement suite — the declaration's parse and refusals, the rendering and its route-variant forms, the starter's lay-down, and the drift read of placed skills",
-        "issue": "#947"
-      }
-    ]
-  },
- {
     "path": "packages/gameright-core/tests/test_skillpacks.py",
     "bytes": 15107,
     "raises": [
@@ -3048,6 +3050,18 @@
         "to": 15107,
         "reason": "the prove triage command's handler, registration, MCP classification and pack pin (issue #728), re-derived on the merged tree after #769 landed",
         "issue": "#728"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_skillplace.py",
+    "bytes": 12438,
+    "raises": [
+      {
+        "from": null,
+        "to": 12438,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the placement suite — the declaration's parse and refusals, the rendering and its route-variant forms, the starter's lay-down, and the drift read of placed skills",
+        "issue": "#947"
       }
     ]
   },
@@ -3221,7 +3235,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statuslanding.py",
-    "bytes": 38606,
+    "bytes": 39661,
     "raises": [
       {
         "from": null,
@@ -3258,21 +3272,33 @@
         "to": 38606,
         "reason": "issue #722: the issue-coverage read lands in statuslanding, the module that owns both coverage reads; its suite grows with it",
         "issue": "#722"
+      },
+      {
+        "from": 38606,
+        "to": 39661,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
  {
-  "path": "packages/gameright-core/tests/test_statusmechanism.py",
-  "bytes": 25901,
-  "raises": [
-   {
-    "from": 25285,
-    "to": 25901,
-    "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
-    "issue": "#566"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_statusmechanism.py",
+    "bytes": 26845,
+    "raises": [
+      {
+        "from": 25285,
+        "to": 25901,
+        "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
+        "issue": "#566"
+      },
+      {
+        "from": 25901,
+        "to": 26845,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/tests/test_statusorient.py",
     "bytes": 20101,
@@ -3907,7 +3933,15 @@
   },
  {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/images.py",
-    "bytes": 50630
+    "bytes": 50672,
+    "raises": [
+      {
+        "from": 50630,
+        "to": 50672,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      }
+    ]
   },
  {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/imgops.py",
@@ -3927,7 +3961,15 @@
   },
  {
     "path": "packages/gameright-godot-shot/tests/test_shot2.py",
-    "bytes": 139581
+    "bytes": 141051,
+    "raises": [
+      {
+        "from": 139581,
+        "to": 141051,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      }
+    ]
   },
  {
     "path": "packages/gameright-godot/src/gameright/godot/definitions/prove.py",
@@ -4345,13 +4387,19 @@
  },
  {
     "path": "packages/gameright-prove/src/gameright/prove/caseexec.py",
-    "bytes": 10069,
+    "bytes": 10111,
     "raises": [
       {
         "from": null,
         "to": 10069,
         "reason": "prove selection discipline (issue #747) on the tree merged with the component tier (issue #748): baselines re-derived over the merged tree",
         "issue": "#747"
+      },
+      {
+        "from": 10069,
+        "to": 10111,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
@@ -4393,7 +4441,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/cases.py",
-    "bytes": 21083,
+    "bytes": 21701,
     "raises": [
       {
         "from": null,
@@ -4424,6 +4472,12 @@
         "to": 21083,
         "reason": "the case-runner quoting fix (issue #925): the subset reader's double-quoted escape decoder, the declaration-time split validation, and their witnesses",
         "issue": "#925"
+      },
+      {
+        "from": 21083,
+        "to": 21701,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
@@ -4910,6 +4964,18 @@
     ]
   },
  {
+    "path": "packages/gameright-prove/tests/test_caseexec.py",
+    "bytes": 10511,
+    "raises": [
+      {
+        "from": null,
+        "to": 10511,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-prove/tests/test_caserunner.py",
     "bytes": 10303,
     "raises": [
@@ -5117,7 +5183,7 @@
   },
  {
     "component": "core",
-    "bytes": 4177479,
+    "bytes": 4180580,
     "raises": [
       {
         "from": null,
@@ -5164,8 +5230,14 @@
       {
         "from": 4144202,
         "to": 4177479,
-        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the placement build's core growth — the new skillplace module and its suite, the skills fact, the generation and lay-down wiring, and the drift read's placement surfaces",
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the placement build's core growth \u2014 the new skillplace module and its suite, the skills fact, the generation and lay-down wiring, and the drift read's placement surfaces",
         "issue": "#947"
+      },
+      {
+        "from": 4177479,
+        "to": 4180580,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
@@ -5207,7 +5279,7 @@
   },
  {
     "component": "godot-shot",
-    "bytes": 526712,
+    "bytes": 528224,
     "raises": [
       {
         "from": null,
@@ -5220,6 +5292,12 @@
         "to": 526712,
         "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
         "issue": "#949"
+      },
+      {
+        "from": 526712,
+        "to": 528224,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
@@ -5261,7 +5339,7 @@
   },
  {
     "component": "prove",
-    "bytes": 1155877,
+    "bytes": 1159040,
     "raises": [
       {
         "from": null,
@@ -5280,6 +5358,12 @@
         "to": 1155877,
         "reason": "issue #924's cure: size-baseline entries are judged and banked against measured sizes; the growth is the fix and its witnesses",
         "issue": "#924"
+      },
+      {
+        "from": 1155877,
+        "to": 1159040,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   }
