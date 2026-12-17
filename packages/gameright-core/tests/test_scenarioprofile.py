@@ -375,5 +375,100 @@ class CiProfileTests(unittest.TestCase):
         self.assertTrue(any("not a scenario profile" in p for p in problems))
 
 
+def notes_with_posture(posture: scenarioprofile.Posture) -> str:
+    return (
+        "# Setup notes\n\nThe record.\n\n## Scenario\n\n"
+        + scenarioprofile.render_block(
+            "shared", "2026-12-17", posture)
+        + "\n"
+    )
+
+
+class PostureTests(unittest.TestCase):
+    """The posture keys (issue #944): one block carries the
+    profile and the posture; defaults are the standing
+    shape; a malformed value refuses in plain words."""
+
+    def test_posture_round_trip(self):
+        posture = scenarioprofile.Posture("local-git", True)
+        text = notes_with_posture(posture)
+        parsed, problem = scenarioprofile.parse_posture(text)
+        self.assertIsNone(problem)
+        self.assertEqual(parsed, posture)
+
+    def test_absent_keys_are_the_defaults(self):
+        text = notes_with_scenario("solo")
+        parsed, problem = scenarioprofile.parse_posture(text)
+        self.assertIsNone(problem)
+        self.assertEqual(parsed, scenarioprofile.DEFAULT_POSTURE)
+
+    def test_no_block_is_the_default_posture(self):
+        tmp, root = make_tree({})
+        self.addCleanup(tmp.cleanup)
+        posture, problem = scenarioprofile.recorded_posture(root)
+        self.assertIsNone(problem)
+        self.assertEqual(posture, scenarioprofile.DEFAULT_POSTURE)
+
+    def test_a_posture_only_block_reads_back(self):
+        text = (
+            "# Setup notes\n\n"
+            + scenarioprofile.render_block(
+                None, "2026-12-17",
+                scenarioprofile.Posture("none", False))
+            + "\n"
+        )
+        self.assertIsNone(scenarioprofile.parse_scenario(text))
+        parsed, problem = scenarioprofile.parse_posture(text)
+        self.assertIsNone(problem)
+        self.assertEqual(parsed.source_control, "none")
+
+    def test_a_malformed_source_control_refuses_plainly(self):
+        text = notes_with_posture(
+            scenarioprofile.Posture("shared", False))
+        text = text.replace(
+            "- source_control: shared", "- source_control: bogus")
+        _parsed, problem = scenarioprofile.parse_posture(text)
+        self.assertIsNotNone(problem)
+        self.assertIn("bogus", problem)
+        self.assertIn("github, local-git, none", problem)
+
+    def test_a_malformed_read_only_refuses_plainly(self):
+        text = notes_with_posture(
+            scenarioprofile.Posture("github", False))
+        text = text.replace("- read_only: false", "- read_only: yes")
+        _parsed, problem = scenarioprofile.parse_posture(text)
+        self.assertIsNotNone(problem)
+        self.assertIn("yes", problem)
+
+    def test_starter_records_and_changes_the_posture(self):
+        tmp, root = make_tree({})
+        self.addCleanup(tmp.cleanup)
+        found = build_starter(root, source_control="none")
+        self.assertEqual(found.fields["source_control"], "none")
+        posture, problem = scenarioprofile.recorded_posture(root)
+        self.assertIsNone(problem)
+        self.assertEqual(posture.source_control, "none")
+        found = build_starter(root, source_control="github")
+        self.assertEqual(found.fields["source_control"], "github")
+        posture, problem = scenarioprofile.recorded_posture(root)
+        self.assertIsNone(problem)
+        self.assertEqual(posture.source_control, "github")
+        self.assertTrue(
+            any("posture:" in line for line in found.lines))
+
+    def test_starter_refuses_a_malformed_posture_value(self):
+        tmp, root = make_tree({})
+        self.addCleanup(tmp.cleanup)
+        found = build_starter(root, source_control="bogus")
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any("bogus" in line for line in found.lines))
+
+    def test_the_default_render_is_byte_identical(self):
+        plain = scenarioprofile.render_block("shared", "2026-12-14")
+        self.assertNotIn("source_control", plain)
+        self.assertNotIn("read_only", plain)
+
+
 if __name__ == "__main__":
     unittest.main()
