@@ -1,0 +1,149 @@
+"""The publish endpoint (§13 item 1's second half; §2's intake).
+
+One small HTTP service, standard library only:
+
+- ``POST /events`` — the reported-movement path. Authenticated by
+  the caller's per-agent bearer token; the authenticated agent
+  becomes the event's ``ingress`` (a publisher cannot claim another
+  agent's name), the server stamps ``observed_at`` from its own
+  clock, and the event is appended to the journal.
+- ``POST /webhooks/github`` — the observed path's front door.
+  Authenticated by the delivery's HMAC-SHA256 signature against the
+  deployment's webhook secret; the payload maps through the GitHub
+  adapter's webhook mapping and every derived event is appended.
+- ``GET /tail?from=N`` — the journal, readable by token: the
+  router's pull and any deployment tooling's read.
+- ``GET /health`` — journal count and chain state.
+
+The endpoint is transport-agnostic: the house deployment reaches it
+through a Tailscale Funnel (the route the plan names sufficient);
+a hosted deployment fronts the same service its own way. Nothing
+here knows which.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import time
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from .adapters import events_from_webhook
+from .envelope import Event
+from .journal import TokenStore, open_journal
+
+
+def make_handler(journal, tokens: TokenStore, webhook_secret: str):
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, *args):  # the journal is the log
+            pass
+
+        def _send(self, code: int, payload: dict) -> None:
+            body = json.dumps(payload).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _agent(self) -> str | None:
+            header = self.headers.get("Authorization", "")
+            if header.startswith("Bearer "):
+                return tokens.verify(header[len("Bearer "):].strip())
+            return None
+
+        def _body(self) -> bytes:
+            length = int(self.headers.get("Content-Length") or 0)
+            return self.rfile.read(length) if length else b""
+
+        def do_POST(self) -> None:  # noqa: N802 - the server's own naming
+            if self.path == "/events":
+                agent = self._agent()
+                if agent is None:
+                    self._send(401, {"error": "a valid per-agent publish token is required"})
+                    return
+                try:
+                    data = json.loads(self._body() or b"{}")
+                    data["ingress"] = agent
+                    data["observed_at"] = time.time()
+                    event = Event.from_dict(data)
+                except Exception as exc:  # a malformed event is refused, never half-appended
+                    self._send(400, {"error": f"{type(exc).__name__}: {exc}"})
+                    return
+                result = journal.append(event)
+                self._send(202, {"seq": result.seq, "inserted": result.inserted, "event_id": event.event_id})
+                return
+            if self.path == "/webhooks/github":
+                raw = self._body()
+                signature = self.headers.get("X-Hub-Signature-256", "")
+                expected = "sha256=" + hmac.new(
+                    webhook_secret.encode("utf-8"), raw, hashlib.sha256
+                ).hexdigest()
+                if not hmac.compare_digest(signature, expected):
+                    self._send(401, {"error": "webhook signature does not verify"})
+                    return
+                try:
+                    payload = json.loads(raw or b"{}")
+                except ValueError as exc:
+                    self._send(400, {"error": f"unparseable payload: {exc}"})
+                    return
+                event_name = self.headers.get("X-GitHub-Event", "")
+                events = events_from_webhook(event_name, payload, time.time())
+                results = [journal.append(event) for event in events]
+                self._send(200, {"appended": sum(1 for r in results if r.inserted),
+                                  "duplicates": sum(1 for r in results if not r.inserted),
+                                  "seqs": [r.seq for r in results]})
+                return
+            self._send(404, {"error": "no such route"})
+
+        def do_GET(self) -> None:  # noqa: N802
+            if self.path.startswith("/tail"):
+                if self._agent() is None:
+                    self._send(401, {"error": "a valid per-agent publish token is required"})
+                    return
+                from_seq = 1
+                if "from=" in self.path:
+                    try:
+                        from_seq = int(self.path.split("from=", 1)[1].split("&")[0])
+                    except ValueError:
+                        pass
+                read = journal.read(from_seq=from_seq)
+                self._send(200, {
+                    "events": [{"seq": seq, "event": ev.to_dict()} for seq, ev in read.events],
+                    "dead_letters": read.dead_letters,
+                })
+                return
+            if self.path == "/health":
+                verdict = journal.verify()
+                self._send(200, {"events": journal.count(), "chain_ok": verdict.ok})
+                return
+            self._send(404, {"error": "no such route"})
+
+    return Handler
+
+
+def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, port: int) -> None:
+    journal = open_journal(journal_path)
+    tokens = TokenStore(tokens_path)
+    server = ThreadingHTTPServer((host, port), make_handler(journal, tokens, webhook_secret))
+    try:
+        server.serve_forever()
+    finally:
+        journal.close()
+
+
+def publish_event(base_url: str, token: str, event: dict) -> dict:
+    """The wrapper's client: publish one event to a deployment's
+    endpoint. The server stamps the ingress from the token."""
+    request = urllib.request.Request(
+        base_url.rstrip("/") + "/events",
+        data=json.dumps(event).encode("utf-8"),
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(request, timeout=10) as response:
+        return json.loads(response.read().decode("utf-8"))

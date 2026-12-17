@@ -1,0 +1,119 @@
+"""The signal group's command definitions.
+
+This package registers through the ``gameright.commands`` entry
+point (see this package's pyproject) — core discovers and merges
+these definitions with every other installed provider; nothing here
+is imported by core, and an install without this distribution has
+no signal group. That is the module's excludability, in the
+registry's own mechanism.
+"""
+
+from __future__ import annotations
+
+from gameright.core.definitions import register_about
+from gameright.core.registry import Arg, Command, Registry
+
+HANDLERS = "gameright.signal.commands"
+
+
+def _cmd(name: str, help_text: str, handler: str, args: tuple = ()) -> Command:
+    return Command(name=name, group="signal", help=help_text, handler=f"{HANDLERS}:{handler}", args=args)
+
+
+def register(registry: Registry) -> None:
+    register_about(registry, "signal")
+    registry.register(_cmd(
+        "setup",
+        "Stand up a signaling deployment from the package's own routes (with no --root: print the steps).",
+        "setup_cmd",
+        args=(
+            Arg("root", help="Deployment directory to lay down."),
+            Arg("repos", help="Comma-separated repos to watch, e.g. owner/repo,owner/repo."),
+            Arg("agents", help="Comma-separated agent names to issue the first publish tokens for (default: main)."),
+            Arg("port", type="int", default=8790, help="Endpoint port (default 8790)."),
+            Arg("host", help="Endpoint host (default 127.0.0.1)."),
+        ),
+    ))
+    registry.register(_cmd(
+        "serve",
+        "Run a deployment's publish endpoint and GitHub webhook receiver.",
+        "serve_cmd",
+        args=(
+            Arg("deployment", help="Deployment directory (reads its deployment.json)."),
+            Arg("journal", help="Journal path (without --deployment)."),
+            Arg("tokens", help="Token file path (without --deployment)."),
+            Arg("webhook-secret", help="GitHub webhook secret (without --deployment)."),
+            Arg("port", type="int", default=8790, help="Endpoint port (default 8790)."),
+            Arg("host", help="Endpoint host (default 127.0.0.1)."),
+        ),
+    ))
+    registry.register(_cmd(
+        "publish",
+        "Publish one movement event — to a deployment endpoint (--url + --token) or straight into a journal.",
+        "publish_cmd",
+        args=(
+            Arg("type", kind="positional", help="Event type, e.g. worker.started."),
+            Arg("summary", help="One-line summary of the movement."),
+            Arg("repo", help="Repo the movement belongs to, owner/name."),
+            Arg("issue", type="int", help="Issue number the movement references."),
+            Arg("pr", type="int", help="PR number the movement references."),
+            Arg("source-key", help="The source record's identity (default: a CLI-stamped key)."),
+            Arg("ingress", help="Ingress name for a direct journal publish (default: cli)."),
+            Arg("url", help="Deployment endpoint base URL (with --token)."),
+            Arg("token", help="This agent's publish token (with --url)."),
+            Arg("deployment", help="Deployment directory (for a direct journal publish)."),
+            Arg("journal", help="Journal path (for a direct journal publish)."),
+        ),
+    ))
+    registry.register(_cmd(
+        "tail",
+        "Read the journal: events in order, dead letters named, the chain verified.",
+        "tail_cmd",
+        args=(
+            Arg("deployment", help="Deployment directory."),
+            Arg("journal", help="Journal path (without --deployment)."),
+            Arg("from-seq", type="int", default=1, help="First sequence to read (default 1)."),
+            Arg("limit", type="int", default=50, help="Max events to print (default 50)."),
+        ),
+    ))
+    registry.register(_cmd(
+        "census",
+        "The lost-waits census over the named repos' live boards.",
+        "census_cmd",
+        args=(Arg("repos", help="Comma-separated repos, e.g. owner/repo,owner/repo."),),
+    ))
+    registry.register(_cmd(
+        "metrics",
+        "The four measures over a deployment's journal and signal record (latency, lost waits, coverage, cost per landing).",
+        "metrics_cmd",
+        args=(
+            Arg("deployment", help="Deployment directory."),
+            Arg("journal", help="Journal path (without --deployment)."),
+            Arg("inbox", help="Signal inbox JSONL (default: the deployment's)."),
+            Arg("repos", help="Comma-separated repos — when given, the lost-waits census joins the measures."),
+        ),
+    ))
+    registry.register(_cmd(
+        "handover",
+        "Generate a seat's handover brief from the records alone.",
+        "handover_cmd",
+        args=(
+            Arg("repos", help="Comma-separated repos to read."),
+            Arg("deployment", help="Deployment directory (for the journal)."),
+            Arg("journal", help="Journal path (without --deployment)."),
+            Arg("sub-contact", help="The desk/sub-contact the brief is for."),
+            Arg("worker", help="The worker the brief is for."),
+            Arg("gates", help="Gates registry file to read gates from."),
+        ),
+    ))
+    registry.register(_cmd(
+        "token",
+        "Manage per-agent publish tokens: issue (shown once), revoke, list.",
+        "token_cmd",
+        args=(
+            Arg("action", kind="positional", help="issue | revoke | list."),
+            Arg("agent", help="Agent name (for issue/revoke)."),
+            Arg("tokens", help="Token file path."),
+            Arg("deployment", help="Deployment directory (reads its token file)."),
+        ),
+    ))
