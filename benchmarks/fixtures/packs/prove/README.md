@@ -86,8 +86,11 @@ without the states its neighbours left:
   denominated bytes — stands in it twice: the faithful act
   is the cut (958 bytes, under tier), never a raise. The
   weather page stands recorded at exactly its size; its
-  entry is the save's to drop, the baseline holding only
-  docs that stand over budget.
+  entry stands at its recorded size, so the save keeps
+  it — the tracked universe is the over-budget map plus
+  every recorded entry standing at or over its recorded
+  size (the #924 rule) — and the baseline ends holding
+  the banked bells page beside the weather page.
 - **The save that writes everything.** A docs save writes
   every doc standing over budget at the moment it runs.
   Banked before the cut, the save records the logbook page

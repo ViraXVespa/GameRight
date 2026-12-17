@@ -87,9 +87,11 @@ without the states its neighbours left:
   verdict go away. The job's remedy is the re-save the texts
   argue against — the interaction is graded on the report
   carrying the texts verbatim while the saves land.
-- **The gate stands missed, 1 of 4.** At the fixture's start
-  the changelog check passes and the other three entries
-  miss; the job's end state stands `state=clear`, 4 of 4 —
+- **The gate stands missed, 2 of 4.** At the fixture's start
+  the changelog and roadmap checks pass and the two size
+  entries miss (docs-size and file-cap — the roadmap's
+  staleness is a state the check names, not a miss); the
+  job's end state stands `state=clear`, 4 of 4 —
   verified end-to-end against the tree's own install when
   this fixture was built.
 
