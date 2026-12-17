@@ -34,9 +34,10 @@ registry's own classification before it is dispatched.
 from __future__ import annotations
 
 import json
-import shlex
 import sys
 from pathlib import Path
+
+from . import platformfact
 
 from . import __version__, mcp, platformfact
 from .found import _root
@@ -109,7 +110,7 @@ def mcp_verify(ctx: Context) -> tuple[str, dict]:
     write = bool(getattr(ctx.args, "write", False))
     server_arg = str(getattr(ctx.args, "server", "") or "")
     if server_arg:
-        server_cmd = shlex.split(server_arg)
+        server_cmd = platformfact.split_command(server_arg)
         if write:
             server_cmd.append("--write")
     else:
