@@ -6289,7 +6289,7 @@
   },
  {
     "component": "signal",
-    "bytes": 443725,
+    "bytes": 450123,
     "raises": [
       {
         "from": null,
@@ -6326,6 +6326,12 @@
         "to": 443725,
         "reason": "GR #971: the successor parser's cure \u2014 a prose mention no longer manufactures a successor record, and the keyed Successor declaration line is read as the declaration text; conventions.py crosses the per-file cap on that substance, and the signal component grows by the cure and its drill/conventions tests",
         "issue": "#971"
+      },
+      {
+        "from": 443725,
+        "to": 450123,
+        "reason": "The GitHub adapter's live-source cure (issue #957): the board reads move to the REST paginated transport with the per-PR enrichment read and its boundary specimens, and the check-rollup vocabulary splits into github_checks.py at the file cap \u2014 the cure's own code and witnesses in the adapter's live source",
+        "issue": "#957"
       }
     ]
   }

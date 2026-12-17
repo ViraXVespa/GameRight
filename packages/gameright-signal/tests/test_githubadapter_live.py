@@ -4,28 +4,75 @@ from githubadapterkit import *  # noqa: F401,F403
 import unittest
 
 
+NOW = ga.parse_ts("2026-12-17T06:00:00Z")
+
+
 class GhCliSourceTest(unittest.TestCase):
     """The live source's mapping, over a fake `gh` runner: records
     out, in sources.py's shapes, with the fields the derivations
-    read populated."""
+    read populated. The board reads are the REST list endpoints
+    (GR #957's cure); the derivation fields arrive by the per-PR
+    enrichment read, bounded to open PRs and recent merges."""
 
-    ISSUES = [{
-        "number": 9, "title": "An issue", "state": "OPEN",
-        "labels": [{"name": "claimed"}], "author": {"login": "ViraXVespa"},
-        "body": "the body", "createdAt": "2026-12-17T04:00:00Z",
-        "updatedAt": "2026-12-17T05:00:00Z", "closedAt": None,
-        "url": "https://github.com/ViraXVespa/GameRight/issues/9",
-    }]
-    PRS = [{
-        "number": 11, "title": "A PR", "state": "OPEN",
-        "labels": [], "author": {"login": "SomeWorker"}, "body": "",
-        "createdAt": "2026-12-17T04:30:00Z", "updatedAt": "2026-12-17T05:20:00Z",
-        "mergedAt": None, "headRefOid": "abc1234def", "mergeable": "CONFLICTING",
-        "mergeStateStatus": "DIRTY",
-        "statusCheckRollup": [{"status": "COMPLETED", "conclusion": "FAILURE"}],
-        "closingIssuesReferences": [{"number": 9}],
-        "url": "https://github.com/ViraXVespa/GameRight/pull/11",
-    }]
+    ISSUES = [
+        {
+            "number": 9, "title": "An issue", "state": "open",
+            "labels": [{"name": "claimed"}], "user": {"login": "ViraXVespa"},
+            "body": "the body", "created_at": "2026-12-17T04:00:00Z",
+            "updated_at": "2026-12-17T05:00:00Z", "closed_at": None,
+            "html_url": "https://github.com/ViraXVespa/GameRight/issues/9",
+        },
+        {
+            # The issues endpoint carries PRs too; this row is
+            # read as a PR (prs()), never as an issue.
+            "number": 11, "title": "A PR", "state": "open",
+            "labels": [], "user": {"login": "SomeWorker"}, "body": "",
+            "created_at": "2026-12-17T04:30:00Z",
+            "updated_at": "2026-12-17T05:20:00Z", "closed_at": None,
+            "pull_request": {"url": "https://api.github.com/repos/ViraXVespa/GameRight/pulls/11"},
+            "html_url": "https://github.com/ViraXVespa/GameRight/pull/11",
+        },
+    ]
+    PRS = [
+        {
+            "number": 11, "title": "A PR", "state": "open",
+            "labels": [], "user": {"login": "SomeWorker"}, "body": "",
+            "created_at": "2026-12-17T04:30:00Z",
+            "updated_at": "2026-12-17T05:20:00Z", "closed_at": None,
+            "merged_at": None, "head": {"sha": "abc1234def"},
+            "html_url": "https://github.com/ViraXVespa/GameRight/pull/11",
+        },
+        {
+            "number": 12, "title": "A merged PR", "state": "closed",
+            "labels": [], "user": {"login": "SomeWorker"}, "body": "",
+            "created_at": "2026-12-15T04:30:00Z",
+            "updated_at": "2026-12-16T05:00:00Z",
+            "closed_at": "2026-12-16T05:00:00Z",
+            "merged_at": "2026-12-16T05:00:00Z", "head": {"sha": "def5678abc"},
+            "html_url": "https://github.com/ViraXVespa/GameRight/pull/12",
+        },
+        {
+            "number": 13, "title": "An old closed PR", "state": "closed",
+            "labels": [], "user": {"login": "SomeWorker"}, "body": "",
+            "created_at": "2026-09-30T04:30:00Z",
+            "updated_at": "2026-10-01T05:00:00Z",
+            "closed_at": "2026-10-01T05:00:00Z",
+            "merged_at": None, "head": {"sha": "aaa0000bbb"},
+            "html_url": "https://github.com/ViraXVespa/GameRight/pull/13",
+        },
+    ]
+    VIEWS = {
+        11: {
+            "mergeable": "CONFLICTING", "mergeStateStatus": "DIRTY",
+            "statusCheckRollup": [{"status": "COMPLETED", "conclusion": "FAILURE"}],
+            "closingIssuesReferences": [{"number": 9}],
+        },
+        12: {
+            "mergeable": "MERGEABLE", "mergeStateStatus": "CLEAN",
+            "statusCheckRollup": [],
+            "closingIssuesReferences": [{"number": 9}],
+        },
+    }
     ISSUE_COMMENTS = [{
         "id": 50, "body": "a note", "user": {"login": "SomeWorker"},
         "created_at": "2026-12-17T05:10:00Z", "updated_at": "2026-12-17T05:10:00Z",
@@ -37,11 +84,21 @@ class GhCliSourceTest(unittest.TestCase):
         "pull_request_url": "https://api.github.com/repos/ViraXVespa/GameRight/pulls/11",
     }]
 
+    def setUp(self):
+        self.view_calls = []
+        self.fail_views = set()
+
     def runner(self, argv):
         joined = " ".join(argv)
-        if "issue" in argv and "list" in argv:
+        if argv[1:3] == ["pr", "view"]:
+            number = int(argv[3])
+            self.view_calls.append(number)
+            if number in self.fail_views:
+                raise RuntimeError("gh flaked")
+            return json.dumps(self.VIEWS[number])
+        if "issues?state=all" in joined:
             return json.dumps(self.ISSUES)
-        if "pr" in argv and "list" in argv:
+        if "pulls?state=all" in joined:
             return json.dumps(self.PRS)
         if "issues/comments" in joined:
             return json.dumps(self.ISSUE_COMMENTS)
@@ -49,8 +106,11 @@ class GhCliSourceTest(unittest.TestCase):
             return json.dumps(self.REVIEW_COMMENTS)
         return "[]"
 
+    def source(self):
+        return gl.GhCliSource(runner=self.runner, now=lambda: NOW)
+
     def test_issue_records(self):
-        source = gl.GhCliSource(runner=self.runner)
+        source = self.source()
         (issue,) = source.issues(GR)
         self.assertEqual(issue.state, "open")
         self.assertEqual(issue.labels, ("claimed",))
@@ -59,8 +119,8 @@ class GhCliSourceTest(unittest.TestCase):
         self.assertIsNone(issue.closed_at)
 
     def test_pr_records_populate_the_derivation_fields(self):
-        source = gl.GhCliSource(runner=self.runner)
-        (pr,) = source.prs(GR)
+        source = self.source()
+        pr = next(p for p in source.prs(GR) if p.number == 11)
         self.assertEqual(pr.state, "open")
         self.assertIs(pr.mergeable, False)
         self.assertEqual(pr.checks, "failure")
@@ -71,7 +131,26 @@ class GhCliSourceTest(unittest.TestCase):
         self.assertEqual([c.id for c in pr.comments], ["90"])
         self.assertEqual(pr.comments[0].author, "ViraXVespa")
 
+    def test_enrichment_boundary(self):
+        source = self.source()
+        prs = {p.number: p for p in source.prs(GR)}
+        # Merged inside the window: its closing refs stand.
+        self.assertTrue(prs[12].merged)
+        self.assertEqual(prs[12].closing_refs, (9,))
+        # Long closed and unmerged: no enrichment read was made
+        # for it, and the record carries the boundary defaults.
+        self.assertIsNone(prs[13].mergeable)
+        self.assertEqual(prs[13].checks, "none")
+        self.assertEqual(prs[13].closing_refs, ())
+        self.assertEqual(sorted(self.view_calls), [11, 12])
 
+    def test_enrichment_failure_degrades_the_pr_not_the_pass(self):
+        self.fail_views = {11}
+        source = self.source()
+        pr = next(p for p in source.prs(GR) if p.number == 11)
+        self.assertIsNone(pr.mergeable)
+        self.assertEqual(pr.checks, "none")
+        self.assertEqual(pr.closing_refs, ())
 
 
 if __name__ == "__main__":
