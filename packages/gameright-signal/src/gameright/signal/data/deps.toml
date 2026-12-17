@@ -1,0 +1,15 @@
+# gameright-signal's own external dependencies (issue #96's per-toolset
+# rule): only what this toolset's sources invoke themselves. The
+# signal adapters read GitHub through the gh CLI (plan §3.1); the
+# queue adapter executes a deployment-configured queue command — a
+# runner executing configured argv, not an invocation of this
+# toolset's own (the prove precedent) — and everything else in the
+# module is Python's standard library.
+
+[gh]
+kind = "program"
+required = false
+find = ["gh"]
+version_args = ["--version"]
+needed_by = "gameright signal — the GitHub adapter's live reads (board snapshots for reconciliation, the lost-waits census, live resolution at signal time) go through the gh CLI; without it the webhook intake and the journal still work, and the polling fallback, the census and live resolution degrade to plain-words notes"
+get = "Install the GitHub CLI from https://cli.github.com and keep it on PATH, then run `gh auth login` once."

@@ -178,6 +178,7 @@ FULL_PROVIDERS = GENERIC_PROVIDERS + [
     _fake_provider("media", "about", "clip"),
     _fake_provider("img", "about", "info"),
     _fake_provider("ship", "about", "export"),
+    _fake_provider("signal", "about", "setup"),
     _fake_provider("look", "scenes"),  # a second provider in one group
 ]
 

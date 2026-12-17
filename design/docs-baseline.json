@@ -1223,7 +1223,7 @@
   },
  {
     "component": "guides",
-    "bytes": 630465,
+    "bytes": 634797,
     "raises": [
       {
         "from": null,
@@ -1266,6 +1266,12 @@
         "to": 630465,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 630465,
+        "to": 634797,
+        "reason": "The signaling module lands (GR #952): its department page docs/signal.md stands new, and the package README carries the module's record \u2014 the docs growth is the module's own documentation, declared in its landing change.",
+        "issue": "#952"
       }
     ]
   },

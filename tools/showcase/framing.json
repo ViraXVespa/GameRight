@@ -458,6 +458,33 @@
     "shot zoom": {
       "produces": "Writes the enlarged region crops — several regions become one labelled montage — and reports the output paths."
     },
+    "signal about": {
+      "produces": "The signal department's own card: what the group is for and its commands, listed from the same registry the catalog and the MCP surface are generated from."
+    },
+    "signal census": {
+      "produces": "The lost-waits census over the named repos' live boards: every open item whose wait is declared somewhere but not carried on its face, counted and named — the reconciler's standing measurement, run on demand."
+    },
+    "signal handover": {
+      "produces": "A seat's handover brief generated from the records alone: open claims with their declared expectations and deadlines, in-flight PRs with their CI state, pending decision packets with their defaults, and the gates in force."
+    },
+    "signal metrics": {
+      "produces": "The signaling measures over a deployment's journal and signal record: movement latency, lost waits, signal coverage, and coordination cost per landing — the instrumentation the efficiency benchmark reads."
+    },
+    "signal publish": {
+      "produces": "One movement event, published: to a deployment's endpoint with the caller's per-agent token (the server stamps the ingress from the token), or straight into a journal file."
+    },
+    "signal serve": {
+      "produces": "The deployment's publish endpoint, running: token-authenticated event intake, the GitHub webhook receiver, the journal's live tail read, and the health route."
+    },
+    "signal setup": {
+      "produces": "A signaling deployment stood up from the package's own routes: the journal, the token file (hashes only), the inbox and the deployment config, the first publish tokens shown once, and the stand-up proved against itself — or, with no directory named, the steps."
+    },
+    "signal tail": {
+      "produces": "The journal read in order: each event's type, summary, provenance and ingress, dead letters named, and the hash chain's verdict over the whole journal."
+    },
+    "signal token": {
+      "produces": "The deployment's per-agent publish tokens, managed: one issued (shown once, stored only as its hash), one revoked, or the agents on file listed."
+    },
     "status about": {
       "examples": [
         "status-about"
@@ -666,6 +693,12 @@
       "package": "gameright-godot-shot",
       "situation": 2,
       "who": "For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder."
+    },
+    "signal": {
+      "docs": "docs/signal.md",
+      "package": "gameright-signal",
+      "situation": 3,
+      "who": "For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it."
     },
     "status": {
       "docs": "docs/status.md",

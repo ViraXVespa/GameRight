@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 161 commands · sha256: 8caafaad092fccd5c82f71c6d9bbf582044e7833f1129cb833751b5f53e171ac
+Producer: gameright 0.3.4 · registry: 170 commands · sha256: 93b7d0b606b4b6c04aa1ab93c07886bf63c4b04b0e81f64219f4eae246ce2734
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1965,3 +1965,110 @@ Arguments:
 - `--clone` (option, str) — A local clone of the repo, read for the --history enumeration (clone+grep, never code search).
 - `--dry-run` (flag) — Plan and verify every excision, write nothing.
 - `--log` (option, str) — A file the per-item log is appended to, one JSON record per hit (item, class, action, verified).
+
+## signal — Movement signaling: the append-only journal over the systems of record, its adapters, router, reconciler and measures. An excludable module — adopted per repo, never required by core.
+
+### `gameright signal about`
+
+Describe the signal phase group and list its commands.
+
+Arguments: none.
+
+### `gameright signal census`
+
+The lost-waits census over the named repos' live boards.
+
+Arguments:
+
+- `--repos` (option, str) — Comma-separated repos, e.g. owner/repo,owner/repo.
+
+### `gameright signal handover`
+
+Generate a seat's handover brief from the records alone.
+
+Arguments:
+
+- `--repos` (option, str) — Comma-separated repos to read.
+- `--deployment` (option, str) — Deployment directory (for the journal).
+- `--journal` (option, str) — Journal path (without --deployment).
+- `--sub-contact` (option, str) — The desk/sub-contact the brief is for.
+- `--worker` (option, str) — The worker the brief is for.
+- `--gates` (option, str) — Gates registry file to read gates from.
+
+### `gameright signal metrics`
+
+The four measures over a deployment's journal and signal record (latency, lost waits, coverage, cost per landing).
+
+Arguments:
+
+- `--deployment` (option, str) — Deployment directory.
+- `--journal` (option, str) — Journal path (without --deployment).
+- `--inbox` (option, str) — Signal inbox JSONL (default: the deployment's).
+- `--repos` (option, str) — Comma-separated repos — when given, the lost-waits census joins the measures.
+
+### `gameright signal publish`
+
+Publish one movement event — to a deployment endpoint (--url + --token) or straight into a journal.
+
+Arguments:
+
+- `type` (positional, str) — Event type, e.g. worker.started.
+- `--summary` (option, str) — One-line summary of the movement.
+- `--repo` (option, str) — Repo the movement belongs to, owner/name.
+- `--issue` (option, int) — Issue number the movement references.
+- `--pr` (option, int) — PR number the movement references.
+- `--source-key` (option, str) — The source record's identity (default: a CLI-stamped key).
+- `--ingress` (option, str) — Ingress name for a direct journal publish (default: cli).
+- `--url` (option, str) — Deployment endpoint base URL (with --token).
+- `--token` (option, str) — This agent's publish token (with --url).
+- `--deployment` (option, str) — Deployment directory (for a direct journal publish).
+- `--journal` (option, str) — Journal path (for a direct journal publish).
+
+### `gameright signal serve`
+
+Run a deployment's publish endpoint and GitHub webhook receiver.
+
+Arguments:
+
+- `--deployment` (option, str) — Deployment directory (reads its deployment.json).
+- `--journal` (option, str) — Journal path (without --deployment).
+- `--tokens` (option, str) — Token file path (without --deployment).
+- `--webhook-secret` (option, str) — GitHub webhook secret (without --deployment).
+- `--port` (option, int, default 8790) — Endpoint port (default 8790).
+- `--host` (option, str) — Endpoint host (default 127.0.0.1).
+
+### `gameright signal setup`
+
+Stand up a signaling deployment from the package's own routes (with no --root: print the steps).
+
+Arguments:
+
+- `--root` (option, str) — Deployment directory to lay down.
+- `--repos` (option, str) — Comma-separated repos to watch, e.g. owner/repo,owner/repo.
+- `--agents` (option, str) — Comma-separated agent names to issue the first publish tokens for (default: orchestrator).
+- `--port` (option, int, default 8790) — Endpoint port (default 8790).
+- `--host` (option, str) — Endpoint host (default 127.0.0.1).
+- `--tz` (option, str) — The deployment's display timezone, an IANA name (default: UTC; signal times render in it).
+- `--flag-receiver` (option, str) — The receiver flag signals route to — the deployment's flag-owning desk (default: flag-desk).
+
+### `gameright signal tail`
+
+Read the journal: events in order, dead letters named, the chain verified.
+
+Arguments:
+
+- `--deployment` (option, str) — Deployment directory.
+- `--journal` (option, str) — Journal path (without --deployment).
+- `--from-seq` (option, int, default 1) — First sequence to read (default 1).
+- `--limit` (option, int, default 50) — Max events to print (default 50).
+
+### `gameright signal token`
+
+Manage per-agent publish tokens: issue (shown once), revoke, list.
+
+Arguments:
+
+- `action` (positional, str) — issue | revoke | list.
+- `--agent` (option, str) — Agent name (for issue/revoke).
+- `--tokens` (option, str) — Token file path.
+- `--deployment` (option, str) — Deployment directory (reads its token file).
