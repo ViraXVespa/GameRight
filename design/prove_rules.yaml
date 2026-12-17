@@ -11,12 +11,20 @@
 #                    set (issue #747): it runs on every change
 #                    set, its trigger no longer deciding;
 #                    gd-load still also needs the umbrella's
-#                    --gates switch. This tree denominates
-#                    none yet: the published judge's ruleset
-#                    reader refuses a setting it does not know,
-#                    so a denomination here waits for the
-#                    release carrying the setting (the #757
-#                    sequencing)
+#                    --gates switch. This tree denominates no
+#                    always set, deliberately: every check's
+#                    trigger covers the surface it judges for
+#                    this tree, and the generated workflow's
+#                    plain jobs run beside the umbrella
+#                    unconditionally, so no check needs
+#                    standing up by denomination. The empty set
+#                    is a choice, not a wait — until the
+#                    home-form landing (issue #902) a
+#                    denomination here also had to wait on the
+#                    judge, the published build's reader
+#                    refusing a setting it does not know; the
+#                    checkout judge has known this setting
+#                    since issue #747 landed
 #   when: [patterns] replaces the check's built-in trigger with
 #                    fnmatch path patterns over the changed paths
 #                    (* spans folders); gd-load still also needs
@@ -36,7 +44,25 @@
 #                    baseline is judged against (its
 #                    --baseline-base, issue #828) — under the
 #                    umbrella and in the CI jobs `gameright
-#                    setup ci` generates for the plain checks
+#                    setup ci` generates for the plain checks.
+#                    This tree declares none: since issue
+#                    #873 the standing baselines re-derive at
+#                    landing, so no standing-baseline-vs-ref
+#                    judgement stands here
+#   change-base:     docs-size / file-cap / script-cap only:
+#     REF              the git ref the check's change
+#                    judgement anchors on (its --change-base,
+#                    issue #873): the change is judged against
+#                    the baselines as they stand at the ref,
+#                    the working baseline files read only as
+#                    claims — under the umbrella and in the
+#                    CI jobs `gameright setup ci` generates
+#                    for the plain checks. This tree declares
+#                    none yet: the declaration is filed as
+#                    issue #912 — the wait that deferred it,
+#                    the published judge's reader refusing a
+#                    setting it does not know, ended with the
+#                    home-form landing (issue #902)
 #   limit: N         docs-size only: its byte limit for this tree
 #   tiers:           docs-size only: named budgets by kind of
 #                    doc — each tier a limit and the path
@@ -46,6 +72,19 @@
 #                    (the default tier). Declaring tiers makes
 #                    docs-size a budget: it fails while a doc
 #                    stands over its tier
+#   components:      docs-size only: named totals over sets
+#                    of docs (issue #748) — each component a
+#                    name and the path patterns (when:)
+#                    claiming its docs; a component carries
+#                    no limit here, its budget being the total
+#                    banked for it in the size baseline under
+#                    the baseline's raise discipline (file-
+#                    cap's components live in design/
+#                    routes.yaml's file_components, beside its
+#                    file types). This tree declares none:
+#                    the component-tier baseline record
+#                    stands as an adoption act on the release
+#                    task's face (issue #887)
 #
 # This file declares the selection this repo actually runs: every
 # check on its built-in trigger, the docs-size limit the sweep has
@@ -89,6 +128,7 @@ checks:
         limit: 12000
         when: ["docs/*.md"]
   file-cap:
+  floor-check:
   script-cap:
   gd-load:
   diff-drift:

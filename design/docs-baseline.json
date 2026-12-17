@@ -211,7 +211,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 26869,
+    "bytes": 28072,
     "raises": [
       {
         "from": 15484,
@@ -314,6 +314,12 @@
         "to": 26869,
         "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
         "issue": "#856"
+      },
+      {
+        "from": 26869,
+        "to": 28072,
+        "reason": "Issue #846: the setup ci manual documents the declared-deviation read where the drift read is documented",
+        "issue": "#846"
       }
     ]
   },

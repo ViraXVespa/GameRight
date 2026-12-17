@@ -309,6 +309,27 @@ drift read — PASS while the installed file is what the current
 tree and version would generate, FAIL when it is stale or
 missing, never a write.
 
+The drift read judges against the render *as deviated*
+(issue #846). A tree whose copy of a generated workflow
+deliberately differs — a generated job removed because the
+check runs in the tree's own workflow, a job of the tree's own
+added beside the generated ones — records the deviation in
+`design/ci-deviations.toml`, one `[[deviation]]` entry per
+job: its `job` key, its `action` (`removed` or `added`), its
+`reason` in the tree's own words, and optionally the `file`
+it stands in (the checks workflow by default). `--check` then
+judges the file against the declared state — drift is what
+differs from the render as deviated, not from the undeviated
+render — and names the declarations in effect, with their
+reasons, on a passing read. A declaration that stops matching
+its record is itself a named finding and fails the read: the
+render no longer emits the removed job, the generator now
+emits the added one, or the deviation is not in effect in the
+file. An entry without its reason is not a declaration, and a
+declaration file that cannot be read refuses the read in
+plain words — an unnamed deviation is the silent loss the
+mechanism exists to end, so there is no blanket form of it.
+
 A tree's declared form varies the generation (issue #806). A
 **coupled consumer** — its `coupling.toml` names a gameright
 partner it consumes — gets the coupling's CI form instead of
