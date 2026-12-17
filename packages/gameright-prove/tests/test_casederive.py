@@ -222,13 +222,13 @@ CLASSES_DECL = f"""cases:
   guard:
     covers: [combat]
     when: ["src/combat/*"]
-    run: "{PY} tools/fail_result.py"
+    run: '{PY} tools/fail_result.py'
     judge: result
     classes: [drift, stale]
   boot:
     covers: [boot]
     when: ["src/boot/*"]
-    run: "{PY} tools/pass_result.py"
+    run: '{PY} tools/pass_result.py'
     judge: result
     classes: [claim]
 """
