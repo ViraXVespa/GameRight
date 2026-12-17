@@ -393,10 +393,13 @@ class RunTests(unittest.TestCase):
         # with --root appended (their commands declare one);
         # deps declares one too (issue #856: the tree's carried
         # manifest is judged), and takes the tree's.
-        self.assertIn(["look", "xref", "app", "--root", str(root)], calls)
         self.assertIn(
-            ["look", "context", "routing", "--root", str(root)], calls)
-        self.assertIn(["prove", "deps", "--root", str(root)], calls)
+            ["look", "xref", "app", "--root", str(root.resolve())], calls)
+        self.assertIn(
+            ["look", "context", "routing", "--root", str(root.resolve())],
+            calls)
+        self.assertIn(
+            ["prove", "deps", "--root", str(root.resolve())], calls)
         self.assertIn("reads proved", text)
         parsed = setupproof.parse_block(
             (root / "SETUP_NOTES.md").read_text(encoding="utf-8"))

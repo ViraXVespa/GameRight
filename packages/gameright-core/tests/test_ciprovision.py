@@ -452,6 +452,16 @@ class EmittedScriptTests(unittest.TestCase):
             calls,
         )
 
+    # The step's witness executes the binary it installs:
+    # the pinned Linux executable, run for its version line.
+    # That execution stands only on a POSIX host; the Windows
+    # provisioning form's execution is witnessed by the setup
+    # flow on its own host (issue #946, the W3 joint).
+    @unittest.skipUnless(
+        os.name == "posix",
+        "the witness executes the pinned Linux binary; the "
+        "Windows form's execution is the setup flow's witness",
+    )
     def test_the_godot_step_fetches_verifies_and_installs_the_pin(self):
         steps = self.home_steps()
         godot = next(
