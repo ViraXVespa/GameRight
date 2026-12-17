@@ -6065,12 +6065,12 @@
       },
       {
         "from": 1161725,
-        "to": 1162441,
-        "reason": "the #946 witness loop's W2b forms: the docs-size plants take the denominated byte form, the case-variant witness denominated by its filesystem precondition",
+        "to": 1162347,
+        "reason": "the #946 witness loop's W2 case forms: the prove case fixtures declare the interpreter single-quoted, the grammar witnesses write it escaped",
         "issue": "#946"
       },
       {
-        "from": 1162441,
+        "from": 1162347,
         "to": 1163063,
         "reason": "the #946 witness loop's W2b forms: the docs-size plants take the denominated byte form, the case-variant witness denominated by its filesystem precondition",
         "issue": "#946"
