@@ -562,3 +562,11 @@ jobs:
   # stands in its own generated workflow
   # (.github/workflows/gameright-pr-sweep.yml) on an hourly schedule
   # and manual dispatch — triggers no commit message can suppress.
+
+  # No claims-sweep job, deliberately (issue #837): the claims
+  # sweep (`gameright status claims-sweep`, with its event handler
+  # `gameright status claims-event`) is an actor over this repo's
+  # issues — it reconciles the claim board to the claims ledger —
+  # not a check on a change, so it stands in its own generated
+  # workflow (.github/workflows/gameright-claims-sweep.yml), on
+  # claim events and an hourly schedule.
