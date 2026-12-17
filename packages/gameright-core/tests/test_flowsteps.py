@@ -162,9 +162,9 @@ def write_tree(root: Path, declaration: str | None) -> Path:
     design = root / "design"
     design.mkdir(parents=True, exist_ok=True)
     if declaration is not None:
-        (design / "flow.yaml").write_text(declaration, encoding="utf-8")
-    (design / "code-map.md").write_text(CODEMAP, encoding="utf-8")
-    (design / "routes.yaml").write_text(ROUTES, encoding="utf-8")
+        (design / "flow.yaml").write_text(declaration, encoding="utf-8", newline="\n")
+    (design / "code-map.md").write_text(CODEMAP, encoding="utf-8", newline="\n")
+    (design / "routes.yaml").write_text(ROUTES, encoding="utf-8", newline="\n")
     return root
 
 
@@ -216,7 +216,7 @@ def deposit(text: str):
     """An executor stub depositing fixed text at the
     assignment's contracted path."""
     def run(assignment):
-        assignment["artefact_path"].write_text(text, encoding="utf-8")
+        assignment["artefact_path"].write_text(text, encoding="utf-8", newline="\n")
     return run
 
 
@@ -242,7 +242,7 @@ class Capture:
 
     def __call__(self, assignment):
         self.assignment = assignment
-        assignment["artefact_path"].write_text(self.text, encoding="utf-8")
+        assignment["artefact_path"].write_text(self.text, encoding="utf-8", newline="\n")
 
 
 APPROACH = (
@@ -790,14 +790,14 @@ class HandlerTests(unittest.TestCase):
             root = self.gathered(tmp)
             self.run_handler(root, "understand")
             approach_file = Path(tmp) / "session-approach.md"
-            approach_file.write_text(APPROACH, encoding="utf-8")
+            approach_file.write_text(APPROACH, encoding="utf-8", newline="\n")
             status, fields, out = self.run_handler(
                 root, "understand", task="",
                 approach=str(approach_file))
             self.assertEqual(status, "PASS", out)
             self.run_handler(root, "implement")
             diff_file = Path(tmp) / "session-change.patch"
-            diff_file.write_text(DIFF, encoding="utf-8")
+            diff_file.write_text(DIFF, encoding="utf-8", newline="\n")
             status, fields, out = self.run_handler(
                 root, "implement", task="", diff=str(diff_file))
             self.assertEqual(status, "PASS", out)

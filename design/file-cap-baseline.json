@@ -2990,50 +2990,68 @@
     ]
   },
  {
-  "path": "packages/gameright-core/tests/test_flowprove.py",
-  "bytes": 23995,
-  "raises": [
-   {
-    "from": null,
-    "to": 18514,
-    "reason": "GUIP S5 (issue #552): the new flowprove step-runner module and its test rig land at their working size, beside flowsteps.py's banked precedent; the command registration grows definitions.py and the surface pins grow their test files",
-    "issue": "#552"
-   },
-   {
-    "from": 18514,
-    "to": 18877,
-    "reason": "GUIP S5 (issue #552): the flowprove rig gains the core-only skip gate the package-independence leg requires \u2014 the umbrella names its judging install from installed distributions, so the test stands down where the prove toolset is not installed",
-    "issue": "#552"
-   },
-   {
-    "from": 18877,
-    "to": 23995,
-    "reason": "issue #658 binds the landing-check half into flow prove: flowprove.py and its test rig grow by the binding and its four acceptance fixtures",
-    "issue": "#658"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_flowprove.py",
+    "bytes": 24023,
+    "raises": [
+      {
+        "from": null,
+        "to": 18514,
+        "reason": "GUIP S5 (issue #552): the new flowprove step-runner module and its test rig land at their working size, beside flowsteps.py's banked precedent; the command registration grows definitions.py and the surface pins grow their test files",
+        "issue": "#552"
+      },
+      {
+        "from": 18514,
+        "to": 18877,
+        "reason": "GUIP S5 (issue #552): the flowprove rig gains the core-only skip gate the package-independence leg requires \u2014 the umbrella names its judging install from installed distributions, so the test stands down where the prove toolset is not installed",
+        "issue": "#552"
+      },
+      {
+        "from": 18877,
+        "to": 23995,
+        "reason": "issue #658 binds the landing-check half into flow prove: flowprove.py and its test rig grow by the binding and its four acceptance fixtures",
+        "issue": "#658"
+      },
+      {
+        "from": 23995,
+        "to": 24023,
+        "reason": "flow-fixture cure: newline arguments lengthen four baselined test files",
+        "issue": "#946"
+      }
+    ]
+  },
  {
-  "path": "packages/gameright-core/tests/test_flowreentry.py",
-  "bytes": 17786,
-  "raises": [
-   {
-    "from": null,
-    "to": 17786,
-    "reason": "Merge of origin/main (PR #632, issue #611) into #615: the two branches banked disjoint file-cap growth; the merged baseline is re-derived by the check's own save over the merged tree",
-    "issue": "#615"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_flowreentry.py",
+    "bytes": 17814,
+    "raises": [
+      {
+        "from": null,
+        "to": 17786,
+        "reason": "Merge of origin/main (PR #632, issue #611) into #615: the two branches banked disjoint file-cap growth; the merged baseline is re-derived by the check's own save over the merged tree",
+        "issue": "#615"
+      },
+      {
+        "from": 17786,
+        "to": 17814,
+        "reason": "flow-fixture cure: newline arguments lengthen four baselined test files",
+        "issue": "#946"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/tests/test_flowreview.py",
-    "bytes": 23750,
+    "bytes": 23820,
     "raises": [
       {
         "from": null,
         "to": 23750,
         "reason": "the opposite-route review build on the merged tree: the flow review command beside the landing queue's watch queue, its module and tests banked against the new main",
         "issue": "#746"
+      },
+      {
+        "from": 23750,
+        "to": 23820,
+        "reason": "flow-fixture cure: newline arguments lengthen four baselined test files",
+        "issue": "#946"
       }
     ]
   },
@@ -3050,17 +3068,23 @@
   ]
  },
  {
-  "path": "packages/gameright-core/tests/test_flowsteps.py",
-  "bytes": 35031,
-  "raises": [
-   {
-    "from": null,
-    "to": 35031,
-    "reason": "Issue #552 S4: the Understand/Implement runners \u2014 flowsteps.py and its section-8 rig suite (test_flowsteps.py) land at family size, as flowrun.py and its suite did at S3; definitions.py and mcp.py grow by the flow understand / flow implement registrations and their write classifications; the surface pins in test_flowcheck.py, test_federation.py, test_cli.py and the standalone package suites move to the six-command flow group and the 120-command registry. Re-banked on the merged tree after origin/main moved (#598 landed)",
-    "issue": "#552"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_flowsteps.py",
+    "bytes": 35129,
+    "raises": [
+      {
+        "from": null,
+        "to": 35031,
+        "reason": "Issue #552 S4: the Understand/Implement runners \u2014 flowsteps.py and its section-8 rig suite (test_flowsteps.py) land at family size, as flowrun.py and its suite did at S3; definitions.py and mcp.py grow by the flow understand / flow implement registrations and their write classifications; the surface pins in test_flowcheck.py, test_federation.py, test_cli.py and the standalone package suites move to the six-command flow group and the 120-command registry. Re-banked on the merged tree after origin/main moved (#598 landed)",
+        "issue": "#552"
+      },
+      {
+        "from": 35031,
+        "to": 35129,
+        "reason": "flow-fixture cure: newline arguments lengthen four baselined test files",
+        "issue": "#946"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/tests/test_flowstops.py",
     "bytes": 14004,
@@ -3795,7 +3819,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_watchact.py",
-    "bytes": 67217,
+    "bytes": 67065,
     "raises": [
       {
         "from": null,
@@ -5663,7 +5687,7 @@
   },
  {
     "component": "core",
-    "bytes": 4253025,
+    "bytes": 4253102,
     "raises": [
       {
         "from": null,
@@ -5753,6 +5777,12 @@
         "from": 4247311,
         "to": 4253025,
         "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
+        "issue": "#946"
+      },
+      {
+        "from": 4252878,
+        "to": 4253102,
+        "reason": "flow-fixture cure: newline arguments lengthen four baselined test files",
         "issue": "#946"
       }
     ]

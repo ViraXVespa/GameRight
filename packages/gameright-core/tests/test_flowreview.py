@@ -145,10 +145,10 @@ def profile(name, route):
 def write_tree(root: Path, routes: str | None = ROUTES) -> Path:
     design = root / "design"
     design.mkdir(parents=True, exist_ok=True)
-    (design / "flow.yaml").write_text(ASSEMBLY, encoding="utf-8")
-    (design / "code-map.md").write_text(CODEMAP, encoding="utf-8")
+    (design / "flow.yaml").write_text(ASSEMBLY, encoding="utf-8", newline="\n")
+    (design / "code-map.md").write_text(CODEMAP, encoding="utf-8", newline="\n")
     if routes is not None:
-        (design / "routes.yaml").write_text(routes, encoding="utf-8")
+        (design / "routes.yaml").write_text(routes, encoding="utf-8", newline="\n")
     return root
 
 
@@ -164,7 +164,7 @@ def fake_builder(root, target, registry):
 
 def deposit(text: str):
     def run(assignment):
-        assignment["artefact_path"].write_text(text, encoding="utf-8")
+        assignment["artefact_path"].write_text(text, encoding="utf-8", newline="\n")
     return run
 
 
@@ -574,7 +574,7 @@ class SurfaceTests(unittest.TestCase):
             self.assertEqual(status, "INFO", out)
             self.assertEqual(fields["state"], "awaiting")
             verdict_file = Path(tmp) / "session-review.md"
-            verdict_file.write_text(APPROVE, encoding="utf-8")
+            verdict_file.write_text(APPROVE, encoding="utf-8", newline="\n")
             status, fields, out = self.run_handler(
                 root, builder="", verdict=str(verdict_file))
             self.assertEqual(status, "PASS", out)

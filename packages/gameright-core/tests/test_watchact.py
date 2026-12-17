@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import io
 import json
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -62,7 +63,7 @@ class ActFixture(unittest.TestCase):
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="watchact-"))
-        self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         self.remote = self.tmp / "remote.git"
         subprocess.run(
             ["git", "init", "--bare", "-b", "main", str(self.remote)],
@@ -408,7 +409,7 @@ class DefaultRederiveTests(unittest.TestCase):
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="watchact-rederive-"))
-        self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         _write(self.tmp, "design/docs-baseline.json", "[]\n")
         _write(self.tmp, "design/file-cap-baseline.json", "[]\n")
         self.commands: list[list[str]] = []
@@ -528,7 +529,7 @@ class CodeMapActFixture(unittest.TestCase):
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="watchact-map-"))
-        self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         self.remote = self.tmp / "remote.git"
         subprocess.run(
             ["git", "init", "--bare", "-b", "main", str(self.remote)],
@@ -681,7 +682,7 @@ class ShotActFixture(unittest.TestCase):
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="watchact-shot-"))
-        self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         self.remote = self.tmp / "remote.git"
         subprocess.run(
             ["git", "init", "--bare", "-b", "main", str(self.remote)],
@@ -804,10 +805,7 @@ class DefaultReemitShotTests(unittest.TestCase):
         for rel in watchact.SHOT_SRC_RELS:
             dest = tmp / rel
             dest.parent.mkdir(parents=True, exist_ok=True)
-            subprocess.run(
-                ["cp", "-r", str(root / rel), str(dest)],
-                check=True, capture_output=True,
-            )
+            shutil.copytree(root / rel, dest)
         if protocolgen is not None:
             target = tmp / watchact.SHOT_SRC_RELS[0] / "gameright" / "godot_shot" / "protocolgen.py"
             target.write_text(protocolgen, encoding="utf-8")
@@ -936,7 +934,7 @@ class BenchmarkActFixture(unittest.TestCase):
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="watchact-benchmarks-"))
-        self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         self.remote = self.tmp / "remote.git"
         subprocess.run(
             ["git", "init", "--bare", "-b", "main", str(self.remote)],
@@ -1228,7 +1226,7 @@ class DefaultAssembleLedgerTests(unittest.TestCase):
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="watchact-ledger-"))
-        self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         self.commands: list[list[str]] = []
 
     def _run(self, stdout="", rc=0):
@@ -1301,7 +1299,7 @@ class LedgerActFixture(unittest.TestCase):
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="watchact-ledger-act-"))
-        self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         self.remote = self.tmp / "remote.git"
         subprocess.run(
             ["git", "init", "--bare", "-b", "main", str(self.remote)],
