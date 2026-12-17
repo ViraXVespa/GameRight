@@ -680,6 +680,15 @@ gameright prove affected-tests [--root <tree>] [--base <ref> | --files <a,b,...>
   No declaration: the test roots are discovered on disk and the
   standing defaults stand. A declaration that cannot be read is
   refused in plain words, never silently defaulted past.
+- **The scope** is the tree's own tests: discovery does not
+  claim a `tests` directory inside a nested tree — a subtree
+  carrying its own project marks (its own `pyproject.toml` or
+  its own `design/` directory) that is not one of the tree's
+  packages or the tree root itself. A staged copy of another
+  project (a benchmark subject's `tree/`) has its own suite,
+  run in its own context; the selection names every nested
+  tree it passed over, so the scope stands on its face
+  (issue #914).
 - **The derivation** is the tree's own import graph: a changed
   module selects the tests that reach it through the graph,
   transitively, and every selected test is named with its
@@ -690,8 +699,11 @@ gameright prove affected-tests [--root <tree>] [--base <ref> | --files <a,b,...>
   module with no test must not pass by running nothing.
   Words-only changes select nothing of their own.
 - **The modes** mirror the placeholder's: `--pr` unions the
-  always-run set, `--run` runs the selection with unittest,
-  `--guard`/`--guards` answer the guard gates, `--e2e-needed`
+  always-run set, `--run` runs the selection in the suites'
+  own shape — grouped by test root, one fresh unittest child
+  per suite directory with that directory on the child's
+  path, so a selected test imports exactly as it does in its
+  own suite (issue #914) — `--guard`/`--guards` answer the guard gates, `--e2e-needed`
   the e2e gate, and `--emit-ci` writes the generated GitHub
   Actions workflow (the affected job plus one gated job per
   declared guard) an adopter's CI runs instead of a copied
