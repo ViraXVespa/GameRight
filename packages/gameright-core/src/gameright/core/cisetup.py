@@ -303,7 +303,7 @@ from .ciprovision import (
     provisioning_note,
     read_provisioning,
 )
-from .found import Found, _git, _missing_root, _root, _subset_scan_problem, _walk, code_roots, file_types, parse_routes, read_routes
+from .found import Found, _git, _missing_root, _root, _subset_scan_problem, _walk, code_roots, file_types, git_stand_down, github_stand_down, parse_routes, read_routes
 from .routedecl import declared_routes
 
 WORKFLOW_REL = ".github/workflows/gameright.yml"
@@ -2311,6 +2311,13 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
     """
     if not root.is_dir():
         return _missing_root(root, "a tree to auto-render")
+    down = git_stand_down(
+        root, "The auto-render",
+        "the render-commit-push cycle — there is no git "
+        "history to commit the re-rendered surfaces to",
+    )
+    if down is not None:
+        return down
     code, out, _err = _git(root, "rev-parse", "--is-inside-work-tree")
     if code != 0 or out.strip() != "true":
         return Found(
@@ -2667,6 +2674,17 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
 
 def ci(ctx) -> tuple[str, dict]:
     """Handler for ``gameright setup ci``."""
+    down = github_stand_down(
+        _root(ctx), "The CI setup",
+        "the generated GitHub Actions workflows — this tree's "
+        "board does not live on GitHub, so there is no GitHub "
+        "CI to set up; the headless commands the workflows "
+        "would run still run by hand (docs/setup.md names the "
+        "CI-host axis)",
+    )
+    if down is not None:
+        ctx.out.extend(down.lines)
+        return down.status, dict(down.fields)
     found = build_ci(
         _root(ctx),
         check=bool(getattr(ctx.args, "check", False)),

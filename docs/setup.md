@@ -191,6 +191,45 @@ tree with no engine block behaves exactly as it did
 before the record existed, and an engine block naming
 no denominated value is refused in plain words, on the
 scenario block's discipline.
+### The posture: source control and read-only
+
+The same block carries the tree's posture (issue #944),
+recorded and changed the same way, by a starter run
+naming `--source-control` or `--read-only`:
+
+- `source_control: github | local-git | none` — where
+  the tree's board lives. `github` (the default when no
+  state is recorded) is the ordinary shape: board
+  surfaces read and write GitHub. Under `local-git`,
+  git works and the board lives outside GitHub: every
+  GitHub surface stands down by name — a plain-words
+  statement of the posture and what it disables, never a
+  failure or a fabricated local answer — local surfaces
+  keep working, the changelog states why its compare
+  links are absent when the origin is not github.com,
+  and the status packet's repo pool accepts path-only
+  entries (a path naming a local tree, whose
+  board-derived sections read unmeasured-by-posture and
+  whose gauges read from the tree at the path). Under
+  `none`, source control is off: the git-purpose
+  surfaces stand down by name too, and git plumbing
+  degrades exactly as it does on an unversioned tree.
+- `read_only: true | false` — the evaluation posture
+  (default `false`). Under it, every acting surface
+  takes its read form where one stands (a sweep's dry
+  run, the packet's dry run) or stands down by name.
+
+The posture's state is readable from the surfaces
+themselves: `status gauges-check` names it on its face,
+the packet carries it in its `posture` field and names
+it on its first lines, and a stood-down surface's own
+statement names it. The generated CI is GitHub Actions
+only; on any other CI host, the same headless commands
+the workflows run are wired by hand — and the
+GitHub-API surfaces (the claims sweep, the issue
+sorter) read their API host from `GITHUB_API_URL`,
+default `https://api.github.com`, while the `gh`-seam
+surfaces inherit the host `gh` is configured for.
 
 ## Which agents: routes
 

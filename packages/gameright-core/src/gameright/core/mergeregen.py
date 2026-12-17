@@ -77,7 +77,7 @@ from .cisetup import (
     run_benchmark_renders,
     run_tree_workflows,
 )
-from .found import Found, _git, _missing_root, _root, code_roots
+from .found import Found, _git, _missing_root, _root, code_roots, git_stand_down
 
 DRIVER_NAME = "gameright-regen"
 ATTRIBUTES_REL = ".gitattributes"
@@ -803,6 +803,15 @@ def drive(argv: list[str]) -> int:
 def merge_driver(ctx) -> tuple[str, dict]:
     """Handler for ``gameright setup merge-driver``."""
     root = _root(ctx)
+    down = git_stand_down(
+        root, "The merge driver",
+        "the driver's install and its resolution of merges — "
+        "there is no git configuration to hold it and no "
+        "merge for it to resolve",
+    )
+    if down is not None:
+        ctx.out.extend(down.lines)
+        return down.status, dict(down.fields)
     modes = [
         bool(getattr(ctx.args, "install", False)),
         bool(getattr(ctx.args, "uninstall", False)),

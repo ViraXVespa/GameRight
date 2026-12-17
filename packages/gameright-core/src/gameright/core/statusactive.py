@@ -64,7 +64,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import statuspacket
-from .found import Found, _root
+from .found import Found, _root, github_stand_down
 from .statuspacket import _entries, _gh_json, _gh_on_path, _iso, _parse_ts
 
 LAPSE = timedelta(hours=48)
@@ -602,6 +602,13 @@ def run_active_check(
 
 def active_check(ctx) -> tuple[str, dict]:
     """Handler for ``gameright status active-check``."""
+    down = github_stand_down(
+        _root(ctx), "The active check",
+        "the read of each repo's open issues and pull requests",
+    )
+    if down is not None:
+        ctx.out.extend(down.lines)
+        return down.status, dict(down.fields)
     found, _section = run_active_check(
         _root(ctx),
         requester=str(

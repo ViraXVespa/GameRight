@@ -133,6 +133,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import statusrows
+from .found import github_stand_down, read_only_stand_down
 
 CONFIG_REL = ".github/issue-sort.yml"
 CODEMAP_REL = "design/code-map.md"
@@ -1165,13 +1166,34 @@ def _event_dry_run() -> bool:
     return (event.get("inputs") or {}).get("dry_run") == "true"
 
 
-def _prepare(ctx):
+def _prepare(ctx, what: str, disables: str, acting: bool = True):
     """The handlers' shared ground: (refusal, cfg,
     repo, gh) — exactly one of the pair stands.
     Every refusal is plain words before any act:
-    unreadable settings, no repo, no token."""
+    unreadable settings, no repo, no token. The tree's
+    posture gates first (issue #944): under a non-GitHub
+    source-control posture the surface stands down by
+    name, and under the read-only posture an acting run
+    stands down by name — the read (dry-run) form still
+    prepares."""
     root_raw = str(getattr(ctx.args, "root", "") or "")
     root = Path(root_raw).expanduser() if root_raw else Path.cwd()
+    for gate in (
+        github_stand_down(root, what, disables),
+        read_only_stand_down(root, what, "its acts on the board")
+        if acting else None,
+    ):
+        if gate is not None:
+            for line in gate.lines:
+                ctx.out.line(line)
+            state = (
+                "refused" if gate.fields.get("posture_problem")
+                else "stood-down"
+            )
+            return (
+                (gate.status, {"state": state, **gate.fields}),
+                None, None, None,
+            )
     try:
         cfg = load_config(root)
     except (OSError, UnicodeDecodeError, ValueError) as exc:
@@ -1225,10 +1247,14 @@ def issue_sort(ctx) -> tuple[str, dict]:
     actors' own failures refuse in plain words; the
     acts are the report, never the command's
     failure."""
-    refusal, cfg, repo, gh = _prepare(ctx)
+    dry_run = bool(getattr(ctx.args, "dry_run", False)) or _event_dry_run()
+    refusal, cfg, repo, gh = _prepare(
+        ctx, "The issue sort",
+        "the sort of the repo's open issues",
+        acting=not dry_run,
+    )
     if refusal is not None:
         return refusal
-    dry_run = bool(getattr(ctx.args, "dry_run", False)) or _event_dry_run()
     try:
         tables = load_tables(gh)
         results = IssueSort(gh, cfg, tables).sweep(dry_run=dry_run)
@@ -1268,7 +1294,11 @@ def issue_event(ctx) -> tuple[str, dict]:
     command. Without an event payload there is
     nothing to handle, and the run refuses in plain
     words."""
-    refusal, cfg, repo, gh = _prepare(ctx)
+    refusal, cfg, repo, gh = _prepare(
+        ctx, "The issue event",
+        "the handling of the runner's event",
+        acting=not _event_dry_run(),
+    )
     if refusal is not None:
         return refusal
     path = os.environ.get("GITHUB_EVENT_PATH") or ""
@@ -1309,7 +1339,11 @@ def issue_route(ctx) -> tuple[str, dict]:
     to a desk. A dry run is the default posture —
     the membership is printed and nothing is
     posted; --execute performs the route."""
-    refusal, cfg, repo, gh = _prepare(ctx)
+    refusal, cfg, repo, gh = _prepare(
+        ctx, "The issue route",
+        "the routing of the repo's open issues",
+        acting=bool(getattr(ctx.args, "execute", False)),
+    )
     if refusal is not None:
         return refusal
     dest = str(getattr(ctx.args, "to_desk", "") or "").strip()
