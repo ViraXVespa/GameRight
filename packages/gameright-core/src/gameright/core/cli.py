@@ -139,12 +139,33 @@ def _resolve_handler(command: Command):
     return getattr(module, func_name)
 
 
+def _denominate_stdio() -> None:
+    """The product's text is UTF-8 — its reports carry the
+    characters its own docs and catalogues carry (an arrow,
+    an em dash) — so the console streams are denominated
+    UTF-8 at the entry, whatever the platform's default
+    code page says. On a cp1252 host the status group's
+    about died mid-print on its own text (issue #946, the
+    W3 wheel smoke): the stream could not encode what the
+    registry lawfully says. A stream that cannot be
+    reconfigured (a captured stand-in) is left as it
+    stands; a stream already denominated UTF-8 is
+    untouched."""
+    for std in (sys.stdout, sys.stderr):
+        reconfigure = getattr(std, "reconfigure", None)
+        if reconfigure is None:
+            continue
+        if (std.encoding or "").replace("-", "").lower() != "utf8":
+            reconfigure(encoding="utf-8")
+
+
 def main(
     argv: list[str] | None = None,
     *,
     stream: TextIO | None = None,
     log_root: Path | None = None,
 ) -> int:
+    _denominate_stdio()
     registry = load_registry()
     stream = stream if stream is not None else sys.stdout
     tokens = sys.argv[1:] if argv is None else argv

@@ -2733,7 +2733,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 13910,
+    "bytes": 14983,
     "raises": [
       {
         "from": 13633,
@@ -2770,6 +2770,12 @@
         "to": 13910,
         "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
         "issue": "#952"
+      },
+      {
+        "from": 13910,
+        "to": 14983,
+        "reason": "the #946 witness loop's W3 find: the CLI's console streams denominated UTF-8 at the entry, with its hostile-code-page witness",
+        "issue": "#946"
       }
     ]
   },
@@ -5827,7 +5833,7 @@
   },
  {
     "component": "core",
-    "bytes": 4256214,
+    "bytes": 4258187,
     "raises": [
       {
         "from": null,
@@ -5941,6 +5947,12 @@
         "from": 4255663,
         "to": 4256214,
         "reason": "the #946 witness loop's sixth class: the platform-executing witnesses denominated \u2014 the godot-step execution witness stands POSIX, the setup-proof argv expectations take the resolved root",
+        "issue": "#946"
+      },
+      {
+        "from": 4256214,
+        "to": 4258187,
+        "reason": "the #946 witness loop's W3 find: the CLI's console streams denominated UTF-8 at the entry, with its hostile-code-page witness",
         "issue": "#946"
       }
     ]

@@ -2,6 +2,7 @@
 import contextlib
 import io
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -83,6 +84,31 @@ class DispatchTests(unittest.TestCase):
                     lines,
                 )
                 self.assertEqual(lines[-1], f"RESULT INFO group={group}")
+
+    @requires_full_surface
+    def test_about_survives_a_non_utf8_console(self):
+        # Issue #946 (the W3 wheel smoke): the CLI's text is
+        # UTF-8 — the status group's about carries an arrow
+        # its own docs use — and on a host whose console code
+        # page is cp1252 the run died mid-print on that
+        # character. The entry denominates its streams; this
+        # witness forces the hostile code page on any host.
+        env = {
+            **os.environ,
+            "PYTHONIOENCODING": "cp1252",
+            "PYTHONPATH": os.pathsep.join(
+                p for p in sys.path if p.endswith("src")),
+        }
+        proc = subprocess.run(
+            [sys.executable, "-c",
+             "from gameright.core.cli import main; "
+             "raise SystemExit(main(['status', 'about']))"],
+            capture_output=True, env=env, timeout=120,
+        )
+        self.assertEqual(
+            proc.returncode, 0,
+            proc.stderr.decode("utf-8", "replace"))
+        self.assertIn("→", proc.stdout.decode("utf-8"))
 
     @requires_full_surface
     def test_flag_argument_reaches_the_handler(self):
