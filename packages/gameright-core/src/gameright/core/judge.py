@@ -30,7 +30,8 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import urlparse
+from urllib.request import url2pathname
 
 from .found import Found, RootRefusal
 from .registry import GROUP_PROVIDERS
@@ -92,7 +93,12 @@ def _editable_root(dist) -> Path | None:
     parsed = urlparse(url)
     if parsed.scheme != "file":
         return None
-    return Path(unquote(parsed.path))
+    # The platform's own URL-to-path conversion: a Windows file URL's
+    # path is /C:/... — the drive's path only once the conversion
+    # strips the leading slash and spells the separators — while the
+    # bare parsed path never equals the checkout it names, so no
+    # editable claim could match on Windows (issue #946's W1 witness).
+    return Path(url2pathname(parsed.path))
 
 
 def dist_records() -> list[DistRecord]:

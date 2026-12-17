@@ -1062,6 +1062,18 @@
     ]
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/judge.py",
+    "bytes": 10357,
+    "raises": [
+      {
+        "from": null,
+        "to": 10357,
+        "reason": "the judging-installs gate's Windows editable-root cure and its URL-form tests, issue #946's W1 cure loop",
+        "issue": "#946"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
     "bytes": 39097,
     "raises": [
@@ -3100,6 +3112,18 @@
         "to": 13537,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_judge.py",
+    "bytes": 11827,
+    "raises": [
+      {
+        "from": null,
+        "to": 11827,
+        "reason": "the judging-installs gate's Windows editable-root cure and its URL-form tests, issue #946's W1 cure loop",
+        "issue": "#946"
       }
     ]
   },
@@ -5561,7 +5585,7 @@
   },
  {
     "component": "core",
-    "bytes": 4245074,
+    "bytes": 4247311,
     "raises": [
       {
         "from": null,
@@ -5639,6 +5663,12 @@
         "from": 4243689,
         "to": 4245074,
         "reason": "the generated surfaces' denominated write form and its witness test, issue #946's fourth act",
+        "issue": "#946"
+      },
+      {
+        "from": 4245074,
+        "to": 4247311,
+        "reason": "the judging-installs gate's Windows editable-root cure and its URL-form tests, issue #946's W1 cure loop",
         "issue": "#946"
       }
     ]
