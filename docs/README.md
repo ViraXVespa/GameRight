@@ -84,6 +84,10 @@ Generic tooling (any project):
   placeholder SFX.
 - [img.md](img.md) — `gameright-img`: the image commands over
   the imglib library.
+- [signal.md](signal.md) — `gameright-signal`: the excludable
+  movement-signaling module — the append-only journal of
+  movement events over the systems of record, the router that
+  turns movement into signals, and the reconciler.
 
 Godot-specific tooling:
 
@@ -100,7 +104,7 @@ Godot-specific tooling:
 
 - [adding-a-command.md](adding-a-command.md) — define once,
   generate every surface: how a command is added to a toolset.
-- [publishing.md](publishing.md) — how the nine distributions
+- [publishing.md](publishing.md) — how the ten distributions
   reach PyPI (trusted publishing, manual dispatch).
 - [conventions.md](conventions.md) — a pointer to the repo's
   working conventions.

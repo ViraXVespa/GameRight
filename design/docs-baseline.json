@@ -37,7 +37,7 @@
   },
  {
     "path": "README.md",
-    "bytes": 16000,
+    "bytes": 16337,
     "raises": [
       {
         "from": 13434,
@@ -92,6 +92,12 @@
         "to": 16000,
         "reason": "README.md rises 15983 -> 16000 bytes in the landing re-render: its generated roadmap block catches up to the board \u2014 51 of 51 pieces done as the completion programme's last items closed \u2014 declared in this change so the landing regeneration re-derives against a current record",
         "issue": "#910"
+      },
+      {
+        "from": 16000,
+        "to": 16337,
+        "reason": "README names the tenth distribution: the gameright-signal table row and the corrected count lines; docs index gains the signal entry",
+        "issue": "#1022"
       }
     ]
   },
@@ -1229,19 +1235,25 @@
   },
  {
     "component": "doors",
-    "bytes": 49419,
+    "bytes": 49991,
     "raises": [
       {
         "from": null,
         "to": 49558,
         "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the manuals, guides and doors components' totals banked as first records, judged by the published 0.3.3 build",
         "issue": "#887"
+      },
+      {
+        "from": 49419,
+        "to": 49991,
+        "reason": "README names the tenth distribution: the gameright-signal table row and the corrected count lines; docs index gains the signal entry",
+        "issue": "#1022"
       }
     ]
   },
  {
     "component": "guides",
-    "bytes": 650013,
+    "bytes": 650243,
     "raises": [
       {
         "from": null,
@@ -1329,8 +1341,14 @@
       },
       {
         "from": 647126,
-        "to": 650013,
-        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section",
+        "to": 647361,
+        "reason": "README names the tenth distribution: the gameright-signal table row and the corrected count lines; docs index gains the signal entry",
+        "issue": "#1022"
+      },
+      {
+        "from": 647361,
+        "to": 650243,
+        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section; combined baseline re-derived on the merged tree, main's raise chains preserved, this change's raises appended",
         "issue": "#1047"
       }
     ]

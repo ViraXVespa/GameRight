@@ -187,7 +187,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 120527,
+    "bytes": 120541,
     "raises": [
       {
         "from": 36981,
@@ -362,6 +362,12 @@
         "to": 120527,
         "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
         "issue": "#946"
+      },
+      {
+        "from": 120527,
+        "to": 120541,
+        "reason": "issue #1009: the pr-sweep cure axis gains the settled-red trigger; statusprsweep.py carries the new leg and cure text, test_statusprsweep.py its pins, cisetup.py the widened workflow header",
+        "issue": "#1009"
       }
     ]
   },
@@ -882,7 +888,7 @@
       {
         "from": 108583,
         "to": 110458,
-        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section",
+        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section; combined baseline re-derived on the merged tree, main's raise chains preserved, this change's raises appended",
         "issue": "#1047"
       }
     ]
@@ -1380,7 +1386,7 @@
       {
         "from": 39097,
         "to": 39371,
-        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section",
+        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section; combined baseline re-derived on the merged tree, main's raise chains preserved, this change's raises appended",
         "issue": "#1047"
       }
     ]
@@ -2103,7 +2109,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusprsweep.py",
-    "bytes": 28564,
+    "bytes": 30564,
     "raises": [
       {
         "from": null,
@@ -2122,6 +2128,12 @@
         "to": 28564,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 28564,
+        "to": 30564,
+        "reason": "issue #1009: the pr-sweep cure axis gains the settled-red trigger; statusprsweep.py carries the new leg and cure text, test_statusprsweep.py its pins, cisetup.py the widened workflow header",
+        "issue": "#1009"
       }
     ]
   },
@@ -3014,7 +3026,7 @@
       {
         "from": 13989,
         "to": 14035,
-        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section",
+        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section; combined baseline re-derived on the merged tree, main's raise chains preserved, this change's raises appended",
         "issue": "#1047"
       }
     ]
@@ -3791,13 +3803,19 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statusprsweep.py",
-    "bytes": 17104,
+    "bytes": 20540,
     "raises": [
       {
         "from": null,
         "to": 17104,
         "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
         "issue": "#838"
+      },
+      {
+        "from": 17104,
+        "to": 20540,
+        "reason": "issue #1009: the pr-sweep cure axis gains the settled-red trigger; statusprsweep.py carries the new leg and cure text, test_statusprsweep.py its pins, cisetup.py the widened workflow header",
+        "issue": "#1009"
       }
     ]
   },
@@ -3887,12 +3905,12 @@
   },
  {
     "path": "packages/gameright-core/tests/test_sweepretire.py",
-    "bytes": 14945,
+    "bytes": 14970,
     "raises": [
       {
         "from": null,
-        "to": 14945,
-        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section",
+        "to": 14970,
+        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section; combined baseline re-derived on the merged tree, main's raise chains preserved, this change's raises appended",
         "issue": "#1047"
       }
     ]
@@ -4633,12 +4651,18 @@
   },
  {
     "path": "packages/gameright-godot/tests/test_ship.py",
-    "bytes": 46290,
+    "bytes": 46633,
     "raises": [
       {
         "from": 46206,
         "to": 46290,
         "reason": "the #946 witness loop's W4 godot forms: the ship fake in the platform's executable form, plants denominated, the refusal expectation resolved, the case-variant witness denominated",
+        "issue": "#946"
+      },
+      {
+        "from": 46290,
+        "to": 46633,
+        "reason": "the #946 witness loop's W4 godot templates plant: the fixture denominates the templates install by platform",
         "issue": "#946"
       }
     ]
@@ -4696,17 +4720,23 @@
     "bytes": 18534
   },
  {
-  "path": "packages/gameright-media/src/gameright/media/clip.py",
-  "bytes": 50030,
-  "raises": [
-   {
-    "from": 50019,
-    "to": 50030,
-    "reason": "issue #698: the seqframes stderr close and the get_flattened_data migration lengthen these files; growth is the fix itself, banked at landing",
-    "issue": "#698"
-   }
-  ]
- },
+    "path": "packages/gameright-media/src/gameright/media/clip.py",
+    "bytes": 50875,
+    "raises": [
+      {
+        "from": 50019,
+        "to": 50030,
+        "reason": "issue #698: the seqframes stderr close and the get_flattened_data migration lengthen these files; growth is the fix itself, banked at landing",
+        "issue": "#698"
+      },
+      {
+        "from": 50030,
+        "to": 50875,
+        "reason": "the #946 witness loop's W4 tail, class W4-M1: media's font finding denominated per platform in panelbook_draw, and clip's default-font resolution reads it on Windows",
+        "issue": "#946"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-media/src/gameright/media/compose.py",
     "bytes": 41809
@@ -5730,6 +5760,18 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/conventions.py",
+    "bytes": 10455,
+    "raises": [
+      {
+        "from": null,
+        "to": 10455,
+        "reason": "GR #971: the successor parser's cure \u2014 a prose mention no longer manufactures a successor record, and the keyed Successor declaration line is read as the declaration text; conventions.py crosses the per-file cap on that substance, and the signal component grows by the cure and its drill/conventions tests",
+        "issue": "#971"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py",
     "bytes": 27042,
     "raises": [
@@ -5923,7 +5965,7 @@
   },
  {
     "component": "core",
-    "bytes": 4301651,
+    "bytes": 4307498,
     "raises": [
       {
         "from": null,
@@ -6047,8 +6089,14 @@
       },
       {
         "from": 4258187,
-        "to": 4301651,
-        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section",
+        "to": 4263637,
+        "reason": "issue #1009: the pr-sweep cure axis gains the settled-red trigger; statusprsweep.py carries the new leg and cure text, test_statusprsweep.py its pins, cisetup.py the widened workflow header",
+        "issue": "#1009"
+      },
+      {
+        "from": 4263637,
+        "to": 4307498,
+        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section; combined baseline re-derived on the merged tree, main's raise chains preserved, this change's raises appended",
         "issue": "#1047"
       }
     ]
@@ -6085,7 +6133,7 @@
   },
  {
     "component": "godot",
-    "bytes": 613974,
+    "bytes": 614317,
     "raises": [
       {
         "from": null,
@@ -6115,6 +6163,12 @@
         "from": 611880,
         "to": 613974,
         "reason": "the #946 witness loop's W4 godot forms: the ship fake in the platform's executable form, plants denominated, the refusal expectation resolved, the case-variant witness denominated",
+        "issue": "#946"
+      },
+      {
+        "from": 613974,
+        "to": 614317,
+        "reason": "the #946 witness loop's W4 godot templates plant: the fixture denominates the templates install by platform",
         "issue": "#946"
       }
     ]
@@ -6175,7 +6229,7 @@
   },
  {
     "component": "look",
-    "bytes": 92950,
+    "bytes": 93416,
     "raises": [
       {
         "from": null,
@@ -6188,18 +6242,30 @@
         "to": 92950,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 92950,
+        "to": 93416,
+        "reason": "the #946 witness loop's W4 tail, class W4-L1: the look default-root pair restores the working directory before the temporary tree is deleted",
+        "issue": "#946"
       }
     ]
   },
  {
     "component": "media",
-    "bytes": 498475,
+    "bytes": 501316,
     "raises": [
       {
         "from": null,
         "to": 498475,
         "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
         "issue": "#887"
+      },
+      {
+        "from": 498475,
+        "to": 501316,
+        "reason": "the #946 witness loop's W4 tail, class W4-M1: media's font finding denominated per platform in panelbook_draw, and clip's default-font resolution reads it on Windows",
+        "issue": "#946"
       }
     ]
   },
@@ -6259,7 +6325,7 @@
   },
  {
     "component": "signal",
-    "bytes": 440826,
+    "bytes": 443725,
     "raises": [
       {
         "from": null,
@@ -6290,6 +6356,12 @@
         "to": 440826,
         "reason": "The worker's face and the board's top and bottom (issue #951): the label field through the envelope, sources and adapters; the page's rework in the generator (the bottom strip, the worker face, d3-hierarchy layout) with its vendored library; the vocabulary documentation's label paragraph",
         "issue": "#951"
+      },
+      {
+        "from": 440826,
+        "to": 443725,
+        "reason": "GR #971: the successor parser's cure \u2014 a prose mention no longer manufactures a successor record, and the keyed Successor declaration line is read as the declaration text; conventions.py crosses the per-file cap on that substance, and the signal component grows by the cure and its drill/conventions tests",
+        "issue": "#971"
       }
     ]
   }

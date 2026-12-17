@@ -6,14 +6,22 @@ balloons and boxes with these; the composer
 (``gameright.media.book``) renders its cards with them.
 
 Fonts are files, never fontconfig: ``--font`` / ``--font-italic``
-name them, else the well-known system paths of the Liberation,
-DejaVu and Noto families are searched in that order, and no font
-at all is a plain-words refusal — lettering in a fallback bitmap
-font would be wrong output delivered silently.
+name them, else the platform's font directories are searched for
+the platform's faces, in order, and no font at all is a
+plain-words refusal — lettering in a fallback bitmap font would
+be wrong output delivered silently. The search is denominated
+per platform (issue #946): off Windows, the well-known system
+paths of the Liberation, DejaVu and Noto families; on Windows,
+the system font directory and the per-user font directory, and
+the faces Windows carries (Arial, Segoe UI, Tahoma, Verdana —
+Arial first, the platform's Liberation-metric sans).
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
+
+from gameright.core.platformfact import is_windows
 
 from .clip import ClipError
 
@@ -30,6 +38,49 @@ _FONT_FILES = {
 _FONT_DIRS = ("/usr/share/fonts/truetype/liberation",
               "/usr/share/fonts/truetype/dejavu",
               "/usr/share/fonts/truetype/noto")
+_FONT_FILES_WINDOWS = {
+    "bold": ("arialbd.ttf", "segoeuib.ttf", "tahomabd.ttf",
+             "verdanab.ttf"),
+    "italic": ("arialbi.ttf", "segoeuiz.ttf", "georgiaz.ttf"),
+    "regular": ("arial.ttf", "segoeui.ttf", "tahoma.ttf",
+                "verdana.ttf"),
+}
+
+
+def _font_dirs() -> tuple[Path, ...]:
+    """The running platform's font directories, in search
+    order: on Windows the system font directory, then the
+    per-user one; everywhere else the standing POSIX paths."""
+    if is_windows():
+        windir = Path(os.environ.get("WINDIR") or r"C:\Windows")
+        local = Path(os.environ.get("LOCALAPPDATA")
+                     or Path.home() / "AppData" / "Local")
+        return (windir / "Fonts",
+                local / "Microsoft" / "Windows" / "Fonts")
+    return tuple(Path(folder) for folder in _FONT_DIRS)
+
+
+def _font_files(which: str) -> tuple[str, ...]:
+    """The face file names a style searches for, on the
+    running platform."""
+    if is_windows():
+        return _FONT_FILES_WINDOWS[which]
+    return _FONT_FILES[which]
+
+
+def find_font(which: str) -> Path | None:
+    """The first standing font file for a style (``bold``,
+    ``italic``, ``regular``) in the platform's font
+    directories, or None when the platform carries none of
+    them. The one search: the lettering resolver above and
+    clip's default-font resolution both read it, so the
+    platform's font locations are denominated once."""
+    for folder in _font_dirs():
+        for name in _font_files(which):
+            path = folder / name
+            if path.is_file():
+                return path
+    return None
 
 
 def _pil():

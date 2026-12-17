@@ -49,7 +49,7 @@ only the toolsets actually installed either way.
 pip install --upgrade gameright
 ```
 
-The metapackage pins the other eight at the exact version, so
+The metapackage pins the other nine at the exact version, so
 the umbrella install is one tested combination; matched
 versions are the supported configuration for partial installs
 too.
