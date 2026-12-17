@@ -24,6 +24,13 @@ an export. These tests pin the promises the page now makes:
   empty state, waiting as its own section apart from moving,
   live resolution from GitHub at render with its source named,
   and times computed in the Author's timezone;
+- the tree is the page's main area (the Author's denomination,
+  2026-12-17): the root, the desks, and their workers laid out
+  by the parentage the journal carries, no labels on nodes, a
+  tap opening the node's panel; a worker stands only while its
+  work is in hand — its state from its own lifecycle alone,
+  comment traffic forming no lines, and in-hand lines naming
+  the work (repo, number, short title) and nothing else;
 - determinism: the page is a pure function of the generator's
   inputs, so the landing regeneration can keep it fresh like
   every other page.
@@ -167,7 +174,7 @@ class SignalingPageTests(unittest.TestCase):
 
     def test_waiting_is_its_own_section_apart_from_moving(self):
         page = self._page()
-        self.assertIn('id="moving"', page)
+        self.assertIn('id="tree"', page)
         self.assertIn('id="waiting"', page)
         self.assertIn("WAITING", page)
         self.assertIn("MOVING", page)
@@ -188,9 +195,9 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("DESK_TABLE", page)
         self.assertIn("deskStyle", page)
         self.assertIn("SHADE_STEPS", page)
-        self.assertIn('"fig " + d.style.shape', page)
-        self.assertIn("workerCard", page)
-        self.assertIn("deskPanel", page)
+        self.assertIn("buildTree", page)
+        self.assertIn("renderTree", page)
+        self.assertIn("nodeGroup", page)
 
     def test_page_carries_the_depth_levels(self):
         page = self._page()
@@ -209,7 +216,7 @@ class SignalingPageTests(unittest.TestCase):
     def test_page_folds_and_states_the_fold(self):
         page = self._page()
         self.assertIn("workerCurrent", page)
-        self.assertIn("worker of its latest claim", page)
+        self.assertIn("seats with work in hand", page)
         self.assertIn("elapsed unknown", page)
 
     def test_page_reads_the_envelopes_refs_dict(self):
@@ -239,6 +246,85 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("name is never a desk", page)
         self.assertIn("deskItems", page)
         self.assertIn("ownItems", page)
+
+    def test_the_tree_is_the_main_area_with_a_panel(self):
+        # The Author's denomination (2026-12-17): the tree
+        # replaces the card view as the main area; nodes wear
+        # no labels, and a tap opens the node's panel.
+        page = self._page()
+        self.assertIn('id="tree"', page)
+        self.assertIn('id="nodepanel"', page)
+        self.assertIn("function buildTree", page)
+        self.assertIn("function layoutTree", page)
+        self.assertIn("function showPanel", page)
+        self.assertNotIn('id="moving"', page)
+        self.assertNotIn("deskPanel(", page.replace("deskPanelBody(", ""))
+
+    def test_workers_stand_only_while_their_work_is_in_hand(self):
+        # The corrected count denomination (#951): a worker is
+        # on the page only while a started lifecycle stands
+        # unmatched by its finished, or its queue job stands
+        # open; a finish first observed shows the settled core
+        # for one render, then the worker is gone.
+        page = self._page()
+        self.assertIn("lifecycles", page)
+        self.assertIn("settleShown", page)
+        self.assertIn("white core", page)
+        self.assertIn("dissolves into the work it did", page)
+        self.assertIn("if (!w.open) continue;", page)
+
+    def test_a_workers_state_is_its_own_lifecycle_only(self):
+        # D1 (#951): a worker's state derives from its own
+        # lifecycle events only — never from traffic on its
+        # issue's refs (the board-notification revival: finished
+        # in 17 seconds, read as working for 37 minutes on its
+        # issue's comment traffic).
+        page = self._page()
+        self.assertIn("the board-notification", page)
+        self.assertIn("function workerStart", page)
+        self.assertIn("workerStart(w)", page)
+
+    def test_comment_events_are_traffic_not_state(self):
+        # D2 (#951): an item's standing state is its latest
+        # work-state event; comment-class events form no lines
+        # and hold nothing in hand.
+        page = self._page()
+        self.assertIn("const COMMENTS", page)
+        self.assertIn("traffic, not state", page)
+        self.assertIn("workLatest", page)
+        self.assertIn("function stateClass", page)
+
+    def test_in_hand_lines_name_the_work_only(self):
+        # D3 (#951): an in-hand line is repo, number, short
+        # title — nothing else; no line borrows an event's
+        # summary, and a missing title stands empty until the
+        # live resolution fills it.
+        page = self._page()
+        self.assertIn("function itemLine", page)
+        self.assertIn("function titleSpan", page)
+        self.assertIn("dataset.titleFor", page)
+        self.assertIn("data-title-for", page)
+        self.assertNotIn("item.title = String(item.latest.summary", page)
+
+    def test_the_verifier_is_named_absent_not_drawn(self):
+        # The journal carries no verification movement, so the
+        # verifier's role stands in the legend with its absence
+        # stated — no node, no dashed link, nothing faked.
+        page = self._page()
+        self.assertIn("Verifier — none in the journal yet", page)
+        self.assertIn("drawn nowhere, rather than faked", page)
+
+    def test_motion_is_the_references_grammar_and_can_be_stilled(self):
+        # Pops on arrival, pulses along the crossed connector,
+        # the settled core at a finish — and the settings
+        # control stills all of it: the animations-off state is
+        # the same tree, static (the working state).
+        page = self._page()
+        self.assertIn('id="animtoggle"', page)
+        self.assertIn("noanim", page)
+        self.assertIn("animateMotion", page)
+        self.assertIn("pulseNewEvents", page)
+        self.assertIn('g.classList.add("pop")', page)
 
     def test_the_queue_channel_prefix_is_not_the_movement(self):
         # The queue's events name their channel ("gpu job
