@@ -35,6 +35,16 @@ def sized(root: Path, rel: str, size: int) -> Path:
     return write(root, rel, "x" * size)
 
 
+def filesystem_is_case_sensitive() -> bool:
+    """True when two names differing only by case can stand
+    side by side on this host's filesystem — probed from the
+    filesystem itself, not inferred from the platform's name
+    (the property is the filesystem's, not the OS's)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        Path(tmp, "CaseProbe.txt").write_text("x", encoding="utf-8")
+        return not Path(tmp, "caseprobe.txt").exists()
+
+
 def git(root: Path, *argv: str) -> None:
     subprocess.run(
         ["git", "-C", str(root), *argv], check=True, capture_output=True, text=True
@@ -477,6 +487,12 @@ class FileCapTests(unittest.TestCase):
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["dupes"], 0)
 
+    @unittest.skipUnless(
+        filesystem_is_case_sensitive(),
+        "the witness plants two names differing only by case; "
+        "this host's filesystem folds case, so the pair cannot "
+        "stand side by side to be caught",
+    )
     def test_python_case_variants_in_one_directory_still_fail(self):
         # The package scope's honest residue: two files in ONE
         # directory whose names differ only by case are a real
