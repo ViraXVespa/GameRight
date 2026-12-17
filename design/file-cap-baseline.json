@@ -3872,6 +3872,30 @@
   ]
  },
  {
+    "path": "packages/gameright-prove/src/gameright/prove/affected.py",
+    "bytes": 12283,
+    "raises": [
+      {
+        "from": null,
+        "to": 12283,
+        "reason": "the affected run-shape change grows affected.py (the discovery scope record) and affectedrun.py (the per-suite run machinery) past the cap; both are this change's own code",
+        "issue": "#914"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-prove/src/gameright/prove/affectedrun.py",
+    "bytes": 10584,
+    "raises": [
+      {
+        "from": null,
+        "to": 10584,
+        "reason": "the affected run-shape change grows affected.py (the discovery scope record) and affectedrun.py (the per-suite run machinery) past the cap; both are this change's own code",
+        "issue": "#914"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-prove/src/gameright/prove/baselinereport.py",
     "bytes": 11771,
     "raises": [

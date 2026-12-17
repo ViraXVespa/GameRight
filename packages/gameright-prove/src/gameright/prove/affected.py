@@ -15,6 +15,20 @@ tree's own structure and declaration instead:
   declaration: test roots are discovered on disk and the
   standing defaults stand. A declaration that cannot be read
   is refused in plain words, never silently defaulted past.
+- **The scope** is this tree's own tests. Discovery does not
+  claim a ``tests`` directory that stands inside a nested
+  tree — a subtree carrying its own project marks (its own
+  ``pyproject.toml`` or its own ``design/`` directory) that
+  is not one of this tree's packages (under ``packages/``)
+  or the tree root itself. A staged copy of another project
+  (a benchmark subject's ``tree/``) has its own suite, run
+  in its own context by whoever staged it; run here as unit
+  tests, its verdicts are not this tree's — one subject's
+  test fails by design (issue #914). A tree that wants a
+  different scope declares its ``test_roots``: the
+  declaration governs, discovery is only its fallback. The
+  selection names every nested tree it passed over, so the
+  scope stands on the selection's face.
 - **The derivation** is the tree's own import graph
   (``affectedmap``): a changed module selects the tests that
   reach it, each named with its derivation.
@@ -65,6 +79,10 @@ class Declaration:
     e2e: tuple[str, ...] = ()
     guards: dict[str, tuple[str, ...]] = field(default_factory=dict)
     declared: bool = False
+    # Nested trees discovery passed over (their tests are
+    # their own, never this tree's selection); empty when the
+    # roots were declared, since the declaration governs.
+    nested_trees: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -91,7 +109,8 @@ def load_declaration(root: Path) -> tuple[Declaration, str]:
     is the problem the scan names."""
     path = root / AFFECTED_FILE
     if not path.is_file():
-        return Declaration(test_roots=_discover_test_roots(root)), ""
+        roots, nested = _discover(root)
+        return Declaration(test_roots=roots, nested_trees=nested), ""
     try:
         text = path.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError) as exc:
@@ -117,17 +136,48 @@ def load_declaration(root: Path) -> tuple[Declaration, str]:
     return decl, ""
 
 
-def _discover_test_roots(root: Path) -> list[str]:
-    """Directories named ``tests`` (or the root ``tests`` shape)
-    holding test_*.py files, repo-relative, sorted."""
+def _is_nested_tree(root: Path, dirpath: Path) -> bool:
+    """Whether ``dirpath`` roots a nested tree: a subtree
+    carrying its own project marks (its own ``pyproject.toml``
+    or its own ``design/`` directory) that is not the tree
+    root itself and not one of this tree's packages (under
+    ``packages/``). A nested tree's tests are its own — a
+    benchmark subject's staged ``tree/`` is the standing
+    case (issue #914)."""
+    if dirpath == root:
+        return False
+    rel = dirpath.relative_to(root)
+    if rel.parts and rel.parts[0] == "packages":
+        return False
+    return (dirpath / "pyproject.toml").is_file() or (dirpath / "design").is_dir()
+
+
+def _discover(root: Path) -> tuple[list[str], list[str]]:
+    """(test roots, nested trees) discovered on disk: the
+    directories named ``tests`` (or the root ``tests`` shape)
+    holding test_*.py files that belong to this tree, and the
+    nested trees the walk passed over without claiming —
+    both repo-relative, sorted."""
     out: list[str] = []
+    nested: list[str] = []
     for dirpath, dirnames, filenames in _walk(root):
         dirnames[:] = [d for d in dirnames if d not in _SKIP_DIRS and not d.endswith(".egg-info")]
+        if _is_nested_tree(root, dirpath):
+            nested.append(dirpath.relative_to(root).as_posix())
+            dirnames[:] = []
+            continue
         if dirpath.name == "tests" and any(
             n.startswith("test_") and n.endswith(".py") for n in filenames
         ):
             out.append(dirpath.relative_to(root).as_posix())
-    return sorted(out) or ["tests"]
+    return sorted(out) or ["tests"], sorted(nested)
+
+
+def _discover_test_roots(root: Path) -> list[str]:
+    """Directories named ``tests`` (or the root ``tests`` shape)
+    holding test_*.py files, repo-relative, sorted."""
+    roots, _nested = _discover(root)
+    return roots
 
 
 def all_test_files(root: Path, decl: Declaration) -> list[str]:

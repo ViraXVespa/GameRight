@@ -437,7 +437,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 59068,
+    "bytes": 59774,
     "raises": [
       {
         "from": 22672,
@@ -576,6 +576,12 @@
         "to": 59068,
         "reason": "issue #912: docs/prove.md gains the change-base entry in its prove-ruleset section \u2014 the manual documents the setting this change declares for the tree",
         "issue": "#912"
+      },
+      {
+        "from": 59068,
+        "to": 59774,
+        "reason": "docs/prove.md states the affected selection's scope and run shape as landed",
+        "issue": "#914"
       }
     ]
   },
