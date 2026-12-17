@@ -29,7 +29,19 @@ One small HTTP service, standard library only:
   from the same store the webhook intake appends to, so
   freshness is the intake's own (seconds, driven by deliveries
   at movement time), never an export cadence. CORS on this route
-  names the demo's origin.
+  names the demo's origin. The envelope also carries
+  ``viewers``: the count of distinct viewer identities that
+  have read the feed inside the trailing viewer window (60
+  seconds), this read included — the denomination recorded on
+  #951 (2026-12-17). A static page holds no standing
+  connections to count, so the number denominates *pollers of
+  the feed inside a minute*: an identity is the source address
+  the transport forwards (the first ``X-Forwarded-For`` entry
+  when the request arrived through a proxy that sets it —
+  the house deployment's Funnel does — else the peer address,
+  which behind a same-host proxy is the proxy's own loopback).
+  Everyone behind one forwarded address collapses into one
+  identity; the field names the count, never the identities.
 - ``GET /health`` — journal count and chain state.
 
 The endpoint is transport-agnostic: the house deployment reaches it
@@ -43,6 +55,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import threading
 import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -56,10 +69,49 @@ from .tokens import TokenStore
 FEED_ENVELOPE = "signaling-journal/1"
 FEED_WINDOW_SECONDS = 24 * 60 * 60
 FEED_ORIGIN = "https://viraxvespa.github.io"
+VIEWER_WINDOW_SECONDS = 60.0
+
+
+class ViewerWindow:
+    """Who is watching the feed, denominated as pollers inside a
+    window (the #951 denomination in the module docstring).
+
+    Each feed read notes its viewer identity with the read's
+    moment; the count is the distinct identities whose last
+    read stands inside the trailing window. The set lives in
+    process memory beside the handler — a deployment restart
+    restarts the count, which the window's own span (a minute)
+    makes a small lie for at most a minute. Only the count is
+    ever served; identities are never recorded or returned.
+    """
+
+    def __init__(self, window: float = VIEWER_WINDOW_SECONDS):
+        self._window = float(window)
+        self._seen: dict[str, float] = {}
+        self._lock = threading.Lock()
+
+    def note(self, identity: str, now: float) -> int:
+        """Record a read by ``identity`` at ``now``; return the
+        count of distinct identities inside the window, this
+        read included."""
+        with self._lock:
+            self._seen[identity] = now
+            lapsed = [key for key, at in self._seen.items()
+                      if now - at >= self._window]
+            for key in lapsed:
+                del self._seen[key]
+            return len(self._seen)
+
+    def count(self, now: float) -> int:
+        """The count as it stands at ``now``, without a read."""
+        with self._lock:
+            return sum(1 for at in self._seen.values()
+                       if now - at < self._window)
 
 
 def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: AdapterConfig | None = None):
     config = config or AdapterConfig()
+    viewers = ViewerWindow()
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -92,6 +144,19 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
             if header.startswith("Bearer "):
                 return tokens.verify(header[len("Bearer "):].strip())
             return None
+
+        def _viewer_identity(self) -> str:
+            # The source identity the transport forwards: the
+            # first X-Forwarded-For entry when a proxy set one
+            # (the Funnel does, measured on #951), else the peer
+            # address — which behind a same-host proxy is the
+            # proxy's own loopback, and every unforwarded reader
+            # shares it. That collapse is the denomination's
+            # named limit, not a defect to paper over.
+            forwarded = self.headers.get("X-Forwarded-For", "")
+            if forwarded.strip():
+                return forwarded.split(",")[0].strip()
+            return self.client_address[0]
 
         def _body(self) -> bytes:
             length = int(self.headers.get("Content-Length") or 0)
@@ -161,6 +226,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
         def do_GET(self) -> None:  # noqa: N802
             if self.path == "/feed" or self.path.startswith("/feed?"):
                 served_at = time.time()
+                watching = viewers.note(self._viewer_identity(), served_at)
                 read = journal.read_window(served_at - FEED_WINDOW_SECONDS)
                 events = sorted(
                     (ev for _, ev in read.events), key=lambda ev: ev.occurred_at
@@ -168,6 +234,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 self._send(200, {
                     "envelope": FEED_ENVELOPE,
                     "served_at": served_at,
+                    "viewers": watching,
                     "events": [ev.to_dict() for ev in events],
                 }, cors_origin=FEED_ORIGIN)
                 return

@@ -5629,13 +5629,19 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 10391,
+    "bytes": 13500,
     "raises": [
       {
         "from": null,
         "to": 10391,
         "reason": "The serving route lands (GR #986): publish.py gains the public feed route and its contract docstring, journal.py gains the tail-window read and the #983 chain cure \u2014 the module's own growth, declared in its landing change.",
         "issue": "#986"
+      },
+      {
+        "from": 10391,
+        "to": 13500,
+        "reason": "GR #951: the feed envelope's viewer count \u2014 the ViewerWindow counter and its forwarded-identity denomination in the signal serving layer (publish.py), and the window's denominating tests (test_feed_route.py)",
+        "issue": "#951"
       }
     ]
   },
@@ -6019,13 +6025,19 @@
   },
  {
     "component": "signal",
-    "bytes": 407314,
+    "bytes": 412272,
     "raises": [
       {
         "from": null,
         "to": 407314,
         "reason": "Issue #1007: gameright-signal's governance registration \u2014 its file-cap component's first record and the doc component's growth on the registration surfaces \u2014 and the code-map check's unplaceable class (codemap.py, codemapsync.py, test_codemap.py)",
         "issue": "#1007"
+      },
+      {
+        "from": 407314,
+        "to": 412272,
+        "reason": "GR #951: the feed envelope's viewer count \u2014 the ViewerWindow counter and its forwarded-identity denomination in the signal serving layer (publish.py), and the window's denominating tests (test_feed_route.py)",
+        "issue": "#951"
       }
     ]
   }

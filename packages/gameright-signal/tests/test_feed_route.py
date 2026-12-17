@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from gameright.signal.envelope import make_event  # noqa: E402
 from gameright.signal.journal import SqliteJournal  # noqa: E402
 from gameright.signal.journal_jsonl import JsonlJournal  # noqa: E402
-from gameright.signal.publish import FEED_ORIGIN, make_handler  # noqa: E402
+from gameright.signal.publish import FEED_ORIGIN, ViewerWindow, make_handler  # noqa: E402
 from gameright.signal.tokens import TokenStore  # noqa: E402
 
 HOUR = 3600.0
@@ -63,8 +63,10 @@ class FeedRouteTests(unittest.TestCase):
         self.journal.close()
         self._tmpdir.cleanup()
 
-    def get_feed(self):
+    def get_feed(self, forwarded_for=None):
         request = urllib.request.Request(f"http://127.0.0.1:{self.port}/feed")
+        if forwarded_for is not None:
+            request.add_header("X-Forwarded-For", forwarded_for)
         with urllib.request.urlopen(request, timeout=10) as response:
             return response.status, response.headers, json.loads(response.read())
 
@@ -73,7 +75,7 @@ class FeedRouteTests(unittest.TestCase):
         self.journal.append(event("feed:1", now - 60))
         status, headers, body = self.get_feed()  # no Authorization header sent
         self.assertEqual(status, 200)
-        self.assertEqual(set(body), {"envelope", "served_at", "events"})
+        self.assertEqual(set(body), {"envelope", "served_at", "viewers", "events"})
         self.assertEqual(body["envelope"], "signaling-journal/1")
         self.assertEqual(headers.get("Access-Control-Allow-Origin"), FEED_ORIGIN)
         self.assertEqual(len(body["events"]), 1)
@@ -107,6 +109,41 @@ class FeedRouteTests(unittest.TestCase):
         status, _, body = self.get_feed()
         self.assertEqual(status, 200)
         self.assertEqual(body["events"], [])
+
+    def test_feed_counts_its_reader_as_a_viewer(self):
+        _, _, body = self.get_feed()
+        self.assertEqual(body["viewers"], 1)
+
+    def test_feed_viewers_are_distinct_forwarded_identities(self):
+        # The denomination (#951): an identity is the first
+        # X-Forwarded-For entry when a proxy set one. Two
+        # identities count two; one identity polling again
+        # counts once; an unforwarded read is the peer's own
+        # identity, distinct from both.
+        _, _, first = self.get_feed(forwarded_for="203.0.113.7")
+        self.assertEqual(first["viewers"], 1)
+        _, _, second = self.get_feed(forwarded_for="198.51.100.9, 10.0.0.1")
+        self.assertEqual(second["viewers"], 2)
+        _, _, again = self.get_feed(forwarded_for="203.0.113.7")
+        self.assertEqual(again["viewers"], 2)
+        _, _, direct = self.get_feed()
+        self.assertEqual(direct["viewers"], 3)
+
+
+class ViewerWindowTests(unittest.TestCase):
+    """The window's behavior, denominated on #951: a poller
+    inside the window counts, outside it lapses, one identity
+    polling repeatedly counts one, and a fresh read renews the
+    identity's standing."""
+
+    def test_window_counts_lapses_and_renews(self):
+        window = ViewerWindow(window=60.0)
+        self.assertEqual(window.note("a", 1000.0), 1)
+        self.assertEqual(window.note("a", 1030.0), 1)  # same identity, still one
+        self.assertEqual(window.note("b", 1040.0), 2)
+        self.assertEqual(window.count(1090.0), 1)  # a lapsed (last read 1030), b stands
+        self.assertEqual(window.note("a", 1095.0), 2)  # a polls again: counted again
+        self.assertEqual(window.count(1200.0), 0)  # both lapsed
 
 
 class TailWindowTests(unittest.TestCase):

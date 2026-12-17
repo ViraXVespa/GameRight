@@ -213,6 +213,17 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("No one&rsquo;s here!", page)
         self.assertIn("Connect your", page)
 
+    def test_page_carries_the_viewers_monitor_from_the_envelope(self):
+        # The viewer count (#951): the page renders a Viewers
+        # monitor from the envelope's viewers field — the
+        # endpoint's count of pollers inside the last minute —
+        # and only when the field stands, so an endpoint that
+        # does not denominate it shows no fabricated audience.
+        page = self._page()
+        self.assertIn("feed.viewers", page)
+        self.assertIn('monitor("Viewers", feed.viewers', page)
+        self.assertIn('typeof feed.viewers === "number"', page)
+
     def test_page_folds_and_states_the_fold(self):
         page = self._page()
         self.assertIn("workerCurrent", page)
