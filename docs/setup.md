@@ -191,6 +191,93 @@ tree with no engine block behaves exactly as it did
 before the record existed, and an engine block naming
 no denominated value is refused in plain words, on the
 scenario block's discipline.
+### The posture: source control and read-only
+
+The same block carries the tree's posture (issue #944),
+recorded and changed the same way, by a starter run
+naming `--source-control` or `--read-only`:
+
+- `source_control: github | local-git | none` — where
+  the tree's board lives. `github` (the default when no
+  state is recorded) is the ordinary shape: board
+  surfaces read and write GitHub. Under `local-git`,
+  git works and the board lives outside GitHub: every
+  GitHub surface stands down by name — a plain-words
+  statement of the posture and what it disables, never a
+  failure or a fabricated local answer — local surfaces
+  keep working, the changelog states why its compare
+  links are absent when the origin is not github.com,
+  and the status packet's repo pool accepts path-only
+  entries (a path naming a local tree, whose
+  board-derived sections read unmeasured-by-posture and
+  whose gauges read from the tree at the path). Under
+  `none`, source control is off: the git-purpose
+  surfaces stand down by name too, and git plumbing
+  degrades exactly as it does on an unversioned tree.
+- `read_only: true | false` — the evaluation posture
+  (default `false`). Under it, every acting surface
+  takes its read form where one stands (a sweep's dry
+  run, the packet's dry run) or stands down by name.
+
+The posture's state is readable from the surfaces
+themselves: `status gauges-check` names it on its face,
+the packet carries it in its `posture` field and names
+it on its first lines, and a stood-down surface's own
+statement names it. The generated CI is GitHub Actions
+only; on any other CI host, the same headless commands
+the workflows run are wired by hand — and the
+GitHub-API surfaces (the claims sweep, the issue
+sorter) read their API host from `GITHUB_API_URL`,
+default `https://api.github.com`, while the `gh`-seam
+surfaces inherit the host `gh` is configured for.
+
+## The platform fact: the platform the tree serves
+
+Beside the scenario and the engine, a tree carries its
+platform as a declared fact. The starter detects the
+platform it runs on (`windows`, `linux` or `macos`;
+any other platform is recorded in the platform's own
+words) and records it in `SETUP_NOTES.md` as data — a
+machine-kept block between the `gameright-platform`
+markers, in the scenario block's form: written at
+lay-down, and recorded by a scenario-naming run on an
+existing tree that carries none. A standing block is
+the tree's declared fact, changed by editing it; a
+tree with no block behaves exactly as it did before
+the record existed, every reader taking the platform
+as undenominated.
+
+What reads the fact is everything that constructs
+something platform-shaped:
+
+- **Program names.** The console script a surface
+  resolves beside the running interpreter is named by
+  the platform — `gameright.exe` on Windows.
+- **Command lines.** A declared command (a prove
+  case's `run:`, an MCP server command, a mechanism's
+  substrate command, a reviewer command) is split by
+  the platform's grammar: POSIX quoting off Windows,
+  the Windows argv grammar on it, where a backslash is
+  a path character rather than an escape. A case
+  declaration whose quoting does not close is refused
+  at declaration, naming the grammar it was judged by.
+- **Generated CI.** The workflows' runner follows the
+  recorded platform: `windows` generates
+  `windows-latest` with the jobs' `run:` steps
+  denominated in bash (the shell the generated scripts
+  are written in); `linux`, and a tree recording
+  nothing, generate the `ubuntu-latest` form they
+  always generated. The provisioning follows: on
+  Windows the Godot fetch names the win64 archive, and
+  the package install becomes a verification that the
+  declared programs stand on the runner. A tree
+  recording any other platform is refused at
+  generation, in plain words — no runner form is
+  denominated for it yet.
+- **Line endings.** The files the setup writes carry
+  `\n` endings on every platform; the write form names
+  them rather than leaving them to the platform's text
+  mode.
 
 ## Which agents: routes
 
@@ -199,9 +286,11 @@ agent-facing files, declared in `design/routes.yaml`.
 The starter takes them as plan inputs
 (`--route local --agent grok-build`) and renders the
 agent-facing files — route protocols, per-profile files,
-the Cloud route's Refactorer charter — and
-`setup starter --check` audits them against the
-declaration. [routes.md](routes.md) gives the full account.
+each profile's placed skills in its agent's native skill
+location (issue #947), the Cloud route's Refactorer
+charter — and `setup starter --check` audits them against
+the declaration. [routes.md](routes.md) gives the full
+account.
 
 A tree whose operator is a person, not an agent, declares
 it on a profile — `operator: human` in the same

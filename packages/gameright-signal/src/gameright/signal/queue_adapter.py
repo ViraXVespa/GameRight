@@ -1,0 +1,539 @@
+"""The GPU queue adapter (signaling plan §3.2) — Beat 2, Tranche 2.
+
+Watches the laptop queue as a movement source, with the two-pool
+rule encoded: the GPU pool is exactly one tenant, and the standard
+is *productive* work, never busyness.
+
+Reads (via a QueueSource): the queue folders' job and result
+records and the staged registry — the same records
+``gpu-queue.py status`` and ``gpu-queue.py staged`` read. Emits
+§3.6-envelope events (envelope.py — the spine's module, Tranche 1),
+provenance ``observed``:
+
+    gpu.job_queued                  a job or staged entry is new
+    gpu.job_started                 a job appears in the running set
+    gpu.job_finished                a job's result reads succeeded
+    gpu.job_failed                  a job's result reads otherwise
+    gpu.job_repeating               a finished job runs again
+    gpu.tenant_idle                 running, pending and staged all
+                                    stand empty (edge-triggered)
+    gpu.tenant_verification_only    the tenant runs verification
+                                    while productive work waits
+
+Each event's ``source_key`` names the source transition it was
+derived from (a job's staging, its start, its result at a stated
+finished_at), so the same movement re-read keys identically and
+the journal/router dedupe fires it once — the envelope's own
+mechanism, used as designed. A sink with the journal's shape (any
+object carrying ``append(event)``) may be attached; poll() then
+appends every event it derives and still returns them.
+
+Replaces: the queue reads inside the heartbeat and management
+check. Leaves alone: the queue itself, the one-job-at-a-time rule,
+and the prohibition on touching the shared checkout.
+
+Denominations this adapter makes where the plan leaves the shape
+to the build:
+
+* **Baseline, then diff.** The first successful poll establishes
+  the baseline and emits nothing for state that already stands —
+  the journal's replay and the reconciler own cold-start truth.
+  Every later poll diffs against the last *good* snapshot.
+* **Catch-up chain.** A job first seen already done (it queued,
+  ran and finished inside one poll gap — an adapter outage, a
+  cold start over a fast job) emits its missed chain in source
+  order: queued (its created_at), started (its result's
+  started_at), then the terminal event. No movement is lost
+  because the watcher blinked; none is doubled, because the
+  chain is derived from the one terminal record.
+* **An unreadable queue is UNKNOWN, never idle.** A failed
+  snapshot read emits nothing, changes no state, and surfaces on
+  the health line. The queue client's own status verb learned
+  this (a zero-running read is confirmed by a second read before
+  anything certifies from it); the adapter inherits the rule.
+* **A partially unreadable queue freezes the unread section.**
+  Each section of the read (pending / running / done / staged)
+  carries its own integrity flag. The baseline primes only off
+  one whole read — priming off a partial read would re-announce
+  the missing section's standing history as new movement on the
+  next poll — and mid-run, a degraded section's last good read
+  is carried forward, so its contents can neither phantom-vanish
+  nor flood back as catch-up when the read recovers. The health
+  line names the degraded sections. (The companion defect the
+  first live reads exposed — priming recorded a dispatched
+  entry's job id while the announcement check keyed on the entry
+  id, so standing dispatched history re-announced once after the
+  baseline — is cured in _prime and covered by a regression test
+  shaped like the live registry.)
+* **Job class (productive vs verification)** is a purpose axis,
+  derived — the queue record carries no purpose field today:
+  an explicit ``job_class`` field on the record wins; a run
+  matching one of the deployment's declared verification
+  markers (QueueConfig.verification_markers — a job kind and
+  the arg its args open with) is verification; a job carrying
+  a linked issue is productive; anything else is
+  ``unclassified`` and never silently productive. Which run
+  shapes a deployment counts as verification is that
+  deployment's declared fact, not a convention shipped here.
+  The lane axis from the queue's job-classes work
+  (``class_effective``: cpu vs gpu) is a different axis and is
+  deliberately not read here.
+* **Started-at evidence.** A running job's own record carries no
+  start stamp (the runner writes started_at only into the result
+  at finish). The live source therefore reports the running job
+  file's creation time on the host as the start evidence; a
+  source that knows better (a fixture, a future runner stamp)
+  sets ``started_at`` on the record and that wins.
+* **Clocks.** Event times are epoch seconds, per the envelope.
+  The queue's records carry ISO stamps on the host's clock; a
+  stamp with no offset is read as the host's zone
+  (America/Chicago), never as UTC.
+* **File boundaries.** This module is the differ:
+  QueueAdapter and its derivation. The read model stands in
+  queue_model.py and the sources in queue_source.py; both were
+  split from this file at its own joints, and this module
+  re-exports their names so the surface the spine and the tests
+  consume is unchanged. The denominations above stand here,
+  whole, as the adapter's record.
+"""
+
+from __future__ import annotations
+
+import time
+
+from .envelope import Event, make_event
+from .queue_model import (
+    HOST_TZ, PRODUCTIVE, UNCLASSIFIED, VERIFICATION, JobRecord,
+    QueueConfig, QueueReadError, QueueSnapshot, ResultRecord,
+    SECTIONS, StagedEntry, classify_job, epoch_of)
+from .queue_source import (
+    DictQueueSource, LiveQueueSource, QueueSource, live_ps,
+    snapshot_from_state)
+
+INGRESS = "gpu-queue"
+
+JOB_QUEUED = "gpu.job_queued"
+JOB_STARTED = "gpu.job_started"
+JOB_FINISHED = "gpu.job_finished"
+JOB_FAILED = "gpu.job_failed"
+JOB_REPEATING = "gpu.job_repeating"
+TENANT_IDLE = "gpu.tenant_idle"
+TENANT_VERIFICATION_ONLY = "gpu.tenant_verification_only"
+
+# Which coordinator owns a repo's queue work — the envelope's
+# sub_contact — is the deployment's declared mapping
+# (QueueConfig.sub_contacts); no deployment's desks ship here.
+# A repo absent from the map carries no sub_contact.
+
+
+# ------------------------------------------------------------------
+# The adapter
+# ------------------------------------------------------------------
+
+def _order_key(entry: StagedEntry):
+    """The feeder's staged order: priority descending, then FIFO."""
+    return (-(entry.priority or 0), entry.staged_at or "", entry.id)
+
+
+def _short(title: str, limit: int = 90) -> str:
+    title = " ".join(str(title).split())
+    return title if len(title) <= limit else title[: limit - 1] + "…"
+
+
+def _job_evidence(job: JobRecord) -> dict:
+    """The source record an event about this job rests on."""
+    return {"job": {k: job.raw.get(k) for k in
+                    ("id", "title", "kind", "issue",
+                     "created_at", "feeder_entry")}}
+
+
+class QueueAdapter:
+    """Diffs successive queue snapshots into envelope events.
+
+    poll() returns the events one read derives, appending each to
+    the sink first when one is attached (any object with the
+    journal's ``append(event)`` shape). State is held only as the
+    last good snapshot plus the edge conditions — the adapter
+    keeps no current-state database of its own beyond what the
+    next diff needs, and the journal is the durable record.
+    """
+
+    def __init__(self, source: QueueSource, sink=None,
+                 config: QueueConfig | None = None):
+        self._source = source
+        self._sink = sink
+        self._config = config or QueueConfig()
+        self._prev: QueueSnapshot | None = None
+        self._announced_queued: set[str] = set()   # job/entry ids
+        self._announced_started: set[str] = set()  # job ids
+        self._announced_terminal: set[str] = set()  # job id + finished_at
+        self._idle = False
+        self._verification_only = False
+        self.last_error: str | None = None
+        self.last_error_at: float | None = None
+        self.last_good_at: float | None = None
+        self._degraded: list[str] = []
+
+    # -- health ----------------------------------------------------
+
+    def health(self) -> dict:
+        return {
+            "last_poll_ok": self.last_error is None,
+            "last_error": self.last_error,
+            "last_error_at": self.last_error_at,
+            "last_good_at": self.last_good_at,
+            "degraded_sections": list(self._degraded),
+        }
+
+    # -- the poll ---------------------------------------------------
+
+    def poll(self) -> list[Event]:
+        try:
+            snap = self._source.snapshot()
+        except QueueReadError as exc:
+            # UNKNOWN, never idle: no events, no state change.
+            self.last_error = str(exc)
+            self.last_error_at = time.time()
+            return []
+        self.last_error = None
+        self.last_good_at = snap.taken_at
+        degraded = [name for name in SECTIONS
+                    if not snap.sections_ok.get(name, True)]
+        self._degraded = degraded
+        if self._prev is None:
+            if degraded:
+                # The baseline waits for one whole read: priming
+                # off a partial read would re-announce the missing
+                # section's history as new movement next poll.
+                return []
+            self._prime(snap)
+            self._prev = snap
+            return []
+        if degraded:
+            snap = self._freeze_degraded(self._prev, snap, degraded)
+        prev, self._prev = self._prev, snap
+        started_before = set(self._announced_started)
+        events: list[Event] = []
+        events += self._queued_events(prev, snap)
+        events += self._started_events(prev, snap)
+        events += self._terminal_events(prev, snap)
+        events += self._repeating_events(prev, snap, started_before)
+        events += self._condition_events(snap)
+        if self._sink is not None:
+            for event in events:
+                self._sink.append(event)
+        return events
+
+    @staticmethod
+    def _freeze_degraded(prev: QueueSnapshot, snap: QueueSnapshot,
+                         degraded: list[str]) -> QueueSnapshot:
+        """Carry the last good read of each degraded section
+        forward: a section that failed to read is frozen, never
+        emptied, so nothing in it can phantom-vanish or flood back
+        as catch-up movement when the read recovers."""
+        merged = QueueSnapshot(
+            taken_at=snap.taken_at,
+            pending=snap.pending, running=snap.running,
+            done=snap.done, staged=snap.staged,
+            jobs=dict(snap.jobs), sections_ok=snap.sections_ok)
+        for name in degraded:
+            setattr(merged, name, getattr(prev, name))
+            for job_id in getattr(prev, name):
+                if job_id in prev.jobs:
+                    merged.jobs.setdefault(job_id, prev.jobs[job_id])
+        return merged
+
+    def _prime(self, snap: QueueSnapshot):
+        """The baseline poll: record what already stands so its
+        later transitions diff correctly, emitting nothing."""
+        for entry in snap.staged.values():
+            if entry.standing or entry.status == "dispatched":
+                self._announced_queued.add(entry.id)
+            if entry.job_id:
+                self._announced_queued.add(entry.job_id)
+        for job_id in snap.pending:
+            self._announced_queued.add(job_id)
+        for job_id in snap.running:
+            self._announced_queued.add(job_id)
+            self._announced_started.add(job_id)
+        for job_id, result in snap.done.items():
+            self._announced_queued.add(job_id)
+            self._announced_started.add(job_id)
+            self._announced_terminal.add(job_id + "@" + str(result.finished_at))
+        self._idle = self._idle_condition(snap)
+        self._verification_only = self._verification_condition(snap) is not None
+
+    # -- derivation -------------------------------------------------
+
+    def _queued_events(self, prev, snap) -> list[Event]:
+        events = []
+        for entry in sorted(snap.staged.values(), key=_order_key):
+            if entry.standing and entry.id not in self._announced_queued:
+                self._announced_queued.add(entry.id)
+                events.append(self._event(
+                    JOB_QUEUED, snap, entry.as_job(),
+                    occurred_at=epoch_of(entry.staged_at, snap.taken_at),
+                    source_key=f"gpu-queue:entry:{entry.id}:staged",
+                    refs={"queue_surface":
+                          self._config.staged_surface,
+                          "feeder_entry": entry.id},
+                    summary=f"GPU job queued: {_short(entry.title)} "
+                            f"(staged in the "
+                            f"{self._config.staged_surface_prose})"))
+            elif (entry.status == "dispatched"
+                    and entry.id not in self._announced_queued):
+                # Staged and dispatched inside one poll gap: the
+                # queueing still happened, and is announced once,
+                # here, so its job file is never re-announced.
+                self._announced_queued.add(entry.id)
+                if entry.job_id:
+                    self._announced_queued.add(entry.job_id)
+                events.append(self._event(
+                    JOB_QUEUED, snap, entry.as_job(),
+                    occurred_at=epoch_of(entry.staged_at, snap.taken_at),
+                    source_key=f"gpu-queue:entry:{entry.id}:staged",
+                    refs={"queue_surface":
+                          self._config.staged_surface,
+                          "feeder_entry": entry.id, "catch_up": True},
+                    summary=f"GPU job queued: {_short(entry.title)} "
+                            f"(staged in the "
+                            f"{self._config.staged_surface_prose}; "
+                            f"first seen dispatched)"))
+        for job in snap.pending.values():
+            if job.id in self._announced_queued:
+                continue
+            if job.feeder_entry and job.feeder_entry in self._announced_queued:
+                # The feeder entry's queued event already carried
+                # this movement; the job file is its dispatch.
+                self._announced_queued.add(job.id)
+                continue
+            self._announced_queued.add(job.id)
+            events.append(self._event(
+                JOB_QUEUED, snap, job,
+                occurred_at=epoch_of(job.created_at, snap.taken_at),
+                source_key=f"gpu-queue:job:{job.id}:queued",
+                refs={"queue_surface": "direct"},
+                summary=f"GPU job queued: {_short(job.title)} "
+                        f"(submitted directly)"))
+        return events
+
+    def _started_events(self, prev, snap) -> list[Event]:
+        events = []
+        for job in snap.running.values():
+            if job.id not in self._announced_started:
+                self._announced_started.add(job.id)
+                if job.id not in self._announced_queued:
+                    # First seen already running: complete the
+                    # chain so the queueing is on the record too.
+                    self._announced_queued.add(job.id)
+                    events.append(self._event(
+                        JOB_QUEUED, snap, job,
+                        occurred_at=epoch_of(job.created_at
+                                             or job.started_at,
+                                             snap.taken_at),
+                        source_key=f"gpu-queue:job:{job.id}:queued",
+                        refs={"queue_surface": "running",
+                              "catch_up": True},
+                        summary=f"GPU job queued: {_short(job.title)} "
+                                f"(first seen running; chain completed)"))
+                events.append(self._event(
+                    JOB_STARTED, snap, job,
+                    occurred_at=epoch_of(job.started_at, snap.taken_at),
+                    source_key=f"gpu-queue:job:{job.id}:started",
+                    refs={},
+                    summary=f"GPU job started: {_short(job.title)}"))
+        return events
+
+    def _terminal_events(self, prev, snap) -> list[Event]:
+        events = []
+        for job_id, result in snap.done.items():
+            stamp = job_id + "@" + str(result.finished_at)
+            if stamp in self._announced_terminal:
+                continue
+            self._announced_terminal.add(stamp)
+            job = snap.jobs.get(job_id) or JobRecord(
+                id=job_id, title=result.raw.get("title", job_id),
+                submitted_by=result.raw.get("submitted_by"),
+                kind=result.raw.get("kind"), created_at=None,
+                raw=result.raw)
+            # The catch-up chain: a job first seen already done
+            # emits the movement the polls missed, in source order.
+            if job_id not in self._announced_queued:
+                self._announced_queued.add(job_id)
+                events.append(self._event(
+                    JOB_QUEUED, snap, job,
+                    occurred_at=epoch_of(job.created_at
+                                         or result.started_at,
+                                         snap.taken_at),
+                    source_key=f"gpu-queue:job:{job_id}:queued",
+                    refs={"queue_surface": "done", "catch_up": True},
+                    summary=f"GPU job queued: {_short(job.title)} "
+                            f"(first seen done; chain completed)"))
+            if job_id not in self._announced_started:
+                self._announced_started.add(job_id)
+                events.append(self._event(
+                    JOB_STARTED, snap, job,
+                    occurred_at=epoch_of(result.started_at,
+                                         snap.taken_at),
+                    source_key=f"gpu-queue:job:{job_id}:started",
+                    refs={"catch_up": True},
+                    summary=f"GPU job started: {_short(job.title)} "
+                            f"(first seen done; chain completed)"))
+            kind = JOB_FINISHED if result.succeeded else JOB_FAILED
+            events.append(self._event(
+                kind, snap, job,
+                occurred_at=epoch_of(result.finished_at, snap.taken_at),
+                source_key=f"gpu-queue:job:{job_id}:result:"
+                           f"{result.finished_at}",
+                refs={"result_status": result.status,
+                      "exit_code": result.exit_code,
+                      "reason": result.reason,
+                      "staged_next": self._staged_next(snap)},
+                evidence={"job": _job_evidence(job)["job"],
+                          "result": {k: result.raw.get(k) for k in
+                                     ("id", "status", "exit_code",
+                                      "reason", "started_at",
+                                      "finished_at")}},
+                summary=(f"GPU job {'finished' if result.succeeded else 'failed'}: "
+                         f"{_short(job.title)}"
+                         + ("" if result.succeeded
+                            else f" ({result.status}"
+                                 + (f": {result.reason}" if result.reason else "")
+                                 + ")"))))
+        return events
+
+    def _repeating_events(self, prev, snap, started_before) -> list[Event]:
+        """A job id running again after a terminal record is the
+        restart-loop pattern (the 2026-12-09 wedge): named once per
+        recurrence, not once per poll.
+
+        The rule is deliberately strict, so the runner's own move
+        window (result written, job file not yet out of running)
+        cannot false-fire it: the job must stand in this snapshot's
+        running set, have been absent from the previous snapshot's
+        running set, carry a terminal record, and have been
+        announced started before this poll — a job that finished
+        and restarted entirely inside one poll gap is caught at
+        its next recurrence instead, and a loop by definition
+        recurs."""
+        events = []
+        for job in snap.running.values():
+            prior = snap.done.get(job.id)
+            if (prior is not None
+                    and job.id not in prev.running
+                    and job.id in started_before):
+                stamp = job.id + "@repeat@" + str(prior.finished_at)
+                if stamp not in self._announced_terminal:
+                    self._announced_terminal.add(stamp)
+                    events.append(self._event(
+                        JOB_REPEATING, snap, job,
+                        occurred_at=epoch_of(job.started_at,
+                                             snap.taken_at),
+                        source_key=f"gpu-queue:job:{job.id}:repeating:"
+                                   f"{prior.finished_at}",
+                        refs={"prior_result_status": prior.status,
+                              "prior_finished_at": prior.finished_at},
+                        summary=f"GPU job repeating: {_short(job.title)} "
+                                f"is running again after a "
+                                f"{prior.status} finish"))
+        return events
+
+    # -- standing conditions (edge-triggered) ------------------------
+
+    @staticmethod
+    def _idle_condition(snap) -> bool:
+        return (not snap.running and not snap.pending
+                and not any(e.standing for e in snap.staged.values()))
+
+    def _verification_condition(self, snap):
+        """(tenant job, waiting job) while the tenant runs
+        verification and productive work waits, else None."""
+        tenant = next((j for j in snap.running.values()
+                       if classify_job(j, self._config) == VERIFICATION),
+                      None)
+        if tenant is None:
+            return None
+        waiting = [e.as_job() for e in snap.staged.values() if e.standing]
+        waiting += list(snap.pending.values())
+        for job in waiting:
+            if classify_job(job, self._config) == PRODUCTIVE:
+                return tenant, job
+        return None
+
+    def _condition_events(self, snap) -> list[Event]:
+        events = []
+        idle = self._idle_condition(snap)
+        if idle and not self._idle:
+            events.append(make_event(
+                TENANT_IDLE, occurred_at=snap.taken_at,
+                observed_at=snap.taken_at, provenance="observed",
+                source_key=f"gpu-queue:tenant:idle:{snap.taken_at:.3f}",
+                source_record={"condition": "tenant_idle",
+                               "taken_at": snap.taken_at},
+                ingress=INGRESS,
+                sub_contact=self._config.sub_contacts.get(
+                    self._config.queue_repo, ""),
+                repo=self._config.queue_repo,
+                refs={"staged_next": None},
+                summary="GPU tenant idle: no job running, none "
+                        "pending, none staged"))
+        self._idle = idle
+        condition = self._verification_condition(snap)
+        if condition is not None and not self._verification_only:
+            tenant, waiting = condition
+            events.append(self._event(
+                TENANT_VERIFICATION_ONLY, snap, tenant,
+                occurred_at=snap.taken_at,
+                source_key=f"gpu-queue:tenant:verification-only:"
+                           f"{tenant.id}:{waiting.id}:"
+                           f"{snap.taken_at:.3f}",
+                refs={"tenant_job": tenant.id,
+                      "waiting_job": waiting.id,
+                      "waiting_issue": waiting.issue},
+                summary=f"GPU tenant busy only with verification "
+                        f"({_short(tenant.title, 50)}) while "
+                        f"productive work waits ({waiting.issue or waiting.id})"))
+        self._verification_only = condition is not None
+        return events
+
+    # -- helpers ------------------------------------------------------
+
+    def _staged_next(self, snap) -> str | None:
+        """What the staging actuator would submit next: the head
+        standing staged entry, else the head pending job."""
+        standing = [e for e in snap.staged.values() if e.standing]
+        if standing:
+            return sorted(standing, key=_order_key)[0].id
+        if snap.pending:
+            return sorted(snap.pending.values(),
+                          key=lambda j: (-(j.priority or 0),
+                                         j.created_at or "", j.id))[0].id
+        return None
+
+    def _event(self, type_, snap, job: JobRecord, *, occurred_at,
+               source_key: str, refs: dict, summary: str,
+               evidence: dict | None = None) -> Event:
+        full_refs = {
+            "job_id": job.id,
+            "job_title": job.title,
+            "issue": job.issue,
+            "feeder_entry": job.feeder_entry,
+            "job_class": classify_job(job, self._config),
+            "priority": job.priority,
+        }
+        full_refs.update(refs)
+        return make_event(
+            type_,
+            occurred_at=occurred_at,
+            observed_at=snap.taken_at,
+            provenance="observed",
+            source_key=source_key,
+            source_record=evidence or _job_evidence(job),
+            ingress=INGRESS,
+            sub_contact=self._config.sub_contacts.get(
+                job.repo or "", ""),
+            worker=job.submitted_by or "",
+            repo=job.repo or "",
+            refs=full_refs,
+            summary=summary,
+        )

@@ -7,10 +7,14 @@ declaration under the boot section of design/routes.yaml
 ``protocol/agent-<profile>-setup.md`` per agent profile (a
 human profile's ``protocol/operator-<profile>.md`` instead,
 issue #950), a frame at
-each incorporation path a profile declares, the Refactorer
-constitution when a Cloud-preset route is declared, and the
-router rows those declarations add inside the AGENTS.md
-starter section. This module is the audit the design's §3
+each incorporation path a profile declares, the placed skills
+a profile's skills placement renders (issue #947 — whole
+renderings, compared by their bytes, and found as leftovers
+by the claim of origin in their provenance comment), the
+Refactorer constitution when a Cloud-preset route is
+declared, and the router rows those declarations add inside
+the AGENTS.md starter section. This module is the audit the
+design's §3
 names for them — the declaration-vs-files read, in the shape
 of the repo's other generated-surface checks (``setup ci
 --check`` is the neighbour): re-derive what the starter would
@@ -56,10 +60,20 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from . import skillplace
 from .agentroutes import PRESETS, RouteError
 from .found import Found, _clip, _missing_root, read_routes
 from .routedecl import Profile, Route, declared_routes
-from .routestanding import _frame_head, _leftover_line, _route_lines, _standing_leftovers
+from .routestanding import (
+    _frame_head,
+    _leftover_line,
+    _placement_leftover_line,
+    _route_lines,
+    _standing_leftovers,
+    _standing_placement_leftovers,
+)
+from .skillplace import PlacementError
+from .skills import SkillError
 from .starter import (
     AGENTS_REL,
     STARTER_BEGIN,
@@ -132,7 +146,8 @@ def check_route_drift(root) -> Found:
 
     if not declared and not profiles:
         leftovers = _standing_leftovers(root_path, {})
-        if not leftovers:
+        placement_leftovers = _standing_placement_leftovers(root_path, {})
+        if not leftovers and not placement_leftovers:
             if data is None:
                 statement = (
                     "This tree has no design/routes.yaml, so it "
@@ -161,13 +176,16 @@ def check_route_drift(root) -> Found:
         ]
         for rel, profile in leftovers:
             lines.append(_leftover_line(rel, profile))
+        for rel, profile in placement_leftovers:
+            lines.append(_placement_leftover_line(rel, profile))
         return Found(
             lines=lines,
             status="FAIL",
             fields={
                 "declared": False, "routes": 0, "profiles": 0,
                 "current": 0, "drifted": 0, "missing": 0,
-                "leftover": len(leftovers), "error": "route-surface-leftover",
+                "leftover": len(leftovers) + len(placement_leftovers),
+                "error": "route-surface-leftover",
             },
         )
 
@@ -177,7 +195,18 @@ def check_route_drift(root) -> Found:
         modules=[], languages=[], machines=[], tool_areas=[],
         routes=routes, profiles=profiles,
     )
-    expected: dict[str, str] = dict(_route_files(plan))
+    try:
+        expected: dict[str, str] = dict(_route_files(plan))
+        origins = skillplace.placement_origins(profiles)
+    except (SkillError, PlacementError) as exc:
+        return Found(
+            lines=[
+                f"The bundled skills cannot be placed for the "
+                f"declared profiles: {exc} Nothing was written."
+            ],
+            status="FAIL",
+            fields={"error": "skills-placement", "declared": True},
+        )
     why: dict[str, str] = {}
     for route in routes:
         why[f"protocol/route-{route.name}.md"] = (
@@ -194,6 +223,10 @@ def check_route_drift(root) -> Found:
             )
         for path, _what in profile.files:
             why[path] = f"a frame for the {profile.name} profile"
+    for rel, (profile_name, skill_name) in origins.items():
+        why[rel] = (
+            f"the {profile_name} profile's placed skill {skill_name}"
+        )
     if plan.cloud:
         expected[REFACTORER_REL] = _refactorer_doc()
         why[REFACTORER_REL] = "the Cloud route's maintenance charter"
@@ -353,6 +386,10 @@ def check_route_drift(root) -> Found:
 
     for rel, profile in _standing_leftovers(root_path, expected):
         lines.append(_leftover_line(rel, profile))
+        record("leftover", "route-surface-leftover")
+
+    for rel, profile in _standing_placement_leftovers(root_path, expected):
+        lines.append(_placement_leftover_line(rel, profile))
         record("leftover", "route-surface-leftover")
 
     fields: dict = {

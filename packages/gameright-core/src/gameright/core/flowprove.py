@@ -136,7 +136,7 @@ from .flowrun import (
     run_dir,
 )
 from .flowsteps import _input_lines, _inputs_summary, _resolve_input
-from .found import _clip, _git, _rel
+from .found import _clip, _git, _rel, git_stand_down
 from .statuslanding import LANDING_REL, run_landing_check
 from .statuspacket import (
     DEFAULT_REQUESTER,
@@ -1140,6 +1140,15 @@ def flow_prove(ctx) -> tuple[str, dict]:
             "(flow check reads it), then run its steps."
         )
         return "FAIL", {"error": "no-declaration", "state": "unverified"}
+    down = git_stand_down(
+        root, "The flow prove",
+        "the case runner's read of the tree's revisions — "
+        "there is no git history to derive the affected "
+        "cases from",
+    )
+    if down is not None:
+        ctx.out.extend(down.lines)
+        return down.status, dict(down.fields)
     exp_shown, overrides, arms, exp_problems = _experiment(ctx)
     if exp_problems:
         return _refuse_experiment(ctx, "flow prove", exp_shown, exp_problems)

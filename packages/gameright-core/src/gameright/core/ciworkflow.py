@@ -182,6 +182,7 @@ from .cisteps import (
     _job_setup_steps,
     _post_gate_steps,
     _run_lines,
+    _runner_lines,
 )
 
 # Surface keys in job order, in the workflow and the report.
@@ -406,6 +407,7 @@ def _plain_job(
     *,
     board_read: bool = False,
     full_history: bool = False,
+    platform: str | None = None,
 ) -> list[str]:
     # A plain tree check: it runs on pull_request and dispatch
     # events as before, and — the issue #334 addition — on pushes
@@ -419,12 +421,13 @@ def _plain_job(
         return _gated_job(
             job, step_name, command, form,
             board_read=board_read, full_history=full_history,
+            platform=platform,
         )
     lines = [
         f"  {job}:",
         "    if: github.event_name != 'push' || "
         "github.ref_name == github.event.repository.default_branch",
-        *_job_setup_steps(form, full_history=full_history),
+        *_job_setup_steps(form, full_history=full_history, platform=platform),
     ]
     # The published form's carry probe (issue #902): a job
     # whose command is a prove subcommand asks the installed
@@ -520,6 +523,7 @@ def _gated_job(
     *,
     board_read: bool = False,
     full_history: bool = False,
+    platform: str | None = None,
 ) -> list[str]:
     """A plain job under the tree's guard gate (issue #806).
 
@@ -540,7 +544,7 @@ def _gated_job(
         f"  {job}:",
         "    if: github.event_name != 'push' || "
         "github.ref_name == github.event.repository.default_branch",
-        "    runs-on: ubuntu-latest",
+        *_runner_lines(platform),
     ]
     if board_read:
         lines += [
@@ -666,7 +670,9 @@ def _fetch_base_step(with_tags: bool) -> list[str]:
     ]
 
 
-def _changelog_job(form: CiForm = None) -> list[str]:
+def _changelog_job(
+    form: CiForm = None, platform: str | None = None
+) -> list[str]:
     # The changelog-pr pattern, generalized: the check reads
     # the change set's diff against the fetched base ref.
     # The gate admits workflow_dispatch beside pull_request:
@@ -692,7 +698,7 @@ def _changelog_job(form: CiForm = None) -> list[str]:
             "    # three-dot diff against origin/<base ref> — a",
             "    # genuine read of git history, so this job keeps",
             "    # the full checkout.",
-            *_job_setup_steps(form, full_history=True),
+            *_job_setup_steps(form, full_history=True, platform=platform),
             "      - name: Check the change set's changelog entry",
             "        env:",
             "          BASE_REF: origin/${{ github.base_ref }}",
@@ -705,7 +711,7 @@ def _changelog_job(form: CiForm = None) -> list[str]:
     return [
         "  changelog:",
         "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
-        *_job_setup_steps(form),
+        *_job_setup_steps(form, platform=platform),
         *_fetch_base_step(with_tags=True),
         "      - name: Check the change set's changelog entry",
         "        env:",
@@ -722,6 +728,7 @@ def _prove_job(
     form: CiForm = None,
     baseline_base: str | None = None,
     change_base: str | None = None,
+    platform: str | None = None,
 ) -> list[str]:
     # The changelog job's shape: the umbrella is diff-driven,
     # so it reads the range against the fetched base ref. The
@@ -753,7 +760,7 @@ def _prove_job(
             "    # history, so this job keeps the full checkout.",
             "    # No guard gate: the umbrella is itself the",
             "    # selection.",
-            *_job_setup_steps(form, full_history=True),
+            *_job_setup_steps(form, full_history=True, platform=platform),
             "      - name: Prove the change set under the tree's ruleset",
             "        env:",
             "          BASE_REF: origin/${{ github.base_ref }}",
@@ -778,7 +785,7 @@ def _prove_job(
         return [
             "  prove:",
             "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
-            *_job_setup_steps(form),
+            *_job_setup_steps(form, platform=platform),
             *_fetch_base_step(with_tags=False),
             "      - name: Prove the change set under the tree's ruleset",
             "        env:",
@@ -788,7 +795,7 @@ def _prove_job(
     return [
         "  prove:",
         "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
-        *_job_setup_steps(),
+        *_job_setup_steps(platform=platform),
         *_fetch_base_step(with_tags=False),
         "      - name: Prove the change set under the tree's ruleset",
         "        id: published_prove",
@@ -875,7 +882,9 @@ def _carry_step(job: str, subcommand: str) -> list[str]:
 
 
 def _affected_tests_job(
-    form: CiForm = None, provisioning: Provisioning | None = None
+    form: CiForm = None,
+    provisioning: Provisioning | None = None,
+    platform: str | None = None,
 ) -> list[str]:
     # The prove job's shape, for the selection command
     # (issues #844, #868): the selection is diff-driven, so
@@ -914,7 +923,7 @@ def _affected_tests_job(
             "    # history, so this job keeps the full checkout.",
             "    # No guard gate: the selection is itself the",
             "    # selection.",
-            *_job_setup_steps(form, full_history=True),
+            *_job_setup_steps(form, full_history=True, platform=platform),
             *(provisioning_head(provisioning) if provision else []),
             *(provisioning_steps(provisioning) if provision else []),
             "      - name: Run the affected tests",
@@ -934,7 +943,7 @@ def _affected_tests_job(
         return [
             "  affected-tests:",
             "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
-            *_job_setup_steps(form),
+            *_job_setup_steps(form, platform=platform),
             *(provisioning_head(provisioning) if provision else []),
             *_fetch_base_step(with_tags=False),
             *(provisioning_steps(provisioning) if provision else []),
@@ -961,7 +970,7 @@ def _affected_tests_job(
     return [
         "  affected-tests:",
         "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
-        *_job_setup_steps(),
+        *_job_setup_steps(platform=platform),
         *_carry_step("affected-tests", "affected-tests"),
         *(provisioning_head(provisioning, carried) if provision else []),
         *fetch,
@@ -1273,6 +1282,7 @@ def render_workflow(
     baseline_bases: dict[str, str] | None = None,
     change_bases: dict[str, str] | None = None,
     provisioning: Provisioning | None = None,
+    platform: str | None = None,
 ) -> str:
     """The workflow text for a surface set, as `version` generates it.
 
@@ -1287,7 +1297,11 @@ def render_workflow(
     derivation from the tree's deps aggregate (issue #907),
     handed in like the baseline bases: it shapes only the
     affected-tests job, the one job that runs the tree's
-    own suites.
+    own suites. The platform is the tree's recorded platform
+    (issue #946), handed in the same way: every job's runner
+    denomination follows it, and a tree recording none
+    generates the Linux form it generated before the fact
+    existed.
     """
     gated = gated_surfaces(surfaces, guards, form)
     unwired = unwired_surfaces(surfaces, form)
@@ -1333,15 +1347,16 @@ def render_workflow(
         elif key in unwired:
             lines += _unwired_comment(key)
         elif key == "changelog":
-            lines += _changelog_job(form)
+            lines += _changelog_job(form, platform)
         elif key == "prove":
             lines += _prove_job(
                 form,
                 _common_baseline_base(baseline_bases, surfaces),
                 _common_change_base(change_bases, surfaces),
+                platform,
             )
         elif key == "affected-tests":
-            lines += _affected_tests_job(form, provisioning)
+            lines += _affected_tests_job(form, provisioning, platform)
         else:
             job, step_name, command, board_read = _PLAIN_JOBS[key]
             base = (
@@ -1366,6 +1381,7 @@ def render_workflow(
                 guards,
                 board_read=board_read,
                 full_history=bool(base or change),
+                platform=platform,
             )
         lines.append("")
     return "\n".join(lines).rstrip("\n") + "\n"

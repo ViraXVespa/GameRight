@@ -1001,7 +1001,7 @@ class RealTreeLockstepTests(unittest.TestCase):
             {
                 "gameright-core", "gameright-doc", "gameright-media",
                 "gameright-look", "gameright-prove", "gameright-img",
-                "gameright-godot", "gameright-godot-shot",
+                "gameright-godot", "gameright-godot-shot", "gameright-signal",
             },
         )
         lockstep = cl.version_lockstep(root)

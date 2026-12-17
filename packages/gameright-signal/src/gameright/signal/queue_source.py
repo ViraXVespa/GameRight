@@ -1,0 +1,232 @@
+"""The GPU queue adapter's sources (signaling plan \u00a73.2) \u2014
+where snapshots of the queue's state come from: the QueueSource
+contract, DictQueueSource (the fixture source of the scripted
+movement suite, \u00a79), snapshot_from_state (the plain-dict
+builder both sources share), and LiveQueueSource (one SSH read
+of the real queue on the GPU host).
+
+Split from queue_adapter.py at its own joints; the read
+model stands in queue_model.py and the differ in
+queue_adapter.py, whose docstring carries the adapter's
+denominations whole.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import time
+
+from .queue_model import (
+    JobRecord, QueueConfig, QueueReadError, ResultRecord, SECTIONS,
+    QueueSnapshot, StagedEntry, epoch_of)
+
+
+# ------------------------------------------------------------------
+# Sources
+# ------------------------------------------------------------------
+
+class QueueSource:
+    """A snapshot provider. snapshot() raises QueueReadError on a
+    failed read; it never returns a partial snapshot as if whole."""
+
+    def snapshot(self) -> QueueSnapshot:
+        raise NotImplementedError
+
+
+class DictQueueSource(QueueSource):
+    """A source over plain dicts — the fixture queue of the scripted
+    movement suite (§9), and this package's tests. Feed it successive
+    states with set_state(); each snapshot() reads the current one.
+    State shape: {"pending": [job...], "running": [job...],
+    "done": [{"job": job, "result": result}...], "staged": [entry...]}.
+    A state of None reads as a failure.
+    """
+
+    def __init__(self, state: dict | None = None, clock=None):
+        self._state = state
+        self._sections_ok = None
+        self._clock = clock or time.time
+
+    def set_state(self, state: dict | None, sections_ok: dict = None):
+        self._state = state
+        self._sections_ok = sections_ok
+
+    def snapshot(self) -> QueueSnapshot:
+        if self._state is None:
+            raise QueueReadError("fixture source set to a failed read")
+        state = self._state
+        if self._sections_ok is not None:
+            state = dict(state)
+            state["sections"] = self._sections_ok
+        return snapshot_from_state(state, self._clock())
+
+
+def snapshot_from_state(state: dict, now) -> QueueSnapshot:
+    """Build a snapshot from the plain-dict state shape (the shape
+    DictQueueSource takes and LiveQueueSource's blob is normalised
+    into, so the live reader's parsing is testable without SSH)."""
+    snap = QueueSnapshot(taken_at=epoch_of(now, time.time()))
+    for data in state.get("pending", []):
+        job = JobRecord.from_dict(data)
+        snap.pending[job.id] = job
+        snap.jobs[job.id] = job
+    for data in state.get("running", []):
+        job = JobRecord.from_dict(data)
+        snap.running[job.id] = job
+        snap.jobs[job.id] = job
+    for pair in state.get("done", []):
+        result = ResultRecord.from_dict(pair.get("result") or {})
+        snap.done[result.job_id] = result
+        job_data = pair.get("job")
+        if job_data:
+            job = JobRecord.from_dict(job_data)
+            snap.jobs.setdefault(job.id, job)
+    for data in state.get("staged", []):
+        entry = StagedEntry.from_dict(data)
+        snap.staged[entry.id] = entry
+    raw_sections = state.get("sections") or {}
+    snap.sections_ok = {name: bool(raw_sections.get(name, True))
+                        for name in SECTIONS}
+    return snap
+
+
+# The live read: one SSH call to the queue host, mirroring the queue
+# client's own routes — the queue folders' JSON records and the
+# staged registry — emitted as one JSON document. Read-only; the
+# adapter never writes to the host. The queue directory is the
+# deployment's declared fact (QueueConfig.queue_dir), rendered
+# into the script at read time; no deployment's path ships here.
+_LIVE_PS_TEMPLATE = r"""
+$ProgressPreference = 'SilentlyContinue'
+$ErrorActionPreference = 'Stop'
+$q = '__QUEUE_DIR__'
+$sections = @{ pending = $true; running = $true; done = $true; staged = $true }
+function Read-Json($path) {
+  try { Get-Content -Raw -LiteralPath $path | ConvertFrom-Json }
+  catch { $null }
+}
+function Job-Files($folder, $pattern) {
+  $out = @()
+  $dir = Join-Path $q $folder
+  if (Test-Path $dir) {
+    foreach ($f in Get-ChildItem -LiteralPath $dir -Filter $pattern) {
+      $j = Read-Json $f.FullName
+      if ($j) { $out += ,@{ job = $j; file_created = $f.CreationTime.ToString('o') } }
+    }
+  }
+  $out
+}
+$pending = @()
+try { $pending = @(Job-Files 'pending' '*.json') }
+catch { $sections.pending = $false }
+$running = @()
+try { $running = @(Job-Files 'running' '*.json') }
+catch { $sections.running = $false }
+$done = @()
+try {
+  $doneDir = Join-Path $q 'done'
+  if (Test-Path $doneDir) {
+    foreach ($f in Get-ChildItem -LiteralPath $doneDir -Filter '*.result.json') {
+      $r = Read-Json $f.FullName
+      if ($r) {
+        $jobFile = Join-Path $doneDir ($r.id + '.job.json')
+        $j = $null
+        if (Test-Path $jobFile) { $j = Read-Json $jobFile }
+        $done += ,@{ job = $j; result = $r }
+      }
+    }
+  }
+} catch { $sections.done = $false }
+$staged = @()
+try {
+  $reg = Join-Path $q 'feeder\staged.json'
+  if (Test-Path $reg) {
+    $regData = Read-Json $reg
+    if ($null -eq $regData) { throw 'feeder registry unreadable' }
+    if ($regData.entries) { $staged = @($regData.entries) }
+  }
+} catch { $sections.staged = $false }
+@{
+  pending = $pending
+  running = $running
+  done = $done
+  staged = $staged
+  sections = $sections
+} | ConvertTo-Json -Depth 8 -Compress
+"""
+
+
+def live_ps(queue_dir: str) -> str:
+    """The live read script, with the deployment's queue
+    directory rendered in (single quotes doubled \u2014 PowerShell's
+    escape inside a single-quoted string)."""
+    return _LIVE_PS_TEMPLATE.replace(
+        "__QUEUE_DIR__", queue_dir.replace("'", "''"))
+
+
+class LiveQueueSource(QueueSource):
+    """Reads the real queue on the deployment's queue host over
+    SSH (the same route and config the queue client itself uses).
+    The host, the queue directory, and the ssh client config are
+    the deployment's declared facts (QueueConfig); undeclared,
+    the source cannot read and says so \u2014 a failed read, never a
+    silent empty queue."""
+
+    def __init__(self, config: QueueConfig | None = None,
+                 clock=None, runner=None):
+        self._config = config or QueueConfig()
+        self._clock = clock or time.time
+        self._runner = runner or subprocess.run
+
+    def snapshot(self) -> QueueSnapshot:
+        config = self._config
+        if not config.host or not config.queue_dir:
+            raise QueueReadError(
+                "the live queue source has no deployment "
+                "configuration: QueueConfig.host and "
+                "QueueConfig.queue_dir must be declared")
+        # One command string, as the queue client's own ssh route
+        # passes it; the script rides as an EncodedCommand so no
+        # quoting between here and PowerShell can mangle it.
+        import base64
+        encoded = base64.b64encode(
+            live_ps(config.queue_dir).encode("utf-16le")).decode("ascii")
+        cmd = ["ssh"]
+        if config.ssh_config:
+            cmd += ["-F", config.ssh_config]
+        cmd += [config.host,
+                f"powershell -NoProfile -EncodedCommand {encoded}"]
+        try:
+            proc = self._runner(cmd, capture_output=True, text=True,
+                                timeout=120)
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise QueueReadError(f"ssh to {config.host} failed: {exc}")
+        if proc.returncode != 0:
+            raise QueueReadError(
+                f"queue read on {config.host} exited {proc.returncode}: "
+                f"{(proc.stderr or '').strip()[:200]}")
+        text = (proc.stdout or "").lstrip("﻿")
+        start = text.find("{")
+        if start < 0:
+            raise QueueReadError("queue read carried no JSON document")
+        try:
+            blob = json.loads(text[start:])
+        except json.JSONDecodeError as exc:
+            raise QueueReadError(f"queue read was not JSON: {exc}")
+        state = {"pending": [], "running": [], "done": [],
+                 "staged": blob.get("staged") or [],
+                 "sections": blob.get("sections") or {}}
+        for item in blob.get("pending") or []:
+            state["pending"].append(item["job"])
+        for item in blob.get("running") or []:
+            job = dict(item["job"])
+            # The running job file's creation time on the host is
+            # the start evidence (see queue_adapter's docstring).
+            job.setdefault("started_at", item.get("file_created"))
+            state["running"].append(job)
+        for pair in blob.get("done") or []:
+            state["done"].append({"job": pair.get("job"),
+                                  "result": pair.get("result") or {}})
+        return snapshot_from_state(state, self._clock())
+

@@ -82,6 +82,35 @@ def job_steps(text: str) -> dict[str, list[str]]:
     }
 
 
+class EmitCiPlatformTests(unittest.TestCase):
+    """Issue #946: the emitted surface's runner
+    denomination follows the platform handed in — the
+    windows form denominates every job, the default
+    stands in the Linux form it always carried."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = make_tree(Path(self._tmp.name))
+        self.decl, problem = load_declaration(self.root)
+        self.assertEqual(problem, "")
+
+    def test_the_windows_form_denominates_every_job(self):
+        text = render_ci_workflow(self.decl, "windows")
+        self.assertNotIn("ubuntu-latest", text)
+        self.assertEqual(
+            text.count("runs-on: windows-latest"),
+            1 + len(self.decl.guards),
+        )
+        self.assertEqual(
+            text.count("shell: bash"), 1 + len(self.decl.guards))
+
+    def test_the_default_form_is_the_linux_form(self):
+        text = render_ci_workflow(self.decl)
+        self.assertIn("runs-on: ubuntu-latest", text)
+        self.assertNotIn("windows-latest", text)
+
+
 class EmitCiCarryProbeTests(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()

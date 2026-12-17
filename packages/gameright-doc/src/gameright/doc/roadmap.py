@@ -309,6 +309,8 @@ from gameright.core.found import (
     _git,
     _missing_root,
     _pass,
+    github_stand_down,
+    read_only_stand_down,
     read_routes,
 )
 
@@ -4381,6 +4383,23 @@ def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
     False: the caller renders the fallback and names it."""
     if not any(it.cited_issues for it in rm.items):
         return Derivation(rm=rm, live=True)
+    from gameright.core import scenarioprofile
+
+    posture, posture_problem = scenarioprofile.recorded_posture(root)
+    if posture_problem is None and posture.source_control != "github":
+        # The posture's stored fallback (issue #944): under
+        # a non-GitHub source-control posture the board is
+        # not read at all — the stored states stand, named
+        # as the fallback in the derivation's own idiom.
+        return Derivation(
+            rm=rm, live=False,
+            note=(
+                "the tree's source-control posture is "
+                f"{posture.source_control} (recorded in "
+                "SETUP_NOTES.md), so the board is not read "
+                "from GitHub — the stored states stand"
+            ),
+        )
     records, repo, reason = _read_board(root, rm, opts)
     if records is None:
         return Derivation(rm=rm, live=False, note=reason)
@@ -5299,6 +5318,36 @@ def build_roadmap(root: Path, action: str, opts: dict) -> Found:
 
 
 def _dispatch(root: Path, action: str, opts: dict) -> Found:
+    # The posture gates (issue #944): the actions that read
+    # or write the board on GitHub stand down by name under
+    # a non-GitHub source-control posture, and the acting
+    # actions stand down by name under the read-only
+    # posture — their read forms (list, show, check,
+    # diagnose) proceed, on the stored fallback the
+    # derivation names.
+    if action in ("issues", "sync", "milestones"):
+        down = github_stand_down(
+            root, f"The roadmap {action} action",
+            "the action's read of the repo's issues and "
+            "milestones on GitHub",
+        )
+        if down is not None:
+            return Found(
+                lines=down.lines, status=down.status,
+                fields={**down.fields, "action": action, "changed": 0},
+            )
+    if action in (
+        "init", "pillar", "milestone", "add", "set", "sync",
+        "milestones", "batch", "render",
+    ):
+        down = read_only_stand_down(
+            root, f"The roadmap {action} action", "its writes",
+        )
+        if down is not None:
+            return Found(
+                lines=down.lines, status=down.status,
+                fields={**down.fields, "action": action, "changed": 0},
+            )
     if action == "init":
         return _do_init(root, opts)
     if action not in ACTIONS:
