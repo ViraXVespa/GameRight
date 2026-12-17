@@ -602,8 +602,19 @@ def leg3(pool: list[Event], journal_path: Path) -> dict:
 # Main
 # ----------------------------------------------------------------
 
+def save_results() -> None:
+    out = SCRATCH / "results.json"
+    prior = {}
+    if out.is_file():
+        prior = json.loads(out.read_text(encoding="utf-8"))
+    prior.update(RESULTS)
+    out.write_text(json.dumps(prior, indent=2, default=str), encoding="utf-8")
+    print(f"results written: {out}", flush=True)
+
+
 def main() -> None:
-    print(f"scratch: {SCRATCH}", flush=True)
+    phases = (sys.argv[2] if len(sys.argv) > 2 else "1,1b,2").split(",")
+    print(f"scratch: {SCRATCH} phases: {phases}", flush=True)
     gh = github_pool(30)
     qu = queue_pool(30)
     rt = runtime_pool(30)
@@ -611,25 +622,29 @@ def main() -> None:
                          "runtime": shape_report(rt)}
     print(f"shapes: {RESULTS['shapes']}", flush=True)
     pool = gh + qu + rt
+    save_results()
 
-    print("leg 1: stores at plateaus...", flush=True)
-    RESULTS["leg1"] = leg1(pool)
-    print("leg 1b: concurrent ingress...", flush=True)
-    RESULTS["leg1b"] = leg1b(pool)
-    print("leg 2: endpoint attacks...", flush=True)
-    leg2_out = leg2(pool)
-    RESULTS["leg2"] = {"cases": leg2_out["cases"]}
-    print("leg 3: as-built probes...", flush=True)
-    RESULTS["leg3_asbuilt"] = leg3_asbuilt(leg2_out["base"])
-    leg2_out["proc"].terminate()
-    leg2_out["proc"].wait(timeout=30)
-    print("leg 3: live-read measurement...", flush=True)
-    RESULTS["leg3"] = leg3(pool, SCRATCH / "leg1-sqlite" / "journal.db")
-
-    out = SCRATCH / "results.json"
-    out.write_text(json.dumps(RESULTS, indent=2, default=str), encoding="utf-8")
+    if "1" in phases:
+        print("leg 1: stores at plateaus...", flush=True)
+        RESULTS["leg1"] = leg1(pool)
+        save_results()
+    if "1b" in phases:
+        print("leg 1b: concurrent ingress...", flush=True)
+        RESULTS["leg1b"] = leg1b(pool)
+        save_results()
+    if "2" in phases:
+        print("leg 2: endpoint attacks...", flush=True)
+        leg2_out = leg2(pool)
+        RESULTS["leg2"] = {"cases": leg2_out["cases"]}
+        print("leg 3: as-built probes...", flush=True)
+        RESULTS["leg3_asbuilt"] = leg3_asbuilt(leg2_out["base"])
+        leg2_out["proc"].terminate()
+        leg2_out["proc"].wait(timeout=30)
+        save_results()
+        print("leg 3: live-read measurement...", flush=True)
+        RESULTS["leg3"] = leg3(pool, SCRATCH / "leg1-sqlite" / "journal.db")
+        save_results()
     print(json.dumps(RESULTS, indent=2, default=str), flush=True)
-    print(f"results written: {out}", flush=True)
 
 
 if __name__ == "__main__":
