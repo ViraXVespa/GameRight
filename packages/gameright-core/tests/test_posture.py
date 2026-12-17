@@ -34,7 +34,7 @@ def _full_surface() -> bool:
     job): the starter itself refuses without the doc
     toolset, so the end-to-end witness stands only there —
     the step-7 independence legs run each package's suite
-    alone (the convention test_cli's guard states)."""
+    alone (the full-surface guard's stated convention)."""
     groups = {c.group for c in load_registry().commands()}
     return set(GROUP_NAMES) <= groups
 
