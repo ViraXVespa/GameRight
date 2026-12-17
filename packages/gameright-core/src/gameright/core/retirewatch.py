@@ -128,8 +128,14 @@ def consumer_refs(
     files: list[Path] = []
     for root in roots:
         for dirpath, dirs, fnames in os.walk(root):
+            # Pruned at the directory, not the file: the
+            # trees the file rule below already excludes
+            # wholesale (third-party and venv content is
+            # never a house consumer) are not descended into
+            # either — the same denomination, paid once.
             dirs[:] = [d for d in dirs
-                       if d not in ("site-packages",)]
+                       if d not in ("site-packages", "venv",
+                                    ".venv", "__pycache__")]
             for fn in fnames:
                 if not fn.endswith(CONFIG_EXTS):
                     continue
@@ -137,8 +143,6 @@ def consumer_refs(
                     continue
                 p = Path(dirpath) / fn
                 if any(str(p).startswith(c) for c in cand):
-                    continue
-                if "/venv/" in str(p) or "/.venv/" in str(p):
                     continue
                 files.append(p)
     word = {n: re.compile(_WORD.format(name=re.escape(n)))
@@ -156,6 +160,8 @@ def consumer_refs(
             continue
         is_record = p.suffix == ".md"
         for n in names:
+            if n not in text:
+                continue  # no substring, no boundary hit — proven cheap
             hit = (word[n].search(text) if is_record
                    else pathp[n].search(text))
             if hit:
