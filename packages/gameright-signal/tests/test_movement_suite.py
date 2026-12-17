@@ -267,7 +267,7 @@ def test_item5_gate_flip_and_gated_dispatch_refused(tmp_path):
     world.advance(30)
     world.poll("gates")
     flips = world.find("gate.changed")
-    assert len(flips) == 1 and flips[0].critical and flips[0].receiver == "vira"
+    assert len(flips) == 1 and flips[0].critical and flips[0].receiver == "principal"
     # The actuator refuses a gated dispatch even when directly invoked.
     signal = world.router.prepare_dispatch(R, 50, target="a worker", owner="a desk", now=world.now)
     assert signal.packet is None and "gated" in signal.summary
@@ -285,7 +285,7 @@ def test_item6_flag_raised_and_ageing(tmp_path):
     world.flags.set([FlagRecord(flag_id="F-1", person="Vira", subject="case 12", raised_at=T0)])
     world.poll("flags")
     raised = world.find("flag")
-    assert len(raised) == 1 and raised[0].critical and raised[0].receiver == "hq"
+    assert len(raised) == 1 and raised[0].critical and raised[0].receiver == "flag-desk"
     world.advance(4 * 3600)
     world.tick()
     world.advance(8 * 3600)
@@ -294,7 +294,7 @@ def test_item6_flag_raised_and_ageing(tmp_path):
     world.tick()
     ageing = [s for s in world.find("flag") if "old and unresolved" in s.summary]
     assert len(ageing) == 3
-    assert ageing[-1].receiver == "vira"  # the 20h escalation is hers
+    assert ageing[-1].receiver == "principal"  # the 20h escalation is the principal's
     world.close()
 
 
@@ -332,8 +332,8 @@ def test_item7_question_deadlines(tmp_path):
     world.tick()
     outcomes = world.find("question.deadline")
     assert len(outcomes) == 2
-    applied = [s for s in outcomes if s.receiver == "main"]
-    escalated = [s for s in outcomes if s.receiver == "vira"]
+    applied = [s for s in outcomes if s.receiver == "orchestrator"]
+    escalated = [s for s in outcomes if s.receiver == "principal"]
     assert len(applied) == 1 and applied[0].packet and "default applied" in applied[0].packet["body"]
     assert len(escalated) == 1 and "nothing applied" in escalated[0].summary
     journal_types = [ev.type for _seq, ev in world.journal.read().events]

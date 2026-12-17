@@ -60,6 +60,8 @@ def setup_cmd(ctx) -> tuple[str, dict]:
         _split(getattr(ctx.args, "agents", "")),
         port=int(getattr(ctx.args, "port", 8790) or 8790),
         host=getattr(ctx.args, "host", None) or "127.0.0.1",
+        display_tz=getattr(ctx.args, "tz", None) or "UTC",
+        flag_receiver=getattr(ctx.args, "flag_receiver", None) or "flag-desk",
     )
     return _emit(ctx, found)
 

@@ -149,3 +149,53 @@ def test_endpoint_publish_tail_and_webhook(tmp_path):
     finally:
         server.shutdown()
         journal.close()
+
+
+def test_setup_writes_the_deployment_declarations(tmp_path):
+    # The deployment's own declarations (the house-ism sweep's
+    # cure, #951): display_tz and flag_receiver stand in
+    # deployment.json under role defaults until the deployment
+    # declares its own, and the default first agent is the role.
+    root = tmp_path / "deployment"
+    found = run_setup(str(root), [R], [])
+    assert found.fields["agents"] == ["orchestrator"]
+    config = load_deployment(str(root))
+    assert config["display_tz"] == "UTC" and config["flag_receiver"] == "flag-desk"
+    root2 = tmp_path / "deployment2"
+    run_setup(str(root2), [R], ["ops"], display_tz="America/Chicago", flag_receiver="review-desk")
+    config2 = load_deployment(str(root2))
+    assert config2["display_tz"] == "America/Chicago"
+    assert config2["flag_receiver"] == "review-desk"
+
+
+def test_flag_receiver_is_the_deployments_declaration(tmp_path):
+    # F3's cure, witnessed: flag signals route to the receiver the
+    # deployment declared, not a shipped seat name.
+    from gameright.signal.envelope import make_event
+    from gameright.signal.router import Router
+
+    journal = SqliteJournal(tmp_path / "journal.db")
+    router = Router(journal, flag_receiver="review-desk")
+    journal.append(make_event(
+        "flag.raised", occurred_at=1000.0, observed_at=1000.0, provenance="observed",
+        source_key="flags:f-1:raised", source_record={"flag": "f-1"},
+        ingress="flags", refs={"flag": "f-1", "subject": "the build", "author_flag": True},
+        summary="flag raised",
+    ))
+    signals = router.process_available(1000.0)
+    assert [s.receiver for s in signals] == ["review-desk"]
+    journal.close()
+
+
+def test_display_tz_is_the_deployments_declaration():
+    # F7's cure, witnessed: rendered times read in the configured
+    # zone — UTC undeclared, the deployment's zone once configured.
+    from gameright.signal.envelope import configure_display_tz, format_ts
+
+    try:
+        configure_display_tz("UTC")
+        assert format_ts(0.0).endswith("UTC")
+        configure_display_tz("America/Chicago")
+        assert format_ts(0.0).endswith("CST")
+    finally:
+        configure_display_tz("UTC")

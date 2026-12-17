@@ -32,17 +32,22 @@ from pathlib import Path
 
 from gameright.core.found import Found
 
-from .envelope import make_event
+from .envelope import configure_display_tz, make_event
 from .journal import SqliteJournal
 from .tokens import TokenStore
 
 SETUP_STEPS = [
     "1. Lay down a deployment:\n"
     "     gameright signal setup --root <deployment-dir> --repos owner/repo[,owner/repo...]\n"
-    "       [--agents main,worker-a] [--port 8790]\n"
+    "       [--agents orchestrator,worker-a] [--port 8790] [--tz America/Chicago]\n"
     "   Writes the journal, the token file (hashes only), the command inbox and\n"
     "   deployment.json; prints each agent's publish token ONCE; and verifies the\n"
-    "   journal against itself (a deployment.started event, read back, chain checked).",
+    "   journal against itself (a deployment.started event, read back, chain checked).\n"
+    "   deployment.json also carries the deployment's own declarations: display_tz\n"
+    "   (the timezone signal times render in; UTC until declared) and flag_receiver\n"
+    "   (the desk flag signals route to; the role name flag-desk until the\n"
+    "   deployment names its holder — set either with --tz / --flag-receiver at\n"
+    "   setup, or by editing deployment.json).",
     "2. Serve the endpoint (it runs in the foreground — background it with your\n"
     "   service manager or shell job control):\n"
     "     gameright signal serve --deployment <deployment-dir>\n"
@@ -79,6 +84,8 @@ def run_setup(
     *,
     port: int = 8790,
     host: str = "127.0.0.1",
+    display_tz: str = "UTC",
+    flag_receiver: str = "flag-desk",
 ) -> Found:
     base = Path(root)
     base.mkdir(parents=True, exist_ok=True)
@@ -94,7 +101,7 @@ def run_setup(
 
     tokens = TokenStore(tokens_path)
     issued: dict[str, str] = {}
-    for agent in agents or ["main"]:
+    for agent in agents or ["orchestrator"]:
         issued[agent] = tokens.issue(agent)
 
     webhook_secret = secrets.token_urlsafe(32)
@@ -108,6 +115,14 @@ def run_setup(
         # them here — "label" or "comment" per repo; an absent
         # repo is read by comment, the §4.0 default.
         "claim_boards": {},
+        # The deployment's own declarations (the house-ism sweep's
+        # cure, #951): the display timezone signal times render in
+        # (UTC until a deployment declares its own), and the
+        # receiver flag signals route to — the desk that owns flag
+        # ingestion for this deployment, named by its role until
+        # the deployment names its holder.
+        "display_tz": display_tz,
+        "flag_receiver": flag_receiver,
         "host": host,
         "port": port,
         "webhook_secret": webhook_secret,
@@ -152,4 +167,9 @@ def run_setup(
 
 def load_deployment(root: str) -> dict:
     config_path = Path(root) / "deployment.json"
-    return json.loads(config_path.read_text(encoding="utf-8"))
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    # Loading a deployment applies its declared display timezone:
+    # every rendered signal time from here reads in the
+    # deployment's own zone (UTC when it declares none).
+    configure_display_tz(config.get("display_tz") or "UTC")
+    return config
