@@ -87,10 +87,11 @@
 #                    the baseline's raise discipline (file-
 #                    cap's components live in design/
 #                    routes.yaml's file_components, beside its
-#                    file types). This tree declares none:
-#                    the component-tier baseline record
-#                    stands as an adoption act on the release
-#                    task's face (issue #887)
+#                    file types). This tree declares three —
+#                    the manuals, the guide corpus, the front
+#                    doors — adopted against the published
+#                    0.3.3 build in the release task's
+#                    completion stream (issue #887).
 #
 # This file declares the selection this repo actually runs: every
 # check on its built-in trigger, the docs-size limit the sweep has
@@ -133,6 +134,19 @@ checks:
       guide:
         limit: 12000
         when: ["docs/*.md"]
+    # Component totals (issue #748), adopted with the file-cap
+    # components in design/routes.yaml: the two manuals as one
+    # subsystem, the guide corpus as a whole (the growth nobody
+    # totals per file), and the front doors together. A
+    # component's budget is the total banked for it in
+    # design/docs-baseline.json, under the raise discipline.
+    components:
+      manuals:
+        when: ["docs/adopting.md", "docs/doc.md"]
+      guides:
+        when: ["docs/*.md"]
+      doors:
+        when: ["README.md", "ROADMAP.md", "CONVENTIONS.md", "docs/README.md"]
     # The change judgement stands on for this tree (issue
     # #912): judged against the docs baseline as it stands at
     # origin/main, the working file read only as claims.
