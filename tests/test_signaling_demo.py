@@ -41,6 +41,15 @@ an export. These tests pin the promises the page now makes:
   there only past the plainness bar — no shas, no bare leading
   numbers, none of the stated machinery terms — the same work
   reads once, and authored lines stand as authored;
+- a worker in hand animates for the whole time its work is in
+  hand (her direction, 2026-12-17): one named working state,
+  sustained and calm, with starts and finishes as transitions
+  into and out of it — not an enter blip and an exit blip as
+  the only motion on the page;
+- a node's place derives from its identity (her finding, the
+  same day): the desks in their table's order, workers by
+  start then id, slots kept for the life of the page — a
+  refresh never deals the tree out in a new order;
 - an item's viewer line (issue #951) renders inline on the
   item's standing line, visible at first paint — the Author's
   rendering term: it is something people can watch, never a
@@ -348,6 +357,33 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("function workerRef", page)
         self.assertIn("face.label || face.ref || face.name", page)
         self.assertIn(".tlabel.ref, .tlabel.plain", page)
+
+    def test_the_working_state_is_sustained_not_blips(self):
+        # Her direction (#951, 2026-12-17): a worker in hand
+        # carries one named, sustained working animation for
+        # the whole time its work is in hand — the enter and
+        # exit blips become transitions into and out of it.
+        # The phase is the worker's own (identity-derived), so
+        # neighbours do not breathe in lockstep.
+        page = self._page()
+        self.assertIn("@keyframes workbreathe", page)
+        self.assertIn(".tnode.working .shape", page)
+        self.assertIn('(working ? " working" : "")', page)
+        self.assertIn("shape.style.animationDelay", page)
+
+    def test_positions_derive_from_identity_not_arrival(self):
+        # Her finding (#951, 2026-12-17): nodes swapped
+        # positions seemingly at random between refreshes —
+        # the tree sorted desks and workers by latest
+        # activity. Places now derive from identity: desks in
+        # their table's order, workers by start then id, and
+        # a worker keeps its slot for the life of the page.
+        page = self._page()
+        self.assertIn("function startThenId", page)
+        self.assertIn("slotMemory", page)
+        self.assertIn("a.style.ord - b.style.ord", page)
+        self.assertNotIn(
+            "tsMs(b.last || 0) - tsMs(a.last || 0)", page)
 
     def test_the_plain_words_section_keeps_its_bar(self):
         # Her witness finding (#951, 2026-12-17): the section
