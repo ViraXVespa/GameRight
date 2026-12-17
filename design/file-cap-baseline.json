@@ -5428,6 +5428,30 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/journal.py",
+    "bytes": 10226,
+    "raises": [
+      {
+        "from": null,
+        "to": 10226,
+        "reason": "The serving route lands (GR #986): publish.py gains the public feed route and its contract docstring, journal.py gains the tail-window read and the #983 chain cure \u2014 the module's own growth, declared in its landing change.",
+        "issue": "#986"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/publish.py",
+    "bytes": 10391,
+    "raises": [
+      {
+        "from": null,
+        "to": 10391,
+        "reason": "The serving route lands (GR #986): publish.py gains the public feed route and its contract docstring, journal.py gains the tail-window read and the #983 chain cure \u2014 the module's own growth, declared in its landing change.",
+        "issue": "#986"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/src/gameright/signal/queue_adapter.py",
     "bytes": 25112,
     "raises": [
