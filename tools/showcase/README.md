@@ -110,35 +110,40 @@ about where a tree's Pages site lives: `ship notes` publishes into
 ## The signaling demo (`site/signaling/`)
 
 Beside the floor, the generated site carries the signaling demo
-(issue #953): one simple page rendering the signaling journal's
-live movements across DepthDriver, WhatDwellsBelow and GameRight
-— what is moving, where, and what is waiting — so the Author can
-watch the coordination work as the signaling build (#951) lands.
-It is a demo surface, not the plan's §6 overview, which stays
-scrapped: no scene, no graph, one column of movement lines,
-phone-first.
+(issues #953, #962): one page rendering the signaling journal as
+the house at work — the desks, each by its own colour, and under
+each desk its workers visualized on the work in their hands —
+across DepthDriver, WhatDwellsBelow and GameRight, so the Author
+can see what desks are doing and what their workers are doing as
+the signaling build (#951) lands. #953 first shipped the page as
+a movement feed fed by a committed export; the Author's verdict
+was that a feed shows the plumbing, not the work, and her
+correction of 2026-12-17 re-based the data path — **the board
+reads the live journal, not an export** — so #962 rebuilt the
+rendering around the fold and retired the export apparatus,
+under the design record of the plan's §6 and her phone writeup:
+squares for desks in distinct colours, triangles for workers in
+shades of their desk's colour, depth levels
+(Main Chat / +Desks / +Workers), and the animations-off state as
+the working state.
 
-The page and its feed are two more files in the generator's
-render map, from one more input:
+The demo is one more file in the generator's render map:
 
-- **`tools/showcase/signaling-journal.jsonl`** — the journal
-  export of record: one event per line in the signaling plan's
-  §3.6 envelope. Until the prototype's journal (issue #952)
-  exports its own stream, `tools/signaling_demo_feed.py` builds
-  the export from live GitHub reads (provenance `observed`,
-  source times from the records themselves).
-- **`site/signaling/movements.json`** — the export rendered for
-  the page, carrying the export's own as-of time (its newest
-  `observed_at`), so the page shows the feed's age from the feed
-  itself and renders a stale banner rather than letting old
-  movement pose as live.
-- **`site/signaling/index.html`** — the page. It folds the
-  journal per item (the latest movement is the position),
-  renders waiting in its own section and styling apart from
-  moving, and resolves each shown ref's current state live from
-  the public GitHub API at render time; a failed live read
-  leaves the line standing on the journal's record with its
-  as-of time.
+- **`site/signaling/index.html`** — the page shell. It fetches
+  the journal's serving endpoint at view time (the endpoint URL
+  is the §13 settlement's to name; the page's `JOURNAL_URL`
+  constant is the one line that changes when it lands, and until
+  then the page renders its not-connected state rather than
+  falling back to a lagging feed). The answer it folds is
+  `{envelope, served_at, events}` — events in the plan's §3.6
+  envelope, denominated in the generator as `ENVELOPE_FIELDS`.
+  The fold is per item, per worker, per desk (an item's position
+  is its latest movement; an item stands with the worker of its
+  latest claim); each shown ref's current state resolves live
+  from the public GitHub API at render time, a failed live read
+  leaves the line standing on the journal's record, and a served
+  feed older than a minute wears the stale banner — the
+  freshness bar is seconds.
 
 ## Deployment (a later, separate step — not done by any PR)
 
