@@ -4,6 +4,8 @@ Rendered by `runner/skillrecord.py render` from `skills.jsonl` and `skills-cover
 
 Rows from tree builds are programme evidence only; public claims wait for released-version measurements (the #110/#188 bar). Medians are over completed runs at n>=3; below that the runs are listed, not summarised.
 
+Scope: the operations are measured on the programme's fixture trees — the pack fixtures and the singles slices cut from them; these figures measure performance on trees like the fixtures, not on a real adopter's repo.
+
 ## Coverage
 
 | Operation | Skill | State |
@@ -23,6 +25,8 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 | sweep-docs-budget | sweep-docs-budget | measured |
 | triage-prove-failures | triage-prove-failures | measured |
 | write-changelog-entry | write-changelog-entry | measured |
+
+Custody, stated once where the two sections meet: an operation denominated unmeasured in Coverage has no fixture and ground truth in custody, whatever runs stand under its name in Runs below. Those runs are programme history — they measured what they measured when they ran — and no current grade stands against a custody ground truth for the operation. Coverage denominates custody, not history.
 
 ## Runs
 

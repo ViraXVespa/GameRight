@@ -4,6 +4,8 @@ Rendered by `runner/proverecord.py render` from `prove.jsonl`. Do not edit by ha
 
 Rows from tree builds are programme evidence only; public claims wait for released-version measurements (the #110/#188 bar). Medians are over successful runs only, quoted at n>=3 successful runs; failed runs count in the cell's success rate. An efficiency figure counts only on a usable result. Correctness runs both ways: a stood-up suite must pass the subject clean and catch the planted defects (the mutation set stays in scorer custody).
 
+Scope: the prove subjects are small planted projects (8–12 KB); these figures measure those shapes.
+
 ## Cells
 
 | Subject | Arm | Scenario | Runs | Complete | Success rate | Median total tokens (successful) | Mutations caught (all runs) |

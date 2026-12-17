@@ -737,7 +737,7 @@
   },
  {
     "path": "docs/skills.md",
-    "bytes": 36736,
+    "bytes": 37622,
     "raises": [
       {
         "from": null,
@@ -924,6 +924,12 @@
         "to": 36736,
         "reason": "the run-landing-check skill's version-3 finish order and its docs denomination",
         "issue": "#819"
+      },
+      {
+        "from": 36736,
+        "to": 37622,
+        "reason": "Procedure cures phase 1 (issue #942): the measured-share rule and reference-run requirement written into docs/skills.md's measurement-batch discipline and pack-measurement sections",
+        "issue": "#942"
       }
     ]
   },
@@ -1163,13 +1169,19 @@
   },
  {
     "component": "guides",
-    "bytes": 620347,
+    "bytes": 621233,
     "raises": [
       {
         "from": null,
         "to": 620347,
         "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the manuals, guides and doors components' totals banked as first records, judged by the published 0.3.3 build",
         "issue": "#887"
+      },
+      {
+        "from": 620347,
+        "to": 621233,
+        "reason": "Procedure cures phase 1 (issue #942): the measured-share rule and reference-run requirement written into docs/skills.md's measurement-batch discipline and pack-measurement sections",
+        "issue": "#942"
       }
     ]
   },

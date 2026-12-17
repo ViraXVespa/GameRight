@@ -305,6 +305,9 @@ def render_summary(rows: list[dict]) -> str:
         "suite must pass the subject clean and catch the planted "
         "defects (the mutation set stays in scorer custody).",
         "",
+        "Scope: the prove subjects are small planted projects "
+        "(8–12 KB); these figures measure those shapes.",
+        "",
         "## Cells",
         "",
         "| Subject | Arm | Scenario | Runs | Complete | Success rate | Median total tokens (successful) | Mutations caught (all runs) |",
