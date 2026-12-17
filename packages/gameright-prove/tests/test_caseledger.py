@@ -23,7 +23,7 @@ class FingerprintTests(unittest.TestCase):
   guard:
     covers: [combat]
     when: ["src/combat/*"]
-    run: "{PY} tools/pass_result.py"
+    run: '{PY} tools/pass_result.py'
     judge: result
     why: "first wording"
 """
@@ -42,12 +42,12 @@ class FingerprintTests(unittest.TestCase):
   guard:
     covers: [combat]
     when: ["src/combat/*"]
-    run: "{PY} tools/pass_result.py"
+    run: '{PY} tools/pass_result.py'
     judge: result
   boot:
     covers: [boot]
     when: ["src/boot/*"]
-    run: "{PY} tools/exit_ok.py"
+    run: '{PY} tools/exit_ok.py'
     judge: exit
 """
         root = make_tree(decl)
@@ -75,7 +75,7 @@ class LedgerTests(unittest.TestCase):
   guard:
     covers: [combat]
     when: ["src/combat/*"]
-    run: "{PY} tools/pass_result.py"
+    run: '{PY} tools/pass_result.py'
     judge: result
 """
 
@@ -129,12 +129,12 @@ class CoverageLedgerTests(unittest.TestCase):
   guard:
     covers: [combat]
     when: ["src/combat/*"]
-    run: "{PY} tools/pass_result.py"
+    run: '{PY} tools/pass_result.py'
     judge: result
   boot:
     covers: [boot]
     when: ["src/boot/*"]
-    run: "{PY} tools/exit_ok.py"
+    run: '{PY} tools/exit_ok.py'
     judge: exit
 """
 

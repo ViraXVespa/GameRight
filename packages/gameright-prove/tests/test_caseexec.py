@@ -27,48 +27,48 @@ class JudgeTests(unittest.TestCase):
 
     def test_exit_judge_pass_and_fail(self):
         self.assertEqual(
-            self.verdict(f'    covers: [boot]\n    run: "{PY} tools/exit_ok.py"\n    judge: exit')[0],
+            self.verdict(f'    covers: [boot]\n    run: \'{PY} tools/exit_ok.py\'\n    judge: exit')[0],
             "PASS",
         )
         verdict, detail = self.verdict(
-            f'    covers: [boot]\n    run: "{PY} tools/exit_bad.py"\n    judge: exit'
+            f'    covers: [boot]\n    run: \'{PY} tools/exit_bad.py\'\n    judge: exit'
         )
         self.assertEqual((verdict, detail), ("FAIL", "exit 3"))
 
     def test_result_judge_reads_the_runs_own_verdict(self):
         self.assertEqual(
-            self.verdict(f'    covers: [combat]\n    run: "{PY} tools/pass_result.py"\n    judge: result')[0],
+            self.verdict(f'    covers: [combat]\n    run: \'{PY} tools/pass_result.py\'\n    judge: result')[0],
             "PASS",
         )
         verdict, detail = self.verdict(
-            f'    covers: [combat]\n    run: "{PY} tools/fail_result.py"\n    judge: result'
+            f'    covers: [combat]\n    run: \'{PY} tools/fail_result.py\'\n    judge: result'
         )
         self.assertEqual(verdict, "FAIL")
         self.assertIn("the thing broke", detail)
 
     def test_result_judge_without_a_verdict_fails_in_words(self):
         verdict, detail = self.verdict(
-            f'    covers: [combat]\n    run: "{PY} tools/no_verdict.py"\n    judge: result'
+            f'    covers: [combat]\n    run: \'{PY} tools/no_verdict.py\'\n    judge: result'
         )
         self.assertEqual(verdict, "FAIL")
         self.assertIn("no RESULT verdict", detail)
 
     def test_result_judge_disagreement_fails(self):
         verdict, detail = self.verdict(
-            f'    covers: [combat]\n    run: "{PY} tools/disagree.py"\n    judge: result'
+            f'    covers: [combat]\n    run: \'{PY} tools/disagree.py\'\n    judge: result'
         )
         self.assertEqual(verdict, "FAIL")
         self.assertIn("disagree", detail)
 
     def test_result_judge_skip_stands_as_a_skip(self):
         verdict, _ = self.verdict(
-            f'    covers: [combat]\n    run: "{PY} tools/skip_result.py"\n    judge: result'
+            f'    covers: [combat]\n    run: \'{PY} tools/skip_result.py\'\n    judge: result'
         )
         self.assertEqual(verdict, "SKIPPED")
 
     def test_expect_judge_needles(self):
         spec = (
-            f'    covers: [boot]\n    run: "{PY} tools/exit_ok.py"\n'
+            f'    covers: [boot]\n    run: \'{PY} tools/exit_ok.py\'\n'
             "    judge: expect\n"
             '    expect_present: ["booting clean"]\n'
             '    expect_absent: ["SCRIPT ERROR"]\n'
@@ -92,7 +92,7 @@ class JudgeTests(unittest.TestCase):
 
     def test_timeout_is_unrunnable(self):
         verdict, detail = self.verdict(
-            f'    covers: [boot]\n    run: "{PY} tools/sleeper.py"\n    judge: exit',
+            f'    covers: [boot]\n    run: \'{PY} tools/sleeper.py\'\n    judge: exit',
             timeout=1,
         )
         self.assertEqual(verdict, "UNRUNNABLE")
@@ -156,9 +156,15 @@ class QuotedCommandTests(unittest.TestCase):
         # run: "PY -c \"print('12 cases')\"" — the reader
         # decodes the escapes, the executor's shell split
         # then keeps the code one argument.
+        # The declaration is double-quoted, so the reader
+        # decodes its escapes: the interpreter path stands
+        # in it with its backslashes doubled, or the
+        # decoding eats them — on a Windows host the path
+        # is backslashes all the way down.
+        written_py = PY.replace("\\", "\\\\")
         decl = (
             "cases:\n  inline:\n    covers: [boot]\n"
-            f'    run: "{PY} -c \\"print(\'12 cases\')\\""\n'
+            f'    run: "{written_py} -c \\"print(\'12 cases\')\\""\n'
             "    judge: expect\n"
             '    expect_present: ["12 cases"]\n'
         )
@@ -206,9 +212,14 @@ class WindowsGrammarTests(unittest.TestCase):
             platformfact, "detect_platform", lambda: "windows")
 
     def test_a_backslash_argument_arrives_intact(self):
+        # The interpreter path stands in the double-quoted
+        # declaration with its backslashes doubled, as in
+        # the quoted-command witness above: the reader's
+        # decoding would otherwise eat them.
+        written_py = PY.replace("\\", "\\\\")
         decl = (
             "cases:\n  inline:\n    covers: [boot]\n"
-            f'    run: "{PY} -c \\"import sys; print(sys.argv[1])\\" '
+            f'    run: "{written_py} -c \\"import sys; print(sys.argv[1])\\" '
             '\\"C:\\\\games\\\\wdb\\\\check.py\\""\n'
             "    judge: expect\n"
             '    expect_present: ["C:\\games\\wdb\\check.py"]\n'

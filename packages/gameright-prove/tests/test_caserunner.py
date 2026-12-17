@@ -167,12 +167,12 @@ class RunOneCaseTests(unittest.TestCase):
   guard:
     covers: [combat]
     when: ["src/combat/*"]
-    run: "{PY} tools/pass_result.py"
+    run: '{PY} tools/pass_result.py'
     judge: result
   boot:
     covers: [boot]
     when: ["src/boot/*"]
-    run: "{PY} tools/exit_ok.py"
+    run: '{PY} tools/exit_ok.py'
     judge: exit
 """
 
@@ -216,17 +216,17 @@ class UmbrellaTests(unittest.TestCase):
   guard:
     covers: [combat]
     when: ["src/combat/*"]
-    run: "{PY} tools/pass_result.py"
+    run: '{PY} tools/pass_result.py'
     judge: result
   boot:
     covers: [boot]
     when: ["src/boot/*"]
-    run: "{PY} tools/exit_ok.py"
+    run: '{PY} tools/exit_ok.py'
     judge: exit
   stale-refs:
     covers: [combat]
     when_status: [D]
-    run: "{PY} tools/exit_ok.py"
+    run: '{PY} tools/exit_ok.py'
     judge: exit
 """
 
