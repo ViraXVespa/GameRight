@@ -95,10 +95,11 @@ from __future__ import annotations
 
 import os
 import re
-import shlex
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
+
+from . import platformfact
 
 from . import statusactive, statuspacket
 from .found import Found, _root
@@ -236,7 +237,7 @@ def _substrate_output(
     the gate names an unread substrate, it never guesses
     past one."""
     tokens = [
-        os.path.expanduser(token) for token in shlex.split(command)
+        os.path.expanduser(token) for token in platformfact.split_command(command)
     ]
     if not tokens:
         return None, "the declared command is empty"

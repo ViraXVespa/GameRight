@@ -34,11 +34,12 @@ registry's own classification before it is dispatched.
 from __future__ import annotations
 
 import json
-import shlex
 import sys
 from pathlib import Path
 
-from . import __version__, mcp
+from . import platformfact
+
+from . import __version__, mcp, platformfact
 from .found import _root
 from .mcpjudge import judge
 from .mcpwire import PROBE_OP, PROBE_ROOT, _Refusal, _session
@@ -82,7 +83,7 @@ def _tree_catalogue(root: Path) -> list:
 def _default_server_command(write: bool) -> list[str]:
     """This install's own server: the gameright executable beside
     the running interpreter (the wheelsmoke/watchact shape)."""
-    command = [str(Path(sys.executable).with_name("gameright")), "doc", "mcp"]
+    command = [str(platformfact.sibling_program("gameright")), "doc", "mcp"]
     if write:
         command.append("--write")
     return command
@@ -109,7 +110,7 @@ def mcp_verify(ctx: Context) -> tuple[str, dict]:
     write = bool(getattr(ctx.args, "write", False))
     server_arg = str(getattr(ctx.args, "server", "") or "")
     if server_arg:
-        server_cmd = shlex.split(server_arg)
+        server_cmd = platformfact.split_command(server_arg)
         if write:
             server_cmd.append("--write")
     else:

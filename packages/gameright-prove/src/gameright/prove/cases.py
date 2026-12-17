@@ -18,10 +18,10 @@ over wholesale. Stdlib only, like the rest of the family.
 from __future__ import annotations
 
 import re
-import shlex
 from dataclasses import dataclass
 from pathlib import Path
 
+from gameright.core import platformfact
 from gameright.core.found import _subset_scan_problem, parse_routes
 
 from .ruleset import FAILURE_CLASSES, PROVE_CHECK_NAMES
@@ -157,10 +157,12 @@ def _run_form(case_id: str, raw: object) -> tuple[str, str, str]:
     registered prove check name is the check; anything carrying
     the shape of a command line (arguments, a path, a file name)
     is the project's own command — and a command form is split
-    here, once, the way the executor will split it (shlex,
-    POSIX quoting), so a command whose quoting does not close
-    is refused at declaration rather than failed at run time
-    (issue #925); a bare word that is neither is refused — it
+    here, once, the way the executor will split it (the
+    platform's grammar, platformfact.split_command: POSIX
+    quoting off Windows, the Windows argv grammar on it), so
+    a command whose quoting does not close is refused at
+    declaration rather than failed at run time
+    (issues #925, #946); a bare word that is neither is refused — it
     is a check name misspelled or a command half-written, and
     guessing which would run the wrong thing."""
     if not isinstance(raw, str) or not raw.strip():
@@ -174,15 +176,27 @@ def _run_form(case_id: str, raw: object) -> tuple[str, str, str]:
     if run in PROVE_CHECK_NAMES:
         return run, "check", ""
     first = run.split()[0]
-    if len(run.split()) > 1 or "/" in run or "." in first:
+    if len(run.split()) > 1 or "/" in run or "\\" in run or "." in first:
         try:
-            shlex.split(run)
+            platformfact.split_command(run)
         except ValueError as exc:
+            if platformfact.is_windows():
+                grammar = (
+                    "a command is split the way the platform "
+                    "splits it (Windows quoting: a quoted "
+                    "stretch is one argument, and a backslash "
+                    "is a path character, not an escape)"
+                )
+            else:
+                grammar = (
+                    "a command is split the way a shell splits "
+                    "it (POSIX quoting: a quoted stretch is one "
+                    "argument)"
+                )
             return "", "", (
                 f"{PROVE_CASES_FILE}: case {case_id!r} sets run to "
                 f"{run!r}, whose quoting does not close ({exc}) — "
-                "a command is split the way a shell splits it "
-                "(POSIX quoting: a quoted stretch is one argument), "
+                f"{grammar}, "
                 "and a command that does not split is refused here, "
                 "at declaration, rather than failed at run time; "
                 "close the quote, or write the command so its "

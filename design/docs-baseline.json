@@ -653,7 +653,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 22475,
+    "bytes": 23729,
     "raises": [
       {
         "from": null,
@@ -738,12 +738,24 @@
         "to": 22475,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 22475,
+        "to": 23649,
+        "reason": "the engine fact: docs/setup.md states the declared engine fact beside the scenario profiles",
+        "issue": "#949"
+      },
+      {
+        "from": 23649,
+        "to": 23729,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the posture landings (#948, #949, #950, #962): docs/setup.md's routes section names the placed skills among the files the starter renders",
+        "issue": "#947"
       }
     ]
   },
  {
     "path": "docs/skills.md",
-    "bytes": 38697,
+    "bytes": 39333,
     "raises": [
       {
         "from": null,
@@ -942,12 +954,18 @@
         "to": 38697,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 38697,
+        "to": 39333,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the posture landings (#948, #949, #950, #962): docs/skills.md's Where-skills-live section gains the placement account — the starter rendering the bundled skills into each profile's native skill location, doc skills standing as the print form",
+        "issue": "#947"
       }
     ]
   },
  {
     "path": "docs/status.md",
-    "bytes": 120854,
+    "bytes": 121387,
     "raises": [
       {
         "from": 63392,
@@ -1098,6 +1116,12 @@
         "to": 120854,
         "reason": "the manual's board-organization actors section (issue #841)",
         "issue": "#841"
+      },
+      {
+        "from": 120854,
+        "to": 121387,
+        "reason": "the offline posture: docs/status.md states the posture at the packet's tool section",
+        "issue": "#948"
       }
     ]
   },
@@ -1181,7 +1205,7 @@
   },
  {
     "component": "guides",
-    "bytes": 624917,
+    "bytes": 628563,
     "raises": [
       {
         "from": null,
@@ -1200,6 +1224,36 @@
         "to": 624917,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 624917,
+        "to": 625450,
+        "reason": "the offline posture: docs/status.md states the posture at the packet's tool section",
+        "issue": "#948"
+      },
+      {
+        "from": 625450,
+        "to": 626624,
+        "reason": "the engine fact: docs/setup.md states the declared engine fact beside the scenario profiles",
+        "issue": "#949"
+      },
+      {
+        "from": 626624,
+        "to": 628563,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the posture landings (#948, #949, #950, #962): the placement account in docs/skills.md, the skills fact and placed-skills generation and drift passages in docs/routes.md, and the routes section's naming of placed skills in docs/setup.md",
+        "issue": "#947"
+      }
+    ]
+  },
+ {
+    "path": "docs/routes.md",
+    "bytes": 12994,
+    "raises": [
+      {
+        "from": null,
+        "to": 12994,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the posture landings (#948, #949, #950, #962): docs/routes.md crosses the guide tier on the merged tree: the skills fact, the placed-skills generation bullet, and the drift read's placement paragraph join the human-operator section the same programme landed",
+        "issue": "#947"
       }
     ]
   },

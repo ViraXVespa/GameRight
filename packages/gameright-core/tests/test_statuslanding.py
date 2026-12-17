@@ -31,7 +31,9 @@ from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from gameright.core import definitions, mcp, statuslanding
+from unittest import mock
+
+from gameright.core import definitions, mcp, platformfact, statuslanding
 from gameright.core.ciworkflow import render_workflow
 from gameright.core.contract import Reporter
 from gameright.core.registry import Context, Registry, load_registry
@@ -978,6 +980,30 @@ class RegistrationAndMcpTests(unittest.TestCase):
         text = result["content"][0]["text"]
         self.assertIn("local CLI surface", text)
         self.assertIn("cannot be called through the server", text)
+
+
+class EntrySplitPlatformTests(unittest.TestCase):
+    """Issue #946: a landing entry's declared run is split
+    with the platform's grammar — under the Windows
+    grammar a backslash path argument arrives intact."""
+
+    def test_a_backslash_argument_arrives_intact_on_windows(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            script = root / "echo_arg.py"
+            script.write_text(
+                "import sys\nprint(sys.argv[1])\n", encoding="utf-8")
+            entry = {
+                "name": "echo",
+                "run": f'{sys.executable} {script} "C:\\landing\\check.py"',
+                "fix": "",
+                "timeout": 30,
+            }
+            with mock.patch.object(
+                    platformfact, "detect_platform", lambda: "windows"):
+                outcome = statuslanding._run_entry(entry, root)
+            self.assertEqual(outcome["outcome"], "passed")
+            self.assertIn("C:\\landing\\check.py", outcome["tail"])
 
 
 if __name__ == "__main__":

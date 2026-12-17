@@ -8,12 +8,12 @@ import hashlib
 import json
 import os
 import re
-import shlex
 import shutil
 import subprocess
 from datetime import datetime
 from pathlib import Path
 
+from gameright.core import platformfact
 from gameright.core.found import Found, _clip, _root
 
 from . import pngimg
@@ -1047,7 +1047,7 @@ def run_review(pngs: list[Path], out_dir: Path, reviewer: str, zoom_specs: list[
                      "that reads job.md in the staged folder and writes report.md there "
                      "(use {dir} for the folder). No verdict is invented without one.")
         return Found(lines=lines, status="FAIL", fields={"staged": len(files), "found": 1})
-    cmd = [part.replace("{dir}", str(out_dir)) for part in shlex.split(reviewer)]
+    cmd = [part.replace("{dir}", str(out_dir)) for part in platformfact.split_command(reviewer)]
     if "{dir}" not in reviewer:
         cmd.append(str(out_dir))
     try:

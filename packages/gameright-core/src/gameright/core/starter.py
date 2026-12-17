@@ -67,6 +67,19 @@ into a target tree:
   the new profile's set adds or drops. A run that names
   no scenario on a tree that records none lays down
   exactly the plain shape — the profile is never assumed;
+- the engine the run names (``--engine``, issue #949):
+  one of the denominated engines (``godot``, ``other``,
+  ``none``), recorded in ``SETUP_NOTES.md`` as data — a
+  machine-kept block between the ``gameright-engine``
+  markers (enginefact.py), beside the scenario block, in
+  the platform fact's form (platformfact.py, issue #946).
+  The fact carries no module set and opens no steps: it
+  is the tree's declaration of which engine it serves,
+  read by the surfaces whose behaviour differs by engine
+  so they can say which engine they took — the recorded
+  fact when one stands, the tree-content detection (a
+  ``project.godot`` at the root) when none does. A run
+  that names no engine records none and assumes none;
 - ``design/prove_rules.yaml``, the prove umbrella's
   selection declared as the tree's own data (issue #277),
   with the default selection written out in full, so the
@@ -166,11 +179,20 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
-from . import cisetup, routegen, scenarioprofile
+from . import (
+    cisetup,
+    enginefact,
+    platformfact,
+    routegen,
+    scenarioprofile,
+    skillplace,
+)
 from .agentroutes import PRESETS, RouteError
 from .found import Found, _missing_root, _rel, _root, _tree_root_from, read_routes
 from .registry import load_registry
 from .routedecl import Profile, Route, declared_routes
+from .skillplace import PlacementError
+from .skills import SkillError
 
 # The commands the starter orchestrates: the roadmap and task
 # generators. Without them the starter cannot keep its
@@ -303,7 +325,8 @@ class _Plan:
                  tool_areas: list[str],
                  routes: list[Route] | None = None,
                  profiles: list[Profile] | None = None,
-                 scenario: str | None = None):
+                 scenario: str | None = None,
+                 engine: str | None = None):
         self.topic = topic
         self.surfaces = surfaces
         self.code_roots = code_roots
@@ -318,6 +341,13 @@ class _Plan:
         # tree already records; None is no profile — the
         # plain shape, exactly as before profiles existed.
         self.scenario = scenario
+        # The tree's engine fact (issue #949): the run's
+        # --engine when named, else the engine the tree
+        # already records; None is no fact — the surfaces
+        # read the tree's content, exactly as before the
+        # record existed. The fact renders into the notes
+        # frame only; it drives no defaults.
+        self.engine = engine
         # Route-family files already standing in the tree that
         # this declaration does not render (issue #557 S2):
         # build_starter fills this in before the index renders,
@@ -1007,6 +1037,12 @@ def _setup_notes(plan: _Plan) -> str:
                     f"down as frames at {paths}"
                 )
             routes_block += "."
+    platform_section = (
+        "\n## Platform\n\n"
+        + platformfact.render_block(
+            platformfact.detect_platform(), date.today().isoformat())
+        + "\n"
+    )
     scenario_line = ""
     skipped_block = """- <A surface the project has no use for yet, a tier not
   taken, a module not selected — each named with its reason.
@@ -1038,6 +1074,22 @@ def _setup_notes(plan: _Plan) -> str:
   workers checked has nothing to check. A recorded skip,
   not an omission: if the repo's shape changes, re-run the
   starter naming `--scenario shared`."""
+    engine_line = ""
+    engine_section = ""
+    if plan.engine:
+        engine_line = (
+            f"\n- Engine: `{plan.engine}` — the tree's declared "
+            "engine fact (the machine-kept block under "
+            "\"Engine\" below is the data the tools read "
+            "back; surfaces whose behaviour differs by "
+            "engine read it to say which engine they took)."
+        )
+        engine_section = (
+            "\n## Engine\n\n"
+            + enginefact.render_block(
+                plan.engine, date.today().isoformat())
+            + "\n"
+        )
     return f"""# Setup notes
 
 The setup's record of itself — what was configured, what was
@@ -1064,7 +1116,7 @@ Laid down by `gameright setup starter` on {date.today().isoformat()}:
 {operating_line}
 - Actor surfaces: {surfaces_line}.{routes_block}
 - Code roots: {roots_line}.
-- Opt-in modules: {module_line}.{scenario_line}
+- Opt-in modules: {module_line}.{scenario_line}{engine_line}
 - Generated surfaces, through their owning commands: the
   roadmap (`doc roadmap init`, rendered by `doc roadmap
   render`), the start-here task and the task index
@@ -1092,7 +1144,7 @@ to this section as it lands.>
   awkwardly, and how each was answered: declared, moved, or
   left standing on purpose. A fresh tree has none yet; the
   project's start here.>
-{scenario_section}
+{platform_section}{scenario_section}{engine_section}
 ## Proof record
 
 <!-- gameright-proof:start -->
@@ -1855,7 +1907,13 @@ def _route_files(plan: _Plan) -> dict[str, str]:
     incorporation path a profile declares. All rendered from
     the declaration by routegen, in the starter's doc shapes —
     the declaration is the one source, so a re-render from the
-    same declaration is the same files."""
+    same declaration is the same files.
+
+    A profile that declares a skills placement (issue #947)
+    adds its placed skills to the set, rendered by skillplace
+    from the bundled store: one SKILL.md per bundled skill
+    serving the placement's route, in that agent's native
+    form, under the profile's declared skills directory."""
     files: dict[str, str] = {}
     for route in plan.routes:
         riders = [p for p in plan.profiles if p.route == route.name]
@@ -1877,6 +1935,7 @@ def _route_files(plan: _Plan) -> dict[str, str]:
                 title, read_when, body
             )
         files.update(routegen.incorporation_files(profile))
+    files.update(skillplace.all_placements(plan.profiles))
     return files
 
 
@@ -2454,6 +2513,9 @@ def _validate(plan_args: dict) -> str | None:
     scenario = plan_args.get("scenario")
     if scenario is not None and scenario not in scenarioprofile.PROFILES:
         return scenarioprofile.unknown_problem(scenario, flag=True)
+    engine = plan_args.get("engine")
+    if engine is not None and engine not in enginefact.ENGINES:
+        return enginefact.unknown_problem(engine, flag=True)
     unknown = [m for m in plan_args["modules"] if m not in MODULES]
     if unknown:
         menu = ", ".join(sorted(MODULES))
@@ -2583,6 +2645,7 @@ def build_starter(root, *, topic: str = "first-topic",
                   routes: tuple[str, ...] | list[str] = (),
                   agents: tuple[str, ...] | list[str] = (),
                   scenario: str | None = None,
+                  engine: str | None = None,
                   roadmap_mode: str = "milestones",
                   force: bool = False,
                   available: set[str] | None = None) -> Found:
@@ -2614,6 +2677,7 @@ def build_starter(root, *, topic: str = "first-topic",
         "routes": list(routes),
         "agents": list(agents),
         "scenario": scenario,
+        "engine": engine,
     }
     problem = _validate(plan_args)
     if problem:
@@ -2638,6 +2702,33 @@ def build_starter(root, *, topic: str = "first-topic",
     )
     if scenario_problem:
         return fail("scenario-unreadable", scenario_problem)
+
+    # The engine fact (issue #949): a pure declaration —
+    # the run's --engine when named, else the fact the
+    # tree already records. A block naming no denominated
+    # engine refuses plainly, before anything is written,
+    # on the scenario record's discipline: the record is
+    # the tools' data, and no run reads past it. Nothing
+    # flows from the fact here — no modules, no defaults;
+    # the surfaces whose behaviour differs by engine read
+    # it back themselves (enginefact.tree_engine).
+    recorded_engine, engine_problem = (
+        enginefact.recorded_engine(root_path)
+    )
+    if engine_problem:
+        return fail("engine-unreadable", engine_problem)
+    if (
+        engine is not None
+        and recorded_engine is not None
+        and engine != recorded_engine
+    ):
+        lines.append(
+            f"note: this run changes the recorded engine from "
+            f"{recorded_engine} to {engine}; the block in "
+            "SETUP_NOTES.md is rewritten below, and the "
+            "surfaces that read the fact read the new value "
+            "from there."
+        )
     eff_scenario = scenario or recorded_scenario
     if (
         scenario is not None
@@ -2740,8 +2831,10 @@ def build_starter(root, *, topic: str = "first-topic",
         tool_areas=plan_args["tool_areas"],
         routes=eff_routes, profiles=eff_profiles,
         scenario=eff_scenario,
+        engine=engine or recorded_engine,
     )
     fields["scenario"] = eff_scenario or "none"
+    fields["engine"] = engine or recorded_engine or "unrecorded"
     fields["modules"] = ",".join(selected) if selected else "none"
     fields["routes"] = (
         ",".join(route.name for route in eff_routes) if eff_routes else "none"
@@ -2768,7 +2861,14 @@ def build_starter(root, *, topic: str = "first-topic",
 
     authored = _core_files(plan)
     authored.update(_module_files(plan))
-    route_files = _route_files(plan)
+    try:
+        route_files = _route_files(plan)
+    except (SkillError, PlacementError) as exc:
+        return fail(
+            "skills-placement",
+            f"The bundled skills cannot be placed for the "
+            f"declared profiles: {exc} Nothing was written.",
+        )
     managed = {AGENTS_REL, README_REL, CHANGELOG_README_REL, SETUP_NOTES_REL}
     collisions = sorted(
         rel for rel in route_files if rel in authored or rel in managed
@@ -3005,6 +3105,60 @@ def build_starter(root, *, topic: str = "first-topic",
                     "part; the fingerprinted steps' verdicts are "
                     "untouched — the profile is not among their "
                     "inputs."
+                )
+        # The platform record (issue #946) rides the same
+        # block-keeping act: a run that maintains the
+        # scenario block also records the platform it
+        # detects on a tree carrying no platform block —
+        # the first recording on an existing tree. A plain
+        # re-run writes nothing in the create-once file,
+        # the create-once discipline; a block already
+        # standing is the tree's declared fact and is left
+        # exactly as it stands.
+        if platformfact.parse_platform(
+            notes_path.read_text(encoding="utf-8", errors="replace")
+        ) is None:
+            detected = platformfact.detect_platform()
+            platformfact.write_block(
+                notes_path, detected, date.today().isoformat()
+            )
+            lines.append(
+                f"platform: the {detected} platform is recorded "
+                "in SETUP_NOTES.md (the gameright-platform "
+                "block) — the platform this setup serves, "
+                "detected by the starter; the generated CI's "
+                "runner denomination reads it back from there."
+            )
+
+    # The engine record (issue #949): the same discipline
+    # as the scenario record — a run that names an engine
+    # keeps the block in SETUP_NOTES.md current, between
+    # its markers only. A fresh lay-down's frame already
+    # carries the block, so this writes only when the file
+    # on disk disagrees with the named engine.
+    if engine is not None:
+        notes_path = root_path / SETUP_NOTES_REL
+        on_disk = enginefact.parse_engine(
+            notes_path.read_text(encoding="utf-8", errors="replace")
+        )
+        if on_disk != engine:
+            enginefact.write_block(
+                notes_path, engine, date.today().isoformat()
+            )
+            if recorded_engine is None:
+                lines.append(
+                    f"engine: the {engine} engine fact is "
+                    "recorded in SETUP_NOTES.md (the "
+                    "gameright-engine block) — the surfaces "
+                    "whose behaviour differs by engine read "
+                    "it back from there to say which engine "
+                    "they took."
+                )
+            else:
+                lines.append(
+                    f"engine: changed from {recorded_engine} "
+                    f"to {engine} — the block in SETUP_NOTES.md "
+                    "is rewritten."
                 )
 
     # Route-family files an earlier lay-down wrote that this
@@ -3372,6 +3526,7 @@ def starter(ctx):
             routes=tuple(getattr(ctx.args, "route", None) or ()),
             agents=tuple(getattr(ctx.args, "agent", None) or ()),
             scenario=getattr(ctx.args, "scenario", None),
+            engine=getattr(ctx.args, "engine", None),
             roadmap_mode=getattr(ctx.args, "roadmap_mode", None) or "milestones",
             force=bool(getattr(ctx.args, "force", False)),
         )
