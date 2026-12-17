@@ -740,7 +740,7 @@ or past its declared expectation.</p>
 // (claim_taken / claim.taken); they are matched normalized.
 const MOVING = new Set(["claim taken", "worker started", "pr opened",
   "pr updated", "job started", "issue opened", "issue reopened",
-  "author commented", "vira commented", "comment created"]);
+  "author commented", "principal commented", "comment created"]);
 const WAITING = new Set(["job queued", "pr green", "gate changed",
   "question deadline", "stall"]);
 const BLOCKED = new Set(["ci red", "pr ci red", "pr conflicted",
@@ -751,7 +751,7 @@ const TERMINAL = new Set(["pr merged", "pr closed", "worker finished",
 const STATE_WORDS = {
   "claim taken": "working", "worker started": "working",
   "issue opened": "working", "issue reopened": "working",
-  "author commented": "working", "vira commented": "working",
+  "author commented": "working", "principal commented": "working",
   "comment created": "working",
   "pr opened": "in review", "pr updated": "in review",
   "job started": "on the channel",
