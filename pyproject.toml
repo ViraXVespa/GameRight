@@ -36,6 +36,7 @@ dependencies = ["gameright-core==0.3.4", "gameright-doc==0.3.4", "gameright-medi
 Homepage = "https://github.com/ViraXVespa/GameRight"
 Repository = "https://github.com/ViraXVespa/GameRight"
 Issues = "https://github.com/ViraXVespa/GameRight/issues"
+Funding = "https://github.com/sponsors/ViraXVespa"
 
 # No packages: the metapackage ships metadata (its exact pins on the
 # toolset distributions) and nothing else.

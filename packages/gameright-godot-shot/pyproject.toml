@@ -48,6 +48,7 @@ shot = "gameright.godot_shot.definitions:register"
 Homepage = "https://github.com/ViraXVespa/GameRight"
 Repository = "https://github.com/ViraXVespa/GameRight"
 Issues = "https://github.com/ViraXVespa/GameRight/issues"
+Funding = "https://github.com/sponsors/ViraXVespa"
 
 [tool.setuptools.packages.find]
 where = ["src"]
