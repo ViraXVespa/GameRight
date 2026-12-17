@@ -85,10 +85,10 @@ BLOCK_BEGIN = "# gameright-regen:begin"
 BLOCK_END = "# gameright-regen:end"
 BLOCK_HEADER = (
     "# Generated files: merge by regeneration, never as text.\n"
-    "# The block between the markers is written by\n"
-    "# `gameright setup merge-driver --install` and refreshed\n"
-    "# on every install; the driver it names is wired per clone\n"
-    "# in git config, which is not committed."
+    "# This block is written by `gameright setup merge-driver\n"
+    "# --install` and refreshed on every install; the driver\n"
+    "# it names is wired per clone in git config, which is\n"
+    "# not committed."
 )
 
 GENERATED_DIR_REL = "generated"
@@ -568,7 +568,7 @@ def resolve_merges(root: Path) -> Found:
 def _attributes_block(declared: dict[str, GeneratedSurface]) -> str:
     """The .gitattributes block the install maintains: one
     line per declared pattern, surfaces in name order."""
-    lines = [BLOCK_HEADER, BLOCK_BEGIN]
+    lines = [BLOCK_BEGIN, BLOCK_HEADER]
     for key in sorted(declared):
         for pattern in declared[key].patterns:
             lines.append(f"{pattern} merge={DRIVER_NAME}")
