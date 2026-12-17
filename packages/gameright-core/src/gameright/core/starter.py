@@ -3138,6 +3138,12 @@ def build_starter(root, *, topic: str = "first-topic",
             "cause and re-run — a re-run completes the rest.",
         )
 
+    # Set by the platform record's act below when this run
+    # records the tree's platform for the first time; the CI
+    # act reads it to classify the standing workflows against
+    # the previously-effective denomination (issue #946).
+    platform_first_recording = False
+
     # The scenario record (issue #556): a run that names a
     # profile keeps the block in SETUP_NOTES.md current —
     # the one part of a create-once file the starter still
@@ -3211,6 +3217,7 @@ def build_starter(root, *, topic: str = "first-topic",
             platformfact.write_block(
                 notes_path, detected, date.today().isoformat()
             )
+            platform_first_recording = True
             lines.append(
                 f"platform: the {detected} platform is recorded "
                 "in SETUP_NOTES.md (the gameright-platform "
@@ -3353,7 +3360,10 @@ def build_starter(root, *, topic: str = "first-topic",
         )
 
     # ---- CI at lay-down (the #141 lesson) ------------------------------
-    ci = cisetup.build_ci(root_path, force=force, auto_render=True)
+    ci = cisetup.build_ci(
+        root_path, force=force, auto_render=True,
+        first_recording=platform_first_recording,
+    )
     lines += [f"ci: {line}" for line in ci.lines]
     if ci.status == "FAIL":
         return Found(

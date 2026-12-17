@@ -160,6 +160,18 @@ class RouteDriftTests(unittest.TestCase):
         found = check_route_drift(self.root)
         self.assertEqual(found.status, "PASS", found.lines)
 
+    def test_crlf_saved_frame_head_stays_current(self):
+        # The frame is a human-edited surface: a save in CRLF
+        # form (a Windows editor's default) changes no facts,
+        # so the head reads current in either line-ending form
+        # (issue #946's W1 witness).
+        self._lay_down(routes=["local"], agents=["grok-build"])
+        frame = self.root / ".grok/config.toml"
+        standing = frame.read_bytes()
+        frame.write_bytes(standing.replace(b"\n", b"\r\n"))
+        found = check_route_drift(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+
     def test_edited_facts_head_is_drift(self):
         self._lay_down(routes=["local"], agents=["grok-build"])
         self._edit(

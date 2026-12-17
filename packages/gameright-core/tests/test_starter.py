@@ -334,19 +334,27 @@ class LayDownTests(unittest.TestCase):
         build_starter(self.root)
         notes = self.root / "SETUP_NOTES.md"
         record = self.root / "changelog/README.md"
-        notes.write_text("# My own setup notes\n\nEdited by the adopter.\n", encoding="utf-8")
-        record.write_text("# Changelog\n\nThe anchor moved: 0.2.0.\n", encoding="utf-8")
+        # The adopter's edit is surgical — prose appended to
+        # the standing files, the machine-kept blocks left
+        # standing: a wholesale replacement that dropped the
+        # blocks would be a re-denomination of the tree, a
+        # different act than the edit this test denominates
+        # (issue #946's W1 witness).
+        edited_notes = (
+            notes.read_text(encoding="utf-8") + "\nEdited by the adopter.\n"
+        )
+        notes.write_text(edited_notes, encoding="utf-8", newline="\n")
+        edited_record = (
+            record.read_text(encoding="utf-8") + "\nThe anchor moved: 0.2.0.\n"
+        )
+        record.write_text(edited_record, encoding="utf-8", newline="\n")
         found = build_starter(self.root)
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["written"], 0)
         self.assertEqual(found.fields["create_once_written"], 0)
         self.assertEqual(found.fields["create_once_present"], 2)
-        self.assertEqual(
-            notes.read_text(encoding="utf-8"), "# My own setup notes\n\nEdited by the adopter.\n"
-        )
-        self.assertEqual(
-            record.read_text(encoding="utf-8"), "# Changelog\n\nThe anchor moved: 0.2.0.\n"
-        )
+        self.assertEqual(notes.read_text(encoding="utf-8"), edited_notes)
+        self.assertEqual(record.read_text(encoding="utf-8"), edited_record)
         for rel in ("changelog/README.md", "SETUP_NOTES.md"):
             self.assertTrue(
                 any(
@@ -374,14 +382,17 @@ class LayDownTests(unittest.TestCase):
     def test_create_once_missing_one_is_recreated_alone(self):
         build_starter(self.root)
         notes = self.root / "SETUP_NOTES.md"
-        notes.write_text("# Edited notes\n", encoding="utf-8")
+        edited_notes = (
+            notes.read_text(encoding="utf-8") + "\nEdited by the adopter.\n"
+        )
+        notes.write_text(edited_notes, encoding="utf-8", newline="\n")
         (self.root / "changelog/README.md").unlink()
         found = build_starter(self.root)
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["create_once_written"], 1)
         self.assertEqual(found.fields["create_once_present"], 1)
         self.assertIn("**0.1.0**", (self.root / "changelog/README.md").read_text(encoding="utf-8"))
-        self.assertEqual(notes.read_text(encoding="utf-8"), "# Edited notes\n")
+        self.assertEqual(notes.read_text(encoding="utf-8"), edited_notes)
 
     def test_absent_modules_leave_no_trace(self):
         build_starter(self.root)
