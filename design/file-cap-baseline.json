@@ -463,7 +463,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 98345,
+    "bytes": 101101,
     "raises": [
       {
         "from": 35011,
@@ -776,6 +776,12 @@
         "to": 98345,
         "reason": "Issue #837: the claims-sweep pair, re-derived on the tree merged with origin/main (PRs #909 and #913 landed during the build): the new statusclaimssweep module at family size, the sweep's wiring, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth",
         "issue": "#837"
+      },
+      {
+        "from": 98345,
+        "to": 101101,
+        "reason": "the merge driver module and its witnesses, the new command's registration and classification, and the pins that move with one new core command",
+        "issue": "#840"
       }
     ]
   },
@@ -949,7 +955,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 37977,
+    "bytes": 38160,
     "raises": [
       {
         "from": 31698,
@@ -1214,6 +1220,24 @@
         "to": 37977,
         "reason": "Issue #837: the claims-sweep pair, re-derived on the tree merged with origin/main (PRs #909 and #913 landed during the build): the new statusclaimssweep module at family size, the sweep's wiring, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth",
         "issue": "#837"
+      },
+      {
+        "from": 37977,
+        "to": 38160,
+        "reason": "the merge driver module and its witnesses, the new command's registration and classification, and the pins that move with one new core command",
+        "issue": "#840"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/src/gameright/core/mergeregen.py",
+    "bytes": 31518,
+    "raises": [
+      {
+        "from": null,
+        "to": 31518,
+        "reason": "the merge driver module and its witnesses, the new command's registration and classification, and the pins that move with one new core command",
+        "issue": "#840"
       }
     ]
   },
@@ -2283,7 +2307,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 13784,
+    "bytes": 13818,
     "raises": [
       {
         "from": 13633,
@@ -2302,6 +2326,12 @@
         "to": 13784,
         "reason": "Issue #837: the claims-sweep pair, re-derived on the tree merged with origin/main (PRs #909 and #913 landed during the build): the new statusclaimssweep module at family size, the sweep's wiring, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth",
         "issue": "#837"
+      },
+      {
+        "from": 13784,
+        "to": 13818,
+        "reason": "the merge driver module and its witnesses, the new command's registration and classification, and the pins that move with one new core command",
+        "issue": "#840"
       }
     ]
   },
@@ -2325,7 +2355,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 13815,
+    "bytes": 13859,
     "raises": [
       {
         "from": 12127,
@@ -2500,6 +2530,12 @@
         "to": 13815,
         "reason": "Issue #837: the claims-sweep pair, re-derived on the tree merged with origin/main (PRs #909 and #913 landed during the build): the new statusclaimssweep module at family size, the sweep's wiring, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth",
         "issue": "#837"
+      },
+      {
+        "from": 13815,
+        "to": 13859,
+        "reason": "the merge driver module and its witnesses, the new command's registration and classification, and the pins that move with one new core command",
+        "issue": "#840"
       }
     ]
   },
@@ -2680,6 +2716,18 @@
         "to": 19190,
         "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
         "issue": "#850"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_mergeregen.py",
+    "bytes": 13316,
+    "raises": [
+      {
+        "from": null,
+        "to": 13316,
+        "reason": "the merge driver module and its witnesses, the new command's registration and classification, and the pins that move with one new core command",
+        "issue": "#840"
       }
     ]
   },
