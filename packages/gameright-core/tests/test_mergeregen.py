@@ -134,6 +134,14 @@ class MergeTree:
 
 class MergeDriverTests(unittest.TestCase):
     def setUp(self):
+        # The fixture renders its generated file through the doc
+        # toolset's roadmap render; a core-only install has no such
+        # command, and the witnesses skip there (the house pattern).
+        from gameright.core.registry import load_registry
+
+        ids = {c.id for c in load_registry().commands()}
+        if "doc roadmap" not in ids:
+            self.skipTest("doc toolset not installed in this environment")
         self.tree = MergeTree()
         self.addCleanup(self.tree.close)
 
