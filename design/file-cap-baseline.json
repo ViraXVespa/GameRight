@@ -4323,13 +4323,19 @@
   },
  {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/driver.py",
-    "bytes": 20993,
+    "bytes": 21375,
     "raises": [
       {
         "from": 19637,
         "to": 20993,
         "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
         "issue": "#949"
+      },
+      {
+        "from": 20993,
+        "to": 21375,
+        "reason": "the #946 witness loop's W4 godot-shot find: the binary preflight judges a path by either platform's separator, with its witness",
+        "issue": "#946"
       }
     ]
   },
@@ -6031,7 +6037,7 @@
   },
  {
     "component": "godot-shot",
-    "bytes": 529720,
+    "bytes": 531297,
     "raises": [
       {
         "from": null,
@@ -6053,7 +6059,13 @@
       },
       {
         "from": 528224,
-        "to": 529720,
+        "to": 529801,
+        "reason": "the #946 witness loop's W4 godot-shot find: the binary preflight judges a path by either platform's separator, with its witness",
+        "issue": "#946"
+      },
+      {
+        "from": 529801,
+        "to": 531297,
         "reason": "the #946 witness loop's W4 fake-executable forms: the godot-shot fixtures hand the launcher the platform's executable form, the campaign kill denominated, the review expectation resolved",
         "issue": "#946"
       }

@@ -119,8 +119,15 @@ def _preflight(root: Path, godot_arg: str) -> tuple[str, Found | None]:
             fields={"root": str(root), "found": 0},
         )
     binary = godot_binary(godot_arg)
-    if not binary or ("/" in binary and not Path(binary).is_file()) or (
-        "/" not in binary and shutil.which(binary) is None
+    # A resolved binary is judged by what it is: a path —
+    # carrying either platform's separator — must stand as
+    # a file; a bare name must stand on PATH. The separator
+    # test once read only "/", so on Windows a resolved
+    # C:\... path fell through to the name judgement and
+    # every standing binary was refused (issue #946).
+    is_path = "/" in binary or "\\" in binary
+    if not binary or (is_path and not Path(binary).is_file()) or (
+        not is_path and shutil.which(binary) is None
     ):
         return "", Found(
             lines=[
