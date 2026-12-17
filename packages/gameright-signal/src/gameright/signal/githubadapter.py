@@ -85,6 +85,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Callable, Protocol
 
+from .conventions import parse_claim
 from .envelope import Event, make_event
 from .sources import CommentRecord, GitHubSource, IssueRecord, PRRecord
 
@@ -254,6 +255,7 @@ def _comment_events(
         )
     if config.claim_via(repo) == CLAIM_VIA_COMMENT:
         stripped = (body or "").lstrip()
+        claimed = False
         for marker, event_type in (("/claim", "claim.taken"), ("/release", "claim.released")):
             if stripped.startswith(marker):
                 events.append(
@@ -271,7 +273,31 @@ def _comment_events(
                         f"{'taken' if event_type == 'claim.taken' else 'released'} (comment)",
                     )
                 )
+                claimed = True
                 break
+        if not claimed and parse_claim(body or "") is not None:
+            # The §4.1 claim record is the shipped convention (the
+            # spine's conventions.py): on a comment board, a comment
+            # carrying a claim record IS a claim — the /claim marker
+            # is the board's shorthand, not the only form. Keyed as
+            # the marker form keys it, so a comment that somehow
+            # carries both derives the claim once. (The bridge the
+            # spine's interim deriver carried; kept at this
+            # module's landing and named on #952.)
+            events.append(
+                make_event(
+                    "claim.taken",
+                    occurred_at=created_at,
+                    observed_at=observed_at,
+                    provenance="observed",
+                    source_key=f"{key}:claim.taken",
+                    source_record=source_record,
+                    ingress=ingress,
+                    repo=repo,
+                    refs=refs,
+                    summary=f"{repo}#{owner_number}: claim taken (claim record)",
+                )
+            )
     return events
 
 

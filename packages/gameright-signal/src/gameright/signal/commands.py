@@ -17,6 +17,7 @@ from gameright.core.found import Found
 from .census import run_census
 from .envelope import make_event
 from .finish import generate_handover
+from .githubadapter import AdapterConfig
 from .journal import TokenStore, open_journal
 from .metrics import compute_measures, render_measures
 from .publish import publish_event, serve
@@ -65,7 +66,12 @@ def serve_cmd(ctx) -> tuple[str, dict]:
     deployment = getattr(ctx.args, "deployment", None)
     if deployment:
         config = load_deployment(deployment)
-        serve(config["journal"], config["tokens"], config["webhook_secret"], config["host"], int(config["port"]))
+        adapter_config = AdapterConfig(
+            repos=tuple(config.get("repos", [])),
+            claim_boards=dict(config.get("claim_boards", {})),
+        )
+        serve(config["journal"], config["tokens"], config["webhook_secret"], config["host"],
+              int(config["port"]), adapter_config)
     else:
         serve(
             getattr(ctx.args, "journal"),

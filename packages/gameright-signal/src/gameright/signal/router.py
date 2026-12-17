@@ -202,9 +202,15 @@ class Router:
         handler = getattr(self, f"_on_{event.type.replace('.', '_')}", None)
         if handler is not None:
             handler(event, now)
-        if event.repo and event.refs.get("issue"):
-            key = (event.repo, int(event.refs["issue"]))
-            self._issue_movement[key] = max(self._issue_movement.get(key, 0.0), event.occurred_at)
+        if event.repo:
+            raw_issue = event.refs.get("issue")
+            # Two refs dialects share the key: GitHub events carry
+            # the issue NUMBER; queue events carry the cross-repo
+            # ref string ("DepthDriver#639"). Only the number keys
+            # this board's movement map.
+            if isinstance(raw_issue, int) or (isinstance(raw_issue, str) and raw_issue.isdigit()):
+                key = (event.repo, int(raw_issue))
+                self._issue_movement[key] = max(self._issue_movement.get(key, 0.0), event.occurred_at)
 
     def _live_issue(self, repo: str, number: int):
         return self.github.issue(repo, number) if self.github is not None else None
@@ -342,7 +348,15 @@ class Router:
         self._emit("pr.merged", "main",
                    f"PR {repo}#{number} merged ({format_ts(event.occurred_at)}, observed via {event.ingress})",
                    {"pr": number, "repo": repo}, event.type, event.occurred_at, now)
-        for issue_number in event.refs.get("closing_refs", []) or []:
+        closing = list(event.refs.get("closing_refs") or [])
+        if not closing and self.github is not None:
+            # Neither intake path's payload carries closing refs; the
+            # live PR record does (§3.7: live resolution before
+            # acting). Read them there before judging the landing.
+            pr = self._live_pr(repo, number)
+            if pr is not None:
+                closing = list(pr.closing_refs)
+        for issue_number in closing:
             issue = self._live_issue(repo, int(issue_number))
             if issue is None:
                 continue
@@ -422,7 +436,8 @@ class Router:
             face = f" Face re-read live: state {issue.state}, waits on face: {', '.join(waits) or 'none'}."
         self._emit("author.comment", "desk",
                    f"The Author commented on {repo}#{number} ({format_ts(event.occurred_at)}).{face}",
-                   {"issue": number, "repo": repo, "comment_id": event.refs.get("comment_id")},
+                   {"issue": number, "repo": repo,
+                    "comment_id": event.refs.get("comment_id", event.refs.get("comment"))},
                    event.type, event.occurred_at, now)
 
     def _on_issue_closed(self, event: Event, now: float) -> None:
@@ -452,72 +467,87 @@ class Router:
                                f"({format_ts(now)})",
                                {"issue": number, "repo": repo}, event.type, event.occurred_at, now)
 
-    def _on_queue_job_queued(self, event: Event, now: float) -> None:
-        if event.refs.get("kind") == "verification":
-            staged = [j for j in self.staging_provider() if j.kind == "productive"]
-            if staged:
-                self._emit("gpu.queued", "main",
-                           f"Verification job {event.refs.get('job')} queued while productive work "
-                           f"stands staged unqueued ({staged[0].issue_ref}) — the ordering problem, "
-                           f"named at queue time ({format_ts(now)})",
-                           dict(event.refs), event.type, event.occurred_at, now)
+    # ------------------------------------------------------------
+    # GPU queue movement (the adapter of record's vocabulary:
+    # gpu.job_* and the two tenant conditions, queue_adapter.py)
+    # ------------------------------------------------------------
 
-    def _on_queue_job_started(self, event: Event, now: float) -> None:
+    def _on_gpu_job_started(self, event: Event, now: float) -> None:
         self._gpu_idle_signaled = False
         self._emit("gpu.started", "main",
-                   f"GPU tenant: job {event.refs.get('job')} started "
-                   f"({event.refs.get('issue_ref', '')}, {format_ts(event.occurred_at)})",
+                   f"GPU tenant: job {event.refs.get('job_id')} started "
+                   f"({event.refs.get('issue') or ''}, {format_ts(event.occurred_at)})",
                    dict(event.refs), event.type, event.occurred_at, now)
 
-    def _on_queue_job_finished(self, event: Event, now: float) -> None:
+    def _on_gpu_job_finished(self, event: Event, now: float) -> None:
         self._after_gpu_finish(event, now, failed=False)
 
-    def _on_queue_job_failed(self, event: Event, now: float) -> None:
+    def _on_gpu_job_failed(self, event: Event, now: float) -> None:
         self._emit("gpu.finished", "main",
-                   f"Queue job {event.refs.get('job')} FAILED — a queue defect, signaled at once "
+                   f"Queue job {event.refs.get('job_id')} FAILED — a queue defect, signaled at once "
                    f"({format_ts(now)})",
                    dict(event.refs), event.type, event.occurred_at, now)
         self._after_gpu_finish(event, now, failed=True)
 
     def _after_gpu_finish(self, event: Event, now: float, *, failed: bool) -> None:
         self._gpu_finish_at = event.occurred_at
-        staged = [j for j in self.staging_provider() if j.kind == "productive"]
-        if staged:
-            nxt = staged[0]
-            # The vacancy is signaled by this finish; a tenant-idle
-            # event for the same vacancy (same poll batch) must not
-            # signal it a second time.
-            self._gpu_idle_signaled = True
+        # The vacancy is signaled by this finish; a tenant-idle edge
+        # for the same vacancy (same poll batch) must not signal it
+        # a second time.
+        self._gpu_idle_signaled = True
+        # The successor, in order of authority: the feeder's own
+        # staged-next, carried on the terminal event by the adapter
+        # of record; then this deployment's desk-staged productive
+        # work (staged for the channel, not yet in the feeder).
+        staged_next = event.refs.get("staged_next")
+        desk_staged = [j for j in self.staging_provider() if j.kind == "productive"]
+        if staged_next:
             self._emit("gpu.finished", "main",
-                       f"GPU job {event.refs.get('job')} {'failed' if failed else 'finished'}; "
-                       f"next productive job staged: {nxt.id} ({nxt.issue_ref}) — submission "
+                       f"GPU job {event.refs.get('job_id')} {'failed' if failed else 'finished'}; "
+                       f"next productive job staged in the feeder: {staged_next} — submission "
+                       f"packet prepared (notify-only) ({format_ts(now)})",
+                       {**event.refs, "next_job": staged_next}, event.type, event.occurred_at, now,
+                       packet={"action": "submit_queue_job", "job": staged_next})
+        elif desk_staged:
+            nxt = desk_staged[0]
+            self._emit("gpu.finished", "main",
+                       f"GPU job {event.refs.get('job_id')} {'failed' if failed else 'finished'}; "
+                       f"next productive job desk-staged: {nxt.id} ({nxt.issue_ref}) — submission "
                        f"packet prepared (notify-only) ({format_ts(now)})",
                        {**event.refs, "next_job": nxt.id}, event.type, event.occurred_at, now,
                        packet={"action": "submit_queue_job", "job": nxt.id, "issue_ref": nxt.issue_ref})
         else:
-            self._gpu_idle_signaled = True
             self._emit("gpu.finished", "main",
-                       f"GPU job {event.refs.get('job')} {'failed' if failed else 'finished'} and NO "
+                       f"GPU job {event.refs.get('job_id')} {'failed' if failed else 'finished'} and NO "
                        f"productive successor is staged — the channel is about to idle; staging "
                        f"owner: HQ ({format_ts(now)})",
                        dict(event.refs), event.type, event.occurred_at, now)
 
-    def _on_queue_job_repeating(self, event: Event, now: float) -> None:
+    def _on_gpu_job_repeating(self, event: Event, now: float) -> None:
         self._emit("gpu.finished", "main",
-                   f"Queue job {event.refs.get('job')} is repeating in a restart loop "
-                   f"(×{event.refs.get('restarts')}) — the wedge pattern, a queue defect "
+                   f"Queue job {event.refs.get('job_id')} is running again after a "
+                   f"{event.refs.get('prior_result_status')} finish — the restart-loop wedge, "
+                   f"a queue defect ({format_ts(now)})",
+                   dict(event.refs), event.type, event.occurred_at, now)
+
+    def _on_gpu_tenant_idle(self, event: Event, now: float) -> None:
+        if self._gpu_idle_signaled:
+            return  # this vacancy was already signaled by its finish
+        self._gpu_idle_signaled = True
+        staged = [j for j in self.staging_provider() if j.kind == "productive"]
+        naming = (f" Productive work stands desk-staged ({staged[0].issue_ref}) — submit it."
+                  if staged else " No productive successor is staged; staging owner: HQ.")
+        self._emit("gpu.finished", "main",
+                   f"GPU tenant idle: no job running, none pending, none staged.{naming} "
                    f"({format_ts(now)})",
                    dict(event.refs), event.type, event.occurred_at, now)
 
-    def _on_queue_tenant_idle(self, event: Event, now: float) -> None:
-        staged = [j for j in self.staging_provider() if j.kind == "productive"]
-        if staged and not self._gpu_idle_signaled:
-            self._gpu_idle_signaled = True
-            self._emit("gpu.finished", "main",
-                       f"GPU tenant idle while productive work stands staged "
-                       f"({staged[0].issue_ref}) — critical ({format_ts(now)})",
-                       {"job": staged[0].id, "issue_ref": staged[0].issue_ref},
-                       event.type, event.occurred_at, now)
+    def _on_gpu_tenant_verification_only(self, event: Event, now: float) -> None:
+        self._emit("gpu.queued", "main",
+                   f"GPU tenant busy only with verification (job {event.refs.get('tenant_job')}) "
+                   f"while productive work waits ({event.refs.get('waiting_issue') or event.refs.get('waiting_job')}) "
+                   f"— the ordering problem, named while it stands ({format_ts(now)})",
+                   dict(event.refs), event.type, event.occurred_at, now)
 
     def _on_gate_changed(self, event: Event, now: float) -> None:
         # Two carriers share this type: the registry adapter (a

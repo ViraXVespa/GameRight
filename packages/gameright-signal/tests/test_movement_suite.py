@@ -125,33 +125,59 @@ def test_item2_pr_transitions(tmp_path):
 
 # ---------------------------------------------------------------
 # Item 3 — GPU finishes, staging, ordering, the wedge
+# (scripted in the queue's own record form, through the adapter
+# of record: queue_adapter over its DictQueueSource)
 # ---------------------------------------------------------------
+
+
+def qjob(job_id: str, **kw) -> dict:
+    base = {"id": job_id, "title": job_id, "kind": "dd", "created_at": T0}
+    base.update(kw)
+    return base
+
+
+def qentry(entry_id: str, **kw) -> dict:
+    base = {"id": entry_id, "title": entry_id, "staged_at": T0, "status": "staged", "kind": "dd"}
+    base.update(kw)
+    return base
 
 
 def test_item3_gpu_finish_with_staged_successor(tmp_path):
     world = World(tmp_path)
-    world.queue.add(JobRecord(id="job-1", state="running", kind="productive",
-                              issue_ref="DepthDriver#2340", submitted_at=T0, started_at=T0))
-    world.staging.append(JobRecord(id="job-2", state="staged", kind="productive",
-                                   issue_ref="DepthDriver#2341"))
+    world.set_queue({
+        "running": [qjob("job-1", title="mesh pass", issue="DepthDriver#2340")],
+        "staged": [qentry("entry-2", title="next pass", issue="DepthDriver#2341")],
+    })
     world.baseline()
-    world.queue.set("job-1", state="finished", finished_at=world.advance(300))
+    world.advance(300)
+    world.set_queue({
+        "done": [{"job": qjob("job-1", title="mesh pass", issue="DepthDriver#2340"),
+                  "result": {"id": "job-1", "status": "succeeded",
+                             "started_at": T0, "finished_at": world.now}}],
+        "staged": [qentry("entry-2", title="next pass", issue="DepthDriver#2341")],
+    })
     world.poll("queue")
     signals = world.find("gpu.finished")
     assert len(signals) == 1 and signals[0].packet
     assert signals[0].packet["action"] == "submit_queue_job"
-    assert signals[0].packet["job"] == "job-2"
+    assert signals[0].packet["job"] == "entry-2"  # the feeder's staged-next, from the event
     assert signals[0].critical
     world.close()
 
 
 def test_item3_gpu_finish_with_none_staged_is_critical(tmp_path):
     world = World(tmp_path)
-    world.queue.add(JobRecord(id="job-1", state="running", kind="productive",
-                              issue_ref="DepthDriver#2340", submitted_at=T0, started_at=T0))
+    world.set_queue({"running": [qjob("job-1", title="mesh pass", issue="DepthDriver#2340")]})
     world.baseline()
-    world.queue.set("job-1", state="finished", finished_at=world.advance(300))
+    world.advance(300)
+    world.set_queue({
+        "done": [{"job": qjob("job-1", title="mesh pass", issue="DepthDriver#2340"),
+                  "result": {"id": "job-1", "status": "succeeded",
+                             "started_at": T0, "finished_at": world.now}}],
+    })
     world.poll("queue")
+    # The finish and the tenant-idle edge arrive in one batch; the
+    # vacancy is signaled exactly once.
     signals = world.find("gpu.finished")
     assert len(signals) == 1 and signals[0].critical
     assert "NO productive successor is staged" in signals[0].summary
@@ -159,28 +185,44 @@ def test_item3_gpu_finish_with_none_staged_is_critical(tmp_path):
     world.close()
 
 
-def test_item3_verification_queued_while_productive_waits(tmp_path):
+def test_item3_verification_tenant_while_productive_waits(tmp_path):
     world = World(tmp_path)
+    world.set_queue({})
     world.baseline()
-    world.staging.append(JobRecord(id="job-9", state="staged", kind="productive",
-                                   issue_ref="DepthDriver#2340"))
-    world.queue.add(JobRecord(id="job-v", state="queued", kind="verification",
-                              issue_ref="", submitted_at=world.now))
+    world.set_queue({
+        "running": [qjob("job-v", title="smoke drain", args=["smoke", "drain"])],
+        "staged": [qentry("entry-9", title="mesh pass", issue="DepthDriver#2340")],
+    })
     world.poll("queue")
     signals = world.find("gpu.queued")
-    assert len(signals) == 1 and "ordering" in signals[0].summary
+    assert len(signals) == 1 and "ordering problem" in signals[0].summary
+    assert "verification" in signals[0].summary
     world.close()
 
 
 def test_item3_repeating_job_is_a_defect_signal(tmp_path):
     world = World(tmp_path)
-    world.queue.add(JobRecord(id="job-1", state="running", kind="productive",
-                              issue_ref="DepthDriver#639", submitted_at=T0, started_at=T0))
+    world.set_queue({"running": [qjob("job-1", title="mesh pass", issue="DepthDriver#639")]})
     world.baseline()
-    world.queue.set("job-1", restarts=3)
-    world.advance(60)
+    world.advance(120)
+    world.set_queue({
+        "done": [{"job": qjob("job-1", title="mesh pass", issue="DepthDriver#639"),
+                  "result": {"id": "job-1", "status": "succeeded",
+                             "started_at": T0, "finished_at": world.now}}],
+    })
     world.poll("queue")
-    signals = [s for s in world.find("gpu.finished") if "restart loop" in s.summary]
+    world.advance(60)
+    # The same job id stands in running again, its terminal record
+    # still on the board: the restart-loop wedge.
+    world.set_queue({
+        "running": [qjob("job-1", title="mesh pass", issue="DepthDriver#639",
+                         started_at=world.now)],
+        "done": [{"job": qjob("job-1", title="mesh pass", issue="DepthDriver#639"),
+                  "result": {"id": "job-1", "status": "succeeded",
+                             "started_at": T0, "finished_at": T0 + 120}}],
+    })
+    world.poll("queue")
+    signals = [s for s in world.find("gpu.finished") if "wedge" in s.summary]
     assert len(signals) == 1
     world.close()
 
@@ -317,9 +359,10 @@ def test_item8_duplicate_intake_fires_once(tmp_path):
         "comment": {"id": 555, "body": "a ruling", "created_at": "2026-12-17T12:01:00Z",
                     "user": {"login": "ViraXVespa"}},
     }
-    from gameright.signal.adapters import events_from_webhook
+    from gameright.signal.githubadapter import AdapterConfig, events_from_webhook
 
-    world.ingest(events_from_webhook("issue_comment", payload, world.now))
+    world.ingest(events_from_webhook(AdapterConfig(repos=(R,)), "issue_comment", payload,
+                                     observed_at=world.now))
     record = world.gh.issue(R, 70)
     record.comments = record.comments + (CommentRecord(
         id="555", author="ViraXVespa", body="a ruling",

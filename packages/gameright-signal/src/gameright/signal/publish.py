@@ -30,12 +30,13 @@ import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from .adapters import events_from_webhook
 from .envelope import Event
+from .githubadapter import AdapterConfig, events_from_webhook
 from .journal import TokenStore, open_journal
 
 
-def make_handler(journal, tokens: TokenStore, webhook_secret: str):
+def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: AdapterConfig | None = None):
+    config = config or AdapterConfig()
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -92,7 +93,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str):
                     self._send(400, {"error": f"unparseable payload: {exc}"})
                     return
                 event_name = self.headers.get("X-GitHub-Event", "")
-                events = events_from_webhook(event_name, payload, time.time())
+                events = events_from_webhook(config, event_name, payload, observed_at=time.time())
                 results = [journal.append(event) for event in events]
                 self._send(200, {"appended": sum(1 for r in results if r.inserted),
                                   "duplicates": sum(1 for r in results if not r.inserted),
@@ -126,10 +127,11 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str):
     return Handler
 
 
-def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, port: int) -> None:
+def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, port: int,
+          config: AdapterConfig | None = None) -> None:
     journal = open_journal(journal_path)
     tokens = TokenStore(tokens_path)
-    server = ThreadingHTTPServer((host, port), make_handler(journal, tokens, webhook_secret))
+    server = ThreadingHTTPServer((host, port), make_handler(journal, tokens, webhook_secret, config))
     try:
         server.serve_forever()
     finally:

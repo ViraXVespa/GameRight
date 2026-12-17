@@ -82,6 +82,11 @@ def run_setup(
         "tokens": str(tokens_path),
         "inbox": str(inbox_path),
         "repos": repos,
+        # Which boards carry claims as the `claimed` label (the
+        # GitHub adapter's claim_boards): a deployment declares
+        # them here — "label" or "comment" per repo; an absent
+        # repo is read by comment, the §4.0 default.
+        "claim_boards": {},
         "host": host,
         "port": port,
         "webhook_secret": webhook_secret,
