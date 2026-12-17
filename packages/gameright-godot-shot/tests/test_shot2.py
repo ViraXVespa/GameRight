@@ -22,6 +22,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from fakebin import executable_form
 from gameright.core import platformfact
 from unittest import mock
 
@@ -275,6 +276,7 @@ class OcrTests(unittest.TestCase):
             exe = Path(td) / "faketesseract"
             exe.write_text(FAKE_TESSERACT, encoding="utf-8")
             exe.chmod(0o755)
+            exe = executable_form(exe)
             png = write_png(Path(td) / "t.png", self._word_image())
             row = images.ocr_analyse(str(exe), png, None, "Hello world", 6)
             self.assertEqual(row["text"], "Hello world")
@@ -350,7 +352,7 @@ class TesseractExeTests(unittest.TestCase):
         exe = Path(td) / "faketesseract"
         exe.write_text(FAKE_TESSERACT, encoding="utf-8")
         exe.chmod(0o755)
-        return exe
+        return executable_form(exe)
 
     def _exe_with_env(self, env: dict) -> tuple[str, str]:
         err = io.StringIO()
@@ -749,7 +751,7 @@ class MovieCutGateTests(_RunCliMixin, unittest.TestCase):
             + prints,
             encoding="utf-8")
         script.chmod(0o755)
-        return script
+        return executable_form(script)
 
     def _movie(self, root, fake, *extra):
         return self.run_cli(
@@ -1053,7 +1055,7 @@ class ReviewTests(unittest.TestCase):
             self.assertEqual(found.status, "PASS")
             argv = (stage / "argv.txt").read_text(encoding="utf-8")
             self.assertEqual(
-                argv, repr(["C:\\reviews\\final check.py", str(stage)]))
+                argv, repr(["C:\\reviews\\final check.py", str(stage.resolve())]))
 
     def test_run_review_without_reviewer_fails_in_words(self):
         with tempfile.TemporaryDirectory() as td:
@@ -2531,7 +2533,7 @@ class SceneDeclarationTests(_RunCliMixin, unittest.TestCase):
             "    print('SHOT: fake capture')\n",
             encoding="utf-8")
         script.chmod(0o755)
-        return script
+        return executable_form(script)
 
     def _capture(self, root, fake, *extra):
         return self.run_cli(
@@ -2687,7 +2689,7 @@ class ShowFlagTests(_RunCliMixin, unittest.TestCase):
             "    print('SHOT: mark name=end frame=2')\n",
             encoding="utf-8")
         script.chmod(0o755)
-        return script
+        return executable_form(script)
 
     def _seen(self, root):
         return (root / "show-seen.txt").read_text(encoding="utf-8")
@@ -2867,7 +2869,7 @@ class AbsentRefPreflightTests(unittest.TestCase):
             fake.chmod(0o755)
             code = cli.main(
                 ["shot", "capture", "--root", str(root),
-                 "--godot", str(fake), "--no-pixels"], stream=stream)
+                 "--godot", str(executable_form(fake)), "--no-pixels"], stream=stream)
             out = stream.getvalue()
             # The run proceeded and its verdict stands on its own
             # output (the fake prints no error, so it passes) — the

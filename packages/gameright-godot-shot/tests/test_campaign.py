@@ -14,6 +14,8 @@ import sys
 import tempfile
 import time
 import unittest
+
+from fakebin import executable_form
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -68,7 +70,7 @@ def fake_godot(folder: Path, counter: Path, *, tag: str, sleep: bool = False,
         f"print('SHOT: mark name=end frame={frames - 1}')\n",
         encoding="utf-8")
     script.chmod(0o755)
-    return script
+    return executable_form(script)
 
 
 def build_tree(base: Path, name: str) -> None:
@@ -207,7 +209,12 @@ class CampaignTests(unittest.TestCase):
             else:
                 self.fail("the campaign never checkpointed build a")
         finally:
-            os.killpg(proc.pid, signal.SIGKILL)
+            if os.name == "nt":
+                subprocess.run(
+                    ["taskkill", "/PID", str(proc.pid), "/T", "/F"],
+                    capture_output=True)
+            else:
+                os.killpg(proc.pid, signal.SIGKILL)
             proc.wait(timeout=30)
         state = json.loads(state_path.read_text())  # the record survived the kill
         self.assertEqual(state["builds"]["a"]["status"], "verified")
