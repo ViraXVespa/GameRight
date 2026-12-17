@@ -4691,7 +4691,7 @@
   },
  {
     "path": "packages/gameright-media/src/gameright/media/clip.py",
-    "bytes": 50875,
+    "bytes": 51631,
     "raises": [
       {
         "from": 50019,
@@ -4703,6 +4703,12 @@
         "from": 50030,
         "to": 50875,
         "reason": "the #946 witness loop's W4 tail, class W4-M1: media's font finding denominated per platform in panelbook_draw, and clip's default-font resolution reads it on Windows",
+        "issue": "#946"
+      },
+      {
+        "from": 50875,
+        "to": 51631,
+        "reason": "the #946 witness loop's W4 tail, class W4-M3: clip's filter-embedded paths take the filter grammar's escaping",
         "issue": "#946"
       }
     ]
@@ -6217,7 +6223,7 @@
   },
  {
     "component": "media",
-    "bytes": 501316,
+    "bytes": 502072,
     "raises": [
       {
         "from": null,
@@ -6229,6 +6235,12 @@
         "from": 498475,
         "to": 501316,
         "reason": "the #946 witness loop's W4 tail, class W4-M1: media's font finding denominated per platform in panelbook_draw, and clip's default-font resolution reads it on Windows",
+        "issue": "#946"
+      },
+      {
+        "from": 501316,
+        "to": 502072,
+        "reason": "the #946 witness loop's W4 tail, class W4-M3: clip's filter-embedded paths take the filter grammar's escaping",
         "issue": "#946"
       }
     ]
