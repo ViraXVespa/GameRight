@@ -419,7 +419,7 @@ class Router:
                 for text in [issue.body or "", *[c.body for c in issue.comments]]:
                     self.questions.observe(repo, number, text)
 
-    def _on_vira_commented(self, event: Event, now: float) -> None:
+    def _on_principal_commented(self, event: Event, now: float) -> None:
         # §5 #19, settled by the plan (the desk's ruling, 2026-12-17):
         # the Author's comment is a first-class movement event of its
         # own type — the issue's face state is re-derived on arrival.

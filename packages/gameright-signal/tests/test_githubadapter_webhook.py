@@ -67,17 +67,27 @@ class WebhookCommentsTest(unittest.TestCase):
         self.assertEqual(types(events), ["comment.created"])
         self.assertEqual(events[0].refs["author"], "SomeWorker")
 
-    def test_vira_comment_is_first_class(self):
+    def test_principal_comment_is_first_class(self):
         events = gw.events_from_webhook(
             CONFIG, "issue_comment", comment_payload(author="ViraXVespa"), observed_at=NOW)
-        self.assertEqual(types(events), ["comment.created", "vira.commented"])
+        self.assertEqual(types(events), ["comment.created", "principal.commented"])
 
-    def test_vira_review_comment_is_first_class(self):
+    def test_no_principal_declared_no_principal_event(self):
+        # The shipped default declares nobody: the same author
+        # under a config with no principal_login is an ordinary
+        # comment. The person is the deployment's to declare,
+        # never the vocabulary's to assume.
+        bare = ga.AdapterConfig(repos=(DD, GR))
+        events = gw.events_from_webhook(
+            bare, "issue_comment", comment_payload(author="ViraXVespa"), observed_at=NOW)
+        self.assertEqual(types(events), ["comment.created"])
+
+    def test_principal_review_comment_is_first_class(self):
         payload = comment_payload(author="ViraXVespa")
         payload["pull_request"] = {"number": 9}
         events = gw.events_from_webhook(
             CONFIG, "pull_request_review_comment", payload, observed_at=NOW)
-        self.assertEqual(types(events), ["comment.created", "vira.commented"])
+        self.assertEqual(types(events), ["comment.created", "principal.commented"])
         self.assertEqual(events[0].refs["pr"], 9)
 
     def test_claim_comment_on_comment_board(self):
