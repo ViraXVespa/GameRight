@@ -1,6 +1,7 @@
-"""The retirement verifier (issue #1047): specimen
-directories in every disposition class, built as real git
-trees in tempdirs — a merged clean branch, a dirty tree,
+"""The retirement verifier (issue #1047), ``sweep
+retire-verify``: specimen directories in every disposition
+class, built as real git trees in tempdirs — a merged
+clean branch, a dirty tree,
 unmerged and unpushed commits, an open PR, a live process,
 a consumer reference, a main worktree with linked
 worktrees standing on it, and the unreadable states
