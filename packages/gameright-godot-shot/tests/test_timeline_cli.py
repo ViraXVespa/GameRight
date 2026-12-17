@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-media" / "src"))
 
+from fakebin import executable_form
 from gameright.core import cli
 from gameright.godot_shot import pngimg
 
@@ -75,7 +76,7 @@ class TimelineCliTests(unittest.TestCase):
             "    (stem.parent / ('f%08d.png' % i)).write_bytes(base64.b64decode(BLOBS[n % 2]))\n",
             encoding="utf-8")
         script.chmod(0o755)
-        return script
+        return executable_form(script)
 
     def _run(self, root, fake, *extra):
         return run_cli(["shot", "timeline", "--name", "seg", "--root", str(root),
