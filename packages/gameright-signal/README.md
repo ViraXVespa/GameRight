@@ -52,6 +52,82 @@ never edited.
   — the shipped setup surface: the system stands up from this
   package's own routes alone.
 
+## Setup
+
+The system stands up from this package's own routes alone — no
+house knowledge, no chat context. (`gameright signal setup` with
+no arguments prints these same steps.)
+
+**Install.** Python 3.12+. Install the core and this module (the
+console script is `gameright`; the core never depends on this
+module, so leave it out and there is simply no `signal` group):
+
+```
+pip install gameright-core gameright-signal   # or, from a checkout:
+pip install ./packages/gameright-core ./packages/gameright-signal
+```
+
+**1. Lay down a deployment.**
+
+```
+gameright signal setup --root <deployment-dir> \
+    --repos owner/repo[,owner/repo...] [--agents main,worker-a] [--port 8790]
+```
+
+This writes the journal (`journal.db`, SQLite), the token file
+(`tokens.json`, hashes only, mode 0600), the command inbox and
+`deployment.json` (repos watched, endpoint host/port, webhook
+secret); prints each agent's publish token **once** — store each
+where its agent reads it — and proves the stand-up against itself:
+a `deployment.started` event appended, read back, chain verified.
+
+**2. Serve the endpoint.**
+
+```
+gameright signal serve --deployment <deployment-dir>
+```
+
+It runs in the foreground (background it with your service
+manager or shell job control, and stop it by ending the process).
+Host and port come from `deployment.json`. Check it is up:
+`GET /health` → `{"events": N, "chain_ok": true}` (no token
+needed).
+
+**3. Publish movement.** From the CLI, which builds the full
+envelope for you:
+
+```
+gameright signal publish <type> --summary "..." \
+    --url http://<host>:<port> --token <this agent's token> \
+    [--repo owner/repo] [--refs k=v ...]
+```
+
+Or raw HTTP: `POST /events` with `Authorization: Bearer <token>`
+and a JSON body carrying at least `{"type": ..., "source_key":
+...}`. `source_key` is the event's dedupe identity (the dedupe
+key is `type|source_key`) — one stable key per source record.
+Optional fields: `occurred_at` (epoch seconds; default: server
+time), `provenance` (default: `reported`), `summary`, `repo`,
+`refs`, `source_hash`. The server stamps `ingress` from the
+token; a publisher cannot claim another agent's name.
+
+**4. Read the journal back.** CLI: `gameright signal tail
+--deployment <deployment-dir>`. HTTP (what live pages fetch):
+`GET /tail?from=<seq>` with any valid token; the reply carries
+the events plus the journal's latest seq, so a reader polls
+incrementally. Issue a read-only page its own token:
+`gameright signal token issue --deployment <deployment-dir>
+--agent <name>` (also `list` / `revoke`).
+
+**5. Webhooks — only for live GitHub intake.** Register a webhook
+on each watched repo: payload URL = your endpoint's
+`/webhooks/github`, secret = the deployment's `webhook_secret`
+(printed at setup), content type `application/json`, events:
+`issues`, `issue_comment`, `pull_request`,
+`pull_request_review_comment`, `check_run`. A local publish/read
+proof needs no webhook; polling (`signal serve` deployments add
+the GitHub adapter's poll) is the reconciliation fallback.
+
 ## Journal store settlement (§13 item 1)
 
 Settled by prototype measurement in the build's first act (GR
@@ -102,7 +178,8 @@ whose reads contend with an append path that re-reads the file
 cannot serve view-time reads at this freshness.) The read is
 authenticated by the same per-agent tokens — a deployment
 issues the page a read-only token like any agent's
-(`gameright signal token issue`) — and the read routes carry
+(`gameright signal token issue --deployment <dir> --agent
+<name>`) — and the read routes carry
 open CORS: the envelope carries only public-record movement,
 so the token gates abuse, not secrecy. `GET /health` (journal
 count, chain state) is unauthenticated, for liveness checks.

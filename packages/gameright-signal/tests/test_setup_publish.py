@@ -123,6 +123,29 @@ def test_endpoint_publish_tail_and_webhook(tmp_path):
             derived = json.loads(response.read().decode("utf-8"))
         assert derived["appended"] == 1
         assert journal.verify().ok
+        # The raw-publisher contract (the setup proof act's find):
+        # a minimal body — type + source_key only — lands with the
+        # server-side defaults filled and the ingress stamped from
+        # the token; a body missing source_key is refused with a
+        # 400 that names the field, not a leaked exception.
+        minimal = publish_event(base, token, {
+            "type": "raw.proof", "source_key": "raw:proof:1", "summary": "minimal body",
+        })
+        assert minimal["inserted"] is True
+        with urllib.request.urlopen(base + "/health", timeout=10) as response:
+            assert json.loads(response.read().decode("utf-8"))["events"] == 4
+        no_key = urllib.request.Request(
+            base + "/events", data=json.dumps({"type": "raw.proof"}).encode("utf-8"),
+            method="POST",
+            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+        try:
+            urllib.request.urlopen(no_key, timeout=10)
+            raise AssertionError("a body without source_key was accepted")
+        except urllib.error.HTTPError as exc:
+            assert exc.code == 400
+            refusal = exc.read().decode("utf-8")
+        assert "source_key" in refusal and "TypeError" not in refusal
+        assert journal.verify().ok
     finally:
         server.shutdown()
         journal.close()

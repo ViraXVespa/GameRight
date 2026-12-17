@@ -52,10 +52,12 @@ def test_brief_carries_each_seats_position_and_next_action(tmp_path):
 
     brief = generate_handover(world.gh, [R], journal_events=[], gates=gates,
                               sub_contact="GameRight desk", worker="w-dead", now=T0)
-    # Seat A: its claim and its declared next movement.
+    # Seat A: its claim, its claimant, and its declared next movement.
     assert "#101" in brief and "PR opened for the journal fix" in brief
+    assert "claimed by Desk A" in brief  # the seat attribution (the live drill's find)
     # Seat B: its claim and its declared next movement.
     assert "#102" in brief and "CI green on the adapter PR" in brief
+    assert "claimed by Desk B" in brief
     # The in-flight PR, the held gate, the pending question — all
     # positions a fresh seat must start from, from records alone.
     assert "#120" in brief and "the adapter PR" in brief

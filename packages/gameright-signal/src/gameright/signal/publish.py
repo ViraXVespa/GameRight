@@ -95,11 +95,32 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     return
                 try:
                     data = json.loads(self._body() or b"{}")
-                    data["ingress"] = agent
-                    data["observed_at"] = time.time()
+                except ValueError:
+                    self._send(400, {"error": "the body must be a JSON object"})
+                    return
+                if not isinstance(data, dict):
+                    self._send(400, {"error": "the body must be a JSON object"})
+                    return
+                missing = [key for key in ("type", "source_key") if not data.get(key)]
+                if missing:
+                    self._send(400, {
+                        "error": "missing required field(s): " + ", ".join(missing)
+                        + " — source_key is the event's dedupe identity (see the setup steps)",
+                    })
+                    return
+                # Server-side defaults for the envelope fields a raw
+                # publisher may omit; source_key has no safe default
+                # and is required above. ingress and observed_at are
+                # always the server's own stamps.
+                data.setdefault("occurred_at", time.time())
+                data.setdefault("provenance", "reported")
+                data.setdefault("source_hash", "")
+                data["ingress"] = agent
+                data["observed_at"] = time.time()
+                try:
                     event = Event.from_dict(data)
                 except Exception as exc:  # a malformed event is refused, never half-appended
-                    self._send(400, {"error": f"{type(exc).__name__}: {exc}"})
+                    self._send(400, {"error": f"the event body is not a valid envelope: {exc}"})
                     return
                 result = journal.append(event)
                 self._send(202, {"seq": result.seq, "inserted": result.inserted, "event_id": event.event_id})
