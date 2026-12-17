@@ -207,13 +207,24 @@ class DefaultRootTests(unittest.TestCase):
             nested = tree / "scripts" / "ui"
             nested.mkdir(parents=True)
             os.chdir(nested)
-            self.assertEqual(_default_root(), tree.resolve())
+            try:
+                self.assertEqual(_default_root(), tree.resolve())
+            finally:
+                # Back out before the block deletes the tree: the
+                # setUp cleanup restores the cwd only after this
+                # with block's cleanup runs, and a directory the
+                # process stands in cannot be removed on Windows
+                # (issue #946, class W4-L1).
+                os.chdir(self._cwd)
 
     def test_refuses_outside_any_tree(self):
         with tempfile.TemporaryDirectory() as tmp:
             os.chdir(tmp)
-            with self.assertRaises(RootRefusal):
-                _default_root()
+            try:
+                with self.assertRaises(RootRefusal):
+                    _default_root()
+            finally:
+                os.chdir(self._cwd)
 
 
 if __name__ == "__main__":

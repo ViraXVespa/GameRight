@@ -37,7 +37,7 @@
   },
  {
     "path": "README.md",
-    "bytes": 16000,
+    "bytes": 16337,
     "raises": [
       {
         "from": 13434,
@@ -92,6 +92,12 @@
         "to": 16000,
         "reason": "README.md rises 15983 -> 16000 bytes in the landing re-render: its generated roadmap block catches up to the board \u2014 51 of 51 pieces done as the completion programme's last items closed \u2014 declared in this change so the landing regeneration re-derives against a current record",
         "issue": "#910"
+      },
+      {
+        "from": 16000,
+        "to": 16337,
+        "reason": "README names the tenth distribution: the gameright-signal table row and the corrected count lines; docs index gains the signal entry",
+        "issue": "#1022"
       }
     ]
   },
@@ -1001,7 +1007,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 124203,
+    "bytes": 121387,
     "raises": [
       {
         "from": 63392,
@@ -1158,12 +1164,6 @@
         "to": 121387,
         "reason": "the offline posture: docs/status.md states the posture at the packet's tool section",
         "issue": "#948"
-      },
-      {
-        "from": 121387,
-        "to": 124203,
-        "reason": "status figures-check: the figures-check section in docs/status.md",
-        "issue": "#1046"
       }
     ]
   },
@@ -1235,19 +1235,25 @@
   },
  {
     "component": "doors",
-    "bytes": 49419,
+    "bytes": 49991,
     "raises": [
       {
         "from": null,
         "to": 49558,
         "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the manuals, guides and doors components' totals banked as first records, judged by the published 0.3.3 build",
         "issue": "#887"
+      },
+      {
+        "from": 49419,
+        "to": 49991,
+        "reason": "README names the tenth distribution: the gameright-signal table row and the corrected count lines; docs index gains the signal entry",
+        "issue": "#1022"
       }
     ]
   },
  {
     "component": "guides",
-    "bytes": 649942,
+    "bytes": 647361,
     "raises": [
       {
         "from": null,
@@ -1335,9 +1341,9 @@
       },
       {
         "from": 647126,
-        "to": 649942,
-        "reason": "status figures-check: the figures-check section in docs/status.md",
-        "issue": "#1046"
+        "to": 647361,
+        "reason": "README names the tenth distribution: the gameright-signal table row and the corrected count lines; docs index gains the signal entry",
+        "issue": "#1022"
       }
     ]
   },
