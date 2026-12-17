@@ -852,7 +852,7 @@ class RefusalTests(unittest.TestCase):
         self.assertEqual(found.fields["error"], "bad-arguments")
         text = "\n".join(found.lines)
         self.assertIn("nobody", text)
-        self.assertIn("grok-bot, grok-build, opencode", text)
+        self.assertIn("grok-bot, grok-build, human-operator, opencode", text)
         self.assertEqual(list(self.root.iterdir()), [])
 
     def test_parameterised_module_without_its_parameter_refused(self):
