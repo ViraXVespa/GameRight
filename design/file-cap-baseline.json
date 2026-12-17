@@ -4579,7 +4579,7 @@
   },
  {
     "path": "packages/gameright-godot/tests/test_prove.py",
-    "bytes": 28866,
+    "bytes": 29159,
     "raises": [
       {
         "from": 25058,
@@ -4592,12 +4592,26 @@
         "to": 28866,
         "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
         "issue": "#873"
+      },
+      {
+        "from": 28866,
+        "to": 29159,
+        "reason": "the #946 witness loop's W4 godot forms: the ship fake in the platform's executable form, plants denominated, the refusal expectation resolved, the case-variant witness denominated",
+        "issue": "#946"
       }
     ]
   },
  {
     "path": "packages/gameright-godot/tests/test_ship.py",
-    "bytes": 46206
+    "bytes": 46290,
+    "raises": [
+      {
+        "from": 46206,
+        "to": 46290,
+        "reason": "the #946 witness loop's W4 godot forms: the ship fake in the platform's executable form, plants denominated, the refusal expectation resolved, the case-variant witness denominated",
+        "issue": "#946"
+      }
+    ]
   },
  {
     "path": "packages/gameright-img/src/gameright/img/img.py",
@@ -6035,7 +6049,7 @@
   },
  {
     "component": "godot",
-    "bytes": 611880,
+    "bytes": 613974,
     "raises": [
       {
         "from": null,
@@ -6060,6 +6074,12 @@
         "to": 611880,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 611880,
+        "to": 613974,
+        "reason": "the #946 witness loop's W4 godot forms: the ship fake in the platform's executable form, plants denominated, the refusal expectation resolved, the case-variant witness denominated",
+        "issue": "#946"
       }
     ]
   },

@@ -18,7 +18,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / 
 from gameright.godot.prove import dupes_check, script_cap, unused_check
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import fixtures  # noqa: E402
+import fixtures
+from fakebin import filesystem_is_case_sensitive  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -584,6 +585,12 @@ class DispatchTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertTrue(lines[-1].startswith("RESULT PASS"))
 
+    @unittest.skipUnless(
+        filesystem_is_case_sensitive(),
+        "the witness plants two names differing only by case; "
+        "this host's filesystem folds case, so the pair cannot "
+        "stand side by side to be caught",
+    )
     def test_failing_check_exits_1(self):
         write(self.tree, "scripts/A.gd", "extends Node\n")
         code, lines = fixtures.run_cli(["prove", "script-cap", "--root", str(self.tree)], self.log_root, lines=True)

@@ -27,7 +27,7 @@ def run_cli(argv, log_root, *, lines: bool = False):
 def write(root: Path, rel: str, text: str) -> None:
     p = root / rel
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(text, encoding="utf-8")
+    p.write_text(text, encoding="utf-8", newline="\n")
 
 
 def dupes_tree(root: Path) -> Path:

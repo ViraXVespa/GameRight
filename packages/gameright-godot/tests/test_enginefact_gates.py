@@ -47,7 +47,7 @@ class NotAProjectTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         found = gd_load(root)
         text = "\n".join(found.lines)
-        self.assertIn(f"No project.godot under {root}.", text)
+        self.assertIn(f"No project.godot under {root.resolve()}.", text)
         self.assertIn("this tree has none to run", text)
         self.assertNotIn("declares engine", text)
 

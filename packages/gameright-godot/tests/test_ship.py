@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
 import fixtures  # noqa: E402
+from fakebin import executable_form  # noqa: E402
 
 from gameright.godot.ship import (
     _version_label,
@@ -415,7 +416,7 @@ def make_project(root: Path, godot_text: str) -> Path:
     exe = root / "fake_godot.py"
     exe.write_text(godot_text, encoding="utf-8")
     exe.chmod(0o755)
-    return exe
+    return executable_form(exe)
 
 
 class ExportTests(TreeCase):
@@ -759,7 +760,7 @@ def make_itch_tree(
     exe = root / "fake_godot.py"
     exe.write_text(godot_text, encoding="utf-8")
     exe.chmod(0o755)
-    return exe
+    return executable_form(exe)
 
 
 class TemplatesCase(TreeCase):
