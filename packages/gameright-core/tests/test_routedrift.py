@@ -72,8 +72,13 @@ class RouteDriftTests(unittest.TestCase):
         self.assertEqual(found.fields["missing"], 0)
         self.assertEqual(found.fields["leftover"], 0)
         # Six surfaces: the AGENTS.md section, two route files,
-        # the setup doc, the frame, the charter.
-        self.assertEqual(found.fields["current"], 6)
+        # the setup doc, the frame, the charter — plus the
+        # grok-build profile's placed skills (issue #947):
+        # every bundled skill serves its local route, so one
+        # placement per bundled skill stands current too.
+        from gameright.core.skills import load_skills
+
+        self.assertEqual(found.fields["current"], 6 + len(load_skills()))
         named = "\n".join(found.lines)
         self.assertIn("protocol/route-local.md", named)
         self.assertIn("protocol/refactorer.md", named)
@@ -222,12 +227,22 @@ class RouteDriftTests(unittest.TestCase):
         routes_yaml.write_text(text, encoding="utf-8")
         found = check_route_drift(self.root)
         self.assertEqual(found.status, "FAIL", found.lines)
-        self.assertEqual(found.fields["leftover"], 2)
+        # The frame and the setup doc — and the profile's
+        # placed skills (issue #947), found by the claim of
+        # origin in their provenance comments.
+        from gameright.core.skills import load_skills
+
+        self.assertEqual(found.fields["leftover"], 2 + len(load_skills()))
         named = "\n".join(found.lines)
         self.assertIn(".grok/config.toml carries the frame", named)
         self.assertIn("the grok-build profile", named)
         self.assertIn(
             "protocol/agent-grok-build-setup.md stands in the tree", named
+        )
+        self.assertIn(
+            ".grok/skills/oversized-files/SKILL.md carries the "
+            "skill placement",
+            named,
         )
 
     def test_a_profiles_route_renders_without_a_routes_entry(self):

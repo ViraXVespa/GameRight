@@ -652,8 +652,20 @@
     ]
   },
  {
+    "path": "docs/routes.md",
+    "bytes": 12994,
+    "raises": [
+      {
+        "from": null,
+        "to": 12994,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
+      }
+    ]
+  },
+ {
     "path": "docs/setup.md",
-    "bytes": 25551,
+    "bytes": 25631,
     "raises": [
       {
         "from": null,
@@ -750,12 +762,18 @@
         "to": 25551,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 25551,
+        "to": 25631,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
  {
     "path": "docs/skills.md",
-    "bytes": 38697,
+    "bytes": 39333,
     "raises": [
       {
         "from": null,
@@ -954,6 +972,12 @@
         "to": 38697,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 38697,
+        "to": 39333,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
@@ -1199,7 +1223,7 @@
   },
  {
     "component": "guides",
-    "bytes": 628526,
+    "bytes": 630465,
     "raises": [
       {
         "from": null,
@@ -1234,6 +1258,12 @@
       {
         "from": 626624,
         "to": 628526,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
+      },
+      {
+        "from": 628526,
+        "to": 630465,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
       }

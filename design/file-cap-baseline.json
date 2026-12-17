@@ -2065,19 +2065,25 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/routedecl.py",
-    "bytes": 11431,
+    "bytes": 15707,
     "raises": [
       {
         "from": null,
         "to": 11431,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 11431,
+        "to": 15707,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/routedrift.py",
-    "bytes": 15104,
+    "bytes": 16496,
     "raises": [
       {
         "from": null,
@@ -2090,12 +2096,18 @@
         "to": 15104,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 15104,
+        "to": 16496,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/routegen.py",
-    "bytes": 41589,
+    "bytes": 44127,
     "raises": [
       {
         "from": null,
@@ -2108,6 +2120,12 @@
         "to": 41589,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 41589,
+        "to": 44127,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
@@ -2227,7 +2245,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 154718,
+    "bytes": 155431,
     "raises": [
       {
         "from": 110355,
@@ -2322,6 +2340,12 @@
       {
         "from": 150221,
         "to": 154718,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
+      },
+      {
+        "from": 154718,
+        "to": 155431,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
       }
@@ -3745,28 +3769,40 @@
   },
  {
     "path": "packages/gameright-core/tests/test_posture.py",
-    "bytes": 10694,
+    "bytes": 10698,
     "raises": [
       {
         "from": null,
         "to": 10694,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 10694,
+        "to": 10698,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
  {
-  "path": "packages/gameright-core/tests/test_routedrift.py",
-  "bytes": 15667,
-  "raises": [
-   {
-    "from": null,
-    "to": 15667,
-    "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
-    "issue": "#557"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_routedrift.py",
+    "bytes": 16324,
+    "raises": [
+      {
+        "from": null,
+        "to": 15667,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
+      },
+      {
+        "from": 15667,
+        "to": 16324,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/tests/test_rulings.py",
     "bytes": 12464,
@@ -3781,7 +3817,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_scenarioprofile.py",
-    "bytes": 20348,
+    "bytes": 20375,
     "raises": [
       {
         "from": null,
@@ -3792,6 +3828,12 @@
       {
         "from": 16438,
         "to": 20348,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
+      },
+      {
+        "from": 20348,
+        "to": 20375,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
       }
@@ -3842,6 +3884,18 @@
         "to": 15107,
         "reason": "the prove triage command's handler, registration, MCP classification and pack pin (issue #728), re-derived on the merged tree after #769 landed",
         "issue": "#728"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_skillplace.py",
+    "bytes": 12438,
+    "raises": [
+      {
+        "from": null,
+        "to": 12438,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
@@ -5939,7 +5993,7 @@
   },
  {
     "component": "core",
-    "bytes": 6666967,
+    "bytes": 6700275,
     "raises": [
       {
         "from": null,
@@ -5986,6 +6040,12 @@
       {
         "from": 4144202,
         "to": 6666967,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
+      },
+      {
+        "from": 6666967,
+        "to": 6700275,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
       }
