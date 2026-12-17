@@ -26,7 +26,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from gameright.core import enginefact
+from gameright.core.registry import GROUP_NAMES, load_registry
 from gameright.core.starter import build_starter
+
+
+def _full_surface() -> bool:
+    groups = {c.group for c in load_registry().commands()}
+    return set(GROUP_NAMES) <= groups
+
+
+requires_full_surface = unittest.skipUnless(
+    _full_surface(), "needs every toolset installed (full-install job)"
+)
 
 
 def make_tree(files: dict[str, str]) -> tuple[tempfile.TemporaryDirectory, Path]:
@@ -108,6 +119,7 @@ class TreeEngineTests(unittest.TestCase):
 
 
 class StarterTests(unittest.TestCase):
+    @requires_full_surface
     def test_named_engine_is_recorded(self):
         tmp, root = make_tree({})
         self.addCleanup(tmp.cleanup)
@@ -119,6 +131,7 @@ class StarterTests(unittest.TestCase):
         self.assertIn("## Engine", notes)
         self.assertIn("- Engine: `other`", notes)
 
+    @requires_full_surface
     def test_no_engine_records_no_block(self):
         tmp, root = make_tree({})
         self.addCleanup(tmp.cleanup)
@@ -136,6 +149,7 @@ class StarterTests(unittest.TestCase):
         self.assertIn("not a denominated engine", "\n".join(found.lines))
         self.assertFalse((root / "SETUP_NOTES.md").exists())
 
+    @requires_full_surface
     def test_recorded_engine_stands_and_changes(self):
         tmp, root = make_tree({})
         self.addCleanup(tmp.cleanup)
@@ -150,6 +164,7 @@ class StarterTests(unittest.TestCase):
             "\n".join(found.lines),
         )
 
+    @requires_full_surface
     def test_engine_composes_with_scenario(self):
         tmp, root = make_tree({})
         self.addCleanup(tmp.cleanup)
