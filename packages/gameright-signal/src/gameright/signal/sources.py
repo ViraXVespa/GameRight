@@ -119,6 +119,10 @@ class WorkerRecord:
     # started/finished emission it already sends — never written
     # by anyone else on the worker's behalf.
     line: str = ""
+    # The worker's work label (#951): its own words for the work
+    # in its hands, carried on its started emission. The board
+    # denominates the worker's name from it where it stands.
+    label: str = ""
 
     def record_dict(self) -> dict:
         return asdict(self)
