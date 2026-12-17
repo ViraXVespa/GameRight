@@ -440,6 +440,7 @@ class PostureTests(unittest.TestCase):
         self.assertIsNotNone(problem)
         self.assertIn("yes", problem)
 
+    @requires_full_surface
     def test_starter_records_and_changes_the_posture(self):
         tmp, root = make_tree({})
         self.addCleanup(tmp.cleanup)
