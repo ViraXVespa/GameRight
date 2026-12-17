@@ -95,6 +95,9 @@ WORK_STEP_CLASSES = {
     "gameright prove script-cap --root": 30,
     "gameright prove prove": 60,  # selects from the diff, then runs the selected checks
     "gameright prove affected-tests --help": 5,  # the affected-tests job's carry probe (issue #902): one --help against the installed build
+    "$ImageVersion": 5,  # the affected-tests job's apt-cache key step (issue #907): names the runner image the cache key reads
+    "godotengine/godot/releases": 60,  # the affected-tests job's Godot provisioning (issue #907): the pinned release fetch, checksum-verified
+    "apt-get install": 120,  # the affected-tests job's declared-deps provisioning (issue #907): apt update plus the derived package set
     "gameright prove affected-tests --root": 600,  # selects from the diff, then runs the selected tests themselves
     "gameright.core.cisetup autorender": 60,  # renders, then a git commit/push
     "prove-tree-venv": 600,  # the prove job's registry-divergence fallback (issue #502): a venv build, a full tree install, then the umbrella again

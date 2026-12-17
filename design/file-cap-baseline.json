@@ -102,6 +102,18 @@
     ]
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/cideviations.py",
+    "bytes": 19483,
+    "raises": [
+      {
+        "from": null,
+        "to": 19483,
+        "reason": "Issue #846: the declared-deviation mechanism \u2014 the new cideviations module (the declaration read, the workflow block machinery, the deviated judgement) and its witness suite are the fix itself, and cisetup grows by the check's integration",
+        "issue": "#846"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/ciform.py",
     "bytes": 14470,
     "raises": [
@@ -132,8 +144,20 @@
     ]
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/ciprovision.py",
+    "bytes": 15394,
+    "raises": [
+      {
+        "from": null,
+        "to": 15394,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 104815,
+    "bytes": 101757,
     "raises": [
       {
         "from": 36981,
@@ -275,9 +299,9 @@
       },
       {
         "from": 100275,
-        "to": 104815,
-        "reason": "Issue #837: the claims-sweep pair \u2014 the new statusclaimssweep module at family size, the sweep's wiring through statusclaims/statusactive/definitions/mcp/cisetup/ciworkflow, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth (federation/cli/scripture pins, the prove botstatus budget comment)",
-        "issue": "#837"
+        "to": 101757,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
       }
     ]
   },
@@ -301,7 +325,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 57903,
+    "bytes": 58943,
     "raises": [
       {
         "from": 10995,
@@ -419,15 +443,15 @@
       },
       {
         "from": 56704,
-        "to": 57903,
-        "reason": "Issue #837: the claims-sweep pair \u2014 the new statusclaimssweep module at family size, the sweep's wiring through statusclaims/statusactive/definitions/mcp/cisetup/ciworkflow, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth (federation/cli/scripture pins, the prove botstatus budget comment)",
-        "issue": "#837"
+        "to": 58943,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 98345,
+    "bytes": 96033,
     "raises": [
       {
         "from": 35011,
@@ -734,12 +758,6 @@
         "to": 96033,
         "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
         "issue": "#838"
-      },
-      {
-        "from": 96033,
-        "to": 98345,
-        "reason": "Issue #837: the claims-sweep pair \u2014 the new statusclaimssweep module at family size, the sweep's wiring through statusclaims/statusactive/definitions/mcp/cisetup/ciworkflow, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth (federation/cli/scripture pins, the prove botstatus budget comment)",
-        "issue": "#837"
       }
     ]
   },
@@ -913,7 +931,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 37977,
+    "bytes": 37809,
     "raises": [
       {
         "from": 31698,
@@ -1172,12 +1190,6 @@
         "to": 37809,
         "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
-      },
-      {
-        "from": 37809,
-        "to": 37977,
-        "reason": "Issue #837: the claims-sweep pair \u2014 the new statusclaimssweep module at family size, the sweep's wiring through statusclaims/statusactive/definitions/mcp/cisetup/ciworkflow, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth (federation/cli/scripture pins, the prove botstatus budget comment)",
-        "issue": "#837"
       }
     ]
   },
@@ -1386,23 +1398,17 @@
     ]
   },
  {
-    "path": "packages/gameright-core/src/gameright/core/statusactive.py",
-    "bytes": 23644,
-    "raises": [
-      {
-        "from": 21896,
-        "to": 22120,
-        "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
-        "issue": "#681"
-      },
-      {
-        "from": 22120,
-        "to": 23644,
-        "reason": "Issue #837: the claims-sweep pair \u2014 the new statusclaimssweep module at family size, the sweep's wiring through statusclaims/statusactive/definitions/mcp/cisetup/ciworkflow, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth (federation/cli/scripture pins, the prove botstatus budget comment)",
-        "issue": "#837"
-      }
-    ]
-  },
+  "path": "packages/gameright-core/src/gameright/core/statusactive.py",
+  "bytes": 22120,
+  "raises": [
+   {
+    "from": 21896,
+    "to": 22120,
+    "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
+    "issue": "#681"
+   }
+  ]
+ },
  {
   "path": "packages/gameright-core/src/gameright/core/statusbullets.py",
   "bytes": 23116,
@@ -1416,41 +1422,23 @@
   ]
  },
  {
-    "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
-    "bytes": 40485,
-    "raises": [
-      {
-        "from": 28601,
-        "to": 31051,
-        "reason": "issue #680: the per-repo claims mode \u2014 config parsing in statuspacket.py, the ledger's off handling in statusclaims.py, and its tests",
-        "issue": "#680"
-      },
-      {
-        "from": 31051,
-        "to": 39398,
-        "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
-        "issue": "#681"
-      },
-      {
-        "from": 39398,
-        "to": 40485,
-        "reason": "Issue #837: the claims-sweep pair \u2014 the new statusclaimssweep module at family size, the sweep's wiring through statusclaims/statusactive/definitions/mcp/cisetup/ciworkflow, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth (federation/cli/scripture pins, the prove botstatus budget comment)",
-        "issue": "#837"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/src/gameright/core/statusclaimssweep.py",
-    "bytes": 31062,
-    "raises": [
-      {
-        "from": null,
-        "to": 31062,
-        "reason": "Issue #837: the claims-sweep pair \u2014 the new statusclaimssweep module at family size, the sweep's wiring through statusclaims/statusactive/definitions/mcp/cisetup/ciworkflow, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth (federation/cli/scripture pins, the prove botstatus budget comment)",
-        "issue": "#837"
-      }
-    ]
-  },
+  "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
+  "bytes": 39398,
+  "raises": [
+   {
+    "from": 28601,
+    "to": 31051,
+    "reason": "issue #680: the per-repo claims mode \u2014 config parsing in statuspacket.py, the ledger's off handling in statusclaims.py, and its tests",
+    "issue": "#680"
+   },
+   {
+    "from": 31051,
+    "to": 39398,
+    "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
+    "issue": "#681"
+   }
+  ]
+ },
  {
     "path": "packages/gameright-core/src/gameright/core/statusdecisions.py",
     "bytes": 56536
@@ -1545,7 +1533,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 140234,
+    "bytes": 139484,
     "raises": [
       {
         "from": 98532,
@@ -1648,12 +1636,6 @@
         "to": 139484,
         "reason": "the run stamp (issue #875): the stamp, its probes and reuse in statuspacket.py, its witnesses in test_statuspacket.py, and the manual's stamp paragraph in docs/status.md",
         "issue": "#875"
-      },
-      {
-        "from": 139484,
-        "to": 140234,
-        "reason": "Issue #837: the claims-sweep pair \u2014 the new statusclaimssweep module at family size, the sweep's wiring through statusclaims/statusactive/definitions/mcp/cisetup/ciworkflow, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth (federation/cli/scripture pins, the prove botstatus budget comment)",
-        "issue": "#837"
       }
     ]
   },
@@ -1917,7 +1899,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_autorender_run.py",
-    "bytes": 24446,
+    "bytes": 24956,
     "raises": [
       {
         "from": null,
@@ -1966,6 +1948,12 @@
         "to": 24930,
         "reason": "the workflows run tests re-pinned to core-native surfaces (issue #738)",
         "issue": "#738"
+      },
+      {
+        "from": 24446,
+        "to": 24956,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
       }
     ]
   },
@@ -2084,6 +2072,18 @@
     ]
   },
  {
+    "path": "packages/gameright-core/tests/test_cideviations.py",
+    "bytes": 15541,
+    "raises": [
+      {
+        "from": null,
+        "to": 15541,
+        "reason": "Issue #846: the declared-deviation mechanism \u2014 the new cideviations module (the declaration read, the workflow block machinery, the deviated judgement) and its witness suite are the fix itself, and cisetup grows by the check's integration",
+        "issue": "#846"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/tests/test_ciform.py",
     "bytes": 29360,
     "raises": [
@@ -2114,8 +2114,20 @@
     ]
   },
  {
+    "path": "packages/gameright-core/tests/test_ciprovision.py",
+    "bytes": 17879,
+    "raises": [
+      {
+        "from": null,
+        "to": 17879,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 50411,
+    "bytes": 50752,
     "raises": [
       {
         "from": 34002,
@@ -2158,6 +2170,12 @@
         "to": 50411,
         "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
+      },
+      {
+        "from": 50411,
+        "to": 50752,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
       }
     ]
   },
@@ -2181,40 +2199,52 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup_carry.py",
-    "bytes": 14532,
+    "bytes": 14708,
     "raises": [
       {
         "from": null,
         "to": 14532,
         "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
         "issue": "#902"
+      },
+      {
+        "from": 14532,
+        "to": 14708,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
       }
     ]
   },
  {
-    "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 13784,
+    "path": "packages/gameright-core/tests/test_cisetup_steps.py",
+    "bytes": 10185,
     "raises": [
       {
-        "from": 13633,
-        "to": 13641,
-        "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
-        "issue": "#552"
-      },
-      {
-        "from": 13641,
-        "to": 13650,
-        "reason": "the watch group (#616) registers its six commands in definitions.py, classifies them in mcp.py's ACCESS table, and pins the grown core surface in test_cli.py and test_federation.py; re-banked after the #635 merge took main's re-derived baseline",
-        "issue": "#616"
-      },
-      {
-        "from": 13650,
-        "to": 13784,
-        "reason": "Issue #837: the claims-sweep pair \u2014 the new statusclaimssweep module at family size, the sweep's wiring through statusclaims/statusactive/definitions/mcp/cisetup/ciworkflow, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth (federation/cli/scripture pins, the prove botstatus budget comment)",
-        "issue": "#837"
+        "from": null,
+        "to": 10185,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
       }
     ]
   },
+ {
+  "path": "packages/gameright-core/tests/test_cli.py",
+  "bytes": 13650,
+  "raises": [
+   {
+    "from": 13633,
+    "to": 13641,
+    "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
+    "issue": "#552"
+   },
+   {
+    "from": 13641,
+    "to": 13650,
+    "reason": "the watch group (#616) registers its six commands in definitions.py, classifies them in mcp.py's ACCESS table, and pins the grown core surface in test_cli.py and test_federation.py; re-banked after the #635 merge took main's re-derived baseline",
+    "issue": "#616"
+   }
+  ]
+ },
  {
     "path": "packages/gameright-core/tests/test_deps.py",
     "bytes": 36842,
@@ -2235,7 +2265,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 13815,
+    "bytes": 13723,
     "raises": [
       {
         "from": 12127,
@@ -2404,12 +2434,6 @@
         "to": 13723,
         "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
         "issue": "#838"
-      },
-      {
-        "from": 13723,
-        "to": 13815,
-        "reason": "Issue #837: the claims-sweep pair \u2014 the new statusclaimssweep module at family size, the sweep's wiring through statusclaims/statusactive/definitions/mcp/cisetup/ciworkflow, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth (federation/cli/scripture pins, the prove botstatus budget comment)",
-        "issue": "#837"
       }
     ]
   },
@@ -2804,18 +2828,6 @@
   ]
  },
  {
-    "path": "packages/gameright-core/tests/test_statusclaimssweep.py",
-    "bytes": 19599,
-    "raises": [
-      {
-        "from": null,
-        "to": 19599,
-        "reason": "Issue #837: the claims-sweep pair \u2014 the new statusclaimssweep module at family size, the sweep's wiring through statusclaims/statusactive/definitions/mcp/cisetup/ciworkflow, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth (federation/cli/scripture pins, the prove botstatus budget comment)",
-        "issue": "#837"
-      }
-    ]
-  },
- {
     "path": "packages/gameright-core/tests/test_statusdecisions.py",
     "bytes": 21492
   },
@@ -3048,29 +3060,23 @@
     "bytes": 17430
   },
  {
-    "path": "packages/gameright-core/tests/test_statusscripture.py",
-    "bytes": 12282,
-    "raises": [
-      {
-        "from": null,
-        "to": 11262,
-        "reason": "issue #675 adds the scripture-check command: the new module and its tests enter the record, and the registration, about-budget ledger and MCP classification grow their standing files",
-        "issue": "#675"
-      },
-      {
-        "from": 11262,
-        "to": 12057,
-        "reason": "issue #675 adds the scripture-check command: the new module and its tests enter the record, and the registration, about-budget ledger and MCP classification grow their standing files",
-        "issue": "#675"
-      },
-      {
-        "from": 12055,
-        "to": 12282,
-        "reason": "Issue #837: the claims-sweep pair \u2014 the new statusclaimssweep module at family size, the sweep's wiring through statusclaims/statusactive/definitions/mcp/cisetup/ciworkflow, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth (federation/cli/scripture pins, the prove botstatus budget comment)",
-        "issue": "#837"
-      }
-    ]
-  },
+  "path": "packages/gameright-core/tests/test_statusscripture.py",
+  "bytes": 12055,
+  "raises": [
+   {
+    "from": null,
+    "to": 11262,
+    "reason": "issue #675 adds the scripture-check command: the new module and its tests enter the record, and the registration, about-budget ledger and MCP classification grow their standing files",
+    "issue": "#675"
+   },
+   {
+    "from": 11262,
+    "to": 12057,
+    "reason": "issue #675 adds the scripture-check command: the new module and its tests enter the record, and the registration, about-budget ledger and MCP classification grow their standing files",
+    "issue": "#675"
+   }
+  ]
+ },
  {
     "path": "packages/gameright-core/tests/test_statussignal.py",
     "bytes": 12857
@@ -3855,7 +3861,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/botstatus.py",
-    "bytes": 38496,
+    "bytes": 38408,
     "raises": [
       {
         "from": 31198,
@@ -3868,12 +3874,6 @@
         "to": 38408,
         "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
         "issue": "#748"
-      },
-      {
-        "from": 38408,
-        "to": 38496,
-        "reason": "Issue #837: the claims-sweep pair \u2014 the new statusclaimssweep module at family size, the sweep's wiring through statusclaims/statusactive/definitions/mcp/cisetup/ciworkflow, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth (federation/cli/scripture pins, the prove botstatus budget comment)",
-        "issue": "#837"
       }
     ]
   },

@@ -112,6 +112,13 @@ on the tree never gets a job:
   one for every published-form job whose command is a
   prove subcommand, from the job's own command — the
   plain jobs' checks carry theirs on the same terms.
+  The job also carries the provisioning (issue #907):
+  it is the one generated job that runs the tree's own
+  suites, so the generator derives provisioning steps
+  from the tree's deps aggregate (ciprovision) — the
+  declared external programs a stock runner lacks, stood
+  up before the selection runs — where every other job
+  judges with the gameright install alone.
 
 A routes.yaml that is present but unreadable, or a code_roots /
 file_types declaration the readers refuse, is a problem in plain
@@ -131,6 +138,23 @@ is emitted as text — core is stdlib-only, and generation needs
 no YAML parser. Other CI systems get no generator: docs/setup.md
 lists the raw commands the workflow runs, so GitLab/Jenkins
 users wire the same checks by hand.
+
+The drift read judges against the render *as deviated*
+(issue #846): a tree may record its deviations from the
+generated workflows in ``design/ci-deviations.toml`` —
+jobs removed from, or added to, a generated file, each
+with its reason — and ``--check`` then judges the pair
+against the declared state, naming the declarations in
+effect on a passing read. A declaration that stops
+matching its record (the render no longer emits the
+removed job; the added job now comes from the generator;
+the deviation is not in effect in the file) is itself a
+named finding, and a declaration file that cannot be
+read refuses the read in plain words. The declaration,
+its judgement and the workflow-text block machinery live
+in :mod:`gameright.core.cideviations`; generation still
+renders the undeviated pair, and the write paths here
+are unchanged.
 
 ``--auto-render`` generates a second, separate workflow beside
 the checks (issue #127): the checks only *detect* stale generated
@@ -252,6 +276,12 @@ import tempfile
 from pathlib import Path
 
 from . import __version__, contract
+from .cideviations import (
+    DECLARATIONS_REL,
+    judge_workflow,
+    read_deviations,
+    unchecked_deviations,
+)
 from .ciform import CiForm, CoupledForm, HomeForm, detect_ci_form
 from .ciworkflow import (
     NO_JOB_SURFACES,
@@ -268,6 +298,11 @@ from .ciworkflow import (
 )
 from . import generate, scenarioprofile
 from .agentroutes import RouteError
+from .ciprovision import (
+    provisioning_field,
+    provisioning_note,
+    read_provisioning,
+)
 from .found import Found, _git, _missing_root, _root, _subset_scan_problem, _walk, code_roots, file_types, parse_routes, read_routes
 from .routedecl import declared_routes
 
@@ -802,6 +837,10 @@ def regenerate_workflows(root: Path) -> Found:
     for problem in change_problems:
         if problem not in problems:
             problems.append(problem)
+    provisioning, provisioning_problems = read_provisioning(root)
+    for problem in provisioning_problems:
+        if problem not in problems:
+            problems.append(problem)
     if problems:
         lines = [
             "The tree's check surfaces could not be read, so no "
@@ -815,7 +854,7 @@ def regenerate_workflows(root: Path) -> Found:
             fields={"error": "surfaces-unreadable", "surfaces": 0},
         )
     expected = [
-        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases)),
+        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, provisioning)),
     ]
     if (root / AUTORENDER_WORKFLOW_REL).is_file():
         expected.append(
@@ -851,6 +890,7 @@ def regenerate_workflows(root: Path) -> Found:
         "change_bases": ",".join(
             f"{key}={change_bases[key]}" for key in sorted(change_bases)
         ),
+        "provisioning": provisioning_field(provisioning),
         "version": __version__,
         "changed": 0,
     }
@@ -1253,6 +1293,10 @@ def build_ci(
     for problem in change_problems:
         if problem not in problems:
             problems.append(problem)
+    provisioning, provisioning_problems = read_provisioning(root)
+    for problem in provisioning_problems:
+        if problem not in problems:
+            problems.append(problem)
     if problems:
         lines = [
             "The tree's check surfaces could not be read, so no workflow "
@@ -1388,6 +1432,7 @@ def build_ci(
         "change_bases": ",".join(
             f"{key}={change_bases[key]}" for key in sorted(change_bases)
         ),
+        "provisioning": provisioning_field(provisioning),
         "jobs": len(job_surfaces(surfaces, form)),
         "version": __version__,
         "changed": 0,
@@ -1395,7 +1440,7 @@ def build_ci(
 
     # (rel, fresh text, existing text) for each file this run manages.
     managed: list[tuple[str, str, str | None]] = [
-        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases), _read_existing(root / WORKFLOW_REL))
+        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, provisioning), _read_existing(root / WORKFLOW_REL))
     ]
     if auto_render and renderable:
         managed.append(
@@ -1432,7 +1477,7 @@ def build_ci(
         )
 
     if check:
-        return _check_ci(root, managed, auto_render, renderable, fields, form)
+        return _check_ci(root, managed, auto_render, renderable, fields, form, provisioning)
 
     differing = [rel for rel, text, existing in managed if existing is not None and existing != text]
     if differing and not force:
@@ -1488,6 +1533,10 @@ def build_ci(
             lines.append(WORKFLOWS_NOTE)
         if "pr-sweep" in surfaces:
             lines.append(PR_SWEEP_NOTE)
+        if "affected-tests" in surfaces:
+            note = provisioning_note(provisioning)
+            if note:
+                lines.append(note)
         lines += _unwired_notes(surfaces, form)
         lines += _form_notes(form, gated)
         return Found(lines=lines, status="PASS", fields=fields)
@@ -1548,6 +1597,10 @@ def build_ci(
                 lines.append(BASELINES_NOTE)
             if "workflows" in surfaces:
                 lines.append(WORKFLOWS_NOTE)
+            if "affected-tests" in surfaces:
+                note = provisioning_note(provisioning)
+                if note:
+                    lines.append(note)
             lines += _unwired_notes(surfaces, form)
             lines += _form_notes(form, gated)
         elif rel == SWEEP_WORKFLOW_REL:
@@ -1613,6 +1666,7 @@ def _check_ci(
     renderable: list[str],
     fields: dict,
     form: CiForm = None,
+    provisioning=None,
 ) -> Found:
     """The drift read for ``build_ci``: every managed file, reported."""
     checks = list(managed)
@@ -1631,8 +1685,31 @@ def _check_ci(
             else:
                 checks.append((AUTORENDER_WORKFLOW_REL, "", existing))
 
+    deviations, deviation_problems = read_deviations(root)
+    if deviation_problems:
+        lines = [
+            f"The tree's declared CI deviations "
+            f"({DECLARATIONS_REL}) could not be read, so the "
+            "drift read cannot judge against them:"
+        ]
+        lines += [f"  problem: {problem}" for problem in deviation_problems]
+        lines.append(
+            "Fix the declaration named above, then run the "
+            "check again. Nothing was written."
+        )
+        return Found(
+            lines=lines,
+            status="FAIL",
+            fields={**fields, "error": "deviations-unreadable"},
+        )
+    by_file: dict[str, list] = {}
+    for deviation in deviations:
+        by_file.setdefault(deviation.file, []).append(deviation)
+
     lines: list[str] = []
     error: str | None = None
+    checked_files: set[str] = set()
+    in_effect_all: list = []
     for rel, text, existing in checks:
         if existing is None:
             lines.append(f"No workflow at {rel} under {root}.")
@@ -1659,11 +1736,21 @@ def _check_ci(
                 "Nothing was written."
             )
             error = error or "autorender-stale"
+        elif by_file.get(rel):
+            judgement = judge_workflow(
+                rel, text, existing, by_file[rel], __version__
+            )
+            lines += judgement.lines
+            if judgement.error:
+                error = error or judgement.error
+            in_effect_all += judgement.in_effect
+            checked_files.add(rel)
         elif existing == text:
             lines.append(
                 f"{rel} is what this tree and gameright "
                 f"{__version__} would generate — no drift."
             )
+            checked_files.add(rel)
         else:
             lines.append(
                 f"{rel} differs from what this tree and "
@@ -1683,6 +1770,11 @@ def _check_ci(
                 if rel == SWEEP_WORKFLOW_REL
                 else "autorender-stale"
             )
+            checked_files.add(rel)
+    unchecked = unchecked_deviations(deviations, checked_files)
+    if unchecked:
+        lines += unchecked
+        error = error or "deviation-stale"
     if auto_render and not renderable:
         lines.append(
             "Auto-render: this tree carries no surface with a render "
@@ -1700,6 +1792,10 @@ def _check_ci(
         lines.append(WORKFLOWS_NOTE)
     if "pr-sweep" in fields["surfaces"].split(","):
         lines.append(PR_SWEEP_NOTE)
+    if "affected-tests" in fields["surfaces"].split(","):
+        note = provisioning_note(provisioning)
+        if note:
+            lines.append(note)
     if "claims-sweep" in fields["surfaces"].split(","):
         lines.append(CLAIMS_SWEEP_NOTE)
     lines += _unwired_notes(fields["surfaces"].split(","), form)
@@ -1707,6 +1803,13 @@ def _check_ci(
     lines += _form_notes(
         form, gated_field.split(",") if gated_field else []
     )
+    if in_effect_all:
+        fields = {
+            **fields,
+            "deviations": ",".join(
+                f"{d.file}:{d.job}:{d.action}" for d in in_effect_all
+            ),
+        }
     if error:
         return Found(lines=lines, status="FAIL", fields={**fields, "error": error})
     return Found(lines=lines, status="PASS", fields=fields)
