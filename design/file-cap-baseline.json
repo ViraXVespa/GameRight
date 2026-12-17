@@ -5724,6 +5724,18 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/conventions.py",
+    "bytes": 10455,
+    "raises": [
+      {
+        "from": null,
+        "to": 10455,
+        "reason": "GR #971: the successor parser's cure \u2014 a prose mention no longer manufactures a successor record, and the keyed Successor declaration line is read as the declaration text; conventions.py crosses the per-file cap on that substance, and the signal component grows by the cure and its drill/conventions tests",
+        "issue": "#971"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py",
     "bytes": 27042,
     "raises": [
@@ -6265,7 +6277,7 @@
   },
  {
     "component": "signal",
-    "bytes": 440826,
+    "bytes": 443725,
     "raises": [
       {
         "from": null,
@@ -6296,6 +6308,12 @@
         "to": 440826,
         "reason": "The worker's face and the board's top and bottom (issue #951): the label field through the envelope, sources and adapters; the page's rework in the generator (the bottom strip, the worker face, d3-hierarchy layout) with its vendored library; the vocabulary documentation's label paragraph",
         "issue": "#951"
+      },
+      {
+        "from": 440826,
+        "to": 443725,
+        "reason": "GR #971: the successor parser's cure \u2014 a prose mention no longer manufactures a successor record, and the keyed Successor declaration line is read as the declaration text; conventions.py crosses the per-file cap on that substance, and the signal component grows by the cure and its drill/conventions tests",
+        "issue": "#971"
       }
     ]
   }

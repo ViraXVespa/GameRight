@@ -65,6 +65,21 @@ class ConventionsTests(unittest.TestCase):
         bare = parse_successor("- **Successor:** file the follow-up issue")
         assert bare is not None and not bare.complete  # no trigger, no owner: a finding
         assert parse_successor("nothing declared here") is None
+        # The word in prose is not a declaration (#971): a claim
+        # whose expected movement merely mentions a successor
+        # carries no successor record.
+        assert parse_successor(
+            "- **Expected next movement:** the successor seat's staging readied"
+        ) is None
+        # The keyed form — the declaration as its own field's
+        # value, the house's written form on real faces — parses,
+        # its trigger read from the declaration text.
+        keyed = parse_successor(
+            "- **Successor declaration (§4.2):** on-finish → the follow-up issue opens"
+        )
+        assert keyed is not None and not keyed.terminal
+        assert keyed.trigger == "on-finish" and "follow-up issue" in keyed.target
+        assert not keyed.complete  # no owner named: a finding
 
     def test_parse_proof_completeness(self):
         proof = parse_proof(

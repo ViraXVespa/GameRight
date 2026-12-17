@@ -29,6 +29,18 @@ CLAIM_B = """## Claim record (§4.1)
 - **GUIP step:** Prove
 """
 
+# The HQ seat's claim carries no successor declaration; its
+# expected movement mentions a successor in prose only — the
+# shape that rendered the dangling "successor:  ()" line in the
+# live drill (#971).
+CLAIM_HQ = """## Claim record (§4.1)
+- **Claimant:** HQ seat
+- **Claimed at:** 2026-12-17 06:00 CST
+- **Expected next movement:** the successor seat's staging readied for the handover
+- **By when:** 2026-12-17 11:00 CST
+- **GUIP step:** Gather
+"""
+
 QUESTION = """## Decision packet
 - **Question:** Which store backs the journal?
 - **Options:** SQLite; JSONL
@@ -57,6 +69,9 @@ class HandoverDrillTests(unittest.TestCase):
         world.gh.add_issue(IssueRecord(repo=R, number=102, title="adapter work", state="open",
                                        labels=("claimed",)))
         world.gh.add_comment(R, 102, "desk-b", CLAIM_B)
+        world.gh.add_issue(IssueRecord(repo=R, number=104, title="staging read", state="open",
+                                       labels=("claimed",)))
+        world.gh.add_comment(R, 104, "hq", CLAIM_HQ)
         world.gh.add_issue(IssueRecord(repo=R, number=103, title="the store question", state="open"))
         world.gh.add_comment(R, 103, "desk-a", QUESTION)
         world.gh.add_pr(PRRecord(repo=R, number=120, title="the adapter PR", state="open",
@@ -72,6 +87,12 @@ class HandoverDrillTests(unittest.TestCase):
         # Seat B: its claim and its declared next movement.
         assert "#102" in brief and "CI green on the adapter PR" in brief
         assert "claimed by Desk B" in brief
+        # The HQ seat: its claim, its holder, its next movement —
+        # and no successor line: its face declares none, a prose
+        # mention is not a declaration (#971).
+        assert "#104" in brief and "the successor seat's staging readied" in brief
+        assert "claimed by HQ seat" in brief
+        assert "  - successor:" not in brief and "successor:  ()" not in brief
         # The in-flight PR, the held gate, the pending question — all
         # positions a fresh seat must start from, from records alone.
         assert "#120" in brief and "the adapter PR" in brief
