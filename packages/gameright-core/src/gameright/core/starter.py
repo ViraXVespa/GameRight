@@ -179,11 +179,20 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
-from . import cisetup, enginefact, platformfact, routegen, scenarioprofile
+from . import (
+    cisetup,
+    enginefact,
+    platformfact,
+    routegen,
+    scenarioprofile,
+    skillplace,
+)
 from .agentroutes import PRESETS, RouteError
 from .found import Found, _missing_root, _rel, _root, _tree_root_from, read_routes
 from .registry import load_registry
 from .routedecl import Profile, Route, declared_routes
+from .skillplace import PlacementError
+from .skills import SkillError
 
 # The commands the starter orchestrates: the roadmap and task
 # generators. Without them the starter cannot keep its
@@ -1898,7 +1907,13 @@ def _route_files(plan: _Plan) -> dict[str, str]:
     incorporation path a profile declares. All rendered from
     the declaration by routegen, in the starter's doc shapes —
     the declaration is the one source, so a re-render from the
-    same declaration is the same files."""
+    same declaration is the same files.
+
+    A profile that declares a skills placement (issue #947)
+    adds its placed skills to the set, rendered by skillplace
+    from the bundled store: one SKILL.md per bundled skill
+    serving the placement's route, in that agent's native
+    form, under the profile's declared skills directory."""
     files: dict[str, str] = {}
     for route in plan.routes:
         riders = [p for p in plan.profiles if p.route == route.name]
@@ -1920,6 +1935,7 @@ def _route_files(plan: _Plan) -> dict[str, str]:
                 title, read_when, body
             )
         files.update(routegen.incorporation_files(profile))
+    files.update(skillplace.all_placements(plan.profiles))
     return files
 
 
@@ -2845,7 +2861,14 @@ def build_starter(root, *, topic: str = "first-topic",
 
     authored = _core_files(plan)
     authored.update(_module_files(plan))
-    route_files = _route_files(plan)
+    try:
+        route_files = _route_files(plan)
+    except (SkillError, PlacementError) as exc:
+        return fail(
+            "skills-placement",
+            f"The bundled skills cannot be placed for the "
+            f"declared profiles: {exc} Nothing was written.",
+        )
     managed = {AGENTS_REL, README_REL, CHANGELOG_README_REL, SETUP_NOTES_REL}
     collisions = sorted(
         rel for rel in route_files if rel in authored or rel in managed
