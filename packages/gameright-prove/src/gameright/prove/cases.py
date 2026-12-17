@@ -18,6 +18,7 @@ over wholesale. Stdlib only, like the rest of the family.
 from __future__ import annotations
 
 import re
+import shlex
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -155,9 +156,13 @@ def _run_form(case_id: str, raw: object) -> tuple[str, str, str]:
     """(run, run_kind, problem): what a case's run names. A
     registered prove check name is the check; anything carrying
     the shape of a command line (arguments, a path, a file name)
-    is the project's own command; a bare word that is neither
-    is refused — it is a check name misspelled or a command
-    half-written, and guessing which would run the wrong thing."""
+    is the project's own command — and a command form is split
+    here, once, the way the executor will split it (shlex,
+    POSIX quoting), so a command whose quoting does not close
+    is refused at declaration rather than failed at run time
+    (issue #925); a bare word that is neither is refused — it
+    is a check name misspelled or a command half-written, and
+    guessing which would run the wrong thing."""
     if not isinstance(raw, str) or not raw.strip():
         return "", "", (
             f"{PROVE_CASES_FILE}: case {case_id!r} sets run to "
@@ -170,6 +175,19 @@ def _run_form(case_id: str, raw: object) -> tuple[str, str, str]:
         return run, "check", ""
     first = run.split()[0]
     if len(run.split()) > 1 or "/" in run or "." in first:
+        try:
+            shlex.split(run)
+        except ValueError as exc:
+            return "", "", (
+                f"{PROVE_CASES_FILE}: case {case_id!r} sets run to "
+                f"{run!r}, whose quoting does not close ({exc}) — "
+                "a command is split the way a shell splits it "
+                "(POSIX quoting: a quoted stretch is one argument), "
+                "and a command that does not split is refused here, "
+                "at declaration, rather than failed at run time; "
+                "close the quote, or write the command so its "
+                "arguments need no quoting"
+            )
         return run, "command", ""
     return "", "", (
         f"{PROVE_CASES_FILE}: case {case_id!r} sets run to "
