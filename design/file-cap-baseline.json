@@ -5493,7 +5493,7 @@
   },
  {
     "path": "packages/gameright-prove/tests/test_file_cap.py",
-    "bytes": 80392,
+    "bytes": 81094,
     "raises": [
       {
         "from": 59172,
@@ -5524,6 +5524,12 @@
         "to": 80392,
         "reason": "issue #924's cure: size-baseline entries are judged and banked against measured sizes; the growth is the fix and its witnesses",
         "issue": "#924"
+      },
+      {
+        "from": 80392,
+        "to": 81094,
+        "reason": "the #946 witness loop's W2b forms: the docs-size plants take the denominated byte form, the case-variant witness denominated by its filesystem precondition",
+        "issue": "#946"
       }
     ]
   },
@@ -5545,7 +5551,7 @@
   },
  {
     "path": "packages/gameright-prove/tests/test_prove.py",
-    "bytes": 129988,
+    "bytes": 130002,
     "raises": [
       {
         "from": 105595,
@@ -5600,6 +5606,12 @@
         "to": 129988,
         "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
+      },
+      {
+        "from": 129988,
+        "to": 130002,
+        "reason": "the #946 witness loop's W2b forms: the docs-size plants take the denominated byte form, the case-variant witness denominated by its filesystem precondition",
+        "issue": "#946"
       }
     ]
   },
@@ -6031,7 +6043,7 @@
   },
  {
     "component": "prove",
-    "bytes": 1162347,
+    "bytes": 1163063,
     "raises": [
       {
         "from": null,
@@ -6073,6 +6085,12 @@
         "from": 1161725,
         "to": 1162347,
         "reason": "the #946 witness loop's W2 case forms: the prove case fixtures declare the interpreter single-quoted, the grammar witnesses write it escaped",
+        "issue": "#946"
+      },
+      {
+        "from": 1162347,
+        "to": 1163063,
+        "reason": "the #946 witness loop's W2b forms: the docs-size plants take the denominated byte form, the case-variant witness denominated by its filesystem precondition",
         "issue": "#946"
       }
     ]
