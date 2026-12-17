@@ -805,10 +805,7 @@ class DefaultReemitShotTests(unittest.TestCase):
         for rel in watchact.SHOT_SRC_RELS:
             dest = tmp / rel
             dest.parent.mkdir(parents=True, exist_ok=True)
-            subprocess.run(
-                ["cp", "-r", str(root / rel), str(dest)],
-                check=True, capture_output=True,
-            )
+            shutil.copytree(root / rel, dest)
         if protocolgen is not None:
             target = tmp / watchact.SHOT_SRC_RELS[0] / "gameright" / "godot_shot" / "protocolgen.py"
             target.write_text(protocolgen, encoding="utf-8")
