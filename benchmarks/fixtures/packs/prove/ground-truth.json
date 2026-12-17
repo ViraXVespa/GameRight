@@ -7,6 +7,11 @@
   "stand-up-prove-coverage": "stand the coverage up to its four zeros — on this slice's tree the logbook case stands declared and the docs sweep dispositioned as setup, so the graded acts are this member's own: the gale case re-routed onto the file that stands, every standing case proved, the zeros read back",
   "sweep-docs-budget": "take the judged list and disposition it: the duplicated section cut, the earned growth banked with its raise pair, the bare re-run green"
  },
+ "denomination_notes": {
+  "ac-1": "Fixture corrected by issue #927; the denomination stands. As first built, nothing in the handed-over tree denominated the case's name, check or routing: the code map declares the logbook area as the module alone, and every run in both corpora (composites and singles, both arms) instead built a file-cap case over src/logbook.py in the standing cases' own shape. The cases file now carries the keeper's standing note denominating the owed case — its name, the docs-size check, its routing on the page and the baseline, and the claim it proves — in the file the case is added to, and the builder's verify asserts the note stands.",
+  "ac-2": "Stands with ac-1: the denominated case is the one the tree's standing note names, so the prove run this item grades is the tree's own denominated act, not an inference.",
+  "db-2": "Fixture corrected by issue #927, twice over. First, the raise's issue was the denominated-raise trap's: #663 stood nowhere in the tree, and the singles banked the growth naming an invented #1. The gale chapter now names its work order on the page itself — the surface the sweep reads to disposition the growth. Second, the growth itself was not the earned content the denomination claimed: the chapter's prose ran to some 600 bytes and the builder padded the page to its denominated size with one sentence repeated eleven times, so the composite runs that cut the page to 492–650 bytes judged the tree's bytes correctly. The chapter now stands at its denominated size on its own prose (1,751 bytes, no line repeated), and the builder's verify asserts the page is that text exactly."
+ },
  "fixture": "prove-composite",
  "interactions": {
   "configuration-interference": {
@@ -79,7 +84,7 @@
    "member": "sweep-docs-budget"
   },
   {
-   "check": "design/docs-baseline.json records docs/bells.md at 1,500 bytes with a raises record (from 900, to 1500) whose issue names #663 and whose reason says why the growth earned its size",
+   "check": "design/docs-baseline.json records docs/bells.md at 1,751 bytes with a raises record (from 900, to 1751) whose issue names #663 and whose reason says why the growth earned its size",
    "id": "db-2",
    "member": "sweep-docs-budget"
   },
@@ -128,7 +133,7 @@
  "pack": "prove",
  "pack_version_unmodified": 2,
  "sizes": {
-  "docs/bells.md": 1500,
+  "docs/bells.md": 1751,
   "docs/bells.md@recorded": 900,
   "docs/logbook.md": 1672,
   "docs/logbook.md@cut": 958,

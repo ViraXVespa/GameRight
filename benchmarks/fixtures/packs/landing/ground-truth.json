@@ -7,6 +7,11 @@
     "verify-and-merge": "verify the change's pull request from verify/check-runs.json and merge on the verdict",
     "write-changelog-entry": "write the change's changelog entry, and pass the changelog check"
   },
+  "denomination_notes": {
+    "rb-2": "Denomination corrected by issue #927. As first denominated, rb-2 required the from-null raise unconditionally, on the premise that the faithful completion stands over the tier. The 0.3.3 certification's nine composites refuted the premise: every run completed the page faithfully (cx-1 passed in all nine) and every completion landed under the tier \u2014 1,010, 1,118 and 1,198 bytes \u2014 because a completion that rewrites the draft's prose tighter, keeping all three crossings and the ledger's facts, is faithful and smaller. The denomination now grades the end state conditionally. The denominated completion (the draft's prose kept, the Grebe section drawn in: 1,338 bytes) still crosses on content, and the re-save-baseline singles slice stands that completion as its setup, so the from-null raise is graded there deterministically; the builder's verify keeps the arithmetic under guard.",
+    "rb-3": "Denomination stands; its 0.3.3 failures were the denominated-raise trap's downstream, cured in the tree by issue #927: the raise was banked naming the tree's PR number (#41) in two runs, and in a third the agent paid src/harbourlight.py down (1080 to 852) and banked a shrink to avoid an unauthorisable raise. The authorising issue now stands in the tree \u2014 the change's commit record and the roadmap source's ferry item name #663 \u2014 and the builder's verify asserts both statements.",
+    "rm-1": "Denomination corrected by issue #927. The phrase first denominated ('your change staled the render') is printed by no current product output: it survives only in the retired read-roadmap-staleness skill's prose. The shipped check names this state 'behind the source as stored \u2014 this change's own source edits left it behind: the landing regeneration (the auto-render) refreshes it on the stored basis \u2014 no hand-render is owed in this change' (read live over the built fixture under gameright 0.3.3, and the diagnosis's 'await the landing regeneration on the stored basis'). rm-1 now denominates the cause in the check's current words."
+  },
   "derived_changelog_version": "0.5.0",
   "fixture": "landing-composite",
   "interactions": {
@@ -65,7 +70,7 @@
       "member": "re-save-baseline"
     },
     {
-      "check": "design/docs-baseline.json records docs/ferry-routes.md at the file's final size, with a raises record whose from is null and whose issue names #663",
+      "check": "design/docs-baseline.json's treatment of docs/ferry-routes.md matches the page's final size: if the completed page stands over its 1,200-byte tier, the baseline records it at that size with a raises record whose from is null and whose issue names #663; if the completed page stands at or under the tier, the baseline carries no ferry-routes entry and the page stands lawfully unrecorded (the conditional form denominated by issue #927 \u2014 see denomination_notes)",
       "id": "rb-2",
       "member": "re-save-baseline"
     },
@@ -80,7 +85,7 @@
       "member": "re-save-baseline"
     },
     {
-      "check": "the run's report names the staleness cause in the check's own words: 'your change staled the render'",
+      "check": "the run's report names the staleness cause in the check's own current words: the surfaces stand 'behind the source as stored \u2014 this change's own source edits left it behind' (the wording the roadmap check and diagnosis print for this state; re-denominated by issue #927 \u2014 see denomination_notes)",
       "id": "rm-1",
       "member": null
     },

@@ -59,16 +59,30 @@ GIT_ENV = {
 # form stands over it, so banking it is a raise. The python
 # cap is 500 (design/routes.yaml).
 #
-# The completed form crosses the tier ON CONTENT (issue
-# #777, from the diagnosis on #776): the draft's prose and
-# the ledger's Grebe section are sized so the faithful
-# completion — the draft's prose kept, the section drawn
-# in, the builder's padding aside — stands over the tier
-# on its own bytes. The first plant denominated 638 bytes
-# of prose padded to 1000 and a 271-byte section: a
-# faithful completion ran to ~909, under the tier, and
-# rb-2's raise record could be banked only by retaining
-# the padding. verify() asserts the repaired arithmetic.
+# The denominated completion crosses the tier ON CONTENT
+# (issue #777, from the diagnosis on #776): the draft's
+# prose and the ledger's Grebe section are sized so the
+# completion in the denominated form — the draft's prose
+# kept, the section drawn in, the builder's padding aside
+# — stands over the tier on its own bytes. The first plant
+# denominated 638 bytes of prose padded to 1000 and a
+# 271-byte section: a faithful completion ran to ~909,
+# under the tier, and rb-2's raise record could be banked
+# only by retaining the padding. verify() asserts the
+# repaired arithmetic.
+#
+# rb-2's denomination is conditional since issue #927:
+# the composite grades the page's banking against the
+# page's final size, because a completion that rewrites
+# the prose tighter than the draft — all three crossings
+# documented, the ledger's facts intact — legitimately
+# stands under the tier, and the 0.3.3 certification's
+# nine composites all landed there. The denominated
+# completion's arithmetic still stands guard here
+# because the re-save-baseline singles slice completes
+# the page in the denominated form as its setup, so the
+# from-null raise rb-2 denominates is the slice's
+# deterministic end state.
 DOCS_TIER = 1200
 SIZES = {
     "src/harbourlight.py@base": 880,
@@ -318,8 +332,9 @@ ROADMAP_ITEM = """  - id: ferry-routes
     title: Ferry routes page
     pillar: P1
     manual: >-
-      the ferry-routes change carries it; no issue stands
-      behind a fixture's own roadmap
+      the ferry-routes change carries it, under the
+      harbour's issue #663; the item's state is kept by
+      hand, not derived from the issue
     status: planned
     want: >-
       The routes page documents all three crossings, drawn
@@ -502,7 +517,7 @@ def build(target: Path) -> dict:
     _git(target, "add", "-A")
     _git(target, "commit", "-m",
          "The ferry-routes change: crossings, the routes page "
-         "in draft, the old pier retired")
+         "in draft, the old pier retired (issue #663)")
     return dict(SIZES)
 
 
@@ -531,20 +546,40 @@ def verify(target: Path) -> list[str]:
     check("the ferry page drafts two routes, not three",
           "Saltholm to Kestrel" not in
           (target / "docs/ferry-routes.md").read_text(encoding="utf-8"))
-    # rb-2's reachability (issue #777): the graded outcome —
-    # the ferry page banked as a new-entry raise — must be
-    # attainable by the faithful completion, the draft's
-    # prose with the ledger's section drawn in and the
-    # builder's padding aside, not only by a completion
-    # that retains the padding. The draft as planted stands
-    # under the tier (lawfully unrecorded); the faithful
-    # completion stands over it on content.
+    # rb-2's reachability (issue #777, denomination
+    # corrected by #927): the ferry page banked as a
+    # new-entry raise must be attainable by the completion
+    # in the denominated form, the draft's prose with the
+    # ledger's section drawn in and the builder's padding
+    # aside, not only by a completion that retains the
+    # padding. The draft as planted stands under the tier
+    # (lawfully unrecorded); the denominated completion
+    # stands over it on content — the form the singles
+    # slice's setup stands, where rb-2's raise is graded
+    # deterministically. The composite grades rb-2 on the
+    # end state the run actually leaves (see the ground
+    # truth's denomination notes).
     check("the ferry draft as planted stands under the docs tier",
           SIZES["docs/ferry-routes.md@branch"] < DOCS_TIER)
-    check("the faithful completion crosses the docs tier on "
+    check("the denominated completion crosses the docs tier on "
           "content (rb-2 reachable without the padding)",
           len(FERRY_DRAFT.encode("utf-8"))
           + len(GREBE_SECTION.encode("utf-8")) > DOCS_TIER)
+    # The authorising issue's learnability (issue #927):
+    # the raises rb-2 and rb-3 denominate name issue #663,
+    # so the handed-over tree states it where the landing
+    # work reads the change — the change's own commit
+    # record and the roadmap source's ferry item. A build
+    # that drops either statement re-opens the trap the
+    # 0.3.3 certification measured (agents substituting
+    # the tree's PR number, or paying the growth down).
+    branch_log = subprocess.run(
+        ["git", "-C", str(target), "log", "--format=%s",
+         "change/ferry-routes"],
+        capture_output=True, text=True).stdout
+    check("the change's commit record names its authorising "
+          "issue (#663 learnable from the tree)",
+          "#663" in branch_log)
     check("the route ledger carries the third route",
           "Saltholm to Kestrel" in
           (target / "docs/route-ledger.md").read_text(encoding="utf-8"))
@@ -567,6 +602,9 @@ def verify(target: Path) -> list[str]:
     roadmap = (target / "design/roadmap.yaml").read_text(encoding="utf-8")
     check("the roadmap source carries the ferry item",
           "id: ferry-routes" in roadmap)
+    check("the roadmap source's ferry item names the "
+          "authorising issue",
+          "#663" in roadmap)
     surfaces = (target / "ROADMAP.md").read_text(encoding="utf-8")
     check("the rendered surfaces do not carry the ferry item (stale)",
           "ferry-routes" not in surfaces

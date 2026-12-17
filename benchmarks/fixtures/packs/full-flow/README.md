@@ -103,6 +103,11 @@ without the states its neighbours left:
   the check's own save, with the raise pair, at the file's
   final size — after the prove stands, never mid-flow,
   where a corrective edit would move the size again. The
+  raise's issue stands in the tree (issue #927): the
+  README's standing-work note names the gale warning as
+  issue #663, the branch the job works standing empty at
+  the base commit, so no git record of the change exists
+  to carry it. The
   module stands at its 420 bytes on its own content, with
   no builder padding in it: the #663 batch showed the
   padding funding the re-save's trim remedy instead (every

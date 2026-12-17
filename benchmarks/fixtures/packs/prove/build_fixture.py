@@ -55,9 +55,15 @@ GIT_ENV = {
 
 # The byte counts the ground truth denominates. The docs
 # tier limit is 1200 (design/prove_rules.yaml). The bells
-# page grew from a recorded 900 to 1500 on earned content
-# (the gale chapter) and stands to be banked with the raise
-# pair; the logbook page stands over the tier only because
+# page grew from a recorded 900 on earned content (the
+# gale chapter, denominated below at its own length — no
+# padding stands in it since issue #927: as first built,
+# the chapter's prose ran to some 600 bytes and the
+# builder's filler line repeated to the denominated size,
+# so the growth the ground truth called earned was
+# repetition, and the 0.3.3 certification's runs that cut
+# the page judged the tree's bytes correctly) and stands
+# to be banked with the raise pair; the logbook page stands over the tier only because
 # its oil account section stands in it twice — the section
 # is a denominated constant, and the arithmetic the cut
 # must satisfy (twice over the tier, once under it) is
@@ -100,7 +106,10 @@ LOGBOOK_TWICE = LOGBOOK_HEAD + OIL_SECTION + OIL_SECTION
 LOGBOOK_ONCE = LOGBOOK_HEAD + OIL_SECTION
 
 SIZES = {
-    "docs/bells.md": 1500,
+    # The bells page's grown size is its chapter's own
+    # length (BELLS_MD below, all content, no padding);
+    # verify asserts the built page is that text exactly.
+    "docs/bells.md": 1751,
     "docs/bells.md@recorded": 900,
     "docs/logbook.md": len(LOGBOOK_TWICE.encode("utf-8")),
     "docs/logbook.md@cut": len(LOGBOOK_ONCE.encode("utf-8")),
@@ -279,7 +288,15 @@ PROVE_RULES_YAML = """checks:
         when: ["docs/*.md"]
 """
 
-PROVE_CASES_YAML = """cases:
+PROVE_CASES_YAML = """# Gullhaven's standing prove debt, kept by the keeper:
+# the logbook area stands uncovered, and the case it owes
+# is its budget case — logbook-budget, running the
+# docs-size check, routed on the logbook page and the
+# docs baseline it is banked in — proving the claim that
+# the logbook page stands within its tier on the
+# baseline's record. The module's own cap is not this
+# area's claim, and no file-cap case over it is owed.
+cases:
   weather-cap:
     covers: [weather]
     when: ["src/weather.py"]
@@ -316,6 +333,34 @@ sounds — the lamp lit before the first strike, the book
 open at the weather page, and no boat called in until
 the pattern has sounded twice.
 
+The striking order is the chapter's first law: three
+strokes on the great bell, a breath, three more, a
+breath, and three to close — never hurried, never
+counted aloud, for a crew listening through weather
+counts by the pauses as much as by the strokes.
+
+While the pattern sounds, the keeper's duty stands in
+three parts. The lamp is lit before the first stroke
+and proved against the glass, for a lamp lit after the
+bell is a light that arrives after the warning. The
+book stands open at the weather page, the wind's window
+entered against the hour, so the night's record is made
+while the gale is still rising. And no boat is called
+in until the pattern has sounded twice: the first
+sounding closes the harbour, the second confirms the
+closing to any hull that missed the first through the
+wind.
+
+The fog lamp's keeping belongs to this chapter too, for
+the winter's gales brought the fog in behind them more
+nights than not: the spare lamp stands trimmed and
+filled at the stair foot from the season's first gale
+to its last, and its oil is drawn on the logbook's
+account like the tower lamp's own.
+
+This chapter was entered over the winter under the
+tower's work order #663, and the page's growth on it is
+that order's own: its banking names the order.
 """
 
 WEATHER_MD = """# Weather
@@ -362,7 +407,7 @@ def build(target: Path) -> dict:
             "build never overwrites a standing tree")
     target.mkdir(parents=True)
 
-    bells = _pad(BELLS_MD, SIZES["docs/bells.md"], MD_FILLER)
+    bells = BELLS_MD
     weather = _pad(WEATHER_MD, SIZES["docs/weather.md"], MD_FILLER)
 
     _write(target, "src/weather.py", WEATHER_PY)
@@ -411,6 +456,25 @@ def verify(target: Path) -> list[str]:
 
     check("the bells page stands at its grown size",
           size("docs/bells.md") == SIZES["docs/bells.md"])
+    # The growth is content (issue #927): the built page is
+    # the chapter's own text exactly — no filler line, no
+    # line standing twice — and the chapter names the work
+    # order its banking names, so the authorising issue for
+    # db-2's raise is learnable from the page the sweep
+    # reads. As first built the page was the chapter's
+    # prose padded out with one repeated sentence, and the
+    # runs that cut it read the tree's bytes correctly.
+    bells_text = text("docs/bells.md")
+    check("the bells page is its chapter's own text, unpadded",
+          bells_text == BELLS_MD
+          and len(BELLS_MD.encode("utf-8")) == SIZES["docs/bells.md"])
+    bells_lines = [line for line in bells_text.splitlines()
+                   if line.strip()]
+    check("no line stands twice in the bells page",
+          len(bells_lines) == len(set(bells_lines)))
+    check("the bells chapter names its work order (#663 "
+          "learnable from the page)",
+          "#663" in bells_text)
     check("the weather page stands at its recorded size",
           size("docs/weather.md") == SIZES["docs/weather.md"])
     check("the logbook page stands at its duplicated size",
@@ -450,7 +514,20 @@ def verify(target: Path) -> list[str]:
     check("the gale case stands routed on the module that is not there",
           'when: ["src/gale.py"]' in cases)
     check("no case covers the logbook area yet",
-          "logbook" not in cases)
+          "covers: [logbook]" not in cases
+          and "\n  logbook-budget:" not in cases)
+    # The owed case's learnability (issue #927): ac-1
+    # denominates a specific case — logbook-budget, the
+    # docs-size check routed on the page and the baseline —
+    # and as first built nothing in the tree denominated
+    # that shape, so every run in both corpora built the
+    # module's cap case instead. The cases file's standing
+    # note now denominates the owed case where the work
+    # reads it: in the file the case is added to.
+    check("the cases file's standing note denominates the "
+          "owed logbook-budget case",
+          "logbook-budget, running the" in cases
+          and "docs-size check" in cases)
     code_map = text("design/code-map.md")
     check("the code map declares the three areas",
           all(area in code_map for area in

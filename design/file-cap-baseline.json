@@ -4945,7 +4945,7 @@
   },
  {
     "component": "core",
-    "bytes": 4053134,
+    "bytes": 4053823,
     "raises": [
       {
         "from": null,
@@ -4958,6 +4958,12 @@
         "to": 4053134,
         "reason": "the case-runner quoting fix (issue #925): the subset reader's double-quoted escape decoder, the declaration-time split validation, and their witnesses",
         "issue": "#925"
+      },
+      {
+        "from": 4053134,
+        "to": 4053823,
+        "reason": "issue #927's census update: the skill-registry census denomination for the custody lapse — the five custody-gap skills stand doc-named while their coverage stands unmeasured for re-measurement — and its record",
+        "issue": "#927"
       }
     ]
   },
