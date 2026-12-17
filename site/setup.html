@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 153 commands · sha256: cc7f392730c37ac6bcc19452f4e07564d18556a8e7344fc0dbdc22a1010b43b9 -->
+<!-- producer: gameright 0.3.2 · registry: 156 commands · sha256: 1a27060a60ee70f573207c1d2e34400b782f6461a467cfdb511ddd268d93ef07 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -44,6 +44,16 @@ RESULT INFO group=setup</pre>
 <p>Read the installed GameRight distributions back and judge them against the expected version (issue #782): the install route&#x27;s read-back, so a stale install is refused in plain words at install time instead of surfacing later as a gate that cannot pass. The expected version is --expect when named, else the version a GameRight checkout at --root carries, else the latest published release; when no source answers, the verdict is INFO naming the installed versions with the distance stated as unknown, never a fabricated pass. A distribution that is not installed is a stated fact (partial installs are the supported shape), and one ahead of the expected version is stated as ahead; what fails is an installed distribution behind the expected version — each refusal naming the installed version, the expected version, and the upgrade command (pip install --upgrade) that remedies it, because a plain pip install reports the installed version already satisfied and changes nothing. Writes nothing.</p>
 <p class="label">What it produces</p>
 <p>The install&#x27;s read-back: the installed GameRight distributions judged against the expected version — a stale one refused in plain words naming both versions and the upgrade command, an absent one stated as a fact, the distance stated as unknown when no source can denominate it.</p>
+<p class="label">Who it is for</p>
+<p class="who">For trees adopting the harness: the CI wiring is generated from the tree&#x27;s actual surfaces, and a --check mode reports drift instead of letting it accumulate.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/setup.md">the setup docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-setup-merge-driver" data-command="setup merge-driver">
+<h3><code>gameright setup merge-driver</code></h3>
+<p>Generated files, merged by regeneration instead of as text (issue #840). With no flag, the resolver: in a tree where a merge has stopped on conflicts, every conflicted file a generated surface owns (the same declarations the auto-render reads — the registry surfaces, the roadmap render, the code-map sync, the size baselines, the CI workflows, a carried showcase site, the benchmark summaries) is regenerated from the merged tree through its surface&#x27;s render, verified convergent (the render runs twice and must settle), and staged; a file one side deleted while the other changed it, a file whose sources are themselves still conflicted, a render that fails, and a regeneration that does not converge are each refused in plain words and left conflicted, and files no surface owns are listed as hand-resolution and never touched. --install wires the merge driver once per clone: a .gitattributes block routing the tree&#x27;s declared generated paths to the gameright-regen driver, plus this clone&#x27;s git config naming its command — the driver itself never merges and never regenerates mid-merge (the tree then holds pre-merge sources, so a regeneration would bake one side in); it leaves the file conflicted and names the resolver on stderr, where git passes it through. --uninstall removes the block and the config. --list prints the declared generated paths and their surfaces.</p>
+<p class="label">What it produces</p>
+<p>Generated files merged by regeneration instead of as text: --install wires the clone&#x27;s merge driver (.gitattributes routing plus the git config naming it); the resolver regenerates every conflicted generated file from the merged tree, verifies it convergent, and stages it — a delete against a change, a still-conflicted source, a failed render and a non-converging regeneration each refused in plain words and left conflicted.</p>
 <p class="label">Who it is for</p>
 <p class="who">For trees adopting the harness: the CI wiring is generated from the tree&#x27;s actual surfaces, and a --check mode reports drift instead of letting it accumulate.</p>
 <p class="label">Try it</p>
