@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 161 commands · sha256: 916480bb57cd398a5496e8f1bcdb7761db23aca736db618da812b543fefd76bc
+Producer: gameright 0.3.4 · registry: 161 commands · sha256: 4ce7eedef0c6b9a71bb12fd209689069a396471a1d9a51ce7f0556cb4ea0b4ef
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1266,6 +1266,7 @@ Arguments:
 - `name` (positional, str) — The skill to print whole; omit to list the bundled skills.
 - `--route` (option, str) — Serve the skills for one agent route — local, cloud or web: the list shows only the skills serving it (each line names the routes its skill serves), and a named skill prints in that route's form where a variant file stands, the result saying which form it served.
 - `--pack` (option, str) — Load through a bundled skill pack: with no skill name, list the pack's members in load order with the configuration each loads under; with a name, print that member's assembled text — its form as the pack's configuration modifies it (route selection, steps disabled or replaced), the result carrying the load record (pack, base version, form, modifications). A pack's configuration is the route authority for its members, so --pack and --route do not stand together.
+- `--operator` (option, str) — Who the print addresses — agent (the default: the skill as stored, for an agent to load whole) or human (the same skill rendered for a person working by hand: the framing speaks to the operator, a generated preface says you run the steps yourself, and phrases that address an agent as such are rendered in operator voice; the stored skill text itself never changes).
 
 ### `gameright doc task`
 

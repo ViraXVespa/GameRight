@@ -17,6 +17,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from . import platformfact
 from .registry import GROUP_NAMES, GROUP_PROVIDERS, Registry
 
 
@@ -58,7 +59,7 @@ def derive_expectation(registry: Registry) -> tuple[int, tuple[str, ...]]:
 
 def exercise_groups(groups: tuple[str, ...]) -> None:
     """Run ``gameright <group> about`` for each group, as the old loop did."""
-    executable = Path(sys.executable).with_name("gameright")
+    executable = platformfact.sibling_program("gameright")
     for group in groups:
         result = subprocess.run(
             [str(executable), group, "about"],
