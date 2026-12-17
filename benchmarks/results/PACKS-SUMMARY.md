@@ -29,13 +29,13 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 - without-pack: 6 run(s); 0 of 6 runs complete.
 - singles: flow-gather-agent: 6 run(s); median total tokens 1.11161e+06 over 6 completed runs.
 - singles: flow-gather-assembly: 6 run(s); median total tokens 453720 over 6 completed runs.
-- singles: flow-implement: 3 run(s); median total tokens 663450 over 3 completed runs.
-- singles: flow-prove: 3 run(s); median total tokens 362044 over 3 completed runs.
-- singles: flow-understand: 3 run(s); median total tokens 415250 over 3 completed runs.
-- singles: re-save-baseline: 3 run(s); median total tokens 175951 over 3 completed runs.
-- singles: run-landing-check: 3 run(s); median total tokens 247553 over 3 completed runs.
-- singles: verify-and-merge: 3 run(s); 1 of 3 runs complete.
-- singles: write-changelog-entry: 3 run(s); 0 of 3 runs complete.
+- singles: flow-implement: 4 run(s); median total tokens 654620 over 4 completed runs.
+- singles: flow-prove: 4 run(s); median total tokens 376416 over 4 completed runs.
+- singles: flow-understand: 6 run(s); median total tokens 418991 over 4 completed runs.
+- singles: re-save-baseline: 4 run(s); median total tokens 175951 over 3 completed runs.
+- singles: run-landing-check: 4 run(s); median total tokens 247553 over 3 completed runs.
+- singles: verify-and-merge: 4 run(s); 1 of 4 runs complete.
+- singles: write-changelog-entry: 4 run(s); 1 of 4 runs complete.
 
 ## Pack: landing
 
