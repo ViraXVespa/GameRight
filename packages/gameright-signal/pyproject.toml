@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gameright-signal"
+version = "0.3.4"
+description = "GameRight signaling toolset: the excludable movement-signaling module — an append-only journal of movement events over the systems of record (issues, PRs, CI, the GPU queue, worker runtimes), the four issue conventions it runs on (claim records, successor declarations, proof packets, decision packets), the router that turns movement into signals, and the reconciler that checks the journal against the sources. A consumer adopts it per repo or leaves it out entire; gameright-core never imports it."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Vira" }]
+keywords = ["gamedev", "game-development", "tooling", "cli", "automation", "orchestration"]
+classifiers = [
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Games/Entertainment",
+    "Topic :: Software Development :: Build Tools",
+]
+
+dependencies = ["gameright-core"]
+
+# The federated registry: gameright-core discovers this entry point
+# (group "gameright.commands") and calls register(registry) to add the
+# signal group's commands — the same mechanism a third-party toolset
+# uses. The module is excludable: nothing in core depends on it, and
+# an install without this distribution simply has no signal group.
+[project.entry-points."gameright.commands"]
+signal = "gameright.signal.definitions:register"
+
+[project.urls]
+Homepage = "https://github.com/ViraXVespa/GameRight"
+Repository = "https://github.com/ViraXVespa/GameRight"
+Issues = "https://github.com/ViraXVespa/GameRight/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = true
+
+[tool.setuptools.package-data]
+"gameright.signal" = ["data/*.toml"]
+
+# The test suite's measured median duration in CI, in seconds
+# (medians over recent PR runs, the PR #258 measurement). ci.yml's
+# aggregated suites step sorts the suites by this declaration —
+# shortest first — and refuses to run while a suite with a tests
+# directory lacks one: the order is declared here, beside the
+# suite it describes, never hand-listed in the workflow (#378).
+[tool.gameright]
+suite_seconds = 5

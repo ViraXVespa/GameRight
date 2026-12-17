@@ -1,8 +1,8 @@
 {
   "producer": {
     "gameright": "0.3.4",
-    "commands": 161,
-    "registry_sha256": "8caafaad092fccd5c82f71c6d9bbf582044e7833f1129cb833751b5f53e171ac"
+    "commands": 170,
+    "registry_sha256": "93b7d0b606b4b6c04aa1ab93c07886bf63c4b04b0e81f64219f4eae246ce2734"
   },
   "tools": [
     {
@@ -391,6 +391,33 @@
             "enum": [
               "about",
               "surface"
+            ],
+            "description": "the command to run"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      }
+    },
+    {
+      "name": "gameright_signal",
+      "description": "Movement signaling: the append-only journal over the systems of record, its adapters, router, reconciler and measures. An excludable module \u2014 adopted per repo, never required by core.\n\nOne root for the signal commands: call it with `op` set to a command name and that command's arguments beside it. `gameright_server` op `orient` serves any op's full input schema.\n\nOperations:\n- about \u2014 Describe the signal phase group and list its commands.\n- census \u2014 The lost-waits census over the named repos' live boards.\n- handover \u2014 Generate a seat's handover brief from the records alone.\n- metrics \u2014 The four measures over a deployment's journal and signal record (latency, lost waits, coverage, cost per landing).\n- publish \u2014 Publish one movement event \u2014 to a deployment endpoint (--url + --token) or straight into a journal.\n- serve \u2014 Run a deployment's publish endpoint and GitHub webhook receiver.\n- setup \u2014 Stand up a signaling deployment from the package's own routes (with no --root: print the steps).\n- tail \u2014 Read the journal: events in order, dead letters named, the chain verified.\n- token \u2014 Manage per-agent publish tokens: issue (shown once), revoke, list.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": [
+              "about",
+              "census",
+              "handover",
+              "metrics",
+              "publish",
+              "serve",
+              "setup",
+              "tail",
+              "token"
             ],
             "description": "the command to run"
           }

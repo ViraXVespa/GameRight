@@ -21,7 +21,7 @@ classifiers = [
     "Topic :: Software Development :: Build Tools",
 ]
 
-dependencies = ["gameright-core==0.3.4", "gameright-doc==0.3.4", "gameright-media==0.3.4", "gameright-look==0.3.4", "gameright-prove==0.3.4", "gameright-img==0.3.4", "gameright-godot==0.3.4", "gameright-godot-shot==0.3.4"]
+dependencies = ["gameright-core==0.3.4", "gameright-doc==0.3.4", "gameright-media==0.3.4", "gameright-look==0.3.4", "gameright-prove==0.3.4", "gameright-img==0.3.4", "gameright-godot==0.3.4", "gameright-godot-shot==0.3.4", "gameright-signal==0.3.4"]
 
 # This distribution is a pure metapackage: it carries no code and
 # declares no entry points of its own. Every toolset registers itself

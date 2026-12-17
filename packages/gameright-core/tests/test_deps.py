@@ -73,6 +73,11 @@ TOOLSETS = (
         ),
         None,
     ),
+    (
+        "gameright-signal",
+        (ROOT / "packages" / "gameright-signal" / "src" / "gameright" / "signal",),
+        ROOT / "packages" / "gameright-signal" / "src" / "gameright" / "signal" / "data" / "deps.toml",
+    ),
 )
 
 MANIFEST = """
