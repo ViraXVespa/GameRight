@@ -125,7 +125,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import statuspacket
-from .found import Found, _gh_json, _root
+from .found import Found, _gh_json, _root, github_stand_down
 from .statuspacket import _iso, _parse_ts
 from .statusreport import _resolve
 
@@ -1228,6 +1228,13 @@ def _refusal(ctx, lines: list[str], error: str) -> tuple[str, dict]:
 def decisions_check(ctx) -> tuple[str, dict]:
     """Handler for ``gameright status decisions-check``."""
     args = ctx.args
+    down = github_stand_down(
+        _root(ctx), "The decisions check",
+        "the read of each registered issue's state on GitHub",
+    )
+    if down is not None:
+        ctx.out.extend(down.lines)
+        return down.status, dict(down.fields)
     register_arg = str(getattr(args, "register", "") or "")
     issues = [str(i) for i in (getattr(args, "issue", None) or [])]
     if register_arg:

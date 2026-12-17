@@ -112,6 +112,21 @@ def baselines_cmd(ctx) -> tuple[str, dict]:
                     fields={"error": "ledger-mode-with-save"},
                 ),
             )
+    if landing_with is not None or assemble_ref is not None:
+        # The landing-derived modes (issue #944): they read
+        # the standing baselines at a git ref, and under the
+        # none posture they stand down by name — the standing
+        # judge (no landing mode named) works in every state.
+        from gameright.core.found import git_stand_down
+
+        down = git_stand_down(
+            _root(ctx), "The baselines landing",
+            "the derivation of the standing baselines at "
+            "the landing ref — there is no git history to "
+            "read them at",
+        )
+        if down is not None:
+            return _emit(ctx, down)
     return _emit(
         ctx,
         baselines_report(

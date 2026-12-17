@@ -146,6 +146,7 @@ from . import (
     watch,
     watchverdict,
 )
+from .found import git_stand_down, github_stand_down, read_only_stand_down
 
 # The baselines the landing re-derivation recomputes,
 # by the check that owns each one's save (#661's set:
@@ -1556,6 +1557,20 @@ def reconcile_act_command(ctx) -> tuple[str, dict]:
     checkout = str(getattr(ctx.args, "checkout", "") or "")
     if not checkout:
         return watch._refusal(ctx, ["watch reconcile-act names the checkout of the PR's branch (--checkout). Nothing was written."], "bad-registration")
+    for gate in (
+        github_stand_down(
+            Path(checkout).expanduser(), "The reconcile act",
+            "the act's merge of the pull request and its label correction",
+        ),
+        read_only_stand_down(
+            Path(checkout).expanduser(), "The reconcile act",
+            "the act's merge of the pull request",
+        ),
+    ):
+        if gate is not None:
+            for line in gate.lines:
+                ctx.out.line(line)
+            return gate.status, dict(gate.fields)
     path = watch.state_path(ctx)
     state, problem = watch.load_state(path)
     if problem:
@@ -1653,6 +1668,14 @@ def label_check_command(ctx) -> tuple[str, dict]:
     checkout = str(getattr(ctx.args, "checkout", "") or "")
     if not checkout:
         return watch._refusal(ctx, ["watch label-check names the checkout of the PR's branch (--checkout). Nothing was written."], "bad-registration")
+    down = git_stand_down(
+        Path(checkout).expanduser(), "The label check",
+        "the read of the checkout's chain against the claimed labels",
+    )
+    if down is not None:
+        for line in down.lines:
+            ctx.out.line(line)
+        return down.status, dict(down.fields)
     path = watch.state_path(ctx)
     state, problem = watch.load_state(path)
     if problem:

@@ -104,6 +104,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from .found import github_stand_down, read_only_stand_down
 from .statusprjudge import check_facts
 from .statusprverdict import merge_verdict
 
@@ -564,6 +565,23 @@ def pr_sweep(ctx) -> tuple[str, dict]:
     command's failure."""
     root_raw = str(getattr(ctx.args, "root", "") or "")
     root = Path(root_raw).expanduser() if root_raw else Path.cwd()
+    dry_run = bool(getattr(ctx.args, "dry_run", False)) or _event_dry_run()
+    for gate in (
+        github_stand_down(
+            root, "The PR sweep",
+            "the sweep of the repo's open pull requests"),
+        read_only_stand_down(
+            root, "The PR sweep", "its acts on the board")
+        if not dry_run else None,
+    ):
+        if gate is not None:
+            for line in gate.lines:
+                ctx.out.line(line)
+            state = (
+                "refused" if gate.fields.get("posture_problem")
+                else "stood-down"
+            )
+            return gate.status, {"state": state, **gate.fields}
     try:
         cfg = load_config(root)
     except (OSError, UnicodeDecodeError, ValueError) as exc:
@@ -584,7 +602,6 @@ def pr_sweep(ctx) -> tuple[str, dict]:
             "through the GitHub API. Nothing was swept."
         )
         return "FAIL", {"state": "refused", "error": "no-token"}
-    dry_run = bool(getattr(ctx.args, "dry_run", False)) or _event_dry_run()
     gh = Gh(repo, token, os.environ.get("GITHUB_API_URL", "https://api.github.com"))
     try:
         results = PrSweep(gh, cfg).sweep(dry_run=dry_run)

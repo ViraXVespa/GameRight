@@ -57,7 +57,7 @@ from pathlib import Path
 
 from . import gates
 from gameright.doc import docio
-from gameright.core.found import DEFAULT_CODE_ROOTS, Found, _fail, _missing_root, _pass, _rel, code_roots
+from gameright.core.found import DEFAULT_CODE_ROOTS, Found, _fail, _missing_root, _pass, _rel, code_roots, git_stand_down
 
 
 class Refused(Exception):
@@ -1495,6 +1495,14 @@ def split(ctx) -> tuple[str, dict]:
     file_arg = str(getattr(args, "file", "") or "")
     cand = Path(file_arg)
     anchor = cand if cand.is_absolute() else Path.cwd() / cand
+    down = git_stand_down(
+        _tree_root(ctx, anchor), "The lint split",
+        "the split's read of the tracked set — there is no "
+        "git history to read it from",
+    )
+    if down is not None:
+        ctx.out.extend(down.lines)
+        return down.status, dict(down.fields)
     found = build_split(
         _tree_root(ctx, anchor),
         file_arg,
@@ -1514,6 +1522,14 @@ def requal(ctx) -> tuple[str, dict]:
     file_arg = str(getattr(args, "file", "") or "")
     cand = Path(file_arg)
     anchor = cand if cand.is_absolute() else Path.cwd() / cand
+    down = git_stand_down(
+        _tree_root(ctx, anchor), "The lint requal",
+        "the requal's read of the tracked set — there is no "
+        "git history to read it from",
+    )
+    if down is not None:
+        ctx.out.extend(down.lines)
+        return down.status, dict(down.fields)
     found = build_requal(
         _tree_root(ctx, anchor),
         file_arg,
@@ -1530,6 +1546,21 @@ def requal(ctx) -> tuple[str, dict]:
 
 def move(ctx) -> tuple[str, dict]:
     args = ctx.args
+    if not bool(getattr(args, "no_git", False)):
+        # The git form of the move (issue #944): it reads
+        # and writes the tracked set through git, and under
+        # the none posture it stands down by name. The
+        # --no-git form is the operator's own non-git path
+        # and proceeds in every state.
+        down = git_stand_down(
+            _tree_root(ctx), "The lint move",
+            "the move's read of the tracked set — there is "
+            "no git history to move files in; --no-git "
+            "names the move's filesystem form",
+        )
+        if down is not None:
+            ctx.out.extend(down.lines)
+            return down.status, dict(down.fields)
     found = build_move(
         _tree_root(ctx),
         {
