@@ -21,7 +21,7 @@ classifiers = [
     "Topic :: Software Development :: Build Tools",
 ]
 
-dependencies = ["gameright-core"]
+dependencies = ["gameright-core", "tzdata; sys_platform == 'win32'"]
 
 # The federated registry: gameright-core discovers this entry point
 # (group "gameright.commands") and calls register(registry) to add the
