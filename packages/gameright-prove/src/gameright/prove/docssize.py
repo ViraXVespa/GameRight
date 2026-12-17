@@ -273,6 +273,7 @@ def docs_size(
     if components:
         fields["components"] = len(component_totals)
     over_map = {rel: size for size, rel, _tier_name, _budget in over_rows}
+    measured = {rel: size for size, rel in rows}
     if change_base is not None:
         if save_baseline:
             return Found(
@@ -346,12 +347,14 @@ def docs_size(
                 root, save_baseline, over_map, claims,
                 allowance=allow_raise,
                 components=component_totals,
+                measured=measured,
             )
         else:
             refused = _write_size_baseline(
                 root, save_baseline, over_map,
                 allowance=allow_raise,
                 components=component_totals,
+                measured=measured,
             )
         if defect:
             return Found(
@@ -374,11 +377,17 @@ def docs_size(
                     "baseline": save_baseline,
                 },
             )
+        # The written baseline's own count of size entries,
+        # as in file-cap (issue #924).
+        written_sizes, _w_comps, _w_problem = _load_size_baseline(
+            root, save_baseline
+        )
+        written = len(written_sizes or {})
         if landing_with is not None:
             lines.append(
                 f"baseline: re-derived at landing with "
-                f"{landing_with} — wrote {len(over_map)} standing "
-                f"over-budget doc(s) to {save_baseline} from the "
+                f"{landing_with} — wrote {written} standing "
+                f"doc(s) to {save_baseline} from the "
                 "merged tree's measurements, judged against the "
                 "two landings' recorded claims, and verified "
                 "idempotent before writing"
@@ -395,12 +404,12 @@ def docs_size(
                 fields={
                     **fields,
                     "baseline": save_baseline,
-                    "baselined": len(over_map),
+                    "baselined": written,
                     "landing_with": landing_with,
                 },
             )
         lines.append(
-            f"baseline: wrote {len(over_map)} standing over-budget "
+            f"baseline: wrote {written} standing "
             f"doc(s) to {save_baseline}"
             + (
                 f"; {len(component_totals)} component total(s) "
@@ -412,7 +421,7 @@ def docs_size(
         return Found(
             lines=lines,
             status="PASS",
-            fields={**fields, "baseline": save_baseline, "baselined": len(over_map)},
+            fields={**fields, "baseline": save_baseline, "baselined": written},
         )
     baseline_rel = DOCS_BASELINE if baseline is None else baseline
     if baseline_base is not None and not baseline_rel:
@@ -480,15 +489,15 @@ def docs_size(
             status="FAIL" if (over_rows or base_problems) else "PASS",
             fields=bare_fields,
         )
-    standing, new, grown, stale = _baseline_split(over_map, recorded)
+    standing, new, grown, stale = _baseline_split(over_map, recorded, measured)
     if change_base is not None:
         lines += _change_baseline_lines(
             "docs-size", baseline_rel, change_base, recorded,
-            standing, new, grown, stale, over_map,
+            standing, new, grown, stale, measured,
         )
     else:
         lines += _baseline_lines(
-            "docs-size", baseline_rel, recorded, standing, new, grown, stale, over_map
+            "docs-size", baseline_rel, recorded, standing, new, grown, stale, measured
         )
     c_standing: dict[str, int] = {}
     c_new: dict[str, int] = {}

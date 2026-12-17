@@ -378,15 +378,51 @@ def _store_baseline(root: Path, rel: str, payload: list) -> None:
     target.write_text(_baseline_text(root, rel, payload), encoding="utf-8")
 
 
+def _tracked_sizes(
+    prior: dict[str, dict],
+    over: dict[str, int],
+    measured: dict[str, int],
+) -> dict[str, int]:
+    """{path: size} — the size entries a save writes (issue
+    #924): every over-cap file at its measured size, plus
+    every recorded entry whose file stands at or over its
+    recorded size, at its measured size — the tracked claim.
+    A recorded entry whose file has fallen below its recorded
+    size and under the cap is not written: its shrink banks
+    by the entry's discharge, as a vanished file's does. An
+    entry whose recorded size cannot be read is not tracked
+    either — the re-save repairs such a record only where
+    the file stands over the cap, as before."""
+    banked = dict(over)
+    for path, record in prior.items():
+        if path in banked:
+            continue
+        recorded = _recorded_size(record)
+        now = measured.get(path)
+        if recorded is not None and now is not None and now >= recorded:
+            banked[path] = now
+    return banked
+
+
 def _write_size_baseline(
     root: Path,
     rel: str,
     over: dict[str, int],
     allowance: tuple[str, str] | None = None,
     components: dict[str, int] | None = None,
+    measured: dict[str, int] | None = None,
 ) -> list[str]:
     """Write the standing over map as a baseline file: the records
     sorted by path, so the file diffs cleanly as debt is paid down.
+
+    The written entries are the tracked universe (issue
+    #924; see _tracked_sizes): the over map plus the recorded
+    entries that stand at or over their recorded size, each
+    at its measured size — so a save banks a band entry's
+    growth under the raise pair instead of writing the
+    entry out of the baseline. `measured` is every file the
+    owning check walked; unmeasured, the over map alone is
+    the universe, as before.
 
     A record that already stands for a path is carried forward
     whole — only its "bytes" is updated to the measured size —
@@ -409,10 +445,11 @@ def _write_size_baseline(
     the never-up ratchet (issue #472; see the raise-records
     section below): an empty list means the file was written."""
     prior, _prior_dupes, prior_components = _prior_baseline_entries(root, rel)
+    banked = _tracked_sizes(prior, over, over if measured is None else measured)
     moves: list[tuple[str, int | None, int]] = []
     component_moves: list[tuple[str, int | None, int]] = []
     if _baseline_file_state(root, rel) == "stands":
-        moves = _size_raise_moves(prior, over)
+        moves = _size_raise_moves(prior, banked)
         if components is not None:
             component_moves = _component_raise_moves(
                 prior_components, components
@@ -428,10 +465,10 @@ def _write_size_baseline(
     moved = {path: (frm, to) for path, frm, to in moves}
     moved_components = {name: (frm, to) for name, frm, to in component_moves}
     payload = []
-    for path in sorted(over):
+    for path in sorted(banked):
         record = dict(prior.get(path) or {"path": path})
         record["path"] = path
-        record["bytes"] = over[path]
+        record["bytes"] = banked[path]
         if path in moved:
             frm, to = moved[path]
             record[RAISES_KEY] = [
@@ -478,30 +515,49 @@ def _component_payload(
 
 
 def _baseline_split(
-    over: dict[str, int], baseline: dict[str, int]
+    over: dict[str, int],
+    baseline: dict[str, int],
+    measured: dict[str, int] | None = None,
 ) -> tuple[dict[str, int], dict[str, int], dict[str, int], dict[str, int]]:
     """(standing, new, grown, stale) of an over map against a baseline.
 
     standing: recorded, at exactly the recorded size. new: over,
     never recorded. grown: recorded, now larger than recorded.
-    stale: recorded, but the file now stands smaller (still over
-    or back under the cap) or is gone — the entry no longer
-    stands, and the baseline must be re-saved to bank the shrink."""
+    stale: recorded, but the file now stands smaller or is
+    gone — the entry no longer stands as recorded, and the
+    baseline must be re-saved to bank the shrink.
+
+    A recorded entry is judged against the file's measured
+    size — `measured`, every file the owning check walked,
+    over the cap and under it alike (issue #924) — because
+    the entry is a claim on the file wherever it stands
+    against its cap: growth inside the band is growth on
+    recorded debt, not a shrink, and an unmoved entry under
+    the cap stands as recorded. The over map remains the
+    universe only for new debt (an unrecorded file is debt
+    only where it stands over the cap). Unmeasured defaults
+    to the over map — the component tier's form, whose
+    totals are always measured whole."""
+    if measured is None:
+        measured = over
     standing: dict[str, int] = {}
     new: dict[str, int] = {}
     grown: dict[str, int] = {}
     for path, size in over.items():
-        recorded = baseline.get(path)
-        if recorded is None:
+        if path not in baseline:
             new[path] = size
-        elif size == recorded:
-            standing[path] = size
-        elif size > recorded:
-            grown[path] = size
+    for path, recorded in baseline.items():
+        now = measured.get(path)
+        if now is None:
+            continue
+        if now == recorded:
+            standing[path] = now
+        elif now > recorded:
+            grown[path] = now
     stale = {
         path: recorded
         for path, recorded in baseline.items()
-        if over.get(path) is None or over[path] < recorded
+        if measured.get(path) is None or measured[path] < recorded
     }
     return standing, new, grown, stale
 
@@ -536,9 +592,12 @@ def _baseline_lines(
     new: dict[str, int],
     grown: dict[str, int],
     stale: dict[str, int],
-    over: dict[str, int],
+    measured: dict[str, int],
 ) -> list[str]:
-    """The ratchet's report lines, shared by both size checks."""
+    """The ratchet's report lines, shared by both size checks.
+    `measured` is every file the check walked (issue #924):
+    a stale row names the file's true standing size when it
+    stands, and its going only when it is gone."""
     lines = [
         f"baseline: {rel} records {len(baseline)} standing file(s); "
         f"{len(standing)} stand as recorded"
@@ -553,12 +612,17 @@ def _baseline_lines(
             f"{baseline[path]} bytes; growth on baselined debt is new debt"
         )
     for path, recorded in sorted(stale.items()):
-        now = over.get(path)
-        now_desc = f"{now} bytes" if now is not None else "under the limit or gone"
-        lines.append(
-            f"STALE\t{path} — the baseline records {recorded} bytes, "
-            f"the file now stands at {now_desc}"
-        )
+        now = measured.get(path)
+        if now is not None:
+            lines.append(
+                f"STALE\t{path} — the baseline records {recorded} bytes, "
+                f"the file now stands at {now} bytes"
+            )
+        else:
+            lines.append(
+                f"STALE\t{path} — the baseline records {recorded} bytes, "
+                "the file is gone"
+            )
     if new or grown or stale:
         lines.append(
             "The baseline is the standing debt, not a pardon: pay the "
@@ -685,12 +749,18 @@ def _write_cap_baseline(
     dupes: dict[str, list[str]],
     allowance: tuple[str, str] | None = None,
     components: dict[str, int] | None = None,
+    measured: dict[str, int] | None = None,
 ) -> list[str]:
     """Write the standing over map and dupe map as one baseline
     file: size records sorted by path, then dupe records sorted
     by basename with their paths sorted, then the component
     tier's records sorted by name (issue #748), so the file
     diffs cleanly as debt is paid down.
+
+    The size records written are the tracked universe (issue
+    #924; see _tracked_sizes and _write_size_baseline):
+    `measured` is every file the owning check walked, and
+    unmeasured the over map alone is the universe, as before.
 
     As in the size writer, a record that already stands — for a
     path, or for a duplicate basename — is carried forward whole
@@ -707,11 +777,12 @@ def _write_cap_baseline(
     the never-up ratchet (issue #472), for any part of the
     file: an empty list means the file was written."""
     prior, prior_dupes, prior_components = _prior_baseline_entries(root, rel)
+    banked = _tracked_sizes(prior, over, over if measured is None else measured)
     size_moves: list[tuple[str, int | None, int]] = []
     dupe_moves: list[tuple[str, list[str] | None, list[str]]] = []
     component_moves: list[tuple[str, int | None, int]] = []
     if _baseline_file_state(root, rel) == "stands":
-        size_moves = _size_raise_moves(prior, over)
+        size_moves = _size_raise_moves(prior, banked)
         dupe_moves = _dupe_raise_moves(prior_dupes, dupes)
         if components is not None:
             component_moves = _component_raise_moves(
@@ -729,10 +800,10 @@ def _write_cap_baseline(
     moved_dupes = {base: (frm, to) for base, frm, to in dupe_moves}
     moved_components = {name: (frm, to) for name, frm, to in component_moves}
     payload = []
-    for path in sorted(over):
+    for path in sorted(banked):
         record = dict(prior.get(path) or {"path": path})
         record["path"] = path
-        record["bytes"] = over[path]
+        record["bytes"] = banked[path]
         if path in moved_sizes:
             frm, to = moved_sizes[path]
             record[RAISES_KEY] = [
@@ -2005,13 +2076,14 @@ def _change_baseline_lines(
     new: dict[str, int],
     grown: dict[str, int],
     stale: dict[str, int],
-    over: dict[str, int],
+    measured: dict[str, int],
 ) -> list[str]:
     """The change judgement's report lines for the size half:
     the standing ratchet's rows, with the verdicts the change
     form gives them — new and grown are the change's own debt,
     and a stale row names its remedy as the landing's, not the
-    change's."""
+    change's. `measured` is every file the check walked
+    (issue #924), as in _baseline_lines."""
     lines = [
         f"change baseline: {rel} as it stands at {ref} records "
         f"{len(recorded)} standing file(s); "
@@ -2029,14 +2101,20 @@ def _change_baseline_lines(
             "does not declare is the change's own debt"
         )
     for path, banked in sorted(stale.items()):
-        now = over.get(path)
-        now_desc = f"{now} bytes" if now is not None else "under the limit or gone"
-        lines.append(
-            f"STALE\t{path} — the baseline at {ref} records "
-            f"{banked} bytes, the file now stands at "
-            f"{now_desc}; the shrink banks at landing, not in "
-            "this change"
-        )
+        now = measured.get(path)
+        if now is not None:
+            lines.append(
+                f"STALE\t{path} — the baseline at {ref} records "
+                f"{banked} bytes, the file now stands at "
+                f"{now} bytes; the shrink banks at landing, "
+                "not in this change"
+            )
+        else:
+            lines.append(
+                f"STALE\t{path} — the baseline at {ref} records "
+                f"{banked} bytes, the file is gone; the shrink "
+                "banks at landing, not in this change"
+            )
     if new or grown:
         lines.append(
             "The change is judged on its own debt: pay the new "
@@ -2551,6 +2629,31 @@ def _landing_idempotence_defect(
     ]
 
 
+def _greatest_claim_records(
+    claims: list[tuple[dict[str, dict], dict[str, dict], dict[str, dict]]],
+) -> dict[str, dict]:
+    """{path: record} — for each size entry any version
+    claimed, the record standing at the greatest judged
+    size any version recorded for it: the prior shape
+    _tracked_sizes judges a landing derivation's tracked
+    universe against (issue #924). A record whose size
+    cannot be read stands as the path's record only when
+    no readable one does — an unreadable claim is not
+    judged, as in _landing_size_moves."""
+    greatest: dict[str, dict] = {}
+    for sizes, _dupes, _comps in claims:
+        for path, record in sizes.items():
+            standing = greatest.get(path)
+            if standing is None:
+                greatest[path] = record
+                continue
+            now = _recorded_size(record)
+            held = _recorded_size(standing)
+            if now is not None and (held is None or now > held):
+                greatest[path] = record
+    return greatest
+
+
 def _landing_size_payload(
     rel: str,
     claims: list[tuple[dict[str, dict], dict[str, dict], dict[str, dict]]],
@@ -2558,6 +2661,7 @@ def _landing_size_payload(
     allowance: tuple[str, str] | None = None,
     *,
     components: dict[str, int] | None = None,
+    measured: dict[str, int] | None = None,
     verify: bool = True,
 ) -> tuple[list | None, list[str], list[str]]:
     """(payload, refusal lines, defect lines) — the landing
@@ -2575,13 +2679,28 @@ def _landing_size_payload(
     the defect lines for a derivation that is not idempotent
     — verified here, before anything is written, by deriving
     the payload again against itself as its claims and
-    requiring the same payload back."""
+    requiring the same payload back.
+
+    The derived entries are the tracked universe against
+    the claims (issue #924): the over map plus every claimed
+    entry whose merged file stands at or over the greatest
+    size any version claimed for it, at its measured size —
+    so a claimed band entry derives instead of dropping,
+    and growth beyond every claim refuses as it does for
+    an over-cap entry. `measured` is every file the owning
+    check walked in the merged tree; unmeasured, the over
+    map alone is the universe, as before."""
     totals = (
         components
         if components is not None
         else _claims_component_totals(claims)
     )
-    moves = _landing_size_moves(claims, over)
+    banked = _tracked_sizes(
+        _greatest_claim_records(claims),
+        over,
+        over if measured is None else measured,
+    )
+    moves = _landing_size_moves(claims, banked)
     component_moves = _landing_component_moves(claims, totals)
     if moves or component_moves:
         if allowance is None:
@@ -2594,9 +2713,9 @@ def _landing_size_payload(
     moved = {path: (frm, to) for path, frm, to in moves}
     moved_components = {name: (frm, to) for name, frm, to in component_moves}
     payload = []
-    for path in sorted(over):
+    for path in sorted(banked):
         extras, raises = _landing_carry(claims, "path", path)
-        record: dict = {"path": path, "bytes": over[path]}
+        record: dict = {"path": path, "bytes": banked[path]}
         record.update(extras)
         if path in moved:
             frm, to = moved[path]
@@ -2620,6 +2739,7 @@ def _landing_size_payload(
             _claims_from_payload(payload),
             over,
             components=components,
+            measured=measured,
             verify=False,
         )
         if refused or defect or second is None:
@@ -2645,13 +2765,15 @@ def _write_size_baseline_at_landing(
     allowance: tuple[str, str] | None = None,
     *,
     components: dict[str, int] | None = None,
+    measured: dict[str, int] | None = None,
 ) -> tuple[list[str], list[str]]:
     """Write the merged tree's measured over map as the
     baseline at rel, derived at landing: (refusal lines,
     defect lines) — both empty means the file was written,
     the derivation verified idempotent before it wrote."""
     payload, refusal, defect = _landing_size_payload(
-        rel, claims, over, allowance, components=components
+        rel, claims, over, allowance, components=components,
+        measured=measured,
     )
     if payload is None:
         return refusal, defect
@@ -2667,6 +2789,7 @@ def _landing_cap_payload(
     allowance: tuple[str, str] | None = None,
     *,
     components: dict[str, int] | None = None,
+    measured: dict[str, int] | None = None,
     verify: bool = True,
 ) -> tuple[list | None, list[str], list[str]]:
     """(payload, refusal lines, defect lines) — the cap
@@ -2676,13 +2799,20 @@ def _landing_cap_payload(
     recorded, the component tier's records derived from the
     totals the save owns (or the claims' own totals, carried
     forward), the whole verified idempotent the same way
-    before anything is written."""
+    before anything is written. The size half's derived
+    entries are the tracked universe against the claims
+    (issue #924), as in _landing_size_payload."""
     totals = (
         components
         if components is not None
         else _claims_component_totals(claims)
     )
-    size_moves = _landing_size_moves(claims, over)
+    banked = _tracked_sizes(
+        _greatest_claim_records(claims),
+        over,
+        over if measured is None else measured,
+    )
+    size_moves = _landing_size_moves(claims, banked)
     dupe_moves = _landing_dupe_moves(claims, dupes)
     component_moves = _landing_component_moves(claims, totals)
     if size_moves or dupe_moves or component_moves:
@@ -2697,9 +2827,9 @@ def _landing_cap_payload(
     moved_dupes = {base: (frm, to) for base, frm, to in dupe_moves}
     moved_components = {name: (frm, to) for name, frm, to in component_moves}
     payload = []
-    for path in sorted(over):
+    for path in sorted(banked):
         extras, raises = _landing_carry(claims, "path", path)
-        record: dict = {"path": path, "bytes": over[path]}
+        record: dict = {"path": path, "bytes": banked[path]}
         record.update(extras)
         if path in moved_sizes:
             frm, to = moved_sizes[path]
@@ -2734,6 +2864,7 @@ def _landing_cap_payload(
             over,
             dupes,
             components=components,
+            measured=measured,
             verify=False,
         )
         if refused or defect or second is None:
@@ -2760,6 +2891,7 @@ def _write_cap_baseline_at_landing(
     allowance: tuple[str, str] | None = None,
     *,
     components: dict[str, int] | None = None,
+    measured: dict[str, int] | None = None,
 ) -> tuple[list[str], list[str]]:
     """Write the merged tree's measured over map and dupe
     map as the baseline at rel, derived at landing:
@@ -2767,7 +2899,8 @@ def _write_cap_baseline_at_landing(
     file was written, the derivation verified idempotent
     before it wrote."""
     payload, refusal, defect = _landing_cap_payload(
-        rel, claims, over, dupes, allowance, components=components
+        rel, claims, over, dupes, allowance, components=components,
+        measured=measured,
     )
     if payload is None:
         return refusal, defect

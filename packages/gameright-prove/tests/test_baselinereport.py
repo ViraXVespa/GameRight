@@ -7,6 +7,10 @@ the dupe half folded in), the save protocol (bank through the
 owning check's own save; a raise refused without the pair and
 banked with it, the raise recorded), and the verification
 (the report's verdict after a save is a re-judgement's).
+
+The band flow (issue #924) plants the certification's shape:
+an entry recorded under its cap, grown inside the band —
+read as growth on baselined debt, never as a shrink.
 """
 import io
 import json
@@ -131,6 +135,83 @@ class FileCapFlowTests(TreeTests):
         found = baselines_report(self.root)
         self.assertEqual(found.fields["file_cap"], "defect")
         self.assertEqual(found.status, "FAIL")
+
+
+class BandFlowTests(TreeTests):
+    """Issue #924: the certification's composite shape at the
+    umbrella — src/signals.py planted in the baseline at 420
+    under a 560 cap, grown inside the band. The read names
+    the growth and the raise route; a plain save refuses and
+    the entry stands; the paired save banks the entry at the
+    file's final size with its raise recorded, and the
+    re-judgement reads current."""
+
+    BAND_ROUTES = (
+        "code_roots: [src]\nfile_types:\n  python:\n"
+        "    extensions: [.py]\n    limit: 560\n"
+    )
+
+    def setUp(self):
+        super().setUp()
+        write(self.root, "design/routes.yaml", self.BAND_ROUTES)
+        sized(self.root, "src/signals.py", 420)
+        write(
+            self.root,
+            CAP,
+            json.dumps([{"path": "src/signals.py", "bytes": 420}]),
+        )
+
+    def test_band_entry_standing_reads_current(self):
+        found = baselines_report(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["file_cap"], "current")
+
+    def test_band_growth_reads_raise_and_plain_save_keeps_the_entry(self):
+        sized(self.root, "src/signals.py", 549)
+        found = baselines_report(self.root)
+        self.assertEqual(found.fields["file_cap"], "raise")
+        self.assertTrue(
+            any(
+                line.startswith("GREW\t") and "420" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+        refused = baselines_report(self.root, save=True)
+        self.assertEqual(refused.status, "FAIL", refused.lines)
+        self.assertEqual(refused.fields["file_cap"], "refused")
+        self.assertEqual(
+            self.records(CAP), [{"path": "src/signals.py", "bytes": 420}]
+        )
+
+    def test_band_growth_banks_with_the_pair_and_rejudges_current(self):
+        sized(self.root, "src/signals.py", 549)
+        banked = baselines_report(
+            self.root,
+            save=True,
+            allowance=("the gale growth earned its size", "#663"),
+        )
+        self.assertEqual(banked.status, "PASS", banked.lines)
+        self.assertEqual(banked.fields["file_cap"], "banked")
+        entry = self.records(CAP)[0]
+        self.assertEqual(entry["bytes"], 549)
+        self.assertEqual(entry["raises"][0]["from"], 420)
+        self.assertEqual(entry["raises"][0]["issue"], "#663")
+        found = baselines_report(self.root)
+        self.assertEqual(found.fields["file_cap"], "current")
+
+    def test_band_shrink_still_bankable(self):
+        sized(self.root, "src/signals.py", 300)
+        found = baselines_report(self.root)
+        self.assertEqual(found.fields["file_cap"], "bankable")
+        self.assertTrue(
+            any(
+                line.startswith("STALE\t")
+                and "now stands at 300 bytes" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
 
 
 class DocsFlowTests(TreeTests):
