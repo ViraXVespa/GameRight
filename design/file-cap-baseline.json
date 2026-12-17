@@ -163,19 +163,25 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciprovision.py",
-    "bytes": 15394,
+    "bytes": 18514,
     "raises": [
       {
         "from": null,
         "to": 15394,
         "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
         "issue": "#907"
+      },
+      {
+        "from": 15394,
+        "to": 18514,
+        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 116800,
+    "bytes": 117985,
     "raises": [
       {
         "from": 36981,
@@ -338,12 +344,18 @@
         "to": 116800,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 116800,
+        "to": 117985,
+        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisteps.py",
-    "bytes": 13297,
+    "bytes": 14382,
     "raises": [
       {
         "from": null,
@@ -356,12 +368,18 @@
         "to": 13297,
         "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
         "issue": "#902"
+      },
+      {
+        "from": 13297,
+        "to": 14382,
+        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 61400,
+    "bytes": 62131,
     "raises": [
       {
         "from": 10995,
@@ -494,6 +512,12 @@
         "to": 61400,
         "reason": "the board-organization actors: the statusissuesort module, its witnesses, and the three commands' registry growth (issue #841)",
         "issue": "#841"
+      },
+      {
+        "from": 61400,
+        "to": 62131,
+        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
@@ -1345,12 +1369,18 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/platformfact.py",
-    "bytes": 11085,
+    "bytes": 13423,
     "raises": [
       {
         "from": null,
         "to": 11085,
         "reason": "the platform module (platformfact.py), its starter/record wiring and the platform tests' full-surface guard, issue #946's first act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      },
+      {
+        "from": 11085,
+        "to": 13423,
+        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
       }
     ]
@@ -2487,13 +2517,19 @@
   },
  {
     "path": "packages/gameright-core/tests/test_ciprovision.py",
-    "bytes": 17879,
+    "bytes": 21516,
     "raises": [
       {
         "from": null,
         "to": 17879,
         "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
         "issue": "#907"
+      },
+      {
+        "from": 17879,
+        "to": 21516,
+        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
@@ -3070,6 +3106,18 @@
         "to": 10893,
         "reason": "issue #744 adds the output store module and its tests (both over the file cap by design of their subject), grows the contract with the stored presentation, and registers the look output command",
         "issue": "#744"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_platformfact.py",
+    "bytes": 10028,
+    "raises": [
+      {
+        "from": null,
+        "to": 10028,
+        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
@@ -4393,13 +4441,19 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/affectedrun.py",
-    "bytes": 10584,
+    "bytes": 10955,
     "raises": [
       {
         "from": null,
         "to": 10584,
         "reason": "the affected run-shape change grows affected.py (the discovery scope record) and affectedrun.py (the per-suite run machinery) past the cap; both are this change's own code",
         "issue": "#914"
+      },
+      {
+        "from": 10584,
+        "to": 10955,
+        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
@@ -5339,7 +5393,7 @@
   },
  {
     "component": "core",
-    "bytes": 4229449,
+    "bytes": 4242477,
     "raises": [
       {
         "from": null,
@@ -5400,6 +5454,12 @@
         "to": 4229449,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 4229449,
+        "to": 4242477,
+        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
@@ -5519,7 +5579,7 @@
   },
  {
     "component": "prove",
-    "bytes": 1160005,
+    "bytes": 1161725,
     "raises": [
       {
         "from": null,
@@ -5550,6 +5610,12 @@
         "to": 1160005,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 1160005,
+        "to": 1161725,
+        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   }
