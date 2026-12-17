@@ -1022,7 +1022,7 @@ def register(registry: Registry) -> None:
         Command(
             name="figures-check",
             group="status",
-            help="Verify a filing's claimed counts against the record files they claim about: extract the counts the sources (--source PATH, repeatable) actually contain — a JSON registry's entries, per-entry record counts and totals, a markdown table's rows and column sums, a verdict line's labelled count, a headline checked against its own components — each printed with its file and line or key path, and the claimed figures (--claims PATH) printed beside them with disagreements flagged. An unread or figureless source is unverified. Reads only.",
+            help="Verify a filing's claimed counts against the record files they claim about: the counts the sources (--source PATH, repeatable) actually contain — a registry's entries and totals, a table's rows and column sums, a verdict line's labelled count — each with its file and line, the claimed figures (--claims PATH) beside them, disagreements flagged. An unread or figureless source is unverified. Reads only.",
             handler="gameright.core.statusfigures:figures_check",
             args=(
                 Arg(

@@ -236,14 +236,15 @@ class SweepCase(unittest.TestCase):
         out = Reporter(io.StringIO())
         ctx = Context(about, SimpleNamespace(), out, registry)
         definitions.about(ctx)
-        # The contract budget's numbers, copied as literals: 35
-        # lines / 10240 bytes since the board-organization
-        # actors' entries raised them (issue #841; the raise is
+        # The contract budget's numbers, copied as literals: 36
+        # lines / 11264 bytes since figures-check's entry raised
+        # them (issue #1046; the board-organization actors'
+        # entries raised them before, issue #841; the raises are
         # recorded in the about_lines ledger in statuspacket.py).
-        self.assertLessEqual(len(out.buffered), 35)
+        self.assertLessEqual(len(out.buffered), 36)
         self.assertLessEqual(
             sum(len(l.encode("utf-8")) + 1 for l in out.buffered),
-            10240,
+            11264,
         )
         self.assertTrue(any(
             "closure-sweep" in line for line in out.buffered
