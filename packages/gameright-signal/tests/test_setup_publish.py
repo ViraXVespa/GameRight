@@ -1,0 +1,112 @@
+"""The shipped setup surface (the Author's addition 1) and the
+publish endpoint, exercised the way a fresh operator meets them:
+setup from the package's own routes, tokens taken from setup's
+own output (shown once), then publish / tail / webhook over HTTP.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import sys
+import threading
+import urllib.request
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from gameright.signal.journal import SqliteJournal, TokenStore, open_journal  # noqa: E402
+from gameright.signal.publish import make_handler, publish_event  # noqa: E402
+from gameright.signal.setup import load_deployment, run_setup  # noqa: E402
+
+R = "ViraXVespa/GameRight"
+
+
+def _token_from_output(lines: list[str], agent: str) -> str:
+    for line in lines:
+        if line.strip().startswith(f"{agent}:"):
+            return line.split(":", 1)[1].strip()
+    raise AssertionError(f"no token line for {agent} in setup output")
+
+
+def test_setup_stands_up_and_refuses_to_restamp(tmp_path):
+    root = tmp_path / "deployment"
+    found = run_setup(str(root), [R], ["main", "hq"])
+    assert found.status == "PASS" and found.fields["ok"]
+    for name in ("journal.db", "tokens.json", "deployment.json"):
+        assert (root / name).is_file()
+    config = load_deployment(str(root))
+    assert config["repos"] == [R] and config["webhook_secret"]
+    journal = open_journal(config["journal"])
+    types = [ev.type for _seq, ev in journal.read().events]
+    assert types == ["deployment.started"] and journal.verify().ok
+    journal.close()
+    # Tokens are stored as hashes only, and they verify.
+    store = TokenStore(root / "tokens.json")
+    token = _token_from_output(found.lines, "main")
+    assert store.verify(token) == "main"
+    raw = (root / "tokens.json").read_text(encoding="utf-8")
+    assert token not in raw
+    # A second setup over a standing deployment is refused, not layered.
+    again = run_setup(str(root), [R], ["main"])
+    assert again.status == "FAIL"
+
+
+def test_endpoint_publish_tail_and_webhook(tmp_path):
+    root = tmp_path / "deployment"
+    found = run_setup(str(root), [R], ["main"])
+    config = load_deployment(str(root))
+    token = _token_from_output(found.lines, "main")
+    journal = SqliteJournal(root / "journal.db")
+    tokens = TokenStore(root / "tokens.json")
+    server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(journal, tokens, config["webhook_secret"]))
+    port = server.server_address[1]
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{port}"
+    try:
+        result = publish_event(base, token, {
+            "type": "worker.started", "occurred_at": 1000.0, "provenance": "reported",
+            "source_key": "runtime:w-1:started", "source_hash": "",
+            "repo": R, "refs": {"issue_ref": f"{R}#1"}, "summary": "started",
+        })
+        assert result["inserted"] is True
+        # The same event again: journaled once, reported as duplicate.
+        again = publish_event(base, token, {
+            "type": "worker.started", "occurred_at": 1000.0, "provenance": "reported",
+            "source_key": "runtime:w-1:started", "source_hash": "",
+            "repo": R, "refs": {"issue_ref": f"{R}#1"}, "summary": "started",
+        })
+        assert again["inserted"] is False
+        # Tail requires a token and returns the journal.
+        request = urllib.request.Request(base + "/tail", headers={"Authorization": f"Bearer {token}"})
+        with urllib.request.urlopen(request, timeout=10) as response:
+            tail = json.loads(response.read().decode("utf-8"))
+        types = [row["event"]["type"] for row in tail["events"]]
+        assert types == ["deployment.started", "worker.started"]
+        # Webhook: a bad signature is refused; a good one derives events.
+        payload = json.dumps({
+            "action": "opened", "repository": {"full_name": R},
+            "issue": {"number": 5, "title": "from the webhook", "updated_at": "2026-12-17T12:00:00Z"},
+        }).encode("utf-8")
+        bad = urllib.request.Request(base + "/webhooks/github", data=payload, method="POST",
+                                     headers={"X-GitHub-Event": "issues",
+                                              "X-Hub-Signature-256": "sha256=deadbeef"})
+        try:
+            urllib.request.urlopen(bad, timeout=10)
+            raise AssertionError("a bad signature was accepted")
+        except urllib.error.HTTPError as exc:
+            assert exc.code == 401
+        signature = "sha256=" + hmac.new(
+            config["webhook_secret"].encode("utf-8"), payload, hashlib.sha256).hexdigest()
+        good = urllib.request.Request(base + "/webhooks/github", data=payload, method="POST",
+                                      headers={"X-GitHub-Event": "issues",
+                                               "X-Hub-Signature-256": signature})
+        with urllib.request.urlopen(good, timeout=10) as response:
+            derived = json.loads(response.read().decode("utf-8"))
+        assert derived["appended"] == 1
+        assert journal.verify().ok
+    finally:
+        server.shutdown()
+        journal.close()

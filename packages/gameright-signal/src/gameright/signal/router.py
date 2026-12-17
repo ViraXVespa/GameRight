@@ -118,6 +118,7 @@ class DispatchVerdict:
     allowed: bool
     carrier: str = ""  # who/what already carries the work, when refused
     reason: str = ""
+    kind: str = "duplicate"  # duplicate | gate — the refusal's catalogue family
 
 
 class Router:
@@ -264,7 +265,7 @@ class Router:
                            f"Worker {event.worker} finished {repo}#{number} with its proof packet "
                            f"on the face (verified live {format_ts(now)})",
                            {"issue": number, "repo": repo}, event.type, event.occurred_at, now)
-                self._fire_successor(repo, number, verdict.successor, event, now)
+                self._fire_successor(repo, number, verdict.successor, event, now, trigger="on-finish")
                 return
         self._emit("worker.finished", "main",
                    f"Worker {event.worker} finished {issue_ref} ({format_ts(event.occurred_at)})",
@@ -347,7 +348,7 @@ class Router:
                 continue
             verdict = check_finish(issue)
             if verdict.successor is not None:
-                self._fire_successor(repo, int(issue_number), verdict.successor, event, now)
+                self._fire_successor(repo, int(issue_number), verdict.successor, event, now, trigger="on-merge")
             else:
                 self._emit("proofless", "desk",
                            f"{repo}#{issue_number} landed via PR #{number} with no successor "
@@ -355,16 +356,29 @@ class Router:
                            f"until one is declared ({format_ts(now)})",
                            {"issue": int(issue_number), "repo": repo}, event.type, event.occurred_at, now)
 
-    def _fire_successor(self, repo: str, number: int, successor, event: Event, now: float) -> None:
+    def _fire_successor(self, repo: str, number: int, successor, event: Event, now: float, *, trigger: str) -> None:
         if successor is None or successor.terminal:
             return
-        verdict = self.check_dispatch(repo, number)
-        if not verdict.allowed:
-            self._emit("duplicate", "main",
-                       f"Successor dispatch for {repo}#{number} refused: {verdict.reason} "
-                       f"(carrier: {verdict.carrier}) ({format_ts(now)})",
-                       {"issue": number, "repo": repo}, event.type, event.occurred_at, now)
-            return
+        if successor.trigger and successor.trigger != trigger:
+            return  # the declaration names its moment; this is not it
+        # The duplicate guard (§3.8) guards the successor's own work.
+        # The completed issue's claim still stands on its face at
+        # landing — as it should; it is not the successor's carrier,
+        # and guarding it would refuse every chained landing. When
+        # the declaration names its target issue, that issue is what
+        # the guard reads; an unnamed target is prose for the
+        # receiving desk, whose own dispatch runs the guard then.
+        target_match = re.search(r"#(\d+)", successor.target or "")
+        if target_match:
+            target_number = int(target_match.group(1))
+            verdict = self.check_dispatch(repo, target_number)
+            if not verdict.allowed:
+                self._emit("gate.changed" if verdict.kind == "gate" else "duplicate", "main",
+                           f"Successor dispatch for {repo}#{target_number} (declared on "
+                           f"{repo}#{number}) refused: {verdict.reason} "
+                           f"(carrier: {verdict.carrier}) ({format_ts(now)})",
+                           {"issue": target_number, "repo": repo}, event.type, event.occurred_at, now)
+                return
         self._emit("pr.merged", "main",
                    f"Successor for {repo}#{number} prepared (notify-only): {successor.target} "
                    f"→ {successor.owner} on {successor.trigger} ({format_ts(now)})",
@@ -470,6 +484,10 @@ class Router:
         staged = [j for j in self.staging_provider() if j.kind == "productive"]
         if staged:
             nxt = staged[0]
+            # The vacancy is signaled by this finish; a tenant-idle
+            # event for the same vacancy (same poll batch) must not
+            # signal it a second time.
+            self._gpu_idle_signaled = True
             self._emit("gpu.finished", "main",
                        f"GPU job {event.refs.get('job')} {'failed' if failed else 'finished'}; "
                        f"next productive job staged: {nxt.id} ({nxt.issue_ref}) — submission "
@@ -542,7 +560,7 @@ class Router:
         issue = self._live_issue(repo, issue_number)
         if issue is not None:
             if "blocked" in issue.labels:
-                return DispatchVerdict(False, f"{repo}#{issue_number} itself", "the issue is gated (blocked)")
+                return DispatchVerdict(False, f"{repo}#{issue_number} itself", "the issue is gated (blocked)", kind="gate")
             for text in [issue.body or "", *[c.body for c in issue.comments]]:
                 claim = parse_claim(text)
                 if claim is not None and claim.claimant:
@@ -564,7 +582,7 @@ class Router:
         packet and signal — or refuse, naming the carrier (§5 #18)."""
         verdict = self.check_dispatch(repo, issue_number)
         if not verdict.allowed:
-            return self._emit("duplicate", "main",
+            return self._emit("gate.changed" if verdict.kind == "gate" else "duplicate", "main",
                               f"Dispatch for {repo}#{issue_number} refused before it starts: "
                               f"{verdict.reason} (carrier: {verdict.carrier}) ({format_ts(now)})",
                               {"issue": issue_number, "repo": repo}, "dispatch.check", now, now)

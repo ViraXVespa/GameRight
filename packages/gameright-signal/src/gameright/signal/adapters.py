@@ -46,12 +46,21 @@ from .sources import (
 AUTHOR_LOGINS = ("ViraXVespa",)
 
 
+def _iso(ts: float) -> str:
+    """ISO-8601 stamp for source keys — the face's denominated key
+    scheme: a function of the source record and the transition only,
+    never of the intake path."""
+    from datetime import datetime, timezone
+
+    return datetime.fromtimestamp(ts, timezone.utc).isoformat()
+
+
 def _issue_key(repo: str, number: int, what: str, stamp: float) -> str:
-    return f"github:{repo}:issue:{number}:{what}:{stamp:.3f}"
+    return f"github:{repo}:issue:{number}:{what}:{_iso(stamp)}"
 
 
 def _pr_key(repo: str, number: int, what: str, stamp: float) -> str:
-    return f"github:{repo}:pr:{number}:{what}:{stamp:.3f}"
+    return f"github:{repo}:pr:{number}:{what}:{_iso(stamp)}"
 
 
 class GitHubPollAdapter:
@@ -115,17 +124,36 @@ class GitHubPollAdapter:
                         refs={"issue": number}, summary=f"Issue #{number} reopened",
                     ))
                 added = tuple(lbl for lbl in issue.labels if lbl not in prev_labels)
-                if added:
+                removed = tuple(lbl for lbl in prev_labels if lbl not in issue.labels)
+                for label in added:
                     events.append(make_event(
-                        "issue.labeled", occurred_at=issue.updated_at, observed_at=now,
+                        "gate.changed", occurred_at=issue.updated_at, observed_at=now,
                         provenance="observed",
-                        source_key=_issue_key(repo, number, "labeled", issue.updated_at),
-                        source_record={"labels_added": list(added)}, ingress=self.name, repo=repo,
-                        refs={"issue": number, "labels_added": list(added)},
-                        summary=f"Issue #{number} labeled: {', '.join(added)}",
+                        source_key=_issue_key(repo, number, f"label+{label}", issue.updated_at),
+                        source_record={"label": label, "change": "added"}, ingress=self.name, repo=repo,
+                        refs={"issue": number, "label": label, "change": "added"},
+                        summary=f"Issue #{number} label added: {label}",
                     ))
-                    if "claimed" in added:
-                        events.append(self._claim_event(repo, number, issue, now))
+                for label in removed:
+                    events.append(make_event(
+                        "gate.changed", occurred_at=issue.updated_at, observed_at=now,
+                        provenance="observed",
+                        source_key=_issue_key(repo, number, f"label-{label}", issue.updated_at),
+                        source_record={"label": label, "change": "removed"}, ingress=self.name, repo=repo,
+                        refs={"issue": number, "label": label, "change": "removed"},
+                        summary=f"Issue #{number} label removed: {label}",
+                    ))
+                if "claimed" in added:
+                    events.append(self._claim_event(repo, number, issue, now))
+                if "claimed" in removed:
+                    self._claims_seen.discard((repo, number))
+                    events.append(make_event(
+                        "claim.released", occurred_at=issue.updated_at, observed_at=now,
+                        provenance="observed",
+                        source_key=_issue_key(repo, number, "released", issue.updated_at),
+                        source_record={"labels": list(issue.labels)}, ingress=self.name, repo=repo,
+                        refs={"issue": number}, summary=f"Issue #{number} claim released",
+                    ))
             self._issue_state[(repo, number)] = (issue.state, issue.labels, issue.updated_at)
             for comment in issue.comments:
                 self._comment_events(events, repo, number, comment, now, first, pr=False)
@@ -160,11 +188,12 @@ class GitHubPollAdapter:
                         source_record=pr.record_dict(), ingress=self.name, repo=repo,
                         refs={"pr": number}, summary=f"PR #{number} closed unmerged",
                     ))
-                if prev_checks != pr.checks and pr.state == "open":
+                if prev_checks != pr.checks and pr.state == "open" and pr.checks in ("success", "failure"):
+                    kind = "ci.green" if pr.checks == "success" else "ci.red"
                     events.append(make_event(
-                        "ci.transition", occurred_at=pr.updated_at, observed_at=now,
+                        kind, occurred_at=pr.updated_at, observed_at=now,
                         provenance="observed",
-                        source_key=_pr_key(repo, number, f"ci:{pr.checks}:{pr.head_sha}", pr.updated_at),
+                        source_key=_pr_key(repo, number, f"{kind}:{pr.head_sha}", pr.updated_at),
                         source_record={"checks_from": prev_checks, "checks_to": pr.checks, "head_sha": pr.head_sha},
                         ingress=self.name, repo=repo,
                         refs={"pr": number, "from": prev_checks, "to": pr.checks, "head_sha": pr.head_sha},
@@ -175,8 +204,9 @@ class GitHubPollAdapter:
                         "pr.conflicted", occurred_at=pr.updated_at, observed_at=now,
                         provenance="observed",
                         source_key=_pr_key(repo, number, "conflicted", pr.updated_at),
-                        source_record={"mergeable": False}, ingress=self.name, repo=repo,
-                        refs={"pr": number}, summary=f"PR #{number} conflicted",
+                        source_record={"mergeable": False, "checks": pr.checks}, ingress=self.name, repo=repo,
+                        refs={"pr": number, "checks": 0 if pr.checks == "none" else None},
+                        summary=f"PR #{number} conflicted",
                     ))
             self._pr_state[(repo, number)] = state_sig
             for comment in pr.comments:
@@ -206,10 +236,20 @@ class GitHubPollAdapter:
             provenance="observed",
             source_key=f"github:{repo}:comment:{comment.id}",
             source_record=comment.record_dict(), ingress=self.name, repo=repo,
-            refs={kind: number, "comment_id": comment.id, "author": comment.author,
-                  "author_is_author": comment.author in self.author_logins},
+            refs={kind: number, "comment_id": comment.id, "author": comment.author},
             summary=f"Comment by {comment.author} on {kind} #{number}",
         ))
+        if comment.author in self.author_logins:
+            # §5 #19: the Author's comment is a first-class movement
+            # event of its own type — never a ref on another event.
+            events.append(make_event(
+                "vira.commented", occurred_at=comment.created_at, observed_at=now,
+                provenance="observed",
+                source_key=f"github:{repo}:comment:{comment.id}:vira",
+                source_record=comment.record_dict(), ingress=self.name, repo=repo,
+                refs={kind: number, "comment_id": comment.id, "author": comment.author},
+                summary=f"The Author commented on {kind} #{number}",
+            ))
         if not pr and (repo, number) not in self._claims_seen:
             issue = self.source.issue(repo, number)
             if issue is not None and "claimed" not in issue.labels and parse_claim(comment.body) is not None:
@@ -254,22 +294,30 @@ def events_from_webhook(event_name: str, payload: dict, now: float, author_login
                 source_record=issue, ingress=ingress, repo=repo,
                 refs={"issue": number}, summary=f"Issue #{number} {action}",
             ))
-        if action == "labeled":
+        if action in ("labeled", "unlabeled"):
             label = (payload.get("label") or {}).get("name", "")
+            change = "added" if action == "labeled" else "removed"
             occurred = stamp(issue.get("updated_at"))
             events.append(make_event(
-                "issue.labeled", occurred_at=occurred, observed_at=now, provenance="observed",
-                source_key=_issue_key(repo, number, "labeled", occurred),
-                source_record={"labels_added": [label]}, ingress=ingress, repo=repo,
-                refs={"issue": number, "labels_added": [label]},
-                summary=f"Issue #{number} labeled: {label}",
+                "gate.changed", occurred_at=occurred, observed_at=now, provenance="observed",
+                source_key=_issue_key(repo, number, f"label{'+' if change == 'added' else '-'}{label}", occurred),
+                source_record={"label": label, "change": change}, ingress=ingress, repo=repo,
+                refs={"issue": number, "label": label, "change": change},
+                summary=f"Issue #{number} label {change}: {label}",
             ))
-            if label == "claimed":
+            if label == "claimed" and change == "added":
                 events.append(make_event(
                     "claim.taken", occurred_at=occurred, observed_at=now, provenance="observed",
                     source_key=_issue_key(repo, number, "claimed", occurred),
                     source_record={"labels": [label]}, ingress=ingress, repo=repo,
                     refs={"issue": number}, summary=f"Issue #{number} claimed",
+                ))
+            if label == "claimed" and change == "removed":
+                events.append(make_event(
+                    "claim.released", occurred_at=occurred, observed_at=now, provenance="observed",
+                    source_key=_issue_key(repo, number, "released", occurred),
+                    source_record={"labels": []}, ingress=ingress, repo=repo,
+                    refs={"issue": number}, summary=f"Issue #{number} claim released",
                 ))
     elif event_name in ("issue_comment", "pull_request_review_comment") and action == "created":
         comment = payload.get("comment") or {}
@@ -284,9 +332,19 @@ def events_from_webhook(event_name: str, payload: dict, now: float, author_login
             source_key=f"github:{repo}:comment:{comment.get('id')}",
             source_record=comment, ingress=ingress, repo=repo,
             refs={("pr" if is_pr else "issue"): number, "comment_id": str(comment.get("id")),
-                  "author": author, "author_is_author": author in author_logins},
+                  "author": author},
             summary=f"Comment by {author} on {'pr' if is_pr else 'issue'} #{number}",
         ))
+        if author in author_logins:
+            events.append(make_event(
+                "vira.commented", occurred_at=stamp(comment.get("created_at")), observed_at=now,
+                provenance="observed",
+                source_key=f"github:{repo}:comment:{comment.get('id')}:vira",
+                source_record=comment, ingress=ingress, repo=repo,
+                refs={("pr" if is_pr else "issue"): number, "comment_id": str(comment.get("id")),
+                      "author": author},
+                summary=f"The Author commented on {'pr' if is_pr else 'issue'} #{number}",
+            ))
         body = comment.get("body") or ""
         if not is_pr and parse_claim(body) is not None:
             events.append(make_event(
@@ -336,14 +394,16 @@ def events_from_webhook(event_name: str, payload: dict, now: float, author_login
     elif event_name == "check_run" and action == "completed":
         run = payload.get("check_run") or {}
         conclusion = run.get("conclusion") or ""
-        checks = {"success": "success", "failure": "failure", "cancelled": "failure"}.get(conclusion, "pending")
+        if conclusion not in ("success", "failure", "cancelled"):
+            return events
+        kind = "ci.green" if conclusion == "success" else "ci.red"
         occurred = stamp(run.get("completed_at"))
         events.append(make_event(
-            "ci.transition", occurred_at=occurred, observed_at=now, provenance="observed",
-            source_key=f"github:{repo}:check_run:{run.get('id')}:{checks}",
+            kind, occurred_at=occurred, observed_at=now, provenance="observed",
+            source_key=f"github:{repo}:check_run:{run.get('id')}:{kind}",
             source_record=run, ingress=ingress, repo=repo,
-            refs={"head_sha": run.get("head_sha", ""), "to": checks},
-            summary=f"CI {checks} on {str(run.get('head_sha', ''))[:8]}",
+            refs={"head_sha": run.get("head_sha", ""), "to": "success" if kind == "ci.green" else "failure"},
+            summary=f"CI {kind.rsplit('.', 1)[-1]} on {str(run.get('head_sha', ''))[:8]}",
         ))
     return events
 
@@ -373,12 +433,12 @@ class QueueAdapter:
                 if not first:
                     events.append(self._job_event("queue.job_queued", job, job.submitted_at, now))
                     if job.state in ("running", "finished", "failed"):
-                        events.append(self._job_event(f"queue.job_{job.state}", job, job.started_at or job.finished_at or now, now))
+                        events.append(self._job_event(self._state_event_type(job.state), job, job.started_at or job.finished_at or now, now))
             else:
                 prev_state, prev_restarts = prev
                 if prev_state != job.state and job.state in ("running", "finished", "failed"):
                     stamp_at = job.started_at if job.state == "running" else job.finished_at
-                    events.append(self._job_event(f"queue.job_{job.state}", job, stamp_at or now, now))
+                    events.append(self._job_event(self._state_event_type(job.state), job, stamp_at or now, now))
                 if job.restarts > prev_restarts and job.state == "running":
                     events.append(make_event(
                         "queue.job_repeating", occurred_at=now, observed_at=now, provenance="observed",
@@ -407,6 +467,13 @@ class QueueAdapter:
             refs={"job": job.id, "issue_ref": job.issue_ref, "kind": job.kind},
             summary=f"Queue job {job.id} {type.rsplit('_', 1)[-1]} ({job.kind or 'unclassified'}{', ' + job.issue_ref if job.issue_ref else ''})",
         )
+
+    @staticmethod
+    def _state_event_type(state: str) -> str:
+        # The denominated lifecycle vocabulary: a job that enters
+        # `running` has *started* — queue.job_started is the type the
+        # router and the face name; there is no queue.job_running.
+        return {"running": "queue.job_started"}.get(state, f"queue.job_{state}")
 
 
 class RuntimeAdapter:

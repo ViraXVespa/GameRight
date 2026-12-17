@@ -38,7 +38,13 @@ HOUSE_TZ = ZoneInfo("America/Chicago")
 TRIGGERS = ("on-merge", "on-finish", "on-gate-release")
 WAIT_LABELS = ("blocked", "needs-design-decision", "awaiting-verdict", "waiting-external")
 
-_FIELD_RE = re.compile(r"^\s*(?:[-*]\s*)?(?:\*\*)?([A-Za-z][\w /-]*?)(?:\*\*)?\s*:\s*(.+?)\s*$")
+_FIELD_RE = re.compile(
+    r"^\s*(?:[-*]\s*)?(?:"
+    r"\*\*([A-Za-z][\w /-]*?):\*\*\s*"  # **Key:** value — colon inside the bold
+    r"|\*\*([A-Za-z][\w /-]*?)\*\*\s*:\s*"  # **Key**: value — colon outside
+    r"|([A-Za-z][\w /-]*?)\s*:\s*"  # Key: value — plain
+    r")(.+?)\s*$"
+)
 
 
 def parse_fields(text: str) -> dict[str, str]:
@@ -47,7 +53,8 @@ def parse_fields(text: str) -> dict[str, str]:
     for line in text.splitlines():
         match = _FIELD_RE.match(line)
         if match:
-            fields.setdefault(match.group(1).strip().lower(), match.group(2).strip())
+            key = next(group for group in match.groups()[:3] if group is not None)
+            fields.setdefault(key.strip().lower(), match.group(4).strip())
     return fields
 
 

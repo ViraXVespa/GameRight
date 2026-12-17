@@ -59,6 +59,36 @@ def _face_text(issue) -> str:
     return (issue.body or "") + "\n" + "\n".join(c.body for c in issue.comments)
 
 
+def _elsewhere_spans(text: str, own_number: int, known: set[int]) -> list[tuple[int, int]]:
+    """Spans of ``text`` that declare a wait about ANOTHER issue —
+    the umbrella narration shape ("step #7 is waiting on the
+    vendor"). Those spans are evidence about the other issue (the
+    census's third lost shape), not about this one."""
+    spans: list[tuple[int, int]] = []
+    for match in re.finditer(r"(?i)#(\d+)[^\n.]{0,80}?\b(blocked\s+by|waiting\s+on|waits\s+on|held\s+for)\b", text or ""):
+        target = int(match.group(1))
+        if target != own_number and target in known:
+            spans.append(match.span())
+    for match in re.finditer(r"(?i)\b(blocked\s+by|waiting\s+on|waits\s+on|held\s+for)\b[^\n.]{0,80}?#(\d+)", text or ""):
+        target = int(match.group(2))
+        if target != own_number and target in known:
+            spans.append(match.span())
+    return spans
+
+
+def _self_waits(text: str, own_number: int, known: set[int]) -> set[str]:
+    """Wait evidence in a body that is about the body's own issue:
+    the elsewhere-declaring spans blanked out first."""
+    if not text:
+        return set()
+    chars = list(text)
+    for start, end in _elsewhere_spans(text, own_number, known):
+        for idx in range(start, end):
+            if chars[idx] != "\n":
+                chars[idx] = " "
+    return _waits_in_text("".join(chars))
+
+
 def run_census(github, repos: list[str]) -> dict:
     """Count lost waits per repo. Returns, per repo: open issues,
     lost waits (issue numbers), and the carried-wait count — with
@@ -83,14 +113,19 @@ def run_census(github, repos: list[str]) -> dict:
                     pass  # this issue declares its own wait on its own face — carried, checked below
         for issue in issues:
             face_waits = {lbl for lbl in issue.labels if lbl in WAIT_LABELS}
-            body_waits = _waits_in_text(issue.body or "")
+            body_waits = _self_waits(issue.body or "", issue.number, set(by_number))
             comment_waits = set()
             for comment in issue.comments:
                 comment_waits |= _waits_in_text(comment.body)
             if face_waits:
-                carried += 1
                 if "blocked" in face_waits and not _REF_RE.search(_face_text(issue)):
+                    # The label is on the face but the wait's object
+                    # is not: the wait is lost, not carried — a face
+                    # carries a blocked wait only with its blocker
+                    # referenced (this module's own definition).
                     lost[issue.number] = "labeled blocked, no blocker referenced on its face"
+                else:
+                    carried += 1
                 continue
             # No wait on the face. Is a wait evidenced anywhere?
             if body_waits:
