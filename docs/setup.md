@@ -168,6 +168,30 @@ block naming no profile is refused in plain words by
 every reader: the record is the tools' data, and nothing
 is read past it.
 
+## The engine fact: a declared fact beside the scenario
+
+Beside the scenario, a tree may declare its engine. The
+starter takes it as a plan input — `gameright setup
+starter --engine <engine>` — and records it in
+`SETUP_NOTES.md` as data (a machine-kept block between
+the `gameright-engine` markers, the platform fact's
+form), where the surfaces whose behaviour differs by
+engine read it back. The denominated values are `godot`
+(the tree is a Godot project), `other` (an engine that
+is not Godot — declaration only; no tree content
+denominates it) and `none` (the tree serves no engine).
+The fact carries no module set and changes no defaults:
+it is the tree's declaration of which engine it serves,
+so a surface that branches on the engine can say which
+one it took — the recorded fact when one stands, the
+tree's own content (a `project.godot` at the root) when
+none does. A Godot surface refusing a tree that declares
+another engine names the declaration as its reason. A
+tree with no engine block behaves exactly as it did
+before the record existed, and an engine block naming
+no denominated value is refused in plain words, on the
+scenario block's discipline.
+
 ## Which agents: routes
 
 Scenario selects the machinery; routes select the

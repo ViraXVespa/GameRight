@@ -487,7 +487,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 105982,
+    "bytes": 106840,
     "raises": [
       {
         "from": 35011,
@@ -818,6 +818,12 @@
         "to": 105982,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 105982,
+        "to": 106840,
+        "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
+        "issue": "#949"
       }
     ]
   },
@@ -1447,7 +1453,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 144276,
+    "bytes": 148869,
     "raises": [
       {
         "from": 110355,
@@ -1526,6 +1532,12 @@
         "to": 144276,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 144276,
+        "to": 148869,
+        "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
+        "issue": "#949"
       }
     ]
   },
@@ -3813,7 +3825,15 @@
   },
  {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/driver.py",
-    "bytes": 19637
+    "bytes": 20993,
+    "raises": [
+      {
+        "from": 19637,
+        "to": 20993,
+        "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
+        "issue": "#949"
+      }
+    ]
   },
  {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/flows.py",
@@ -3868,23 +3888,29 @@
     ]
   },
  {
-  "path": "packages/gameright-godot/src/gameright/godot/gates.py",
-  "bytes": 58209,
-  "raises": [
-   {
-    "from": 46156,
-    "to": 46284,
-    "reason": "#580: the not-a-project token fix (2-line comment + longer field key in gates.py; the distinctness test pins in test_gates.py)",
-    "issue": "#580"
-   },
-   {
-    "from": 46284,
-    "to": 58209,
-    "reason": "Issue #549: warnscan's run-selection surface (areas/list/repeat/out-md, scoped-save merge) lands in gates.py with its pins in test_gates.py and the new args in definitions/prove.py \u2014 the growth is the feature itself, in the files that already carry warnscan",
-    "issue": "#549"
-   }
-  ]
- },
+    "path": "packages/gameright-godot/src/gameright/godot/gates.py",
+    "bytes": 59135,
+    "raises": [
+      {
+        "from": 46156,
+        "to": 46284,
+        "reason": "#580: the not-a-project token fix (2-line comment + longer field key in gates.py; the distinctness test pins in test_gates.py)",
+        "issue": "#580"
+      },
+      {
+        "from": 46284,
+        "to": 58209,
+        "reason": "Issue #549: warnscan's run-selection surface (areas/list/repeat/out-md, scoped-save merge) lands in gates.py with its pins in test_gates.py and the new args in definitions/prove.py \u2014 the growth is the feature itself, in the files that already carry warnscan",
+        "issue": "#549"
+      },
+      {
+        "from": 58209,
+        "to": 59135,
+        "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
+        "issue": "#949"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-godot/src/gameright/godot/lint.py",
     "bytes": 65309
@@ -5025,7 +5051,7 @@
   },
  {
     "component": "core",
-    "bytes": 4101724,
+    "bytes": 4122620,
     "raises": [
       {
         "from": null,
@@ -5056,6 +5082,12 @@
         "to": 4101724,
         "reason": "the offline posture: reachability.py's probe module and the posture naming in statustool, setupinstall and statusgauges",
         "issue": "#948"
+      },
+      {
+        "from": 4101724,
+        "to": 4122620,
+        "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
+        "issue": "#949"
       }
     ]
   },
@@ -5073,7 +5105,7 @@
   },
  {
     "component": "godot",
-    "bytes": 606791,
+    "bytes": 610585,
     "raises": [
       {
         "from": null,
@@ -5086,18 +5118,30 @@
         "to": 606791,
         "reason": "issue #924's cure: size-baseline entries are judged and banked against measured sizes; the growth is the fix and its witnesses",
         "issue": "#924"
+      },
+      {
+        "from": 606791,
+        "to": 610585,
+        "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
+        "issue": "#949"
       }
     ]
   },
  {
     "component": "godot-shot",
-    "bytes": 522490,
+    "bytes": 526712,
     "raises": [
       {
         "from": null,
         "to": 522490,
         "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
         "issue": "#887"
+      },
+      {
+        "from": 522490,
+        "to": 526712,
+        "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
+        "issue": "#949"
       }
     ]
   },
