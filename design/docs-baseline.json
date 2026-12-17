@@ -653,7 +653,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 22130,
+    "bytes": 23649,
     "raises": [
       {
         "from": null,
@@ -735,15 +735,21 @@
       },
       {
         "from": 22050,
-        "to": 22130,
-        "reason": "Native skill placement (issue #947): docs/setup.md's routes section names the placed skills among the files the starter renders",
-        "issue": "#947"
+        "to": 22475,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
+      },
+      {
+        "from": 22475,
+        "to": 23649,
+        "reason": "the engine fact: docs/setup.md states the declared engine fact beside the scenario profiles",
+        "issue": "#949"
       }
     ]
   },
  {
     "path": "docs/skills.md",
-    "bytes": 38258,
+    "bytes": 38697,
     "raises": [
       {
         "from": null,
@@ -939,15 +945,15 @@
       },
       {
         "from": 37622,
-        "to": 38258,
-        "reason": "Native skill placement (issue #947): docs/skills.md's Where-skills-live section gains the placement account — the starter rendering the bundled skills into each profile's native skill location, doc skills standing as the print form",
-        "issue": "#947"
+        "to": 38697,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
       }
     ]
   },
  {
     "path": "docs/status.md",
-    "bytes": 120854,
+    "bytes": 121387,
     "raises": [
       {
         "from": 63392,
@@ -1098,6 +1104,12 @@
         "to": 120854,
         "reason": "the manual's board-organization actors section (issue #841)",
         "issue": "#841"
+      },
+      {
+        "from": 120854,
+        "to": 121387,
+        "reason": "the offline posture: docs/status.md states the posture at the packet's tool section",
+        "issue": "#948"
       }
     ]
   },
@@ -1181,7 +1193,7 @@
   },
  {
     "component": "guides",
-    "bytes": 623172,
+    "bytes": 626624,
     "raises": [
       {
         "from": null,
@@ -1197,9 +1209,21 @@
       },
       {
         "from": 621233,
-        "to": 623172,
-        "reason": "Native skill placement (issue #947): the placement account in docs/skills.md, the skills fact and placed-skills generation and drift passages in docs/routes.md, and the routes section's naming of placed skills in docs/setup.md",
-        "issue": "#947"
+        "to": 624917,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
+      },
+      {
+        "from": 624917,
+        "to": 625450,
+        "reason": "the offline posture: docs/status.md states the posture at the packet's tool section",
+        "issue": "#948"
+      },
+      {
+        "from": 625450,
+        "to": 626624,
+        "reason": "the engine fact: docs/setup.md states the declared engine fact beside the scenario profiles",
+        "issue": "#949"
       }
     ]
   },

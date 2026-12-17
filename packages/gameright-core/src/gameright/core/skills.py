@@ -74,6 +74,21 @@ declaration and grammar live in
 ``gameright.core.skillpacks``; the assembly and the
 ``--pack`` half of this command live in
 ``gameright.core.skillpackload``.
+
+The print also carries an operator voice (issue #950):
+``--operator human`` renders the same skill for a person
+working by hand. The skill files are never edited or
+forked for it — the package data stays the one text of
+record. The human rendering is generated at print time and
+changes only the framing (the list's head line, and a
+preface line on a named print stating the reader runs the
+steps themselves) and the phrases that address an agent as
+such, through OPERATOR_SUBSTITUTIONS — an explicit table,
+applied only under human. A future agent-addressed phrase
+joins the table deliberately or prints as written; there
+is no general prose rewriting. ``--operator agent`` (the
+default) prints exactly what the command has always
+printed.
 """
 from __future__ import annotations
 
@@ -87,6 +102,39 @@ MAX_SKILL_LINES = 30
 # of issue #557. The store validates Routes lines against
 # exactly these — never agent brands, never tree-local names.
 ROUTES = ("local", "cloud", "web")
+
+# The closed operator vocabulary for the print (issue #950):
+# who the rendering addresses. `agent` is the default and
+# prints the stored text untouched.
+OPERATORS = ("agent", "human")
+
+# The phrases that address an agent as such, and their
+# operator-voice forms — the whole of what the human
+# rendering changes inside a skill's text (see the module
+# record). Today exactly one phrase stands in the store:
+# the machinery summaries' "The agent's part is …".
+OPERATOR_SUBSTITUTIONS: tuple[tuple[str, str], ...] = (
+    ("The agent's part is", "Your part is"),
+)
+
+# The generated preface a named print carries under
+# --operator human: framing, generated at print time,
+# never stored in a skill file.
+OPERATOR_PREFACE = (
+    "Rendered for a human operator: you run these steps "
+    "yourself — where a step names a command, run it in "
+    "your own environment."
+)
+
+
+def operator_text(text: str) -> str:
+    """A skill's text in operator voice (issue #950): the
+    stored text with OPERATOR_SUBSTITUTIONS applied — the
+    defined, tested whole of the change; every other line
+    prints as written."""
+    for agent_form, human_form in OPERATOR_SUBSTITUTIONS:
+        text = text.replace(agent_form, human_form)
+    return text
 
 _HEADER_KEYS = ("Skill", "Version", "Applies when", "Summary")
 _KNOWN_KEYS = _HEADER_KEYS + ("Routes",)
@@ -324,6 +372,16 @@ def resolve_form(
 
 def skills(ctx) -> tuple[str, dict]:
     """``gameright doc skills``: list the bundled skills, or print one whole."""
+    operator = str(getattr(ctx.args, "operator", "") or "")
+    if operator and operator not in OPERATORS:
+        ctx.out.line(
+            f"{operator!r} is not an operator. The operators are "
+            "agent and human — agent prints a skill as it is "
+            "stored, for an agent to load; human renders it for "
+            "a person working by hand."
+        )
+        return "FAIL", {"error": "unknown-operator", "operator": operator}
+    human = operator == "human"
     pack = str(getattr(ctx.args, "pack", "") or "")
     if pack:
         from gameright.core.skillpackload import pack_skills
@@ -343,9 +401,16 @@ def skills(ctx) -> tuple[str, dict]:
         )
         return "FAIL", {"error": "unknown-route", "route": route}
     if not name:
-        ctx.out.line(
-            "Bundled agent skills — load one whole: gameright doc skills <name>"
-        )
+        if human:
+            ctx.out.line(
+                "Bundled skills — procedures you run yourself, "
+                "printed whole: gameright doc skills <name> "
+                "--operator human"
+            )
+        else:
+            ctx.out.line(
+                "Bundled agent skills — load one whole: gameright doc skills <name>"
+            )
         shown = [
             skill for skill in found if not route or route in skill.routes
         ]
@@ -361,6 +426,8 @@ def skills(ctx) -> tuple[str, dict]:
         fields: dict = {"skills": len(shown)}
         if route:
             fields["route"] = route
+        if human:
+            fields["operator"] = "human"
         return "PASS", fields
     base = next((skill for skill in found if skill.name == name), None)
     if base is None:
@@ -381,9 +448,16 @@ def skills(ctx) -> tuple[str, dict]:
             "route": route,
         }
     form = resolve_form(name, route or None, found, variants)
-    ctx.out.extend(form.text.splitlines())
+    if human:
+        ctx.out.line(OPERATOR_PREFACE)
+        ctx.out.line("")
+        ctx.out.extend(operator_text(form.text).splitlines())
+    else:
+        ctx.out.extend(form.text.splitlines())
     fields = {"skill": form.name, "version": form.version}
     if route:
         fields["route"] = route
         fields["form"] = "variant" if form.form_route else "base"
+    if human:
+        fields["operator"] = "human"
     return "PASS", fields

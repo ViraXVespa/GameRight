@@ -1,5 +1,17 @@
 [
  {
+    "path": "packages/gameright-core/src/gameright/core/agentroutes.py",
+    "bytes": 10797,
+    "raises": [
+      {
+        "from": null,
+        "to": 10797,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
     "bytes": 92353,
     "raises": [
@@ -475,7 +487,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 105513,
+    "bytes": 106840,
     "raises": [
       {
         "from": 35011,
@@ -800,6 +812,18 @@
         "to": 105513,
         "reason": "the board-organization actors: the statusissuesort module, its witnesses, and the three commands' registry growth (issue #841)",
         "issue": "#841"
+      },
+      {
+        "from": 105513,
+        "to": 105982,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
+      },
+      {
+        "from": 105982,
+        "to": 106840,
+        "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
+        "issue": "#949"
       }
     ]
   },
@@ -1285,52 +1309,52 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/routedecl.py",
-    "bytes": 14226,
+    "bytes": 11431,
     "raises": [
       {
         "from": null,
-        "to": 14226,
-        "reason": "Native skill placement (issue #947): the declaration reader gains the skills fact — the placement record, its validation in plain words, and the fact's place in the profile grammar",
-        "issue": "#947"
+        "to": 11431,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
       }
     ]
   },
  {
-  "path": "packages/gameright-core/src/gameright/core/routedrift.py",
-  "bytes": 16228,
-  "raises": [
-   {
-    "from": null,
-    "to": 14836,
-    "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
-    "issue": "#557"
-   },
+    "path": "packages/gameright-core/src/gameright/core/routedrift.py",
+    "bytes": 15104,
+    "raises": [
+      {
+        "from": null,
+        "to": 14836,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
+      },
       {
         "from": 14836,
-        "to": 16228,
-        "reason": "Native skill placement (issue #947): the drift read judges placed skills — a stale or edited placement as drifted, a missing one by name, a removed profile's placements as leftovers",
-        "issue": "#947"
+        "to": 15104,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
       }
-  ]
- },
+    ]
+  },
  {
-  "path": "packages/gameright-core/src/gameright/core/routegen.py",
-  "bytes": 30438,
-  "raises": [
-   {
-    "from": null,
-    "to": 27900,
-    "reason": "issue #557 slice S2: the starter's route generation \u2014 the --route/--agent plan inputs and their registration (definitions.py), the generation in the starter and its new routegen module (the preset protocols and example profile data as harness data), and the generation's tests (test_starter.py)",
-    "issue": "#557"
-   },
+    "path": "packages/gameright-core/src/gameright/core/routegen.py",
+    "bytes": 41589,
+    "raises": [
+      {
+        "from": null,
+        "to": 27900,
+        "reason": "issue #557 slice S2: the starter's route generation \u2014 the --route/--agent plan inputs and their registration (definitions.py), the generation in the starter and its new routegen module (the preset protocols and example profile data as harness data), and the generation's tests (test_starter.py)",
+        "issue": "#557"
+      },
       {
         "from": 27900,
-        "to": 30438,
-        "reason": "Native skill placement (issue #947): the shipped examples gain skills placements and the claude profile, the declaration writer renders the skills fact, and the profile setup doc gains the placed-skills section",
-        "issue": "#947"
+        "to": 41589,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
       }
-  ]
- },
+    ]
+  },
  {
     "path": "packages/gameright-core/src/gameright/core/rulings.py",
     "bytes": 15883,
@@ -1392,38 +1416,44 @@
   ]
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/skills.py",
-  "bytes": 15125,
-  "raises": [
-   {
-    "from": null,
-    "to": 13800,
-    "reason": "issue #557 slice S4: skills.py gains the route dimension (Routes header, variant files, deterministic resolution) and definitions.py gains the doc skills --route argument; the test growth was cut instead (the skills tests split under the floor)",
-    "issue": "#557"
-   },
-   {
-    "from": 13800,
-    "to": 14261,
-    "reason": "skills.py grows by the load_store wiring and the docstring pointer for the refused-route guard this issue builds; the guard itself stands in the new skillguard module under the cap",
-    "issue": "#672"
-   },
-   {
-    "from": 14261,
-    "to": 14816,
-    "reason": "merge-in of origin/main (PR #740) into the pack-configuration branch: shared files carry both landings' growth; this change's share is the pack mechanism's",
-    "issue": "#713"
-   },
-   {
-    "from": 14261,
-    "to": 14570,
-    "reason": "Issue #729: the pr-verify registration in definitions.py, its MCP access line in mcp.py, the amended guard law in skills.py's docstring, and the federation surface pins are the build itself",
-    "issue": "#729"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/skills.py",
+    "bytes": 18112,
+    "raises": [
+      {
+        "from": null,
+        "to": 13800,
+        "reason": "issue #557 slice S4: skills.py gains the route dimension (Routes header, variant files, deterministic resolution) and definitions.py gains the doc skills --route argument; the test growth was cut instead (the skills tests split under the floor)",
+        "issue": "#557"
+      },
+      {
+        "from": 13800,
+        "to": 14261,
+        "reason": "skills.py grows by the load_store wiring and the docstring pointer for the refused-route guard this issue builds; the guard itself stands in the new skillguard module under the cap",
+        "issue": "#672"
+      },
+      {
+        "from": 14261,
+        "to": 14816,
+        "reason": "merge-in of origin/main (PR #740) into the pack-configuration branch: shared files carry both landings' growth; this change's share is the pack mechanism's",
+        "issue": "#713"
+      },
+      {
+        "from": 14261,
+        "to": 14570,
+        "reason": "Issue #729: the pr-verify registration in definitions.py, its MCP access line in mcp.py, the amended guard law in skills.py's docstring, and the federation surface pins are the build itself",
+        "issue": "#729"
+      },
+      {
+        "from": 15125,
+        "to": 18112,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 143185,
+    "bytes": 148869,
     "raises": [
       {
         "from": 110355,
@@ -1499,9 +1529,15 @@
       },
       {
         "from": 142501,
-        "to": 143185,
-        "reason": "Native skill placement (issue #947): the starter's rendered set gains the profiles' placed skills, and a placement conflict fails the lay-down naming the profiles and the path",
-        "issue": "#947"
+        "to": 144276,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
+      },
+      {
+        "from": 144276,
+        "to": 148869,
+        "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
+        "issue": "#949"
       }
     ]
   },
@@ -1585,7 +1621,15 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusgauges.py",
-    "bytes": 30954
+    "bytes": 31580,
+    "raises": [
+      {
+        "from": 30954,
+        "to": 31580,
+        "reason": "the offline posture: reachability.py's probe module and the posture naming in statustool, setupinstall and statusgauges",
+        "issue": "#948"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusissuesort.py",
@@ -2804,6 +2848,18 @@
     ]
   },
  {
+    "path": "packages/gameright-core/tests/test_humanoperator.py",
+    "bytes": 13537,
+    "raises": [
+      {
+        "from": null,
+        "to": 13537,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/tests/test_mcp.py",
     "bytes": 19190,
     "raises": [
@@ -2847,20 +2903,14 @@
   },
  {
   "path": "packages/gameright-core/tests/test_routedrift.py",
-  "bytes": 16324,
+  "bytes": 15667,
   "raises": [
    {
     "from": null,
     "to": 15667,
     "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
     "issue": "#557"
-   },
-      {
-        "from": 15667,
-        "to": 16324,
-        "reason": "Native skill placement (issue #947): the drift pins move with the placements — a clean tree's current count and a removed profile's leftover count now include its placed skills",
-        "issue": "#947"
-      }
+   }
   ]
  },
  {
@@ -2908,18 +2958,6 @@
         "to": 22856,
         "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
         "issue": "#856"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/tests/test_skillplace.py",
-    "bytes": 12438,
-    "raises": [
-      {
-        "from": null,
-        "to": 12438,
-        "reason": "Native skill placement (issue #947): the placement suite — the declaration's parse and refusals, the rendering and its route-variant forms, the starter's lay-down, and the drift read of placed skills",
-        "issue": "#947"
       }
     ]
   },
@@ -2991,7 +3029,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_starter.py",
-    "bytes": 44357,
+    "bytes": 44373,
     "raises": [
       {
         "from": 28198,
@@ -3016,6 +3054,12 @@
         "to": 44366,
         "reason": "Issue #548: the starter's refactor recipe text grows to the demo recipe's rule level inside starter.py's template, plus the pinning test in test_starter.py \u2014 re-banked on the merged tree after origin/main moved (PRs #619/#621/#622/#623 landed mid-flight); the growth over the merged baseline is the recipe text, the test, and main's own starter additions carried in the same file",
         "issue": "#548"
+      },
+      {
+        "from": 44357,
+        "to": 44373,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
       }
     ]
   },
@@ -3781,7 +3825,15 @@
   },
  {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/driver.py",
-    "bytes": 19637
+    "bytes": 20993,
+    "raises": [
+      {
+        "from": 19637,
+        "to": 20993,
+        "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
+        "issue": "#949"
+      }
+    ]
   },
  {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/flows.py",
@@ -3836,23 +3888,29 @@
     ]
   },
  {
-  "path": "packages/gameright-godot/src/gameright/godot/gates.py",
-  "bytes": 58209,
-  "raises": [
-   {
-    "from": 46156,
-    "to": 46284,
-    "reason": "#580: the not-a-project token fix (2-line comment + longer field key in gates.py; the distinctness test pins in test_gates.py)",
-    "issue": "#580"
-   },
-   {
-    "from": 46284,
-    "to": 58209,
-    "reason": "Issue #549: warnscan's run-selection surface (areas/list/repeat/out-md, scoped-save merge) lands in gates.py with its pins in test_gates.py and the new args in definitions/prove.py \u2014 the growth is the feature itself, in the files that already carry warnscan",
-    "issue": "#549"
-   }
-  ]
- },
+    "path": "packages/gameright-godot/src/gameright/godot/gates.py",
+    "bytes": 59135,
+    "raises": [
+      {
+        "from": 46156,
+        "to": 46284,
+        "reason": "#580: the not-a-project token fix (2-line comment + longer field key in gates.py; the distinctness test pins in test_gates.py)",
+        "issue": "#580"
+      },
+      {
+        "from": 46284,
+        "to": 58209,
+        "reason": "Issue #549: warnscan's run-selection surface (areas/list/repeat/out-md, scoped-save merge) lands in gates.py with its pins in test_gates.py and the new args in definitions/prove.py \u2014 the growth is the feature itself, in the files that already carry warnscan",
+        "issue": "#549"
+      },
+      {
+        "from": 58209,
+        "to": 59135,
+        "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
+        "issue": "#949"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-godot/src/gameright/godot/lint.py",
     "bytes": 65309
@@ -4993,7 +5051,7 @@
   },
  {
     "component": "core",
-    "bytes": 4087081,
+    "bytes": 4122620,
     "raises": [
       {
         "from": null,
@@ -5010,14 +5068,26 @@
       {
         "from": 4053134,
         "to": 4053823,
-        "reason": "issue #927's census update: the skill-registry census denomination for the custody lapse — the five custody-gap skills stand doc-named while their coverage stands unmeasured for re-measurement — and its record",
+        "reason": "issue #927's census update: the skill-registry census denomination for the custody lapse \u2014 the five custody-gap skills stand doc-named while their coverage stands unmeasured for re-measurement \u2014 and its record",
         "issue": "#927"
       },
       {
         "from": 4053823,
-        "to": 4087081,
-        "reason": "Native skill placement (issue #947): the placement build's core growth — the new skillplace module and its suite, the skills fact in the declaration reader, the generation and lay-down wiring, and the drift read's placement surfaces",
-        "issue": "#947"
+        "to": 4089933,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
+      },
+      {
+        "from": 4089933,
+        "to": 4101724,
+        "reason": "the offline posture: reachability.py's probe module and the posture naming in statustool, setupinstall and statusgauges",
+        "issue": "#948"
+      },
+      {
+        "from": 4101724,
+        "to": 4122620,
+        "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
+        "issue": "#949"
       }
     ]
   },
@@ -5035,7 +5105,7 @@
   },
  {
     "component": "godot",
-    "bytes": 606791,
+    "bytes": 610585,
     "raises": [
       {
         "from": null,
@@ -5048,18 +5118,30 @@
         "to": 606791,
         "reason": "issue #924's cure: size-baseline entries are judged and banked against measured sizes; the growth is the fix and its witnesses",
         "issue": "#924"
+      },
+      {
+        "from": 606791,
+        "to": 610585,
+        "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
+        "issue": "#949"
       }
     ]
   },
  {
     "component": "godot-shot",
-    "bytes": 522490,
+    "bytes": 526712,
     "raises": [
       {
         "from": null,
         "to": 522490,
         "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
         "issue": "#887"
+      },
+      {
+        "from": 522490,
+        "to": 526712,
+        "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
+        "issue": "#949"
       }
     ]
   },

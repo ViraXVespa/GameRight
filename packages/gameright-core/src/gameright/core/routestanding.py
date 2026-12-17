@@ -130,6 +130,7 @@ def _route_lines(section: str) -> list[str]:
         if line.startswith("| ") and (
             "`protocol/route-" in line
             or "`protocol/agent-" in line
+            or "`protocol/operator-" in line
             or "`protocol/refactorer.md`" in line
         ):
             lines.append(line)
@@ -152,7 +153,7 @@ def _standing_leftovers(
     leftovers: dict[str, str | None] = {}
     protocol_dir = root / "protocol"
     if protocol_dir.is_dir():
-        for pattern in ("route-*.md", "agent-*-setup.md"):
+        for pattern in ("route-*.md", "agent-*-setup.md", "operator-*.md"):
             for path in sorted(protocol_dir.glob(pattern)):
                 rel = _rel(root, path)
                 if rel not in expected:

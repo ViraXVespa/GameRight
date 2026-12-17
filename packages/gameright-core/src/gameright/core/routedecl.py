@@ -42,6 +42,14 @@ for this profile's agent, in the placement form it names).
 The facts live here because design/routes.yaml is the one
 declaration home — the generation (routegen.py) reads
 them from here and keeps no second copy.
+
+One fact is not about the agent but about who the profile's
+files address (issue #950): ``operator`` — ``agent`` (the
+default; absent means agent) or ``human``. A human profile
+is a person operating the tree by hand: its generated file
+is an operator doc in operator voice, not an agent setup
+doc. The vocabulary is OPERATORS, validated here like every
+other closed set in the declaration.
 """
 from __future__ import annotations
 
@@ -91,6 +99,13 @@ class SkillsPlacement:
     route: str | None = None
 
 
+# The closed operator vocabulary (issue #950): who a
+# profile's generated files address. `agent` is the default —
+# a profile that declares no operator is an agent profile,
+# exactly as every declaration read before the value existed.
+OPERATORS = ("agent", "human")
+
+
 @dataclass(frozen=True)
 class Profile:
     name: str
@@ -109,11 +124,22 @@ class Profile:
     # None — a profile receives placements only when its
     # declaration carries the fact.
     skills: SkillsPlacement | None = None
+    # Who the profile's files address (issue #950): "agent"
+    # or "human" — see OPERATORS. Last, so the facts tuple
+    # _profile_facts returns keeps its S2 order before it.
+    operator: str = "agent"
+
+    @property
+    def human(self) -> bool:
+        """The profile is a human operator's, not an agent's."""
+        return self.operator == "human"
 
 
 # The profile keys that are facts, not routing: everything a
 # profile entry may carry beside `route` and the four axes.
-FACT_KEYS = ("boot", "files", "allow", "ask", "addendum", "skills")
+FACT_KEYS = (
+    "boot", "files", "allow", "ask", "addendum", "skills", "operator",
+)
 
 
 def _check_file_path(profile: str, path: str) -> None:
@@ -218,6 +244,15 @@ def _skills_fact(name: str, entry: dict) -> SkillsPlacement | None:
 
 def _profile_facts(name: str, entry: dict):
     """A profile entry's generation facts, validated."""
+    operator = entry.get("operator", "agent")
+    if operator not in OPERATORS:
+        raise RouteError(
+            f"profile {name!r}: operator is {operator!r}, which is "
+            f"not one of its values ({', '.join(OPERATORS)}) — a "
+            "profile's files address an agent, or a human "
+            "operator working the tree by hand; omit the line "
+            "for an agent profile"
+        )
     boot = entry.get("boot")
     if boot is not None and not isinstance(boot, str):
         raise RouteError(
@@ -265,6 +300,7 @@ def _profile_facts(name: str, entry: dict):
     return (
         boot, tuple(files), lists["allow"], lists["ask"], addendum,
         _skills_fact(name, entry),
+        operator,
     )
 
 
@@ -347,7 +383,7 @@ def declared_routes(data: dict) -> tuple[list[Route], list[Profile]]:
                     "part of a profile declaration: a profile names a "
                     "route (or declares its own four capabilities), "
                     "and may carry the facts boot, files, allow, ask, "
-                    "addendum and skills"
+                    "addendum, skills and operator"
                 )
         facts = _profile_facts(name, entry)
         if "route" in entry:

@@ -92,7 +92,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import statuspacket
+from . import reachability, statuspacket
 from .found import Found, _git, _root
 from .statuspacket import (
     CONFIG_REL,
@@ -321,17 +321,31 @@ def _remote_head(repo: str) -> tuple[str | None, str | None, str]:
     info = _gh_json("api", f"repos/{repo}")
     ref = info.get("default_branch") if isinstance(info, dict) else None
     if not isinstance(ref, str) or not ref:
-        return None, None, (
+        return None, None, _unanswered(
             f"GitHub did not name {repo}'s default branch"
         )
     commit = _gh_json("api", f"repos/{repo}/commits/{ref}")
     sha = commit.get("sha") if isinstance(commit, dict) else None
     if not isinstance(sha, str) or not sha:
-        return ref, None, (
+        return ref, None, _unanswered(
             f"GitHub did not answer the head of {repo}'s "
             f"{ref} branch"
         )
     return ref, sha, ""
+
+
+def _unanswered(problem: str) -> str:
+    """A board read that did not answer, with its cause
+    named when the cause is the offline posture (issue
+    #948): the problem keeps its own words and gains the
+    posture's, so the gauge's unmeasured reads as the one
+    shared condition instead of a per-repo mystery. A read
+    that fails while the network answers keeps the problem
+    as it stands — the posture is named when it is the
+    cause, not as a guess at one."""
+    if reachability.offline():
+        return f"{problem} — {reachability.posture_line()}"
+    return problem
 
 
 def _compare_counts(

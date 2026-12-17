@@ -178,7 +178,24 @@ def routes(ctx) -> tuple[str, dict]:
     if profiles:
         ctx.out.line("Agent profiles declared:")
         for profile in profiles:
-            if profile.route:
+            if profile.human:
+                # A human profile (issue #950): the operator is
+                # a person, and the read says so in plain words
+                # instead of classifying them as an agent.
+                if profile.route:
+                    ctx.out.line(
+                        f"  {profile.name} — a human operator, "
+                        f"working by hand on the {profile.route} "
+                        f"route: {vector_text(profile.vector)}."
+                    )
+                else:
+                    ctx.out.line(
+                        f"  {profile.name} — a human operator, "
+                        f"working by hand on its own vector: "
+                        f"{vector_text(profile.vector)}; "
+                        f"{nearest_text(profile.vector)}."
+                    )
+            elif profile.route:
                 ctx.out.line(
                     f"  {profile.name} — rides the {profile.route} "
                     f"route: {vector_text(profile.vector)}."
