@@ -24,7 +24,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from gameright.core import definitions, statusactive, statusclaims
+from gameright.core import definitions, mcp, statusactive, statusclaims
 from gameright.core import statusclaimssweep as sweep_mod
 from gameright.core.cli import Context
 from gameright.core.contract import Reporter
@@ -473,6 +473,24 @@ class HandlerTests(unittest.TestCase):
             sweep_mod.claims_event, args, {"GITHUB_TOKEN": "x"}
         )
         self.assertEqual((status, fields["error"]), ("FAIL", "no-event"))
+
+
+class RegistrationTests(unittest.TestCase):
+    def test_both_commands_register_as_writes(self):
+        registry = Registry()
+        definitions.register(registry)
+        sweep = registry.get("status", "claims-sweep")
+        self.assertEqual(
+            sweep.handler,
+            "gameright.core.statusclaimssweep:claims_sweep",
+        )
+        event = registry.get("status", "claims-event")
+        self.assertEqual(
+            event.handler,
+            "gameright.core.statusclaimssweep:claims_event",
+        )
+        self.assertEqual(mcp.ACCESS["status claims-sweep"], "write")
+        self.assertEqual(mcp.ACCESS["status claims-event"], "write")
 
 
 class ClientShapeTests(unittest.TestCase):
