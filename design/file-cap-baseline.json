@@ -5736,6 +5736,18 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/tests/test_lines.py",
+    "bytes": 10606,
+    "raises": [
+      {
+        "from": null,
+        "to": 10606,
+        "reason": "Viewer lines source denomination (issue #951): extraction denominates its source text \u2014 the source-form rule in the derivation module, its tests, and the vocabulary documentation's correction",
+        "issue": "#951"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/tests/test_movement_suite.py",
     "bytes": 22984,
     "raises": [
@@ -6079,7 +6091,7 @@
   },
  {
     "component": "signal",
-    "bytes": 432686,
+    "bytes": 438147,
     "raises": [
       {
         "from": null,
@@ -6097,6 +6109,12 @@
         "from": 412272,
         "to": 432686,
         "reason": "Viewer lines (issue #951): the signal envelope's authored line field, the derivation module and its tests, the served item fields, and the vocabulary's documentation",
+        "issue": "#951"
+      },
+      {
+        "from": 432686,
+        "to": 438147,
+        "reason": "Viewer lines source denomination (issue #951): extraction denominates its source text \u2014 the source-form rule in the derivation module, its tests, and the vocabulary documentation's correction",
         "issue": "#951"
       }
     ]

@@ -1241,7 +1241,7 @@
   },
  {
     "component": "guides",
-    "bytes": 646415,
+    "bytes": 646723,
     "raises": [
       {
         "from": null,
@@ -1313,6 +1313,12 @@
         "from": 645446,
         "to": 646415,
         "reason": "Viewer lines (issue #951): the signal envelope's authored line field, the derivation module and its tests, the served item fields, and the vocabulary's documentation",
+        "issue": "#951"
+      },
+      {
+        "from": 646415,
+        "to": 646723,
+        "reason": "Viewer lines source denomination (issue #951): extraction denominates its source text \u2014 the source-form rule in the derivation module, its tests, and the vocabulary documentation's correction",
         "issue": "#951"
       }
     ]
