@@ -129,6 +129,21 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("served_at", page)
         self.assertIn("live from the journal", page)
 
+    def test_page_reads_the_envelopes_epoch_timestamps(self):
+        # The §3.6 envelope carries epoch seconds; the page must
+        # convert them through its one boundary helper. A bare
+        # Date.parse on an epoch number is NaN, and formatting
+        # NaN throws — the page rendered its ISO fixtures and
+        # choked on the real journal (#996).
+        page = self._page()
+        self.assertIn("function tsMs(v)", page)
+        self.assertEqual(
+            page.count("Date.parse("), 1,
+            "the one Date.parse in the page is the helper's own "
+            "(an ISO string inside tsMs); a second one anywhere "
+            "is the #996 defect returning")
+        self.assertIn("const ms = Date.parse(v);", page)
+
     def test_page_names_its_undenominated_endpoint_honestly(self):
         page = self._page()
         self.assertIn("not denominated yet", page)
