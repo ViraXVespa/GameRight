@@ -58,9 +58,15 @@
 #                    claims — under the umbrella and in the
 #                    CI jobs `gameright setup ci` generates
 #                    for the plain checks. This tree declares
-#                    none yet: the declaration is filed as
-#                    issue #912 — the wait that deferred it,
-#                    the published judge's reader refusing a
+#                    origin/main for all three checks (issue
+#                    #912): a change's growth stands as claims
+#                    in the working baseline files, judged
+#                    against the baselines as they stand at
+#                    origin/main, and the baselines re-derive
+#                    at landing — no branch banks a baseline
+#                    in this tree's landing discipline. The
+#                    wait that deferred the declaration, the
+#                    published judge's reader refusing a
 #                    setting it does not know, ended with the
 #                    home-form landing (issue #902)
 #   limit: N         docs-size only: its byte limit for this tree
@@ -127,9 +133,15 @@ checks:
       guide:
         limit: 12000
         when: ["docs/*.md"]
+    # The change judgement stands on for this tree (issue
+    # #912): judged against the docs baseline as it stands at
+    # origin/main, the working file read only as claims.
+    change-base: origin/main
   file-cap:
+    change-base: origin/main
   floor-check:
   script-cap:
+    change-base: origin/main
   gd-load:
   diff-drift:
     classes: [drift]
