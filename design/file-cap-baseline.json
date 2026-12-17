@@ -3885,7 +3885,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/codemap.py",
-    "bytes": 45788,
+    "bytes": 47913,
     "raises": [
       {
         "from": 42032,
@@ -3904,6 +3904,24 @@
         "to": 45788,
         "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
         "issue": "#734"
+      },
+      {
+        "from": 45788,
+        "to": 47913,
+        "reason": "Issue #1007: gameright-signal's governance registration \u2014 its file-cap component's first record and the doc component's growth on the registration surfaces \u2014 and the code-map check's unplaceable class (codemap.py, codemapsync.py, test_codemap.py)",
+        "issue": "#1007"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-doc/src/gameright/doc/codemapsync.py",
+    "bytes": 10195,
+    "raises": [
+      {
+        "from": null,
+        "to": 10195,
+        "reason": "Issue #1007: gameright-signal's governance registration \u2014 its file-cap component's first record and the doc component's growth on the registration surfaces \u2014 and the code-map check's unplaceable class (codemap.py, codemapsync.py, test_codemap.py)",
+        "issue": "#1007"
       }
     ]
   },
@@ -4067,7 +4085,7 @@
   },
  {
     "path": "packages/gameright-doc/tests/test_codemap.py",
-    "bytes": 42977,
+    "bytes": 45560,
     "raises": [
       {
         "from": 40634,
@@ -4080,6 +4098,12 @@
         "to": 42977,
         "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
         "issue": "#734"
+      },
+      {
+        "from": 42977,
+        "to": 45560,
+        "reason": "Issue #1007: gameright-signal's governance registration \u2014 its file-cap component's first record and the doc component's growth on the registration surfaces \u2014 and the code-map check's unplaceable class (codemap.py, codemapsync.py, test_codemap.py)",
+        "issue": "#1007"
       }
     ]
   },
@@ -5735,7 +5759,7 @@
   },
  {
     "component": "doc",
-    "bytes": 858825,
+    "bytes": 863751,
     "raises": [
       {
         "from": null,
@@ -5748,6 +5772,12 @@
         "to": 858825,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 858825,
+        "to": 863751,
+        "reason": "Issue #1007: gameright-signal's governance registration \u2014 its file-cap component's first record and the doc component's growth on the registration surfaces \u2014 and the code-map check's unplaceable class (codemap.py, codemapsync.py, test_codemap.py)",
+        "issue": "#1007"
       }
     ]
   },
@@ -5886,6 +5916,18 @@
         "to": 1161725,
         "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
+      }
+    ]
+  },
+ {
+    "component": "signal",
+    "bytes": 407314,
+    "raises": [
+      {
+        "from": null,
+        "to": 407314,
+        "reason": "Issue #1007: gameright-signal's governance registration \u2014 its file-cap component's first record and the doc component's growth on the registration surfaces \u2014 and the code-map check's unplaceable class (codemap.py, codemapsync.py, test_codemap.py)",
+        "issue": "#1007"
       }
     ]
   }

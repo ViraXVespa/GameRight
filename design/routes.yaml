@@ -52,6 +52,8 @@ file_components:
     paths: [packages/gameright-godot/*]
   godot-shot:
     paths: [packages/gameright-godot-shot/*]
+  signal:
+    paths: [packages/gameright-signal/*]
 
 # stray_ok: the top-level folders whose .gd files are fixture
 # code, not live scripts in the wrong home (issue #283) — the
@@ -135,6 +137,11 @@ doors:
     file: docs/godot-shot.md
     read_when: screenshots or the shot protocol
     systems: [gameright-godot-shot]
+    jobs: {}
+  signal:
+    file: docs/signal.md
+    read_when: the signaling module, the journal, or movement signals
+    systems: [gameright-signal]
     jobs: {}
   godot-ship:
     file: docs/godot-ship.md

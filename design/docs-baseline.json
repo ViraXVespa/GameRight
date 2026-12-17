@@ -1229,7 +1229,7 @@
   },
  {
     "component": "guides",
-    "bytes": 637380,
+    "bytes": 637597,
     "raises": [
       {
         "from": null,
@@ -1284,18 +1284,30 @@
         "to": 637380,
         "reason": "the platform fact stated in the setup guide and the non-godot path's machine expectations, issue #946's fourth act",
         "issue": "#946"
+      },
+      {
+        "from": 637380,
+        "to": 637597,
+        "reason": "Issue #1007: docs/doc.md conformed to the code-map check's unplaceable class (the manual's enumeration of what the check fails)",
+        "issue": "#1007"
       }
     ]
   },
  {
     "component": "manuals",
-    "bytes": 108656,
+    "bytes": 108873,
     "raises": [
       {
         "from": null,
         "to": 108656,
         "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the manuals, guides and doors components' totals banked as first records, judged by the published 0.3.3 build",
         "issue": "#887"
+      },
+      {
+        "from": 108656,
+        "to": 108873,
+        "reason": "Issue #1007: docs/doc.md conformed to the code-map check's unplaceable class (the manual's enumeration of what the check fails)",
+        "issue": "#1007"
       }
     ]
   }

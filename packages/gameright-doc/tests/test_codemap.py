@@ -520,10 +520,11 @@ PKG_FILES = (
 # The issue #147 proof, rebuilt small: the same tree with exactly
 # two listings dropped — one package's cli.py, one package's
 # __init__.py — each sharing its basename with listings that stay.
-PKG_MAP_DROPPED = PKG_MAP.replace(
+PKG_MAP_DROPPED_B = PKG_MAP.replace(
     "| PkgB | `src/pkg_b/__init__.py`, `src/pkg_b/cli.py`, `src/pkg_b/core.py` |",
     "| PkgB | `src/pkg_b/__init__.py`, `src/pkg_b/core.py` |",
-).replace(
+)
+PKG_MAP_DROPPED = PKG_MAP_DROPPED_B.replace(
     "| PkgC | `src/pkg_c/__init__.py` |",
     "| PkgC | No live files. |",
 )
@@ -563,7 +564,6 @@ class ExactCoverageTests(unittest.TestCase):
     def test_dropped_same_basename_listings_are_unmapped(self):
         make_package_tree(self.root, map_text=PKG_MAP_DROPPED)
         found = build_check(self.root)
-        self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["unmapped"], 2)
         self.assertEqual(found.fields["mapped"], len(PKG_FILES) - 2)
         unmapped_lines = [line for line in found.lines if line.startswith("UNMAPPED")]
@@ -571,6 +571,57 @@ class ExactCoverageTests(unittest.TestCase):
             unmapped_lines,
             ["UNMAPPED src/pkg_b/cli.py", "UNMAPPED src/pkg_c/__init__.py"],
         )
+
+    def test_dropped_listing_in_a_claimed_folder_is_a_note(self):
+        # Issue #1007: PkgB's row still lists files in src/pkg_b,
+        # so the dropped cli.py is the landing sync's derivable
+        # input — a regeneration note, and the check passes.
+        make_package_tree(self.root, map_text=PKG_MAP_DROPPED_B)
+        found = build_check(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["unmapped"], 1)
+        self.assertEqual(found.fields["unplaceable"], 0)
+        self.assertTrue(any(line.startswith("note:") for line in found.lines))
+
+    def test_dropped_listing_emptying_a_folder_fails(self):
+        # Issue #1007, re-judging the #147 fixture's other half:
+        # PkgC's dropped __init__.py was its row's only file in
+        # src/pkg_c, so the folder stands claimed by no row while
+        # the row reads "No live files" over live code. No landing
+        # sync can derive that file's place — its row is authored
+        # or the check fails, like a duplicate.
+        make_package_tree(self.root, map_text=PKG_MAP_DROPPED)
+        found = build_check(self.root)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields["unplaceable"], 1)
+        self.assertTrue(
+            any(line.startswith("next: UNMAPPED") for line in found.lines),
+            found.lines,
+        )
+
+    def test_a_system_with_no_row_fails(self):
+        # Issue #1007: a whole package the map does not name —
+        # the gameright-signal case at fixture scale. Its files
+        # are unmapped and unplaceable, and the check fails.
+        map_text = PKG_MAP.replace(
+            "| PkgC | `src/pkg_c/__init__.py` |\n", "")
+        make_package_tree(self.root, map_text=map_text)
+        found = build_check(self.root)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields["rows"], 2)
+        self.assertEqual(found.fields["unplaceable"], 1)
+        self.assertIn("UNMAPPED src/pkg_c/__init__.py", found.lines)
+
+    def test_empty_map_fails_over_live_scripts(self):
+        # A map with no rows claims no folder: the scripts in
+        # subfolders are unplaceable (the ones sitting in the
+        # scripts/ root itself stay upkeep), and a PASS would be
+        # vacuous in the other direction — the first row is
+        # hand-authored.
+        make_tree(self.root, map_text=EMPTY_MAP)
+        found = build_check(self.root)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields["unplaceable"], 2)
 
     def test_a_same_basename_listing_elsewhere_does_not_cover(self):
         rows = parse_rows(PKG_MAP_DROPPED)
