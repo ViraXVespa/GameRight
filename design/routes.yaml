@@ -234,6 +234,7 @@ boot_max:
     - docs/prove.md
     - docs/publishing.md
     - docs/setup.md
+    - docs/signal.md
 
 # boot_budgets: byte caps for the boot read itself — the front
 # door and the conventions, individually and as the boot-core
@@ -244,7 +245,7 @@ boot_max:
 # choice is declared, not silent.
 boot_budgets:
   files:
-    README.md: 16000
+    README.md: 17000
     CONVENTIONS.md: 6000
   sets:
     boot-core:
@@ -267,3 +268,4 @@ boot_budgets:
     - docs/prove.md
     - docs/publishing.md
     - docs/setup.md
+    - docs/signal.md
