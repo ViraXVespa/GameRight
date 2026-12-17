@@ -30,8 +30,8 @@ setup only Vira can do, because it lives on her PyPI account.
   run's summary page states plainly which distributions published
   and which did not.
 - **The normal publish is `all`.** The root `gameright` metapackage
-  pins the other eight at exact versions, so it only *installs*
-  once all nine are on PyPI at the version line. Publishing a single
+  pins the other nine at exact versions, so it only *installs*
+  once all ten are on PyPI at the version line. Publishing a single
   distribution is for fixing one package forward, not the routine
   path.
 
@@ -73,7 +73,7 @@ publishes.
 
 The `gameright` row is **already registered** (with environment
 `pypi`) and is correct exactly as it stands — do not change it.
-For each of the other eight, do this once:
+For each of the other nine, do this once:
 
 1. Sign in to [pypi.org](https://pypi.org) and open
    **Account settings → Publishing**
@@ -100,7 +100,7 @@ against it.
    land the change entries, assemble the release with
    `gameright doc changelog`, merge the release PR, and let the
    release workflow place the tag. The assembled release stamps
-   all nine distributions to the same new version — they share one
+   all ten distributions to the same new version — they share one
    unified version line, metapackage pins included.
 2. **Dispatch the publish.** On `main`, run the "Publish to PyPI"
    workflow with target `all` (or a single distribution when fixing
