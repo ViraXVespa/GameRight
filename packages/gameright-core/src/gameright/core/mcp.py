@@ -264,6 +264,9 @@ ACCESS: dict[str, object] = {
     "setup about": "read",
     "setup ci": lambda a: not _flag(a, "check"),
     "setup install-check": "read",  # reads the install back; writes nothing
+    # `merge-driver` resolves and installs — both write — except
+    # a --list run, which only prints the declarations.
+    "setup merge-driver": lambda a: not _flag(a, "list"),
     "setup proof": lambda a: _flag(a, "record") or _flag(a, "run"),
     "setup starter": lambda a: not _flag(a, "classify"),
     # status — the packet run reads GitHub and local roadmaps, but
