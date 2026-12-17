@@ -324,6 +324,10 @@ def register(registry: Registry) -> None:
                     "pack",
                     help="Load through a bundled skill pack: with no skill name, list the pack's members in load order with the configuration each loads under; with a name, print that member's assembled text — its form as the pack's configuration modifies it (route selection, steps disabled or replaced), the result carrying the load record (pack, base version, form, modifications). A pack's configuration is the route authority for its members, so --pack and --route do not stand together.",
                 ),
+                Arg(
+                    "operator",
+                    help="Who the print addresses — agent (the default: the skill as stored, for an agent to load whole) or human (the same skill rendered for a person working by hand: the framing speaks to the operator, a generated preface says you run the steps yourself, and phrases that address an agent as such are rendered in operator voice; the stored skill text itself never changes).",
+                ),
             ),
         )
     )
