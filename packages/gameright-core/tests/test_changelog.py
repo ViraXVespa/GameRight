@@ -1208,22 +1208,29 @@ class ResolveRootTests(unittest.TestCase):
 
     def setUp(self):
         self._cwd = os.getcwd()
+        self._tmp = tempfile.TemporaryDirectory()
+        # Registered in this order, the cleanups run reversed
+        # (addCleanup is LIFO): the working directory is
+        # restored before the temp tree is removed. The
+        # with-block form removed the tree from inside the
+        # test, while the process still stood in it — a
+        # removal Windows refuses (WinError 32), where the
+        # restore registered in setUp came too late.
+        self.addCleanup(self._tmp.cleanup)
         self.addCleanup(os.chdir, self._cwd)
 
     def test_resolves_the_tree_the_working_directory_stands_in(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            # make_repo's shape carries no .git and no design/ —
-            # the changelog layout itself is the marker.
-            root = make_repo(Path(tmp) / "repo")
-            nested = root / "changelog" / "unreleased"
-            os.chdir(nested)
-            self.assertEqual(cl._resolve_root(self.ctx()), root.resolve())
+        # make_repo's shape carries no .git and no design/ —
+        # the changelog layout itself is the marker.
+        root = make_repo(Path(self._tmp.name) / "repo")
+        nested = root / "changelog" / "unreleased"
+        os.chdir(nested)
+        self.assertEqual(cl._resolve_root(self.ctx()), root.resolve())
 
     def test_refuses_outside_any_tree(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            os.chdir(tmp)
-            with self.assertRaises(RootRefusal):
-                cl._resolve_root(self.ctx())
+        os.chdir(self._tmp.name)
+        with self.assertRaises(RootRefusal):
+            cl._resolve_root(self.ctx())
 
 
 class NonUtf8Tests(unittest.TestCase):
@@ -1808,10 +1815,10 @@ class GitBaseTests(unittest.TestCase):
 
 class GitBatchReadTests(unittest.TestCase):
     """The base side of a change set is read in one batched git call
-    (issue #565), with the per-file read's exact results — CRLF
-    content normalized as the text-mode read normalized it, a
-    missing path read as None, a tree path answered by the per-file
-    read's own rendering."""
+    (issue #565), under the per-file read's contract — content
+    decoded as UTF-8 with CRLF normalized, a missing or
+    undecodable path read as None, a tree path answered by the
+    per-file read's own rendering."""
 
     def _write(self, root: Path, files: dict[str, bytes]) -> None:
         for rel, data in files.items():
@@ -1965,6 +1972,35 @@ class GitBatchReadTests(unittest.TestCase):
                 cl._git_show(root, "HEAD", "changelog/unreleased"),
             )
             self.assertIsNotNone(texts["changelog/unreleased"])
+
+    def test_base_entry_that_is_not_utf8_reads_as_unproducible(self):
+        # File content is UTF-8 by the module's denomination; a
+        # base blob that does not decode is a text git cannot
+        # produce — None on the batch's contract, so the entry
+        # stands out of the pool and the gather completes:
+        # never a traceback, and never a locale-mangled reading
+        # (the #946 witness loop's fifth class).
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write(root, self._base_files({
+                "0.2.0-plain.md": ENTRY_PATCH_QUIET.encode(),
+                "0.2.0-binary.md": (
+                    b"bump: patch\nship: yes\nkind: fixed\n\n"
+                    b"\xff\xfe not utf-8.\n"
+                ),
+            }))
+            self._git(root, "init", "-q")
+            self._commit(root, "base")
+            texts = cl._git_show_batch(
+                root, "HEAD", ["changelog/unreleased/0.2.0-binary.md"]
+            )
+            self.assertIsNone(
+                texts["changelog/unreleased/0.2.0-binary.md"]
+            )
+            cs = cl.gather_changeset(root, "", "HEAD")
+            self.assertEqual(
+                [e.name for e in cs.base_pending], ["0.2.0-plain.md"]
+            )
 
 
 class KindHeaderTests(unittest.TestCase):

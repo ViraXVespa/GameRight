@@ -79,7 +79,7 @@ def make_labelled_repo(root: Path) -> Path:
         '[project]\nname = "ddtools"\nversion = "0.2.0"\n', encoding="utf-8"
     )
     for name, text in STANDING:
-        (unreleased / name).write_text(text, encoding="utf-8")
+        (unreleased / name).write_text(text, encoding="utf-8", newline="\n")
     git(root, "init", "-q", "-b", "main")
     git(root, "config", "user.email", "test@example.com")
     git(root, "config", "user.name", "Test")
@@ -90,7 +90,7 @@ def make_labelled_repo(root: Path) -> Path:
 
 def add_entry(root: Path, name: str, text: str, message: str) -> None:
     path = root / "changelog" / "unreleased" / name
-    path.write_text(text, encoding="utf-8")
+    path.write_text(text, encoding="utf-8", newline="\n")
     git(root, "add", "-A")
     git(root, "commit", "-qm", message)
 

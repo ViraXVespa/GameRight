@@ -66,7 +66,7 @@ def make_git_repo(root: Path, mode: str | None = None) -> Path:
 
 def add_entry(root: Path, name: str, text: str, message: str) -> None:
     path = root / "changelog" / "unreleased" / name
-    path.write_text(text, encoding="utf-8")
+    path.write_text(text, encoding="utf-8", newline="\n")
     git(root, "add", "-A")
     git(root, "commit", "-qm", message)
 

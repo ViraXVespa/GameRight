@@ -13,7 +13,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
-    "bytes": 93692,
+    "bytes": 94222,
     "raises": [
       {
         "from": 43454,
@@ -74,6 +74,12 @@
         "to": 93692,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 93692,
+        "to": 94222,
+        "reason": "the #946 witness loop's fifth class: the batch read decodes content as UTF-8, resolve-root restores before removal, entry plants take the denominated byte form",
+        "issue": "#946"
       }
     ]
   },
@@ -2409,7 +2415,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_changelog.py",
-    "bytes": 92275,
+    "bytes": 93940,
     "raises": [
       {
         "from": 61772,
@@ -2440,6 +2446,12 @@
         "to": 92275,
         "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
         "issue": "#952"
+      },
+      {
+        "from": 92275,
+        "to": 93940,
+        "reason": "the #946 witness loop's fifth class: the batch read decodes content as UTF-8, resolve-root restores before removal, entry plants take the denominated byte form",
+        "issue": "#946"
       }
     ]
   },
@@ -2463,7 +2475,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_changelog_labelled.py",
-    "bytes": 18998,
+    "bytes": 19026,
     "raises": [
       {
         "from": null,
@@ -2476,12 +2488,18 @@
         "to": 18998,
         "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
         "issue": "#850"
+      },
+      {
+        "from": 18998,
+        "to": 19026,
+        "reason": "the #946 witness loop's fifth class: the batch read decodes content as UTF-8, resolve-root restores before removal, entry plants take the denominated byte form",
+        "issue": "#946"
       }
     ]
   },
  {
     "path": "packages/gameright-core/tests/test_changelog_landing.py",
-    "bytes": 25996,
+    "bytes": 26010,
     "raises": [
       {
         "from": null,
@@ -2506,6 +2524,12 @@
         "to": 25996,
         "reason": "Issue #861: the pool-assignment judge moves to the diff's raw accounting \u2014 the gather reads raw texts for every added/modified entry path, the judge drops its parse-projection cross-checks, and the gather-level kind-less-pool witness is the regression's proof",
         "issue": "#861"
+      },
+      {
+        "from": 25996,
+        "to": 26010,
+        "reason": "the #946 witness loop's fifth class: the batch read decodes content as UTF-8, resolve-root restores before removal, entry plants take the denominated byte form",
+        "issue": "#946"
       }
     ]
   },
@@ -5719,7 +5743,7 @@
   },
  {
     "component": "core",
-    "bytes": 4253426,
+    "bytes": 4255663,
     "raises": [
       {
         "from": null,
@@ -5821,6 +5845,12 @@
         "from": 4253102,
         "to": 4253426,
         "reason": "the #946 witness loop's fourth class: path fixtures denominate expected paths in resolved form, separators in the platform form, write-backs in the denominated byte form",
+        "issue": "#946"
+      },
+      {
+        "from": 4253426,
+        "to": 4255663,
+        "reason": "the #946 witness loop's fifth class: the batch read decodes content as UTF-8, resolve-root restores before removal, entry plants take the denominated byte form",
         "issue": "#946"
       }
     ]
