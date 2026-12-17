@@ -1003,7 +1003,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 38424,
+    "bytes": 39097,
     "raises": [
       {
         "from": 31698,
@@ -1280,6 +1280,12 @@
         "to": 38424,
         "reason": "the board-organization actors: the statusissuesort module, its witnesses, and the three commands' registry growth (issue #841)",
         "issue": "#841"
+      },
+      {
+        "from": 38424,
+        "to": 39097,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
       }
     ]
   },
@@ -2221,7 +2227,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_changelog.py",
-    "bytes": 92255,
+    "bytes": 92275,
     "raises": [
       {
         "from": 61772,
@@ -2246,6 +2252,12 @@
         "to": 92255,
         "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
         "issue": "#850"
+      },
+      {
+        "from": 92255,
+        "to": 92275,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
       }
     ]
   },
@@ -2491,7 +2503,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 13862,
+    "bytes": 13910,
     "raises": [
       {
         "from": 13633,
@@ -2522,12 +2534,18 @@
         "to": 13862,
         "reason": "the about-budget payment's pin growth in the two test files (issue #841)",
         "issue": "#841"
+      },
+      {
+        "from": 13862,
+        "to": 13910,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
       }
     ]
   },
  {
     "path": "packages/gameright-core/tests/test_deps.py",
-    "bytes": 36842,
+    "bytes": 37071,
     "raises": [
       {
         "from": 28963,
@@ -2540,6 +2558,12 @@
         "to": 36842,
         "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
         "issue": "#856"
+      },
+      {
+        "from": 36842,
+        "to": 37071,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
       }
     ]
   },
@@ -5182,8 +5206,68 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py",
+    "bytes": 26536,
+    "raises": [
+      {
+        "from": null,
+        "to": 26536,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/queue_adapter.py",
+    "bytes": 25112,
+    "raises": [
+      {
+        "from": null,
+        "to": 25112,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/router.py",
+    "bytes": 40584,
+    "raises": [
+      {
+        "from": null,
+        "to": 40584,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/tests/test_movement_suite.py",
+    "bytes": 21103,
+    "raises": [
+      {
+        "from": null,
+        "to": 21103,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/tests/test_queue_adapter.py",
+    "bytes": 17255,
+    "raises": [
+      {
+        "from": null,
+        "to": 17255,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
+      }
+    ]
+  },
+ {
     "component": "core",
-    "bytes": 4180580,
+    "bytes": 4181792,
     "raises": [
       {
         "from": null,
@@ -5238,6 +5322,12 @@
         "to": 4180580,
         "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
+      },
+      {
+        "from": 4180580,
+        "to": 4181792,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
       }
     ]
   },
