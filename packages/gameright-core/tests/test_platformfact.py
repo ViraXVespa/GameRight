@@ -1,0 +1,219 @@
+"""Platform facts (issue #946): the platform as data.
+
+The pins: detection denominates the running platform
+(win32 → windows, darwin → macos, a linux prefix → linux,
+anything else verbatim); the sibling resolution names
+``gameright.exe`` on Windows and ``gameright`` elsewhere,
+from the one helper every call site reads; the record
+block round-trips through SETUP_NOTES.md (render, parse,
+write beside existing prose, replace between the markers,
+create the file when none stands); a tree with no block
+records no platform; a fresh starter lay-down's notes
+carry the block with the detected platform; and the
+command split follows the platform's grammar — POSIX
+shlex off Windows (backslashes are escapes, the #925
+denomination), the Windows argv grammar on it (backslash
+paths survive intact, quotes group, an unclosed quote
+raises under either grammar).
+"""
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
+
+from gameright.core import platformfact
+from gameright.core.starter import build_starter
+
+
+def make_tree(files: dict[str, str]) -> tuple[tempfile.TemporaryDirectory, Path]:
+    tmp = tempfile.TemporaryDirectory()
+    root = Path(tmp.name)
+    for rel, text in files.items():
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    return tmp, root
+
+
+class DetectionTests(unittest.TestCase):
+    def test_denominated_names(self):
+        cases = {
+            "win32": "windows",
+            "darwin": "macos",
+            "linux": "linux",
+            "linux2": "linux",
+            "freebsd13": "freebsd13",
+        }
+        for raw, expected in cases.items():
+            with mock.patch.object(sys, "platform", raw):
+                self.assertEqual(platformfact.detect_platform(), expected)
+
+    def test_is_windows(self):
+        self.assertTrue(platformfact.is_windows("windows"))
+        self.assertFalse(platformfact.is_windows("linux"))
+        self.assertFalse(platformfact.is_windows("macos"))
+
+
+class SiblingProgramTests(unittest.TestCase):
+    def test_windows_names_the_exe(self):
+        path = platformfact.sibling_program("gameright", platform="windows")
+        self.assertEqual(path.name, "gameright.exe")
+        self.assertEqual(path.parent, Path(sys.executable).parent)
+
+    def test_posix_names_the_bare_script(self):
+        for platform in ("linux", "macos"):
+            path = platformfact.sibling_program("gameright", platform=platform)
+            self.assertEqual(path.name, "gameright")
+
+
+class RecordBlockTests(unittest.TestCase):
+    def test_render_parse_round_trip(self):
+        block = platformfact.render_block("windows", "2026-12-17")
+        self.assertEqual(platformfact.parse_platform(block), "windows")
+
+    def test_no_block_no_platform(self):
+        self.assertIsNone(platformfact.parse_platform("# Notes\n\nProse.\n"))
+
+    def test_recorded_platform_reads_the_tree(self):
+        tmp, root = make_tree({
+            "SETUP_NOTES.md": "# Setup notes\n\n"
+            + platformfact.render_block("linux", "2026-12-17") + "\n",
+        })
+        with tmp:
+            self.assertEqual(platformfact.recorded_platform(root), "linux")
+
+    def test_recorded_platform_absent(self):
+        tmp, root = make_tree({"SETUP_NOTES.md": "# Setup notes\n"})
+        with tmp:
+            self.assertIsNone(platformfact.recorded_platform(root))
+        tmp2, root2 = make_tree({})
+        with tmp2:
+            self.assertIsNone(platformfact.recorded_platform(root2))
+
+    def test_write_block_creates_the_file(self):
+        tmp, root = make_tree({})
+        with tmp:
+            notes = root / "SETUP_NOTES.md"
+            platformfact.write_block(notes, "windows", "2026-12-17")
+            text = notes.read_text(encoding="utf-8")
+            self.assertEqual(platformfact.parse_platform(text), "windows")
+            self.assertEqual(text.count("gameright-platform:start"), 1)
+
+    def test_write_block_appends_beside_prose_and_replaces(self):
+        tmp, root = make_tree({
+            "SETUP_NOTES.md": "# Setup notes\n\nThe project's own prose.\n",
+        })
+        with tmp:
+            notes = root / "SETUP_NOTES.md"
+            platformfact.write_block(notes, "windows", "2026-12-17")
+            platformfact.write_block(notes, "linux", "2026-12-18")
+            text = notes.read_text(encoding="utf-8")
+            self.assertIn("The project's own prose.", text)
+            self.assertEqual(platformfact.parse_platform(text), "linux")
+            self.assertEqual(text.count("gameright-platform:start"), 1)
+
+
+class StarterRecordTests(unittest.TestCase):
+    def test_fresh_laydown_records_the_detected_platform(self):
+        tmp, root = make_tree({})
+        with tmp:
+            found = build_starter(root)
+            self.assertEqual(found.status, "PASS", found.lines)
+            notes = (root / "SETUP_NOTES.md").read_text(encoding="utf-8")
+            self.assertEqual(
+                platformfact.parse_platform(notes),
+                platformfact.detect_platform(),
+            )
+            # A fresh frame carries the block; no first-recording line.
+            self.assertFalse(any(
+                line.startswith("platform: the ")
+                for line in found.lines
+            ))
+
+    def test_existing_tree_gains_the_block_in_a_block_keeping_run(self):
+        tmp, root = make_tree({
+            "SETUP_NOTES.md": "# Setup notes\n\nAn older tree's record.\n",
+        })
+        with tmp:
+            # A plain re-run writes nothing in the create-once
+            # file — the block arrives with the starter's
+            # block-keeping act, a run naming a scenario.
+            found = build_starter(root)
+            self.assertEqual(found.status, "PASS", found.lines)
+            notes = (root / "SETUP_NOTES.md").read_text(encoding="utf-8")
+            self.assertIsNone(platformfact.parse_platform(notes))
+            found = build_starter(root, scenario="solo")
+            self.assertEqual(found.status, "PASS", found.lines)
+            notes = (root / "SETUP_NOTES.md").read_text(encoding="utf-8")
+            self.assertIn("An older tree's record.", notes)
+            self.assertEqual(
+                platformfact.parse_platform(notes),
+                platformfact.detect_platform(),
+            )
+            self.assertTrue(any(
+                line.startswith("platform: the ")
+                and "is recorded" in line
+                for line in found.lines
+            ))
+
+
+class SplitCommandTests(unittest.TestCase):
+    def test_posix_grammar_off_windows(self):
+        self.assertEqual(
+            platformfact.split_command(
+                'python3 -c "import x" plain', platform="linux"),
+            ["python3", "-c", "import x", "plain"],
+        )
+
+    def test_posix_backslash_is_an_escape(self):
+        # The mangling the Windows grammar exists to cure:
+        # under POSIX rules a Windows path's backslashes eat.
+        self.assertEqual(
+            platformfact.split_command(r"run C:\tools\x.py", platform="linux"),
+            ["run", "C:toolsx.py"],
+        )
+
+    def test_windows_path_survives(self):
+        self.assertEqual(
+            platformfact.split_command(r"run C:\tools\x.py", platform="windows"),
+            ["run", r"C:\tools\x.py"],
+        )
+
+    def test_windows_quoted_path_with_spaces(self):
+        self.assertEqual(
+            platformfact.split_command(
+                r'"C:\Program Files\tool.exe" "a b"', platform="windows"),
+            [r"C:\Program Files\tool.exe", "a b"],
+        )
+
+    def test_windows_escaped_quote(self):
+        self.assertEqual(
+            platformfact.split_command(r'say \"hi\" there', platform="windows"),
+            ["say", '"hi"', "there"],
+        )
+
+    def test_windows_trailing_backslash_before_closing_quote(self):
+        # 2n backslashes before a quote: n literal, quote delimits.
+        self.assertEqual(
+            platformfact.split_command(r'"C:\dir\\" next', platform="windows"),
+            ["C:\\dir\\", "next"],
+        )
+
+    def test_unclosed_quote_raises_under_either_grammar(self):
+        for platform in ("linux", "windows"):
+            with self.assertRaises(ValueError):
+                platformfact.split_command('"abc', platform=platform)
+
+    def test_empty_command_splits_empty(self):
+        for platform in ("linux", "windows"):
+            self.assertEqual(platformfact.split_command("", platform=platform), [])
+            self.assertEqual(
+                platformfact.split_command("   ", platform=platform), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
