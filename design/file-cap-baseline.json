@@ -931,7 +931,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/found.py",
-    "bytes": 64987,
+    "bytes": 67074,
     "raises": [
       {
         "from": 58290,
@@ -950,6 +950,12 @@
         "to": 64987,
         "reason": "Issue #832: the never-raises decode repair grows found.py by its replacement-decoding contract and test_found.py by the regression tests pinning it",
         "issue": "#832"
+      },
+      {
+        "from": 64987,
+        "to": 67074,
+        "reason": "the case-runner quoting fix (issue #925): the subset reader's double-quoted escape decoder, the declaration-time split validation, and their witnesses",
+        "issue": "#925"
       }
     ]
   },
@@ -2739,13 +2745,19 @@
  },
  {
     "path": "packages/gameright-core/tests/test_found.py",
-     "bytes": 40767,
+    "bytes": 42219,
     "raises": [
       {
         "from": 37498,
         "to": 40767,
         "reason": "Issue #832: the never-raises decode repair grows found.py by its replacement-decoding contract and test_found.py by the regression tests pinning it",
         "issue": "#832"
+      },
+      {
+        "from": 40767,
+        "to": 42219,
+        "reason": "the case-runner quoting fix (issue #925): the subset reader's double-quoted escape decoder, the declaration-time split validation, and their witnesses",
+        "issue": "#925"
       }
     ]
   },
@@ -4196,35 +4208,41 @@
     ]
   },
  {
-  "path": "packages/gameright-prove/src/gameright/prove/cases.py",
-  "bytes": 20202,
-  "raises": [
-   {
-    "from": null,
-    "to": 18973,
-    "reason": "Prove programme S1 (issue #545), re-banked on the merged tree after #543/#544/#539 landed: the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage); test_cases.py's second raise is its two CLI dispatch tests, required by the command-coverage guard (issue #310).",
-    "issue": "#545"
-   },
-   {
-    "from": 18973,
-    "to": 18993,
-    "reason": "Prove programme S3 (issue #545): casecoverage.py grows by the fourth zero itself (shot-state counting replacing the not-counted); cases.py, prove.py, definitions.py and test_cases.py grow by the slice's wording \u2014 the shot judge's S3 semantics on the help and doc surfaces and the updated coverage pins",
-    "issue": "#545"
-   },
-   {
-    "from": 18993,
-    "to": 19545,
-    "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
-    "issue": "#545"
-   },
-   {
-    "from": 19545,
-    "to": 20202,
-    "reason": "issue #588: the colon-name refusal and its pinning tests grow cases.py and test_cases.py on baselined debt; the refusal text is the deliverable, trimmed before banking",
-    "issue": "#588"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/src/gameright/prove/cases.py",
+    "bytes": 21083,
+    "raises": [
+      {
+        "from": null,
+        "to": 18973,
+        "reason": "Prove programme S1 (issue #545), re-banked on the merged tree after #543/#544/#539 landed: the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage); test_cases.py's second raise is its two CLI dispatch tests, required by the command-coverage guard (issue #310).",
+        "issue": "#545"
+      },
+      {
+        "from": 18973,
+        "to": 18993,
+        "reason": "Prove programme S3 (issue #545): casecoverage.py grows by the fourth zero itself (shot-state counting replacing the not-counted); cases.py, prove.py, definitions.py and test_cases.py grow by the slice's wording \u2014 the shot judge's S3 semantics on the help and doc surfaces and the updated coverage pins",
+        "issue": "#545"
+      },
+      {
+        "from": 18993,
+        "to": 19545,
+        "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
+        "issue": "#545"
+      },
+      {
+        "from": 19545,
+        "to": 20202,
+        "reason": "issue #588: the colon-name refusal and its pinning tests grow cases.py and test_cases.py on baselined debt; the refusal text is the deliverable, trimmed before banking",
+        "issue": "#588"
+      },
+      {
+        "from": 20202,
+        "to": 21083,
+        "reason": "the case-runner quoting fix (issue #925): the subset reader's double-quoted escape decoder, the declaration-time split validation, and their witnesses",
+        "issue": "#925"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-prove/src/gameright/prove/clusterreport.py",
     "bytes": 15371
@@ -4885,13 +4903,19 @@
   },
  {
     "component": "core",
-    "bytes": 4049595,
+    "bytes": 4053134,
     "raises": [
       {
         "from": null,
         "to": 4049595,
         "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
         "issue": "#887"
+      },
+      {
+        "from": 4049595,
+        "to": 4053134,
+        "reason": "the case-runner quoting fix (issue #925): the subset reader's double-quoted escape decoder, the declaration-time split validation, and their witnesses",
+        "issue": "#925"
       }
     ]
   },
@@ -4969,13 +4993,19 @@
   },
  {
     "component": "prove",
-    "bytes": 1136567,
+    "bytes": 1139413,
     "raises": [
       {
         "from": null,
         "to": 1136567,
         "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
         "issue": "#887"
+      },
+      {
+        "from": 1136567,
+        "to": 1139413,
+        "reason": "the case-runner quoting fix (issue #925): the subset reader's double-quoted escape decoder, the declaration-time split validation, and their witnesses",
+        "issue": "#925"
       }
     ]
   }
