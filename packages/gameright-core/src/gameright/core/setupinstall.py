@@ -26,7 +26,12 @@ in lockstep on one unified line, so one figure denominates
 every distribution. When no source answers, the verdict is
 INFO: the installed versions are named and the distance is
 stated as unknown, never a fabricated pass (the status
-packet's tool section keeps the same discipline).
+packet's tool section keeps the same discipline). When no
+source answers because the network is unreachable, the
+verdict names the offline posture as the cause (issue
+#948; reachability.py is the posture's home) — the "no
+source" denomination stands, with the one shared condition
+stated over it.
 
 Partial installs are the supported shape, so a distribution
 that is not installed is a stated fact, never a failure. A
@@ -44,7 +49,7 @@ import re
 from importlib import metadata
 from pathlib import Path
 
-from . import statustool
+from . import reachability, statustool
 from .found import Found, _root
 from .registry import GROUP_PROVIDERS
 
@@ -203,6 +208,20 @@ def build_install_check(root: Path, expect: str | None = None) -> Found:
     found = judge(_installed_versions(), expected)
     if expected is not None:
         found.fields["expected_source"] = source
+    elif reachability.offline():
+        # The chain ended at no source because the network
+        # is unreachable (issue #948): the verdict names the
+        # posture as the shared cause, in the shared words,
+        # instead of leaving "no source" to read as a local
+        # absence. The denomination itself stands untouched
+        # — the posture is the cause stated over it.
+        found.fields["posture"] = reachability.OFFLINE
+        found.lines.append(
+            "The expected version's published source did not "
+            f"answer — {reachability.posture_line()}, so the "
+            "published line could not be read and the distance "
+            "stands unknown."
+        )
     return found
 
 
