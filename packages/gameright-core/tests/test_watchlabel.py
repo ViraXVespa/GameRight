@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import io
 import json
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -57,7 +58,7 @@ class LabelFixture(unittest.TestCase):
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="watchlabel-"))
-        self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         self.remote = self.tmp / "remote.git"
         subprocess.run(
             ["git", "init", "--bare", "-b", "main", str(self.remote)],
