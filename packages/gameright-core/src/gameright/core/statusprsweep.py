@@ -32,14 +32,21 @@ changes the carrier, not the judgement:
 - THE CURE AXIS (DepthDriver issue #2213) — head
   movement, read beside the block: a non-draft pull
   request that is conflicted (or at zero check runs
-  past the same grace) AND whose head commit is older
+  past the same grace, or judged settled-red under
+  the union verdict) AND whose head commit is older
   than the cure window is named cure-ready — a
   comment puts the head's last movement time on its
   face and the cure label marks the branch for a cure
   worker. The sweep denominates and dispatches
   nothing itself; dispatching the cure is the desks'
   act. The naming lifts when the head moves or the
-  stall otherwise clears.
+  stall otherwise clears. The settled-red trigger is
+  issue #1009's denomination: a red head in motion is
+  the merge gate's business, but a red head standing
+  unmoved past the cure window is a stall — the merge
+  gate is passive and speaks only at a merge attempt,
+  so a standing red nobody is disposing was no one's
+  chartered speech until the cure axis named it.
 
 A finding posts a named block comment on the PR and
 applies the block label, which merge discipline
@@ -71,9 +78,13 @@ and a contested head is never read as green: beside
 a standing block it holds the block — a failure is a
 flag, an unsettled judged run a wait — and the block
 lifts only on the settled-green verdict. A red head
-with no block standing is no finding of the sweep's:
-red is the merge gate's business, and the sweep
-names only what cannot verify itself.
+with no block standing is no finding of the sweep's
+*block*: red is the merge gate's business, and the
+block names only what cannot verify itself. The cure
+axis reads the same red head differently (issue
+#1009): unmoved past the cure window, it is a stall,
+and the cure naming — no block, no merge stop — puts
+the standing failures on its face for a cure worker.
 
 The sweep runs on a schedule and on manual dispatch —
 triggers no commit message can suppress — and reads
@@ -301,7 +312,9 @@ class PrSweep:
         return cured_head, lifted
 
     def _cure_text(self, pr: dict, moved: datetime, idle: timedelta,
-                   conflicted: bool, zero_past_grace: bool) -> str:
+                   conflicted: bool, zero_past_grace: bool,
+                   standing_red: bool = False,
+                   failing: list[str] | None = None) -> str:
         head = pr["head_sha"]
         reasons = []
         if conflicted:
@@ -313,6 +326,14 @@ class PrSweep:
                 f"- Its head stands at **zero check runs** past the grace "
                 f"window ({self.cfg['grace_minutes']} minutes), so nothing is "
                 f"verifying it.")
+        if standing_red:
+            names = ", ".join(f"`{name}`" for name in (failing or []))
+            reasons.append(
+                f"- Its head's settled check runs stand **red** "
+                f"(failing: {names}), and the head has not moved since — "
+                f"red in motion is the merge gate's business, but a red "
+                f"head standing unmoved past the cure window is a stall "
+                f"nobody is disposing (issue #1009).")
         return (f"{marker('cure', head=head, moved=fmt_time(moved))}\n"
                 f"**Cure-ready (PR sweep): this branch has stopped moving "
                 f"and cannot land itself.**\n\n"
@@ -338,19 +359,20 @@ class PrSweep:
                 f"(`{head[:7]}`) has moved or the stall has otherwise "
                 f"cleared, so the `{self.cure_label}` label comes off.")
 
-    def _checks_state(self, head: str) -> str:
+    def _checks_state(self, head: str) -> tuple[str, list[str]]:
         """The head's check state under the union
         verdict (issue #865): the whole check-run read
         judged by pr-verify's own judge — ``empty``,
-        ``unsettled``, ``red`` or ``green``. A read the
-        judge refuses is the sweep's failure, never a
-        PR's verdict: the sweep judges nothing under a
-        read it cannot parse. A read whose runs the
-        projection could not attribute to this head
-        (issue #898) reads ``partial`` where nothing
-        stood judged — never ``empty``, so no cure is
-        named over a read the judge could not account
-        for."""
+        ``unsettled``, ``red`` or ``green`` — with the
+        verdict's failing names beside it, for the cure
+        naming to carry. A read the judge refuses is
+        the sweep's failure, never a PR's verdict: the
+        sweep judges nothing under a read it cannot
+        parse. A read whose runs the projection could
+        not attribute to this head (issue #898) reads
+        ``partial`` where nothing stood judged — never
+        ``empty``, so no cure is named over a read the
+        judge could not account for."""
         kept, contests, losses, problem = check_facts(
             self.gh.check_runs(head), head
         )
@@ -358,14 +380,13 @@ class PrSweep:
             raise RuntimeError(
                 f"the check-runs read for {head[:7]} was refused: {problem}"
             )
-        return merge_verdict(
-            kept, None, contests=contests, losses=losses
-        ).fields["checks"]
+        verdict = merge_verdict(kept, None, contests=contests, losses=losses)
+        return verdict.fields["checks"], list(verdict.fields.get("failing") or [])
 
     def evaluate(self, pr: dict, dry_run: bool = False) -> str:
         head = pr["head_sha"]
         commit = self.gh.head_commit(head)
-        checks = self._checks_state(head)
+        checks, failing = self._checks_state(head)
         directive = carries_directive(commit["message"])
         stamps = [parse_time(pr["updated_at"])]
         if commit.get("date"):
@@ -380,13 +401,21 @@ class PrSweep:
         moved = parse_time(commit["date"]) if commit.get("date") else None
         idle = (self.now - moved) if moved is not None else None
         conflicted = pr.get("mergeable_state") == "dirty"
-        cure_ready = (not pr["draft"] and (conflicted or zero_past_grace)
+        # Settled-red standing unmoved is a stall (issue
+        # #1009): the union verdict reads ``red`` only
+        # when a failure stands settled — an unsettled
+        # read is a wait, never a colour — so this leg
+        # names no head whose runs are still in flight.
+        standing_red = checks == "red"
+        cure_ready = (not pr["draft"]
+                      and (conflicted or zero_past_grace or standing_red)
                       and idle is not None and idle >= self.stale)
 
         block = self._block_leg(pr, comments, directive,
                                 zero_past_grace, checks, age, dry_run)
         cure = self._cure_leg(pr, comments, cure_ready, moved, idle,
-                              conflicted, zero_past_grace, dry_run)
+                              conflicted, zero_past_grace, dry_run,
+                              standing_red=standing_red, failing=failing)
         parts = [p for p in (block, cure) if p and p != "clean"]
         return "+".join(parts) if parts else "clean"
 
@@ -430,7 +459,8 @@ class PrSweep:
     def _cure_leg(self, pr: dict, comments: list[dict], cure_ready: bool,
                   moved: datetime | None, idle: timedelta | None,
                   conflicted: bool, zero_past_grace: bool,
-                  dry_run: bool) -> str | None:
+                  dry_run: bool, standing_red: bool = False,
+                  failing: list[str] | None = None) -> str | None:
         number, head = pr["number"], pr["head_sha"]
         cured_head, lifted = self._cure_state(comments)
         standing = cured_head is not None and not lifted
@@ -441,7 +471,9 @@ class PrSweep:
             if not dry_run:
                 self.gh.comment(number, self._cure_text(pr, moved, idle,
                                                         conflicted,
-                                                        zero_past_grace))
+                                                        zero_past_grace,
+                                                        standing_red,
+                                                        failing))
                 if self.cure_label not in pr["labels"]:
                     self.gh.add_label(number, self.cure_label)
             return "cure-ready"
