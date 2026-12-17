@@ -53,16 +53,49 @@ h2 {
   font-size: 14px; text-transform: uppercase; letter-spacing: .06em;
   margin: 22px 0 8px; color: var(--muted);
 }
-.desk {
+.legend { display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+  font-size: 12px; color: var(--muted); margin: 2px 0 8px; }
+.legend .sw { display: inline-block; width: 12px; height: 12px;
+  border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.legend .sw.root { background: #0b0b0d; border: 1px solid var(--ink); }
+.legend .sw.desk { background: hsl(152, 52%, 40%); }
+.legend .sw.wrkr { width: 13px; height: 12px; border-radius: 0;
+  background: hsl(152, 52%, 58%); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.legend .sw.verf { background: #e88bb0; }
+.legend .dash { display: inline-block; width: 18px; border-top: 2px dashed #e88bb0;
+  margin-right: 5px; vertical-align: middle; }
+.animbar { margin: 0 0 6px; }
+.animbar button {
+  background: var(--card); color: var(--muted);
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 6px 12px; font-size: 13px; cursor: pointer;
+}
+.animbar button.on { color: var(--ink); border-color: var(--ink); font-weight: 600; }
+.tree { margin: 6px 0 2px; }
+.tree svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+.tedge { fill: none; stroke-width: 1.5; opacity: .65; }
+.tnode { cursor: pointer; }
+.tnode:focus { outline: none; }
+.tnode:focus .halo, .tnode:hover .halo { opacity: .35; }
+.tnode .halo { fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0; }
+.tnode.blocked .shape { stroke: var(--blocked); stroke-width: 2; }
+.tnode.pop { animation: pop .45s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.noanim *, .noanim *::before, .noanim *::after { animation: none !important; transition: none !important; }
+.npanel {
   background: var(--card); border: 1px solid var(--line);
-  border-left: 5px solid hsl(var(--dh), var(--ds), var(--dl));
-  border-radius: 8px; margin: 0 0 12px; overflow: hidden;
+  border-left: 5px solid hsl(var(--dh, 0), var(--ds, 0%), var(--dl, 50%));
+  border-radius: 8px; margin: 10px 0 4px; padding: 10px 12px;
 }
-.desk-head {
-  width: 100%; display: flex; align-items: center; gap: 9px;
-  background: none; border: 0; color: var(--ink); text-align: left;
-  padding: 10px 12px 4px; cursor: pointer; font: inherit;
-}
+.npanel-head { display: flex; align-items: center; gap: 9px; }
+.npanel-name { font-weight: 700; font-size: 17px; }
+.npanel-role { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.npanel-close { margin-left: auto; background: none; border: 0; color: var(--muted);
+  font-size: 18px; cursor: pointer; padding: 0 2px; }
+.npanel .counts { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+.npanel ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.npanel li { font-size: 14px; margin: 0 0 5px; }
+.npanel .meta { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
 .fig { flex: 0 0 auto; width: 15px; height: 15px; background: hsl(var(--dh), var(--ds), var(--dl)); }
 .fig.square { border-radius: 3px; }
 .fig.circle { border-radius: 50%; }
@@ -70,34 +103,11 @@ h2 {
   width: 16px; height: 14px; background: hsl(var(--dh), var(--ds), var(--wl, var(--dl)));
   clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 0;
 }
-.desk-name { font-weight: 700; font-size: 17px; }
-.desk-counts { color: var(--muted); font-size: 12px; margin-left: auto; text-align: right; white-space: nowrap; }
-.desk-work { padding: 0 12px 8px 36px; color: var(--ink); font-size: 14px; margin: 0; }
-.desk-work .none, .none { color: var(--muted); }
-.workers { list-style: none; margin: 0; padding: 2px 10px 10px; }
-.desk.collapsed .workers, .depth-2 .workers { display: none; }
-.depth-1 #moving-wrap, .depth-1 #waiting-wrap, .depth-1 #landed-wrap { display: none; }
-.worker {
-  background: var(--card2); border: 1px solid var(--line);
-  border-left: 4px solid hsl(var(--dh), var(--ds), var(--wl, var(--dl)));
-  border-radius: 6px; margin: 0 0 8px; padding: 8px 10px;
-}
-.worker-head { display: flex; align-items: center; gap: 8px; width: 100%;
-  background: none; border: 0; color: var(--ink); font: inherit;
-  text-align: left; padding: 0; cursor: pointer; }
-.wname { font-weight: 600; font-size: 14px; }
 .state { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-left: auto; white-space: nowrap; }
 .state.move { color: var(--move); }
 .state.wait { color: var(--wait); }
 .state.blocked { color: var(--blocked); }
 .state.idle { color: var(--idle); }
-.witem { display: block; margin: 5px 0 0 24px; font-size: 14px; }
-.witem .repo { font-size: 11px; font-weight: 700; letter-spacing: .04em;
-  text-transform: uppercase; color: var(--muted); margin-right: 6px; }
-.wmeta { display: block; margin: 2px 0 0 24px; font-size: 12px; color: var(--muted); }
-.wdetail { margin: 6px 0 0 24px; font-size: 13px; color: var(--muted);
-  border-top: 1px dashed var(--line); padding-top: 6px; }
-.wdetail a { color: #7aa5e8; }
 .chip {
   display: inline-block; font-size: 11px; border: 1px solid var(--line);
   border-radius: 999px; padding: 0 7px; margin-left: 6px; color: var(--muted);
@@ -139,15 +149,23 @@ workers, and what is waiting. DepthDriver, WhatDwellsBelow, GameRight.</p>
 <button type="button" data-depth="2">+ Desks</button>
 <button type="button" data-depth="3" class="on">+ Workers</button>
 </div>
+<div class="legend" aria-label="Legend">
+<span><span class="sw root"></span>Main Chat · planner</span>
+<span><span class="sw desk"></span>Desk</span>
+<span><span class="sw wrkr"></span>Worker</span>
+<span><span class="sw verf"></span><span class="dash"></span>Verifier — none in the journal yet</span>
+</div>
+<div class="animbar"><button type="button" id="animtoggle" class="on" aria-pressed="true">Animations: on</button></div>
 <p id="feedline" class="feedline">reading the journal…</p>
 <p id="liveline" class="liveline"></p>
 </header>
 <div id="stale" class="stale" hidden></div>
 <main class="sig-main depth-3" id="main">
 <div id="pulse" class="pulse" hidden></div>
-<section id="moving-wrap">
-<h2>The desks</h2>
-<div id="moving" class="desks"></div>
+<section id="tree-wrap">
+<h2>The house</h2>
+<div id="tree" class="tree"></div>
+<div id="nodepanel" class="npanel" hidden></div>
 <p id="empty" class="empty" hidden>No one&rsquo;s here! Connect your
 agent(s) to begin!</p>
 <p id="nodesks" class="none" hidden>No desk has logged a signal in the
@@ -166,22 +184,34 @@ journal yet.</p>
 </section>
 </main>
 <footer class="sig-foot">
-<p>This page is current state, folded from the signaling journal: an
-item&rsquo;s position is its latest movement, and an item stands with
-the worker of its latest claim — a release or a landing moves it. A
-desk appears when its first signal is logged; its colour is its own,
-and its workers wear shades of it. Squares are desks, triangles are
-workers. Every state chip is resolved live from GitHub when this page
-renders, and a line whose live read fails stands on the journal&rsquo;s
-record with its as-of time. A desk&rsquo;s state folds from
-all three movement kinds: the lifecycles its workers emit, the
-queue jobs it owns (the queue&rsquo;s events carry its desk
-stamp), and its repos&rsquo; GitHub movement, resolved to the
-repo&rsquo;s owning desk — so movement nobody has claimed
-stands under Waiting, and a working desk reads busy. This page reads the journal live at view time; its
-freshness is the journal&rsquo;s own, and a served feed older
-than a minute wears the stale banner above, not a
-&ldquo;live&rdquo; label. Waiting is a
+<p>The house stands as a tree because the journal&rsquo;s movement
+is a tree: Main Chat at the root, the desks under it in their own
+colours, and each desk&rsquo;s workers as triangles in shades of
+their desk. A node&rsquo;s place is the parentage the movement
+itself carries — a desk denominated by its own signals, a worker
+by the desk its movement names — and the journal carries no
+parent beyond the desk, so the tree&rsquo;s honest depth is
+three levels; it does not invent a fourth. A worker stands only
+while its work is in hand — a started lifecycle its finish has
+not matched, a queue job still open — and on finishing it
+dissolves into the work it did: the landed work below is what
+persists, and no finished worker lingers as a figure. The counts
+above denominate the same open set: seats with work in hand,
+never a census of who has ever appeared. A desk&rsquo;s state
+folds from all three movement kinds: the lifecycles its workers
+emit, the queue jobs it owns (the queue&rsquo;s events carry its
+desk stamp), and its repos&rsquo; GitHub movement, resolved to
+the repo&rsquo;s owning desk — so movement nobody has claimed
+stands under Waiting, and a working desk reads busy. No node
+wears a label; tap one and its panel names it, what it is doing,
+and the work in its hands. The verifier&rsquo;s pink stands in
+the legend with no node under it: the journal carries no
+verification movement yet — no event names a checker over a
+worker&rsquo;s work — so the dashed link the grammar holds for
+it is drawn nowhere, rather than faked. This page reads the
+journal live at view time; its freshness is the journal&rsquo;s
+own, and a served feed older than a minute wears the stale
+banner above, not a &ldquo;live&rdquo; label. Waiting is a
 position, not a mood: an item waits when its latest movement is a
 wait — staged for a channel, green at the merge slot, gated, stalled,
 or past its declared expectation.</p>
@@ -210,6 +240,12 @@ const BLOCKED = new Set(["ci red", "pr ci red", "pr conflicted",
   "proofless closure", "system unhealthy"]);
 const TERMINAL = new Set(["pr merged", "pr closed", "worker finished",
   "job finished", "job failed", "issue closed"]);
+// Comment-class events are traffic, not state (#951 D2): they
+// move no item into hand, hold none there, and form no line.
+// An item's standing state is denominated by its latest
+// work-state event — everything that is not a comment.
+const COMMENTS = new Set(["comment created", "author commented",
+  "principal commented"]);
 const STATE_WORDS = {
   "claim taken": "working", "worker started": "working",
   "issue opened": "working", "issue reopened": "working",
@@ -443,6 +479,22 @@ function liveChip(key) {
   return chip;
 }
 
+// Page state across the poll cycle: the last feed (the depth
+// bar re-renders from it), the selected node, the animation
+// setting, and the previous render's accounting — which nodes
+// stood, which workers were open, which events were seen — so
+// arrivals pop, finishes settle for one render, and movement
+// pulses along the connector it crossed.
+let lastFeed = null;
+let depthLevel = 3;
+let animOn = true;
+let selectedId = null;
+let prevNodeIds = null;
+let prevOpenKeys = null;
+let settleShown = new Set();
+let seenEventIds = null;
+let nodeById = new Map();
+
 function fold(events) {
   const items = new Map();
   const desks = new Map();
@@ -458,7 +510,8 @@ function fold(events) {
     const key = deskName + "|" + workerName;
     if (!workers.has(key)) {
       const w = { key, desk: deskName, name: workerName, items: [],
-        direct: [], last: null, shade: 0 };
+        direct: [], last: null, shade: 0, lifecycles: new Map(),
+        open: false, openItem: null };
       workers.set(key, w);
       deskOf(deskName).workers.push(w);
     }
@@ -472,12 +525,13 @@ function fold(events) {
       if (!items.has(ref.key)) {
         items.set(ref.key, { key: ref.key, repo: ref.repo,
           number: ref.number, kind: ref.kind, url: ref.url || "",
-          title: ref.title || "", latest: null, desk: null,
-          worker: null, events: [] });
+          title: ref.title || "", latest: null, workLatest: null,
+          desk: null, worker: null, events: [] });
       }
       item = items.get(ref.key);
       item.events.push(e);
       item.latest = e;
+      if (!COMMENTS.has(normType(e.type))) item.workLatest = e;
       if (!item.title) item.title = itemTitle(e);
       if (ref.repo && !item.repo) item.repo = ref.repo;
       if (ref.url && !item.url) item.url = ref.url;
@@ -501,10 +555,19 @@ function fold(events) {
       const w = workerOf(desk, e.worker);
       w.direct.push(e);
       if (!w.last || e.occurred_at > w.last) w.last = e.occurred_at;
+      const n = normType(e.type);
+      if (n === "worker started" || n === "worker finished") {
+        const lk = ref ? ref.key : "";
+        const prev = w.lifecycles.get(lk);
+        if (!prev || tsMs(e.occurred_at) >= prev.at) {
+          w.lifecycles.set(lk, { last: n, at: tsMs(e.occurred_at),
+            startedAt: n === "worker started" ? tsMs(e.occurred_at)
+              : (prev ? prev.startedAt : null) });
+        }
+      }
     }
   }
   for (const item of items.values()) {
-    if (!item.title) item.title = String(item.latest.summary || "");
     if (item.worker && item.desk) {
       const w = workerOf(item.desk, item.worker);
       w.items.push(item);
@@ -512,6 +575,35 @@ function fold(events) {
         w.last = item.latest.occurred_at;
       }
     }
+  }
+  // The open set (#951, as corrected): a worker is on the page
+  // only while its work is in hand — a desk-emitted started
+  // lifecycle its finished has not matched (same worker, same
+  // item), or a queue job still open. A finished worker is not
+  // counted, listed, or drawn: it dissolved into the work it
+  // did, which the items carry.
+  for (const w of workers.values()) {
+    let openItem = null, openAt = -1;
+    for (const [lk, lc] of w.lifecycles) {
+      if (lc.last !== "worker started") continue;
+      w.open = true;
+      const it = items.get(lk) || null;
+      if (it && tsMs(it.latest.occurred_at) >= openAt) {
+        openAt = tsMs(it.latest.occurred_at); openItem = it;
+      } else if (!openItem) {
+        openItem = it;
+      }
+    }
+    for (const item of w.items) {
+      if (item.kind === "job" &&
+          typeClass(item.latest.type) !== "terminal") {
+        w.open = true;
+        if (tsMs(item.latest.occurred_at) >= openAt) {
+          openAt = tsMs(item.latest.occurred_at); openItem = item;
+        }
+      }
+    }
+    w.openItem = openItem;
   }
   for (const d of desks.values()) {
     d.workers.forEach((w, i) => { w.shade = SHADE_STEPS[i % SHADE_STEPS.length]; });
@@ -522,32 +614,63 @@ function fold(events) {
   return { items, desks, workers };
 }
 
+// An item's standing state: its latest work-state event's
+// type and class — never a comment's (#951 D2).
+function stateType(item) {
+  return item && item.workLatest ? item.workLatest.type : null;
+}
+function stateClass(item) {
+  const s = stateType(item);
+  return s ? typeClass(s) : null;
+}
+function shortTitle(s) {
+  const v = String(s || "");
+  return v.length > 64 ? v.slice(0, 63) + "…" : v;
+}
+
+// A worker's current item is the one its open lifecycle
+// denominates — the item of its unmatched started, or its open
+// queue job. Nothing else attaches: traffic on an item's refs
+// is not the worker's movement (#951 D1, the board-notification
+// revival).
 function workerCurrent(w) {
-  let best = null;
-  for (const item of w.items) {
-    if (typeClass(item.latest.type) === "terminal") continue;
-    if (typeClass(item.latest.type) === "released") continue;
-    if (!best || item.latest.occurred_at > best.latest.occurred_at) best = item;
-  }
-  return best;
+  if (!w.open) return null;
+  return w.openItem || null;
 }
 function workerState(w) {
+  if (!w.open) return { cls: "idle", word: "finished", item: null };
   const cur = workerCurrent(w);
-  if (!cur) return { cls: "idle", word: "idle", item: null };
-  const cls = typeClass(cur.latest.type);
-  return { cls: cls === "terminal" ? "idle" : cls,
-    word: stateWord(cur.latest.type), item: cur };
-}
-function taskStart(w, item) {
-  let start = null;
-  for (const e of item.events) {
-    const n = normType(e.type);
-    if (n === "claim taken" || n === "worker started" ||
-        n === "job started") {
-      if (!start || e.occurred_at < start) start = e.occurred_at;
-    }
+  // A queue worker's state is its job's own lifecycle; a
+  // desk-emitted worker's state is "working" while its started
+  // stands unmatched. An item's later traffic — comments above
+  // all — denominates neither (#951 D1).
+  if (cur && cur.kind === "job") {
+    const cls = stateClass(cur) || "move";
+    return { cls: cls === "terminal" ? "move" : cls,
+      word: stateWord(stateType(cur)), item: cur };
   }
-  return start;
+  return { cls: "move", word: "working", item: cur };
+}
+// When the worker's current work began, from its own lifecycle
+// alone: the unmatched started's moment, or its open job's
+// start. Anything else is "elapsed unknown", never a number
+// borrowed from the item's traffic.
+function workerStart(w) {
+  for (const lc of w.lifecycles.values()) {
+    if (lc.last === "worker started" && lc.startedAt) return lc.startedAt;
+  }
+  const cur = workerCurrent(w);
+  if (cur && cur.kind === "job") {
+    let start = null;
+    for (const e of cur.events) {
+      if (normType(e.type) === "job started") {
+        const at = tsMs(e.occurred_at);
+        if (!start || at < start) start = at;
+      }
+    }
+    return start;
+  }
+  return null;
 }
 
 function monitor(label, value, hue) {
@@ -559,6 +682,7 @@ function monitor(label, value, hue) {
 }
 
 function render(feed) {
+  lastFeed = feed;
   const now = Date.now();
   const events = (feed.events || []).slice();
   const feedline = document.getElementById("feedline");
@@ -583,11 +707,17 @@ function render(feed) {
       stale.hidden = true;
     }
   }
-  const { items, desks } = fold(events);
-  // Counters — the monitors.
+  const folded = fold(events);
+  const { items, desks } = folded;
+  // Counters — the monitors. The workers count denominates
+  // seats with work in hand — the open set — because they are
+  // the only workers on the page: a finished worker dissolved
+  // into the work it did and stands nowhere here (#951, as
+  // corrected by the Author).
   let movingCount = 0, waitingCount = 0, workerTotal = 0;
   for (const d of desks.values()) {
     for (const w of d.workers) {
+      if (!w.open) continue;
       workerTotal += 1;
       const st = workerState(w);
       if (st.cls === "move") movingCount += 1;
@@ -603,7 +733,7 @@ function render(feed) {
   // Pulse — only the lines the journal can carry.
   const pulseLines = [];
   const jobItems = [...items.values()].filter(i =>
-    normType(i.latest.type).indexOf("job") === 0);
+    stateType(i) && normType(stateType(i)).indexOf("job") === 0);
   if (jobItems.length) {
     const j = jobItems.sort((a, b) =>
       tsMs(b.latest.occurred_at) - tsMs(a.latest.occurred_at))[0];
@@ -623,7 +753,7 @@ function render(feed) {
     pulseLines.push(p);
   }
   const green = [...items.values()].filter(i =>
-    normType(i.latest.type) === "pr green");
+    normType(stateType(i)) === "pr green");
   if (green.length) {
     green.sort((a, b) => tsMs(a.latest.occurred_at) -
       tsMs(b.latest.occurred_at));
@@ -636,7 +766,7 @@ function render(feed) {
     pulseLines.push(p);
   }
   const forAuthor = [...items.values()].filter(i => {
-    const n = normType(i.latest.type);
+    const n = normType(stateType(i));
     return n === "gate changed" || n === "flag raised" ||
       n === "question deadline";
   });
@@ -649,7 +779,7 @@ function render(feed) {
     pulseLines.push(p);
   }
   const stalled = [...items.values()].filter(i => {
-    const n = normType(i.latest.type);
+    const n = normType(stateType(i));
     return n === "stall" || n === "worker died";
   });
   if (stalled.length) {
@@ -672,18 +802,11 @@ function render(feed) {
   const pulse = document.getElementById("pulse");
   pulse.replaceChildren(...pulseLines);
   pulse.hidden = false;
-  // The desks, at work.
-  const deskList = [...desks.values()].sort((a, b) => {
-    const am = a.style.label === "Main Chat" ? 0 : 1;
-    const bm = b.style.label === "Main Chat" ? 0 : 1;
-    if (am !== bm) return am - bm;
-    return tsMs(b.last || 0) - tsMs(a.last || 0);
-  });
-  // Desk-level in-hand work: items a desk owns that no worker's
-  // card carries — a PR in review on the desk's repo, an issue
-  // its movement opened. They stand in the desk's own line, so
-  // a desk whose work arrives as GitHub movement does not read
-  // idle while it works (#951: the third movement kind).
+  // Desk-level in-hand work: items a desk owns that no worker
+  // holds — a PR in review on the desk's repo, an issue its
+  // movement opened. They stand in the desk's panel, so a desk
+  // whose work arrives as GitHub movement does not read idle
+  // while it works (#951: the third movement kind).
   const deskItems = new Map();
   for (const i of items.values()) {
     if (i.desk && !i.worker) {
@@ -691,21 +814,20 @@ function render(feed) {
       deskItems.get(i.desk).push(i);
     }
   }
-  const movingBox = document.getElementById("moving");
-  movingBox.replaceChildren(...deskList.map(d =>
-    deskPanel(d, now, deskItems.get(d.name) || [])));
+  // The tree — the page's main area now.
+  renderTree(folded, deskItems, events, now);
   document.getElementById("empty").hidden =
-    !(deskList.length === 0 && items.size === 0);
-  document.getElementById("nodesks").hidden = deskList.length > 0;
+    !(desks.size === 0 && items.size === 0);
+  document.getElementById("nodesks").hidden = desks.size > 0;
   // Waiting — positions no worker's card carries.
   const waitingItems = [...items.values()].filter(i => {
     if (i.worker && i.desk) return false;
-    const c = typeClass(i.latest.type);
+    const c = stateClass(i);
     return c === "wait" || c === "blocked" ||
-      (i.latest && normType(i.latest.type) === "issue opened") ||
-      (i.latest && normType(i.latest.type) === "issue reopened");
-  }).sort((a, b) => tsMs(a.latest.occurred_at) -
-    tsMs(b.latest.occurred_at));
+      normType(stateType(i)) === "issue opened" ||
+      normType(stateType(i)) === "issue reopened";
+  }).sort((a, b) => tsMs(a.workLatest.occurred_at) -
+    tsMs(b.workLatest.occurred_at));
   const waitingList = document.getElementById("waiting");
   waitingList.replaceChildren(...waitingItems.slice(0, 12)
     .map(i => lineFor(i, now, "", POSITION_WORDS)));
@@ -718,10 +840,10 @@ function render(feed) {
   }
   // Landed in the last hour.
   const landed = [...items.values()].filter(i =>
-    typeClass(i.latest.type) === "terminal" &&
-    now - tsMs(i.latest.occurred_at) <= LANDED_MS)
-    .sort((a, b) => tsMs(b.latest.occurred_at) -
-      tsMs(a.latest.occurred_at));
+    stateClass(i) === "terminal" &&
+    now - tsMs(i.workLatest.occurred_at) <= LANDED_MS)
+    .sort((a, b) => tsMs(b.workLatest.occurred_at) -
+      tsMs(a.workLatest.occurred_at));
   const landedWrap = document.getElementById("landed-wrap");
   landedWrap.hidden = landed.length === 0;
   document.getElementById("landed").replaceChildren(
@@ -734,150 +856,456 @@ function render(feed) {
   resolveLive(items);
 }
 
-function deskPanel(d, now, ownItems) {
-  const panel = el("section", "desk");
-  panel.style.setProperty("--dh", d.style.h);
-  panel.style.setProperty("--ds", d.style.s + "%");
-  panel.style.setProperty("--dl", d.style.l + "%");
-  const head = el("button", "desk-head");
-  head.type = "button";
-  head.appendChild(el("span", "fig " + d.style.shape));
-  head.appendChild(el("span", "desk-name", d.style.label));
+// ------------------------------------------------------------------
+// The tree (#951). Parentage as denominated: the root is the
+// orchestrator desk (Main Chat); desks hang under it; a desk's
+// workers hang under the desk. No event carries a parent beyond
+// the desk, so three levels is the honest depth. A worker node
+// stands only while its work is in hand (the open set); a
+// finish first observed in a render shows the node settled —
+// the reference's white core — and from the next render the
+// worker is gone, dissolved into the work it did. No verifier
+// node or link is drawn: the journal carries no verification
+// movement to denominate one (the legend states the absence).
+// ------------------------------------------------------------------
+const SVGNS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs) {
+  const node = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) node.setAttribute(k, attrs[k]);
+  return node;
+}
+function mainDeskOf(desks) {
+  for (const d of desks.values()) {
+    if (d.style.label === "Main Chat") return d;
+  }
+  return null;
+}
+// A desk's open-work accounting: its open workers' states plus
+// its own unheld items' standing states — comments denominate
+// neither (#951 D1/D2).
+function deskOpenState(d, ownItems) {
   let mv = 0, wt = 0, bk = 0;
   for (const w of d.workers) {
+    if (!w.open) continue;
     const st = workerState(w);
     if (st.cls === "move") mv += 1;
     if (st.cls === "wait") wt += 1;
     if (st.cls === "blocked") bk += 1;
   }
-  const counts = d.workers.length + (d.workers.length === 1
-    ? " worker" : " workers") +
-    (mv ? " · " + mv + " moving" : "") +
-    (wt ? " · " + wt + " waiting" : "") +
-    (bk ? " · " + bk + " blocked" : "") +
-    (d.last ? " · last " + ago(d.last, now) : "");
-  head.appendChild(el("span", "desk-counts", counts));
-  head.addEventListener("click", () => panel.classList.toggle("collapsed"));
-  panel.appendChild(head);
-  const work = el("p", "desk-work");
-  const currents = d.workers.map(w => workerCurrent(w)).filter(Boolean);
-  const own = (ownItems || []).filter(i => {
-    const c = typeClass(i.latest.type);
-    return c === "move" || c === "wait" || c === "blocked";
-  });
-  const inHand = currents.concat(own);
-  if (inHand.length) {
-    work.textContent = inHand.map(i => i.kind === "job"
-      ? i.title
-      : "#" + i.number + " " + i.title).join("  ·  ");
-  } else {
-    const s = el("span", "none",
-      d.workers.length ? "idle — nothing in hand right now"
-        : "no workers yet");
-    work.appendChild(s);
+  for (const i of ownItems || []) {
+    const c = stateClass(i);
+    if (c === "move") mv += 1;
+    if (c === "wait") wt += 1;
+    if (c === "blocked") bk += 1;
   }
-  panel.appendChild(work);
-  const list = el("ul", "workers");
-  list.replaceChildren(...d.workers.map(w => workerCard(w, d, now)));
-  panel.appendChild(list);
-  return panel;
+  return { mv, wt, bk, open: mv + wt + bk };
 }
-
-function workerCard(w, d, now) {
-  const st = workerState(w);
-  const li = el("li", "worker");
-  li.style.setProperty("--wl", w.shade + "%");
-  const head = el("button", "worker-head");
-  head.type = "button";
-  head.appendChild(el("span", "fig tri"));
-  head.appendChild(el("span", "wname", w.name));
-  head.appendChild(el("span", "state " + st.cls, st.word));
-  li.appendChild(head);
-  const detail = el("div", "wdetail");
-  detail.hidden = true;
-  head.addEventListener("click", () => { detail.hidden = !detail.hidden; });
-  if (st.item) {
-    const item = st.item;
-    const line = el("span", "witem");
-    if (item.repo) line.appendChild(el("span", "repo", item.repo));
-    if (item.kind === "job") {
-      line.appendChild(document.createTextNode(item.title));
-    } else {
-      line.appendChild(refLink({ number: item.number, url: item.url }));
-      line.appendChild(document.createTextNode(" " + item.title));
-      line.appendChild(liveChip(item.repo + "/" + item.number));
+function buildTree(folded, deskItems, settlingKeys) {
+  const { desks } = folded;
+  const byId = new Map();
+  const mainDesk = mainDeskOf(desks);
+  const root = { id: "root", kind: "root", label: "Main Chat",
+    desk: mainDesk,
+    deskItems: mainDesk ? (deskItems.get(mainDesk.name) || []) : [],
+    children: [] };
+  byId.set(root.id, root);
+  function visibleWorkers(d) {
+    if (depthLevel < 3) return [];
+    return d.workers
+      .filter(w => w.open || settlingKeys.has(w.key))
+      .sort((a, b) => tsMs(b.last || 0) - tsMs(a.last || 0))
+      .map(w => {
+        const n = { id: "worker:" + w.key, kind: "worker",
+          label: w.name, w, desk: d,
+          settling: settlingKeys.has(w.key) && !w.open,
+          children: [] };
+        byId.set(n.id, n);
+        return n;
+      });
+  }
+  const deskNodes = [...desks.values()]
+    .filter(d => d !== mainDesk)
+    .sort((a, b) => tsMs(b.last || 0) - tsMs(a.last || 0))
+    .map(d => {
+      const n = { id: "desk:" + d.name, kind: "desk",
+        label: d.style.label, desk: d,
+        deskItems: deskItems.get(d.name) || [], children: [] };
+      byId.set(n.id, n);
+      return n;
+    });
+  if (depthLevel >= 2) {
+    for (const n of deskNodes) {
+      n.children = visibleWorkers(n.desk);
+      root.children.push(n);
     }
-    li.appendChild(line);
-    const start = taskStart(w, item);
-    const meta = el("span", "wmeta",
+    if (mainDesk) {
+      for (const n of visibleWorkers(mainDesk)) root.children.push(n);
+    }
+  }
+  return { root, byId };
+}
+function nodeState(n) {
+  if (n.kind === "worker") {
+    if (!n.w.open) return { cls: "idle", word: "finished" };
+    return workerState(n.w);
+  }
+  const d = n.desk;
+  if (!d) return { cls: "idle", word: "no signal yet" };
+  const os = deskOpenState(d, n.deskItems);
+  if (os.bk) return { cls: "blocked", word: "blocked", os };
+  if (os.mv) return { cls: "move", word: "working", os };
+  if (os.wt) return { cls: "wait", word: "waiting", os };
+  return { cls: "idle", word: "nothing in hand", os };
+}
+const SLOT_W = 48, LEVEL_H = 98, TOP_PAD = 24;
+function layoutTree(root) {
+  let slots = 0, maxDepth = 0;
+  (function place(n, depth) {
+    n.depth = depth;
+    if (depth > maxDepth) maxDepth = depth;
+    if (!n.children.length) { n.slot = slots; slots += 1; return; }
+    for (const c of n.children) place(c, depth + 1);
+    n.slot = (n.children[0].slot +
+      n.children[n.children.length - 1].slot) / 2;
+  })(root, 0);
+  (function coord(n) {
+    n.x = n.slot * SLOT_W + SLOT_W / 2;
+    n.y = TOP_PAD + n.depth * LEVEL_H;
+    for (const c of n.children) coord(c);
+  })(root);
+  return { width: Math.max(slots, 1) * SLOT_W,
+    height: TOP_PAD + maxDepth * LEVEL_H + 34 };
+}
+function edgeId(id) {
+  return "edge-" + id.replace(/[^a-zA-Z0-9]+/g, "-");
+}
+function edgeColour(n) {
+  const s = n.desk.style;
+  if (n.kind === "desk") {
+    return "hsl(" + s.h + ", " + s.s + "%, " + s.l + "%)";
+  }
+  return "hsl(" + s.h + ", " + s.s + "%, " + n.w.shade + "%)";
+}
+function nodeGroup(n) {
+  const st = nodeState(n);
+  const g = svgEl("g", {
+    "class": "tnode" + (st.cls === "blocked" ? " blocked" : ""),
+    "data-node": n.id, tabindex: "0", role: "button",
+    "aria-label": n.label + " — " + st.word });
+  const title = svgEl("title", {});
+  title.textContent = n.label;
+  g.appendChild(title);
+  g.appendChild(svgEl("circle", { "class": "halo",
+    cx: n.x, cy: n.y, r: 21 }));
+  let shape;
+  if (n.kind === "root") {
+    shape = svgEl("rect", { "class": "shape",
+      x: n.x - 16, y: n.y - 16, width: 32, height: 32, rx: 5,
+      fill: "#0b0b0d", stroke: "#ece9e0", "stroke-width": 1.5 });
+  } else if (n.kind === "desk") {
+    const s = n.desk.style;
+    shape = svgEl("rect", { "class": "shape",
+      x: n.x - 14, y: n.y - 14, width: 28, height: 28, rx: 4,
+      fill: "hsl(" + s.h + ", " + s.s + "%, " + s.l + "%)" });
+  } else {
+    const s = n.desk.style;
+    shape = svgEl("polygon", { "class": "shape",
+      points: n.x + "," + (n.y - 13) + " " + (n.x + 12) + "," +
+        (n.y + 10) + " " + (n.x - 12) + "," + (n.y + 10),
+      fill: "hsl(" + s.h + ", " + s.s + "%, " + n.w.shade + "%)",
+      opacity: n.w.open ? "1" : ".55" });
+  }
+  g.appendChild(shape);
+  if (n.kind === "worker" && !n.w.open) {
+    // Settled: the reference's white core — the finish's mark,
+    // in the render that first observes it only.
+    g.appendChild(svgEl("rect", { x: n.x - 4, y: n.y - 2,
+      width: 8, height: 8, fill: "#ffffff" }));
+  }
+  g.addEventListener("click", () => togglePanel(n.id));
+  g.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" || ev.key === " ") {
+      ev.preventDefault(); togglePanel(n.id);
+    }
+  });
+  return g;
+}
+function renderTree(folded, deskItems, events, now) {
+  const openKeys = new Set();
+  for (const d of folded.desks.values()) {
+    for (const w of d.workers) if (w.open) openKeys.add(w.key);
+  }
+  const settlingKeys = new Set();
+  if (prevOpenKeys) {
+    for (const k of prevOpenKeys) {
+      if (!openKeys.has(k) && !settleShown.has(k)) settlingKeys.add(k);
+    }
+  }
+  for (const k of openKeys) settleShown.delete(k);
+  const { root, byId } = buildTree(folded, deskItems, settlingKeys);
+  nodeById = byId;
+  const { width, height } = layoutTree(root);
+  const svg = svgEl("svg", { viewBox: "0 0 " + width + " " + height,
+    role: "img",
+    "aria-label": "The house as a tree: Main Chat, its desks, and their workers" });
+  (function edges(n) {
+    for (const c of n.children) {
+      svg.appendChild(svgEl("path", { "class": "tedge",
+        id: edgeId(c.id), stroke: edgeColour(c),
+        d: "M " + n.x + " " + (n.y + 16) +
+          " C " + n.x + " " + (n.y + 54) +
+          ", " + c.x + " " + (c.y - 54) +
+          ", " + c.x + " " + (c.y - 15) }));
+      edges(c);
+    }
+  })(root);
+  const nodeIds = new Set();
+  (function draw(n) {
+    nodeIds.add(n.id);
+    svg.appendChild(nodeGroup(n));
+    for (const c of n.children) draw(c);
+  })(root);
+  const box = document.getElementById("tree");
+  box.replaceChildren(svg);
+  if (animOn && prevNodeIds) {
+    for (const id of nodeIds) {
+      if (!prevNodeIds.has(id)) {
+        const g = svg.querySelector('[data-node="' + id + '"]');
+        if (g) g.classList.add("pop");
+      }
+    }
+  }
+  prevNodeIds = nodeIds;
+  for (const k of settlingKeys) settleShown.add(k);
+  prevOpenKeys = openKeys;
+  pulseNewEvents(events, byId);
+  if (selectedId) {
+    if (byId.has(selectedId)) {
+      showPanel(byId.get(selectedId), now);
+    } else {
+      selectedId = null;
+      document.getElementById("nodepanel").hidden = true;
+    }
+  }
+}
+// Movement first seen in this render pulses along the connector
+// it crossed — the edge of the node the movement belongs to (a
+// child starting, a finish landing, a lifecycle event on the
+// child). Movement that places no visible node pulses nowhere.
+function pulseNewEvents(events, byId) {
+  const fresh = [];
+  if (seenEventIds) {
+    for (const e of events) {
+      if (e.event_id && !seenEventIds.has(e.event_id)) fresh.push(e);
+    }
+  }
+  if (!seenEventIds) seenEventIds = new Set();
+  for (const e of events) if (e.event_id) seenEventIds.add(e.event_id);
+  if (!animOn || !fresh.length) return;
+  const svg = document.querySelector("#tree svg");
+  if (!svg) return;
+  for (const e of fresh.slice(-6)) {
+    const desk = deskFor(e, itemRef(e));
+    let target = null;
+    if (e.worker && desk) {
+      target = byId.get("worker:" + desk + "|" + e.worker) || null;
+    }
+    if (!target && desk && desk !== "Main Chat") {
+      target = byId.get("desk:" + desk) || null;
+    }
+    if (!target) continue;
+    if (!document.getElementById(edgeId(target.id))) continue;
+    const dot = svgEl("circle", { r: 3.5, fill: "#ffffff" });
+    const motion = svgEl("animateMotion",
+      { dur: "0.9s", repeatCount: "1", fill: "freeze" });
+    const mp = svgEl("mpath", {});
+    mp.setAttribute("href", "#" + edgeId(target.id));
+    motion.appendChild(mp);
+    dot.appendChild(motion);
+    svg.appendChild(dot);
+    setTimeout(() => dot.remove(), 1400);
+  }
+}
+function togglePanel(id) {
+  const panel = document.getElementById("nodepanel");
+  if (selectedId === id && !panel.hidden) {
+    selectedId = null;
+    panel.hidden = true;
+    return;
+  }
+  selectedId = id;
+  const n = nodeById.get(id);
+  if (n) {
+    showPanel(n, Date.now());
+    panel.scrollIntoView({ block: "nearest" });
+  }
+}
+function showPanel(n, now) {
+  const panel = document.getElementById("nodepanel");
+  const st = nodeState(n);
+  panel.hidden = false;
+  const style = n.kind === "root"
+    ? { h: 45, s: 72, l: 46 } : n.desk.style;
+  panel.style.setProperty("--dh", style.h);
+  panel.style.setProperty("--ds", style.s + "%");
+  panel.style.setProperty("--dl", style.l + "%");
+  const head = el("div", "npanel-head");
+  const fig = el("span",
+    "fig " + (n.kind === "worker" ? "tri" : "square"));
+  if (n.kind === "worker") {
+    fig.style.setProperty("--wl", n.w.shade + "%");
+  }
+  if (n.kind === "root") {
+    fig.style.background = "#0b0b0d";
+    fig.style.border = "1px solid #ece9e0";
+  }
+  head.appendChild(fig);
+  head.appendChild(el("span", "npanel-name", n.label));
+  head.appendChild(el("span", "npanel-role",
+    n.kind === "root" ? "planner"
+      : n.kind === "desk" ? "desk" : "worker"));
+  head.appendChild(el("span", "state " + st.cls, st.word));
+  const close = el("button", "npanel-close", "×");
+  close.type = "button";
+  close.setAttribute("aria-label", "Close panel");
+  close.addEventListener("click", () => {
+    selectedId = null;
+    panel.hidden = true;
+  });
+  head.appendChild(close);
+  panel.replaceChildren(head);
+  panel.appendChild(n.kind === "worker"
+    ? workerPanelBody(n, now) : deskPanelBody(n, now));
+}
+function deskPanelBody(n, now) {
+  const box = el("div");
+  const d = n.desk;
+  if (!d) {
+    box.appendChild(el("p", "counts",
+      "No signal from this desk in the journal yet."));
+    return box;
+  }
+  const os = deskOpenState(d, n.deskItems);
+  const openWorkers = d.workers.filter(w => w.open);
+  box.appendChild(el("p", "counts",
+    openWorkers.length +
+    (openWorkers.length === 1 ? " worker" : " workers") +
+    " with work in hand" +
+    (os.mv ? " · " + os.mv + " moving" : "") +
+    (os.wt ? " · " + os.wt + " waiting" : "") +
+    (os.bk ? " · " + os.bk + " blocked" : "") +
+    (d.last ? " · last movement " + ago(d.last, now) : "")));
+  const list = el("ul");
+  for (const w of openWorkers) {
+    const li = el("li");
+    li.appendChild(document.createTextNode(w.name + " — "));
+    const cur = workerCurrent(w);
+    if (cur) {
+      li.appendChild(itemLine(cur));
+    } else {
+      li.appendChild(document.createTextNode(
+        "working — its emission names no item"));
+    }
+    list.appendChild(li);
+  }
+  for (const i of n.deskItems || []) {
+    const c = stateClass(i);
+    if (c !== "move" && c !== "wait" && c !== "blocked") continue;
+    if (i.kind === "job") continue;
+    const li = el("li");
+    li.appendChild(itemLine(i));
+    li.appendChild(el("span", "meta",
+      stateWord(stateType(i)) + " · " +
+      ago(i.workLatest.occurred_at, now)));
+    list.appendChild(li);
+  }
+  if (list.children.length) {
+    box.appendChild(list);
+  } else {
+    box.appendChild(el("p", "counts",
+      "Nothing in hand right now — the work this desk has " +
+      "landed stands under Landed."));
+  }
+  return box;
+}
+function workerPanelBody(n, now) {
+  const box = el("div");
+  const w = n.w;
+  if (!w.open) {
+    box.appendChild(el("p", "counts",
+      "Finished" + (w.last
+        ? " — last movement " + ago(w.last, now) : "") +
+      ". The work it did stands under Landed; the worker " +
+      "itself does not linger."));
+    return box;
+  }
+  const cur = workerCurrent(w);
+  if (cur) {
+    box.appendChild(itemLine(cur));
+    const start = workerStart(w);
+    box.appendChild(el("span", "meta",
       (start ? "on this for " + span(start, now)
         : "elapsed unknown") +
-      " · last movement " + ago(item.latest.occurred_at, now));
-    li.appendChild(meta);
-    if (item.kind === "job") {
-      detail.appendChild(document.createTextNode(
-        "queue job " + item.key.slice(4) + " · " +
-        stateWord(item.latest.type) + " · " + item.latest.provenance +
-        " · " + fmtDay.format(tsMs(item.latest.occurred_at)) +
-        " CST"));
-    } else {
-      detail.appendChild(document.createTextNode(
-        item.repo + " #" + item.number + " — " + item.title + " · " +
-        stateWord(item.latest.type) + " · " + item.latest.provenance +
-        " · " + fmtDay.format(tsMs(item.latest.occurred_at)) +
-        " CST · "));
-      const a = refLink({ number: item.number, url: item.url });
-      a.textContent = "open on GitHub";
-      detail.appendChild(a);
-    }
+      " · last movement " + ago(cur.latest.occurred_at, now) +
+      " · " + stateWord(stateType(cur) || cur.latest.type)));
   } else {
-    const landed = w.items.filter(i =>
-      typeClass(i.latest.type) === "terminal")
-      .sort((a, b) => tsMs(b.latest.occurred_at) -
-        tsMs(a.latest.occurred_at))[0];
-    const landedName = landed
-      ? (landed.kind === "job"
-        ? landed.title
-        : landed.repo + " #" + landed.number + " — " + landed.title)
-      : "";
-    const meta = el("span", "wmeta", landed
-      ? "last landed " + landedName + " " +
-        ago(landed.latest.occurred_at, now)
-      : "no movement in the current export");
-    li.appendChild(meta);
-    detail.appendChild(document.createTextNode(landed
-      ? "Idle. Last landed: " + landedName + " (" +
-        ago(landed.latest.occurred_at, now) + ")."
-      : "Idle — no movement in the current export."));
+    box.appendChild(el("p", "counts",
+      "Working — its emission names no item."));
   }
-  li.appendChild(detail);
-  return li;
+  return box;
 }
 
 function lineFor(item, now, cls, words) {
+  const basis = item.workLatest || item.latest;
   const li = el("li", cls || "");
   if (!cls) {
-    const c = typeClass(item.latest.type);
+    const c = stateClass(item);
     if (c === "wait" || c === "blocked") li.className = c;
   }
   if (item.repo) li.appendChild(el("span", "repo", item.repo));
   li.appendChild(el("span", "when",
-    fmtDay.format(tsMs(item.latest.occurred_at)) + " · " +
-    ago(item.latest.occurred_at, now)));
+    fmtDay.format(tsMs(basis.occurred_at)) + " · " +
+    ago(basis.occurred_at, now)));
   const sum = el("span", "sum");
   if (item.kind === "job") {
     sum.appendChild(document.createTextNode(item.title));
   } else {
     sum.appendChild(refLink({ number: item.number, url: item.url }));
-    sum.appendChild(document.createTextNode(" " + item.title));
+    sum.appendChild(titleSpan(item));
     sum.appendChild(liveChip(item.repo + "/" + item.number));
   }
   li.appendChild(sum);
-  const word = (words && words[normType(item.latest.type)]) ||
-    stateWord(item.latest.type);
+  const word = (words && words[normType(basis.type)]) ||
+    stateWord(basis.type);
   li.appendChild(el("span", "meta",
-    word + " · " + item.latest.provenance));
+    word + " · " + basis.provenance));
   return li;
+}
+// An item's title in a line: the journal's own title where an
+// opening movement carried one, shortened; where it carries
+// none, the span stands empty under its data-title-for key
+// until the live GitHub resolution fills it. A line never
+// borrows an event's summary to fill the space (#951 D3).
+function titleSpan(item) {
+  const span = el("span", null,
+    item.title ? " " + shortTitle(item.title) : "");
+  span.dataset.titleFor = item.repo + "/" + item.number;
+  return span;
+}
+// An in-hand line (#951 D3): repo, number, short title —
+// nothing else. A queue job's line is its title, the name its
+// own record carries.
+function itemLine(item) {
+  const span = el("span");
+  if (item.kind === "job") {
+    span.appendChild(document.createTextNode(item.title));
+    return span;
+  }
+  if (item.repo) span.appendChild(el("span", "repo", item.repo));
+  span.appendChild(refLink({ number: item.number, url: item.url }));
+  span.appendChild(titleSpan(item));
+  span.appendChild(liveChip(item.repo + "/" + item.number));
+  return span;
 }
 
 function resolveLive(items) {
@@ -919,6 +1347,10 @@ function resolveLive(items) {
           chip.textContent = "live · " + label;
           chip.className = cls;
         });
+        if (data.title) {
+          document.querySelectorAll('[data-title-for="' + key + '"]')
+            .forEach(n => { n.textContent = " " + shortTitle(data.title); });
+        }
       })
       .catch(() => { /* the line stands on the journal's record */ })
       .finally(() => { settled += 1; if (settled === keys.length) finish(); });
@@ -929,10 +1361,25 @@ document.querySelectorAll(".depthbar button").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".depthbar button").forEach(b =>
       b.classList.toggle("on", b === btn));
+    depthLevel = parseInt(btn.dataset.depth, 10);
     const main = document.getElementById("main");
     main.classList.remove("depth-1", "depth-2", "depth-3");
     main.classList.add("depth-" + btn.dataset.depth);
+    if (lastFeed) render(lastFeed);
   });
+});
+
+// The settings control (her writeup): animations off is the
+// working state — the same tree, static. Nothing about the
+// tree's accounting changes with the setting; only the motion
+// layer (pops and pulses) stands down.
+const animBtn = document.getElementById("animtoggle");
+animBtn.addEventListener("click", () => {
+  animOn = !animOn;
+  document.body.classList.toggle("noanim", !animOn);
+  animBtn.textContent = "Animations: " + (animOn ? "on" : "off");
+  animBtn.classList.toggle("on", animOn);
+  animBtn.setAttribute("aria-pressed", String(animOn));
 });
 
 function load() {
