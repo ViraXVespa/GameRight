@@ -131,9 +131,9 @@ class FlagsAdapter:
 
     name = "flags"
 
-    def __init__(self, source, author_persons: tuple[str, ...] = ("Vira",)):
+    def __init__(self, source, principal_persons: tuple[str, ...] = ()):
         self.source = source
-        self.author_persons = author_persons
+        self.principal_persons = principal_persons
         self._baseline = False
         self._seen: dict[str, bool] = {}
 
@@ -157,6 +157,6 @@ class FlagsAdapter:
             source_key=f"flags:{flag.flag_id}:{type.rsplit('.', 1)[-1]}:{occurred:.3f}",
             source_record=flag.record_dict(), ingress=self.name,
             refs={"flag": flag.flag_id, "person": flag.person,
-                  "author_flag": flag.person in self.author_persons, "subject": flag.subject},
+                  "principal_flag": flag.person in self.principal_persons, "subject": flag.subject},
             summary=f"Flag {flag.flag_id} {type.rsplit('.', 1)[-1]} by {flag.person} ({flag.subject})",
         )

@@ -91,7 +91,7 @@ class World:
         self.a_queue = QueueAdapter(self.queue_source)
         self.a_runtime = RuntimeAdapter(self.runtime)
         self.a_gates = GatesAdapter(self.gates)
-        self.a_flags = FlagsAdapter(self.flags)
+        self.a_flags = FlagsAdapter(self.flags, principal_persons=("Vira",))
 
     def advance(self, seconds: float) -> float:
         self.now += seconds

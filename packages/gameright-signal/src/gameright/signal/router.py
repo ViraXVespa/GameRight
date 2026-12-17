@@ -132,7 +132,7 @@ class Router:
         repos: list[str] | None = None,
         sink: ListSink | None = None,
         staging_provider=None,
-        author_logins: tuple[str, ...] = ("ViraXVespa",),
+        principal_logins: tuple[str, ...] = (),
     ):
         self.journal = journal
         self.github = github
@@ -141,7 +141,7 @@ class Router:
         self.repos = repos or []
         self.sink = sink or ListSink()
         self.staging_provider = staging_provider or (lambda: [])
-        self.author_logins = author_logins
+        self.principal_logins = principal_logins
         self.questions = QuestionManager()
         self._cursor = 0
         self._seen: set[str] = set()
@@ -569,7 +569,7 @@ class Router:
                    dict(event.refs), event.type, event.occurred_at, now)
 
     def _on_flag_raised(self, event: Event, now: float) -> None:
-        if event.refs.get("author_flag"):
+        if event.refs.get("principal_flag"):
             self._flag_age_signaled.setdefault(str(event.refs.get("flag")), set())
             self._emit("flag", "hq",
                        f"The Author's flag {event.refs.get('flag')} raised on "
