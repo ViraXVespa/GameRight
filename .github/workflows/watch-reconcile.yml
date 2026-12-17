@@ -25,15 +25,14 @@ name: Watch reconcile
 # as well — the artefact and the summary are where a desk
 # reads them.
 #
-# THE PIN. The watch family is unreleased (it stands in
-# the pooled 0.3.3 line), so the machinery this workflow
-# runs is installed from this repo's own tree at the ref
-# pinned below — the last main verified to carry the watch
-# family when this form was authored. Update path: bump
-# the pinned ref to a later main carrying the family; when
-# 0.3.3 publishes, the pin is superseded by
-# `pip install gameright==0.3.3` and the source checkout
-# step goes away.
+# THE INSTALL. The machinery this workflow runs is the
+# published build: `pip install gameright==0.3.3`, whose
+# metapackage pins carry the whole watch family. This form
+# superseded the source pin (a checkout of this repo's tree
+# at a frozen ref) when 0.3.3 published, on the update path
+# the pin's own header described (issue #887). Update path:
+# when a later release carries watch-family changes this
+# workflow needs, bump the named version to that release.
 #
 # LOOP ANALYSIS (why this cannot chase its own tail):
 # - The act pushes the reconciled head with this run's
@@ -133,32 +132,16 @@ jobs:
     timeout-minutes: 45
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      WATCH_PIN: 045d09c40934e06ced344c640f14f727adadf4dd
       WATCH_DESTINATION: "GitHub Actions (in-repo watcher)"
     steps:
-      - name: Check out the pinned watcher machinery
-        uses: actions/checkout@v4
-        with:
-          repository: ViraXVespa/GameRight
-          ref: 045d09c40934e06ced344c640f14f727adadf4dd
-          path: gameright-src
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install the watcher machinery from the pinned tree
+      - name: Install the watcher machinery from the published build
         run: |
-          python -m pip install --quiet \
-            gameright-src/packages/gameright-core \
-            gameright-src/packages/gameright-doc \
-            gameright-src/packages/gameright-prove \
-            gameright-src/packages/gameright-look \
-            gameright-src/packages/gameright-media \
-            gameright-src/packages/gameright-img \
-            gameright-src/packages/gameright-godot \
-            gameright-src/packages/gameright-godot-shot
+          python -m pip install --quiet gameright==0.3.3
           # The install proof names the family and touches
           # no state: a state read here would print the
           # pre-restore file (always empty at this point in
