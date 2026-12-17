@@ -173,10 +173,12 @@ desk appears when its first signal is logged; its colour is its own,
 and its workers wear shades of it. Squares are desks, triangles are
 workers. Every state chip is resolved live from GitHub when this page
 renders, and a line whose live read fails stands on the journal&rsquo;s
-record with its as-of time. The journal names a desk or a
-worker only where the movement itself carries one — a claim, a
-worker event — so movement nobody has claimed stands under
-Waiting. This page reads the journal live at view time; its
+record with its as-of time. A desk&rsquo;s state folds from
+all three movement kinds: the lifecycles its workers emit, the
+queue jobs it owns (the queue&rsquo;s events carry its desk
+stamp), and its repos&rsquo; GitHub movement, resolved to the
+repo&rsquo;s owning desk — so movement nobody has claimed
+stands under Waiting, and a working desk reads busy. This page reads the journal live at view time; its
 freshness is the journal&rsquo;s own, and a served feed older
 than a minute wears the stale banner above, not a
 &ldquo;live&rdquo; label. Waiting is a
@@ -191,6 +193,13 @@ or past its declared expectation.</p>
 // per worker, per desk, and the page renders the fold — never the
 // stream. Type strings arrive in either spelling the house uses
 // (claim_taken / claim.taken); they are matched normalized.
+// A desk's in-hand state folds from all three movement kinds
+// (#951): the worker lifecycles a desk emits, the queue jobs it
+// owns (their events carry the owning desk's stamp, or resolve
+// through the job's issue), and its repos' GitHub movement,
+// resolved through REPO_DESKS. The derivation is this page's,
+// over the feed alone — a pure function of the journal's events,
+// current state only.
 const MOVING = new Set(["claim taken", "worker started", "pr opened",
   "pr updated", "job started", "issue opened", "issue reopened",
   "author commented", "principal commented", "comment created"]);
@@ -292,7 +301,11 @@ function deskStyle(name) {
 const SHADE_STEPS = [58, 42, 68, 32, 50, 74];
 
 function normType(t) {
-  return String(t || "").toLowerCase().replace(/[._]+/g, " ").trim();
+  const n = String(t || "").toLowerCase().replace(/[._]+/g, " ").trim();
+  // The queue's events name their channel ("gpu job started");
+  // the catalogue names the movement — the prefix is the
+  // channel's, not the movement's, so the fold reads past it.
+  return n.indexOf("gpu ") === 0 ? n.slice(4) : n;
 }
 function typeClass(t) {
   const n = normType(t);
@@ -330,11 +343,77 @@ function el(tag, cls, text) {
   if (text != null) node.textContent = text;
   return node;
 }
-function primaryRef(e) { return (e.refs && e.refs[0]) || null; }
-function itemKey(e) {
-  const r = primaryRef(e);
-  if (r) return e.repo + "#" + r.number;
+// Which desk owns which repo's work, in the envelope's desk
+// denominations — the same names the desks' own emissions and
+// the queue's stamps carry in sub_contact. GitHub movement
+// names a repo, not a desk; this table is the denomination
+// that resolves it (#951: the third movement kind).
+const REPO_DESKS = {
+  "DepthDriver": "DepthDriver HQ",
+  "GameRight": "GameRight",
+  "WhatDwellsBelow": "WDB hub"
+};
+function shortRepo(repo) {
+  const s = String(repo || "");
+  return s.indexOf("/") >= 0 ? s.slice(s.lastIndexOf("/") + 1) : s;
+}
+function repoDesk(repo) {
+  return REPO_DESKS[shortRepo(repo)] || null;
+}
+// The desk an event's movement belongs to, or null where
+// nothing denominates one: the event's own sub_contact first,
+// then the repo its refs or its repo field names. A worker's
+// name is never a desk — a seat the movement cannot place
+// stands unattributed, not promoted into a desk of its own.
+function deskFor(e, ref) {
+  if (e.sub_contact) return e.sub_contact;
+  if (ref && ref.repo) return repoDesk(ref.repo);
+  if (e.repo) return repoDesk(e.repo);
+  const iss = (e.refs || {}).issue;
+  if (typeof iss === "string" && iss.indexOf("#") > 0) {
+    return repoDesk(iss.split("#")[0]);
+  }
   return null;
+}
+// An event's item, read from the envelope's refs — a dict, in
+// the shapes the journal's adapters actually serve: a GitHub
+// issue or PR by number, a worker emission's issue_ref, a
+// queue job by its job_id. (The fold once read refs as a list
+// of numbered refs — a shape the journal never served, so no
+// item ever formed from the live feed and every desk read
+// idle over a busy house: the #996 family, again.)
+function itemRef(e) {
+  const r = e.refs || {};
+  if (r.job_id) {
+    const iss = (typeof r.issue === "string" &&
+      r.issue.indexOf("#") > 0) ? r.issue.split("#")[0] : "";
+    return { kind: "job", key: "job:" + r.job_id, repo: iss,
+      number: null, url: "", title: r.job_title || "" };
+  }
+  if (typeof r.issue_ref === "string" && r.issue_ref.indexOf("#") > 0) {
+    const repo = r.issue_ref.split("#")[0];
+    const number = parseInt(r.issue_ref.split("#")[1], 10);
+    if (repo && number) {
+      return { kind: "issue", key: repo + "#" + number, repo,
+        number, url: "https://github.com/" + OWNER + "/" + repo +
+          "/issues/" + number, title: "" };
+    }
+  }
+  if (typeof r.pr === "number") {
+    const repo = shortRepo(e.repo);
+    return { kind: "pr", key: repo + "#" + r.pr, repo,
+      number: r.pr, url: r.url || "", title: "" };
+  }
+  if (typeof r.issue === "number") {
+    const repo = shortRepo(e.repo);
+    return { kind: "issue", key: repo + "#" + r.issue, repo,
+      number: r.issue, url: r.url || "", title: "" };
+  }
+  return null;
+}
+function itemKey(e) {
+  const r = itemRef(e);
+  return r ? r.key : null;
 }
 function itemTitle(e) {
   // The item's name comes from the movement that opened it: a
@@ -344,6 +423,11 @@ function itemTitle(e) {
   const s = String(e.summary || "");
   const head = /^(Issue|PR) #\d+ /.test(s);
   if (head && s.indexOf(" — ") >= 0) return s.slice(s.indexOf(" — ") + 3);
+  // The webhook adapter's opening form: "<owner>/<repo>#<n> PR
+  // opened: <the work>" (an issue's opening drops the word) —
+  // the tail after the colon is the work.
+  const opened = /^[^ ]+#\d+ (PR |Issue )?opened: (.+)$/.exec(s);
+  if (opened) return opened[2];
   return "";
 }
 function refLink(r) {
@@ -381,42 +465,48 @@ function fold(events) {
     return workers.get(key);
   }
   for (const e of events) {
-    const key = itemKey(e);
+    const ref = itemRef(e);
+    const desk = deskFor(e, ref);
     let item = null;
-    if (key) {
-      if (!items.has(key)) {
-        const r = primaryRef(e);
-        items.set(key, { key, repo: e.repo, number: r.number,
-          kind: r.kind || "issue", url: r.url || "", title: "",
-          latest: null, desk: null, worker: null, events: [] });
+    if (ref) {
+      if (!items.has(ref.key)) {
+        items.set(ref.key, { key: ref.key, repo: ref.repo,
+          number: ref.number, kind: ref.kind, url: ref.url || "",
+          title: ref.title || "", latest: null, desk: null,
+          worker: null, events: [] });
       }
-      item = items.get(key);
+      item = items.get(ref.key);
       item.events.push(e);
       item.latest = e;
       if (!item.title) item.title = itemTitle(e);
+      if (ref.repo && !item.repo) item.repo = ref.repo;
+      if (ref.url && !item.url) item.url = ref.url;
       if (normType(e.type) === "claim released") {
         item.worker = null;
       } else if (e.worker) {
         item.worker = e.worker;
-        item.desk = e.sub_contact || item.desk || e.worker;
-      } else if (e.sub_contact) {
-        item.desk = e.sub_contact;
       }
+      // A held item's desk follows its holder: an event that
+      // carries a worker denominates the desk with it, and
+      // workerless movement (a comment on the issue) denominates
+      // only an item nobody holds — it does not re-home the
+      // worker standing on it.
+      if (desk && (e.worker || !item.worker)) item.desk = desk;
     }
-    if (e.worker) {
-      const w = workerOf(e.sub_contact || e.worker, e.worker);
+    if (desk) {
+      const d = deskOf(desk);
+      if (!d.last || e.occurred_at > d.last) d.last = e.occurred_at;
+    }
+    if (e.worker && desk) {
+      const w = workerOf(desk, e.worker);
       w.direct.push(e);
       if (!w.last || e.occurred_at > w.last) w.last = e.occurred_at;
-      if (item) item.desk = e.sub_contact || item.desk;
-    } else if (e.sub_contact) {
-      const d = deskOf(e.sub_contact);
-      if (!d.last || e.occurred_at > d.last) d.last = e.occurred_at;
     }
   }
   for (const item of items.values()) {
     if (!item.title) item.title = String(item.latest.summary || "");
-    if (item.worker) {
-      const w = workerOf(item.desk || item.worker, item.worker);
+    if (item.worker && item.desk) {
+      const w = workerOf(item.desk, item.worker);
       w.items.push(item);
       if (!w.last || item.latest.occurred_at > w.last) {
         w.last = item.latest.occurred_at;
@@ -452,7 +542,8 @@ function taskStart(w, item) {
   let start = null;
   for (const e of item.events) {
     const n = normType(e.type);
-    if (n === "claim taken" || n === "worker started") {
+    if (n === "claim taken" || n === "worker started" ||
+        n === "job started") {
       if (!start || e.occurred_at < start) start = e.occurred_at;
     }
   }
@@ -526,7 +617,7 @@ function render(feed) {
         ago(j.latest.occurred_at, now)));
     } else {
       p.appendChild(document.createTextNode(
-        j.repo + " #" + j.number + " — " + stateWord(j.latest.type) +
+        (j.title || j.key) + " — " + stateWord(j.latest.type) +
         " · " + ago(j.latest.occurred_at, now)));
     }
     pulseLines.push(p);
@@ -588,14 +679,27 @@ function render(feed) {
     if (am !== bm) return am - bm;
     return tsMs(b.last || 0) - tsMs(a.last || 0);
   });
+  // Desk-level in-hand work: items a desk owns that no worker's
+  // card carries — a PR in review on the desk's repo, an issue
+  // its movement opened. They stand in the desk's own line, so
+  // a desk whose work arrives as GitHub movement does not read
+  // idle while it works (#951: the third movement kind).
+  const deskItems = new Map();
+  for (const i of items.values()) {
+    if (i.desk && !i.worker) {
+      if (!deskItems.has(i.desk)) deskItems.set(i.desk, []);
+      deskItems.get(i.desk).push(i);
+    }
+  }
   const movingBox = document.getElementById("moving");
-  movingBox.replaceChildren(...deskList.map(d => deskPanel(d, now)));
+  movingBox.replaceChildren(...deskList.map(d =>
+    deskPanel(d, now, deskItems.get(d.name) || [])));
   document.getElementById("empty").hidden =
     !(deskList.length === 0 && items.size === 0);
   document.getElementById("nodesks").hidden = deskList.length > 0;
   // Waiting — positions no worker's card carries.
   const waitingItems = [...items.values()].filter(i => {
-    if (i.worker) return false;
+    if (i.worker && i.desk) return false;
     const c = typeClass(i.latest.type);
     return c === "wait" || c === "blocked" ||
       (i.latest && normType(i.latest.type) === "issue opened") ||
@@ -630,7 +734,7 @@ function render(feed) {
   resolveLive(items);
 }
 
-function deskPanel(d, now) {
+function deskPanel(d, now, ownItems) {
   const panel = el("section", "desk");
   panel.style.setProperty("--dh", d.style.h);
   panel.style.setProperty("--ds", d.style.s + "%");
@@ -657,9 +761,15 @@ function deskPanel(d, now) {
   panel.appendChild(head);
   const work = el("p", "desk-work");
   const currents = d.workers.map(w => workerCurrent(w)).filter(Boolean);
-  if (currents.length) {
-    work.textContent = currents.map(i =>
-      "#" + i.number + " " + i.title).join("  ·  ");
+  const own = (ownItems || []).filter(i => {
+    const c = typeClass(i.latest.type);
+    return c === "move" || c === "wait" || c === "blocked";
+  });
+  const inHand = currents.concat(own);
+  if (inHand.length) {
+    work.textContent = inHand.map(i => i.kind === "job"
+      ? i.title
+      : "#" + i.number + " " + i.title).join("  ·  ");
   } else {
     const s = el("span", "none",
       d.workers.length ? "idle — nothing in hand right now"
@@ -689,10 +799,14 @@ function workerCard(w, d, now) {
   if (st.item) {
     const item = st.item;
     const line = el("span", "witem");
-    line.appendChild(el("span", "repo", item.repo));
-    line.appendChild(refLink({ number: item.number, url: item.url }));
-    line.appendChild(document.createTextNode(" " + item.title));
-    line.appendChild(liveChip(item.repo + "/" + item.number));
+    if (item.repo) line.appendChild(el("span", "repo", item.repo));
+    if (item.kind === "job") {
+      line.appendChild(document.createTextNode(item.title));
+    } else {
+      line.appendChild(refLink({ number: item.number, url: item.url }));
+      line.appendChild(document.createTextNode(" " + item.title));
+      line.appendChild(liveChip(item.repo + "/" + item.number));
+    }
     li.appendChild(line);
     const start = taskStart(w, item);
     const meta = el("span", "wmeta",
@@ -700,27 +814,39 @@ function workerCard(w, d, now) {
         : "elapsed unknown") +
       " · last movement " + ago(item.latest.occurred_at, now));
     li.appendChild(meta);
-    detail.appendChild(document.createTextNode(
-      item.repo + " #" + item.number + " — " + item.title + " · " +
-      stateWord(item.latest.type) + " · " + item.latest.provenance +
-      " · " + fmtDay.format(tsMs(item.latest.occurred_at)) +
-      " CST · "));
-    const a = refLink({ number: item.number, url: item.url });
-    a.textContent = "open on GitHub";
-    detail.appendChild(a);
+    if (item.kind === "job") {
+      detail.appendChild(document.createTextNode(
+        "queue job " + item.key.slice(4) + " · " +
+        stateWord(item.latest.type) + " · " + item.latest.provenance +
+        " · " + fmtDay.format(tsMs(item.latest.occurred_at)) +
+        " CST"));
+    } else {
+      detail.appendChild(document.createTextNode(
+        item.repo + " #" + item.number + " — " + item.title + " · " +
+        stateWord(item.latest.type) + " · " + item.latest.provenance +
+        " · " + fmtDay.format(tsMs(item.latest.occurred_at)) +
+        " CST · "));
+      const a = refLink({ number: item.number, url: item.url });
+      a.textContent = "open on GitHub";
+      detail.appendChild(a);
+    }
   } else {
     const landed = w.items.filter(i =>
       typeClass(i.latest.type) === "terminal")
       .sort((a, b) => tsMs(b.latest.occurred_at) -
         tsMs(a.latest.occurred_at))[0];
+    const landedName = landed
+      ? (landed.kind === "job"
+        ? landed.title
+        : landed.repo + " #" + landed.number + " — " + landed.title)
+      : "";
     const meta = el("span", "wmeta", landed
-      ? "last landed " + landed.repo + " #" + landed.number + " " +
+      ? "last landed " + landedName + " " +
         ago(landed.latest.occurred_at, now)
       : "no movement in the current export");
     li.appendChild(meta);
     detail.appendChild(document.createTextNode(landed
-      ? "Idle. Last landed: " + landed.repo + " #" + landed.number +
-        " — " + landed.title + " (" +
+      ? "Idle. Last landed: " + landedName + " (" +
         ago(landed.latest.occurred_at, now) + ")."
       : "Idle — no movement in the current export."));
   }
@@ -734,14 +860,18 @@ function lineFor(item, now, cls, words) {
     const c = typeClass(item.latest.type);
     if (c === "wait" || c === "blocked") li.className = c;
   }
-  li.appendChild(el("span", "repo", item.repo));
+  if (item.repo) li.appendChild(el("span", "repo", item.repo));
   li.appendChild(el("span", "when",
     fmtDay.format(tsMs(item.latest.occurred_at)) + " · " +
     ago(item.latest.occurred_at, now)));
   const sum = el("span", "sum");
-  sum.appendChild(refLink({ number: item.number, url: item.url }));
-  sum.appendChild(document.createTextNode(" " + item.title));
-  sum.appendChild(liveChip(item.repo + "/" + item.number));
+  if (item.kind === "job") {
+    sum.appendChild(document.createTextNode(item.title));
+  } else {
+    sum.appendChild(refLink({ number: item.number, url: item.url }));
+    sum.appendChild(document.createTextNode(" " + item.title));
+    sum.appendChild(liveChip(item.repo + "/" + item.number));
+  }
   li.appendChild(sum);
   const word = (words && words[normType(item.latest.type)]) ||
     stateWord(item.latest.type);
@@ -753,6 +883,9 @@ function lineFor(item, now, cls, words) {
 function resolveLive(items) {
   const wanted = new Map();
   for (const item of items.values()) {
+    // Only GitHub items resolve live; a queue job has no
+    // GitHub state to read and must not be fetched as one.
+    if (item.kind === "job" || item.number == null) continue;
     wanted.set(item.repo + "/" + item.number, item);
   }
   const keys = [...wanted.keys()];

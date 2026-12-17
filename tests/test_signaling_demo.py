@@ -212,6 +212,42 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("worker of its latest claim", page)
         self.assertIn("elapsed unknown", page)
 
+    def test_page_reads_the_envelopes_refs_dict(self):
+        # The §3.6 envelope's refs is a dict, in the shapes the
+        # journal's adapters serve: a GitHub issue or PR by
+        # number, a worker emission's issue_ref, a queue job by
+        # job_id. The fold once read refs as a list of numbered
+        # refs — a shape the journal never served — so no item
+        # ever formed from the live feed and every desk read
+        # idle over a busy house (#951; the #996 family, again).
+        page = self._page()
+        self.assertIn("function itemRef(e)", page)
+        self.assertIn("r.job_id", page)
+        self.assertIn("r.issue_ref", page)
+        self.assertNotIn("e.refs[0]", page)
+
+    def test_desk_state_folds_all_three_movement_kinds(self):
+        # #951's denomination: a desk's in-hand state folds from
+        # the lifecycles its workers emit, the queue jobs it owns
+        # (desk-stamped, or resolved through the job's issue),
+        # and its repos' GitHub movement, resolved through the
+        # repo's owning desk. A worker's name is never a desk.
+        page = self._page()
+        self.assertIn("REPO_DESKS", page)
+        self.assertIn('"DepthDriver": "DepthDriver HQ"', page)
+        self.assertIn("function deskFor(e, ref)", page)
+        self.assertIn("name is never a desk", page)
+        self.assertIn("deskItems", page)
+        self.assertIn("ownItems", page)
+
+    def test_the_queue_channel_prefix_is_not_the_movement(self):
+        # The queue's events name their channel ("gpu job
+        # started"); the fold's catalogue names the movement, so
+        # the fold reads past the channel prefix — without it a
+        # running job matches no state word and no class.
+        page = self._page()
+        self.assertIn('n.indexOf("gpu ") === 0', page)
+
 
 if __name__ == "__main__":
     unittest.main()
