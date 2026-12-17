@@ -97,7 +97,6 @@ without git; the thin git/file gathering lives in the handler helpers.
 """
 from __future__ import annotations
 
-import locale
 import re
 import subprocess
 from dataclasses import dataclass, field
@@ -1213,11 +1212,23 @@ def _git_show(root: Path, ref: str, rel: str) -> str | None:
     return _git_text(root, "show", f"{ref}:{rel}")
 
 
-def _decode_git_bytes(raw: bytes) -> str:
-    """Decode one git read's raw bytes the way the shared runner's
-    text mode presents them: the locale encoding, with stored
-    CRLF/CR line endings read as LF (universal newlines)."""
-    text = raw.decode(locale.getpreferredencoding(False))
+def _decode_git_bytes(raw: bytes) -> str | None:
+    """Decode one git read's raw bytes as file content, under
+    this module's own denomination: changelog content is UTF-8
+    (the local read's law — a non-UTF-8 file is a hand-authoring
+    accident, refused plainly there), with stored CRLF/CR line
+    endings read as LF (universal newlines). A blob that does
+    not decode is a text git cannot produce: None, on the
+    batch's contract — never a traceback, and never a
+    locale-mangled reading. (The shared runner's locale
+    presentation governs command output — names and listings —
+    not file content; on a cp1252-locale host it rewrote UTF-8
+    summaries char by char, the #946 witness loop's fifth
+    class.)"""
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
     return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
