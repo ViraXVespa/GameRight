@@ -221,7 +221,9 @@ class PartialInstallTests(unittest.TestCase):
             self.assertIn(f"pip install {dist}", line, line)
         for group in ("prove", "doc", "setup", "status", "flow", "watch"):
             self.assertNotIn("not installed", self.group_line(lines, group))
-        self.assertEqual(lines[-1], "RESULT INFO commands=57")
+        # The core-only command count, hand-moved as the surface
+        # grows: 59 since the claims-sweep pair landed (issue #837).
+        self.assertEqual(lines[-1], "RESULT INFO commands=59")
 
     def test_core_only_missing_group_bare(self):
         code, lines = self.run_with([], ["look"])

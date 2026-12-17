@@ -70,6 +70,19 @@ A later claim by a *different* agent never displaces the
 standing one (§3); while both stand live, the issue is the
 collision the gate names.
 
+**The sweep's comments stand outside activity (issue
+#837).** The claims sweep (``status claims-sweep``, with
+its single-event handler ``status claims-event``) posts
+its act records as comments carrying a hidden marker
+(``statusactive.SWEEP_MARK``): a lapse's pool-return
+note, a collision's naming, its lift. Those comments
+are machinery, not progress notes — counted as
+activity, a lapse note would revive the very hold it
+names as lapsed — so this ledger (and the Active Work
+reader it extends) stands them outside the activity
+computation entirely: they parse as no claim and no
+release, and they move no claim's window.
+
 **The release grammar (issue #681).** A comment opening
 with ``/release`` and carrying ``Agent:`` / ``Date:``
 lines is the holder's release of its claim on that issue
@@ -149,7 +162,9 @@ simply does not read there.
 MCP classification (see ``gameright.core.mcp.ACCESS``):
 ``status claims-check`` is a **read** — it writes nothing
 and moves no watermark. ``status claim`` is a **write** —
-it posts to the board.
+it posts to the board. ``status claims-sweep`` and
+``status claims-event`` are **writes** — they post the
+sweep's act records and reconcile the claim label.
 """
 from __future__ import annotations
 
@@ -379,6 +394,13 @@ def issue_ledger(
     malformed: list[dict] = []
     activity: list[datetime] = []
     for instant, body in records:
+        if statusactive.sweep_marker(body) is not None:
+            # The claims sweep's own comment (issue
+            # #837): its act record — no claim, no
+            # release, and never activity, or the
+            # sweep's lapse note would revive the hold
+            # it names as lapsed.
+            continue
         parsed = parse_claim_record(body)
         if parsed is not None:
             if "malformed" in parsed:

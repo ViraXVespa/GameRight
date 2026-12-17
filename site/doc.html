@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 153 commands · sha256: cc7f392730c37ac6bcc19452f4e07564d18556a8e7344fc0dbdc22a1010b43b9 -->
+<!-- producer: gameright 0.3.2 · registry: 157 commands · sha256: 4d1702f7602f75b259b18d3915fc2a3cdebc0ceff65983d2219eef5b207ee17e -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -56,6 +56,16 @@ RESULT INFO action=next base=0.1.6 base_from=changelog version=0.2.0 ships=yes</
 <p>The design/code-map.md table: check coverage, print a row, patch a row, sync the map with the tree, sweep a system.</p>
 <p class="label">What it produces</p>
 <p>For check: the coverage verdict — live scripts with no map row, rows naming dead files — each gap listed by name. The map is a claim about the tree, and this is the claim being tested.</p>
+<p class="label">Who it is for</p>
+<p class="who">For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog — the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-doc</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/doc.md">the doc docs</a> · <a href="https://pypi.org/project/gameright-doc/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-doc-drift" data-command="doc drift">
+<h3><code>gameright doc drift</code></h3>
+<p>Restated-fact drift guard: judge the facts the tree declares in design/drift.toml — a value, a set, a byte-identical copy, or relative links, each restated in more than one home — and fail naming both statements and their homes when the restatements disagree.</p>
+<p class="label">What it produces</p>
+<p>The drift verdict over the facts the tree declares in design/drift.toml — every restated value, set, copy and relative link agreeing, or each disagreement named with both statements and their homes.</p>
 <p class="label">Who it is for</p>
 <p class="who">For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog — the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)</p>
 <p class="label">Try it</p>
