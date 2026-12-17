@@ -30,10 +30,14 @@ It is idempotent: a second sync over a reconciled tree changes
 nothing. The landing machinery runs it — the auto-render on
 push to the default branch (cisetup's RENDER_COMMANDS) and the
 watcher's reconcile act when a merge conflicts on the map —
-and ``doc code-map check`` names its findings as this sync's
-input instead of taxing a PR for them. The authored remainder
-(a new system's row, a duplicate's owner) is the
-author-code-map-row skill's province, not this module's.
+and ``doc code-map check`` names its derivable findings as
+this sync's input instead of taxing a PR for them. The authored
+remainder (a new system's row, a duplicate's owner) is the
+author-code-map-row skill's province, not this module's —
+and since issue #1007 the check fails that remainder at PR
+time: an unmapped script in a folder no row claims is named
+there as a failure, before it can land, because this sync can
+never derive its place.
 """
 from __future__ import annotations
 

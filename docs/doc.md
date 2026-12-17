@@ -481,11 +481,15 @@ top-level `code_roots` list the tree declares in
 covered only by its exact listed path or a folder tick above it —
 UNMAPPED / MISSING / DUPLICATE. The rows are authored, but the
 tick coverage is derived from the tree, so since issue #734 the
-UNMAPPED and MISSING findings are regeneration notes, not
-failures: they are the landing sync's input, named so the drift
-stays visible, and the check fails only on what regeneration
-cannot take — a DUPLICATE (which row owns a file is a decision),
-a missing or unreadable map, unreadable code roots. When the
+UNMAPPED findings in a folder a row claims, and the MISSING
+findings, are regeneration notes, not failures: they are the
+landing sync's input, named so the drift stays visible. The
+check fails on what regeneration cannot take — a DUPLICATE
+(which row owns a file is a decision); an UNMAPPED script in a
+folder no row claims (since issue #1007: no sync can derive its
+place, so a whole system the map does not name fails here
+rather than passing as a note forever); a missing or unreadable
+map; unreadable code roots. When the
 roots hold no live code at all, `check` reports INFO saying so rather
 than passing over an empty universe; `row` prints the one row for a script path or system name
 instead of reading the whole ~21 KB map; `patch` mutates one row

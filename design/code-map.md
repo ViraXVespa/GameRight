@@ -20,3 +20,4 @@ file in two rows is a DUPLICATE.
 | gameright-img — the image commands over the imglib library | `packages/gameright-img/src/` + `packages/gameright-img/tests/` |
 | gameright-godot — the Godot halves of look and prove, the runtime gates, the lint writers, the ship group, and the godot-qa kit it carries | `packages/gameright-godot/src/` + `packages/gameright-godot/tests/` |
 | gameright-godot-shot — screenshots and image evidence through the shot protocol | `packages/gameright-godot-shot/src/` + `packages/gameright-godot-shot/tests/` |
+| gameright-signal — the excludable movement-signaling module: the append-only journal, the four conventions, the adapters of record, the router, and the reconciler | `packages/gameright-signal/src/` + `packages/gameright-signal/tests/` |
