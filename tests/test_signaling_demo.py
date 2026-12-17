@@ -35,6 +35,21 @@ an export. These tests pin the promises the page now makes:
   item's standing line, visible at first paint — the Author's
   rendering term: it is something people can watch, never a
   detail hidden behind a tap;
+- the tree leads (the Author's design read, #951): first
+  paint is the tree under one small title line, the monitors
+  stand as colour-differentiated widgets in a strip along the
+  bottom with the legend's chips riding with it, the freshness
+  lines compress to one quiet line, the denomination prose
+  stands on the issue and the plan rather than the page, and
+  below the strip stands the recent movement in viewer lines,
+  or nothing;
+- the tree's placement is d3-hierarchy's, vendored and pinned
+  in-tree and inlined by the generator (no CDN); the shapes,
+  the motion, the fold, and the panels stay the page's own;
+- a worker's face denominates in human terms (#951): desk,
+  work label, viewer line, current activity — the raw session
+  identifier never stands as a name, and no fold vocabulary
+  (emission, item, fold) renders on the surface;
 - determinism: the page is a pure function of the generator's
   inputs, so the landing regeneration can keep it fresh like
   every other page.
@@ -99,6 +114,7 @@ class SignalingShellTests(unittest.TestCase):
                 "source_hash",
                 "line",
                 "line_source",
+                "label",
             ),
         )
 
@@ -163,9 +179,14 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("Not connected to the live journal yet", page)
 
     def test_page_resolves_state_live_and_names_its_source(self):
+        # The live read stands on the items themselves, as
+        # chips naming their source; the freshness lines
+        # compress to one quiet line (the journal's), so the
+        # resolution's old summary line stands nowhere (#951).
         page = self._page()
         self.assertIn("api.github.com/repos/", page)
-        self.assertIn("live states resolved", page)
+        self.assertIn("live · ", page)
+        self.assertNotIn("live states resolved", page)
 
     def test_staleness_is_rendered_never_smoothed_over(self):
         page = self._page()
@@ -229,20 +250,26 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("+ Workers", page)
 
     def test_page_carries_the_monitors_and_the_empty_state(self):
+        # The monitors stand as widgets in the strip along the
+        # bottom (the Author's writeup's form, #951): Desks,
+        # Workers, Moving, Waiting, Viewers, and the GPU state.
         page = self._page()
-        self.assertIn('id="monitors"', page)
+        self.assertIn('id="strip"', page)
+        self.assertIn('widget("Desks", desks.size', page)
+        self.assertIn('widget("Waiting", waitingCount', page)
+        self.assertIn('widget("GPU", gpuWord', page)
         self.assertIn("No one&rsquo;s here!", page)
         self.assertIn("Connect your", page)
 
-    def test_page_carries_the_viewers_monitor_from_the_envelope(self):
+    def test_page_carries_the_viewers_widget_from_the_envelope(self):
         # The viewer count (#951): the page renders a Viewers
-        # monitor from the envelope's viewers field — the
+        # widget from the envelope's viewers field — the
         # endpoint's count of pollers inside the last minute —
         # and only when the field stands, so an endpoint that
         # does not denominate it shows no fabricated audience.
         page = self._page()
         self.assertIn("feed.viewers", page)
-        self.assertIn('monitor("Viewers", feed.viewers', page)
+        self.assertIn('widget("Viewers", feed.viewers', page)
         self.assertIn('typeof feed.viewers === "number"', page)
 
     def test_page_folds_and_states_the_fold(self):
@@ -343,8 +370,10 @@ class SignalingPageTests(unittest.TestCase):
         # verifier's role stands in the legend with its absence
         # stated — no node, no dashed link, nothing faked.
         page = self._page()
-        self.assertIn("Verifier — none in the journal yet", page)
-        self.assertIn("drawn nowhere, rather than faked", page)
+        self.assertIn("Verifier — none yet", page)
+        self.assertIn(
+            "node or link is drawn: the journal carries no verification",
+            page)
 
     def test_motion_is_the_references_grammar_and_can_be_stilled(self):
         # Pops on arrival, pulses along the crossed connector,
@@ -357,6 +386,62 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("animateMotion", page)
         self.assertIn("pulseNewEvents", page)
         self.assertIn('g.classList.add("pop")', page)
+
+    def test_the_tree_leads_and_the_prose_wall_is_gone(self):
+        # The Author's design read (#951, 2026-12-17): first
+        # paint is the tree; the title stack is one small line;
+        # the denomination prose stands on the issue and the
+        # plan, not on the page. Order in the page: the title
+        # line, the tree, the strip along the bottom, and below
+        # the strip the recent movement in viewer lines.
+        page = self._page()
+        self.assertIn('class="titleline"', page)
+        self.assertNotIn("<h1>", page)
+        self.assertNotIn("sig-foot", page)
+        self.assertNotIn('id="pulse"', page)
+        self.assertLess(page.index('class="titleline"'),
+                        page.index('id="tree"'))
+        self.assertLess(page.index('id="tree"'),
+                        page.index('id="strip"'))
+        self.assertLess(page.index('id="strip"'),
+                        page.index('id="moves"'))
+        self.assertIn("Latest, in plain words", page)
+
+    def test_the_layout_is_the_vendored_librarys(self):
+        # Placement is d3-hierarchy's (#951): vendored and
+        # pinned in-tree, inlined by the generator — the page
+        # loads nothing from anywhere. The rendering grammar,
+        # the fold, and the panels stay the page's own.
+        page = self._page()
+        self.assertIn("d3js.org/d3-hierarchy", page)
+        self.assertIn("d3.hierarchy(", page)
+        self.assertIn("d3.tree()", page)
+        self.assertIn("nodeSize([SLOT_W, LEVEL_H])", page)
+        self.assertNotIn("<script src", page)
+        vendored = ROOT / "tools" / "vendor" / "d3-hierarchy-3.0.1.min.js"
+        self.assertTrue(vendored.exists())
+        self.assertIn("v3.0.1", vendored.read_text(encoding="utf-8")[:60])
+
+    def test_a_workers_face_denominates_in_human_terms(self):
+        # The worker's face (#951): desk, work label, viewer
+        # line, current activity — and no fold vocabulary on
+        # the surface. The raw session identifier never stands
+        # as a worker's name; an absence stands as a plain
+        # state or as the activity that exists.
+        page = self._page()
+        self.assertIn("function workerFace", page)
+        self.assertIn("if (e.label) label = e.label;", page)
+        self.assertIn('"Worker"', page)
+        self.assertIn("Nothing in hand right now.", page)
+        self.assertIn('"Now: " + face.activity', page)
+        self.assertNotIn("names no item", page)
+        self.assertNotIn("its emission", page)
+        self.assertNotIn("label: w.name", page)
+
+    def test_the_waiting_list_opens_from_its_widget(self):
+        page = self._page()
+        self.assertIn('id="waiting-wrap" hidden', page)
+        self.assertIn("waitingOpen = !waitingOpen", page)
 
     def test_the_queue_channel_prefix_is_not_the_movement(self):
         # The queue's events name their channel ("gpu job

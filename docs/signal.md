@@ -55,6 +55,14 @@ source's own words, and a label was never written for a viewer.
 No model stands anywhere in that path; a source that cannot
 yield a clean line inside the limit yields none.
 
+An event may likewise carry a worker's **work label** (the
+`label` field): the worker's own words for the work in its
+hands, riding its `worker.started` emission (the script
+reader derives it from the worker's own task brief). The
+board denominates a worker's name from the label where one
+stands — the raw session identifier in the `worker` field is
+for joins in the feed, never for a viewer's eye.
+
 ## The pieces
 
 - **Adapters** translate each source's movement into envelope
