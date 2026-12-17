@@ -85,7 +85,7 @@
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 23306,
+    "bytes": 23364,
     "raises": [
       {
         "from": null,
@@ -212,6 +212,12 @@
         "to": 23306,
         "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
         "issue": "#836"
+      },
+      {
+        "from": 23306,
+        "to": 23364,
+        "reason": "ROADMAP.md re-rendered on the stored basis under the 0.3.3 renderer: its header line grew the file 23306 -> 23364 bytes; the growth is declared in this change so the landing regeneration re-derives against a current record",
+        "issue": "#887"
       }
     ]
   },
