@@ -335,6 +335,9 @@ ACCESS: dict[str, object] = {
     "status claim": "write",
     "status claims-sweep": "write",  # acts on the swept repo: comments and the claim label
     "status claims-event": "write",  # the sweep's acts, aimed by one event
+    "status issue-sort": "write",  # acts on the sorted repo: comments and the row:/desk: labels
+    "status issue-event": "write",  # the sorter's acts, aimed by one event
+    "status issue-route": "write",  # posts the /route statement and moves the desk: label
     "status closure-sweep": "read",
     "status decisions-check": "read",
     "status scripture-check": "read",
