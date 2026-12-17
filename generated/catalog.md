@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 170 commands · sha256: 93b7d0b606b4b6c04aa1ab93c07886bf63c4b04b0e81f64219f4eae246ce2734
+Producer: gameright 0.3.4 · registry: 171 commands · sha256: 9e9882d48e3cda7746522f734b062738122438460985e57473216eb2986b1007
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1513,6 +1513,15 @@ Arguments:
 - `--store` (option, str) — The dispatch store directory to verify, named directly: overrides the configured dispatch: path and the dispatch.d default.
 - `--registry` (option, str) — The approval-gates registry the gates half compares against, named directly: overrides the configured gates: path and the gates.md default.
 
+### `gameright status figures-check`
+
+Verify a filing's claimed counts against the record files they claim about: extract the counts the sources (--source PATH, repeatable) actually contain — a JSON registry's entries, per-entry record counts and totals, a markdown table's rows and column sums, a verdict line's labelled count, a headline checked against its own components — each printed with its file and line or key path, and the claimed figures (--claims PATH) printed beside them with disagreements flagged. An unread or figureless source is unverified. Reads only.
+
+Arguments:
+
+- `--source` (option, str, repeatable) — A source record file whose figures the run extracts: a JSON registry or a markdown record (tables, verdict lines); repeatable.
+- `--claims` (option, str) — The filing's claimed figures, one per line as '<name> = <figure>' (or '<file> :: <name> = <figure>' naming the figure in one source): each is printed beside the extracted figure it names, and disagreements are flagged. Without it, the run prints the extracted figures alone.
+
 ### `gameright status friction-scrape`
 
 The friction scrape's ledger: name the pool entries no scrape has dispositioned (--pool against --state's consumed set), or record dispositions (--record, --run); consumption hides an entry from the other path. The append hook fires on the --fired set. Writes only on the acts.
@@ -2014,6 +2023,7 @@ Arguments:
 
 - `type` (positional, str) — Event type, e.g. worker.started.
 - `--summary` (option, str) — One-line summary of the movement.
+- `--line` (option, str) — The worker's own viewer line: plain language for an outside viewer, at most 15 words, written by the worker doing the work at the moment of movement (issue #951). Over the limit the line is refused, never trimmed.
 - `--repo` (option, str) — Repo the movement belongs to, owner/name.
 - `--issue` (option, int) — Issue number the movement references.
 - `--pr` (option, int) — PR number the movement references.
