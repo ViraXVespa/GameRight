@@ -4,6 +4,8 @@ Rendered by `runner/packrecord.py render` from `packs.jsonl`. Do not edit by han
 
 Rows from tree builds are programme evidence only; public claims wait for released-version measurements (the #110/#188 bar). Medians are over completed runs at n>=3; below that the runs are listed, not summarised. The conjunction denomination (pack against the sum of its singles, per dimension) is `packrecord.py compare` over these rows.
 
+Scope: the pack fixtures are synthetic single-purpose trees built around denominated caps, graded from disk against planted ground truth; these figures measure performance on trees like the fixtures, not on a real adopter's repo. Standing annotation: the 2026-12-17 (0.3.4) pass's lc-3 grades rest on a substituted basis — see benchmarks/README.md, The pack programme.
+
 ## Pack: full-flow
 
 ### full-flow-composite — configuration: full-flow-modified

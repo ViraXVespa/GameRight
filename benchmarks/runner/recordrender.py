@@ -728,6 +728,10 @@ def render_summary(rows: list[dict]) -> str:
         "Rendered by `runner/record.py render` from `results.jsonl`. "
         "Do not edit by hand — record rows and re-render.",
         "",
+        "Scope: the subjects are real adopted trees at realistic "
+        "scale; these figures measure those repos and jobs, and "
+        "generalize only as more subjects and jobs are added.",
+        "",
     ]
     mcp_unavailable = [r for r in rows if r.get("kind") == "run"
                        and r.get("env_mcp") == "unavailable"]
