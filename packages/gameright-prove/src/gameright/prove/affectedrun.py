@@ -24,6 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from gameright.core import platformfact
 from gameright.core.found import Found
 from gameright.core.suiterun import parse_failure_blocks
 
@@ -148,9 +149,18 @@ def affected(
     if problem:
         return Found(lines=[problem], status="FAIL", fields={"error": "affected-declaration"})
     if emit_ci is not None:
+        platform = platformfact.recorded_platform(root)
+        try:
+            platformfact.runner_denomination(platform)
+        except ValueError as exc:
+            return Found(
+                lines=[str(exc)],
+                status="FAIL",
+                fields={"error": "affected-ci-platform"},
+            )
         target = root / emit_ci
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(render_ci_workflow(decl), encoding="utf-8")
+        target.write_text(render_ci_workflow(decl, platform), encoding="utf-8")
         return Found(
             lines=[f"affected: wrote the generated CI surface to {emit_ci} "
                    f"({len(decl.guards)} guard job(s) declared)."],

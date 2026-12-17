@@ -25,12 +25,16 @@ transition's own time (an issue's close stamps its ``closed_at``,
 an open its ``created_at``), rendered in GitHub's own timestamp
 form on both paths.
 
-A comment by Vira is a first-class movement event in its own right
-(§5 #19, settled on #952's face — the plan settles it, it is not a
-ref on another event): her comments carry rulings, corrections,
-and flags, so a comment from her emits ``vira.commented`` beside
+A comment by the installation's principal is a first-class
+movement event in its own right (§5 #19, settled on #952's face —
+the plan settles it, it is not a ref on another event): the
+principal's comments carry rulings, corrections, and flags, so a
+comment from the principal emits ``principal.commented`` beside
 the ordinary ``comment.created``, and the router re-derives the
 issue's face state on arrival instead of waiting for a census.
+The type names the role, never the person: the deployment
+declares who its principal is (``AdapterConfig.principal_login``),
+and the person rides in the event's refs as the comment's author.
 
 Claims are read the way each board actually carries them (§4.0):
 DepthDriver carries the ``claimed`` label, so its claims derive
@@ -89,10 +93,6 @@ from .conventions import parse_claim
 from .envelope import Event, make_event
 from .sources import CommentRecord, GitHubSource, IssueRecord, PRRecord
 
-#: The board's owner login: a comment from her is a movement event
-#: of its own type (§5 #19).
-VIRA_LOGIN = "ViraXVespa"
-
 #: Labels whose change is a gate movement (§3.1: gate-label
 #: changes). The §4.0 face-state vocabulary: a wait appearing or
 #: discharging on an issue's face is what the gates adapter and the
@@ -112,9 +112,6 @@ CLAIM_VIA_COMMENT = "comment"
 #: Rollup conclusions that make a head red. Anything else completed
 #: counts toward green; a head with runs still in flight is
 #: pending, and a head with no runs at all is none.
-RED_CONCLUSIONS = frozenset(
-    {"FAILURE", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE", "STALE"}
-)
 
 EVENT_TYPES = (
     "issue.opened",
@@ -131,7 +128,7 @@ EVENT_TYPES = (
     "ci.green",
     "gate.changed",
     "comment.created",
-    "vira.commented",
+    "principal.commented",
 )
 
 
@@ -150,31 +147,17 @@ def iso_ts(epoch: float) -> str:
     return datetime.fromtimestamp(epoch, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def checks_state(rollup: list[dict]) -> tuple[str, int]:
-    """A PR head's CI state from its check rollup, in
-    ``sources.py``'s rollup vocabulary: (word, count).
-
-    The word is one of "failure", "success", "pending", "none"
-    (``PRRecord.checks``). The count is the number of runs on the
-    head — the fact §5 #6 needs to name a zero-CI conflict as a
-    conflict, not a CI failure.
-    """
-    count = len(rollup)
-    if count == 0:
-        return "none", 0
-    if any((run.get("conclusion") or "") in RED_CONCLUSIONS for run in rollup):
-        return "failure", count
-    if all((run.get("status") or "") == "COMPLETED" for run in rollup):
-        return "success", count
-    return "pending", count
-
-
 @dataclass(frozen=True)
 class AdapterConfig:
     """What the adapter watches. Repos are "owner/name" strings."""
 
     repos: tuple[str, ...] = ()
-    vira_login: str = VIRA_LOGIN
+    #: The deployment's principal, by login: a comment from this
+    #: author is a movement event of its own type (§5 #19). The
+    #: deployment declares who its principal is; the shipped
+    #: default declares nobody, and an undeclared principal emits
+    #: no ``principal.commented`` events.
+    principal_login: str = ""
     gate_labels: frozenset = GATE_LABELS
     #: repo -> CLAIM_VIA_LABEL | CLAIM_VIA_COMMENT; a repo absent
     #: from the map is read by comment, the §4.0 default for boards
@@ -215,9 +198,10 @@ def _comment_events(
     ingress: str,
     source_record: dict,
 ) -> list[Event]:
-    """The events one comment carries: the comment itself, Vira's
-    first-class event when the author is her (§5 #19), and a claim
-    event when the comment is one and this board reads claims from
+    """The events one comment carries: the comment itself, the
+    principal's first-class event when the author is the
+    deployment's declared principal (§5 #19), and a claim event
+    when the comment is one and this board reads claims from
     comments (§4.0)."""
     events: list[Event] = []
     refs = {"comment": comment_id, "url": url}
@@ -238,10 +222,10 @@ def _comment_events(
             summary=f"{repo}#{owner_number}: comment by {author}",
         )
     )
-    if author == config.vira_login:
+    if config.principal_login and author == config.principal_login:
         events.append(
             make_event(
-                "vira.commented",
+                "principal.commented",
                 occurred_at=created_at,
                 observed_at=observed_at,
                 provenance="observed",
@@ -250,7 +234,7 @@ def _comment_events(
                 ingress=ingress,
                 repo=repo,
                 refs=refs,
-                summary=f"{repo}#{owner_number}: Vira commented",
+                summary=f"{repo}#{owner_number}: principal commented",
             )
         )
     if config.claim_via(repo) == CLAIM_VIA_COMMENT:
@@ -303,210 +287,6 @@ def _comment_events(
 
 # ----------------------------------------------------------------
 # Webhook intake
-# ----------------------------------------------------------------
-
-
-def _issue_refs(issue: dict) -> dict:
-    return {"issue": issue["number"], "url": issue.get("html_url", "")}
-
-
-def _pr_refs(pr: dict) -> dict:
-    return {"pr": pr["number"], "url": pr.get("html_url", "")}
-
-
-def events_from_webhook(
-    config: AdapterConfig,
-    event_name: str,
-    payload: dict,
-    *,
-    observed_at: float,
-) -> list[Event]:
-    """Derive envelope events from one webhook delivery.
-
-    ``event_name`` is the X-GitHub-Event value; ``payload`` the
-    parsed JSON body. Deliveries outside the subscribed set derive
-    nothing.
-    """
-    repo = (payload.get("repository") or {}).get("full_name", "")
-    action = payload.get("action", "")
-    ingress = "github-webhook"
-    events: list[Event] = []
-
-    if event_name == "issues":
-        issue = payload["issue"]
-        n = issue["number"]
-        verb = {"opened": "issue.opened", "closed": "issue.closed", "reopened": "issue.reopened"}.get(action)
-        if verb:
-            # The stamp is the transition's own time, so the poll
-            # path — which reads the same transition off the record
-            # — derives the identical key.
-            if action == "opened":
-                stamp = issue.get("created_at", "")
-            elif action == "closed":
-                stamp = issue.get("closed_at") or issue.get("updated_at", "")
-            else:
-                stamp = issue.get("updated_at", "")
-            events.append(
-                make_event(
-                    verb,
-                    occurred_at=parse_ts(stamp),
-                    observed_at=observed_at,
-                    provenance="observed",
-                    source_key=f"github:{repo}:issue:{n}:{verb}@{stamp}",
-                    source_record={"issue": issue},
-                    ingress=ingress,
-                    repo=repo,
-                    refs=_issue_refs(issue),
-                    summary=f"{repo}#{n} {verb.split('.')[1]}: {issue.get('title', '')}",
-                )
-            )
-        elif action in ("labeled", "unlabeled"):
-            label = (payload.get("label") or {}).get("name", "")
-            taken = action == "labeled"
-            updated = issue.get("updated_at", "")
-            if label == CLAIM_LABEL and config.claim_via(repo) == CLAIM_VIA_LABEL:
-                events.append(
-                    make_event(
-                        "claim.taken" if taken else "claim.released",
-                        occurred_at=parse_ts(updated),
-                        observed_at=observed_at,
-                        provenance="observed",
-                        source_key=f"github:{repo}:issue:{n}:{'claim.taken' if taken else 'claim.released'}@{updated}",
-                        source_record={"issue": issue},
-                        ingress=ingress,
-                        repo=repo,
-                        refs=_issue_refs(issue),
-                        summary=f"{repo}#{n}: claim {'taken' if taken else 'released'}",
-                    )
-                )
-            elif label in config.gate_labels:
-                events.append(
-                    make_event(
-                        "gate.changed",
-                        occurred_at=parse_ts(updated),
-                        observed_at=observed_at,
-                        provenance="observed",
-                        source_key=f"github:{repo}:issue:{n}:gate:{label}:{'added' if taken else 'removed'}@{updated}",
-                        source_record={"issue": issue},
-                        ingress=ingress,
-                        repo=repo,
-                        refs={**_issue_refs(issue), "label": label, "change": "added" if taken else "removed"},
-                        summary=f"{repo}#{n}: gate label {label} {'added' if taken else 'removed'}",
-                    )
-                )
-    elif event_name == "issue_comment" and action == "created":
-        issue = payload["issue"]
-        comment = payload["comment"]
-        events.extend(
-            _comment_events(
-                config,
-                repo=repo,
-                comment_id=str(comment["id"]),
-                author=(comment.get("user") or {}).get("login", ""),
-                body=comment.get("body") or "",
-                created_at=parse_ts(comment.get("created_at")),
-                url=comment.get("html_url", ""),
-                owner_number=issue["number"],
-                on_pr="pull_request" in issue,
-                observed_at=observed_at,
-                ingress=ingress,
-                source_record={"comment": comment},
-            )
-        )
-    elif event_name == "pull_request_review_comment" and action == "created":
-        comment = payload["comment"]
-        events.extend(
-            _comment_events(
-                config,
-                repo=repo,
-                comment_id=str(comment["id"]),
-                author=(comment.get("user") or {}).get("login", ""),
-                body=comment.get("body") or "",
-                created_at=parse_ts(comment.get("created_at")),
-                url=comment.get("html_url", ""),
-                owner_number=payload["pull_request"]["number"],
-                on_pr=True,
-                observed_at=observed_at,
-                ingress=ingress,
-                source_record={"comment": comment},
-            )
-        )
-    elif event_name == "pull_request":
-        pr = payload["pull_request"]
-        n = pr["number"]
-        if action == "opened":
-            created = pr.get("created_at", "")
-            events.append(
-                make_event(
-                    "pr.opened",
-                    occurred_at=parse_ts(created),
-                    observed_at=observed_at,
-                    provenance="observed",
-                    source_key=f"github:{repo}:pr:{n}:opened@{created}",
-                    source_record={"pull_request": pr},
-                    ingress=ingress,
-                    repo=repo,
-                    refs=_pr_refs(pr),
-                    summary=f"{repo}#{n} PR opened: {pr.get('title', '')}",
-                )
-            )
-        elif action in ("synchronize", "reopened"):
-            sha = (pr.get("head") or {}).get("sha", "")
-            events.append(
-                make_event(
-                    "pr.updated",
-                    occurred_at=parse_ts(pr.get("updated_at")),
-                    observed_at=observed_at,
-                    provenance="observed",
-                    source_key=f"github:{repo}:pr:{n}:updated@{sha}",
-                    source_record={"pull_request": pr},
-                    ingress=ingress,
-                    repo=repo,
-                    refs=_pr_refs(pr),
-                    summary=f"{repo}#{n} PR updated (head {sha[:7]})",
-                )
-            )
-        elif action == "closed":
-            if pr.get("merged"):
-                merged_at = pr.get("merged_at", "")
-                events.append(
-                    make_event(
-                        "pr.merged",
-                        occurred_at=parse_ts(merged_at),
-                        observed_at=observed_at,
-                        provenance="observed",
-                        source_key=f"github:{repo}:pr:{n}:merged@{merged_at}",
-                        source_record={"pull_request": pr},
-                        ingress=ingress,
-                        repo=repo,
-                        refs=_pr_refs(pr),
-                        summary=f"{repo}#{n} PR merged: {pr.get('title', '')}",
-                    )
-                )
-            else:
-                updated = pr.get("updated_at", "")
-                events.append(
-                    make_event(
-                        "pr.closed",
-                        occurred_at=parse_ts(updated),
-                        observed_at=observed_at,
-                        provenance="observed",
-                        source_key=f"github:{repo}:pr:{n}:closed@{updated}",
-                        source_record={"pull_request": pr},
-                        ingress=ingress,
-                        repo=repo,
-                        refs=_pr_refs(pr),
-                        summary=f"{repo}#{n} PR closed unmerged: {pr.get('title', '')}",
-                    )
-                )
-    return events
-
-
-# ----------------------------------------------------------------
-# Poll intake (reconciliation fallback) — diffing sources.py
-# records read through the GitHubSource protocol. Snapshots are
-# held as record_dicts, so the state stays JSON-serializable and
-# the diff reads one vocabulary on both sides.
 # ----------------------------------------------------------------
 
 
@@ -880,6 +660,8 @@ class GitHubAdapter:
         self.poll_state = PollState()
 
     def handle_webhook(self, event_name: str, payload: dict) -> list[Event]:
+        from .github_webhook import events_from_webhook
+
         events = events_from_webhook(self.config, event_name, payload, observed_at=self.clock())
         for event in events:
             self.sink(event)
@@ -895,142 +677,3 @@ class GitHubAdapter:
         for event in events:
             self.sink(event)
         return events
-
-
-# ----------------------------------------------------------------
-# Production source: GitHub read through `gh`, in sources.py
-# records. Populates the fields the derivations read — mergeable,
-# the checks rollup word, review comments — and re-reads the
-# board on every call: a poll source that caches would diff
-# against its own memory, not the board.
-# ----------------------------------------------------------------
-
-
-def _subprocess_runner(argv: list[str]) -> str:
-    return subprocess.run(argv, capture_output=True, text=True, check=True).stdout
-
-
-class GhCliSource:
-    """``GitHubSource`` over the `gh` CLI (§3.1: GitHub read via
-    gh — issues with labels, state, timestamps; PRs with mergeable
-    state and the check rollup, the PR-watcher route's own source
-    for CI). The runner is injectable so the mapping is testable
-    without a network."""
-
-    def __init__(self, runner: Callable[[list[str]], str] = _subprocess_runner) -> None:
-        self.runner = runner
-
-    def _json(self, args: list[str]) -> object:
-        return json.loads(self.runner(["gh", *args]))
-
-    def _comments_by_number(self, repo: str) -> dict[int, list[dict]]:
-        """All comments on the repo's issues and PRs — conversation
-        comments from the issues endpoint (which carries PR
-        conversation comments too) and review comments from the
-        pulls endpoint — grouped by the owner's number, oldest
-        first. The two endpoints' ids share one sequence."""
-        grouped: dict[int, list[dict]] = {}
-        for endpoint, url_field in (
-            (f"repos/{repo}/issues/comments", "issue_url"),
-            (f"repos/{repo}/pulls/comments", "pull_request_url"),
-        ):
-            rows = self._json(["api", endpoint, "--paginate"]) or []
-            for row in rows:
-                owner_url = row.get(url_field) or ""
-                try:
-                    number = int(owner_url.rstrip("/").rsplit("/", 1)[-1])
-                except ValueError:
-                    continue
-                grouped.setdefault(number, []).append(row)
-        for rows in grouped.values():
-            rows.sort(key=lambda r: (r.get("created_at") or "", r.get("id") or 0))
-        return grouped
-
-    @staticmethod
-    def _comment_record(row: dict) -> CommentRecord:
-        return CommentRecord(
-            id=str(row["id"]),
-            author=(row.get("user") or {}).get("login", ""),
-            body=row.get("body") or "",
-            created_at=parse_ts(row.get("created_at")),
-            updated_at=parse_ts(row.get("updated_at")),
-        )
-
-    def issues(self, repo: str) -> list[IssueRecord]:
-        rows = self._json(
-            [
-                "issue", "list", "--repo", repo, "--state", "all", "--limit", "500",
-                "--json", "number,title,state,labels,author,body,createdAt,updatedAt,closedAt,url",
-            ]
-        )
-        comments = self._comments_by_number(repo)
-        records = []
-        for row in rows:
-            number = int(row["number"])
-            records.append(
-                IssueRecord(
-                    repo=repo,
-                    number=number,
-                    title=row.get("title", ""),
-                    state=str(row.get("state", "open")).lower(),
-                    author=(row.get("author") or {}).get("login", ""),
-                    labels=tuple(label["name"] for label in row.get("labels", [])),
-                    body=row.get("body") or "",
-                    comments=tuple(self._comment_record(c) for c in comments.get(number, [])),
-                    created_at=parse_ts(row.get("createdAt")),
-                    updated_at=parse_ts(row.get("updatedAt")),
-                    closed_at=parse_ts(row.get("closedAt")) if row.get("closedAt") else None,
-                )
-            )
-        return records
-
-    def prs(self, repo: str) -> list[PRRecord]:
-        rows = self._json(
-            [
-                "pr", "list", "--repo", repo, "--state", "all", "--limit", "500",
-                "--json",
-                "number,title,state,labels,author,body,createdAt,updatedAt,mergedAt,"
-                "headRefOid,mergeable,mergeStateStatus,statusCheckRollup,closingIssuesReferences,url",
-            ]
-        )
-        comments = self._comments_by_number(repo)
-        records = []
-        for row in rows:
-            number = int(row["number"])
-            gh_state = str(row.get("state", "OPEN")).upper()
-            if row.get("mergeStateStatus") == "DIRTY" or row.get("mergeable") == "CONFLICTING":
-                mergeable: bool | None = False
-            elif row.get("mergeable") == "MERGEABLE":
-                mergeable = True
-            else:
-                mergeable = None
-            checks_word, _count = checks_state(row.get("statusCheckRollup") or [])
-            records.append(
-                PRRecord(
-                    repo=repo,
-                    number=number,
-                    title=row.get("title", ""),
-                    state="open" if gh_state == "OPEN" else "closed",
-                    merged=bool(row.get("mergedAt")) or gh_state == "MERGED",
-                    merged_at=parse_ts(row.get("mergedAt")) if row.get("mergedAt") else None,
-                    author=(row.get("author") or {}).get("login", ""),
-                    labels=tuple(label["name"] for label in row.get("labels", [])),
-                    body=row.get("body") or "",
-                    comments=tuple(self._comment_record(c) for c in comments.get(number, [])),
-                    created_at=parse_ts(row.get("createdAt")),
-                    updated_at=parse_ts(row.get("updatedAt")),
-                    head_sha=row.get("headRefOid", ""),
-                    mergeable=mergeable,
-                    checks=checks_word,
-                    closing_refs=tuple(
-                        int(ref["number"]) for ref in row.get("closingIssuesReferences", [])
-                    ),
-                )
-            )
-        return records
-
-    def issue(self, repo: str, number: int) -> IssueRecord | None:
-        return next((r for r in self.issues(repo) if r.number == number), None)
-
-    def pr(self, repo: str, number: int) -> PRRecord | None:
-        return next((r for r in self.prs(repo) if r.number == number), None)

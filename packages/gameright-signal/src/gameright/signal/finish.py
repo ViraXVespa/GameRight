@@ -124,7 +124,13 @@ def generate_handover(
                 claimed_any = True
                 expectation = ""
                 if claim is not None:
-                    expectation = f" — expected: {claim.expected} (by {claim.by_when})"
+                    if claim.claimant:
+                        # The seat holding the work is the brief's
+                        # first fact: a brief that drops the
+                        # claimant cannot re-man a seat (the live
+                        # compaction drill's find, #952).
+                        expectation += f" — claimed by {claim.claimant}"
+                    expectation += f" — expected: {claim.expected} (by {claim.by_when})"
                     if not claim.complete:
                         expectation += f" [claim incomplete: {', '.join(claim.missing)}]"
                 lines.append(f"- {repo}#{issue.number} {issue.title}{expectation}")
@@ -144,7 +150,7 @@ def generate_handover(
                 prs_any = True
                 lines.append(
                     f"- {repo}#{pr.number} {pr.title} — CI {pr.checks}, "
-                    f"mergeable: {pr.mergeable}"
+                    f"mergeable: {pr.mergeable if pr.mergeable is not None else 'unknown'}"
                 )
     if not prs_any:
         lines.append("- none open")

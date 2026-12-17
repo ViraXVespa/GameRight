@@ -116,6 +116,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import statusactive, statusclaimboard, statusclaims, statuspacket
+from .found import github_stand_down, read_only_stand_down
 from .statusclaimact import live_claims, scope_words
 
 CONFIG_REL = ".github/claims-sweep.yml"
@@ -612,14 +613,34 @@ def _event_dry_run() -> bool:
     return (event.get("inputs") or {}).get("dry_run") == "true"
 
 
-def _prepare(ctx):
+def _prepare(ctx, what: str, disables: str, acting: bool = True):
     """The two handlers' shared ground: (refusal, cfg,
     repo, gh) — exactly one of the pair stands. Every
     refusal is plain words before any act: unreadable
     settings, no repo, no token, a broken status
-    config, an off board."""
+    config, an off board. The tree's posture gates first
+    (issue #944): under a non-GitHub source-control
+    posture the surface stands down by name, and under
+    the read-only posture an acting run stands down by
+    name — the read (dry-run) form still prepares."""
     root_raw = str(getattr(ctx.args, "root", "") or "")
     root = Path(root_raw).expanduser() if root_raw else Path.cwd()
+    for gate in (
+        github_stand_down(root, what, disables),
+        read_only_stand_down(root, what, "its acts on the board")
+        if acting else None,
+    ):
+        if gate is not None:
+            for line in gate.lines:
+                ctx.out.line(line)
+            state = (
+                "refused" if gate.fields.get("posture_problem")
+                else "stood-down"
+            )
+            return (
+                (gate.status, {"state": state, **gate.fields}),
+                None, None, None,
+            )
     try:
         cfg = load_config(root)
     except (OSError, UnicodeDecodeError, ValueError) as exc:
@@ -677,10 +698,14 @@ def claims_sweep(ctx) -> tuple[str, dict]:
     report per issue, and print the pass's record. The
     sweep's own failures refuse in plain words; the
     acts are the report, never the command's failure."""
-    refusal, cfg, repo, gh = _prepare(ctx)
+    dry_run = bool(getattr(ctx.args, "dry_run", False)) or _event_dry_run()
+    refusal, cfg, repo, gh = _prepare(
+        ctx, "The claims sweep",
+        "the sweep of the repo's claim-carrying issues",
+        acting=not dry_run,
+    )
     if refusal is not None:
         return refusal
-    dry_run = bool(getattr(ctx.args, "dry_run", False)) or _event_dry_run()
     try:
         results = ClaimsSweep(gh, cfg).sweep(dry_run=dry_run)
     except RuntimeError as exc:
@@ -718,7 +743,11 @@ def claims_event(ctx) -> tuple[str, dict]:
     handle the one event the runner hands the command.
     Without an event payload there is nothing to
     handle, and the run refuses in plain words."""
-    refusal, cfg, repo, gh = _prepare(ctx)
+    refusal, cfg, repo, gh = _prepare(
+        ctx, "The claims event",
+        "the handling of the runner's event",
+        acting=not _event_dry_run(),
+    )
     if refusal is not None:
         return refusal
     path = os.environ.get("GITHUB_EVENT_PATH") or ""

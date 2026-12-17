@@ -107,6 +107,44 @@ What the showroom takes from the ship machinery is its assumption
 about where a tree's Pages site lives: `ship notes` publishes into
 `<root>/site` by default, so the generated site lives in `site/`.
 
+## The signaling demo (`site/signaling/`)
+
+Beside the floor, the generated site carries the signaling demo
+(issues #953, #962): one page rendering the signaling journal as
+the house at work — the desks, each by its own colour, and under
+each desk its workers visualized on the work in their hands —
+across DepthDriver, WhatDwellsBelow and GameRight, so the Author
+can see what desks are doing and what their workers are doing as
+the signaling build (#951) lands. #953 first shipped the page as
+a movement feed fed by a committed export; the Author's verdict
+was that a feed shows the plumbing, not the work, and her
+correction of 2026-12-17 re-based the data path — **the board
+reads the live journal, not an export** — so #962 rebuilt the
+rendering around the fold and retired the export apparatus,
+under the design record of the plan's §6 and her phone writeup:
+squares for desks in distinct colours, triangles for workers in
+shades of their desk's colour, depth levels
+(Main Chat / +Desks / +Workers), and the animations-off state as
+the working state.
+
+The demo is one more file in the generator's render map:
+
+- **`site/signaling/index.html`** — the page shell. It fetches
+  the journal's serving endpoint at view time (the endpoint URL
+  is the §13 settlement's to name; the page's `JOURNAL_URL`
+  constant is the one line that changes when it lands, and until
+  then the page renders its not-connected state rather than
+  falling back to a lagging feed). The answer it folds is
+  `{envelope, served_at, events}` — events in the plan's §3.6
+  envelope, denominated in the generator as `ENVELOPE_FIELDS`.
+  The fold is per item, per worker, per desk (an item's position
+  is its latest movement; an item stands with the worker of its
+  latest claim); each shown ref's current state resolves live
+  from the public GitHub API at render time, a failed live read
+  leaves the line standing on the journal's record, and a served
+  feed older than a minute wears the stale banner — the
+  freshness bar is seconds.
+
 ## Deployment (a later, separate step — not done by any PR)
 
 The workflow `.github/workflows/pages.yml` is **manual-trigger

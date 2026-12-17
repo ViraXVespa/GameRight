@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 161 commands · sha256: 916480bb57cd398a5496e8f1bcdb7761db23aca736db618da812b543fefd76bc
+Producer: gameright 0.3.4 · registry: 170 commands · sha256: 93b7d0b606b4b6c04aa1ab93c07886bf63c4b04b0e81f64219f4eae246ce2734
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1266,6 +1266,7 @@ Arguments:
 - `name` (positional, str) — The skill to print whole; omit to list the bundled skills.
 - `--route` (option, str) — Serve the skills for one agent route — local, cloud or web: the list shows only the skills serving it (each line names the routes its skill serves), and a named skill prints in that route's form where a variant file stands, the result saying which form it served.
 - `--pack` (option, str) — Load through a bundled skill pack: with no skill name, list the pack's members in load order with the configuration each loads under; with a name, print that member's assembled text — its form as the pack's configuration modifies it (route selection, steps disabled or replaced), the result carrying the load record (pack, base version, form, modifications). A pack's configuration is the route authority for its members, so --pack and --route do not stand together.
+- `--operator` (option, str) — Who the print addresses — agent (the default: the skill as stored, for an agent to load whole) or human (the same skill rendered for a person working by hand: the framing speaks to the operator, a generated preface says you run the steps yourself, and phrases that address an agent as such are rendered in operator voice; the stored skill text itself never changes).
 
 ### `gameright doc task`
 
@@ -1358,7 +1359,7 @@ Arguments:
 
 ### `gameright setup starter`
 
-Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs, the Refactorer constitution when the cloud route is declared — protocol/refactorer.md, the Cloud route's maintenance charter: the chartered cutter role and its job table of goal statements — and design/prove_rules.yaml, the prove umbrella's default selection declared as data) plus any opt-in modules named with --module and the agent routes and profiles named with --route/--agent (one protocol/route-<route>.md per route, per-profile incorporation files and setup docs, all recorded under the boot section of design/routes.yaml); generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. Two files are create-once — changelog/README.md (the changelog scheme's local record) and SETUP_NOTES.md (the setup's record): written only when absent, and never compared or replaced on any re-run. SETUP_NOTES.md carries two machine-kept sections: the proof block between the gameright-proof markers, which `setup proof` maintains, and — when a scenario is recorded — the scenario block between the gameright-scenario markers, which the starter maintains when a run names --scenario. With --scenario <profile>, the run lays the starter down for one of the usage scenario profiles docs/setup.md states (shared: several people and agents work in the repo at once — the coordination machinery; solo: one operator — the lean core): the profile's module set is laid down by default, and the profile is recorded in SETUP_NOTES.md as data that `setup proof`'s closing set and `setup ci`'s check set read back; a recorded profile supplies later runs' defaults until a run names another, and changing it re-opens exactly the setup steps the new profile's set adds or drops. With --classify, print the classification worksheet for an existing corpus instead (writes nothing). With --check, write nothing and read the route drift instead: the generated route surfaces compared against the declaration in design/routes.yaml, each named current, drifted, missing or leftover.
+Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs, the Refactorer constitution when the cloud route is declared — protocol/refactorer.md, the Cloud route's maintenance charter: the chartered cutter role and its job table of goal statements — and design/prove_rules.yaml, the prove umbrella's default selection declared as data) plus any opt-in modules named with --module and the agent routes and profiles named with --route/--agent (one protocol/route-<route>.md per route, per-profile incorporation files and setup docs, all recorded under the boot section of design/routes.yaml); generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. Two files are create-once — changelog/README.md (the changelog scheme's local record) and SETUP_NOTES.md (the setup's record): written only when absent, and never compared or replaced on any re-run. SETUP_NOTES.md carries machine-kept sections: the proof block between the gameright-proof markers, which `setup proof` maintains; — when a scenario is recorded — the scenario block between the gameright-scenario markers, which the starter maintains when a run names --scenario; and — when an engine is recorded — the engine block between the gameright-engine markers, which the starter maintains when a run names --engine (the tree's declared engine fact: godot, other, or none, read back by the surfaces whose behaviour differs by engine). The scenario block also carries the tree's posture (issue #944) — --source-control (github, local-git or none) and --read-only (true or false) — which the starter maintains when a run names either, and which the governed surfaces read back: under local-git the GitHub surfaces stand down by name while local surfaces keep working, under none the git-purpose surfaces stand down by name too, and under read-only the acting surfaces take their read form or stand down by name. With --scenario <profile>, the run lays the starter down for one of the usage scenario profiles docs/setup.md states (shared: several people and agents work in the repo at once — the coordination machinery; solo: one operator — the lean core): the profile's module set is laid down by default, and the profile is recorded in SETUP_NOTES.md as data that `setup proof`'s closing set and `setup ci`'s check set read back; a recorded profile supplies later runs' defaults until a run names another, and changing it re-opens exactly the setup steps the new profile's set adds or drops. With --classify, print the classification worksheet for an existing corpus instead (writes nothing). With --check, write nothing and read the route drift instead: the generated route surfaces compared against the declaration in design/routes.yaml, each named current, drifted, missing or leftover.
 
 Arguments:
 
@@ -1373,6 +1374,9 @@ Arguments:
 - `--route` (option, str, repeatable) — An agent route to declare and render for (repeatable): a preset — local, cloud, web — or a custom route already declared under boot.routes in design/routes.yaml. Routes select the agent-facing files: one protocol/route-<route>.md per route, the router table's Recognize column, and — for cloud — the Refactorer constitution as the route's maintenance charter. Recorded under boot.routes in design/routes.yaml.
 - `--agent` (option, str, repeatable) — An agent profile to incorporate (repeatable): a profile declared under boot.profiles in design/routes.yaml, or a shipped example profile (grok-build, grok-bot, opencode). Renders the profile's incorporation files (a frame at each declared path) and its human-side setup doc, protocol/agent-<name>-setup.md, and declares the profile's route with it.
 - `--scenario` (option, str) — The usage scenario profile this setup serves: shared (several people and agents work in the repo at the same time; the starter lays the coordination modules — sessions, worker, automation — by default, and the closing set and the generated CI carry the coordination checks) or solo (one operator; the lean core, with the coordination layer recorded as deliberate skips in SETUP_NOTES.md). The profile is recorded in SETUP_NOTES.md's gameright-scenario block as data the tools read back, and supplies later runs' defaults until a run names another. Omit to take no profile — the starter's plain shape; a scenario composes with --route/--agent and neither implies the other.
+- `--engine` (option, str) — The engine this tree serves, recorded as a declared fact: godot (the tree is a Godot project), other (an engine that is not Godot), or none (the tree serves no engine). Recorded in SETUP_NOTES.md's gameright-engine block as data — the surfaces whose behaviour differs by engine read it back to say which engine they took, falling back to the tree's own content (a project.godot at the root) when no fact stands. The fact carries no module set and changes no defaults. Omit to record no engine fact.
+- `--source-control` (option, str) — The tree's source-control posture, recorded in the same gameright-scenario block as data the governed surfaces read back (issue #944): github (the board lives on GitHub; board surfaces read and write it — the default when no state is recorded), local-git (git works; the board lives outside GitHub, so GitHub surfaces stand down by name and local surfaces keep working) or none (source control is off: git-purpose surfaces stand down by name, and git plumbing degrades as it does on an unversioned tree). A recorded state supplies later runs' defaults until a run names another; naming one is the change act, and the block is rewritten in the run that lands it.
+- `--read-only` (option, str) — The tree's read-only posture, recorded in the same gameright-scenario block (issue #944): true — acting surfaces take their read form or stand down by name — or false, the default when no state is recorded. A recorded state supplies later runs' defaults until a run names another.
 - `--roadmap-mode` (option, str) — The roadmap mode the starter's `doc roadmap init` scaffolds: milestones (default) or pillars.
 - `--classify` (flag) — Worksheet only: classify the tree's existing design/ and protocol/ docs (routes role, header status, functional class, proposed destination) and write nothing. The migration path for a tree that already has a corpus.
 - `--check` (flag) — Read only: the route drift check (issue #557) — compare the generated route surfaces against the declaration under the boot section of design/routes.yaml and write nothing. Each surface the declaration renders (one protocol/route-<route>.md per route, one protocol/agent-<profile>-setup.md per profile, a frame at each incorporation path a profile declares, protocol/refactorer.md when a cloud route is declared, and the router rows inside the AGENTS.md starter section) is named current or drifted, a rendered surface absent from the tree is named missing, and a starter-owned route file the declaration no longer renders is named as a leftover. A tree declaring no routes or profiles gets the plain statement of that fact, never a vacuous pass.
@@ -1961,3 +1965,110 @@ Arguments:
 - `--clone` (option, str) — A local clone of the repo, read for the --history enumeration (clone+grep, never code search).
 - `--dry-run` (flag) — Plan and verify every excision, write nothing.
 - `--log` (option, str) — A file the per-item log is appended to, one JSON record per hit (item, class, action, verified).
+
+## signal — Movement signaling: the append-only journal over the systems of record, its adapters, router, reconciler and measures. An excludable module — adopted per repo, never required by core.
+
+### `gameright signal about`
+
+Describe the signal phase group and list its commands.
+
+Arguments: none.
+
+### `gameright signal census`
+
+The lost-waits census over the named repos' live boards.
+
+Arguments:
+
+- `--repos` (option, str) — Comma-separated repos, e.g. owner/repo,owner/repo.
+
+### `gameright signal handover`
+
+Generate a seat's handover brief from the records alone.
+
+Arguments:
+
+- `--repos` (option, str) — Comma-separated repos to read.
+- `--deployment` (option, str) — Deployment directory (for the journal).
+- `--journal` (option, str) — Journal path (without --deployment).
+- `--sub-contact` (option, str) — The desk/sub-contact the brief is for.
+- `--worker` (option, str) — The worker the brief is for.
+- `--gates` (option, str) — Gates registry file to read gates from.
+
+### `gameright signal metrics`
+
+The four measures over a deployment's journal and signal record (latency, lost waits, coverage, cost per landing).
+
+Arguments:
+
+- `--deployment` (option, str) — Deployment directory.
+- `--journal` (option, str) — Journal path (without --deployment).
+- `--inbox` (option, str) — Signal inbox JSONL (default: the deployment's).
+- `--repos` (option, str) — Comma-separated repos — when given, the lost-waits census joins the measures.
+
+### `gameright signal publish`
+
+Publish one movement event — to a deployment endpoint (--url + --token) or straight into a journal.
+
+Arguments:
+
+- `type` (positional, str) — Event type, e.g. worker.started.
+- `--summary` (option, str) — One-line summary of the movement.
+- `--repo` (option, str) — Repo the movement belongs to, owner/name.
+- `--issue` (option, int) — Issue number the movement references.
+- `--pr` (option, int) — PR number the movement references.
+- `--source-key` (option, str) — The source record's identity (default: a CLI-stamped key).
+- `--ingress` (option, str) — Ingress name for a direct journal publish (default: cli).
+- `--url` (option, str) — Deployment endpoint base URL (with --token).
+- `--token` (option, str) — This agent's publish token (with --url).
+- `--deployment` (option, str) — Deployment directory (for a direct journal publish).
+- `--journal` (option, str) — Journal path (for a direct journal publish).
+
+### `gameright signal serve`
+
+Run a deployment's publish endpoint and GitHub webhook receiver.
+
+Arguments:
+
+- `--deployment` (option, str) — Deployment directory (reads its deployment.json).
+- `--journal` (option, str) — Journal path (without --deployment).
+- `--tokens` (option, str) — Token file path (without --deployment).
+- `--webhook-secret` (option, str) — GitHub webhook secret (without --deployment).
+- `--port` (option, int, default 8790) — Endpoint port (default 8790).
+- `--host` (option, str) — Endpoint host (default 127.0.0.1).
+
+### `gameright signal setup`
+
+Stand up a signaling deployment from the package's own routes (with no --root: print the steps).
+
+Arguments:
+
+- `--root` (option, str) — Deployment directory to lay down.
+- `--repos` (option, str) — Comma-separated repos to watch, e.g. owner/repo,owner/repo.
+- `--agents` (option, str) — Comma-separated agent names to issue the first publish tokens for (default: orchestrator).
+- `--port` (option, int, default 8790) — Endpoint port (default 8790).
+- `--host` (option, str) — Endpoint host (default 127.0.0.1).
+- `--tz` (option, str) — The deployment's display timezone, an IANA name (default: UTC; signal times render in it).
+- `--flag-receiver` (option, str) — The receiver flag signals route to — the deployment's flag-owning desk (default: flag-desk).
+
+### `gameright signal tail`
+
+Read the journal: events in order, dead letters named, the chain verified.
+
+Arguments:
+
+- `--deployment` (option, str) — Deployment directory.
+- `--journal` (option, str) — Journal path (without --deployment).
+- `--from-seq` (option, int, default 1) — First sequence to read (default 1).
+- `--limit` (option, int, default 50) — Max events to print (default 50).
+
+### `gameright signal token`
+
+Manage per-agent publish tokens: issue (shown once), revoke, list.
+
+Arguments:
+
+- `action` (positional, str) — issue | revoke | list.
+- `--agent` (option, str) — Agent name (for issue/revoke).
+- `--tokens` (option, str) — Token file path.
+- `--deployment` (option, str) — Deployment directory (reads its token file).

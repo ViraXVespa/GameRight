@@ -32,22 +32,48 @@ from pathlib import Path
 
 from gameright.core.found import Found
 
-from .envelope import make_event
-from .journal import SqliteJournal, TokenStore
+from .envelope import configure_display_tz, make_event
+from .journal import SqliteJournal
+from .tokens import TokenStore
 
 SETUP_STEPS = [
-    "gameright signal setup --root <deployment-dir> --repos owner/repo[,owner/repo...] [--agent NAME ...]",
-    "  lays down the deployment (journal, tokens, inbox, deployment.json), issues the",
-    "  first publish tokens (shown once — store them where the named agent reads them),",
-    "  and verifies the journal against itself.",
-    "gameright signal serve --deployment <deployment-dir>",
-    "  runs the publish endpoint + GitHub webhook receiver from the deployment's config.",
-    "Register a GitHub webhook on each watched repo: the payload URL is your endpoint's",
-    "  /webhooks/github, the secret is the deployment's webhook_secret, content type",
-    "  application/json, events: issues, issue comments, pull requests, pull request",
-    "  review comments, and check runs.",
-    "Publish movement with a token: POST /events with 'Authorization: Bearer <token>';",
-    "  read the journal with `gameright signal tail --deployment <deployment-dir>`.",
+    "1. Lay down a deployment:\n"
+    "     gameright signal setup --root <deployment-dir> --repos owner/repo[,owner/repo...]\n"
+    "       [--agents orchestrator,worker-a] [--port 8790] [--tz America/Chicago]\n"
+    "   Writes the journal, the token file (hashes only), the command inbox and\n"
+    "   deployment.json; prints each agent's publish token ONCE; and verifies the\n"
+    "   journal against itself (a deployment.started event, read back, chain checked).\n"
+    "   deployment.json also carries the deployment's own declarations: display_tz\n"
+    "   (the timezone signal times render in; UTC until declared) and flag_receiver\n"
+    "   (the desk flag signals route to; the role name flag-desk until the\n"
+    "   deployment names its holder — set either with --tz / --flag-receiver at\n"
+    "   setup, or by editing deployment.json).",
+    "2. Serve the endpoint (it runs in the foreground — background it with your\n"
+    "   service manager or shell job control):\n"
+    "     gameright signal serve --deployment <deployment-dir>\n"
+    "   Host and port come from deployment.json. Check it is up:\n"
+    "     GET /health  ->  {\"events\": N, \"chain_ok\": true}   (no token needed)",
+    "3. Publish movement with a token:\n"
+    "   - CLI (builds the full envelope for you):\n"
+    "       gameright signal publish <type> --summary \"...\" --url http://<host>:<port>\n"
+    "         --token <this agent's token> [--repo owner/repo] [--refs k=v ...]\n"
+    "   - Raw HTTP: POST /events with 'Authorization: Bearer <token>' and a JSON\n"
+    "     body carrying at least {\"type\": ..., \"source_key\": ...}. source_key is\n"
+    "     the event's dedupe identity (the dedupe key is type|source_key) — one\n"
+    "     stable key per source record. Optional: occurred_at (epoch seconds;\n"
+    "     default: server time), provenance (default: reported), summary, repo,\n"
+    "     refs, source_hash. The server stamps ingress from the token.",
+    "4. Read the journal back:\n"
+    "   - CLI: gameright signal tail --deployment <deployment-dir>\n"
+    "   - HTTP (what live pages fetch): GET /tail?from=<seq> with any valid token;\n"
+    "     the reply carries the events plus the journal's latest seq, so a reader\n"
+    "     polls incrementally. Issue a read-only page its own token:\n"
+    "       gameright signal token issue --deployment <deployment-dir> --agent <name>",
+    "5. For live GitHub intake only, register a webhook on each watched repo:\n"
+    "   payload URL = your endpoint's /webhooks/github, secret = the deployment's\n"
+    "   webhook_secret (printed at setup), content type application/json, events:\n"
+    "   issues, issue_comment, pull_request, pull_request_review_comment, check_run.\n"
+    "   A local publish/read proof needs no webhook.",
 ]
 
 
@@ -58,6 +84,8 @@ def run_setup(
     *,
     port: int = 8790,
     host: str = "127.0.0.1",
+    display_tz: str = "UTC",
+    flag_receiver: str = "flag-desk",
 ) -> Found:
     base = Path(root)
     base.mkdir(parents=True, exist_ok=True)
@@ -73,7 +101,7 @@ def run_setup(
 
     tokens = TokenStore(tokens_path)
     issued: dict[str, str] = {}
-    for agent in agents or ["main"]:
+    for agent in agents or ["orchestrator"]:
         issued[agent] = tokens.issue(agent)
 
     webhook_secret = secrets.token_urlsafe(32)
@@ -87,6 +115,14 @@ def run_setup(
         # them here — "label" or "comment" per repo; an absent
         # repo is read by comment, the §4.0 default.
         "claim_boards": {},
+        # The deployment's own declarations (the house-ism sweep's
+        # cure, #951): the display timezone signal times render in
+        # (UTC until a deployment declares its own), and the
+        # receiver flag signals route to — the desk that owns flag
+        # ingestion for this deployment, named by its role until
+        # the deployment names its holder.
+        "display_tz": display_tz,
+        "flag_receiver": flag_receiver,
         "host": host,
         "port": port,
         "webhook_secret": webhook_secret,
@@ -112,6 +148,7 @@ def run_setup(
     lines.append(f"  tokens:   {tokens_path} (hashes only, mode 0600)")
     lines.append(f"  inbox:    {inbox_path}")
     lines.append(f"  config:   {config_path}")
+    lines.append(f"  endpoint: http://{host}:{port} — serve reads host/port from deployment.json")
     lines.append(f"  repos watched: {', '.join(repos) if repos else '(none declared)'}")
     lines.append("")
     lines.append("Publish tokens — shown ONCE, now; store each where its agent reads it:")
@@ -130,4 +167,9 @@ def run_setup(
 
 def load_deployment(root: str) -> dict:
     config_path = Path(root) / "deployment.json"
-    return json.loads(config_path.read_text(encoding="utf-8"))
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    # Loading a deployment applies its declared display timezone:
+    # every rendered signal time from here reads in the
+    # deployment's own zone (UTC when it declares none).
+    configure_display_tz(config.get("display_tz") or "UTC")
+    return config

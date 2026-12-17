@@ -71,6 +71,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from gameright.core import enginefact
 from gameright.core.deps import find_program
 from gameright.core.found import Found, _git, _missing_root, _rel, _root, _walk, parse_routes
 
@@ -114,11 +115,31 @@ def _no_godot(what: str) -> Found:
 def _not_a_project(root: Path, what: str) -> Found:
     # project_godot=missing, not godot=missing: this refusal is
     # reached before any binary lookup (trace X, #580).
+    # The tree's engine fact (issue #949): when the tree
+    # declares an engine, the refusal names it — the declared
+    # engine is the reason this Godot surface stands down.
+    # No fact stands: the standing words, unchanged.
+    engine, declared, problem = enginefact.tree_engine(root)
+    if problem is not None:
+        return Found(lines=[problem], fields={"project_godot": "missing"})
+    lines = [
+        f"No project.godot under {root}.",
+        f"{what} gates a Godot project; this tree has none to run.",
+    ]
+    if declared and engine == enginefact.GODOT:
+        lines.append(
+            "The tree declares engine: godot in SETUP_NOTES.md, "
+            "but no project.godot stands at its root — the "
+            "declaration and the tree disagree."
+        )
+    elif declared:
+        lines.append(
+            f"The tree declares engine: {engine} in SETUP_NOTES.md; "
+            f"{what} serves Godot trees, and this tree declares "
+            "it serves another engine."
+        )
     return Found(
-        lines=[
-            f"No project.godot under {root}.",
-            f"{what} gates a Godot project; this tree has none to run.",
-        ],
+        lines=lines,
         fields={"project_godot": "missing"},
     )
 

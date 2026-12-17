@@ -266,6 +266,9 @@ def render_summary(rows: list[dict]) -> str:
         "cell's success rate. An efficiency figure counts only on "
         "a usable result (design §5).",
         "",
+        "Scope: the flow subjects are tiny planted trees "
+        "(2–3.5 KB); these figures measure those shapes.",
+        "",
         "## Cells",
         "",
         "| Subject | Arm | G scenario | Runs | Complete | Success rate | Median total tokens (successful) |",

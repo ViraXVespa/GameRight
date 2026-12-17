@@ -29,9 +29,11 @@ def register(registry: Registry) -> None:
         args=(
             Arg("root", help="Deployment directory to lay down."),
             Arg("repos", help="Comma-separated repos to watch, e.g. owner/repo,owner/repo."),
-            Arg("agents", help="Comma-separated agent names to issue the first publish tokens for (default: main)."),
+            Arg("agents", help="Comma-separated agent names to issue the first publish tokens for (default: orchestrator)."),
             Arg("port", type="int", default=8790, help="Endpoint port (default 8790)."),
             Arg("host", help="Endpoint host (default 127.0.0.1)."),
+            Arg("tz", help="The deployment's display timezone, an IANA name (default: UTC; signal times render in it)."),
+            Arg("flag-receiver", help="The receiver flag signals route to — the deployment's flag-owning desk (default: flag-desk)."),
         ),
     ))
     registry.register(_cmd(

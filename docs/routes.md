@@ -142,10 +142,58 @@ The facts are: `boot` (the command or first message that
 starts it, one line), `files` (its incorporation files — a
 mapping of tree-relative path to what the file is),
 `allow` / `ask` (its permission facts: what it may do
-without asking, what it must ask for first), and
-`addendum` (a fragment merged into the router file's
-starter section). A profile adds facts and fragments; it
-never restates its route's protocol.
+without asking, what it must ask for first), `addendum`
+(a fragment merged into the router file's starter
+section), `skills` (its skill placement: the
+tree-relative directory its agent reads skills from
+natively, the placement form, and optionally the route
+whose forms the placements take when that differs from
+the profile's own — issue #947), and `operator` (who
+works the profile: `agent`, the default, or `human` — a
+person working the tree by hand; the fact stands on
+profiles only, never on a route entry, because a route
+is a capability class, not a worker). A profile adds
+facts and fragments; it never restates its route's
+protocol.
+
+## The human operator
+
+A profile with `operator: human` declares that the
+operator of this profile's share of the tree is a person,
+not an agent session. The work is the same work: the same
+routes, the same steps, the same standing files. What
+changes is the voice of the generated surfaces, because a
+person does not need to be told what an agent is or how
+one boots:
+
+- instead of the setup doc, the starter generates
+  `protocol/operator-<name>.md`: the route's steps in
+  operator voice — second person, commands as things you
+  run, the profile's facts as *your* start, *your* standing
+  files, what you may do without asking, and what is not
+  yours to decide alone. The machinery that exists only for
+  agents (incorporation frames, profile switching, the
+  claims on work) is named there as not applying to you —
+  stated, never silently carried over;
+- the router row in the agents file names you — "You, the
+  human operator" — and points at the operator doc;
+- the incorporation frames a human profile declares use
+  operator wording where they speak of the profile's own
+  body. Their claims of origin stand byte-identical: the
+  drift check reads them to recognise a frame;
+- the declaration itself records the fact
+  (`operator: human` under the profile), so the drift
+  check judges the operator doc like every other generated
+  surface, and an operator file standing without a human
+  profile behind it is a leftover.
+
+Agent profiles render exactly as they always have — the
+human voice is a second rendering of the same declaration,
+not a fork of it. The bundled skills follow the same
+split: `gameright doc skills --operator human` prints a
+skill for the person working by hand ([skills](skills.md)).
+One shipped example profile, `human-operator`, rides the
+local route in operator voice.
 
 **Grok is the worked example.** The Grok-specific material
 the demo repo carries — the x.ai setup steps, the `.grok/`
@@ -156,7 +204,8 @@ template text: the route protocols are written once, in
 generic capability language, and the generation renders
 each profile's files from its route plus its facts. The
 starter ships the Grok profiles (and OpenCode, whose demo
-addendum is the addendum shape's evidence) as example
+addendum is the addendum shape's evidence, and Claude,
+whose frame is its project instruction file) as example
 profile data: a tree receives one only when it is named
 with `--agent` or declared in the tree itself — never as
 a default in every tree.
@@ -192,7 +241,22 @@ starter renders:
   marked owner section for the agent-specific body — and
   its **human-side setup doc**,
   `protocol/agent-<name>-setup.md`: what to set up, what
-  the agent may do, and the first message that starts it;
+  the agent may do, and the first message that starts it —
+  or, for a human profile, its **operator doc**,
+  `protocol/operator-<name>.md`, in place of the setup doc
+  (see *The human operator* above);
+- per profile that declares a placement, its **placed
+  skills**: every bundled skill serving the route the
+  placement takes, rendered from the packaged source into
+  the agent's native skill form at the declared directory
+  — one folder per skill, its `SKILL.md` carrying the
+  name-and-description frontmatter the agents' skill
+  loaders key on and a provenance comment naming the
+  skill, its version, the form taken and the profile.
+  Two profiles never share one skills directory: a
+  placement names its profile, so one path carries one
+  profile's placement, and the starter refuses the join
+  in plain words;
 - the **Refactorer constitution** when — and only when —
   the tree declares the Cloud route: the constitution is
   the Cloud preset's maintenance charter, absorbed from
@@ -232,8 +296,14 @@ generated part only: an incorporation frame by its facts
 head — the owner section below the marker is the project's
 own, filled in by hand — and the AGENTS.md starter section
 by its route-derived lines, the router rows the declaration
-renders. A tree that declares no routes or profiles gets
-the plain statement of that fact, never a vacuous pass.
+renders. Placed skills are judged whole: a placement whose
+bytes differ from the rendering — a newer bundled skill
+behind it, or a hand edit — reads **drifted**, and a
+removed profile's placements read **leftover**, found by
+the claim of origin in their provenance comments and named
+with the profile that placed them. A tree that declares
+no routes or profiles gets the plain statement of that
+fact, never a vacuous pass.
 
 The check runs in CI from the day the tree declares routes:
 `gameright setup ci` detects the declaration and gives the

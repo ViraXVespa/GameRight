@@ -502,7 +502,12 @@ def write_all(root: Path, registry: Registry) -> list[str]:
     target.mkdir(parents=True, exist_ok=True)
     written = []
     for name, content in render_all(registry).items():
-        (target / name).write_text(content, encoding="utf-8")
+        # The write form is denominated (issue #946): the
+        # generated surfaces carry \n line endings on every
+        # platform, so the write names newline="\n" rather
+        # than leaving the endings to the platform's text
+        # mode (which would write \r\n on Windows).
+        (target / name).write_text(content, encoding="utf-8", newline="\n")
         written.append(name)
     return written
 

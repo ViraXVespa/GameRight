@@ -1,0 +1,176 @@
+"""The serving route (the §13 settlement's named remainder, #986):
+the public feed's contract shape, window, ordering and CORS over
+HTTP; the tail-window read at volume; and GR #983's witness — two
+journal instances interleaving appends on one file, the chain
+holding for both stores.
+
+The suite in unittest form — CI's suites run unittest discovery
+in a plain interpreter, the house's standing form.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import threading
+import time
+import unittest
+import urllib.request
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from gameright.signal.envelope import make_event  # noqa: E402
+from gameright.signal.journal import SqliteJournal  # noqa: E402
+from gameright.signal.journal_jsonl import JsonlJournal  # noqa: E402
+from gameright.signal.publish import FEED_ORIGIN, make_handler  # noqa: E402
+from gameright.signal.tokens import TokenStore  # noqa: E402
+
+HOUR = 3600.0
+
+
+def event(source_key: str, occurred_at: float):
+    return make_event(
+        "issue.updated",
+        occurred_at=occurred_at,
+        observed_at=occurred_at,
+        provenance="reported",
+        source_key=source_key,
+        source_record={},
+        ingress="test",
+        repo="ViraXVespa/GameRight",
+        summary=f"event {source_key}",
+    )
+
+
+class FeedRouteTests(unittest.TestCase):
+    def setUp(self):
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self.tmp_path = Path(self._tmpdir.name)
+        self.journal = SqliteJournal(self.tmp_path / "journal.db")
+        tokens = TokenStore(self.tmp_path / "tokens.json")
+        tokens.issue("reader")
+        self.server = ThreadingHTTPServer(
+            ("127.0.0.1", 0), make_handler(self.journal, tokens, "hook-secret")
+        )
+        self.port = self.server.server_address[1]
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.journal.close()
+        self._tmpdir.cleanup()
+
+    def get_feed(self):
+        request = urllib.request.Request(f"http://127.0.0.1:{self.port}/feed")
+        with urllib.request.urlopen(request, timeout=10) as response:
+            return response.status, response.headers, json.loads(response.read())
+
+    def test_feed_is_public_and_contract_shaped(self):
+        now = time.time()
+        self.journal.append(event("feed:1", now - 60))
+        status, headers, body = self.get_feed()  # no Authorization header sent
+        self.assertEqual(status, 200)
+        self.assertEqual(set(body), {"envelope", "served_at", "events"})
+        self.assertEqual(body["envelope"], "signaling-journal/1")
+        self.assertEqual(headers.get("Access-Control-Allow-Origin"), FEED_ORIGIN)
+        self.assertEqual(len(body["events"]), 1)
+        self.assertEqual(body["events"][0]["source_key"], "feed:1")
+
+    def test_feed_served_at_is_the_serve_moment(self):
+        before = time.time()
+        _, _, body = self.get_feed()
+        after = time.time()
+        self.assertLessEqual(before, body["served_at"])
+        self.assertLessEqual(body["served_at"], after)
+
+    def test_feed_window_is_24_hours(self):
+        now = time.time()
+        self.journal.append(event("feed:old", now - 25 * HOUR))
+        self.journal.append(event("feed:edge", now - 23 * HOUR))
+        self.journal.append(event("feed:fresh", now - HOUR))
+        _, _, body = self.get_feed()
+        keys = [ev["source_key"] for ev in body["events"]]
+        self.assertEqual(keys, ["feed:edge", "feed:fresh"])
+
+    def test_feed_orders_by_occurred_at_not_append_order(self):
+        now = time.time()
+        self.journal.append(event("feed:later", now - HOUR))
+        self.journal.append(event("feed:earlier", now - 2 * HOUR))
+        _, _, body = self.get_feed()
+        keys = [ev["source_key"] for ev in body["events"]]
+        self.assertEqual(keys, ["feed:earlier", "feed:later"])
+
+    def test_feed_empty_journal(self):
+        status, _, body = self.get_feed()
+        self.assertEqual(status, 200)
+        self.assertEqual(body["events"], [])
+
+
+class TailWindowTests(unittest.TestCase):
+    def test_read_window_returns_exactly_the_window_through_widening_pages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = SqliteJournal(Path(tmp) / "journal.db")
+            now = time.time()
+            for i in range(200):
+                journal.append(event(f"old:{i}", now - 48 * HOUR))
+            for i in range(100):
+                journal.append(event(f"new:{i}", now - HOUR))
+            read = journal.read_window(now - 24 * HOUR, page=32)
+            keys = [ev.source_key for _, ev in read.events]
+            self.assertEqual(len(keys), 100)
+            self.assertTrue(all(k.startswith("new:") for k in keys))
+            journal.close()
+
+    def test_read_window_on_jsonl(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = JsonlJournal(Path(tmp) / "journal.jsonl")
+            now = time.time()
+            journal.append(event("j:old", now - 30 * HOUR))
+            journal.append(event("j:new", now - HOUR))
+            read = journal.read_window(now - 24 * HOUR, page=1)
+            self.assertEqual([ev.source_key for _, ev in read.events], ["j:new"])
+
+
+class ConcurrentWriterChainTests(unittest.TestCase):
+    """GR #983: two instances on one journal file, appends
+    interleaved — every append lands and the chain verifies."""
+
+    def test_two_sqlite_instances_interleaved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "journal.db"
+            first = SqliteJournal(path)
+            second = SqliteJournal(path)
+            now = time.time()
+            results = []
+            for i in range(20):
+                results.append(first.append(event(f"a:{i}", now + i)))
+                results.append(second.append(event(f"b:{i}", now + 100 + i)))
+            self.assertTrue(all(r.inserted for r in results))
+            checker = SqliteJournal(path)
+            self.assertEqual(checker.count(), 40)
+            verdict = checker.verify()
+            self.assertTrue(verdict.ok, verdict.detail)
+            first.close()
+            second.close()
+            checker.close()
+
+    def test_two_jsonl_instances_interleaved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "journal.jsonl"
+            first = JsonlJournal(path)
+            second = JsonlJournal(path)
+            now = time.time()
+            for i in range(10):
+                first.append(event(f"a:{i}", now + i))
+                second.append(event(f"b:{i}", now + 100 + i))
+            checker = JsonlJournal(path)
+            self.assertEqual(checker.count(), 20)
+            verdict = checker.verify()
+            self.assertTrue(verdict.ok, verdict.detail)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -52,6 +52,88 @@ never edited.
   — the shipped setup surface: the system stands up from this
   package's own routes alone.
 
+## Setup
+
+The system stands up from this package's own routes alone — no
+house knowledge, no chat context. (`gameright signal setup` with
+no arguments prints these same steps.)
+
+**Install.** Python 3.12+. Install the core and this module (the
+console script is `gameright`; the core never depends on this
+module, so leave it out and there is simply no `signal` group):
+
+```
+pip install gameright-core gameright-signal   # or, from a checkout:
+pip install ./packages/gameright-core ./packages/gameright-signal
+```
+
+**1. Lay down a deployment.**
+
+```
+gameright signal setup --root <deployment-dir> \
+    --repos owner/repo[,owner/repo...] [--agents orchestrator,worker-a] [--port 8790] \
+    [--tz America/Chicago] [--flag-receiver <desk>]
+```
+
+This writes the journal (`journal.db`, SQLite), the token file
+(`tokens.json`, hashes only, mode 0600), the command inbox and
+`deployment.json` (repos watched, endpoint host/port, webhook
+secret); prints each agent's publish token **once** — store each
+where its agent reads it — and proves the stand-up against itself:
+a `deployment.started` event appended, read back, chain verified.
+`deployment.json` also carries the deployment's own declarations:
+`display_tz` (the timezone signal times render in — UTC until a
+deployment declares its own) and `flag_receiver` (the desk flag
+signals route to, named by its role until the deployment names
+its holder).
+
+**2. Serve the endpoint.**
+
+```
+gameright signal serve --deployment <deployment-dir>
+```
+
+It runs in the foreground (background it with your service
+manager or shell job control, and stop it by ending the process).
+Host and port come from `deployment.json`. Check it is up:
+`GET /health` → `{"events": N, "chain_ok": true}` (no token
+needed).
+
+**3. Publish movement.** From the CLI, which builds the full
+envelope for you:
+
+```
+gameright signal publish <type> --summary "..." \
+    --url http://<host>:<port> --token <this agent's token> \
+    [--repo owner/repo] [--refs k=v ...]
+```
+
+Or raw HTTP: `POST /events` with `Authorization: Bearer <token>`
+and a JSON body carrying at least `{"type": ..., "source_key":
+...}`. `source_key` is the event's dedupe identity (the dedupe
+key is `type|source_key`) — one stable key per source record.
+Optional fields: `occurred_at` (epoch seconds; default: server
+time), `provenance` (default: `reported`), `summary`, `repo`,
+`refs`, `source_hash`. The server stamps `ingress` from the
+token; a publisher cannot claim another agent's name.
+
+**4. Read the journal back.** CLI: `gameright signal tail
+--deployment <deployment-dir>`. HTTP (what live pages fetch):
+`GET /tail?from=<seq>` with any valid token; the reply carries
+the events plus the journal's latest seq, so a reader polls
+incrementally. Issue a read-only page its own token:
+`gameright signal token issue --deployment <deployment-dir>
+--agent <name>` (also `list` / `revoke`).
+
+**5. Webhooks — only for live GitHub intake.** Register a webhook
+on each watched repo: payload URL = your endpoint's
+`/webhooks/github`, secret = the deployment's `webhook_secret`
+(printed at setup), content type `application/json`, events:
+`issues`, `issue_comment`, `pull_request`,
+`pull_request_review_comment`, `check_run`. A local publish/read
+proof needs no webhook; polling (`signal serve` deployments add
+the GitHub adapter's poll) is the reconciliation fallback.
+
 ## Journal store settlement (§13 item 1)
 
 Settled by prototype measurement in the build's first act (GR
@@ -93,7 +175,6 @@ differ, and the runtime adapter) at plateaus of 5,000 / 30,000 /
 100,000 events (300/day denominated), on the house VM (harness:
 `tests/measure_s13_settlement.py`; full record on #969 and the
 settlement record on #952):
-
 - **The store confirms.** SQLite's append stays flat in the
   journal's size (p95 50.1 ms at 5,000 events, 88.9 ms at 100,000 —
   inside the denominated 10x band); tail-100 reads stand at
@@ -113,18 +194,22 @@ settlement record on #952):
   the run at 9,500 appends, short of its 30,000 target. Its
   reads at small scale are genuinely good; the append curve is
   the store question, and it decides.
-- **One defect stands against the store (GR #983).** The hash
-  chain is single-instance: `append` chains over the journal
-  instance's own last-chain snapshot, so two *processes*
-  appending to one journal file interleave rows whose links do
-  not chain, and `verify()` reports the intact history as
-  altered — while inserts and dedupe across the processes are
-  exactly right (the engine does serialize the writes; it does
+- **One defect stood against the store (GR #983) — found by
+  this measurement, cured in the serving route's landing.** The
+  hash chain was single-instance: `append` chained over the
+  journal instance's own last-chain snapshot, so two *processes*
+  appending to one journal file interleaved rows whose links did
+  not chain, and `verify()` reported the intact history as
+  altered — while inserts and dedupe across the processes were
+  exactly right (the engine does serialize the writes; it did
   not serialize the chain). The first act's cross-process
-  sentence is corrected by this record. The deployment rule
-  until the cure lands: **one writer process per journal** —
-  which is the publish endpoint's shape as built, and in that
-  shape the chain holds, as every plateau above shows.
+  sentence is corrected by this record. The interim rule —
+  **one writer process per journal**, the publish endpoint's
+  shape as built, in which the chain held at every plateau —
+  stood until the cure landed with the serving route (PR #987):
+  `append` now re-reads the chain head inside an IMMEDIATE
+  write transaction, and both stores carry the interleave
+  witness.
 - **The authentication confirms as built and as attacked.**
   Every denominated attack case landed on its expected outcome:
   no token, a wrong token, a revoked token (revocation takes
@@ -145,14 +230,15 @@ settlement record on #952):
   50 trials stood at p50 0.194 s / p95 0.383 s against a
   denominated 10 s bar, and a 24 h serve window (301 events,
   ~188 KB at house rate) built in ~190 ms by the tail-window
-  read at a year's volume. The endpoint as built does not yet
-  expose that route (its `/tail` is the router's token-gated
-  pull in a different shape): **the serving route is the
-  settlement's named remainder**, its shape denominated by
-  #962's contract, its serve window denominated at 24 h and its
-  read shape as the tail-window build by this measurement. The
-  literal serving URL is deployment setup (the Funnel route),
-  shadow-run work.
+  read at a year's volume. The serving route has since landed
+  in the denominated shape (GR #986, PR #987): the publish
+  endpoint serves a public `GET /feed` answering the #962
+  contract — the feed envelope with `served_at` stamped at
+  serve time and the last 24 hours of events in occurred_at
+  order, CORS naming the demo's origin — from the journal's
+  tail-window read, beside its token-gated `GET /tail` pull
+  and the unauthenticated `GET /health`. The literal serving
+  URL is deployment setup (the Funnel route), shadow-run work.
 
 ## The GPU queue adapter (Beat 2, tranche 2)
 
