@@ -1641,7 +1641,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 140234,
+    "bytes": 140929,
     "raises": [
       {
         "from": 98532,
@@ -1750,6 +1750,12 @@
         "to": 140234,
         "reason": "Issue #837: the claims-sweep pair, re-derived on the tree merged with origin/main (PRs #909 and #913 landed during the build): the new statusclaimssweep module at family size, the sweep's wiring, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth",
         "issue": "#837"
+      },
+      {
+        "from": 140234,
+        "to": 140929,
+        "reason": "the about-budget payment's pin growth in the two test files (issue #841)",
+        "issue": "#841"
       }
     ]
   },
@@ -2343,7 +2349,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 13818,
+    "bytes": 13862,
     "raises": [
       {
         "from": 13633,
@@ -2368,6 +2374,12 @@
         "to": 13818,
         "reason": "the merge driver module and its witnesses, the new command's registration and classification, and the pins that move with one new core command",
         "issue": "#840"
+      },
+      {
+        "from": 13818,
+        "to": 13862,
+        "reason": "the about-budget payment's pin growth in the two test files (issue #841)",
+        "issue": "#841"
       }
     ]
   },
@@ -3247,7 +3259,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statusscripture.py",
-    "bytes": 12282,
+    "bytes": 12291,
     "raises": [
       {
         "from": null,
@@ -3266,6 +3278,12 @@
         "to": 12282,
         "reason": "Issue #837: the claims-sweep pair, re-derived on the tree merged with origin/main (PRs #909 and #913 landed during the build): the new statusclaimssweep module at family size, the sweep's wiring, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth",
         "issue": "#837"
+      },
+      {
+        "from": 12282,
+        "to": 12291,
+        "reason": "the about-budget payment's pin growth in the two test files (issue #841)",
+        "issue": "#841"
       }
     ]
   },
