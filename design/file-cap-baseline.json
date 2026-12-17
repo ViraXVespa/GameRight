@@ -2601,7 +2601,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_ciprovision.py",
-    "bytes": 21516,
+    "bytes": 21999,
     "raises": [
       {
         "from": null,
@@ -2613,6 +2613,12 @@
         "from": 17879,
         "to": 21516,
         "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      },
+      {
+        "from": 21516,
+        "to": 21999,
+        "reason": "the #946 witness loop's sixth class: the platform-executing witnesses denominated \u2014 the godot-step execution witness stands POSIX, the setup-proof argv expectations take the resolved root",
         "issue": "#946"
       }
     ]
@@ -3345,7 +3351,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_setuproof.py",
-    "bytes": 22856,
+    "bytes": 22924,
     "raises": [
       {
         "from": null,
@@ -3364,6 +3370,12 @@
         "to": 22856,
         "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
         "issue": "#856"
+      },
+      {
+        "from": 22856,
+        "to": 22924,
+        "reason": "the #946 witness loop's sixth class: the platform-executing witnesses denominated \u2014 the godot-step execution witness stands POSIX, the setup-proof argv expectations take the resolved root",
+        "issue": "#946"
       }
     ]
   },
@@ -5749,7 +5761,7 @@
   },
  {
     "component": "core",
-    "bytes": 4255663,
+    "bytes": 4256214,
     "raises": [
       {
         "from": null,
@@ -5857,6 +5869,12 @@
         "from": 4253426,
         "to": 4255663,
         "reason": "the #946 witness loop's fifth class: the batch read decodes content as UTF-8, resolve-root restores before removal, entry plants take the denominated byte form",
+        "issue": "#946"
+      },
+      {
+        "from": 4255663,
+        "to": 4256214,
+        "reason": "the #946 witness loop's sixth class: the platform-executing witnesses denominated \u2014 the godot-step execution witness stands POSIX, the setup-proof argv expectations take the resolved root",
         "issue": "#946"
       }
     ]
