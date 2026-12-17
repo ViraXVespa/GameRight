@@ -1609,7 +1609,15 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusgauges.py",
-    "bytes": 30954
+    "bytes": 31580,
+    "raises": [
+      {
+        "from": 30954,
+        "to": 31580,
+        "reason": "the offline posture: reachability.py's probe module and the posture naming in statustool, setupinstall and statusgauges",
+        "issue": "#948"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusissuesort.py",
@@ -5017,7 +5025,7 @@
   },
  {
     "component": "core",
-    "bytes": 4089933,
+    "bytes": 4101724,
     "raises": [
       {
         "from": null,
@@ -5042,6 +5050,12 @@
         "to": 4089933,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 4089933,
+        "to": 4101724,
+        "reason": "the offline posture: reachability.py's probe module and the posture naming in statustool, setupinstall and statusgauges",
+        "issue": "#948"
       }
     ]
   },

@@ -947,7 +947,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 120854,
+    "bytes": 121387,
     "raises": [
       {
         "from": 63392,
@@ -1098,6 +1098,12 @@
         "to": 120854,
         "reason": "the manual's board-organization actors section (issue #841)",
         "issue": "#841"
+      },
+      {
+        "from": 120854,
+        "to": 121387,
+        "reason": "the offline posture: docs/status.md states the posture at the packet's tool section",
+        "issue": "#948"
       }
     ]
   },
@@ -1181,7 +1187,7 @@
   },
  {
     "component": "guides",
-    "bytes": 624917,
+    "bytes": 625450,
     "raises": [
       {
         "from": null,
@@ -1200,6 +1206,12 @@
         "to": 624917,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 624917,
+        "to": 625450,
+        "reason": "the offline posture: docs/status.md states the posture at the packet's tool section",
+        "issue": "#948"
       }
     ]
   },
