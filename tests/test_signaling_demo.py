@@ -26,11 +26,21 @@ an export. These tests pin the promises the page now makes:
   and times computed in the Author's timezone;
 - the tree is the page's main area (the Author's denomination,
   2026-12-17): the root, the desks, and their workers laid out
-  by the parentage the journal carries, no labels on nodes, a
-  tap opening the node's panel; a worker stands only while its
-  work is in hand — its state from its own lifecycle alone,
-  comment traffic forming no lines, and in-hand lines naming
-  the work (repo, number, short title) and nothing else;
+  by the parentage the journal carries, every node wearing its
+  name in first paint (her correction of the same day: a
+  worker's label, else the issue reference its record carries
+  standing plainly as a reference, else the plain fallback),
+  a tap opening the node's panel; the tree takes room rather
+  than scale — desks stack, workers wrap, nothing shrinks to
+  fit; a worker stands only while its work is in hand — its
+  state from its own lifecycle alone, comment traffic forming
+  no lines, and in-hand lines naming the work (repo, number,
+  short title) and nothing else;
+- the "Latest, in plain words" section keeps its name honest
+  (her witness finding, 2026-12-17): an extracted line renders
+  there only past the plainness bar — no shas, no bare leading
+  numbers, none of the stated machinery terms — the same work
+  reads once, and authored lines stand as authored;
 - an item's viewer line (issue #951) renders inline on the
   item's standing line, visible at first paint — the Author's
   rendering term: it is something people can watch, never a
@@ -43,9 +53,11 @@ an export. These tests pin the promises the page now makes:
   stands on the issue and the plan rather than the page, and
   below the strip stands the recent movement in viewer lines,
   or nothing;
-- the tree's placement is d3-hierarchy's, vendored and pinned
-  in-tree and inlined by the generator (no CDN); the shapes,
-  the motion, the fold, and the panels stay the page's own;
+- the tree's hierarchy is d3-hierarchy's, vendored and pinned
+  in-tree and inlined by the generator (no CDN); the places
+  are the page's wrap policy (a tidy tree's one row per level
+  is the shrink the Author caught), and the shapes, the
+  motion, the fold, and the panels stay the page's own;
 - a worker's face denominates in human terms (#951): desk,
   work label, viewer line, current activity — the raw session
   identifier never stands as a name, and no fold vocabulary
@@ -308,16 +320,54 @@ class SignalingPageTests(unittest.TestCase):
 
     def test_the_tree_is_the_main_area_with_a_panel(self):
         # The Author's denomination (2026-12-17): the tree
-        # replaces the card view as the main area; nodes wear
-        # no labels, and a tap opens the node's panel.
+        # replaces the card view as the main area; every node
+        # wears its name in first paint (her correction of the
+        # same day — the first tree wore none, and shrank past
+        # reading), and a tap opens the node's panel.
         page = self._page()
         self.assertIn('id="tree"', page)
         self.assertIn('id="nodepanel"', page)
         self.assertIn("function buildTree", page)
         self.assertIn("function layoutTree", page)
         self.assertIn("function showPanel", page)
+        self.assertIn("function wrapLabel", page)
+        self.assertIn("wrapLabel(n.label, LABEL_CHARS)", page)
+        self.assertIn("tlabel side", page)
         self.assertNotIn('id="moving"', page)
         self.assertNotIn("deskPanel(", page.replace("deskPanelBody(", ""))
+
+    def test_a_workers_tree_name_falls_back_to_its_reference(self):
+        # The desk's call (#951, 2026-12-17): a worker with no
+        # label stands in the tree under the issue reference
+        # its own record carries, rendered plainly as the
+        # reference it is — in the muted tone the page keeps
+        # for references, never dressed as a label and never a
+        # session identifier; a worker with neither stands
+        # under the face's plain fallback.
+        page = self._page()
+        self.assertIn("function workerRef", page)
+        self.assertIn("face.label || face.ref || face.name", page)
+        self.assertIn(".tlabel.ref, .tlabel.plain", page)
+
+    def test_the_plain_words_section_keeps_its_bar(self):
+        # Her witness finding (#951, 2026-12-17): the section
+        # named "Latest, in plain words" carried raw titles
+        # and run summaries. An extracted line renders there
+        # only past the bar — no sha standing as a word, no
+        # bare leading number, none of the stated machinery
+        # terms — the same work reads once, and an authored
+        # line stands as authored: the bar governs the
+        # extraction fallback, never the worker's own words.
+        page = self._page()
+        self.assertIn("const PLAIN_BAR_TERMS", page)
+        for term in ("feeder", "staged", "chain", "discover",
+                     "claims cap", "successor", "first seen", "bom"):
+            self.assertIn('"' + term + '"', page)
+        self.assertIn("function plainEnough", page)
+        self.assertIn("function lineKey", page)
+        self.assertIn(
+            'e.line_source !== "authored" && !plainEnough(e.line)',
+            page)
 
     def test_workers_stand_only_while_their_work_is_in_hand(self):
         # The corrected count denomination (#951): a worker is
@@ -407,16 +457,25 @@ class SignalingPageTests(unittest.TestCase):
                         page.index('id="moves"'))
         self.assertIn("Latest, in plain words", page)
 
-    def test_the_layout_is_the_vendored_librarys(self):
-        # Placement is d3-hierarchy's (#951): vendored and
+    def test_the_layout_library_stands_and_placement_wraps(self):
+        # The hierarchy is d3-hierarchy's (#951): vendored and
         # pinned in-tree, inlined by the generator — the page
-        # loads nothing from anywhere. The rendering grammar,
-        # the fold, and the panels stay the page's own.
+        # loads nothing from anywhere. The places are the
+        # page's wrap policy: a tidy tree gives every level one
+        # row, and at the house's fan-out that row is what
+        # shrank past reading (the Author's finding, 2026-12-17)
+        # — so the desks stack, the workers wrap at the width
+        # the page stands at, and the svg is sized to that
+        # width, never scaled down to fit it. The rendering
+        # grammar, the fold, and the panels stay the page's own.
         page = self._page()
         self.assertIn("d3js.org/d3-hierarchy", page)
         self.assertIn("d3.hierarchy(", page)
-        self.assertIn("d3.tree()", page)
-        self.assertIn("nodeSize([SLOT_W, LEVEL_H])", page)
+        self.assertNotIn("d3.tree()", page)
+        self.assertIn("function layoutTree", page)
+        self.assertIn(
+            ".tree svg { display: block; width: 100%; height: auto; }",
+            page)
         self.assertNotIn("<script src", page)
         vendored = ROOT / "tools" / "vendor" / "d3-hierarchy-3.0.1.min.js"
         self.assertTrue(vendored.exists())
