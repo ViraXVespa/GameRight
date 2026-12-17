@@ -278,7 +278,7 @@ COUNTED_FAIL_SCRIPT = (
 FLAKY_DECL = (
     "cases:\n  flaky-guard:\n    covers: [combat]\n"
     '    when: ["src/combat/*"]\n'
-    f'    run: "{PY} tools/flaky.py"\n    judge: result\n'
+    f'    run: \'{PY} tools/flaky.py\'\n    judge: result\n'
 )
 
 
@@ -333,7 +333,7 @@ class RerunDisciplineTests(unittest.TestCase):
 CARRY_DECL = (
     "cases:\n  guard:\n    covers: [combat]\n"
     '    when: ["src/combat/*"]\n'
-    f'    run: "{PY} tools/guard.py"\n    judge: result\n'
+    f'    run: \'{PY} tools/guard.py\'\n    judge: result\n'
 )
 
 PASS_SCRIPT = "print('RESULT PASS')\n"
