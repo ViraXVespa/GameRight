@@ -40,7 +40,7 @@ def journal(request, tmp_path):
 
 
 def test_append_read_tail_count(journal):
-    seqs = [journal.append(event(i)) for i in range(5)]
+    seqs = [journal.append(event(i)).seq for i in range(5)]
     assert seqs == [1, 2, 3, 4, 5]
     assert journal.count() == 5
     read = journal.read(from_seq=3)
@@ -70,6 +70,18 @@ def test_chain_verify_and_tamper_evidence(journal, tmp_path):
     verdict = reopened.verify()
     assert not verdict.ok and verdict.first_bad_seq is not None
     reopened.close()
+
+
+def test_append_is_idempotent_on_the_dedupe_key(journal):
+    # The desk's ruling: duplicate delivery is normal traffic in a
+    # two-intake-path design — append reports it, never raises, and
+    # the journal carries the movement once.
+    first = journal.append(event(1))
+    again = journal.append(event(1))  # the same source movement, second path
+    assert first.inserted and first.seq == 1
+    assert not again.inserted and again.seq == 1
+    assert journal.count() == 1
+    assert journal.verify().ok
 
 
 def test_no_update_or_delete_surface(journal):

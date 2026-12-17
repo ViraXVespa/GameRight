@@ -53,6 +53,19 @@ class VerifyResult:
 
 
 @dataclass
+class AppendResult:
+    """The append contract (the desk's ruling on #952): append is
+    **idempotent on the dedupe key**. Duplicate delivery is normal
+    traffic in a two-intake-path design, so append reports
+    inserted-or-duplicate and never raises on a duplicate — the
+    router's dedupe reads this result. A raise at append would turn
+    the reconciliation path into an error path for doing its job."""
+
+    seq: int
+    inserted: bool
+
+
+@dataclass
 class ReadResult:
     """A journal read: the events, plus any rows that could not be
     read as events (an unknown schema, a torn line) — surfaced as
@@ -99,32 +112,52 @@ class SqliteJournal:
             )
             """
         )
+        self._db.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS events_dedupe ON events(dedupe_key)"
+        )
         self._db.commit()
         row = self._db.execute("SELECT chain FROM events ORDER BY seq DESC LIMIT 1").fetchone()
         self._last_chain = row[0] if row else GENESIS
 
-    def append(self, event: Event) -> int:
+    def append(self, event: Event) -> AppendResult:
         with self._lock:
+            existing = self._db.execute(
+                "SELECT seq FROM events WHERE dedupe_key = ?", (event.dedupe_key,)
+            ).fetchone()
+            if existing is not None:
+                return AppendResult(int(existing[0]), False)
             chain = _chain(self._last_chain, event)
-            cur = self._db.execute(
-                "INSERT INTO events (event_id, dedupe_key, type, occurred_at,"
-                " observed_at, provenance, repo, envelope, chain)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (
-                    event.event_id,
-                    event.dedupe_key,
-                    event.type,
-                    event.occurred_at,
-                    event.observed_at,
-                    event.provenance,
-                    event.repo,
-                    event.canonical(),
-                    chain,
-                ),
-            )
-            self._db.commit()
+            try:
+                cur = self._db.execute(
+                    "INSERT INTO events (event_id, dedupe_key, type, occurred_at,"
+                    " observed_at, provenance, repo, envelope, chain)"
+                    " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        event.event_id,
+                        event.dedupe_key,
+                        event.type,
+                        event.occurred_at,
+                        event.observed_at,
+                        event.provenance,
+                        event.repo,
+                        event.canonical(),
+                        chain,
+                    ),
+                )
+                self._db.commit()
+            except Exception:
+                # A concurrent writer won the dedupe key between the
+                # check and the insert: that is a duplicate, reported
+                # as one — never a raise.
+                self._db.rollback()
+                existing = self._db.execute(
+                    "SELECT seq FROM events WHERE dedupe_key = ?", (event.dedupe_key,)
+                ).fetchone()
+                if existing is not None:
+                    return AppendResult(int(existing[0]), False)
+                raise
             self._last_chain = chain
-            return int(cur.lastrowid)
+            return AppendResult(int(cur.lastrowid), True)
 
     def _rows(self, sql: str, params: tuple = ()) -> ReadResult:
         result = ReadResult()
@@ -202,13 +235,20 @@ class JsonlJournal:
             except (ValueError, KeyError):
                 self._last_chain = GENESIS
 
-    def append(self, event: Event) -> int:
+    def append(self, event: Event) -> AppendResult:
         with self._lock:
             with open(self.path, "a+", encoding="utf-8") as fh:
                 if fcntl is not None:
                     fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
                 fh.seek(0)
                 lines = [ln for ln in fh.read().splitlines() if ln.strip()]
+                for idx, line in enumerate(lines, start=1):
+                    try:
+                        seen = json.loads(line)["event"]
+                    except (ValueError, KeyError):
+                        continue
+                    if f"{seen.get('type')}|{seen.get('source_key')}" == event.dedupe_key:
+                        return AppendResult(idx, False)
                 prev = GENESIS
                 if lines:
                     try:
@@ -223,7 +263,7 @@ class JsonlJournal:
                 os.fsync(fh.fileno())
                 self._last_chain = chain
                 self._count = len(lines) + 1
-                return self._count
+                return AppendResult(self._count, True)
 
     def read(self, from_seq: int = 1, limit: int | None = None) -> ReadResult:
         result = ReadResult()
