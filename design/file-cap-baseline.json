@@ -4323,13 +4323,19 @@
   },
  {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/driver.py",
-    "bytes": 20993,
+    "bytes": 21375,
     "raises": [
       {
         "from": 19637,
         "to": 20993,
         "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
         "issue": "#949"
+      },
+      {
+        "from": 20993,
+        "to": 21375,
+        "reason": "the #946 witness loop's W4 godot-shot find: the binary preflight judges a path by either platform's separator, with its witness",
+        "issue": "#946"
       }
     ]
   },
@@ -6013,7 +6019,7 @@
   },
  {
     "component": "godot-shot",
-    "bytes": 528224,
+    "bytes": 529801,
     "raises": [
       {
         "from": null,
@@ -6031,6 +6037,12 @@
         "from": 526712,
         "to": 528224,
         "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      },
+      {
+        "from": 528224,
+        "to": 529801,
+        "reason": "the #946 witness loop's W4 godot-shot find: the binary preflight judges a path by either platform's separator, with its witness",
         "issue": "#946"
       }
     ]
