@@ -26,13 +26,17 @@ name: Watch reconcile
 # reads them.
 #
 # THE INSTALL. The machinery this workflow runs is the
-# published build: `pip install gameright==0.3.3`, whose
+# published build: `pip install gameright==0.3.4`, whose
 # metapackage pins carry the whole watch family. This form
 # superseded the source pin (a checkout of this repo's tree
 # at a frozen ref) when 0.3.3 published, on the update path
-# the pin's own header described (issue #887). Update path:
-# when a later release carries watch-family changes this
-# workflow needs, bump the named version to that release.
+# the pin's own header described (issue #887); the named
+# version moved to 0.3.4 when that release published, on
+# this same path — 0.3.4 carries the baselines-save fix
+# (issue #924) the reconcile act's own landing re-derivation
+# exercises. Update path: when a later release carries
+# watch-family changes this workflow needs, bump the named
+# version to that release.
 #
 # LOOP ANALYSIS (why this cannot chase its own tail):
 # - The act pushes the reconciled head with this run's
@@ -141,7 +145,7 @@ jobs:
 
       - name: Install the watcher machinery from the published build
         run: |
-          python -m pip install --quiet gameright==0.3.3
+          python -m pip install --quiet gameright==0.3.4
           # The install proof names the family and touches
           # no state: a state read here would print the
           # pre-restore file (always empty at this point in
