@@ -5243,12 +5243,18 @@
   },
  {
     "path": "packages/gameright-signal/tests/test_movement_suite.py",
-    "bytes": 21103,
+    "bytes": 22949,
     "raises": [
       {
         "from": null,
         "to": 21103,
         "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
+      },
+      {
+        "from": 21103,
+        "to": 22949,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
         "issue": "#952"
       }
     ]
@@ -5261,6 +5267,18 @@
         "from": null,
         "to": 17255,
         "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/tests/test_setup_publish.py",
+    "bytes": 10839,
+    "raises": [
+      {
+        "from": null,
+        "to": 10839,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
         "issue": "#952"
       }
     ]

@@ -24,15 +24,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.core import cli  # noqa: E402
+import unittest
+import tempfile
 
 R = "ViraXVespa/GameRight"
-
 
 def _run(argv: list[str], log_root: Path) -> tuple[int, str]:
     stream = io.StringIO()
     code = cli.main(argv, stream=stream, log_root=log_root)
     return code, stream.getvalue()
-
 
 def _token_from_output(out: str, agent: str) -> str:
     for line in out.splitlines():
@@ -40,83 +40,93 @@ def _token_from_output(out: str, agent: str) -> str:
             return line.split(":", 1)[1].strip()
     raise AssertionError(f"no token line for {agent} in CLI output")
 
-
 def _free_port() -> int:
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         return sock.getsockname()[1]
 
 
-def test_signal_group_end_to_end_via_cli(tmp_path):
-    logs = tmp_path / "_logs"
-    code, out = _run(["signal", "about"], logs)
-    assert code == 0 and "signal" in out
+class CliDispatchTests(unittest.TestCase):
+    """The suite in unittest form — CI's suites run unittest
+    discovery in a plain interpreter, the house's standing form."""
 
-    code, out = _run(["signal", "setup"], logs)
-    assert code == 0 and "RESULT INFO" in out and "steps=5" in out
+    def setUp(self):
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self.tmp_path = Path(self._tmpdir.name)
 
-    root = tmp_path / "deployment"
-    code, out = _run(
-        ["signal", "setup", "--root", str(root), "--repos", R,
-         "--agents", "orchestrator,demo"],
-        logs,
-    )
-    assert code == 0 and "RESULT PASS" in out
-    token = _token_from_output(out, "orchestrator")
+    def tearDown(self):
+        self._tmpdir.cleanup()
 
-    code, out = _run(["signal", "token", "list", "--deployment", str(root)], logs)
-    assert code == 0 and "orchestrator" in out and "demo" in out
-    code, out = _run(
-        ["signal", "token", "issue", "--deployment", str(root), "--agent", "page"], logs)
-    assert code == 0 and "shown once" in out
+    def test_signal_group_end_to_end_via_cli(self):
+        logs = self.tmp_path / "_logs"
+        code, out = _run(["signal", "about"], logs)
+        assert code == 0 and "signal" in out
 
-    # Serve through the CLI in a thread (it is a server; the
-    # thread is the test's, the port a free one it picked).
-    port = _free_port()
-    serve_thread = threading.Thread(
-        target=_run,
-        args=(["signal", "serve", "--journal", str(root / "journal.db"),
-               "--tokens", str(root / "tokens.json"), "--port", str(port)], logs),
-        daemon=True,
-    )
-    serve_thread.start()
-    base = f"http://127.0.0.1:{port}"
-    deadline = time.time() + 15
-    while True:
-        try:
-            with urllib.request.urlopen(base + "/health", timeout=2) as response:
-                health = json.loads(response.read().decode("utf-8"))
-            break
-        except Exception:
-            if time.time() > deadline:
-                raise AssertionError("signal serve did not come up on its port")
-            time.sleep(0.1)
-    assert health == {"events": 1, "chain_ok": True}
+        code, out = _run(["signal", "setup"], logs)
+        assert code == 0 and "RESULT INFO" in out and "steps=5" in out
 
-    code, out = _run(
-        ["signal", "publish", "worker.started", "--summary", "started via the CLI",
-         "--url", base, "--token", token],
-        logs,
-    )
-    assert code == 0 and "published at seq 2" in out
+        root = self.tmp_path / "deployment"
+        code, out = _run(
+            ["signal", "setup", "--root", str(root), "--repos", R,
+             "--agents", "orchestrator,demo"],
+            logs,
+        )
+        assert code == 0 and "RESULT PASS" in out
+        token = _token_from_output(out, "orchestrator")
 
-    code, out = _run(
-        ["signal", "publish", "worker.finished", "--summary", "finished via the CLI",
-         "--journal", str(root / "journal.db")],
-        logs,
-    )
-    assert code == 0 and "journaled at seq 3" in out
+        code, out = _run(["signal", "token", "list", "--deployment", str(root)], logs)
+        assert code == 0 and "orchestrator" in out and "demo" in out
+        code, out = _run(
+            ["signal", "token", "issue", "--deployment", str(root), "--agent", "page"], logs)
+        assert code == 0 and "shown once" in out
 
-    code, out = _run(["signal", "tail", "--deployment", str(root)], logs)
-    assert code == 0 and "chain verifies: True" in out and "worker.started" in out
+        # Serve through the CLI in a thread (it is a server; the
+        # thread is the test's, the port a free one it picked).
+        port = _free_port()
+        serve_thread = threading.Thread(
+            target=_run,
+            args=(["signal", "serve", "--journal", str(root / "journal.db"),
+                   "--tokens", str(root / "tokens.json"), "--port", str(port)], logs),
+            daemon=True,
+        )
+        serve_thread.start()
+        base = f"http://127.0.0.1:{port}"
+        deadline = time.time() + 15
+        while True:
+            try:
+                with urllib.request.urlopen(base + "/health", timeout=2) as response:
+                    health = json.loads(response.read().decode("utf-8"))
+                break
+            except Exception:
+                if time.time() > deadline:
+                    raise AssertionError("signal serve did not come up on its port")
+                time.sleep(0.1)
+        assert health == {"events": 1, "chain_ok": True}
 
-    code, out = _run(["signal", "metrics", "--deployment", str(root)], logs)
-    assert code == 0 and "RESULT PASS" in out
+        code, out = _run(
+            ["signal", "publish", "worker.started", "--summary", "started via the CLI",
+             "--url", base, "--token", token],
+            logs,
+        )
+        assert code == 0 and "published at seq 2" in out
 
-    code, out = _run(["signal", "handover", "--journal", str(root / "journal.db")], logs)
-    assert code == 0 and "RESULT PASS" in out
+        code, out = _run(
+            ["signal", "publish", "worker.finished", "--summary", "finished via the CLI",
+             "--journal", str(root / "journal.db")],
+            logs,
+        )
+        assert code == 0 and "journaled at seq 3" in out
 
-    # The census refuses plainly when no repos are named (its live
-    # path is the fixture suites' ground, not this offline run's).
-    code, out = _run(["signal", "census"], logs)
-    assert code != 0 and "name the repos" in out
+        code, out = _run(["signal", "tail", "--deployment", str(root)], logs)
+        assert code == 0 and "chain verifies: True" in out and "worker.started" in out
+
+        code, out = _run(["signal", "metrics", "--deployment", str(root)], logs)
+        assert code == 0 and "RESULT PASS" in out
+
+        code, out = _run(["signal", "handover", "--journal", str(root / "journal.db")], logs)
+        assert code == 0 and "RESULT PASS" in out
+
+        # The census refuses plainly when no repos are named (its live
+        # path is the fixture suites' ground, not this offline run's).
+        code, out = _run(["signal", "census"], logs)
+        assert code != 0 and "name the repos" in out
