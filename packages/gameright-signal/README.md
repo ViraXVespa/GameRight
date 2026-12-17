@@ -69,9 +69,7 @@ the JSONL store's append, which must re-read the tail to extend the
 hash chain safely across processes, grows with the file and is
 already ~46× slower at the median and ~540× at p95 at only 5,000
 events — and its tail reads (the router's steady diet) are ~10×
-faster. Cross-process safety under concurrent ingress comes from
-the engine's write serialization rather than file-lock choreography.
-JSONL remains the journal's export and interchange form
+faster. JSONL remains the journal's export and interchange form
 (`gameright signal tail` reads either store; the JSONL store class
 ships for deployments that want a text file and accept its append
 curve).
@@ -87,6 +85,74 @@ agnostic by design: the house deployment reaches the endpoint
 through a Tailscale Funnel (the route the plan names sufficient);
 a hosted deployment fronts the same endpoint its own way. Tokens
 are revocable per agent without disturbing any other ingress.
+
+**Confirming measurement (GR #969, Tranche 3)** — the settlement
+re-measured with the adapters' real event shapes (envelopes of
+471–728 canonical bytes, derived by the GitHub deriver, the queue
+differ, and the runtime adapter) at plateaus of 5,000 / 30,000 /
+100,000 events (300/day denominated), on the house VM (harness:
+`tests/measure_s13_settlement.py`; full record on #969 and the
+settlement record on #952):
+
+- **The store confirms.** SQLite's append stays flat in the
+  journal's size (p95 50.1 ms at 5,000 events, 88.9 ms at 100,000 —
+  inside the denominated 10x band); tail-100 reads stand at
+  3–7 ms at every plateau; the chain verifies at every plateau;
+  and the journal survived its writer being killed mid-append at
+  94,057 events with its chain intact and nothing lost. The
+  absolute append latencies are fsync-bound and host-variable —
+  this run's disk charged tens of milliseconds per commit where
+  the first act's table above caught a fair-disk day (0.061 ms);
+  both are this VM, and at house volume (hundreds of events a
+  day) either is orders of magnitude inside the need. What the
+  settlement turns on is the curve, and the curve is flat.
+- **JSONL's rejection confirms, harder.** Its append re-reads
+  and re-parses the whole file per append: block p50 rose from
+  44.7 ms (events 0-5,000) to 135.2 ms (events 5,000-9,500) and
+  was still climbing when the denominated 900 s wall cap stopped
+  the run at 9,500 appends, short of its 30,000 target. Its
+  reads at small scale are genuinely good; the append curve is
+  the store question, and it decides.
+- **One defect stands against the store (GR #983).** The hash
+  chain is single-instance: `append` chains over the journal
+  instance's own last-chain snapshot, so two *processes*
+  appending to one journal file interleave rows whose links do
+  not chain, and `verify()` reports the intact history as
+  altered — while inserts and dedupe across the processes are
+  exactly right (the engine does serialize the writes; it does
+  not serialize the chain). The first act's cross-process
+  sentence is corrected by this record. The deployment rule
+  until the cure lands: **one writer process per journal** —
+  which is the publish endpoint's shape as built, and in that
+  shape the chain holds, as every plateau above shows.
+- **The authentication confirms as built and as attacked.**
+  Every denominated attack case landed on its expected outcome:
+  no token, a wrong token, a revoked token (revocation takes
+  effect on endpoint reload — the endpoint loads its token
+  store once at startup), an ingress-spoof attempt (the stored
+  event carries the token's agent, never the claimed name), a
+  malformed event, and the webhook door without / with a wrong /
+  with a correct HMAC signature; duplicate publishes resolve
+  idempotently; the token file at rest holds hashes only, mode
+  0600.
+- **Live reads (the Author's requirement, 2026-12-17; the demo
+  page's contract, GR #962).** The store serves live reads:
+  measured through a prototype serving read bound to the demo
+  page's contract — a public `GET` returning the
+  `signaling-journal/1` feed shape with `served_at` stamped at
+  serve time, CORS-open to the Pages origin, read from the same
+  journal the endpoint writes — publish-to-visible latency over
+  50 trials stood at p50 0.194 s / p95 0.383 s against a
+  denominated 10 s bar, and a 24 h serve window (301 events,
+  ~188 KB at house rate) built in ~190 ms by the tail-window
+  read at a year's volume. The endpoint as built does not yet
+  expose that route (its `/tail` is the router's token-gated
+  pull in a different shape): **the serving route is the
+  settlement's named remainder**, its shape denominated by
+  #962's contract, its serve window denominated at 24 h and its
+  read shape as the tail-window build by this measurement. The
+  literal serving URL is deployment setup (the Funnel route),
+  shadow-run work.
 
 ## The GPU queue adapter (Beat 2, tranche 2)
 
