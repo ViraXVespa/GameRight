@@ -407,6 +407,11 @@ ACCESS: dict[str, object] = {
     # direction for a read-only default.
     "sweep about": "read",
     "sweep surface": "write",
+    # retire-verify reads everything it judges and writes
+    # nothing to a candidate's working tree, but its origin
+    # ref fetch updates the candidate repo's refs — a write,
+    # as with surface; --no-fetch stands the fetch down.
+    "sweep retire-verify": "write",
     # signal — the movement-signaling module: the reads (about,
     # tail, census, metrics, handover) resolve live or read the
     # journal and write nothing; setup lays down a deployment,

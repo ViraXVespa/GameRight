@@ -535,7 +535,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 108583,
+    "bytes": 110458,
     "raises": [
       {
         "from": 35011,
@@ -878,6 +878,12 @@
         "to": 108583,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 108583,
+        "to": 110458,
+        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section",
+        "issue": "#1047"
       }
     ]
   },
@@ -1087,7 +1093,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 39097,
+    "bytes": 39371,
     "raises": [
       {
         "from": 31698,
@@ -1370,6 +1376,12 @@
         "to": 39097,
         "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
         "issue": "#952"
+      },
+      {
+        "from": 39097,
+        "to": 39371,
+        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section",
+        "issue": "#1047"
       }
     ]
   },
@@ -2811,7 +2823,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 13989,
+    "bytes": 14035,
     "raises": [
       {
         "from": 12127,
@@ -2998,6 +3010,12 @@
         "to": 13989,
         "reason": "the board-organization actors: the statusissuesort module, its witnesses, and the three commands' registry growth (issue #841)",
         "issue": "#841"
+      },
+      {
+        "from": 13989,
+        "to": 14035,
+        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section",
+        "issue": "#1047"
       }
     ]
   },
@@ -3866,6 +3884,18 @@
  {
     "path": "packages/gameright-core/tests/test_statusverify.py",
     "bytes": 14553
+  },
+ {
+    "path": "packages/gameright-core/tests/test_sweepretire.py",
+    "bytes": 14945,
+    "raises": [
+      {
+        "from": null,
+        "to": 14945,
+        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section",
+        "issue": "#1047"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/tests/test_watch.py",
@@ -5893,7 +5923,7 @@
   },
  {
     "component": "core",
-    "bytes": 4258187,
+    "bytes": 4301651,
     "raises": [
       {
         "from": null,
@@ -6014,6 +6044,12 @@
         "to": 4258187,
         "reason": "the #946 witness loop's W3 find: the CLI's console streams denominated UTF-8 at the entry, with its hostile-code-page witness",
         "issue": "#946"
+      },
+      {
+        "from": 4258187,
+        "to": 4301651,
+        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section",
+        "issue": "#1047"
       }
     ]
   },

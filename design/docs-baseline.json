@@ -1241,7 +1241,7 @@
   },
  {
     "component": "guides",
-    "bytes": 647126,
+    "bytes": 650013,
     "raises": [
       {
         "from": null,
@@ -1326,6 +1326,12 @@
         "to": 647126,
         "reason": "The worker's face and the board's top and bottom (issue #951): the label field through the envelope, sources and adapters; the page's rework in the generator (the bottom strip, the worker face, d3-hierarchy layout) with its vendored library; the vocabulary documentation's label paragraph",
         "issue": "#951"
+      },
+      {
+        "from": 647126,
+        "to": 650013,
+        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section",
+        "issue": "#1047"
       }
     ]
   },
