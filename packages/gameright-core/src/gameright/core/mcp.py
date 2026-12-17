@@ -288,7 +288,10 @@ ACCESS: dict[str, object] = {
     # batch's skeleton to the caller's output, and
     # writes nothing either. The gates-check run reads
     # the approval-gates registry it is pointed at, and
-    # writes nothing either. The rows-check run reads
+    # writes nothing either. The figures-check run reads
+    # the record files it is handed — the sources and,
+    # when named, the claims file — and writes nothing
+    # either. The rows-check run reads
     # the boards and their code-maps, and writes
     # nothing either. The dispatch run renders one
     # entry's brief to the caller's output and writes
@@ -347,6 +350,7 @@ ACCESS: dict[str, object] = {
     "status dispatch": "read",
     "status dispatch-check": "read",
     "status gates-check": "read",
+    "status figures-check": "read",
     "status lag-check": "read",
     "status landing-check": "write",  # executes declared commands; dispatch refuses it outright
     "status signal": "read",
