@@ -144,9 +144,11 @@ WARN_BASELINE_REL = "design/warnscan-baseline.json"
 TASKS_REL = "design/tasks"
 
 # Punch items printed per job before the count of the rest. The
-# stdout budget is 30 lines; the header, the wake line and the
-# next-job block take six, so three items a job keeps even a
-# five-job table with work everywhere inside it.
+# stdout budget is 32 lines (the contract's, raised from 30 by
+# the claims-sweep pair's about entry, issue #837); the header,
+# the wake line and the next-job block take six, so three items
+# a job keeps even a five-job table with work everywhere inside
+# it.
 ITEMS_SHOWN = 3
 
 _FENCE_RE = re.compile(r"```[^\n]*\n(.*?)```", re.S)

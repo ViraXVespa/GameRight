@@ -997,7 +997,7 @@ def about_lines() -> list[str]:
     key explained in one line. The schema lives here, beside the
     parser that accepts it — the CLI surface an adopter meets
     first must show the shape, not just name the file (#170).
-    The block is sized to the contract's stdout budget (30 lines
+    The block is sized to the contract's stdout budget (32 lines
     for the whole about output); the tests pin that it fits, so
     an addition that would silently truncate fails there first.
     The separator line after the example is the line the
@@ -1320,6 +1320,22 @@ def about_lines() -> list[str]:
     landing-check, orient, scripture-check,
     verify-check, rows-check, signal, claims-
     check and mechanism-check).
+    The lines and bytes ``claims-sweep``'s and
+    ``claims-event``'s entries cost (issue #837) are
+    paid from the entries' own compressed helps (the
+    manual carries the sweep's full account) and —
+    every fold this ledger records standing spent,
+    the example at its two-line floor and every key's
+    explanation riding the one ``requesters`` line —
+    from the contract's budget itself:
+    ``DEFAULT_MAX_LINES`` rises 30 to 32 and
+    ``DEFAULT_MAX_BYTES`` 8192 to 9216 in
+    gameright.core.contract, by exactly the two
+    entries' weight, and the pins that copied the
+    budget's numbers (the closure-sweep and
+    scripture-check families' literals, the look
+    context test's) move with it, named in their own
+    comments.
     The budget is spent deliberately, never silently."""
     return [
         *CONFIG_EXAMPLE.splitlines(),
