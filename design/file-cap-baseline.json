@@ -1,713 +1,5 @@
 [
  {
-    "path": "packages/gameright-core/build/lib/gameright/core/agentroutes.py",
-    "bytes": 10797,
-    "raises": [
-      {
-        "from": null,
-        "to": 10797,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/changelog.py",
-    "bytes": 93692,
-    "raises": [
-      {
-        "from": null,
-        "to": 93692,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/changelogland.py",
-    "bytes": 11392,
-    "raises": [
-      {
-        "from": null,
-        "to": 11392,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/changelogpool.py",
-    "bytes": 16907,
-    "raises": [
-      {
-        "from": null,
-        "to": 16907,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/cideviations.py",
-    "bytes": 19483,
-    "raises": [
-      {
-        "from": null,
-        "to": 19483,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/ciform.py",
-    "bytes": 14470,
-    "raises": [
-      {
-        "from": null,
-        "to": 14470,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/ciprovision.py",
-    "bytes": 15394,
-    "raises": [
-      {
-        "from": null,
-        "to": 15394,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/cisetup.py",
-    "bytes": 116800,
-    "raises": [
-      {
-        "from": null,
-        "to": 116800,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/cisteps.py",
-    "bytes": 13297,
-    "raises": [
-      {
-        "from": null,
-        "to": 13297,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/ciworkflow.py",
-    "bytes": 61400,
-    "raises": [
-      {
-        "from": null,
-        "to": 61400,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/definitions.py",
-    "bytes": 108583,
-    "raises": [
-      {
-        "from": null,
-        "to": 108583,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/deps.py",
-    "bytes": 26534,
-    "raises": [
-      {
-        "from": null,
-        "to": 26534,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/flowcheck.py",
-    "bytes": 50959,
-    "raises": [
-      {
-        "from": null,
-        "to": 50959,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/flowprove.py",
-    "bytes": 43957,
-    "raises": [
-      {
-        "from": null,
-        "to": 43957,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/flowreview.py",
-    "bytes": 33462,
-    "raises": [
-      {
-        "from": null,
-        "to": 33462,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/flowrun.py",
-    "bytes": 41791,
-    "raises": [
-      {
-        "from": null,
-        "to": 41791,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/flowsteps.py",
-    "bytes": 44022,
-    "raises": [
-      {
-        "from": null,
-        "to": 44022,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/flowstops.py",
-    "bytes": 18698,
-    "raises": [
-      {
-        "from": null,
-        "to": 18698,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/found.py",
-    "bytes": 71541,
-    "raises": [
-      {
-        "from": null,
-        "to": 71541,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/generate.py",
-    "bytes": 25497,
-    "raises": [
-      {
-        "from": null,
-        "to": 25497,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/mcp.py",
-    "bytes": 38424,
-    "raises": [
-      {
-        "from": null,
-        "to": 38424,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/mergeregen.py",
-    "bytes": 31866,
-    "raises": [
-      {
-        "from": null,
-        "to": 31866,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/outputstore.py",
-    "bytes": 11044,
-    "raises": [
-      {
-        "from": null,
-        "to": 11044,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/routedecl.py",
-    "bytes": 11431,
-    "raises": [
-      {
-        "from": null,
-        "to": 11431,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/routedrift.py",
-    "bytes": 15104,
-    "raises": [
-      {
-        "from": null,
-        "to": 15104,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/routegen.py",
-    "bytes": 41589,
-    "raises": [
-      {
-        "from": null,
-        "to": 41589,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/rulings.py",
-    "bytes": 15883,
-    "raises": [
-      {
-        "from": null,
-        "to": 15883,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/scenarioprofile.py",
-    "bytes": 14298,
-    "raises": [
-      {
-        "from": null,
-        "to": 14298,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/session.py",
-    "bytes": 15090,
-    "raises": [
-      {
-        "from": null,
-        "to": 15090,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/setupproof.py",
-    "bytes": 31222,
-    "raises": [
-      {
-        "from": null,
-        "to": 31222,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/skillpacks.py",
-    "bytes": 14868,
-    "raises": [
-      {
-        "from": null,
-        "to": 14868,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/skills.py",
-    "bytes": 20511,
-    "raises": [
-      {
-        "from": null,
-        "to": 20511,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/starter.py",
-    "bytes": 153366,
-    "raises": [
-      {
-        "from": null,
-        "to": 153366,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusactive.py",
-    "bytes": 23910,
-    "raises": [
-      {
-        "from": null,
-        "to": 23910,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusbullets.py",
-    "bytes": 23116,
-    "raises": [
-      {
-        "from": null,
-        "to": 23116,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusclaims.py",
-    "bytes": 40485,
-    "raises": [
-      {
-        "from": null,
-        "to": 40485,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusclaimssweep.py",
-    "bytes": 32188,
-    "raises": [
-      {
-        "from": null,
-        "to": 32188,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusdecisions.py",
-    "bytes": 56803,
-    "raises": [
-      {
-        "from": null,
-        "to": 56803,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusdispatch.py",
-    "bytes": 37889,
-    "raises": [
-      {
-        "from": null,
-        "to": 37889,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusgates.py",
-    "bytes": 19976,
-    "raises": [
-      {
-        "from": null,
-        "to": 19976,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusgauges.py",
-    "bytes": 33479,
-    "raises": [
-      {
-        "from": null,
-        "to": 33479,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusissuesort.py",
-    "bytes": 53654,
-    "raises": [
-      {
-        "from": null,
-        "to": 53654,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statuslanding.py",
-    "bytes": 45463,
-    "raises": [
-      {
-        "from": null,
-        "to": 45463,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusmechanism.py",
-    "bytes": 37684,
-    "raises": [
-      {
-        "from": null,
-        "to": 37684,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusorient.py",
-    "bytes": 29150,
-    "raises": [
-      {
-        "from": null,
-        "to": 29150,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statuspacket.py",
-    "bytes": 145330,
-    "raises": [
-      {
-        "from": null,
-        "to": 145330,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusprjudge.py",
-    "bytes": 13337,
-    "raises": [
-      {
-        "from": null,
-        "to": 13337,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusprsweep.py",
-    "bytes": 28564,
-    "raises": [
-      {
-        "from": null,
-        "to": 28564,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusprverdict.py",
-    "bytes": 16518,
-    "raises": [
-      {
-        "from": null,
-        "to": 16518,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusreceipts.py",
-    "bytes": 25535,
-    "raises": [
-      {
-        "from": null,
-        "to": 25535,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusreport.py",
-    "bytes": 22570,
-    "raises": [
-      {
-        "from": null,
-        "to": 22570,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusrows.py",
-    "bytes": 25732,
-    "raises": [
-      {
-        "from": null,
-        "to": 25732,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusscripture.py",
-    "bytes": 31693,
-    "raises": [
-      {
-        "from": null,
-        "to": 31693,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statussignal.py",
-    "bytes": 13251,
-    "raises": [
-      {
-        "from": null,
-        "to": 13251,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusverify.py",
-    "bytes": 26214,
-    "raises": [
-      {
-        "from": null,
-        "to": 26214,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/watch.py",
-    "bytes": 10245,
-    "raises": [
-      {
-        "from": null,
-        "to": 10245,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/watchact.py",
-    "bytes": 75677,
-    "raises": [
-      {
-        "from": null,
-        "to": 75677,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/watchqueue.py",
-    "bytes": 21410,
-    "raises": [
-      {
-        "from": null,
-        "to": 21410,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/watchverdict.py",
-    "bytes": 26453,
-    "raises": [
-      {
-        "from": null,
-        "to": 26453,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      }
-    ]
-  },
- {
     "path": "packages/gameright-core/src/gameright/core/agentroutes.py",
     "bytes": 10797,
     "raises": [
@@ -2076,8 +1368,8 @@
       {
         "from": 11431,
         "to": 15707,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the declaration reader gains the skills fact — the placement record, its validation in plain words, and the fact's place in the profile grammar beside the operator fact",
+        "issue": "#947"
       }
     ]
   },
@@ -2100,8 +1392,8 @@
       {
         "from": 15104,
         "to": 16496,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the drift read judges placed skills — a stale or edited placement as drifted, a missing one by name, a removed profile's placements as leftovers",
+        "issue": "#947"
       }
     ]
   },
@@ -2124,8 +1416,8 @@
       {
         "from": 41589,
         "to": 44127,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the shipped examples gain skills placements and the claude profile, the declaration writer renders the skills fact, and the profile setup doc gains the placed-skills section",
+        "issue": "#947"
       }
     ]
   },
@@ -2339,12 +1631,12 @@
       },
       {
         "from": 150221,
-        "to": 154718,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
+        "to": 150934,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the starter's rendered set gains the profiles' placed skills, and a placement conflict fails the lay-down naming the profiles and the path",
+        "issue": "#947"
       },
       {
-        "from": 154718,
+        "from": 150934,
         "to": 155431,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
@@ -3773,12 +3065,6 @@
     "raises": [
       {
         "from": null,
-        "to": 10694,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      },
-      {
-        "from": 10694,
         "to": 10698,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
@@ -3786,23 +3072,23 @@
     ]
   },
  {
-    "path": "packages/gameright-core/tests/test_routedrift.py",
-    "bytes": 16324,
-    "raises": [
-      {
-        "from": null,
-        "to": 15667,
-        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
-        "issue": "#557"
-      },
+  "path": "packages/gameright-core/tests/test_routedrift.py",
+  "bytes": 16324,
+  "raises": [
+   {
+    "from": null,
+    "to": 15667,
+    "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+    "issue": "#557"
+   },
       {
         "from": 15667,
         "to": 16324,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the drift pins move with the placements — a clean tree's current count and a removed profile's leftover count now include its placed skills",
+        "issue": "#947"
       }
-    ]
-  },
+  ]
+ },
  {
     "path": "packages/gameright-core/tests/test_rulings.py",
     "bytes": 12464,
@@ -3827,12 +3113,6 @@
       },
       {
         "from": 16438,
-        "to": 20348,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      },
-      {
-        "from": 20348,
         "to": 20375,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
@@ -3894,8 +3174,8 @@
       {
         "from": null,
         "to": 12438,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the placement suite — the declaration's parse and refusals, the rendering and its route-variant forms, the starter's lay-down, and the drift read of placed skills",
+        "issue": "#947"
       }
     ]
   },
@@ -5993,7 +5273,7 @@
   },
  {
     "component": "core",
-    "bytes": 6700275,
+    "bytes": 4226348,
     "raises": [
       {
         "from": null,
@@ -6039,13 +5319,13 @@
       },
       {
         "from": 4144202,
-        "to": 6666967,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
+        "to": 4177479,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the placement build's core growth \u2014 the new skillplace module and its suite, the skills fact, the generation and lay-down wiring, and the drift read's placement surfaces",
+        "issue": "#947"
       },
       {
-        "from": 6666967,
-        "to": 6700275,
+        "from": 4177479,
+        "to": 4226348,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
       }
