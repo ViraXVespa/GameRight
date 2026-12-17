@@ -123,7 +123,7 @@ from .changelogpool import (
     parse_version,
     read_mode,
 )
-from .found import _git, _root
+from .found import _git, _root, git_stand_down
 
 
 # The version-heading shapes derivation recognizes in a CHANGELOG.md:
@@ -1893,6 +1893,22 @@ def changelog(ctx) -> tuple[str, dict]:
             ctx.out.line(f"assemble failed: {exc}")
             return "FAIL", {"action": "assemble"}
         ctx.out.extend(section.rstrip().splitlines())
+        if _repo_slug(root) is None:
+            origin_url = _git_text(root, "remote", "get-url", "origin")
+            if origin_url:
+                # The absent compare links are stated, never
+                # silent (issue #944, from #945's census): the
+                # slug derivation reads a github.com origin
+                # only, so any other host's changelog stands
+                # with bracketed headings and no links — and
+                # says so here, on the assembling run's face.
+                ctx.out.line(
+                    "compare links: none written — the tree's "
+                    f"origin ({origin_url.strip()}) is not a "
+                    "github.com remote, and compare links are a "
+                    "GitHub form; the bracketed headings stand "
+                    "without them."
+                )
         if dry_run:
             ctx.out.line("(dry run — nothing written)")
         else:
@@ -1913,6 +1929,17 @@ def changelog(ctx) -> tuple[str, dict]:
         # and this branch is its surface: base ref required (the
         # assignment is only as sound as the live chain it reads),
         # steps printed as they were committed, dry run previewed.
+        # Under the none posture it stands down by name (issue
+        # #944): the landing reads the chain through git, and
+        # there is no chain to read.
+        down = git_stand_down(
+            root, "The changelog landing",
+            "the assignment of entry numbers from the chain at "
+            "the base ref",
+        )
+        if down is not None:
+            ctx.out.extend(down.lines)
+            return down.status, {"action": "land", **down.fields}
         from .changelogland import land
 
         base_ref_arg = getattr(ctx.args, "base_ref", None)

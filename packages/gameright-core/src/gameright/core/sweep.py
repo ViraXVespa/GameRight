@@ -42,7 +42,7 @@ import json
 from pathlib import Path
 
 from . import sweepapi, sweepcore, sweepcut, sweepgrep
-from .found import _gh_on_path
+from .found import _gh_on_path, github_stand_down, read_only_stand_down
 
 
 def _log_record(log, record: dict) -> None:
@@ -59,6 +59,20 @@ def surface(ctx) -> tuple[str, dict]:
     want_history = bool(getattr(ctx.args, "history", False))
     clone_arg = str(getattr(ctx.args, "clone", "") or "").strip()
     log_arg = str(getattr(ctx.args, "log", "") or "").strip()
+
+    for gate in (
+        github_stand_down(
+            Path.cwd(), "The surface sweep",
+            "the sweep of the repo's surface through the GitHub API",
+        ),
+        read_only_stand_down(
+            Path.cwd(), "The surface sweep", "its filings on the board",
+        ) if not dry_run else None,
+    ):
+        if gate is not None:
+            for line in gate.lines:
+                ctx.out.line(line)
+            return gate.status, dict(gate.fields)
 
     def refuse(message: str, error: str) -> tuple[str, dict]:
         ctx.out.line(f"sweep surface: {message}")

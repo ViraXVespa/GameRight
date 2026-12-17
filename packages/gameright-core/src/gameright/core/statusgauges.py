@@ -92,7 +92,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import reachability, statuspacket
+from . import reachability, scenarioprofile, statuspacket
 from .found import Found, _git, _root
 from .statuspacket import (
     CONFIG_REL,
@@ -542,20 +542,37 @@ def section_for_packet(
         gauges.append(gauge_entry(repo, roadmap, badge, state, detail))
     checkouts: list[dict] = []
     remotes: dict[str, tuple[str | None, str | None, str]] = {}
+    posture, _posture_problem = scenarioprofile.recorded_posture(root)
     for repo in watch.repos:
         raw = config.checkouts.get(repo)
+        if raw is None and statuspacket.is_path_entry(repo):
+            # A path entry's checkout is the path itself
+            # (issue #944): its local gauges read there.
+            raw = repo
         if raw is None:
             continue
         # The remote head is read only for a checkout that
         # can stand against it — a git checkout. A missing
         # or unversioned path is named from the filesystem
-        # alone, and no GitHub call is spent on it.
+        # alone, and no GitHub call is spent on it. Under a
+        # non-GitHub source-control posture (issue #944) no
+        # GitHub read stands against the checkout at all:
+        # the comparison reads unmeasured-by-posture, in
+        # the same words as any unread remote.
         path = _resolve_checkout(root, raw)
         remote: tuple[str | None, str | None, str] = (None, None, "")
         if path.is_dir() and (path / ".git").exists():
-            if repo not in remotes:
-                remotes[repo] = _remote_head(repo)
-            remote = remotes[repo]
+            if posture.source_control != "github":
+                remote = (None, None, (
+                    "the tree's source-control posture is "
+                    f"{posture.source_control} (recorded in "
+                    "SETUP_NOTES.md), so no GitHub read stands "
+                    "against the checkout"
+                ))
+            else:
+                if repo not in remotes:
+                    remotes[repo] = _remote_head(repo)
+                remote = remotes[repo]
         checkouts.append(checkout_state(root, repo, raw, remote))
     return compute_section(gauges, checkouts, moment)
 
@@ -758,7 +775,29 @@ def run_gauges_check(
         ), None
     sections: list[dict] = []
     roadmap_failed: list[str] = []
+    posture, _posture_problem = scenarioprofile.recorded_posture(root)
+    posture_line = None
+    if posture.source_control != "github":
+        posture_line = (
+            "posture: this tree's source-control posture is "
+            f"{posture.source_control} (recorded in SETUP_NOTES.md), "
+            "so the GitHub-derived gauges read unmeasured-by-posture "
+            "and the checkout gauges read from the filesystem alone "
+            "(issue #944)."
+        )
     for repo in watch.repos:
+        if posture.source_control != "github":
+            sections.append({
+                "repo": repo,
+                "read": "posture",
+                "problem": (
+                    "the tree's source-control posture is "
+                    f"{posture.source_control} (recorded in "
+                    "SETUP_NOTES.md), so the repo's board is not "
+                    "read from GitHub (issue #944)"
+                ),
+            })
+            continue
         read_section, problem, issue_states = statuspacket._read_repo(
             repo, None
         )
@@ -788,6 +827,8 @@ def run_gauges_check(
         f"{counts['checkouts_named']} configured "
         "checkout(s) named)",
     ]
+    if posture_line is not None:
+        lines.insert(0, posture_line)
     lines.extend(section_lines(section))
     lines.append(f"provenance: {section['provenance']}.")
     status = (

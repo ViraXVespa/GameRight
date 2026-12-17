@@ -51,6 +51,7 @@ from gameright.core.skills import (
     SkillError,
     load_store,
     operator_text,
+    posture_heading,
     resolve_form,
 )
 
@@ -217,6 +218,9 @@ def pack_skills(ctx, pack_name: str) -> tuple[str, dict]:
     except SkillError as exc:
         ctx.out.line(f"The pack does not load: {exc}")
         return "FAIL", {"error": "pack-unloadable", "pack": pack.name}
+    from gameright.core.found import _root
+
+    ctx.out.extend(posture_heading(assembled.base.name, _root(ctx)))
     if human:
         # The operator rendering of the assembled text (issue
         # #950): the same generated preface and substitutions

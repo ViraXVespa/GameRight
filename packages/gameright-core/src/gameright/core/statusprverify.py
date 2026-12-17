@@ -200,6 +200,17 @@ def pr_verify(ctx) -> tuple[str, dict]:
         ctx.out.line(f"PR verify refused: {problem}. No verdict was derived.")
         return "FAIL", {"state": "refused", "error": "bad-read"}
     found = judge(checks_payload, pr_payload, issue_payload)
+    from . import scenarioprofile
+
+    posture, posture_problem = scenarioprofile.recorded_posture(Path.cwd())
+    if posture_problem is None and posture.source_control != "github":
+        ctx.out.line(
+            "posture: this tree's source-control posture is "
+            f"{posture.source_control} (recorded in SETUP_NOTES.md); "
+            "the verdict judges the saved read handed to it — the "
+            "sweep that produces such a read stands down under this "
+            "posture (issue #944)."
+        )
     for line in found.lines:
         ctx.out.line(line)
     return found.status, dict(found.fields)

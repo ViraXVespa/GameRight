@@ -317,7 +317,9 @@ class _Plan:
                  routes: list[Route] | None = None,
                  profiles: list[Profile] | None = None,
                  scenario: str | None = None,
-                 engine: str | None = None):
+                 engine: str | None = None,
+                 posture: scenarioprofile.Posture = scenarioprofile.DEFAULT_POSTURE,
+                 posture_named: bool = False):
         self.topic = topic
         self.surfaces = surfaces
         self.code_roots = code_roots
@@ -339,6 +341,13 @@ class _Plan:
         # record existed. The fact renders into the notes
         # frame only; it drives no defaults.
         self.engine = engine
+        # The effective posture (issue #944): the run's
+        # named states where named, else the tree's recorded
+        # posture; posture_named says the run named at least
+        # one of the two keys, which is what makes the run a
+        # posture-recording (or posture-changing) act.
+        self.posture = posture
+        self.posture_named = posture_named
         # Route-family files already standing in the tree that
         # this declaration does not render (issue #557 S2):
         # build_starter fills this in before the index renders,
@@ -1044,12 +1053,6 @@ def _setup_notes(plan: _Plan) -> str:
             "under \"Scenario\" below is the data the tools "
             "read back)."
         )
-        scenario_section = (
-            "\n## Scenario\n\n"
-            + scenarioprofile.render_block(
-                plan.scenario, date.today().isoformat())
-            + "\n"
-        )
         if plan.scenario == "solo":
             skipped_block = """- The coordination layer, by the solo profile's shape:
   no status-packet discipline, no claims or decisions
@@ -1059,6 +1062,23 @@ def _setup_notes(plan: _Plan) -> str:
   workers checked has nothing to check. A recorded skip,
   not an omission: if the repo's shape changes, re-run the
   starter naming `--scenario shared`."""
+    if plan.posture_named:
+        scenario_line += (
+            f"\n- Posture: source control "
+            f"`{plan.posture.source_control}`, read-only "
+            f"{'on' if plan.posture.read_only else 'off'} "
+            "(issue #944; the machine-kept block under "
+            "\"Scenario\" below is the data the governed "
+            "surfaces read back)."
+        )
+    if plan.scenario or plan.posture_named:
+        scenario_section = (
+            "\n## Scenario\n\n"
+            + scenarioprofile.render_block(
+                plan.scenario, date.today().isoformat(),
+                plan.posture if plan.posture_named else None)
+            + "\n"
+        )
     engine_line = ""
     engine_section = ""
     if plan.engine:
@@ -2494,6 +2514,16 @@ def _validate(plan_args: dict) -> str | None:
     engine = plan_args.get("engine")
     if engine is not None and engine not in enginefact.ENGINES:
         return enginefact.unknown_problem(engine, flag=True)
+    source_control = plan_args.get("source_control")
+    if (
+        source_control is not None
+        and source_control not in scenarioprofile.SOURCE_CONTROL_STATES
+    ):
+        return scenarioprofile.source_control_problem(
+            source_control, flag=True)
+    read_only = plan_args.get("read_only")
+    if read_only is not None and read_only not in ("true", "false"):
+        return scenarioprofile.read_only_problem(read_only, flag=True)
     unknown = [m for m in plan_args["modules"] if m not in MODULES]
     if unknown:
         menu = ", ".join(sorted(MODULES))
@@ -2624,6 +2654,8 @@ def build_starter(root, *, topic: str = "first-topic",
                   agents: tuple[str, ...] | list[str] = (),
                   scenario: str | None = None,
                   engine: str | None = None,
+                  source_control: str | None = None,
+                  read_only: str | None = None,
                   roadmap_mode: str = "milestones",
                   force: bool = False,
                   available: set[str] | None = None) -> Found:
@@ -2656,6 +2688,8 @@ def build_starter(root, *, topic: str = "first-topic",
         "agents": list(agents),
         "scenario": scenario,
         "engine": engine,
+        "source_control": source_control,
+        "read_only": read_only,
     }
     problem = _validate(plan_args)
     if problem:
@@ -2680,7 +2714,6 @@ def build_starter(root, *, topic: str = "first-topic",
     )
     if scenario_problem:
         return fail("scenario-unreadable", scenario_problem)
-
     # The engine fact (issue #949): a pure declaration —
     # the run's --engine when named, else the fact the
     # tree already records. A block naming no denominated
@@ -2706,6 +2739,38 @@ def build_starter(root, *, topic: str = "first-topic",
             "SETUP_NOTES.md is rewritten below, and the "
             "surfaces that read the fact read the new value "
             "from there."
+        )
+    # The posture (issue #944): the same recorded-defaults
+    # discipline as the profile — a run's named states where
+    # named, else the block's recorded posture; a block the
+    # reader cannot read past refuses before anything is
+    # written.
+    recorded_posture, posture_problem = (
+        scenarioprofile.recorded_posture(root_path)
+    )
+    if posture_problem:
+        return fail("posture-unreadable", posture_problem)
+    posture_named = source_control is not None or read_only is not None
+    eff_posture = scenarioprofile.Posture(
+        source_control=source_control or recorded_posture.source_control,
+        read_only=(
+            read_only == "true" if read_only is not None
+            else recorded_posture.read_only
+        ),
+    )
+    if posture_named and eff_posture != recorded_posture:
+        lines.append(
+            "note: this run records the posture as source "
+            f"control {eff_posture.source_control}, read-only "
+            f"{'on' if eff_posture.read_only else 'off'}"
+            + (
+                f" (recorded until now: {recorded_posture.source_control}, "
+                f"read-only {'on' if recorded_posture.read_only else 'off'})"
+                if recorded_posture != scenarioprofile.DEFAULT_POSTURE
+                else ""
+            )
+            + "; the governed surfaces read it back from the "
+            "scenario block."
         )
     eff_scenario = scenario or recorded_scenario
     if (
@@ -2810,9 +2875,13 @@ def build_starter(root, *, topic: str = "first-topic",
         routes=eff_routes, profiles=eff_profiles,
         scenario=eff_scenario,
         engine=engine or recorded_engine,
+        posture=eff_posture,
+        posture_named=posture_named,
     )
     fields["scenario"] = eff_scenario or "none"
     fields["engine"] = engine or recorded_engine or "unrecorded"
+    fields["source_control"] = eff_posture.source_control
+    fields["read_only"] = eff_posture.read_only
     fields["modules"] = ",".join(selected) if selected else "none"
     fields["routes"] = (
         ",".join(route.name for route in eff_routes) if eff_routes else "none"
@@ -3049,33 +3118,53 @@ def build_starter(root, *, topic: str = "first-topic",
     # rendered it), so this writes only when the file on
     # disk disagrees with the named profile: the first
     # recording on an existing tree, and every change.
-    if scenario is not None:
+    # The posture keys (issue #944) ride the same act: a
+    # run naming either key keeps the block's posture
+    # current on the same terms.
+    if scenario is not None or posture_named:
         notes_path = root_path / SETUP_NOTES_REL
-        on_disk = scenarioprofile.parse_scenario(
-            notes_path.read_text(encoding="utf-8", errors="replace")
-        )
-        if on_disk != scenario:
-            scenarioprofile.write_block(
-                notes_path, scenario, date.today().isoformat()
+        notes_text = notes_path.read_text(
+            encoding="utf-8", errors="replace")
+        on_disk = scenarioprofile.parse_scenario(notes_text)
+        on_disk_posture, _ = scenarioprofile.parse_posture(notes_text)
+        if on_disk != eff_scenario or on_disk_posture != eff_posture:
+            carry_posture = (
+                posture_named
+                or on_disk_posture != scenarioprofile.DEFAULT_POSTURE
+                or eff_posture != scenarioprofile.DEFAULT_POSTURE
             )
-            if recorded_scenario is None:
+            scenarioprofile.write_block(
+                notes_path, eff_scenario, date.today().isoformat(),
+                eff_posture if carry_posture else None,
+            )
+            if scenario is not None and on_disk != eff_scenario:
+                if recorded_scenario is None:
+                    lines.append(
+                        f"scenario: the {scenario} profile is recorded "
+                        "in SETUP_NOTES.md (the gameright-scenario "
+                        "block) — the starter's defaults, `setup "
+                        "proof`'s closing set and `setup ci`'s check "
+                        "set read it back from there."
+                    )
+                else:
+                    lines.append(
+                        f"scenario: changed from {recorded_scenario} "
+                        f"to {scenario} — the block in SETUP_NOTES.md "
+                        "is rewritten. In `setup proof`, the steps "
+                        f"the {scenario} profile's closing set adds "
+                        "stand owed and the steps it drops take no "
+                        "part; the fingerprinted steps' verdicts are "
+                        "untouched — the profile is not among their "
+                        "inputs."
+                    )
+            if posture_named and on_disk_posture != eff_posture:
                 lines.append(
-                    f"scenario: the {scenario} profile is recorded "
-                    "in SETUP_NOTES.md (the gameright-scenario "
-                    "block) — the starter's defaults, `setup "
-                    "proof`'s closing set and `setup ci`'s check "
-                    "set read it back from there."
-                )
-            else:
-                lines.append(
-                    f"scenario: changed from {recorded_scenario} "
-                    f"to {scenario} — the block in SETUP_NOTES.md "
-                    "is rewritten. In `setup proof`, the steps "
-                    f"the {scenario} profile's closing set adds "
-                    "stand owed and the steps it drops take no "
-                    "part; the fingerprinted steps' verdicts are "
-                    "untouched — the profile is not among their "
-                    "inputs."
+                    "posture: source control "
+                    f"{eff_posture.source_control}, read-only "
+                    f"{'on' if eff_posture.read_only else 'off'} "
+                    "is recorded in SETUP_NOTES.md (the "
+                    "gameright-scenario block) — the governed "
+                    "surfaces read it back from there."
                 )
 
     # The engine record (issue #949): the same discipline
@@ -3475,6 +3564,8 @@ def starter(ctx):
             agents=tuple(getattr(ctx.args, "agent", None) or ()),
             scenario=getattr(ctx.args, "scenario", None),
             engine=getattr(ctx.args, "engine", None),
+            source_control=getattr(ctx.args, "source_control", None),
+            read_only=getattr(ctx.args, "read_only", None),
             roadmap_mode=getattr(ctx.args, "roadmap_mode", None) or "milestones",
             force=bool(getattr(ctx.args, "force", False)),
         )
