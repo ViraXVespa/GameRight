@@ -100,6 +100,21 @@ class JsonlJournal:
         total = self.count()
         return self.read(from_seq=max(1, total - n + 1))
 
+    def read_window(self, since: float, page: int = 4096) -> ReadResult:
+        """The serving route's read, in this store's form — the same
+        widening tail-page walk as the settled store's (see
+        SqliteJournal.read_window), over the file's lines."""
+        n = page
+        while True:
+            result = self.tail(n)
+            if len(result.events) < n or not result.events:
+                break
+            if min(ev.occurred_at for _, ev in result.events) <= since:
+                break
+            n *= 2
+        result.events = [(s, ev) for s, ev in result.events if ev.occurred_at >= since]
+        return result
+
     def count(self) -> int:
         return len([ln for ln in self._lines() if ln.strip()])
 
