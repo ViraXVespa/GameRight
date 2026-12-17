@@ -72,7 +72,7 @@ def find_font(which: str) -> Path | None:
     """The first standing font file for a style (``bold``,
     ``italic``, ``regular``) in the platform's font
     directories, or None when the platform carries none of
-    them. The one search: resolve_fonts lettering and
+    them. The one search: the lettering resolver above and
     clip's default-font resolution both read it, so the
     platform's font locations are denominated once."""
     for folder in _font_dirs():

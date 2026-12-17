@@ -6175,7 +6175,7 @@
   },
  {
     "component": "media",
-    "bytes": 501311,
+    "bytes": 501316,
     "raises": [
       {
         "from": null,
@@ -6185,7 +6185,7 @@
       },
       {
         "from": 498475,
-        "to": 501311,
+        "to": 501316,
         "reason": "the #946 witness loop's W4 tail, class W4-M1: media's font finding denominated per platform in panelbook_draw, and clip's default-font resolution reads it on Windows",
         "issue": "#946"
       }
