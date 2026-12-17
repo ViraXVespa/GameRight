@@ -1039,7 +1039,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/generate.py",
-    "bytes": 25497,
+    "bytes": 25798,
     "raises": [
       {
         "from": 21455,
@@ -1052,6 +1052,12 @@
         "to": 25497,
         "reason": "issue #732's build: the registry regeneration machinery (generate.run_tree_generate, the cisetup registry surface, the watchact regeneration seam) and its tests",
         "issue": "#732"
+      },
+      {
+        "from": 25497,
+        "to": 25798,
+        "reason": "the generated surfaces' denominated write form and its witness test, issue #946's fourth act",
+        "issue": "#946"
       }
     ]
   },
@@ -3069,13 +3075,19 @@
   },
  {
     "path": "packages/gameright-core/tests/test_generate.py",
-    "bytes": 18935,
+    "bytes": 20019,
     "raises": [
       {
         "from": 15593,
         "to": 18935,
         "reason": "issue #732's build: the registry regeneration machinery (generate.run_tree_generate, the cisetup registry surface, the watchact regeneration seam) and its tests",
         "issue": "#732"
+      },
+      {
+        "from": 18935,
+        "to": 20019,
+        "reason": "the generated surfaces' denominated write form and its witness test, issue #946's fourth act",
+        "issue": "#946"
       }
     ]
   },
@@ -5513,7 +5525,7 @@
   },
  {
     "component": "core",
-    "bytes": 4243689,
+    "bytes": 4245074,
     "raises": [
       {
         "from": null,
@@ -5585,6 +5597,12 @@
         "from": 4230661,
         "to": 4243689,
         "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      },
+      {
+        "from": 4243689,
+        "to": 4245074,
+        "reason": "the generated surfaces' denominated write form and its witness test, issue #946's fourth act",
         "issue": "#946"
       }
     ]

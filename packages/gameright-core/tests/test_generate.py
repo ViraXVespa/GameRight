@@ -122,6 +122,32 @@ class CatalogGenerationTests(unittest.TestCase):
         self.assertEqual(generate.catalog_md(load_registry()), self.catalog)
 
 
+class WriteFormTests(unittest.TestCase):
+    """Issue #946: the generated surfaces' write form is
+    denominated — every file write_all writes goes
+    through write_text with newline="\\n", so the
+    surfaces carry \\n endings on every platform rather
+    than the platform text mode's translation."""
+
+    def test_write_all_writes_with_the_denominated_newline(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            seen: list[dict] = []
+            real_write_text = Path.write_text
+
+            def recording(self, data, *args, **kwargs):
+                seen.append(kwargs)
+                return real_write_text(self, data, *args, **kwargs)
+
+            with mock.patch.object(Path, "write_text", recording):
+                written = generate.write_all(root, load_registry())
+            self.assertTrue(written)
+            self.assertEqual(len(seen), len(written))
+            for kwargs in seen:
+                self.assertEqual(kwargs.get("newline"), "\n")
+                self.assertEqual(kwargs.get("encoding"), "utf-8")
+
+
 class CurrencyTests(unittest.TestCase):
     # The committed files' currency is no longer asserted here
     # (issue #732): the surfaces are regenerated at landing and
