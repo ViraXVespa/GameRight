@@ -52,7 +52,7 @@ demo as the reference implementation. On 2026-12-07 the repo
 was renamed to GameRight (the old name redirects here) and its
 version line restarted at 0.1.0 — one unified line for the repo
 and its packages alike. The reorganization that followed is
-complete: every toolset below is its own package, and all nine
+complete: every toolset below is its own package, and all ten
 distributions are published on PyPI.
 
 ## The toolsets
@@ -65,6 +65,7 @@ distributions are published on PyPI.
 | `gameright-doc` | generic | The writing commands: patch, task, tunable, code-map, roadmap, prune | [docs/doc.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/doc.md) |
 | `gameright-media` | generic | ffmpeg clip edits (with the compose layer) and placeholder SFX | [docs/media.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/media.md) |
 | `gameright-img` | generic | The image commands over the imglib library, folded into the same distribution | [docs/img.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/img.md) |
+| `gameright-signal` | generic | The excludable movement-signaling module: an append-only journal of movement events over the systems of record, the router that turns movement into signals, and the reconciler that checks the journal against the sources | [docs/signal.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md) |
 | `gameright-godot` | Godot | The Godot halves of look and prove, the runtime gates, the lint writers, the ship group (release exports: Pages and itch.io targets), and the godot-qa kit, folded in | [docs/godot.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md) |
 | `gameright-godot-shot` | Godot | Screenshots and image evidence through the shot protocol | [docs/godot-shot.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md) |
 | `gameright` (metapackage) | — | Installs every toolset at the unified version; a pure metapackage — pins only, no code of its own | — |
@@ -101,10 +102,10 @@ pip install --upgrade gameright-look gameright-prove gameright-doc \
                                # path, for any engine (core comes with them)
 ```
 
-All nine distributions are live on
+All ten distributions are live on
 [PyPI](https://pypi.org/project/gameright/), on the one
 unified version line (the badge at the top shows the current
-release); the metapackage pins the other eight at the
+release); the metapackage pins the other nine at the
 exact version, so the umbrella install is one tested combination.
 Install into a virtual environment that belongs to the
 project — [docs/install.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/install.md) states the
