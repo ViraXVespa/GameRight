@@ -437,7 +437,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 58286,
+    "bytes": 59068,
     "raises": [
       {
         "from": 22672,
@@ -570,6 +570,12 @@
         "to": 58286,
         "reason": "The floor-check change's documentation: prove.md's floor-check section, composed at the merge with main's landed documentation growth in the same file.",
         "issue": "#843"
+      },
+      {
+        "from": 58286,
+        "to": 59068,
+        "reason": "issue #912: docs/prove.md gains the change-base entry in its prove-ruleset section \u2014 the manual documents the setting this change declares for the tree",
+        "issue": "#912"
       }
     ]
   },
@@ -611,7 +617,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 21100,
+    "bytes": 22050,
     "raises": [
       {
         "from": null,
@@ -684,6 +690,12 @@
         "to": 21100,
         "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
         "issue": "#838"
+      },
+      {
+        "from": 21100,
+        "to": 22050,
+        "reason": "Issue #837: the claims-sweep pair \u2014 the new statusclaimssweep module at family size, the sweep's wiring through statusclaims/statusactive/definitions/mcp/cisetup/ciworkflow, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth (federation/cli/scripture pins, the prove botstatus budget comment)",
+        "issue": "#837"
       }
     ]
   },
@@ -881,7 +893,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 113167,
+    "bytes": 116711,
     "raises": [
       {
         "from": 63392,
@@ -1020,6 +1032,12 @@
         "to": 113167,
         "reason": "the run stamp (issue #875): the stamp, its probes and reuse in statuspacket.py, its witnesses in test_statuspacket.py, and the manual's stamp paragraph in docs/status.md",
         "issue": "#875"
+      },
+      {
+        "from": 113167,
+        "to": 116711,
+        "reason": "Issue #837: the claims-sweep pair \u2014 the new statusclaimssweep module at family size, the sweep's wiring through statusclaims/statusactive/definitions/mcp/cisetup/ciworkflow, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth (federation/cli/scripture pins, the prove botstatus budget comment)",
+        "issue": "#837"
       }
     ]
   },

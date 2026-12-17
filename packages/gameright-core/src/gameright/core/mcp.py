@@ -336,6 +336,8 @@ ACCESS: dict[str, object] = {
     "status bot-status": lambda a: not _flag(a, "dry_run"),
     "status claims-check": "read",
     "status claim": "write",
+    "status claims-sweep": "write",  # acts on the swept repo: comments and the claim label
+    "status claims-event": "write",  # the sweep's acts, aimed by one event
     "status closure-sweep": "read",
     "status decisions-check": "read",
     "status scripture-check": "read",

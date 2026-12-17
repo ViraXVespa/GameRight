@@ -31,9 +31,14 @@ EXIT_FINDINGS = 1
 EXIT_USAGE = 2
 
 # The demo's tools capped stdout at ~30 lines; summaries there still reached
-# hundreds of KB, so the budget here is lines AND bytes, both hard.
-DEFAULT_MAX_LINES = 30
-DEFAULT_MAX_BYTES = 8192
+# hundreds of KB, so the budget here is lines AND bytes, both hard. The
+# numbers rose once, by exactly two entries' weight (30 to 32 lines,
+# 8192 to 9216 bytes), when the status directory's claims-sweep pair
+# (issue #837) spent the last of the about output's folds — the raise
+# is recorded in the about_lines ledger in statuspacket.py, and the
+# pins that copied the numbers moved with it, named in their comments.
+DEFAULT_MAX_LINES = 32
+DEFAULT_MAX_BYTES = 9216
 
 
 def exit_for(status: str) -> int:

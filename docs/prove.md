@@ -591,6 +591,19 @@ check, or an empty entry, keeps its default. Each entry takes:
   A component carries no limit: its budget is the total banked
   in the size baseline. file-cap's components are declared in
   `design/routes.yaml` instead, beside its `file_types`.
+- `change-base: REF` — docs-size / file-cap / script-cap only:
+  the change judgement's anchor (issue #873). With it declared,
+  the umbrella and the CI jobs `gameright setup ci` generates
+  judge a change against the check's baseline as it stands at
+  the ref, the working baseline file read only as claims: an
+  upward claim applies where its raise records chain from the
+  ref's value to the claimed value, new and grown debt against
+  the ref's baseline fails, and stale is reported, never taxed,
+  because the baselines re-derive at landing. This tree
+  declares `change-base: origin/main` for all three checks
+  (issue #912), so no branch banks a baseline here: a change's
+  growth stands as a claim under its issue, and the landing
+  derivation writes the landed baseline.
 
 ```yaml
 checks:

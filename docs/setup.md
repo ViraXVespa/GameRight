@@ -420,6 +420,26 @@ the version it resolved before the sweep runs, like every
 generated job. What the sweep judges, and the settings it
 reads, stand in docs/status.md.
 
+### The claims sweep's workflow
+
+A fourth generated workflow stands on the same terms: a tree
+that carries the claims sweep's settings file,
+`.github/claims-sweep.yml`, earns
+`.github/workflows/gameright-claims-sweep.yml`. It is not a
+check either, so no job for it stands in the checks workflow:
+`gameright status claims-sweep` and `gameright status
+claims-event` are actors over the repo's issues, reconciling
+the claim board to the claims ledger. The workflow carries
+two jobs under one concurrency group — an event job that
+handles a comment's posting or an issue's closing as it
+lands, and a sweep job that walks the board hourly and on
+manual dispatch for what no event announces — under the
+least permissions the acts need (`issues: write`,
+`contents: read`), installing gameright in the tree's form
+and reporting the version it resolved, like every generated
+job. What the sweep does, and the settings it reads, stand
+in docs/status.md.
+
 It prints one line per declared dep — found (with version and where)
 or MISSING with how to get it — and **fails** while any required dep
 is absent. Run it after installing, and run it first when a tool

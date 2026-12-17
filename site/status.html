@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.2 · registry: 156 commands · sha256: 1a27060a60ee70f573207c1d2e34400b782f6461a467cfdb511ddd268d93ef07 -->
+<!-- producer: gameright 0.3.2 · registry: 158 commands · sha256: 022d367f8f51503e2c5a9736d73e2fb62f005ee0fd523e255847fae95b3fc4a1 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -100,6 +100,26 @@ RESULT INFO group=status</pre>
 <p>Read the claims ledger across the watched repos: every §3 claim parsed in the §3 grammar, its liveness computed over 48 hours. A lapsed claim is flagged, never a failure; a malformed claim is named with its defect. Reads only.</p>
 <p class="label">What it produces</p>
 <p>The claims ledger across the watched repos: every contributor-protocol §3 claim on every open issue, parsed in the full grammar (Agent/Row/Date) — who holds what, since when, and each claim&#x27;s liveness computed over the protocol&#x27;s 48 hours from its last activity (the claim, a later progress note, or an open PR that references the issue). Two live claims on one issue are a collision, named with both claimants, and fail the run; a lapsed claim is flagged on the ledger, and a claim comment that fails the grammar is named malformed with its defect — writing nothing, and moving no watermark.</p>
+<p class="label">Who it is for</p>
+<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-status-claims-event" data-command="status claims-event">
+<h3><code>gameright status claims-event</code></h3>
+<p>Handle one board event (GITHUB_EVENT_PATH / GITHUB_EVENT_NAME): a well-formed /claim or /release block posted, or an issue closed, gets the claims sweep&#x27;s acts on that issue; anything else is ignored, its reason named. Settings: .github/claims-sweep.yml; acts through the GitHub API (GITHUB_TOKEN).</p>
+<p class="label">What it produces</p>
+<p>The claims sweep&#x27;s per-issue pass aimed by one board event, read from the payload the runner hands it: a well-formed /claim block posted gets its label half ensured (and a collision the posting forms named in the same handling), a well-formed /release block posted gets the label reconciled, and an issue closing loses the label if it stands. Anything else — a plain comment, a malformed block, a bot&#x27;s comment, a comment on a pull request — performs no act, and the run&#x27;s outcome names the reason, so the event stream&#x27;s noise costs the board nothing.</p>
+<p class="label">Who it is for</p>
+<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-status-claims-sweep" data-command="status claims-sweep">
+<h3><code>gameright status claims-sweep</code></h3>
+<p>Sweep a repo&#x27;s claim-carrying issues once, judging each through the claims ledger: the claimed label reconciled to the live claims, a lapsed claim&#x27;s pool return named on its issue, a collision named with both claimants and lifted when it clears. Settings: .github/claims-sweep.yml; acts through the GitHub API (GITHUB_TOKEN).</p>
+<p class="label">What it produces</p>
+<p>The claims board reconciled to the ledger in one pass, every act judged through the ledger itself: the claimed label applied where a live claim stands without it and removed where none stands — a lapsed or released hold, an issue carrying no claim, a closed issue still wearing it; a lapsed claim&#x27;s return to the pool named on its issue, with the claim&#x27;s referencing PRs as the continuation point; and a collision named on its issue with both claimants, the first claim standing, and lifted when it clears. The sweep&#x27;s own comments carry a hidden marker and stand outside the ledger&#x27;s activity computation, so a lapse note can never revive the hold it names; a repeat pass over an unchanged board changes nothing, and a repo whose claims mode is off is named off and left unswept.</p>
 <p class="label">Who it is for</p>
 <p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
 <p class="label">Try it</p>

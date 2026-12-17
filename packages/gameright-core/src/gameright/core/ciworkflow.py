@@ -190,7 +190,7 @@ SURFACE_ORDER = (
     "benchmark-summaries", "baselines",
     "contracts", "load-graph", "routes", "claims", "decisions",
     "gates", "tasks", "file-cap", "floor-check", "script-cap", "deps", "prove",
-    "affected-tests", "workflows", "pr-sweep",
+    "affected-tests", "workflows", "pr-sweep", "claims-sweep",
 )
 
 # Surfaces detected and reported but deliberately given no job.
@@ -222,6 +222,12 @@ SURFACE_ORDER = (
 # workflow (.github/workflows/gameright-pr-sweep.yml,
 # rendered by cisetup beside this one), so no job for it
 # stands here either.
+# claims-sweep (issue #837): the same shape on the claims
+# board — the sweep and its event handler are actors over
+# the repo's issues, not checks on a change, and they
+# stand in their own generated workflow
+# (.github/workflows/gameright-claims-sweep.yml), so no
+# job for them stands here either.
 # baselines (issue #873): the prove size baselines are
 # derived global state — each is a pure function of the
 # landed tree's measurements and its recorded claims — so
@@ -232,7 +238,7 @@ SURFACE_ORDER = (
 # A PR-time job taxing a change for its branch copy's
 # freshness would tax every landing's movement on every
 # open branch — the churn this surface exists to end.
-NO_JOB_SURFACES = ("deps", "registry", "showcase", "benchmark-summaries", "baselines", "workflows", "pr-sweep")
+NO_JOB_SURFACES = ("deps", "registry", "showcase", "benchmark-summaries", "baselines", "workflows", "pr-sweep", "claims-sweep")
 
 # The comment the generated workflow carries where the deps
 # job would have stood (the scoping, named in place).
@@ -322,6 +328,22 @@ PR_SWEEP_WORKFLOW_COMMENT = [
 ]
 
 # The comment the generated workflow carries where a
+# claims-sweep job would have stood (issue #837): no job
+# sweeps here, because the sweep and its event handler
+# are actors over the repo's issues, not checks on a
+# change — they stand in their own generated workflow
+# beside this one.
+CLAIMS_SWEEP_WORKFLOW_COMMENT = [
+    "  # No claims-sweep job, deliberately (issue #837): the claims",
+    "  # sweep (`gameright status claims-sweep`, with its event handler",
+    "  # `gameright status claims-event`) is an actor over this repo's",
+    "  # issues — it reconciles the claim board to the claims ledger —",
+    "  # not a check on a change, so it stands in its own generated",
+    "  # workflow (.github/workflows/gameright-claims-sweep.yml), on",
+    "  # claim events and an hourly schedule.",
+]
+
+# The comment the generated workflow carries where a
 # baselines job would have stood (issue #873): no job
 # judges the baselines' freshness, because they are
 # derived at landing and PR-time checks judge the change
@@ -346,6 +368,7 @@ NO_JOB_COMMENTS = {
     "baselines": BASELINES_WORKFLOW_COMMENT,
     "workflows": WORKFLOWS_WORKFLOW_COMMENT,
     "pr-sweep": PR_SWEEP_WORKFLOW_COMMENT,
+    "claims-sweep": CLAIMS_SWEEP_WORKFLOW_COMMENT,
 }
 
 
