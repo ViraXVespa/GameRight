@@ -107,6 +107,39 @@ What the showroom takes from the ship machinery is its assumption
 about where a tree's Pages site lives: `ship notes` publishes into
 `<root>/site` by default, so the generated site lives in `site/`.
 
+## The signaling demo (`site/signaling/`)
+
+Beside the floor, the generated site carries the signaling demo
+(issue #953): one simple page rendering the signaling journal's
+live movements across DepthDriver, WhatDwellsBelow and GameRight
+— what is moving, where, and what is waiting — so the Author can
+watch the coordination work as the signaling build (#951) lands.
+It is a demo surface, not the plan's §6 overview, which stays
+scrapped: no scene, no graph, one column of movement lines,
+phone-first.
+
+The page and its feed are two more files in the generator's
+render map, from one more input:
+
+- **`tools/showcase/signaling-journal.jsonl`** — the journal
+  export of record: one event per line in the signaling plan's
+  §3.6 envelope. Until the prototype's journal (issue #952)
+  exports its own stream, `tools/signaling_demo_feed.py` builds
+  the export from live GitHub reads (provenance `observed`,
+  source times from the records themselves).
+- **`site/signaling/movements.json`** — the export rendered for
+  the page, carrying the export's own as-of time (its newest
+  `observed_at`), so the page shows the feed's age from the feed
+  itself and renders a stale banner rather than letting old
+  movement pose as live.
+- **`site/signaling/index.html`** — the page. It folds the
+  journal per item (the latest movement is the position),
+  renders waiting in its own section and styling apart from
+  moving, and resolves each shown ref's current state live from
+  the public GitHub API at render time; a failed live read
+  leaves the line standing on the journal's record with its
+  as-of time.
+
 ## Deployment (a later, separate step — not done by any PR)
 
 The workflow `.github/workflows/pages.yml` is **manual-trigger
