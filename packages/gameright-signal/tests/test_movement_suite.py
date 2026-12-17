@@ -364,7 +364,7 @@ class MovementSuiteTests(unittest.TestCase):
         from gameright.signal.githubadapter import AdapterConfig
         from gameright.signal.github_webhook import events_from_webhook
 
-        world.ingest(events_from_webhook(AdapterConfig(repos=(R,)), "issue_comment", payload,
+        world.ingest(events_from_webhook(AdapterConfig(repos=(R,), principal_login="ViraXVespa"), "issue_comment", payload,
                                          observed_at=world.now))
         record = world.gh.issue(R, 70)
         record.comments = record.comments + (CommentRecord(
@@ -373,7 +373,7 @@ class MovementSuiteTests(unittest.TestCase):
         world.poll("gh")
         assert len(world.find("author.comment")) == 1
         types = [ev.type for _seq, ev in world.journal.read().events]
-        assert types.count("vira.commented") == 1 and types.count("comment.created") == 1
+        assert types.count("principal.commented") == 1 and types.count("comment.created") == 1
         world.close()
 
     def test_item8_out_of_order_merge_before_open(self):

@@ -188,7 +188,7 @@ class SetupPublishTests(unittest.TestCase):
         journal.append(make_event(
             "flag.raised", occurred_at=1000.0, observed_at=1000.0, provenance="observed",
             source_key="flags:f-1:raised", source_record={"flag": "f-1"},
-            ingress="flags", refs={"flag": "f-1", "subject": "the build", "author_flag": True},
+            ingress="flags", refs={"flag": "f-1", "subject": "the build", "principal_flag": True},
             summary="flag raised",
         ))
         signals = router.process_available(1000.0)

@@ -87,11 +87,11 @@ class World:
             gates=self.gates, repos=[R], sink=self.sink,
             staging_provider=lambda: list(self.staging),
         )
-        self.a_gh = GitHubAdapter(AdapterConfig(repos=(R,)), sink=lambda event: None, source=self.gh)
+        self.a_gh = GitHubAdapter(AdapterConfig(repos=(R,), principal_login="ViraXVespa"), sink=lambda event: None, source=self.gh)
         self.a_queue = QueueAdapter(self.queue_source)
         self.a_runtime = RuntimeAdapter(self.runtime)
         self.a_gates = GatesAdapter(self.gates)
-        self.a_flags = FlagsAdapter(self.flags)
+        self.a_flags = FlagsAdapter(self.flags, principal_persons=("Vira",))
 
     def advance(self, seconds: float) -> float:
         self.now += seconds

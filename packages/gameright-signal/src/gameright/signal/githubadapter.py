@@ -25,12 +25,16 @@ transition's own time (an issue's close stamps its ``closed_at``,
 an open its ``created_at``), rendered in GitHub's own timestamp
 form on both paths.
 
-A comment by Vira is a first-class movement event in its own right
-(§5 #19, settled on #952's face — the plan settles it, it is not a
-ref on another event): her comments carry rulings, corrections,
-and flags, so a comment from her emits ``vira.commented`` beside
+A comment by the installation's principal is a first-class
+movement event in its own right (§5 #19, settled on #952's face —
+the plan settles it, it is not a ref on another event): the
+principal's comments carry rulings, corrections, and flags, so a
+comment from the principal emits ``principal.commented`` beside
 the ordinary ``comment.created``, and the router re-derives the
 issue's face state on arrival instead of waiting for a census.
+The type names the role, never the person: the deployment
+declares who its principal is (``AdapterConfig.principal_login``),
+and the person rides in the event's refs as the comment's author.
 
 Claims are read the way each board actually carries them (§4.0):
 DepthDriver carries the ``claimed`` label, so its claims derive
@@ -89,10 +93,6 @@ from .conventions import parse_claim
 from .envelope import Event, make_event
 from .sources import CommentRecord, GitHubSource, IssueRecord, PRRecord
 
-#: The board's owner login: a comment from her is a movement event
-#: of its own type (§5 #19).
-VIRA_LOGIN = "ViraXVespa"
-
 #: Labels whose change is a gate movement (§3.1: gate-label
 #: changes). The §4.0 face-state vocabulary: a wait appearing or
 #: discharging on an issue's face is what the gates adapter and the
@@ -128,7 +128,7 @@ EVENT_TYPES = (
     "ci.green",
     "gate.changed",
     "comment.created",
-    "vira.commented",
+    "principal.commented",
 )
 
 
@@ -152,7 +152,12 @@ class AdapterConfig:
     """What the adapter watches. Repos are "owner/name" strings."""
 
     repos: tuple[str, ...] = ()
-    vira_login: str = VIRA_LOGIN
+    #: The deployment's principal, by login: a comment from this
+    #: author is a movement event of its own type (§5 #19). The
+    #: deployment declares who its principal is; the shipped
+    #: default declares nobody, and an undeclared principal emits
+    #: no ``principal.commented`` events.
+    principal_login: str = ""
     gate_labels: frozenset = GATE_LABELS
     #: repo -> CLAIM_VIA_LABEL | CLAIM_VIA_COMMENT; a repo absent
     #: from the map is read by comment, the §4.0 default for boards
@@ -193,9 +198,10 @@ def _comment_events(
     ingress: str,
     source_record: dict,
 ) -> list[Event]:
-    """The events one comment carries: the comment itself, Vira's
-    first-class event when the author is her (§5 #19), and a claim
-    event when the comment is one and this board reads claims from
+    """The events one comment carries: the comment itself, the
+    principal's first-class event when the author is the
+    deployment's declared principal (§5 #19), and a claim event
+    when the comment is one and this board reads claims from
     comments (§4.0)."""
     events: list[Event] = []
     refs = {"comment": comment_id, "url": url}
@@ -216,10 +222,10 @@ def _comment_events(
             summary=f"{repo}#{owner_number}: comment by {author}",
         )
     )
-    if author == config.vira_login:
+    if config.principal_login and author == config.principal_login:
         events.append(
             make_event(
-                "vira.commented",
+                "principal.commented",
                 occurred_at=created_at,
                 observed_at=observed_at,
                 provenance="observed",
@@ -228,7 +234,7 @@ def _comment_events(
                 ingress=ingress,
                 repo=repo,
                 refs=refs,
-                summary=f"{repo}#{owner_number}: Vira commented",
+                summary=f"{repo}#{owner_number}: principal commented",
             )
         )
     if config.claim_via(repo) == CLAIM_VIA_COMMENT:

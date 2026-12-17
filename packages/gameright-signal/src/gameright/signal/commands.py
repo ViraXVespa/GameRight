@@ -72,6 +72,7 @@ def serve_cmd(ctx) -> tuple[str, dict]:
         config = load_deployment(deployment)
         adapter_config = AdapterConfig(
             repos=tuple(config.get("repos", [])),
+            principal_login=config.get("principal_login", ""),
             claim_boards=dict(config.get("claim_boards", {})),
         )
         serve(config["journal"], config["tokens"], config["webhook_secret"], config["host"],

@@ -5429,13 +5429,19 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py",
-    "bytes": 26536,
+    "bytes": 27042,
     "raises": [
       {
         "from": null,
         "to": 26536,
         "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
         "issue": "#952"
+      },
+      {
+        "from": 26536,
+        "to": 27042,
+        "reason": "The naming cure lands on main (GR #957, the sweep on GR #951): the principal identity becomes adapter configuration (principal_login / principal_persons, no person default) and the emitted type is principal.commented \u2014 the cure's own plumbing in the adapter of record.",
+        "issue": "#957"
       }
     ]
   },
@@ -5477,25 +5483,37 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/router.py",
-    "bytes": 40584,
+    "bytes": 40588,
     "raises": [
       {
         "from": null,
         "to": 40584,
         "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
         "issue": "#952"
+      },
+      {
+        "from": 40584,
+        "to": 40588,
+        "reason": "The naming cure lands on main (GR #957, the sweep on GR #951): the router's principal_logins configuration replaces the person-named author_logins beside main's flag_receiver \u2014 the cure's own lines in the one router class.",
+        "issue": "#957"
       }
     ]
   },
  {
     "path": "packages/gameright-signal/tests/test_movement_suite.py",
-    "bytes": 22949,
+    "bytes": 22984,
     "raises": [
       {
         "from": null,
         "to": 22949,
         "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
         "issue": "#952"
+      },
+      {
+        "from": 22949,
+        "to": 22984,
+        "reason": "The naming cure lands on main (GR #957, the sweep on GR #951): the suite's duplicate-intake witness declares its principal by configuration and asserts principal.commented, in the suite's unittest form.",
+        "issue": "#957"
       }
     ]
   },
@@ -5513,13 +5531,19 @@
   },
  {
     "path": "packages/gameright-signal/tests/test_setup_publish.py",
-    "bytes": 10839,
+    "bytes": 10842,
     "raises": [
       {
         "from": null,
         "to": 10839,
         "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
         "issue": "#952"
+      },
+      {
+        "from": 10839,
+        "to": 10842,
+        "reason": "The naming cure lands on main (GR #957, the sweep on GR #951): the flag-receiver witness's event ref follows the rename (principal_flag for author_flag) \u2014 the cure's own conforming line in the endpoint's test file.",
+        "issue": "#957"
       }
     ]
   },

@@ -146,7 +146,7 @@ class Router:
         sink: ListSink | None = None,
         staging_provider=None,
         flag_receiver: str = DEFAULT_FLAG_RECEIVER,
-        author_logins: tuple[str, ...] = ("ViraXVespa",),
+        principal_logins: tuple[str, ...] = (),
     ):
         self.journal = journal
         self.github = github
@@ -156,7 +156,7 @@ class Router:
         self.sink = sink or ListSink()
         self.staging_provider = staging_provider or (lambda: [])
         self.flag_receiver = flag_receiver
-        self.author_logins = author_logins
+        self.principal_logins = principal_logins
         self.questions = QuestionManager()
         self._cursor = 0
         self._seen: set[str] = set()
@@ -434,7 +434,7 @@ class Router:
                 for text in [issue.body or "", *[c.body for c in issue.comments]]:
                     self.questions.observe(repo, number, text)
 
-    def _on_vira_commented(self, event: Event, now: float) -> None:
+    def _on_principal_commented(self, event: Event, now: float) -> None:
         # §5 #19, settled by the plan (the desk's ruling, 2026-12-17):
         # the Author's comment is a first-class movement event of its
         # own type — the issue's face state is re-derived on arrival.
@@ -584,7 +584,7 @@ class Router:
                    dict(event.refs), event.type, event.occurred_at, now)
 
     def _on_flag_raised(self, event: Event, now: float) -> None:
-        if event.refs.get("author_flag"):
+        if event.refs.get("principal_flag"):
             self._flag_age_signaled.setdefault(str(event.refs.get("flag")), set())
             self._emit("flag", self.flag_receiver,
                        f"The Author's flag {event.refs.get('flag')} raised on "
