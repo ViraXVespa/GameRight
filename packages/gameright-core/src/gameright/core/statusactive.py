@@ -90,7 +90,7 @@ def sweep_marker(body: object) -> tuple[str, dict] | None:
     """One comment's claims-sweep marker: (kind, fields)
     when the comment carries one, else None. The kinds
     and fields are the sweep's own record (`lapsed`,
-    `collision`, `collision-lift`); the readers here
+    `collision`, `collisionlift`); the readers here
     judge only that the marker stands, never what it
     says."""
     if not isinstance(body, str):

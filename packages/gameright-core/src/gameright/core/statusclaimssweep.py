@@ -200,7 +200,7 @@ def _formations(comments: list[dict]) -> dict[tuple[str, str], bool]:
         pair = (fields.get("first", ""), fields.get("second", ""))
         if kind == "collision" and all(pair):
             out[pair] = False
-        elif kind == "collision-lift" and all(pair):
+        elif kind == "collisionlift" and all(pair):
             out[pair] = True
     return out
 
@@ -295,7 +295,7 @@ class ClaimsSweep:
         else:
             now_holds = "No live claim stands on the issue now."
         return (
-            f"{marker('collision-lift', first=pair[0], second=pair[1])}\n"
+            f"{marker('collisionlift', first=pair[0], second=pair[1])}\n"
             f"**Collision lifted (claims sweep).** The two live "
             f"claims this sweep named on this issue no longer "
             f"stand together. {now_holds}"
@@ -692,7 +692,7 @@ def claims_sweep(ctx) -> tuple[str, dict]:
         ctx.out.line(f"#{number}: {what}")
         for part in what.split("+"):
             counts[part] = counts.get(part, 0) + 1
-        if what not in ("clean", "held"):
+        if what not in ("clean", "held", "already-named"):
             acted.append(f"- #{number}: {what}")
     mode = " (dry run: nothing was changed)" if dry_run else ""
     ctx.out.line(
