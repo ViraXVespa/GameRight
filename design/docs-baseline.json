@@ -437,7 +437,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 58286,
+    "bytes": 58992,
     "raises": [
       {
         "from": 22672,
@@ -570,6 +570,12 @@
         "to": 58286,
         "reason": "The floor-check change's documentation: prove.md's floor-check section, composed at the merge with main's landed documentation growth in the same file.",
         "issue": "#843"
+      },
+      {
+        "from": 58286,
+        "to": 58992,
+        "reason": "docs/prove.md states the affected selection's scope and run shape as landed",
+        "issue": "#914"
       }
     ]
   },
