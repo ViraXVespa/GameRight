@@ -87,6 +87,8 @@ def _served_event(event: Event) -> dict:
         data.update(fields)
     else:
         data.pop("line", None)
+    if not data.get("label"):
+        data.pop("label", None)
     return data
 
 FEED_ENVELOPE = "signaling-journal/1"

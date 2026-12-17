@@ -92,3 +92,21 @@ class EnvelopeTests(unittest.TestCase):
 
         keys = set(_json.loads(sample(line="A line the author wrote").canonical()))
         assert "line" in keys
+
+    def test_a_work_label_round_trips_verbatim(self):
+        label = "Watching the house's workers and relaying what they do"
+        event = sample(label=label)
+        assert event.label == label
+        assert Event.from_dict(event.to_dict()) == event
+
+    def test_an_event_without_a_label_canonicalizes_as_before(self):
+        import json as _json
+
+        keys = set(_json.loads(sample().canonical()))
+        assert "label" not in keys
+
+    def test_a_label_is_part_of_the_chained_record(self):
+        import json as _json
+
+        keys = set(_json.loads(sample(label="Relaying worker movement").canonical()))
+        assert "label" in keys

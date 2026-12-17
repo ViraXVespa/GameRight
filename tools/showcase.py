@@ -577,6 +577,7 @@ ENVELOPE_FIELDS = (
     "source_hash",
     "line",
     "line_source",
+    "label",
 )
 
 
@@ -593,43 +594,46 @@ body {
   background: var(--paper); color: var(--ink);
   font: 16px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
-.sig-head, .sig-main, .sig-foot { max-width: 620px; margin: 0 auto; padding: 0 14px; }
-.sig-head { padding-top: 18px; }
-h1 { font-size: 22px; margin: 0 0 2px; }
-.sub { color: var(--muted); margin: 0 0 10px; font-size: 14px; }
-.monitors { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
-.monitor {
-  flex: 1 1 70px; background: var(--card); border: 1px solid var(--line);
-  border-top: 3px solid var(--mc, var(--line)); border-radius: 8px;
-  padding: 6px 10px 4px; min-width: 70px;
-}
-.monitor b { display: block; font-size: 20px; line-height: 1.15; }
-.monitor span { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
-.depthbar { display: flex; gap: 6px; margin: 0 0 6px; }
-.depthbar button {
+.sig-head, .sig-main, .sig-moves { max-width: 620px; margin: 0 auto; padding: 0 14px; }
+.sig-head { padding-top: 10px; }
+.titleline { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+.controlbar { display: flex; gap: 6px; margin: 0 0 6px; }
+.depthbar { display: flex; gap: 6px; flex: 1; }
+.depthbar button, .animbtn {
   flex: 1; background: var(--card); color: var(--muted);
   border: 1px solid var(--line); border-radius: 999px;
   padding: 6px 4px; font-size: 13px; cursor: pointer;
 }
-.depthbar button.on { color: var(--ink); border-color: var(--ink); font-weight: 600; }
-.feedline, .liveline { font-size: 13px; color: var(--muted); margin: 0; }
+.depthbar button.on, .animbtn.on { color: var(--ink); border-color: var(--ink); font-weight: 600; }
+.animbtn { flex: 0 0 auto; padding: 6px 12px; }
+.stripdock {
+  position: sticky; bottom: 0; z-index: 5;
+  max-width: 620px; margin: 10px auto 0;
+  padding: 6px 10px calc(8px + env(safe-area-inset-bottom));
+  background: var(--paper); border-top: 1px solid var(--line);
+}
+.strip { display: flex; gap: 6px; }
+.widget {
+  flex: 1 1 0; min-width: 0; background: var(--card);
+  border: 1px solid var(--line); border-top: 3px solid var(--wc, var(--line));
+  border-radius: 8px; padding: 5px 4px 4px; text-align: center;
+  color: var(--ink); font: inherit;
+}
+button.widget { cursor: pointer; }
+.widget b { display: block; font-size: 17px; line-height: 1.15;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.widget span { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.feedline { font-size: 12px; color: var(--muted); margin: 0; }
 .stale {
   max-width: 592px; margin: 12px auto 0; padding: 10px 14px;
   background: var(--blocked); color: #fff; font-weight: 600; border-radius: 6px;
 }
-.pulse {
-  background: var(--card); border: 1px solid var(--line); border-radius: 8px;
-  padding: 8px 12px; margin: 14px 0 4px; font-size: 14px;
-}
-.pulse p { margin: 3px 0; }
-.pulse .k { color: var(--muted); text-transform: uppercase; font-size: 11px; letter-spacing: .05em; margin-right: 8px; }
-.pulse .loud { color: var(--blocked); font-weight: 700; text-transform: uppercase; }
 h2 {
   font-size: 14px; text-transform: uppercase; letter-spacing: .06em;
   margin: 22px 0 8px; color: var(--muted);
 }
 .legend { display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
-  font-size: 12px; color: var(--muted); margin: 2px 0 8px; }
+  font-size: 12px; color: var(--muted); margin: 0 2px 6px; }
 .legend .sw { display: inline-block; width: 12px; height: 12px;
   border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
 .legend .sw.root { background: #0b0b0d; border: 1px solid var(--ink); }
@@ -639,13 +643,8 @@ h2 {
 .legend .sw.verf { background: #e88bb0; }
 .legend .dash { display: inline-block; width: 18px; border-top: 2px dashed #e88bb0;
   margin-right: 5px; vertical-align: middle; }
-.animbar { margin: 0 0 6px; }
-.animbar button {
-  background: var(--card); color: var(--muted);
-  border: 1px solid var(--line); border-radius: 999px;
-  padding: 6px 12px; font-size: 13px; cursor: pointer;
-}
-.animbar button.on { color: var(--ink); border-color: var(--ink); font-weight: 600; }
+.npanel .activity { font-size: 14px; margin: 4px 0 0; }
+.sig-moves { padding-bottom: 28px; }
 .tree { margin: 6px 0 2px; }
 .tree svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
 .tedge { fill: none; stroke-width: 1.5; opacity: .65; }
@@ -710,36 +709,25 @@ ul.lines { list-style: none; margin: 0; padding: 0; }
   text-align: center; color: var(--muted); padding: 44px 12px 30px;
   font-size: 19px;
 }
-.sig-foot { color: var(--muted); font-size: 13px; padding-bottom: 28px; }
 a { color: #7aa5e8; }
 """
 
 SIGNALING_BODY = """\
 <header class="sig-head">
-<h1>Signaling — the house at work</h1>
-<p class="sub">Who is working on what, right now — the desks, their
-workers, and what is waiting. DepthDriver, WhatDwellsBelow, GameRight.</p>
-<div class="monitors" id="monitors"></div>
+<p class="titleline">Who&rsquo;s doing what, right now.</p>
+<div class="controlbar">
 <div class="depthbar" role="group" aria-label="Depth">
 <button type="button" data-depth="1">Main Chat</button>
 <button type="button" data-depth="2">+ Desks</button>
 <button type="button" data-depth="3" class="on">+ Workers</button>
 </div>
-<div class="legend" aria-label="Legend">
-<span><span class="sw root"></span>Main Chat · planner</span>
-<span><span class="sw desk"></span>Desk</span>
-<span><span class="sw wrkr"></span>Worker</span>
-<span><span class="sw verf"></span><span class="dash"></span>Verifier — none in the journal yet</span>
+<button type="button" id="animtoggle" class="animbtn on" aria-pressed="true">Animations: on</button>
 </div>
-<div class="animbar"><button type="button" id="animtoggle" class="on" aria-pressed="true">Animations: on</button></div>
 <p id="feedline" class="feedline">reading the journal…</p>
-<p id="liveline" class="liveline"></p>
 </header>
 <div id="stale" class="stale" hidden></div>
 <main class="sig-main depth-3" id="main">
-<div id="pulse" class="pulse" hidden></div>
 <section id="tree-wrap">
-<h2>The house</h2>
 <div id="tree" class="tree"></div>
 <div id="nodepanel" class="npanel" hidden></div>
 <p id="empty" class="empty" hidden>No one&rsquo;s here! Connect your
@@ -747,7 +735,7 @@ agent(s) to begin!</p>
 <p id="nodesks" class="none" hidden>No desk has logged a signal in the
 journal yet.</p>
 </section>
-<section id="waiting-wrap">
+<section id="waiting-wrap" hidden>
 <h2>Waiting</h2>
 <ul id="waiting" class="lines"></ul>
 <p id="waiting-more" class="none" hidden></p>
@@ -759,39 +747,20 @@ journal yet.</p>
 <p id="landed-more" class="none" hidden></p>
 </section>
 </main>
-<footer class="sig-foot">
-<p>The house stands as a tree because the journal&rsquo;s movement
-is a tree: Main Chat at the root, the desks under it in their own
-colours, and each desk&rsquo;s workers as triangles in shades of
-their desk. A node&rsquo;s place is the parentage the movement
-itself carries — a desk denominated by its own signals, a worker
-by the desk its movement names — and the journal carries no
-parent beyond the desk, so the tree&rsquo;s honest depth is
-three levels; it does not invent a fourth. A worker stands only
-while its work is in hand — a started lifecycle its finish has
-not matched, a queue job still open — and on finishing it
-dissolves into the work it did: the landed work below is what
-persists, and no finished worker lingers as a figure. The counts
-above denominate the same open set: seats with work in hand,
-never a census of who has ever appeared. A desk&rsquo;s state
-folds from all three movement kinds: the lifecycles its workers
-emit, the queue jobs it owns (the queue&rsquo;s events carry its
-desk stamp), and its repos&rsquo; GitHub movement, resolved to
-the repo&rsquo;s owning desk — so movement nobody has claimed
-stands under Waiting, and a working desk reads busy. No node
-wears a label; tap one and its panel names it, what it is doing,
-and the work in its hands. The verifier&rsquo;s pink stands in
-the legend with no node under it: the journal carries no
-verification movement yet — no event names a checker over a
-worker&rsquo;s work — so the dashed link the grammar holds for
-it is drawn nowhere, rather than faked. This page reads the
-journal live at view time; its freshness is the journal&rsquo;s
-own, and a served feed older than a minute wears the stale
-banner above, not a &ldquo;live&rdquo; label. Waiting is a
-position, not a mood: an item waits when its latest movement is a
-wait — staged for a channel, green at the merge slot, gated, stalled,
-or past its declared expectation.</p>
-</footer>
+<div class="stripdock">
+<div class="legend" aria-label="Legend">
+<span><span class="sw root"></span>Main Chat</span>
+<span><span class="sw desk"></span>Desk</span>
+<span><span class="sw wrkr"></span>Worker</span>
+<span><span class="sw verf"></span><span class="dash"></span>Verifier — none yet</span>
+</div>
+<div class="strip" id="strip" role="group" aria-label="Monitors"></div>
+</div>
+<section class="sig-moves" id="moves-wrap" hidden>
+<h2>Latest, in plain words</h2>
+<ul id="moves" class="lines"></ul>
+</section>
+<!--D3-HIERARCHY-->
 <script>
 "use strict";
 // The fold is the demo's denomination of the signal catalogue
@@ -1261,12 +1230,58 @@ function workerStart(w) {
   return null;
 }
 
-function monitor(label, value, hue) {
-  const m = el("div", "monitor");
-  if (hue) m.style.setProperty("--mc", hue);
+// A worker's face, denominated in human terms (#951): the
+// desk, the work label, the viewer line, and the current
+// activity. The name is the worker's own label where its
+// started movement carries one; else the title of the work in
+// its hands; else the plain word "Worker". The raw session
+// identifier never stands as a name — it is for joins in the
+// feed, not for a viewer's eye. The line is the worker's own
+// newest, else its work's; the activity is the newest the
+// journal carries for it, in its own words.
+function workerFace(w) {
+  let label = "", line = "", activity = "";
+  for (const e of w.direct) {
+    if (e.label) label = e.label;
+    if (e.line) line = e.line;
+    if (normType(e.type) === "worker activity") {
+      activity = e.summary || "";
+    }
+  }
+  let item = workerCurrent(w);
+  if (!item && w.items.length) {
+    item = w.items.slice().sort((a, b) =>
+      tsMs(b.latest.occurred_at) - tsMs(a.latest.occurred_at))[0];
+  }
+  if (!line && item && item.line) line = item.line;
+  const name = label ||
+    (item && item.title ? shortTitle(item.title) : "") || "Worker";
+  return { name, label, line, activity, item };
+}
+
+function widget(label, value, hue, action) {
+  const m = el(action ? "button" : "div", "widget");
+  if (action) {
+    m.type = "button";
+    m.addEventListener("click", action);
+  }
+  if (hue) m.style.setProperty("--wc", hue);
   m.appendChild(el("b", null, String(value)));
   m.appendChild(el("span", null, label));
   return m;
+}
+let waitingOpen = false;
+function setDepth(n, scroll) {
+  document.querySelectorAll(".depthbar button").forEach(b =>
+    b.classList.toggle("on", parseInt(b.dataset.depth, 10) === n));
+  depthLevel = n;
+  const main = document.getElementById("main");
+  main.classList.remove("depth-1", "depth-2", "depth-3");
+  main.classList.add("depth-" + n);
+  if (lastFeed) render(lastFeed);
+  if (scroll) {
+    document.getElementById("tree").scrollIntoView({ block: "nearest" });
+  }
 }
 
 function render(feed) {
@@ -1281,8 +1296,7 @@ function render(feed) {
   } else {
     const newest = events[events.length - 1];
     feedline.textContent = "live from the journal · served " +
-      fmtDay.format(tsMs(feed.served_at)) + " CST · newest movement " +
-      fmtDay.format(tsMs(newest.occurred_at));
+      fmtDay.format(tsMs(feed.served_at)) + " CST";
     const age = now - tsMs(feed.served_at);
     if (age > STALE_MS) {
       stale.hidden = false;
@@ -1312,92 +1326,62 @@ function render(feed) {
       if (st.cls === "wait" || st.cls === "blocked") waitingCount += 1;
     }
   }
-  const monitors = document.getElementById("monitors");
-  const monitorRow = [
-    monitor("Desks", desks.size, "#8f7ff5"),
-    monitor("Workers", workerTotal, "#43b581"),
-    monitor("Moving", movingCount, "#43b581"),
-    monitor("Waiting", waitingCount, "#e0a52e")];
+  // The monitors stand as widgets along the bottom (the
+  // Author's writeup's form): compact, colour-differentiated,
+  // each carrying its count — the desks, the open-set workers,
+  // the moving and the waiting among them, the viewers the
+  // feed itself counts, and the GPU channel's state. Desks,
+  // Workers and Moving drill into the tree at their depth;
+  // Waiting opens the waiting list; Viewers and the GPU state
+  // are reads, and their widgets carry the whole read.
+  let gpuWord = "—", gpuHue = "#7a8191", gpuAt = -1;
+  for (const i of items.values()) {
+    if (i.kind !== "job" || !i.workLatest) continue;
+    const at = tsMs(i.workLatest.occurred_at);
+    if (at < gpuAt) continue;
+    gpuAt = at;
+    if (stateClass(i) === "terminal") {
+      gpuWord = "Idle"; gpuHue = "#7a8191";
+    } else if (normType(stateType(i)) === "job queued") {
+      gpuWord = "Queued"; gpuHue = "#e0a52e";
+    } else {
+      gpuWord = "Busy"; gpuHue = "#43b581";
+    }
+  }
+  for (const e of events) {
+    const n = normType(e.type);
+    if (n !== "gpu tenant idle" &&
+        n !== "gpu tenant verification only") continue;
+    const at = tsMs(e.occurred_at);
+    if (at < gpuAt) continue;
+    gpuAt = at;
+    if (n === "gpu tenant idle") {
+      gpuWord = "Idle"; gpuHue = "#7a8191";
+    } else {
+      gpuWord = "Verifying"; gpuHue = "#e0a52e";
+    }
+  }
+  const stripRow = [
+    widget("Desks", desks.size, "#8f7ff5", () => setDepth(2, true)),
+    widget("Workers", workerTotal, "#43b581", () => setDepth(3, true)),
+    widget("Moving", movingCount, "#4aa3e0", () => setDepth(3, true)),
+    widget("Waiting", waitingCount, "#e0a52e", () => {
+      waitingOpen = !waitingOpen;
+      document.getElementById("waiting-wrap").hidden = !waitingOpen;
+      if (waitingOpen) {
+        document.getElementById("waiting-wrap")
+          .scrollIntoView({ block: "nearest" });
+      }
+    })];
   // Viewers — the feed's own count of pollers inside the last
   // minute (the envelope's viewers field, #951). Rendered only
   // when the endpoint denominates it: a page reading an older
   // envelope shows no fabricated audience.
   if (typeof feed.viewers === "number") {
-    monitorRow.push(monitor("Viewers", feed.viewers, "#4aa3e0"));
+    stripRow.push(widget("Viewers", feed.viewers, "#e88bb0"));
   }
-  monitors.replaceChildren(...monitorRow);
-  // Pulse — only the lines the journal can carry.
-  const pulseLines = [];
-  const jobItems = [...items.values()].filter(i =>
-    stateType(i) && normType(stateType(i)).indexOf("job") === 0);
-  if (jobItems.length) {
-    const j = jobItems.sort((a, b) =>
-      tsMs(b.latest.occurred_at) - tsMs(a.latest.occurred_at))[0];
-    const jc = typeClass(j.latest.type);
-    const p = el("p");
-    p.appendChild(el("span", "k", "GPU channel"));
-    if (jc === "terminal") {
-      p.appendChild(el("span", "loud", "idle"));
-      p.appendChild(document.createTextNode(
-        " — last job " + stateWord(j.latest.type) + " " +
-        ago(j.latest.occurred_at, now)));
-    } else {
-      p.appendChild(document.createTextNode(
-        (j.title || j.key) + " — " + stateWord(j.latest.type) +
-        " · " + ago(j.latest.occurred_at, now)));
-    }
-    pulseLines.push(p);
-  }
-  const green = [...items.values()].filter(i =>
-    normType(stateType(i)) === "pr green");
-  if (green.length) {
-    green.sort((a, b) => tsMs(a.latest.occurred_at) -
-      tsMs(b.latest.occurred_at));
-    const p = el("p");
-    p.appendChild(el("span", "k", "Merge slot"));
-    p.appendChild(document.createTextNode(
-      green.length + " green, waiting to land — oldest " +
-      green[0].repo + " #" + green[0].number + " (" +
-      ago(green[0].latest.occurred_at, now) + ")"));
-    pulseLines.push(p);
-  }
-  const forAuthor = [...items.values()].filter(i => {
-    const n = normType(stateType(i));
-    return n === "gate changed" || n === "flag raised" ||
-      n === "question deadline";
-  });
-  if (forAuthor.length) {
-    const p = el("p");
-    p.appendChild(el("span", "k", "Waiting on the Author"));
-    p.appendChild(document.createTextNode(forAuthor.map(i =>
-      i.repo + " #" + i.number + " (" + stateWord(i.latest.type) + ")"
-    ).join(" · ")));
-    pulseLines.push(p);
-  }
-  const stalled = [...items.values()].filter(i => {
-    const n = normType(stateType(i));
-    return n === "stall" || n === "worker died";
-  });
-  if (stalled.length) {
-    stalled.sort((a, b) => tsMs(a.latest.occurred_at) -
-      tsMs(b.latest.occurred_at));
-    const p = el("p");
-    p.appendChild(el("span", "k", "Stalled"));
-    p.appendChild(document.createTextNode(
-      stalled.length + " — oldest " + stalled[0].repo + " #" +
-      stalled[0].number + ", " + stateWord(stalled[0].latest.type) +
-      " " + ago(stalled[0].latest.occurred_at, now)));
-    pulseLines.push(p);
-  }
-  const health = el("p");
-  health.appendChild(el("span", "k", "Health"));
-  health.appendChild(document.createTextNode(events.length
-    ? "live as of " + fmtTime.format(tsMs(feed.served_at)) + " CST"
-    : "no journal served yet"));
-  pulseLines.push(health);
-  const pulse = document.getElementById("pulse");
-  pulse.replaceChildren(...pulseLines);
-  pulse.hidden = false;
+  stripRow.push(widget("GPU", gpuWord, gpuHue));
+  document.getElementById("strip").replaceChildren(...stripRow);
   // Desk-level in-hand work: items a desk owns that no worker
   // holds — a PR in review on the desk's repo, an issue its
   // movement opened. They stand in the desk's panel, so a desk
@@ -1424,6 +1408,7 @@ function render(feed) {
       normType(stateType(i)) === "issue reopened";
   }).sort((a, b) => tsMs(a.workLatest.occurred_at) -
     tsMs(b.workLatest.occurred_at));
+  document.getElementById("waiting-wrap").hidden = !waitingOpen;
   const waitingList = document.getElementById("waiting");
   waitingList.replaceChildren(...waitingItems.slice(0, 12)
     .map(i => lineFor(i, now, "", POSITION_WORDS)));
@@ -1449,6 +1434,24 @@ function render(feed) {
   if (landed.length > 8) {
     more.textContent = "+ " + (landed.length - 8) + " more in the last hour";
   }
+  // Below the strip: the recent movement, in viewer lines —
+  // the newest movements that carry one, in the line's own
+  // words, with the desk that moved and how long ago. A
+  // movement with no line does not appear here (its face is
+  // the board above); when nothing in the window carries a
+  // line, the section stands absent rather than padded.
+  const lined = events.filter(e => e.line).slice(-10).reverse();
+  const movesWrap = document.getElementById("moves-wrap");
+  movesWrap.hidden = lined.length === 0;
+  document.getElementById("moves").replaceChildren(...lined.map(e => {
+    const li = el("li");
+    li.appendChild(el("span", "vline", e.line));
+    const meta = el("span", "meta",
+      (e.sub_contact || "") + (e.sub_contact ? " · " : "") +
+      ago(e.occurred_at, now));
+    li.appendChild(meta);
+    return li;
+  }));
   resolveLive(items);
 }
 
@@ -1460,7 +1463,7 @@ function render(feed) {
 // stands only while its work is in hand (the open set); a
 // finish first observed in a render shows the node settled —
 // the reference's white core — and from the next render the
-// worker is gone, dissolved into the work it did. No verifier
+// worker is gone — it dissolves into the work it did. No verifier
 // node or link is drawn: the journal carries no verification
 // movement to denominate one (the legend states the absence).
 // ------------------------------------------------------------------
@@ -1512,7 +1515,7 @@ function buildTree(folded, deskItems, settlingKeys) {
       .sort((a, b) => tsMs(b.last || 0) - tsMs(a.last || 0))
       .map(w => {
         const n = { id: "worker:" + w.key, kind: "worker",
-          label: w.name, w, desk: d,
+          label: workerFace(w).name, w, desk: d,
           settling: settlingKeys.has(w.key) && !w.open,
           children: [] };
         byId.set(n.id, n);
@@ -1554,22 +1557,31 @@ function nodeState(n) {
   return { cls: "idle", word: "nothing in hand", os };
 }
 const SLOT_W = 48, LEVEL_H = 98, TOP_PAD = 24;
+// Placement is d3-hierarchy's — the established library,
+// vendored and pinned in-tree (tools/vendor/
+// d3-hierarchy-3.0.1.min.js, inlined by the generator; no CDN,
+// the page stays one self-contained file). The library does
+// placement only: the tidy tree assigns each node its place,
+// and everything drawn from the place — the shapes, the
+// pop-ins, the connector pulses, the settled cores — is the
+// page's own grammar, as is everything the place is computed
+// from (the fold, the depth levels, the honest states).
 function layoutTree(root) {
-  let slots = 0, maxDepth = 0;
-  (function place(n, depth) {
-    n.depth = depth;
-    if (depth > maxDepth) maxDepth = depth;
-    if (!n.children.length) { n.slot = slots; slots += 1; return; }
-    for (const c of n.children) place(c, depth + 1);
-    n.slot = (n.children[0].slot +
-      n.children[n.children.length - 1].slot) / 2;
-  })(root, 0);
-  (function coord(n) {
-    n.x = n.slot * SLOT_W + SLOT_W / 2;
-    n.y = TOP_PAD + n.depth * LEVEL_H;
-    for (const c of n.children) coord(c);
-  })(root);
-  return { width: Math.max(slots, 1) * SLOT_W,
+  const hierarchy = d3.hierarchy(root, n => n.children);
+  const laid = d3.tree().nodeSize([SLOT_W, LEVEL_H])(hierarchy);
+  let minX = Infinity, maxX = -Infinity, maxDepth = 0;
+  laid.each(n => {
+    if (n.x < minX) minX = n.x;
+    if (n.x > maxX) maxX = n.x;
+    if (n.depth > maxDepth) maxDepth = n.depth;
+  });
+  const shift = SLOT_W / 2 - minX;
+  laid.each(n => {
+    n.data.x = n.x + shift;
+    n.data.y = TOP_PAD + n.y;
+    n.data.depth = n.depth;
+  });
+  return { width: Math.max(maxX - minX + SLOT_W, SLOT_W),
     height: TOP_PAD + maxDepth * LEVEL_H + 34 };
 }
 function edgeId(id) {
@@ -1794,16 +1806,16 @@ function deskPanelBody(n, now) {
   const list = el("ul");
   for (const w of openWorkers) {
     const li = el("li");
-    li.appendChild(document.createTextNode(w.name + " — "));
-    const cur = workerCurrent(w);
-    if (cur) {
-      li.appendChild(itemLine(cur));
-      const vline = viewerLineEl(cur);
-      if (vline) li.appendChild(vline);
+    const face = workerFace(w);
+    li.appendChild(document.createTextNode(face.name + " — "));
+    if (face.item) {
+      li.appendChild(itemLine(face.item));
+    } else if (face.activity) {
+      li.appendChild(document.createTextNode(face.activity));
     } else {
-      li.appendChild(document.createTextNode(
-        "working — its emission names no item"));
+      li.appendChild(document.createTextNode("nothing in hand"));
     }
+    if (face.line) li.appendChild(el("span", "vline", face.line));
     list.appendChild(li);
   }
   for (const i of n.deskItems || []) {
@@ -1831,28 +1843,33 @@ function deskPanelBody(n, now) {
 function workerPanelBody(n, now) {
   const box = el("div");
   const w = n.w;
-  if (!w.open) {
-    box.appendChild(el("p", "counts",
-      "Finished" + (w.last
-        ? " — last movement " + ago(w.last, now) : "") +
-      ". The work it did stands under Landed; the worker " +
-      "itself does not linger."));
-    return box;
+  const face = workerFace(w);
+  // The card denominates in human terms (#951): the desk, the
+  // viewer line, the current activity, and the work in hand —
+  // in plain words throughout. An absence stands as a plain
+  // state or as the activity that exists; the house's own
+  // shorthand for its machinery never renders here.
+  const start = w.open ? workerStart(w) : null;
+  box.appendChild(el("p", "counts",
+    w.desk +
+    (w.open
+      ? (start ? " · at work for " + span(start, now) : "")
+      : " · finished" + (w.last
+        ? " — last movement " + ago(w.last, now) : ""))));
+  if (face.line) box.appendChild(el("span", "vline", face.line));
+  if (face.activity) {
+    box.appendChild(el("p", "activity", "Now: " + face.activity));
   }
-  const cur = workerCurrent(w);
-  if (cur) {
-    box.appendChild(itemLine(cur));
-    const vline = viewerLineEl(cur);
-    if (vline) box.appendChild(vline);
-    const start = workerStart(w);
+  if (face.item) {
+    box.appendChild(itemLine(face.item));
     box.appendChild(el("span", "meta",
-      (start ? "on this for " + span(start, now)
-        : "elapsed unknown") +
-      " · last movement " + ago(cur.latest.occurred_at, now) +
-      " · " + stateWord(stateType(cur) || cur.latest.type)));
-  } else {
+      "last movement " + ago(face.item.latest.occurred_at, now) +
+      " · " + stateWord(stateType(face.item) ||
+        face.item.latest.type)));
+  } else if (!face.activity) {
     box.appendChild(el("p", "counts",
-      "Working — its emission names no item."));
+      w.open ? "Nothing in hand right now."
+        : "The work it did stands under Landed."));
   }
   return box;
 }
@@ -1933,14 +1950,10 @@ function resolveLive(items) {
   }
   const keys = [...wanted.keys()];
   let settled = 0, read = 0;
-  const finish = () => {
-    document.getElementById("liveline").textContent =
-      "live states resolved " + fmtTime.format(new Date()) + " CST · " +
-      read + " of " + keys.length + " read from GitHub" +
-      (read < keys.length
-        ? " — the rest stand on the journal's record"
-        : "");
-  };
+  // The per-item chips carry the live read on the items
+  // themselves; the page keeps one quiet freshness line (the
+  // journal's), and no second summary line stands.
+  const finish = () => {};
   if (!keys.length) { finish(); return; }
   for (const key of keys) {
     const item = wanted.get(key);
@@ -1973,15 +1986,8 @@ function resolveLive(items) {
 }
 
 document.querySelectorAll(".depthbar button").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".depthbar button").forEach(b =>
-      b.classList.toggle("on", b === btn));
-    depthLevel = parseInt(btn.dataset.depth, 10);
-    const main = document.getElementById("main");
-    main.classList.remove("depth-1", "depth-2", "depth-3");
-    main.classList.add("depth-" + btn.dataset.depth);
-    if (lastFeed) render(lastFeed);
-  });
+  btn.addEventListener("click", () =>
+    setDepth(parseInt(btn.dataset.depth, 10), false));
 });
 
 // The settings control (her writeup): animations off is the
@@ -2038,9 +2044,20 @@ document.addEventListener("visibilitychange", () => {
 
 
 def _signaling_page(stamp: dict | None) -> str:
+    # The tree's layout library, vendored and pinned (#951):
+    # d3-hierarchy 3.0.1 stands in-tree at tools/vendor/ (its
+    # registry integrity verified at vendoring; its license
+    # beside it), and the generator inlines it into the page —
+    # no CDN, no runtime fetch: the published page stays one
+    # self-contained file, the library part of its source.
+    vendor = (Path(__file__).resolve().parent / "vendor" /
+              "d3-hierarchy-3.0.1.min.js").read_text(encoding="utf-8")
+    body = SIGNALING_BODY.replace(
+        "<!--D3-HIERARCHY-->",
+        "<script>\n" + vendor.rstrip() + "\n</script>")
     return _page(
         "GameRight — signaling: the house at work",
-        SIGNALING_BODY,
+        body,
         stamp,
         stylesheet=None,
         head_extra=f"<style>\n{SIGNALING_CSS}</style>\n",

@@ -5665,7 +5665,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 14460,
+    "bytes": 14522,
     "raises": [
       {
         "from": null,
@@ -5683,6 +5683,12 @@
         "from": 13500,
         "to": 14460,
         "reason": "Viewer lines (issue #951): the signal envelope's authored line field, the derivation module and its tests, the served item fields, and the vocabulary's documentation",
+        "issue": "#951"
+      },
+      {
+        "from": 14460,
+        "to": 14522,
+        "reason": "The worker's face and the board's top and bottom (issue #951): the label field through the envelope, sources and adapters; the page's rework in the generator (the bottom strip, the worker face, d3-hierarchy layout) with its vendored library; the vocabulary documentation's label paragraph",
         "issue": "#951"
       }
     ]
@@ -5761,7 +5767,7 @@
   },
  {
     "path": "packages/gameright-signal/tests/test_movement_suite.py",
-    "bytes": 22984,
+    "bytes": 23926,
     "raises": [
       {
         "from": null,
@@ -5774,6 +5780,12 @@
         "to": 22984,
         "reason": "The naming cure lands on main (GR #957, the sweep on GR #951): the suite's duplicate-intake witness declares its principal by configuration and asserts principal.commented, in the suite's unittest form.",
         "issue": "#957"
+      },
+      {
+        "from": 22984,
+        "to": 23926,
+        "reason": "The worker's face and the board's top and bottom (issue #951): the label field through the envelope, sources and adapters; the page's rework in the generator (the bottom strip, the worker face, d3-hierarchy layout) with its vendored library; the vocabulary documentation's label paragraph",
+        "issue": "#951"
       }
     ]
   },
@@ -6109,7 +6121,7 @@
   },
  {
     "component": "signal",
-    "bytes": 438147,
+    "bytes": 440826,
     "raises": [
       {
         "from": null,
@@ -6133,6 +6145,12 @@
         "from": 432686,
         "to": 438147,
         "reason": "Viewer lines source denomination (issue #951): extraction denominates its source text \u2014 the source-form rule in the derivation module, its tests, and the vocabulary documentation's correction",
+        "issue": "#951"
+      },
+      {
+        "from": 438147,
+        "to": 440826,
+        "reason": "The worker's face and the board's top and bottom (issue #951): the label field through the envelope, sources and adapters; the page's rework in the generator (the bottom strip, the worker face, d3-hierarchy layout) with its vendored library; the vocabulary documentation's label paragraph",
         "issue": "#951"
       }
     ]

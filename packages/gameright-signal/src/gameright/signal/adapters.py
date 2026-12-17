@@ -50,6 +50,7 @@ class RuntimeAdapter:
             refs={"issue_ref": worker.issue_ref},
             summary=f"Worker {worker.worker_id} started ({worker.issue_ref})",
             line=worker.line,
+            label=worker.label,
         )
 
     def report_finished(self, worker: WorkerRecord, now: float, proof_ref: str = ""):

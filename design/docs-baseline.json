@@ -1241,7 +1241,7 @@
   },
  {
     "component": "guides",
-    "bytes": 646723,
+    "bytes": 647126,
     "raises": [
       {
         "from": null,
@@ -1319,6 +1319,12 @@
         "from": 646415,
         "to": 646723,
         "reason": "Viewer lines source denomination (issue #951): extraction denominates its source text \u2014 the source-form rule in the derivation module, its tests, and the vocabulary documentation's correction",
+        "issue": "#951"
+      },
+      {
+        "from": 646723,
+        "to": 647126,
+        "reason": "The worker's face and the board's top and bottom (issue #951): the label field through the envelope, sources and adapters; the page's rework in the generator (the bottom strip, the worker face, d3-hierarchy layout) with its vendored library; the vocabulary documentation's label paragraph",
         "issue": "#951"
       }
     ]

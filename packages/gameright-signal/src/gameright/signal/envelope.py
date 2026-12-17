@@ -33,6 +33,13 @@ name would falsify the line's provenance. Where no line was
 authored, derivation at serve time may extract one from the text
 the event itself carries (see ``lines.py``); the authored field
 here is the only line the journal ever stores.
+
+An event may likewise carry a worker's **work label**
+(``label``): the worker's own words for the work in its hands,
+riding its started movement. The board denominates a worker's
+name from the label where one stands — the raw session
+identifier an event's ``worker`` field carries is for joins in
+the feed, never for a viewer's eye.
 """
 
 from __future__ import annotations
@@ -107,6 +114,13 @@ class Event:
     refs: dict = field(default_factory=dict)
     summary: str = ""
     line: str = ""
+    #: The worker's work label (#951): the worker's own words
+    #: for the work in its hands, carried on its started
+    #: movement (the script reader derives it from the worker's
+    #: own task brief). The board denominates a worker's name
+    #: from it where it stands; the raw session identifier is
+    #: for joins in the feed, never for a viewer's eye.
+    label: str = ""
     schema: int = SCHEMA_VERSION
     event_id: str = ""
 
@@ -148,6 +162,8 @@ class Event:
         # event's chained record.
         if not self.line:
             data.pop("line", None)
+        if not self.label:
+            data.pop("label", None)
         return json.dumps(data, sort_keys=True, separators=(",", ":"))
 
     def to_dict(self) -> dict:

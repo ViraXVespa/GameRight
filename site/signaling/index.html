@@ -18,43 +18,46 @@ body {
   background: var(--paper); color: var(--ink);
   font: 16px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
-.sig-head, .sig-main, .sig-foot { max-width: 620px; margin: 0 auto; padding: 0 14px; }
-.sig-head { padding-top: 18px; }
-h1 { font-size: 22px; margin: 0 0 2px; }
-.sub { color: var(--muted); margin: 0 0 10px; font-size: 14px; }
-.monitors { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
-.monitor {
-  flex: 1 1 70px; background: var(--card); border: 1px solid var(--line);
-  border-top: 3px solid var(--mc, var(--line)); border-radius: 8px;
-  padding: 6px 10px 4px; min-width: 70px;
-}
-.monitor b { display: block; font-size: 20px; line-height: 1.15; }
-.monitor span { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
-.depthbar { display: flex; gap: 6px; margin: 0 0 6px; }
-.depthbar button {
+.sig-head, .sig-main, .sig-moves { max-width: 620px; margin: 0 auto; padding: 0 14px; }
+.sig-head { padding-top: 10px; }
+.titleline { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+.controlbar { display: flex; gap: 6px; margin: 0 0 6px; }
+.depthbar { display: flex; gap: 6px; flex: 1; }
+.depthbar button, .animbtn {
   flex: 1; background: var(--card); color: var(--muted);
   border: 1px solid var(--line); border-radius: 999px;
   padding: 6px 4px; font-size: 13px; cursor: pointer;
 }
-.depthbar button.on { color: var(--ink); border-color: var(--ink); font-weight: 600; }
-.feedline, .liveline { font-size: 13px; color: var(--muted); margin: 0; }
+.depthbar button.on, .animbtn.on { color: var(--ink); border-color: var(--ink); font-weight: 600; }
+.animbtn { flex: 0 0 auto; padding: 6px 12px; }
+.stripdock {
+  position: sticky; bottom: 0; z-index: 5;
+  max-width: 620px; margin: 10px auto 0;
+  padding: 6px 10px calc(8px + env(safe-area-inset-bottom));
+  background: var(--paper); border-top: 1px solid var(--line);
+}
+.strip { display: flex; gap: 6px; }
+.widget {
+  flex: 1 1 0; min-width: 0; background: var(--card);
+  border: 1px solid var(--line); border-top: 3px solid var(--wc, var(--line));
+  border-radius: 8px; padding: 5px 4px 4px; text-align: center;
+  color: var(--ink); font: inherit;
+}
+button.widget { cursor: pointer; }
+.widget b { display: block; font-size: 17px; line-height: 1.15;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.widget span { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.feedline { font-size: 12px; color: var(--muted); margin: 0; }
 .stale {
   max-width: 592px; margin: 12px auto 0; padding: 10px 14px;
   background: var(--blocked); color: #fff; font-weight: 600; border-radius: 6px;
 }
-.pulse {
-  background: var(--card); border: 1px solid var(--line); border-radius: 8px;
-  padding: 8px 12px; margin: 14px 0 4px; font-size: 14px;
-}
-.pulse p { margin: 3px 0; }
-.pulse .k { color: var(--muted); text-transform: uppercase; font-size: 11px; letter-spacing: .05em; margin-right: 8px; }
-.pulse .loud { color: var(--blocked); font-weight: 700; text-transform: uppercase; }
 h2 {
   font-size: 14px; text-transform: uppercase; letter-spacing: .06em;
   margin: 22px 0 8px; color: var(--muted);
 }
 .legend { display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
-  font-size: 12px; color: var(--muted); margin: 2px 0 8px; }
+  font-size: 12px; color: var(--muted); margin: 0 2px 6px; }
 .legend .sw { display: inline-block; width: 12px; height: 12px;
   border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
 .legend .sw.root { background: #0b0b0d; border: 1px solid var(--ink); }
@@ -64,13 +67,8 @@ h2 {
 .legend .sw.verf { background: #e88bb0; }
 .legend .dash { display: inline-block; width: 18px; border-top: 2px dashed #e88bb0;
   margin-right: 5px; vertical-align: middle; }
-.animbar { margin: 0 0 6px; }
-.animbar button {
-  background: var(--card); color: var(--muted);
-  border: 1px solid var(--line); border-radius: 999px;
-  padding: 6px 12px; font-size: 13px; cursor: pointer;
-}
-.animbar button.on { color: var(--ink); border-color: var(--ink); font-weight: 600; }
+.npanel .activity { font-size: 14px; margin: 4px 0 0; }
+.sig-moves { padding-bottom: 28px; }
 .tree { margin: 6px 0 2px; }
 .tree svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
 .tedge { fill: none; stroke-width: 1.5; opacity: .65; }
@@ -135,36 +133,25 @@ ul.lines { list-style: none; margin: 0; padding: 0; }
   text-align: center; color: var(--muted); padding: 44px 12px 30px;
   font-size: 19px;
 }
-.sig-foot { color: var(--muted); font-size: 13px; padding-bottom: 28px; }
 a { color: #7aa5e8; }
 </style>
 </head>
 <body>
 <header class="sig-head">
-<h1>Signaling — the house at work</h1>
-<p class="sub">Who is working on what, right now — the desks, their
-workers, and what is waiting. DepthDriver, WhatDwellsBelow, GameRight.</p>
-<div class="monitors" id="monitors"></div>
+<p class="titleline">Who&rsquo;s doing what, right now.</p>
+<div class="controlbar">
 <div class="depthbar" role="group" aria-label="Depth">
 <button type="button" data-depth="1">Main Chat</button>
 <button type="button" data-depth="2">+ Desks</button>
 <button type="button" data-depth="3" class="on">+ Workers</button>
 </div>
-<div class="legend" aria-label="Legend">
-<span><span class="sw root"></span>Main Chat · planner</span>
-<span><span class="sw desk"></span>Desk</span>
-<span><span class="sw wrkr"></span>Worker</span>
-<span><span class="sw verf"></span><span class="dash"></span>Verifier — none in the journal yet</span>
+<button type="button" id="animtoggle" class="animbtn on" aria-pressed="true">Animations: on</button>
 </div>
-<div class="animbar"><button type="button" id="animtoggle" class="on" aria-pressed="true">Animations: on</button></div>
 <p id="feedline" class="feedline">reading the journal…</p>
-<p id="liveline" class="liveline"></p>
 </header>
 <div id="stale" class="stale" hidden></div>
 <main class="sig-main depth-3" id="main">
-<div id="pulse" class="pulse" hidden></div>
 <section id="tree-wrap">
-<h2>The house</h2>
 <div id="tree" class="tree"></div>
 <div id="nodepanel" class="npanel" hidden></div>
 <p id="empty" class="empty" hidden>No one&rsquo;s here! Connect your
@@ -172,7 +159,7 @@ agent(s) to begin!</p>
 <p id="nodesks" class="none" hidden>No desk has logged a signal in the
 journal yet.</p>
 </section>
-<section id="waiting-wrap">
+<section id="waiting-wrap" hidden>
 <h2>Waiting</h2>
 <ul id="waiting" class="lines"></ul>
 <p id="waiting-more" class="none" hidden></p>
@@ -184,39 +171,23 @@ journal yet.</p>
 <p id="landed-more" class="none" hidden></p>
 </section>
 </main>
-<footer class="sig-foot">
-<p>The house stands as a tree because the journal&rsquo;s movement
-is a tree: Main Chat at the root, the desks under it in their own
-colours, and each desk&rsquo;s workers as triangles in shades of
-their desk. A node&rsquo;s place is the parentage the movement
-itself carries — a desk denominated by its own signals, a worker
-by the desk its movement names — and the journal carries no
-parent beyond the desk, so the tree&rsquo;s honest depth is
-three levels; it does not invent a fourth. A worker stands only
-while its work is in hand — a started lifecycle its finish has
-not matched, a queue job still open — and on finishing it
-dissolves into the work it did: the landed work below is what
-persists, and no finished worker lingers as a figure. The counts
-above denominate the same open set: seats with work in hand,
-never a census of who has ever appeared. A desk&rsquo;s state
-folds from all three movement kinds: the lifecycles its workers
-emit, the queue jobs it owns (the queue&rsquo;s events carry its
-desk stamp), and its repos&rsquo; GitHub movement, resolved to
-the repo&rsquo;s owning desk — so movement nobody has claimed
-stands under Waiting, and a working desk reads busy. No node
-wears a label; tap one and its panel names it, what it is doing,
-and the work in its hands. The verifier&rsquo;s pink stands in
-the legend with no node under it: the journal carries no
-verification movement yet — no event names a checker over a
-worker&rsquo;s work — so the dashed link the grammar holds for
-it is drawn nowhere, rather than faked. This page reads the
-journal live at view time; its freshness is the journal&rsquo;s
-own, and a served feed older than a minute wears the stale
-banner above, not a &ldquo;live&rdquo; label. Waiting is a
-position, not a mood: an item waits when its latest movement is a
-wait — staged for a channel, green at the merge slot, gated, stalled,
-or past its declared expectation.</p>
-</footer>
+<div class="stripdock">
+<div class="legend" aria-label="Legend">
+<span><span class="sw root"></span>Main Chat</span>
+<span><span class="sw desk"></span>Desk</span>
+<span><span class="sw wrkr"></span>Worker</span>
+<span><span class="sw verf"></span><span class="dash"></span>Verifier — none yet</span>
+</div>
+<div class="strip" id="strip" role="group" aria-label="Monitors"></div>
+</div>
+<section class="sig-moves" id="moves-wrap" hidden>
+<h2>Latest, in plain words</h2>
+<ul id="moves" class="lines"></ul>
+</section>
+<script>
+// https://d3js.org/d3-hierarchy/ v3.0.1 Copyright 2010-2021 Mike Bostock
+!function(n,r){"object"==typeof exports&&"undefined"!=typeof module?r(exports):"function"==typeof define&&define.amd?define(["exports"],r):r((n="undefined"!=typeof globalThis?globalThis:n||self).d3=n.d3||{})}(this,(function(n){"use strict";function r(n,r){return n.parent===r.parent?1:2}function t(n,r){return n+r.x}function e(n,r){return Math.max(n,r.y)}function i(n){var r=0,t=n.children,e=t&&t.length;if(e)for(;--e>=0;)r+=t[e].value;else r=1;n.value=r}function u(n,r){n instanceof Map?(n=[void 0,n],void 0===r&&(r=a)):void 0===r&&(r=o);for(var t,e,i,u,f,l=new h(n),p=[l];t=p.pop();)if((i=r(t.data))&&(f=(i=Array.from(i)).length))for(t.children=i,u=f-1;u>=0;--u)p.push(e=i[u]=new h(i[u])),e.parent=t,e.depth=t.depth+1;return l.eachBefore(c)}function o(n){return n.children}function a(n){return Array.isArray(n)?n[1]:null}function f(n){void 0!==n.data.value&&(n.value=n.data.value),n.data=n.data.data}function c(n){var r=0;do{n.height=r}while((n=n.parent)&&n.height<++r)}function h(n){this.data=n,this.depth=this.height=0,this.parent=null}function l(n){for(var r,t,e=0,i=(n=function(n){for(var r,t,e=n.length;e;)t=Math.random()*e--|0,r=n[e],n[e]=n[t],n[t]=r;return n}(Array.from(n))).length,u=[];e<i;)r=n[e],t&&s(t,r)?++e:(t=x(u=p(u,r)),e=0);return t}function p(n,r){var t,e;if(v(r,n))return[r];for(t=0;t<n.length;++t)if(d(r,n[t])&&v(y(n[t],r),n))return[n[t],r];for(t=0;t<n.length-1;++t)for(e=t+1;e<n.length;++e)if(d(y(n[t],n[e]),r)&&d(y(n[t],r),n[e])&&d(y(n[e],r),n[t])&&v(g(n[t],n[e],r),n))return[n[t],n[e],r];throw new Error}function d(n,r){var t=n.r-r.r,e=r.x-n.x,i=r.y-n.y;return t<0||t*t<e*e+i*i}function s(n,r){var t=n.r-r.r+1e-9*Math.max(n.r,r.r,1),e=r.x-n.x,i=r.y-n.y;return t>0&&t*t>e*e+i*i}function v(n,r){for(var t=0;t<r.length;++t)if(!s(n,r[t]))return!1;return!0}function x(n){switch(n.length){case 1:return{x:(r=n[0]).x,y:r.y,r:r.r};case 2:return y(n[0],n[1]);case 3:return g(n[0],n[1],n[2])}var r}function y(n,r){var t=n.x,e=n.y,i=n.r,u=r.x,o=r.y,a=r.r,f=u-t,c=o-e,h=a-i,l=Math.sqrt(f*f+c*c);return{x:(t+u+f/l*h)/2,y:(e+o+c/l*h)/2,r:(l+i+a)/2}}function g(n,r,t){var e=n.x,i=n.y,u=n.r,o=r.x,a=r.y,f=r.r,c=t.x,h=t.y,l=t.r,p=e-o,d=e-c,s=i-a,v=i-h,x=f-u,y=l-u,g=e*e+i*i-u*u,m=g-o*o-a*a+f*f,w=g-c*c-h*h+l*l,_=d*s-p*v,M=(s*w-v*m)/(2*_)-e,z=(v*x-s*y)/_,B=(d*m-p*w)/(2*_)-i,A=(p*y-d*x)/_,b=z*z+A*A-1,q=2*(u+M*z+B*A),E=M*M+B*B-u*u,S=-(b?(q+Math.sqrt(q*q-4*b*E))/(2*b):E/q);return{x:e+M+z*S,y:i+B+A*S,r:S}}function m(n,r,t){var e,i,u,o,a=n.x-r.x,f=n.y-r.y,c=a*a+f*f;c?(i=r.r+t.r,i*=i,o=n.r+t.r,i>(o*=o)?(e=(c+o-i)/(2*c),u=Math.sqrt(Math.max(0,o/c-e*e)),t.x=n.x-e*a-u*f,t.y=n.y-e*f+u*a):(e=(c+i-o)/(2*c),u=Math.sqrt(Math.max(0,i/c-e*e)),t.x=r.x+e*a-u*f,t.y=r.y+e*f+u*a)):(t.x=r.x+t.r,t.y=r.y)}function w(n,r){var t=n.r+r.r-1e-6,e=r.x-n.x,i=r.y-n.y;return t>0&&t*t>e*e+i*i}function _(n){var r=n._,t=n.next._,e=r.r+t.r,i=(r.x*t.r+t.x*r.r)/e,u=(r.y*t.r+t.y*r.r)/e;return i*i+u*u}function Node(n){this._=n,this.next=null,this.previous=null}function M(n){if(!(u=(r=n,n="object"==typeof r&&"length"in r?r:Array.from(r)).length))return 0;var r,t,e,i,u,o,a,f,c,h,p,d;if((t=n[0]).x=0,t.y=0,!(u>1))return t.r;if(e=n[1],t.x=-e.r,e.x=t.r,e.y=0,!(u>2))return t.r+e.r;m(e,t,i=n[2]),t=new Node(t),e=new Node(e),i=new Node(i),t.next=i.previous=e,e.next=t.previous=i,i.next=e.previous=t;n:for(f=3;f<u;++f){m(t._,e._,i=n[f]),i=new Node(i),c=e.next,h=t.previous,p=e._.r,d=t._.r;do{if(p<=d){if(w(c._,i._)){e=c,t.next=e,e.previous=t,--f;continue n}p+=c._.r,c=c.next}else{if(w(h._,i._)){(t=h).next=e,e.previous=t,--f;continue n}d+=h._.r,h=h.previous}}while(c!==h.next);for(i.previous=t,i.next=e,t.next=e.previous=e=i,o=_(t);(i=i.next)!==e;)(a=_(i))<o&&(t=i,o=a);e=t.next}for(t=[e._],i=e;(i=i.next)!==e;)t.push(i._);for(i=l(t),f=0;f<u;++f)(t=n[f]).x-=i.x,t.y-=i.y;return i.r}function z(n){return null==n?null:B(n)}function B(n){if("function"!=typeof n)throw new Error;return n}function A(){return 0}function b(n){return function(){return n}}function q(n){return Math.sqrt(n.value)}function E(n){return function(r){r.children||(r.r=Math.max(0,+n(r)||0))}}function S(n,r){return function(t){if(e=t.children){var e,i,u,o=e.length,a=n(t)*r||0;if(a)for(i=0;i<o;++i)e[i].r+=a;if(u=M(e),a)for(i=0;i<o;++i)e[i].r-=a;t.r=u+a}}}function k(n){return function(r){var t=r.parent;r.r*=n,t&&(r.x=t.x+n*r.x,r.y=t.y+n*r.y)}}function I(n){n.x0=Math.round(n.x0),n.y0=Math.round(n.y0),n.x1=Math.round(n.x1),n.y1=Math.round(n.y1)}function T(n,r,t,e,i){for(var u,o=n.children,a=-1,f=o.length,c=n.value&&(e-r)/n.value;++a<f;)(u=o[a]).y0=t,u.y1=i,u.x0=r,u.x1=r+=u.value*c}h.prototype=u.prototype={constructor:h,count:function(){return this.eachAfter(i)},each:function(n,r){let t=-1;for(const e of this)n.call(r,e,++t,this);return this},eachAfter:function(n,r){for(var t,e,i,u=this,o=[u],a=[],f=-1;u=o.pop();)if(a.push(u),t=u.children)for(e=0,i=t.length;e<i;++e)o.push(t[e]);for(;u=a.pop();)n.call(r,u,++f,this);return this},eachBefore:function(n,r){for(var t,e,i=this,u=[i],o=-1;i=u.pop();)if(n.call(r,i,++o,this),t=i.children)for(e=t.length-1;e>=0;--e)u.push(t[e]);return this},find:function(n,r){let t=-1;for(const e of this)if(n.call(r,e,++t,this))return e},sum:function(n){return this.eachAfter((function(r){for(var t=+n(r.data)||0,e=r.children,i=e&&e.length;--i>=0;)t+=e[i].value;r.value=t}))},sort:function(n){return this.eachBefore((function(r){r.children&&r.children.sort(n)}))},path:function(n){for(var r=this,t=function(n,r){if(n===r)return n;var t=n.ancestors(),e=r.ancestors(),i=null;n=t.pop(),r=e.pop();for(;n===r;)i=n,n=t.pop(),r=e.pop();return i}(r,n),e=[r];r!==t;)r=r.parent,e.push(r);for(var i=e.length;n!==t;)e.splice(i,0,n),n=n.parent;return e},ancestors:function(){for(var n=this,r=[n];n=n.parent;)r.push(n);return r},descendants:function(){return Array.from(this)},leaves:function(){var n=[];return this.eachBefore((function(r){r.children||n.push(r)})),n},links:function(){var n=this,r=[];return n.each((function(t){t!==n&&r.push({source:t.parent,target:t})})),r},copy:function(){return u(this).eachBefore(f)},[Symbol.iterator]:function*(){var n,r,t,e,i=this,u=[i];do{for(n=u.reverse(),u=[];i=n.pop();)if(yield i,r=i.children)for(t=0,e=r.length;t<e;++t)u.push(r[t])}while(u.length)}};var j={depth:-1},O={};function R(n){return n.id}function D(n){return n.parentId}function L(n,r){return n.parent===r.parent?1:2}function N(n){var r=n.children;return r?r[0]:n.t}function P(n){var r=n.children;return r?r[r.length-1]:n.t}function C(n,r,t){var e=t/(r.i-n.i);r.c-=e,r.s+=t,n.c+=e,r.z+=t,r.m+=t}function F(n,r,t){return n.a.parent===r.parent?n.a:t}function G(n,r){this._=n,this.parent=null,this.children=null,this.A=null,this.a=this,this.z=0,this.m=0,this.c=0,this.s=0,this.t=null,this.i=r}function H(n,r,t,e,i){for(var u,o=n.children,a=-1,f=o.length,c=n.value&&(i-t)/n.value;++a<f;)(u=o[a]).x0=r,u.x1=e,u.y0=t,u.y1=t+=u.value*c}G.prototype=Object.create(h.prototype);var J=(1+Math.sqrt(5))/2;function K(n,r,t,e,i,u){for(var o,a,f,c,h,l,p,d,s,v,x,y=[],g=r.children,m=0,w=0,_=g.length,M=r.value;m<_;){f=i-t,c=u-e;do{h=g[w++].value}while(!h&&w<_);for(l=p=h,x=h*h*(v=Math.max(c/f,f/c)/(M*n)),s=Math.max(p/x,x/l);w<_;++w){if(h+=a=g[w].value,a<l&&(l=a),a>p&&(p=a),x=h*h*v,(d=Math.max(p/x,x/l))>s){h-=a;break}s=d}y.push(o={value:h,dice:f<c,children:g.slice(m,w)}),o.dice?T(o,t,e,i,M?e+=c*h/M:u):H(o,t,e,M?t+=f*h/M:i,u),M-=h,m=w}return y}var Q=function n(r){function t(n,t,e,i,u){K(r,n,t,e,i,u)}return t.ratio=function(r){return n((r=+r)>1?r:1)},t}(J);var U=function n(r){function t(n,t,e,i,u){if((o=n._squarify)&&o.ratio===r)for(var o,a,f,c,h,l=-1,p=o.length,d=n.value;++l<p;){for(f=(a=o[l]).children,c=a.value=0,h=f.length;c<h;++c)a.value+=f[c].value;a.dice?T(a,t,e,i,d?e+=(u-e)*a.value/d:u):H(a,t,e,d?t+=(i-t)*a.value/d:i,u),d-=a.value}else n._squarify=o=K(r,n,t,e,i,u),o.ratio=r}return t.ratio=function(r){return n((r=+r)>1?r:1)},t}(J);n.Node=h,n.cluster=function(){var n=r,i=1,u=1,o=!1;function a(r){var a,f=0;r.eachAfter((function(r){var i=r.children;i?(r.x=function(n){return n.reduce(t,0)/n.length}(i),r.y=function(n){return 1+n.reduce(e,0)}(i)):(r.x=a?f+=n(r,a):0,r.y=0,a=r)}));var c=function(n){for(var r;r=n.children;)n=r[0];return n}(r),h=function(n){for(var r;r=n.children;)n=r[r.length-1];return n}(r),l=c.x-n(c,h)/2,p=h.x+n(h,c)/2;return r.eachAfter(o?function(n){n.x=(n.x-r.x)*i,n.y=(r.y-n.y)*u}:function(n){n.x=(n.x-l)/(p-l)*i,n.y=(1-(r.y?n.y/r.y:1))*u})}return a.separation=function(r){return arguments.length?(n=r,a):n},a.size=function(n){return arguments.length?(o=!1,i=+n[0],u=+n[1],a):o?null:[i,u]},a.nodeSize=function(n){return arguments.length?(o=!0,i=+n[0],u=+n[1],a):o?[i,u]:null},a},n.hierarchy=u,n.pack=function(){var n=null,r=1,t=1,e=A;function i(i){return i.x=r/2,i.y=t/2,n?i.eachBefore(E(n)).eachAfter(S(e,.5)).eachBefore(k(1)):i.eachBefore(E(q)).eachAfter(S(A,1)).eachAfter(S(e,i.r/Math.min(r,t))).eachBefore(k(Math.min(r,t)/(2*i.r))),i}return i.radius=function(r){return arguments.length?(n=z(r),i):n},i.size=function(n){return arguments.length?(r=+n[0],t=+n[1],i):[r,t]},i.padding=function(n){return arguments.length?(e="function"==typeof n?n:b(+n),i):e},i},n.packEnclose=l,n.packSiblings=function(n){return M(n),n},n.partition=function(){var n=1,r=1,t=0,e=!1;function i(i){var u=i.height+1;return i.x0=i.y0=t,i.x1=n,i.y1=r/u,i.eachBefore(function(n,r){return function(e){e.children&&T(e,e.x0,n*(e.depth+1)/r,e.x1,n*(e.depth+2)/r);var i=e.x0,u=e.y0,o=e.x1-t,a=e.y1-t;o<i&&(i=o=(i+o)/2),a<u&&(u=a=(u+a)/2),e.x0=i,e.y0=u,e.x1=o,e.y1=a}}(r,u)),e&&i.eachBefore(I),i}return i.round=function(n){return arguments.length?(e=!!n,i):e},i.size=function(t){return arguments.length?(n=+t[0],r=+t[1],i):[n,r]},i.padding=function(n){return arguments.length?(t=+n,i):t},i},n.stratify=function(){var n=R,r=D;function t(t){var e,i,u,o,a,f,l,p=Array.from(t),d=p.length,s=new Map;for(i=0;i<d;++i)e=p[i],a=p[i]=new h(e),null!=(f=n(e,i,t))&&(f+="")&&(l=a.id=f,s.set(l,s.has(l)?O:a)),null!=(f=r(e,i,t))&&(f+="")&&(a.parent=f);for(i=0;i<d;++i)if(f=(a=p[i]).parent){if(!(o=s.get(f)))throw new Error("missing: "+f);if(o===O)throw new Error("ambiguous: "+f);o.children?o.children.push(a):o.children=[a],a.parent=o}else{if(u)throw new Error("multiple roots");u=a}if(!u)throw new Error("no root");if(u.parent=j,u.eachBefore((function(n){n.depth=n.parent.depth+1,--d})).eachBefore(c),u.parent=null,d>0)throw new Error("cycle");return u}return t.id=function(r){return arguments.length?(n=B(r),t):n},t.parentId=function(n){return arguments.length?(r=B(n),t):r},t},n.tree=function(){var n=L,r=1,t=1,e=null;function i(i){var f=function(n){for(var r,t,e,i,u,o=new G(n,0),a=[o];r=a.pop();)if(e=r._.children)for(r.children=new Array(u=e.length),i=u-1;i>=0;--i)a.push(t=r.children[i]=new G(e[i],i)),t.parent=r;return(o.parent=new G(null,0)).children=[o],o}(i);if(f.eachAfter(u),f.parent.m=-f.z,f.eachBefore(o),e)i.eachBefore(a);else{var c=i,h=i,l=i;i.eachBefore((function(n){n.x<c.x&&(c=n),n.x>h.x&&(h=n),n.depth>l.depth&&(l=n)}));var p=c===h?1:n(c,h)/2,d=p-c.x,s=r/(h.x+p+d),v=t/(l.depth||1);i.eachBefore((function(n){n.x=(n.x+d)*s,n.y=n.depth*v}))}return i}function u(r){var t=r.children,e=r.parent.children,i=r.i?e[r.i-1]:null;if(t){!function(n){for(var r,t=0,e=0,i=n.children,u=i.length;--u>=0;)(r=i[u]).z+=t,r.m+=t,t+=r.s+(e+=r.c)}(r);var u=(t[0].z+t[t.length-1].z)/2;i?(r.z=i.z+n(r._,i._),r.m=r.z-u):r.z=u}else i&&(r.z=i.z+n(r._,i._));r.parent.A=function(r,t,e){if(t){for(var i,u=r,o=r,a=t,f=u.parent.children[0],c=u.m,h=o.m,l=a.m,p=f.m;a=P(a),u=N(u),a&&u;)f=N(f),(o=P(o)).a=r,(i=a.z+l-u.z-c+n(a._,u._))>0&&(C(F(a,r,e),r,i),c+=i,h+=i),l+=a.m,c+=u.m,p+=f.m,h+=o.m;a&&!P(o)&&(o.t=a,o.m+=l-h),u&&!N(f)&&(f.t=u,f.m+=c-p,e=r)}return e}(r,i,r.parent.A||e[0])}function o(n){n._.x=n.z+n.parent.m,n.m+=n.parent.m}function a(n){n.x*=r,n.y=n.depth*t}return i.separation=function(r){return arguments.length?(n=r,i):n},i.size=function(n){return arguments.length?(e=!1,r=+n[0],t=+n[1],i):e?null:[r,t]},i.nodeSize=function(n){return arguments.length?(e=!0,r=+n[0],t=+n[1],i):e?[r,t]:null},i},n.treemap=function(){var n=Q,r=!1,t=1,e=1,i=[0],u=A,o=A,a=A,f=A,c=A;function h(n){return n.x0=n.y0=0,n.x1=t,n.y1=e,n.eachBefore(l),i=[0],r&&n.eachBefore(I),n}function l(r){var t=i[r.depth],e=r.x0+t,h=r.y0+t,l=r.x1-t,p=r.y1-t;l<e&&(e=l=(e+l)/2),p<h&&(h=p=(h+p)/2),r.x0=e,r.y0=h,r.x1=l,r.y1=p,r.children&&(t=i[r.depth+1]=u(r)/2,e+=c(r)-t,h+=o(r)-t,(l-=a(r)-t)<e&&(e=l=(e+l)/2),(p-=f(r)-t)<h&&(h=p=(h+p)/2),n(r,e,h,l,p))}return h.round=function(n){return arguments.length?(r=!!n,h):r},h.size=function(n){return arguments.length?(t=+n[0],e=+n[1],h):[t,e]},h.tile=function(r){return arguments.length?(n=B(r),h):n},h.padding=function(n){return arguments.length?h.paddingInner(n).paddingOuter(n):h.paddingInner()},h.paddingInner=function(n){return arguments.length?(u="function"==typeof n?n:b(+n),h):u},h.paddingOuter=function(n){return arguments.length?h.paddingTop(n).paddingRight(n).paddingBottom(n).paddingLeft(n):h.paddingTop()},h.paddingTop=function(n){return arguments.length?(o="function"==typeof n?n:b(+n),h):o},h.paddingRight=function(n){return arguments.length?(a="function"==typeof n?n:b(+n),h):a},h.paddingBottom=function(n){return arguments.length?(f="function"==typeof n?n:b(+n),h):f},h.paddingLeft=function(n){return arguments.length?(c="function"==typeof n?n:b(+n),h):c},h},n.treemapBinary=function(n,r,t,e,i){var u,o,a=n.children,f=a.length,c=new Array(f+1);for(c[0]=o=u=0;u<f;++u)c[u+1]=o+=a[u].value;!function n(r,t,e,i,u,o,f){if(r>=t-1){var h=a[r];return h.x0=i,h.y0=u,h.x1=o,void(h.y1=f)}var l=c[r],p=e/2+l,d=r+1,s=t-1;for(;d<s;){var v=d+s>>>1;c[v]<p?d=v+1:s=v}p-c[d-1]<c[d]-p&&r+1<d&&--d;var x=c[d]-l,y=e-x;if(o-i>f-u){var g=e?(i*y+o*x)/e:o;n(r,d,x,i,u,g,f),n(d,t,y,g,u,o,f)}else{var m=e?(u*y+f*x)/e:f;n(r,d,x,i,u,o,m),n(d,t,y,i,m,o,f)}}(0,f,n.value,r,t,e,i)},n.treemapDice=T,n.treemapResquarify=U,n.treemapSlice=H,n.treemapSliceDice=function(n,r,t,e,i){(1&n.depth?H:T)(n,r,t,e,i)},n.treemapSquarify=Q,Object.defineProperty(n,"__esModule",{value:!0})}));
+</script>
 <script>
 "use strict";
 // The fold is the demo's denomination of the signal catalogue
@@ -686,12 +657,58 @@ function workerStart(w) {
   return null;
 }
 
-function monitor(label, value, hue) {
-  const m = el("div", "monitor");
-  if (hue) m.style.setProperty("--mc", hue);
+// A worker's face, denominated in human terms (#951): the
+// desk, the work label, the viewer line, and the current
+// activity. The name is the worker's own label where its
+// started movement carries one; else the title of the work in
+// its hands; else the plain word "Worker". The raw session
+// identifier never stands as a name — it is for joins in the
+// feed, not for a viewer's eye. The line is the worker's own
+// newest, else its work's; the activity is the newest the
+// journal carries for it, in its own words.
+function workerFace(w) {
+  let label = "", line = "", activity = "";
+  for (const e of w.direct) {
+    if (e.label) label = e.label;
+    if (e.line) line = e.line;
+    if (normType(e.type) === "worker activity") {
+      activity = e.summary || "";
+    }
+  }
+  let item = workerCurrent(w);
+  if (!item && w.items.length) {
+    item = w.items.slice().sort((a, b) =>
+      tsMs(b.latest.occurred_at) - tsMs(a.latest.occurred_at))[0];
+  }
+  if (!line && item && item.line) line = item.line;
+  const name = label ||
+    (item && item.title ? shortTitle(item.title) : "") || "Worker";
+  return { name, label, line, activity, item };
+}
+
+function widget(label, value, hue, action) {
+  const m = el(action ? "button" : "div", "widget");
+  if (action) {
+    m.type = "button";
+    m.addEventListener("click", action);
+  }
+  if (hue) m.style.setProperty("--wc", hue);
   m.appendChild(el("b", null, String(value)));
   m.appendChild(el("span", null, label));
   return m;
+}
+let waitingOpen = false;
+function setDepth(n, scroll) {
+  document.querySelectorAll(".depthbar button").forEach(b =>
+    b.classList.toggle("on", parseInt(b.dataset.depth, 10) === n));
+  depthLevel = n;
+  const main = document.getElementById("main");
+  main.classList.remove("depth-1", "depth-2", "depth-3");
+  main.classList.add("depth-" + n);
+  if (lastFeed) render(lastFeed);
+  if (scroll) {
+    document.getElementById("tree").scrollIntoView({ block: "nearest" });
+  }
 }
 
 function render(feed) {
@@ -706,8 +723,7 @@ function render(feed) {
   } else {
     const newest = events[events.length - 1];
     feedline.textContent = "live from the journal · served " +
-      fmtDay.format(tsMs(feed.served_at)) + " CST · newest movement " +
-      fmtDay.format(tsMs(newest.occurred_at));
+      fmtDay.format(tsMs(feed.served_at)) + " CST";
     const age = now - tsMs(feed.served_at);
     if (age > STALE_MS) {
       stale.hidden = false;
@@ -737,92 +753,62 @@ function render(feed) {
       if (st.cls === "wait" || st.cls === "blocked") waitingCount += 1;
     }
   }
-  const monitors = document.getElementById("monitors");
-  const monitorRow = [
-    monitor("Desks", desks.size, "#8f7ff5"),
-    monitor("Workers", workerTotal, "#43b581"),
-    monitor("Moving", movingCount, "#43b581"),
-    monitor("Waiting", waitingCount, "#e0a52e")];
+  // The monitors stand as widgets along the bottom (the
+  // Author's writeup's form): compact, colour-differentiated,
+  // each carrying its count — the desks, the open-set workers,
+  // the moving and the waiting among them, the viewers the
+  // feed itself counts, and the GPU channel's state. Desks,
+  // Workers and Moving drill into the tree at their depth;
+  // Waiting opens the waiting list; Viewers and the GPU state
+  // are reads, and their widgets carry the whole read.
+  let gpuWord = "—", gpuHue = "#7a8191", gpuAt = -1;
+  for (const i of items.values()) {
+    if (i.kind !== "job" || !i.workLatest) continue;
+    const at = tsMs(i.workLatest.occurred_at);
+    if (at < gpuAt) continue;
+    gpuAt = at;
+    if (stateClass(i) === "terminal") {
+      gpuWord = "Idle"; gpuHue = "#7a8191";
+    } else if (normType(stateType(i)) === "job queued") {
+      gpuWord = "Queued"; gpuHue = "#e0a52e";
+    } else {
+      gpuWord = "Busy"; gpuHue = "#43b581";
+    }
+  }
+  for (const e of events) {
+    const n = normType(e.type);
+    if (n !== "gpu tenant idle" &&
+        n !== "gpu tenant verification only") continue;
+    const at = tsMs(e.occurred_at);
+    if (at < gpuAt) continue;
+    gpuAt = at;
+    if (n === "gpu tenant idle") {
+      gpuWord = "Idle"; gpuHue = "#7a8191";
+    } else {
+      gpuWord = "Verifying"; gpuHue = "#e0a52e";
+    }
+  }
+  const stripRow = [
+    widget("Desks", desks.size, "#8f7ff5", () => setDepth(2, true)),
+    widget("Workers", workerTotal, "#43b581", () => setDepth(3, true)),
+    widget("Moving", movingCount, "#4aa3e0", () => setDepth(3, true)),
+    widget("Waiting", waitingCount, "#e0a52e", () => {
+      waitingOpen = !waitingOpen;
+      document.getElementById("waiting-wrap").hidden = !waitingOpen;
+      if (waitingOpen) {
+        document.getElementById("waiting-wrap")
+          .scrollIntoView({ block: "nearest" });
+      }
+    })];
   // Viewers — the feed's own count of pollers inside the last
   // minute (the envelope's viewers field, #951). Rendered only
   // when the endpoint denominates it: a page reading an older
   // envelope shows no fabricated audience.
   if (typeof feed.viewers === "number") {
-    monitorRow.push(monitor("Viewers", feed.viewers, "#4aa3e0"));
+    stripRow.push(widget("Viewers", feed.viewers, "#e88bb0"));
   }
-  monitors.replaceChildren(...monitorRow);
-  // Pulse — only the lines the journal can carry.
-  const pulseLines = [];
-  const jobItems = [...items.values()].filter(i =>
-    stateType(i) && normType(stateType(i)).indexOf("job") === 0);
-  if (jobItems.length) {
-    const j = jobItems.sort((a, b) =>
-      tsMs(b.latest.occurred_at) - tsMs(a.latest.occurred_at))[0];
-    const jc = typeClass(j.latest.type);
-    const p = el("p");
-    p.appendChild(el("span", "k", "GPU channel"));
-    if (jc === "terminal") {
-      p.appendChild(el("span", "loud", "idle"));
-      p.appendChild(document.createTextNode(
-        " — last job " + stateWord(j.latest.type) + " " +
-        ago(j.latest.occurred_at, now)));
-    } else {
-      p.appendChild(document.createTextNode(
-        (j.title || j.key) + " — " + stateWord(j.latest.type) +
-        " · " + ago(j.latest.occurred_at, now)));
-    }
-    pulseLines.push(p);
-  }
-  const green = [...items.values()].filter(i =>
-    normType(stateType(i)) === "pr green");
-  if (green.length) {
-    green.sort((a, b) => tsMs(a.latest.occurred_at) -
-      tsMs(b.latest.occurred_at));
-    const p = el("p");
-    p.appendChild(el("span", "k", "Merge slot"));
-    p.appendChild(document.createTextNode(
-      green.length + " green, waiting to land — oldest " +
-      green[0].repo + " #" + green[0].number + " (" +
-      ago(green[0].latest.occurred_at, now) + ")"));
-    pulseLines.push(p);
-  }
-  const forAuthor = [...items.values()].filter(i => {
-    const n = normType(stateType(i));
-    return n === "gate changed" || n === "flag raised" ||
-      n === "question deadline";
-  });
-  if (forAuthor.length) {
-    const p = el("p");
-    p.appendChild(el("span", "k", "Waiting on the Author"));
-    p.appendChild(document.createTextNode(forAuthor.map(i =>
-      i.repo + " #" + i.number + " (" + stateWord(i.latest.type) + ")"
-    ).join(" · ")));
-    pulseLines.push(p);
-  }
-  const stalled = [...items.values()].filter(i => {
-    const n = normType(stateType(i));
-    return n === "stall" || n === "worker died";
-  });
-  if (stalled.length) {
-    stalled.sort((a, b) => tsMs(a.latest.occurred_at) -
-      tsMs(b.latest.occurred_at));
-    const p = el("p");
-    p.appendChild(el("span", "k", "Stalled"));
-    p.appendChild(document.createTextNode(
-      stalled.length + " — oldest " + stalled[0].repo + " #" +
-      stalled[0].number + ", " + stateWord(stalled[0].latest.type) +
-      " " + ago(stalled[0].latest.occurred_at, now)));
-    pulseLines.push(p);
-  }
-  const health = el("p");
-  health.appendChild(el("span", "k", "Health"));
-  health.appendChild(document.createTextNode(events.length
-    ? "live as of " + fmtTime.format(tsMs(feed.served_at)) + " CST"
-    : "no journal served yet"));
-  pulseLines.push(health);
-  const pulse = document.getElementById("pulse");
-  pulse.replaceChildren(...pulseLines);
-  pulse.hidden = false;
+  stripRow.push(widget("GPU", gpuWord, gpuHue));
+  document.getElementById("strip").replaceChildren(...stripRow);
   // Desk-level in-hand work: items a desk owns that no worker
   // holds — a PR in review on the desk's repo, an issue its
   // movement opened. They stand in the desk's panel, so a desk
@@ -849,6 +835,7 @@ function render(feed) {
       normType(stateType(i)) === "issue reopened";
   }).sort((a, b) => tsMs(a.workLatest.occurred_at) -
     tsMs(b.workLatest.occurred_at));
+  document.getElementById("waiting-wrap").hidden = !waitingOpen;
   const waitingList = document.getElementById("waiting");
   waitingList.replaceChildren(...waitingItems.slice(0, 12)
     .map(i => lineFor(i, now, "", POSITION_WORDS)));
@@ -874,6 +861,24 @@ function render(feed) {
   if (landed.length > 8) {
     more.textContent = "+ " + (landed.length - 8) + " more in the last hour";
   }
+  // Below the strip: the recent movement, in viewer lines —
+  // the newest movements that carry one, in the line's own
+  // words, with the desk that moved and how long ago. A
+  // movement with no line does not appear here (its face is
+  // the board above); when nothing in the window carries a
+  // line, the section stands absent rather than padded.
+  const lined = events.filter(e => e.line).slice(-10).reverse();
+  const movesWrap = document.getElementById("moves-wrap");
+  movesWrap.hidden = lined.length === 0;
+  document.getElementById("moves").replaceChildren(...lined.map(e => {
+    const li = el("li");
+    li.appendChild(el("span", "vline", e.line));
+    const meta = el("span", "meta",
+      (e.sub_contact || "") + (e.sub_contact ? " · " : "") +
+      ago(e.occurred_at, now));
+    li.appendChild(meta);
+    return li;
+  }));
   resolveLive(items);
 }
 
@@ -885,7 +890,7 @@ function render(feed) {
 // stands only while its work is in hand (the open set); a
 // finish first observed in a render shows the node settled —
 // the reference's white core — and from the next render the
-// worker is gone, dissolved into the work it did. No verifier
+// worker is gone — it dissolves into the work it did. No verifier
 // node or link is drawn: the journal carries no verification
 // movement to denominate one (the legend states the absence).
 // ------------------------------------------------------------------
@@ -937,7 +942,7 @@ function buildTree(folded, deskItems, settlingKeys) {
       .sort((a, b) => tsMs(b.last || 0) - tsMs(a.last || 0))
       .map(w => {
         const n = { id: "worker:" + w.key, kind: "worker",
-          label: w.name, w, desk: d,
+          label: workerFace(w).name, w, desk: d,
           settling: settlingKeys.has(w.key) && !w.open,
           children: [] };
         byId.set(n.id, n);
@@ -979,22 +984,31 @@ function nodeState(n) {
   return { cls: "idle", word: "nothing in hand", os };
 }
 const SLOT_W = 48, LEVEL_H = 98, TOP_PAD = 24;
+// Placement is d3-hierarchy's — the established library,
+// vendored and pinned in-tree (tools/vendor/
+// d3-hierarchy-3.0.1.min.js, inlined by the generator; no CDN,
+// the page stays one self-contained file). The library does
+// placement only: the tidy tree assigns each node its place,
+// and everything drawn from the place — the shapes, the
+// pop-ins, the connector pulses, the settled cores — is the
+// page's own grammar, as is everything the place is computed
+// from (the fold, the depth levels, the honest states).
 function layoutTree(root) {
-  let slots = 0, maxDepth = 0;
-  (function place(n, depth) {
-    n.depth = depth;
-    if (depth > maxDepth) maxDepth = depth;
-    if (!n.children.length) { n.slot = slots; slots += 1; return; }
-    for (const c of n.children) place(c, depth + 1);
-    n.slot = (n.children[0].slot +
-      n.children[n.children.length - 1].slot) / 2;
-  })(root, 0);
-  (function coord(n) {
-    n.x = n.slot * SLOT_W + SLOT_W / 2;
-    n.y = TOP_PAD + n.depth * LEVEL_H;
-    for (const c of n.children) coord(c);
-  })(root);
-  return { width: Math.max(slots, 1) * SLOT_W,
+  const hierarchy = d3.hierarchy(root, n => n.children);
+  const laid = d3.tree().nodeSize([SLOT_W, LEVEL_H])(hierarchy);
+  let minX = Infinity, maxX = -Infinity, maxDepth = 0;
+  laid.each(n => {
+    if (n.x < minX) minX = n.x;
+    if (n.x > maxX) maxX = n.x;
+    if (n.depth > maxDepth) maxDepth = n.depth;
+  });
+  const shift = SLOT_W / 2 - minX;
+  laid.each(n => {
+    n.data.x = n.x + shift;
+    n.data.y = TOP_PAD + n.y;
+    n.data.depth = n.depth;
+  });
+  return { width: Math.max(maxX - minX + SLOT_W, SLOT_W),
     height: TOP_PAD + maxDepth * LEVEL_H + 34 };
 }
 function edgeId(id) {
@@ -1219,16 +1233,16 @@ function deskPanelBody(n, now) {
   const list = el("ul");
   for (const w of openWorkers) {
     const li = el("li");
-    li.appendChild(document.createTextNode(w.name + " — "));
-    const cur = workerCurrent(w);
-    if (cur) {
-      li.appendChild(itemLine(cur));
-      const vline = viewerLineEl(cur);
-      if (vline) li.appendChild(vline);
+    const face = workerFace(w);
+    li.appendChild(document.createTextNode(face.name + " — "));
+    if (face.item) {
+      li.appendChild(itemLine(face.item));
+    } else if (face.activity) {
+      li.appendChild(document.createTextNode(face.activity));
     } else {
-      li.appendChild(document.createTextNode(
-        "working — its emission names no item"));
+      li.appendChild(document.createTextNode("nothing in hand"));
     }
+    if (face.line) li.appendChild(el("span", "vline", face.line));
     list.appendChild(li);
   }
   for (const i of n.deskItems || []) {
@@ -1256,28 +1270,33 @@ function deskPanelBody(n, now) {
 function workerPanelBody(n, now) {
   const box = el("div");
   const w = n.w;
-  if (!w.open) {
-    box.appendChild(el("p", "counts",
-      "Finished" + (w.last
-        ? " — last movement " + ago(w.last, now) : "") +
-      ". The work it did stands under Landed; the worker " +
-      "itself does not linger."));
-    return box;
+  const face = workerFace(w);
+  // The card denominates in human terms (#951): the desk, the
+  // viewer line, the current activity, and the work in hand —
+  // in plain words throughout. An absence stands as a plain
+  // state or as the activity that exists; the house's own
+  // shorthand for its machinery never renders here.
+  const start = w.open ? workerStart(w) : null;
+  box.appendChild(el("p", "counts",
+    w.desk +
+    (w.open
+      ? (start ? " · at work for " + span(start, now) : "")
+      : " · finished" + (w.last
+        ? " — last movement " + ago(w.last, now) : ""))));
+  if (face.line) box.appendChild(el("span", "vline", face.line));
+  if (face.activity) {
+    box.appendChild(el("p", "activity", "Now: " + face.activity));
   }
-  const cur = workerCurrent(w);
-  if (cur) {
-    box.appendChild(itemLine(cur));
-    const vline = viewerLineEl(cur);
-    if (vline) box.appendChild(vline);
-    const start = workerStart(w);
+  if (face.item) {
+    box.appendChild(itemLine(face.item));
     box.appendChild(el("span", "meta",
-      (start ? "on this for " + span(start, now)
-        : "elapsed unknown") +
-      " · last movement " + ago(cur.latest.occurred_at, now) +
-      " · " + stateWord(stateType(cur) || cur.latest.type)));
-  } else {
+      "last movement " + ago(face.item.latest.occurred_at, now) +
+      " · " + stateWord(stateType(face.item) ||
+        face.item.latest.type)));
+  } else if (!face.activity) {
     box.appendChild(el("p", "counts",
-      "Working — its emission names no item."));
+      w.open ? "Nothing in hand right now."
+        : "The work it did stands under Landed."));
   }
   return box;
 }
@@ -1358,14 +1377,10 @@ function resolveLive(items) {
   }
   const keys = [...wanted.keys()];
   let settled = 0, read = 0;
-  const finish = () => {
-    document.getElementById("liveline").textContent =
-      "live states resolved " + fmtTime.format(new Date()) + " CST · " +
-      read + " of " + keys.length + " read from GitHub" +
-      (read < keys.length
-        ? " — the rest stand on the journal's record"
-        : "");
-  };
+  // The per-item chips carry the live read on the items
+  // themselves; the page keeps one quiet freshness line (the
+  // journal's), and no second summary line stands.
+  const finish = () => {};
   if (!keys.length) { finish(); return; }
   for (const key of keys) {
     const item = wanted.get(key);
@@ -1398,15 +1413,8 @@ function resolveLive(items) {
 }
 
 document.querySelectorAll(".depthbar button").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".depthbar button").forEach(b =>
-      b.classList.toggle("on", b === btn));
-    depthLevel = parseInt(btn.dataset.depth, 10);
-    const main = document.getElementById("main");
-    main.classList.remove("depth-1", "depth-2", "depth-3");
-    main.classList.add("depth-" + btn.dataset.depth);
-    if (lastFeed) render(lastFeed);
-  });
+  btn.addEventListener("click", () =>
+    setDepth(parseInt(btn.dataset.depth, 10), false));
 });
 
 // The settings control (her writeup): animations off is the
