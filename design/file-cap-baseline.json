@@ -4597,7 +4597,15 @@
   },
  {
     "path": "packages/gameright-godot/tests/test_ship.py",
-    "bytes": 46206
+    "bytes": 46549,
+    "raises": [
+      {
+        "from": 46206,
+        "to": 46549,
+        "reason": "the #946 witness loop's W4 godot templates plant: the fixture denominates the templates install by platform",
+        "issue": "#946"
+      }
+    ]
   },
  {
     "path": "packages/gameright-img/src/gameright/img/img.py",
@@ -6035,7 +6043,7 @@
   },
  {
     "component": "godot",
-    "bytes": 611880,
+    "bytes": 612223,
     "raises": [
       {
         "from": null,
@@ -6060,6 +6068,12 @@
         "to": 611880,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 611880,
+        "to": 612223,
+        "reason": "the #946 witness loop's W4 godot templates plant: the fixture denominates the templates install by platform",
+        "issue": "#946"
       }
     ]
   },
