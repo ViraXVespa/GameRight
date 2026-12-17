@@ -73,18 +73,18 @@ cases:
   guard-holds:
     covers: [combat]
     when: ["src/combat/*"]
-    run: "{PY} tools/pass_result.py"
+    run: '{PY} tools/pass_result.py'
     judge: result
   guard-broken:
     covers: [combat]
     when: ["src/combat/*"]
-    run: "{PY} tools/fail_result.py"
+    run: '{PY} tools/fail_result.py'
     judge: result
     classes: [drift]
   boot-clean:
     covers: [boot]
     when: ["src/boot/*"]
-    run: "{PY} tools/exit_ok.py"
+    run: '{PY} tools/exit_ok.py'
     judge: exit
 """
 
@@ -93,12 +93,12 @@ cases:
   guard-holds:
     covers: [combat]
     when: ["src/combat/*"]
-    run: "{PY} tools/pass_result.py"
+    run: '{PY} tools/pass_result.py'
     judge: result
   boot-clean:
     covers: [boot]
     when: ["src/boot/*"]
-    run: "{PY} tools/exit_ok.py"
+    run: '{PY} tools/exit_ok.py'
     judge: exit
 """
 
@@ -151,7 +151,7 @@ DIFF_FIXED = (
 def write(root: Path, rel: str, text: str) -> Path:
     path = root / rel
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding="utf-8")
+    path.write_text(text, encoding="utf-8", newline="\n")
     return path
 
 
@@ -180,7 +180,7 @@ def fake_builder(root, target, registry):
 
 def deposit(text: str):
     def run(assignment):
-        assignment["artefact_path"].write_text(text, encoding="utf-8")
+        assignment["artefact_path"].write_text(text, encoding="utf-8", newline="\n")
     return run
 
 
