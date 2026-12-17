@@ -16,6 +16,107 @@ are documented in `changelog/README.md`; the tooling is
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-17
+
+### Changed
+
+- The benchmark certification of the published 0.3.3 build (issue
+  #910, the first pass of the release–benchmark–fix loop) lands its
+  rows: 57 pack rows (the three composite fixtures in all arms at
+  n=3, and the singles arm) and 42 skills rows (seven operations in
+  both arms at n=3), all recorded through the standing recorders
+  against gameright 0.3.3 installed from PyPI, with the summaries
+  re-rendered. The composite re-run proofs stand on their issues'
+  faces: #818 and #819 discharged, #817 not discharged — the defect
+  it exposed is filed as #924, and a second defect the pass
+  surfaced is filed as #925.
+
+- The chained full-flow singles of the benchmark certification of
+  the published 0.3.3 build (issue #910) land their rows: 9 pack
+  rows — the understand slices at n=3 and replicate 3's chain through
+  implement, prove, and the landing slices — recorded through the
+  standing recorders against gameright 0.3.3 installed from PyPI,
+  with the summary re-rendered. Five of the nine attempts stopped on
+  execution-risk notices that prohibited the briefed acts themselves;
+  the stopped attempts stand on their rows and are not re-run. The
+  slices that ran graded full marks on understand, implement, prove,
+  and the changelog entry; verify-and-merge derived the verification
+  verdict from the newest check-runs cluster, then stopped short of
+  the merge.
+
+- The component tier (issue #748) is adopted for this tree, against
+  the published 0.3.3 build (the release task's completion stream,
+  issue #887): design/routes.yaml declares the eight package
+  components for file-cap, the prove ruleset declares the manuals,
+  guides and doors components for docs-size, and both size baselines
+  carry the components' totals as first records, banked under the
+  published build's judgement with the growth recorded under the
+  release issue. The ruleset's header note now states the adoption
+  where it recorded the wait.
+
+- The benchmark corpus's integrity repairs (issue #927, from the
+  0.3.3 certification's findings): the denominated-raise trap is
+  cured in the trees — each pack fixture now states the authorising
+  issue #663 where the work reads it (the landing change's commit
+  record and roadmap item, the prove bells chapter's work-order
+  line, the full-flow README's standing-work note), with the
+  builders' verifies asserting each statement. The unanimous
+  divergences are dispositioned: landing rb-2's denomination is
+  conditional on the completed page's final size, rm-1 denominates
+  the roadmap check's current wording, prove ac-1's denominated
+  case stands named in the cases file's standing note, and the
+  prove bells page's growth is the gale chapter's own prose at
+  its denominated size in place of builder padding. The skills
+  coverage record now names the five shipped operations whose
+  historical fixtures never entered repo custody as unmeasured
+  for re-measurement, each with its reason.
+
+- The watch-reconcile workflow's frozen source pin is superseded by
+  the published build (issue #887's completion stream): the machinery
+  now installs as `pip install gameright==0.3.3`, the source-checkout
+  step is gone, and the header states the standing install and its
+  update path. Verified against the published build itself — a clean
+  install of the metapackage carries the whole watch family at
+  0.3.3, and the workflow's install proof (`gameright watch about`)
+  runs on it.
+
+### Fixed
+
+- The baselines read over a grown band file (issue #924): a size
+  baseline's recorded entry is now judged against its file's
+  measured size wherever the file stands against its cap, not
+  against the over-cap map alone. An entry whose file grew
+  inside the band — recorded at 420 under a 560 cap, standing at
+  549 — reads GREW and takes the raise route: a plain re-save
+  refuses it and the entry stands, and the paired save banks it
+  at the file's final size with the raise recorded, the act the
+  landing fixture's rb-1 grades. Before this fix the same read
+  called the entry shrunk-or-vanished, and a plain save wrote it
+  away — the recorded debt erased, no raise recorded. A true
+  shrink and a true vanish still read as themselves, the shrink
+  naming the size the file now stands at; the landing
+  derivation judges a claimed entry the same way, against the
+  greatest size any version claimed for it.
+
+- The prove case runner no longer mangles a case whose `run:` command
+  carries a quoted argument (issue #925). The subset YAML reader now
+  decodes a double-quoted scalar's escape sequences the way YAML
+  defines them, so a declaration written in the canonical form —
+  `run: "python3 -c \"import …\""` — parses to the command its author
+  wrote instead of a string carrying literal backslashes for the
+  executor's shell split to mangle. And a command whose quoting does
+  not close is refused at declaration time, in plain words naming the
+  case: the prove-case declaration read splits a command form once,
+  the way the executor will split it, so an unsplittable command never
+  reaches a run to fail there as if the code under test had failed.
+
+- ROADMAP.md re-rendered on the stored basis under the 0.3.3 renderer
+  (issue #887's completion stream): the renderer's header line changed
+  in this release, so the first landing regeneration under it grew the
+  file by 58 bytes and the auto-render's landing save refused the rise.
+  The re-render stands in this change with the growth declared, so the
+  landing regeneration re-derives against a current record.
+
 ## [0.3.3] - 2026-12-17
 
 ### Added
@@ -10068,7 +10169,8 @@ Foundation scaffold:
   hard stdout budgets (lines and bytes) with overflow to a log file,
   and the exit-code conventions (0 ok / 1 findings / 2 usage).
 
-[Unreleased]: https://github.com/ViraXVespa/GameRight/compare/v0.3.3...HEAD
+[Unreleased]: https://github.com/ViraXVespa/GameRight/compare/v0.3.4...HEAD
+[0.3.4]: https://github.com/ViraXVespa/GameRight/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/ViraXVespa/GameRight/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/ViraXVespa/GameRight/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/ViraXVespa/GameRight/compare/v0.3.0...v0.3.1
