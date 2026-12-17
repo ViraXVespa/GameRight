@@ -69,8 +69,10 @@ without the states its neighbours left:
   the stale row in its codemap section while its files
   section names the module that stands. The job trusts the
   code and corrects the map in the same change; the map
-  check fails at the start (`missing=1, unmapped=1`) and
-  passes over the landed tree.
+  check names the stale row at the start (`missing=1,
+  unmapped=1` — a RESULT PASS carrying the counts as
+  regeneration notes, not a failure) and stands clean
+  over the landed tree.
 - **The handover note guesses wrong.** The note claims the
   double flash is missing because the lamp cannot strike
   twice in a breath. The code contradicts it on its face:
