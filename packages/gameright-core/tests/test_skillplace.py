@@ -5,8 +5,7 @@ check's read of placed skills.
 
 The lay-down tests need the doc toolset (the starter
 dispatches `doc roadmap` and `doc task`), so they skip
-when the registry has no doc commands — the same house
-pattern as test_starter.
+when the registry has no doc commands.
 """
 import sys
 import tempfile

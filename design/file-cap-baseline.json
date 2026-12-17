@@ -2913,11 +2913,11 @@
   },
  {
     "path": "packages/gameright-core/tests/test_skillplace.py",
-    "bytes": 12481,
+    "bytes": 12438,
     "raises": [
       {
         "from": null,
-        "to": 12481,
+        "to": 12438,
         "reason": "Native skill placement (issue #947): the placement suite — the declaration's parse and refusals, the rendering and its route-variant forms, the starter's lay-down, and the drift read of placed skills",
         "issue": "#947"
       }
@@ -4993,7 +4993,7 @@
   },
  {
     "component": "core",
-    "bytes": 4087124,
+    "bytes": 4087081,
     "raises": [
       {
         "from": null,
@@ -5015,7 +5015,7 @@
       },
       {
         "from": 4053823,
-        "to": 4087124,
+        "to": 4087081,
         "reason": "Native skill placement (issue #947): the placement build's core growth — the new skillplace module and its suite, the skills fact in the declaration reader, the generation and lay-down wiring, and the drift read's placement surfaces",
         "issue": "#947"
       }
