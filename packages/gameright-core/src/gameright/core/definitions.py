@@ -685,7 +685,7 @@ def register(registry: Registry) -> None:
         Command(
             name="claims-sweep",
             group="status",
-            help="Sweep a repo's claim-carrying issues once, judging each through the claims ledger: the claimed label is reconciled to the live claims (applied where a live claim stands without it, removed where none stands — a lapsed or released hold, no claim, a closed issue), a lapsed claim's pool return is named on its issue, and a collision is named with both claimants and lifted when it clears. Settings: .github/claims-sweep.yml; acts through the GitHub API (GITHUB_TOKEN).",
+            help="Sweep a repo's claim-carrying issues once, judging each through the claims ledger: the claimed label reconciled to the live claims, a lapsed claim's pool return named on its issue, a collision named with both claimants and lifted when it clears. Settings: .github/claims-sweep.yml; acts through the GitHub API (GITHUB_TOKEN).",
             handler="gameright.core.statusclaimssweep:claims_sweep",
             args=(
                 Arg(
@@ -708,7 +708,7 @@ def register(registry: Registry) -> None:
         Command(
             name="claims-event",
             group="status",
-            help="Handle the one board event the runner hands the command (GITHUB_EVENT_PATH / GITHUB_EVENT_NAME): a well-formed /claim or /release block posted, or an issue closed, gets the claims sweep's per-issue acts on that issue; anything else is ignored with its reason named. Settings: .github/claims-sweep.yml; acts through the GitHub API (GITHUB_TOKEN).",
+            help="Handle one board event (GITHUB_EVENT_PATH / GITHUB_EVENT_NAME): a well-formed /claim or /release block posted, or an issue closed, gets the claims sweep's acts on that issue; anything else is ignored, its reason named. Settings: .github/claims-sweep.yml; acts through the GitHub API (GITHUB_TOKEN).",
             handler="gameright.core.statusclaimssweep:claims_event",
             args=(
                 Arg(

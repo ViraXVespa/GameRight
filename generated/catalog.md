@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 157 commands · sha256: f17f0a99a5e82bd6034d88b192b2d00fb0236104b29de690193a0ac6b6b40ce7
+Producer: gameright 0.3.2 · registry: 157 commands · sha256: 4d1702f7602f75b259b18d3915fc2a3cdebc0ceff65983d2219eef5b207ee17e
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1430,7 +1430,7 @@ Arguments:
 
 ### `gameright status claims-event`
 
-Handle the one board event the runner hands the command (GITHUB_EVENT_PATH / GITHUB_EVENT_NAME): a well-formed /claim or /release block posted, or an issue closed, gets the claims sweep's per-issue acts on that issue; anything else is ignored with its reason named. Settings: .github/claims-sweep.yml; acts through the GitHub API (GITHUB_TOKEN).
+Handle one board event (GITHUB_EVENT_PATH / GITHUB_EVENT_NAME): a well-formed /claim or /release block posted, or an issue closed, gets the claims sweep's acts on that issue; anything else is ignored, its reason named. Settings: .github/claims-sweep.yml; acts through the GitHub API (GITHUB_TOKEN).
 
 Arguments:
 
@@ -1439,7 +1439,7 @@ Arguments:
 
 ### `gameright status claims-sweep`
 
-Sweep a repo's claim-carrying issues once, judging each through the claims ledger: the claimed label is reconciled to the live claims (applied where a live claim stands without it, removed where none stands — a lapsed or released hold, no claim, a closed issue), a lapsed claim's pool return is named on its issue, and a collision is named with both claimants and lifted when it clears. Settings: .github/claims-sweep.yml; acts through the GitHub API (GITHUB_TOKEN).
+Sweep a repo's claim-carrying issues once, judging each through the claims ledger: the claimed label reconciled to the live claims, a lapsed claim's pool return named on its issue, a collision named with both claimants and lifted when it clears. Settings: .github/claims-sweep.yml; acts through the GitHub API (GITHUB_TOKEN).
 
 Arguments:
 
