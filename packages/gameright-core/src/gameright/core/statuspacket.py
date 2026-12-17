@@ -143,6 +143,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from . import scenarioprofile
 from .found import (
     Found,
     _content_line,
@@ -332,9 +333,24 @@ class Config:
     claims_modes: dict[str, str] = field(default_factory=dict)
 
 
+def is_path_entry(entry: str) -> bool:
+    """A pool entry naming a local tree instead of a repo
+    (issue #944): it opens with a path marker (``/``, ``~``,
+    ``./``, ``../``) or carries more path segments than a
+    slug's one slash. A path entry has no GitHub board
+    behind it — its board-derived sections read
+    unmeasured-by-posture, and its gauges read from the
+    tree at the path."""
+    return (
+        entry.startswith(("/", "~", "./", "../"))
+        or entry.count("/") != 1
+    )
+
+
 def _repo_list(raw: object, where: str, problems: list[str]) -> list[str]:
     """A pool of repos from the parsed config: a list of owner/name
-    strings. Any other shape is a problem in plain words."""
+    strings, or path entries naming local trees (issue #944).
+    Any other shape is a problem in plain words."""
     if raw is None:
         return []
     if not isinstance(raw, list):
@@ -345,10 +361,17 @@ def _repo_list(raw: object, where: str, problems: list[str]) -> list[str]:
         return []
     repos: list[str] = []
     for entry in raw:
-        if not isinstance(entry, str) or not REPO_RE.fullmatch(entry.strip()):
+        if not isinstance(entry, str) or not entry.strip() or any(
+            ch.isspace() for ch in entry.strip()
+        ) or (
+            not REPO_RE.fullmatch(entry.strip())
+            and not is_path_entry(entry.strip())
+        ):
             problems.append(
                 f"{where} names {entry!r}; a repo is owner/name "
-                "(e.g. ViraXVespa/GameRight)"
+                "(e.g. ViraXVespa/GameRight), or a path to a local "
+                "tree (e.g. ../DepthDriver) for a tree with no "
+                "GitHub home"
             )
             continue
         if entry.strip() not in repos:
@@ -3140,6 +3163,60 @@ def build_packet(
     reused_repos: list[str] = []
     clocks = _clocks(watch, per_requester, moment)
 
+    # The posture (issue #944): the running tree's recorded
+    # posture governs the run — a block the reader cannot
+    # read past refuses before anything is built; the
+    # read-only posture makes the run a dry run, said on
+    # its face; and each repo's own posture (below) governs
+    # its board read.
+    root_posture, posture_problem = scenarioprofile.recorded_posture(root)
+    if posture_problem:
+        return Found(
+            lines=[posture_problem, "Nothing was written."],
+            status="FAIL",
+            fields={"requester": watch.requester, "error": "bad-posture"},
+        ), None
+    posture_forced_dry_run = False
+    if root_posture.read_only and not dry_run:
+        dry_run = True
+        posture_forced_dry_run = True
+
+    def repo_posture(repo: str) -> tuple[str, str]:
+        """(state, naming) for one pool entry's board read:
+        "github" reads as usual; any other state degrades
+        the entry's board-derived sections, with the naming
+        saying why in plain words."""
+        if is_path_entry(repo):
+            return "path", (
+                "the pool entry names a path, not a repo — no "
+                "GitHub board stands behind it, so its "
+                "board-derived sections read unmeasured; its "
+                "local gauges read from the tree at the path"
+            )
+        if root_posture.source_control != "github":
+            return root_posture.source_control, (
+                "the running tree's source-control posture is "
+                f"{root_posture.source_control} (recorded in "
+                "SETUP_NOTES.md), so no repo's board is read "
+                "from GitHub in this run"
+            )
+        raw = config.checkouts.get(repo)
+        if raw:
+            checkout = Path(raw).expanduser()
+            if not checkout.is_absolute():
+                checkout = root / checkout
+            own, problem = scenarioprofile.recorded_posture(checkout)
+            if problem:
+                return "problem", problem
+            if own.source_control != "github":
+                return own.source_control, (
+                    f"{repo}'s own tree records the "
+                    f"source-control posture {own.source_control} "
+                    "(in its SETUP_NOTES.md), so its board is "
+                    "not read from GitHub"
+                )
+        return "github", ""
+
     # The tool section (issue #566): the running package's own
     # provenance, computed once and carried in the packet and
     # the summary alike, so the lag is named wherever this
@@ -3158,7 +3235,33 @@ def build_packet(
         _clock_line(clocks),
         statustool.section_line(tool),
     ]
+    if root_posture.source_control != "github" or root_posture.read_only:
+        lines.append(
+            "posture: source control "
+            f"{root_posture.source_control}, read-only "
+            f"{'on' if root_posture.read_only else 'off'} "
+            "(recorded in SETUP_NOTES.md; issue #944)."
+        )
+    if posture_forced_dry_run:
+        lines.append(
+            "posture: the read-only posture is on, so this "
+            "packet run is a dry run — nothing is written "
+            "and no watermark moves."
+        )
     for repo in watch.repos:
+        posture_state, posture_naming = repo_posture(repo)
+        if posture_state != "github":
+            failed.append(repo)
+            section = {
+                "repo": repo, "read": "posture",
+                "problem": posture_naming,
+            }
+            lines.append(
+                f"{repo}: not read — {posture_naming}; "
+                "its watermark did not move."
+            )
+            sections.append(section)
+            continue
         since = _parse_ts(per_requester.get(repo, ""))
         stamp = stamps.get(watch.requester, {}).get(repo)
         reused = (
@@ -3253,6 +3356,10 @@ def build_packet(
         "generated_at": _iso(moment),
         "clocks": clocks,
         "tool": tool,
+        "posture": {
+            "source_control": root_posture.source_control,
+            "read_only": root_posture.read_only,
+        },
         "repos": sections,
     }
     if active_work is not None:

@@ -49,6 +49,7 @@ from gameright.core.found import (
     _routes_data,
     _walk,
     code_roots,
+    git_stand_down,
     read_routes,
     routes_jobs,
 )
@@ -860,6 +861,14 @@ def stat(ctx) -> tuple[str, dict]:
 
 
 def changed(ctx) -> tuple[str, dict]:
+    down = git_stand_down(
+        _root(ctx), "The changed list",
+        "the read of what changed — there is no git "
+        "history to read the change from",
+    )
+    if down is not None:
+        ctx.out.extend(down.lines)
+        return down.status, dict(down.fields)
     return _emit(
         ctx,
         changed_list(

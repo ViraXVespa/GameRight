@@ -81,11 +81,6 @@ GUARD_FILES = {
 #: named in the map. A reason is a claim a reader can check in the
 #: named file — keep it that way when adding one.
 NAMED_REASONS: dict[str, str] = {
-    "look changed": (
-        "gameright-look's test_look.py drives changed_list directly over "
-        "real git fixtures — plain, --since, --history, --scope, and the "
-        "unknown-revision refusal. The handler adapts argv to changed_list."
-    ),
     "look facade": (
         "gameright-godot's test_look.py tests the facade survey directly "
         "(test_facade_cluster_collects_folder_and_loose_helpers and the "
