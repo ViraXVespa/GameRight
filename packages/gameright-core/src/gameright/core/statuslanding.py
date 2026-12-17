@@ -156,7 +156,9 @@ gameright-core carries no gameright-doc dependency
 stays gameright-doc's roadmap.
 
 Execution follows the statusmechanism substrate
-discipline: each ``run:`` is split with ``shlex`` and
+discipline: each ``run:`` is split with the platform's
+grammar (``platformfact.split_command`` — POSIX quoting
+off Windows, the Windows argv grammar on it) and
 run **without a shell**, in the tree root as the
 working directory, the environment inherited, stdin
 closed (a declared check that waits on input gets
@@ -218,11 +220,12 @@ from __future__ import annotations
 
 import os
 import re
-import shlex
 import subprocess
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+
+from . import platformfact
 
 from . import statuspacket
 from .ciworkflow import NO_JOB_SURFACES, SURFACE_ORDER
@@ -933,7 +936,7 @@ def _run_entry(entry: dict, root: Path) -> dict:
     try:
         tokens = [
             os.path.expanduser(token)
-            for token in shlex.split(entry["run"])
+            for token in platformfact.split_command(entry["run"])
         ]
     except ValueError as exc:
         outcome["detail"] = (

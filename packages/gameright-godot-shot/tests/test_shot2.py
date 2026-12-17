@@ -22,6 +22,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from gameright.core import platformfact
+from unittest import mock
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-media" / "src"))
@@ -1023,6 +1026,34 @@ class ReviewTests(unittest.TestCase):
                 "Is it red?", "", 60)
             self.assertEqual(found.status, "PASS")
             self.assertEqual(found.fields["verdict"], "PASS")
+
+    def test_run_review_splits_the_reviewer_by_the_windows_grammar(self):
+        # Issue #946: the reviewer command is split with the
+        # platform's grammar — under the Windows grammar a
+        # quoted backslash path arrives as one argument with
+        # its backslashes intact (the POSIX split eats them).
+        with tempfile.TemporaryDirectory() as td:
+            png = write_png(Path(td) / "a.png", solid(8, 8))
+            script = Path(td) / "reviewer.py"
+            script.write_text(
+                "import sys\n"
+                "from pathlib import Path\n"
+                "Path('argv.txt').write_text(repr(sys.argv[1:]), "
+                "encoding='utf-8')\n"
+                "Path('report.md').write_text("
+                "'Looks right.\\n\\nVERDICT: PASS\\n')\n",
+                encoding="utf-8")
+            stage = Path(td) / "stage"
+            with mock.patch.object(
+                    platformfact, "detect_platform", lambda: "windows"):
+                found = images.run_review(
+                    [png], stage,
+                    f'{sys.executable} {script} "C:\\reviews\\final check.py"',
+                    [], "Is it red?", "", 60)
+            self.assertEqual(found.status, "PASS")
+            argv = (stage / "argv.txt").read_text(encoding="utf-8")
+            self.assertEqual(
+                argv, repr(["C:\\reviews\\final check.py", str(stage)]))
 
     def test_run_review_without_reviewer_fails_in_words(self):
         with tempfile.TemporaryDirectory() as td:
