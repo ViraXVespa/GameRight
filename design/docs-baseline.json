@@ -653,7 +653,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 23649,
+    "bytes": 25551,
     "raises": [
       {
         "from": null,
@@ -744,6 +744,12 @@
         "to": 23649,
         "reason": "the engine fact: docs/setup.md states the declared engine fact beside the scenario profiles",
         "issue": "#949"
+      },
+      {
+        "from": 23649,
+        "to": 25551,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
@@ -1193,7 +1199,7 @@
   },
  {
     "component": "guides",
-    "bytes": 626624,
+    "bytes": 628526,
     "raises": [
       {
         "from": null,
@@ -1224,6 +1230,12 @@
         "to": 626624,
         "reason": "the engine fact: docs/setup.md states the declared engine fact beside the scenario profiles",
         "issue": "#949"
+      },
+      {
+        "from": 626624,
+        "to": 628526,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
       }
     ]
   },
