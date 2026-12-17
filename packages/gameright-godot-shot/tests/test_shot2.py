@@ -1725,9 +1725,17 @@ class CliDispatch2Tests(_RunCliMixin, unittest.TestCase):
             root = Path(td)
             (root / "project.godot").write_text(
                 '; fake\n[application]\nconfig/name="x"\n', encoding="utf-8")
+            # The binary is a bystander — the steps refusal
+            # precedes any launch — but it must stand on the
+            # host for the preflight to pass it over: a
+            # planted exit-0 fake in the platform's form
+            # (issue #946; "/bin/true" stands only on POSIX).
+            fake = root / "true.py"
+            fake.write_text("import sys\nsys.exit(0)\n", encoding="utf-8")
             code, out = self.run_cli(
                 ["shot", "capture", "--root", td,
-                 "--steps", "missing-steps.json", "--godot", "/bin/true"])
+                 "--steps", "missing-steps.json",
+                 "--godot", str(executable_form(fake))])
             self.assertEqual(code, 1)
             self.assertIn("Steps file not found", out)
             self.assertIn("RESULT FAIL found=0", out)
