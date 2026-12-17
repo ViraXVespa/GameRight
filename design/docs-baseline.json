@@ -1001,7 +1001,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 121387,
+    "bytes": 124203,
     "raises": [
       {
         "from": 63392,
@@ -1158,6 +1158,12 @@
         "to": 121387,
         "reason": "the offline posture: docs/status.md states the posture at the packet's tool section",
         "issue": "#948"
+      },
+      {
+        "from": 121387,
+        "to": 124203,
+        "reason": "status figures-check: the figures-check section in docs/status.md",
+        "issue": "#1046"
       }
     ]
   },
@@ -1241,7 +1247,7 @@
   },
  {
     "component": "guides",
-    "bytes": 647126,
+    "bytes": 649942,
     "raises": [
       {
         "from": null,
@@ -1326,6 +1332,12 @@
         "to": 647126,
         "reason": "The worker's face and the board's top and bottom (issue #951): the label field through the envelope, sources and adapters; the page's rework in the generator (the bottom strip, the worker face, d3-hierarchy layout) with its vendored library; the vocabulary documentation's label paragraph",
         "issue": "#951"
+      },
+      {
+        "from": 647126,
+        "to": 649942,
+        "reason": "status figures-check: the figures-check section in docs/status.md",
+        "issue": "#1046"
       }
     ]
   },
