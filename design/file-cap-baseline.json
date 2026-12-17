@@ -144,8 +144,20 @@
     ]
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/ciprovision.py",
+    "bytes": 15394,
+    "raises": [
+      {
+        "from": null,
+        "to": 15394,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 100275,
+    "bytes": 101757,
     "raises": [
       {
         "from": 36981,
@@ -284,6 +296,12 @@
         "to": 100275,
         "reason": "Issue #846: the declared-deviation mechanism \u2014 the new cideviations module (the declaration read, the workflow block machinery, the deviated judgement) and its witness suite are the fix itself, and cisetup grows by the check's integration",
         "issue": "#846"
+      },
+      {
+        "from": 100275,
+        "to": 101757,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
       }
     ]
   },
@@ -307,7 +325,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 56704,
+    "bytes": 58943,
     "raises": [
       {
         "from": 10995,
@@ -422,6 +440,12 @@
         "to": 56704,
         "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
+      },
+      {
+        "from": 56704,
+        "to": 58943,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
       }
     ]
   },
@@ -1875,7 +1899,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_autorender_run.py",
-    "bytes": 24446,
+    "bytes": 24956,
     "raises": [
       {
         "from": null,
@@ -1924,6 +1948,12 @@
         "to": 24930,
         "reason": "the workflows run tests re-pinned to core-native surfaces (issue #738)",
         "issue": "#738"
+      },
+      {
+        "from": 24446,
+        "to": 24956,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
       }
     ]
   },
@@ -2084,8 +2114,20 @@
     ]
   },
  {
+    "path": "packages/gameright-core/tests/test_ciprovision.py",
+    "bytes": 17879,
+    "raises": [
+      {
+        "from": null,
+        "to": 17879,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 50411,
+    "bytes": 50752,
     "raises": [
       {
         "from": 34002,
@@ -2128,6 +2170,12 @@
         "to": 50411,
         "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
+      },
+      {
+        "from": 50411,
+        "to": 50752,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
       }
     ]
   },
@@ -2151,13 +2199,31 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup_carry.py",
-    "bytes": 14532,
+    "bytes": 14708,
     "raises": [
       {
         "from": null,
         "to": 14532,
         "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
         "issue": "#902"
+      },
+      {
+        "from": 14532,
+        "to": 14708,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_cisetup_steps.py",
+    "bytes": 10185,
+    "raises": [
+      {
+        "from": null,
+        "to": 10185,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
       }
     ]
   },
