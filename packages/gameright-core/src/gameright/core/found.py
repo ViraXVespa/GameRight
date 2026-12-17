@@ -267,10 +267,79 @@ def _gh_json(*args: str) -> object | None:
 # --------------------------------------------------------------------------
 
 
+# The escape sequences YAML defines for a double-quoted
+# scalar (YAML 1.2 §5.7): the single-letter forms, beside
+# the \x## / \u#### / \U######## code-point forms the
+# decoder handles inline. A double-quoted scalar's text
+# is its escapes decoded — a reader that strips only the
+# outer quotes hands its consumers a string the author
+# never wrote (issue #925: a prove case's run: declared
+# with \" escapes reached the executor carrying literal
+# backslashes, and the shell grammar mangled the argv).
+_DOUBLE_QUOTED_ESCAPES = {
+    "0": "\0",
+    "a": "\a",
+    "b": "\b",
+    "t": "\t",
+    "\t": "\t",
+    "n": "\n",
+    "v": "\v",
+    "f": "\f",
+    "r": "\r",
+    "e": "\x1b",
+    '"': '"',
+    "/": "/",
+    "\\": "\\",
+    " ": " ",
+    "N": "\x85",
+    "_": "\xa0",
+    "L": "\u2028",
+    "P": "\u2029",
+}
+
+
+def _double_quoted_text(inner: str) -> str:
+    """A double-quoted scalar's inner text with its YAML
+    escape sequences decoded. An escape the table does
+    not name, or a code-point form whose digits are not
+    hex, keeps its literal characters — the subset reader
+    is lenient where YAML would refuse, and the text it
+    returns is still the text that stands in the file,
+    never a silent invention."""
+    out: list[str] = []
+    i = 0
+    while i < len(inner):
+        ch = inner[i]
+        if ch != "\\" or i + 1 >= len(inner):
+            out.append(ch)
+            i += 1
+            continue
+        nxt = inner[i + 1]
+        if nxt in ("x", "u", "U"):
+            width = {"x": 2, "u": 4, "U": 8}[nxt]
+            digits = inner[i + 2 : i + 2 + width]
+            try:
+                out.append(chr(int(digits, 16)))
+            except ValueError:
+                out.append(ch)
+                i += 1
+                continue
+            i += 2 + width
+            continue
+        if nxt in _DOUBLE_QUOTED_ESCAPES:
+            out.append(_DOUBLE_QUOTED_ESCAPES[nxt])
+            i += 2
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
 def _yaml_scalar(raw: str) -> str:
     raw = raw.strip()
     if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in "\"'":
-        return raw[1:-1]
+        inner = raw[1:-1]
+        return _double_quoted_text(inner) if raw[0] == '"' else inner
     return raw
 
 
