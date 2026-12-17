@@ -29,9 +29,9 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 ### add-prove-case
 
 - with-skill: 1 run(s); 1 of 1 runs complete.
-- with-skill (route: local): 6 run(s); 0 of 6 runs complete.
+- with-skill (route: local): 9 run(s); median total tokens 798930 over 3 completed runs.
 - without-skill: 1 run(s); 1 of 1 runs complete.
-- without-skill (route: local): 6 run(s); 0 of 6 runs complete.
+- without-skill (route: local): 9 run(s); 2 of 9 runs complete.
 
 ### add-shot-flow
 
@@ -56,8 +56,8 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 
 ### re-save-baseline
 
-- with-skill (route: local): 7 run(s); 2 of 7 runs complete.
-- without-skill (route: local): 7 run(s); 1 of 7 runs complete.
+- with-skill (route: local): 10 run(s); median total tokens 656250 over 5 completed runs.
+- without-skill (route: local): 10 run(s); median total tokens 872570 over 4 completed runs.
 
 ### read-roadmap-staleness
 
@@ -71,13 +71,13 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 
 ### resolve-dupes
 
-- with-skill (route: local): 7 run(s); median total tokens 720512 over 5 completed runs.
-- without-skill (route: local): 7 run(s); median total tokens 1.06813e+06 over 4 completed runs.
+- with-skill (route: local): 10 run(s); median total tokens 759474 over 8 completed runs.
+- without-skill (route: local): 10 run(s); median total tokens 1.11458e+06 over 7 completed runs.
 
 ### run-landing-check
 
-- with-skill (route: local): 7 run(s); median total tokens 327053 over 5 completed runs.
-- without-skill (route: local): 7 run(s); median total tokens 477052 over 4 completed runs.
+- with-skill (route: local): 10 run(s); median total tokens 257888 over 8 completed runs.
+- without-skill (route: local): 10 run(s); median total tokens 431755 over 7 completed runs.
 
 ### split-oversized-file
 
@@ -88,14 +88,14 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 ### stand-up-prove-coverage
 
 - with-skill: 2 run(s); 2 of 2 runs complete.
-- with-skill (route: local): 6 run(s); 1 of 6 runs complete.
+- with-skill (route: local): 9 run(s); median total tokens 769209 over 4 completed runs.
 - without-skill: 1 run(s); 1 of 1 runs complete.
-- without-skill (route: local): 6 run(s); 0 of 6 runs complete.
+- without-skill (route: local): 9 run(s); median total tokens 910500 over 3 completed runs.
 
 ### sweep-docs-budget
 
-- with-skill (route: local): 7 run(s); 1 of 7 runs complete.
-- without-skill (route: local): 7 run(s); 1 of 7 runs complete.
+- with-skill (route: local): 10 run(s); median total tokens 656358 over 4 completed runs.
+- without-skill (route: local): 10 run(s); median total tokens 1.23202e+06 over 3 completed runs.
 
 ### triage-prove-failures
 
@@ -104,5 +104,5 @@ Rows from tree builds are programme evidence only; public claims wait for releas
 
 ### write-changelog-entry
 
-- with-skill (route: local): 8 run(s); 2 of 8 runs complete.
-- without-skill (route: local): 7 run(s); 1 of 7 runs complete.
+- with-skill (route: local): 11 run(s); median total tokens 497497 over 5 completed runs.
+- without-skill (route: local): 10 run(s); median total tokens 1.01278e+06 over 4 completed runs.
