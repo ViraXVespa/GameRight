@@ -87,3 +87,34 @@ agnostic by design: the house deployment reaches the endpoint
 through a Tailscale Funnel (the route the plan names sufficient);
 a hosted deployment fronts the same endpoint its own way. Tokens
 are revocable per agent without disturbing any other ingress.
+
+## The GPU queue adapter (Beat 2, tranche 2)
+
+`gameright.signal.queue_adapter` is the journal's intake from the
+GPU host's queue: one read of the queue folders and the feeder
+registry (the same records `gpu-queue.py status` / `staged` read),
+diffed against the last good read into envelope events —
+`gpu.job_queued`, `gpu.job_started`, `gpu.job_finished`,
+`gpu.job_failed`, `gpu.job_repeating`, and the two tenant
+conditions the two-pool rule turns on: `gpu.tenant_idle` and
+`gpu.tenant_verification_only` (the tenant busy only with
+background verification while productive work waits — busyness is
+never reported as productive use). Terminal events name the next
+job the feeder will dispatch, so a finished signal carries its
+successor with it.
+
+The denominations the build had to make stand in the module
+docstring, flagged on #952: baseline-then-diff (the first whole
+read primes silently); the catch-up chain for movement inside a
+poll gap; an unreadable queue is UNKNOWN, never idle, and a
+partially unreadable queue freezes the unread section rather than
+emptying it; and the productive/verification class is a derived
+purpose axis (an explicit `job_class` field wins, a `dd` smoke run
+is verification, an issue-linked job is productive, anything else
+is unclassified) — the queue record carries no purpose field
+today, and the lane axis DepthDriver stamps on its jobs
+(`class_effective`) is a different axis and is not read as one.
+The adapter is read-only: it never submits, unstages, or touches
+the queue, the one-job-at-a-time rule, or the shared checkout.
+`DictQueueSource` is the fixture form of the same read, for the
+scripted movement suite (§9 items 3 and 8).
