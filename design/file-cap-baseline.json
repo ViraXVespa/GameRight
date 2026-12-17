@@ -5471,13 +5471,19 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/queue_adapter.py",
-    "bytes": 25112,
+    "bytes": 25705,
     "raises": [
       {
         "from": null,
         "to": 25112,
         "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
         "issue": "#952"
+      },
+      {
+        "from": 25112,
+        "to": 25705,
+        "reason": "The queue adapter's configuration cure lands (GR #956): the differ takes the deployment's QueueConfig \u2014 the +593 over the accepted split denomination is the cure's own config plumbing in the differ, with no joint to split along; the desk moved the denomination to this size on the issue's face.",
+        "issue": "#956"
       }
     ]
   },
@@ -5519,13 +5525,19 @@
   },
  {
     "path": "packages/gameright-signal/tests/test_queue_adapter.py",
-    "bytes": 17255,
+    "bytes": 19924,
     "raises": [
       {
         "from": null,
         "to": 17255,
         "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
         "issue": "#952"
+      },
+      {
+        "from": 17255,
+        "to": 19924,
+        "reason": "The queue adapter's configuration cure lands (GR #956): the adapter's tests gain the cure's witnesses \u2014 unconfigured classification carries no marker, another deployment's markers classify by its own declaration, the unconfigured live source refuses before any runner call, and the rendered read script carries the declared directory.",
+        "issue": "#956"
       }
     ]
   },

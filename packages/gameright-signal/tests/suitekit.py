@@ -32,7 +32,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from gameright.signal.adapters import FlagsAdapter, GatesAdapter, RuntimeAdapter  # noqa: E402
 from gameright.signal.githubadapter import AdapterConfig, GitHubAdapter  # noqa: E402
 from gameright.signal.journal import SqliteJournal  # noqa: E402
-from gameright.signal.queue_adapter import QueueAdapter  # noqa: E402
+from gameright.signal.queue_adapter import (  # noqa: E402
+    QueueAdapter, QueueConfig)
 from gameright.signal.queue_source import DictQueueSource  # noqa: E402
 from gameright.signal.router import ListSink, Router  # noqa: E402
 from gameright.signal.sources import (  # noqa: E402
@@ -88,7 +89,19 @@ class World:
             staging_provider=lambda: list(self.staging),
         )
         self.a_gh = GitHubAdapter(AdapterConfig(repos=(R,), principal_login="ViraXVespa"), sink=lambda event: None, source=self.gh)
-        self.a_queue = QueueAdapter(self.queue_source)
+        # The suite scripts this house's queue, so its world
+        # declares this house's deployment configuration for the
+        # queue adapter (host facts are unused over the fixture
+        # source; the coordinator map, the staged surface's name,
+        # and the verification marker are this deployment's).
+        self.a_queue = QueueAdapter(
+            self.queue_source,
+            config=QueueConfig(
+                queue_repo="DepthDriver",
+                sub_contacts={"DepthDriver": "DepthDriver HQ"},
+                staged_surface="feeder",
+                verification_markers=(("dd", "smoke"),),
+            ))
         self.a_runtime = RuntimeAdapter(self.runtime)
         self.a_gates = GatesAdapter(self.gates)
         self.a_flags = FlagsAdapter(self.flags, principal_persons=("Vira",))

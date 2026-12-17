@@ -1,11 +1,11 @@
 """The GPU queue adapter's read model (signaling plan \u00a73.2) \u2014
 the queue's record shapes as this package reads them: JobRecord,
-ResultRecord, StagedEntry, QueueSnapshot, the purpose-class
-derivation (classify_job), and the clock rule (epoch_of).
+ResultRecord, StagedEntry, QueueSnapshot, the deployment's
+declared facts (QueueConfig), the purpose-class derivation
+(classify_job), and the clock rule (epoch_of).
 
-Split from queue_adapter.py at the desk's landing call (issue
-#952): read model, live source (queue_source.py), differ
-(queue_adapter.py). The adapter's denominations \u2014 baseline-
+Split from queue_adapter.py at its own joints: read model,
+live source (queue_source.py), differ (queue_adapter.py). The adapter's denominations \u2014 baseline-
 then-diff, the catch-up chain, the integrity freeze, the class
 derivation, started-at evidence, clocks \u2014 stand in
 queue_adapter.py's docstring, whole.
@@ -125,7 +125,8 @@ class ResultRecord:
 
 @dataclass(frozen=True)
 class StagedEntry:
-    """One feeder registry entry (gpu-queue.py staged)."""
+    """One entry of the queue's staged registry, in the record
+    shape the queue's staging surface writes."""
 
     id: str
     title: str
@@ -188,20 +189,74 @@ class QueueSnapshot:
         default_factory=lambda: {name: True for name in SECTIONS})
 
 
-def classify_job(job: JobRecord) -> str:
+@dataclass(frozen=True)
+class QueueConfig:
+    """The deployment's declared facts about its queue.
+
+    Everything here names a fact of one deployment — its queue
+    host, its queue directory, which coordinator owns which
+    repo's queue work, which run shapes mean verification — so
+    the shipped defaults carry none of it: an unconfigured
+    deployment gets the mechanism with no deployment's facts
+    baked in, and declares its own in this shape.
+
+    host / queue_dir / ssh_config: where the live source reads
+    (the queue machine's SSH host, the queue directory on it,
+    and the reading machine's ssh client config; empty
+    ssh_config means ssh's own default). A live source with no
+    host or queue_dir declared cannot read and fails as a read
+    error — the queue's state is UNKNOWN, never idle.
+
+    queue_repo / sub_contacts: the repo this queue's tenant
+    events belong to, and the repo -> coordinator mapping the
+    envelope's sub_contact field carries. A repo absent from
+    the map carries no sub_contact.
+
+    staged_surface: the name the events give the queue's staged
+    registry (their queue_surface ref). The default names the
+    mechanism — the dispatch registry; a deployment whose
+    staging component has its own name declares it.
+
+    verification_markers: (kind, opening-arg) pairs naming the
+    run shapes this deployment counts as verification work, for
+    the class fallback in classify_job. Empty ships: no run
+    shape is verification by convention until a deployment
+    declares its markers.
+    """
+
+    host: str = ""
+    queue_dir: str = ""
+    ssh_config: str = ""
+    queue_repo: str = ""
+    sub_contacts: dict = field(default_factory=dict)
+    staged_surface: str = "dispatch-registry"
+    verification_markers: tuple = ()
+
+    @property
+    def staged_surface_prose(self) -> str:
+        """The staged surface's name in summary prose."""
+        return self.staged_surface.replace("-", " ")
+
+
+def classify_job(job: JobRecord, config: QueueConfig | None = None) -> str:
     """A job's purpose class: productive / verification / unclassified.
 
     The derivation denominated in the adapter's docstring
-    (queue_adapter.py): an
-    explicit ``job_class`` field wins; a ``dd`` smoke run is
-    verification; an issue-linked job is productive; anything else
-    is unclassified, never silently productive.
+    (queue_adapter.py): an explicit ``job_class`` field on the
+    record wins; a run matching one of the deployment's declared
+    verification markers (config.verification_markers — a job
+    kind and the arg its args open with) is verification; an
+    issue-linked job is productive; anything else is
+    unclassified, never silently productive.
     """
     declared = job.raw.get("job_class")
     if declared in (PRODUCTIVE, VERIFICATION):
         return declared
-    if job.kind == "dd" and job.args and job.args[0] == "smoke":
-        return VERIFICATION
+    markers = (config or QueueConfig()).verification_markers
+    if job.args:
+        for kind, opening in markers:
+            if job.kind == kind and job.args[0] == opening:
+                return VERIFICATION
     if job.issue:
         return PRODUCTIVE
     return UNCLASSIFIED
