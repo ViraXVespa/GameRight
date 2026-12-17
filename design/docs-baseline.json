@@ -905,7 +905,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 116711,
+    "bytes": 120854,
     "raises": [
       {
         "from": 63392,
@@ -1050,6 +1050,12 @@
         "to": 116711,
         "reason": "Issue #837: the claims-sweep pair \u2014 the new statusclaimssweep module at family size, the sweep's wiring through statusclaims/statusactive/definitions/mcp/cisetup/ciworkflow, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth (federation/cli/scripture pins, the prove botstatus budget comment)",
         "issue": "#837"
+      },
+      {
+        "from": 116711,
+        "to": 120854,
+        "reason": "the manual's board-organization actors section (issue #841)",
+        "issue": "#841"
       }
     ]
   },

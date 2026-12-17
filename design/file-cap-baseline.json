@@ -1,665 +1,5 @@
 [
  {
-    "path": "packages/gameright-core/build/lib/gameright/core/changelog.py",
-    "bytes": 92353,
-    "raises": [
-      {
-        "from": null,
-        "to": 92353,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/changelogland.py",
-    "bytes": 11392,
-    "raises": [
-      {
-        "from": null,
-        "to": 11392,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/changelogpool.py",
-    "bytes": 16907,
-    "raises": [
-      {
-        "from": null,
-        "to": 16907,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/cideviations.py",
-    "bytes": 19483,
-    "raises": [
-      {
-        "from": null,
-        "to": 19483,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/ciform.py",
-    "bytes": 14470,
-    "raises": [
-      {
-        "from": null,
-        "to": 14470,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/ciprovision.py",
-    "bytes": 15394,
-    "raises": [
-      {
-        "from": null,
-        "to": 15394,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/cisetup.py",
-    "bytes": 108868,
-    "raises": [
-      {
-        "from": null,
-        "to": 108868,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/cisteps.py",
-    "bytes": 13297,
-    "raises": [
-      {
-        "from": null,
-        "to": 13297,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/ciworkflow.py",
-    "bytes": 60142,
-    "raises": [
-      {
-        "from": null,
-        "to": 60142,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/definitions.py",
-    "bytes": 101101,
-    "raises": [
-      {
-        "from": null,
-        "to": 101101,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/deps.py",
-    "bytes": 26534,
-    "raises": [
-      {
-        "from": null,
-        "to": 26534,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/flowcheck.py",
-    "bytes": 50959,
-    "raises": [
-      {
-        "from": null,
-        "to": 50959,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/flowprove.py",
-    "bytes": 43628,
-    "raises": [
-      {
-        "from": null,
-        "to": 43628,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/flowreview.py",
-    "bytes": 33462,
-    "raises": [
-      {
-        "from": null,
-        "to": 33462,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/flowrun.py",
-    "bytes": 41791,
-    "raises": [
-      {
-        "from": null,
-        "to": 41791,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/flowsteps.py",
-    "bytes": 44022,
-    "raises": [
-      {
-        "from": null,
-        "to": 44022,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/flowstops.py",
-    "bytes": 18698,
-    "raises": [
-      {
-        "from": null,
-        "to": 18698,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/found.py",
-    "bytes": 64987,
-    "raises": [
-      {
-        "from": null,
-        "to": 64987,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/generate.py",
-    "bytes": 25497,
-    "raises": [
-      {
-        "from": null,
-        "to": 25497,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/mcp.py",
-    "bytes": 38160,
-    "raises": [
-      {
-        "from": null,
-        "to": 38160,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/mergeregen.py",
-    "bytes": 31518,
-    "raises": [
-      {
-        "from": null,
-        "to": 31518,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/outputstore.py",
-    "bytes": 11044,
-    "raises": [
-      {
-        "from": null,
-        "to": 11044,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/routedrift.py",
-    "bytes": 14836,
-    "raises": [
-      {
-        "from": null,
-        "to": 14836,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/routegen.py",
-    "bytes": 27900,
-    "raises": [
-      {
-        "from": null,
-        "to": 27900,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/rulings.py",
-    "bytes": 15883,
-    "raises": [
-      {
-        "from": null,
-        "to": 15883,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/session.py",
-    "bytes": 15090,
-    "raises": [
-      {
-        "from": null,
-        "to": 15090,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/setupproof.py",
-    "bytes": 31222,
-    "raises": [
-      {
-        "from": null,
-        "to": 31222,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/skillpacks.py",
-    "bytes": 14868,
-    "raises": [
-      {
-        "from": null,
-        "to": 14868,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/skills.py",
-    "bytes": 15125,
-    "raises": [
-      {
-        "from": null,
-        "to": 15125,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/starter.py",
-    "bytes": 142501,
-    "raises": [
-      {
-        "from": null,
-        "to": 142501,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusactive.py",
-    "bytes": 23644,
-    "raises": [
-      {
-        "from": null,
-        "to": 23644,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusbullets.py",
-    "bytes": 23116,
-    "raises": [
-      {
-        "from": null,
-        "to": 23116,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusclaims.py",
-    "bytes": 40485,
-    "raises": [
-      {
-        "from": null,
-        "to": 40485,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusclaimssweep.py",
-    "bytes": 31062,
-    "raises": [
-      {
-        "from": null,
-        "to": 31062,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusdecisions.py",
-    "bytes": 56536,
-    "raises": [
-      {
-        "from": null,
-        "to": 56536,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusdispatch.py",
-    "bytes": 37889,
-    "raises": [
-      {
-        "from": null,
-        "to": 37889,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusgates.py",
-    "bytes": 19976,
-    "raises": [
-      {
-        "from": null,
-        "to": 19976,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusgauges.py",
-    "bytes": 30954,
-    "raises": [
-      {
-        "from": null,
-        "to": 30954,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statuslanding.py",
-    "bytes": 45463,
-    "raises": [
-      {
-        "from": null,
-        "to": 45463,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusmechanism.py",
-    "bytes": 37684,
-    "raises": [
-      {
-        "from": null,
-        "to": 37684,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusorient.py",
-    "bytes": 29150,
-    "raises": [
-      {
-        "from": null,
-        "to": 29150,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statuspacket.py",
-    "bytes": 140234,
-    "raises": [
-      {
-        "from": null,
-        "to": 140234,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusprjudge.py",
-    "bytes": 13337,
-    "raises": [
-      {
-        "from": null,
-        "to": 13337,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusprsweep.py",
-    "bytes": 27939,
-    "raises": [
-      {
-        "from": null,
-        "to": 27939,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusprverdict.py",
-    "bytes": 16518,
-    "raises": [
-      {
-        "from": null,
-        "to": 16518,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusreceipts.py",
-    "bytes": 25535,
-    "raises": [
-      {
-        "from": null,
-        "to": 25535,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusreport.py",
-    "bytes": 22570,
-    "raises": [
-      {
-        "from": null,
-        "to": 22570,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusrows.py",
-    "bytes": 25732,
-    "raises": [
-      {
-        "from": null,
-        "to": 25732,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusscripture.py",
-    "bytes": 31693,
-    "raises": [
-      {
-        "from": null,
-        "to": 31693,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statussignal.py",
-    "bytes": 13251,
-    "raises": [
-      {
-        "from": null,
-        "to": 13251,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/statusverify.py",
-    "bytes": 26214,
-    "raises": [
-      {
-        "from": null,
-        "to": 26214,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/watch.py",
-    "bytes": 10245,
-    "raises": [
-      {
-        "from": null,
-        "to": 10245,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/watchact.py",
-    "bytes": 74803,
-    "raises": [
-      {
-        "from": null,
-        "to": 74803,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/watchqueue.py",
-    "bytes": 21410,
-    "raises": [
-      {
-        "from": null,
-        "to": 21410,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/build/lib/gameright/core/watchverdict.py",
-    "bytes": 26453,
-    "raises": [
-      {
-        "from": null,
-        "to": 26453,
-        "reason": "the core-only skip guard on the merge-driver witnesses",
-        "issue": "#840"
-      }
-    ]
-  },
- {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
     "bytes": 92353,
     "raises": [
@@ -817,7 +157,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 108868,
+    "bytes": 116079,
     "raises": [
       {
         "from": 36981,
@@ -968,6 +308,12 @@
         "to": 108868,
         "reason": "Issue #837: the claims-sweep pair, re-derived on the tree merged with origin/main (PRs #909 and #913 landed during the build): the new statusclaimssweep module at family size, the sweep's wiring, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth",
         "issue": "#837"
+      },
+      {
+        "from": 108868,
+        "to": 116079,
+        "reason": "the board-organization actors: the statusissuesort module, its witnesses, and the three commands' registry growth (issue #841)",
+        "issue": "#841"
       }
     ]
   },
@@ -991,7 +337,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 60142,
+    "bytes": 61400,
     "raises": [
       {
         "from": 10995,
@@ -1118,12 +464,18 @@
         "to": 60142,
         "reason": "Issue #837: the claims-sweep pair, re-derived on the tree merged with origin/main (PRs #909 and #913 landed during the build): the new statusclaimssweep module at family size, the sweep's wiring, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth",
         "issue": "#837"
+      },
+      {
+        "from": 60142,
+        "to": 61400,
+        "reason": "the board-organization actors: the statusissuesort module, its witnesses, and the three commands' registry growth (issue #841)",
+        "issue": "#841"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 101101,
+    "bytes": 105513,
     "raises": [
       {
         "from": 35011,
@@ -1442,6 +794,12 @@
         "to": 101101,
         "reason": "the merge driver module and its witnesses, the new command's registration and classification, and the pins that move with one new core command",
         "issue": "#840"
+      },
+      {
+        "from": 101101,
+        "to": 105513,
+        "reason": "the board-organization actors: the statusissuesort module, its witnesses, and the three commands' registry growth (issue #841)",
+        "issue": "#841"
       }
     ]
   },
@@ -1615,7 +973,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 38160,
+    "bytes": 38424,
     "raises": [
       {
         "from": 31698,
@@ -1886,6 +1244,12 @@
         "to": 38160,
         "reason": "the merge driver module and its witnesses, the new command's registration and classification, and the pins that move with one new core command",
         "issue": "#840"
+      },
+      {
+        "from": 38160,
+        "to": 38424,
+        "reason": "the board-organization actors: the statusissuesort module, its witnesses, and the three commands' registry growth (issue #841)",
+        "issue": "#841"
       }
     ]
   },
@@ -2186,6 +1550,18 @@
  {
     "path": "packages/gameright-core/src/gameright/core/statusgauges.py",
     "bytes": 30954
+  },
+ {
+    "path": "packages/gameright-core/src/gameright/core/statusissuesort.py",
+    "bytes": 52397,
+    "raises": [
+      {
+        "from": null,
+        "to": 52397,
+        "reason": "the board-organization actors: the statusissuesort module, its witnesses, and the three commands' registry growth (issue #841)",
+        "issue": "#841"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuslanding.py",
@@ -3015,7 +2391,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 13859,
+    "bytes": 13989,
     "raises": [
       {
         "from": 12127,
@@ -3196,6 +2572,12 @@
         "to": 13859,
         "reason": "the merge driver module and its witnesses, the new command's registration and classification, and the pins that move with one new core command",
         "issue": "#840"
+      },
+      {
+        "from": 13859,
+        "to": 13989,
+        "reason": "the board-organization actors: the statusissuesort module, its witnesses, and the three commands' registry growth (issue #841)",
+        "issue": "#841"
       }
     ]
   },
@@ -3643,6 +3025,18 @@
    }
   ]
  },
+ {
+    "path": "packages/gameright-core/tests/test_statusissuesort.py",
+    "bytes": 22985,
+    "raises": [
+      {
+        "from": null,
+        "to": 22985,
+        "reason": "the board-organization actors: the statusissuesort module, its witnesses, and the three commands' registry growth (issue #841)",
+        "issue": "#841"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/tests/test_statuslanding.py",
     "bytes": 38606,
