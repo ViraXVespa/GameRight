@@ -1308,6 +1308,18 @@
     ]
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/platformfact.py",
+    "bytes": 11085,
+    "raises": [
+      {
+        "from": null,
+        "to": 11085,
+        "reason": "the platform module (platformfact.py), its starter/record wiring and the platform tests' full-surface guard, issue #946's first act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/routedecl.py",
     "bytes": 11431,
     "raises": [
@@ -1453,7 +1465,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 148869,
+    "bytes": 150221,
     "raises": [
       {
         "from": 110355,
@@ -1538,6 +1550,12 @@
         "to": 148869,
         "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
         "issue": "#949"
+      },
+      {
+        "from": 148869,
+        "to": 150221,
+        "reason": "the platform module (platformfact.py), its starter/record wiring and the platform tests' full-surface guard, issue #946's first act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
@@ -1967,7 +1985,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/watchact.py",
-    "bytes": 74803,
+    "bytes": 74815,
     "raises": [
       {
         "from": null,
@@ -2040,6 +2058,12 @@
         "to": 74803,
         "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
         "issue": "#850"
+      },
+      {
+        "from": 74803,
+        "to": 74815,
+        "reason": "the platform module (platformfact.py), its starter/record wiring and the platform tests' full-surface guard, issue #946's first act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },
@@ -5051,7 +5075,7 @@
   },
  {
     "component": "core",
-    "bytes": 4122620,
+    "bytes": 4144202,
     "raises": [
       {
         "from": null,
@@ -5088,6 +5112,12 @@
         "to": 4122620,
         "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
         "issue": "#949"
+      },
+      {
+        "from": 4122620,
+        "to": 4144202,
+        "reason": "the platform module (platformfact.py), its starter/record wiring and the platform tests' full-surface guard, issue #946's first act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
       }
     ]
   },

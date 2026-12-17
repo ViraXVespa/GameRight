@@ -142,6 +142,7 @@ from . import (
     changelogland,
     changelogpool,
     generate,
+    platformfact,
     watch,
     watchverdict,
 )
@@ -684,7 +685,7 @@ def default_rederive(checkout, landing_with: str | None = None) -> tuple[list[st
     design = root / "design"
     if not design.is_dir():
         return derived, skipped, None
-    cli = Path(sys.executable).with_name("gameright")
+    cli = platformfact.sibling_program("gameright")
     program = [str(cli)] if cli.exists() else ["gameright"]
     for path in sorted(design.glob("*-baseline.json")):
         rel = f"design/{path.name}"
@@ -742,7 +743,7 @@ def default_sync_map(checkout) -> tuple[int, str | None]:
     root = Path(checkout).expanduser()
     if not (root / CODE_MAP_REL).is_file():
         return 0, None
-    cli = Path(sys.executable).with_name("gameright")
+    cli = platformfact.sibling_program("gameright")
     program = [str(cli)] if cli.exists() else ["gameright"]
     proc = subprocess.run(
         [*program, "doc", "code-map", "sync", "--root", str(root)],
@@ -940,7 +941,7 @@ def default_assemble_ledger(checkout, landing_base: str) -> tuple[list[str], str
     root = Path(checkout).expanduser()
     if not (root / LEDGER_REL).is_file():
         return [], None
-    cli = Path(sys.executable).with_name("gameright")
+    cli = platformfact.sibling_program("gameright")
     program = [str(cli)] if cli.exists() else ["gameright"]
     proc = subprocess.run(
         [

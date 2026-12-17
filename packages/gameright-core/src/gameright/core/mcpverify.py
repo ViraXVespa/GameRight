@@ -38,7 +38,7 @@ import shlex
 import sys
 from pathlib import Path
 
-from . import __version__, mcp
+from . import __version__, mcp, platformfact
 from .found import _root
 from .mcpjudge import judge
 from .mcpwire import PROBE_OP, PROBE_ROOT, _Refusal, _session
@@ -82,7 +82,7 @@ def _tree_catalogue(root: Path) -> list:
 def _default_server_command(write: bool) -> list[str]:
     """This install's own server: the gameright executable beside
     the running interpreter (the wheelsmoke/watchact shape)."""
-    command = [str(Path(sys.executable).with_name("gameright")), "doc", "mcp"]
+    command = [str(platformfact.sibling_program("gameright")), "doc", "mcp"]
     if write:
         command.append("--write")
     return command
