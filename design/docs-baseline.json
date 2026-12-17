@@ -665,7 +665,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 25631,
+    "bytes": 27783,
     "raises": [
       {
         "from": null,
@@ -768,6 +768,12 @@
         "to": 25631,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 25631,
+        "to": 27783,
+        "reason": "the platform fact stated in the setup guide and the non-godot path's machine expectations, issue #946's fourth act",
+        "issue": "#946"
       }
     ]
   },
@@ -1223,7 +1229,7 @@
   },
  {
     "component": "guides",
-    "bytes": 634797,
+    "bytes": 637380,
     "raises": [
       {
         "from": null,
@@ -1272,6 +1278,12 @@
         "to": 634797,
         "reason": "The signaling module lands (GR #952): its department page docs/signal.md stands new, and the package README carries the module's record \u2014 the docs growth is the module's own documentation, declared in its landing change.",
         "issue": "#952"
+      },
+      {
+        "from": 634797,
+        "to": 637380,
+        "reason": "the platform fact stated in the setup guide and the non-godot path's machine expectations, issue #946's fourth act",
+        "issue": "#946"
       }
     ]
   },
