@@ -2,6 +2,8 @@
 
 Rendered by `runner/record.py render` from `results.jsonl`. Do not edit by hand — record rows and re-render.
 
+Scope: the subjects are real adopted trees at realistic scale; these figures measure those repos and jobs, and generalize only as more subjects and jobs are added.
+
 **MCP-unavailable runs present (†).** Some with-arm runs below were recorded with `env_mcp: unavailable`: those runs measure the CLI surface only (the same generated registry the MCP surface serves). The MCP-enabled comparison for those cells is still owed — and runnable under the corrected bar (ruling, 2026-12-13): `env_mcp: verified` means the server attached to the session, its tools discoverable in the session's MCP catalog, and a harness-dispatched call round-tripped, with the attach mechanism named on the row.
 
 ## attrs-boot

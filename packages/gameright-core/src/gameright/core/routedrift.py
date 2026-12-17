@@ -4,7 +4,9 @@
 The starter renders a tree's agent-facing route files from the
 declaration under the boot section of design/routes.yaml
 (slice S2): one ``protocol/route-<route>.md`` per route, one
-``protocol/agent-<profile>-setup.md`` per profile, a frame at
+``protocol/agent-<profile>-setup.md`` per agent profile (a
+human profile's ``protocol/operator-<profile>.md`` instead,
+issue #950), a frame at
 each incorporation path a profile declares, the Refactorer
 constitution when a Cloud-preset route is declared, and the
 router rows those declarations add inside the AGENTS.md
@@ -182,9 +184,14 @@ def check_route_drift(root) -> Found:
             f"the {route.name} route's protocol"
         )
     for profile in profiles:
-        why[f"protocol/agent-{profile.name}-setup.md"] = (
-            f"the {profile.name} profile's setup doc"
-        )
+        if profile.human:
+            why[f"protocol/operator-{profile.name}.md"] = (
+                f"the {profile.name} profile's operator doc"
+            )
+        else:
+            why[f"protocol/agent-{profile.name}-setup.md"] = (
+                f"the {profile.name} profile's setup doc"
+            )
         for path, _what in profile.files:
             why[path] = f"a frame for the {profile.name} profile"
     if plan.cloud:
