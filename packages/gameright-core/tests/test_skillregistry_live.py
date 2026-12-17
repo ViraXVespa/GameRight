@@ -113,6 +113,8 @@ class LiveRegistrationTests(unittest.TestCase):
         skills, variants, packs, corpus, doc, pins = _live_inputs()
         report = check_registration(skills, variants, packs, corpus, doc, pins)
         counts = {r.kind: 0 for r in report.registrations}
+        for kind in (PACK_MEMBER, CORPUS_MEASURED, DOC_STANDALONE):
+            counts.setdefault(kind, 0)
         for r in report.registrations:
             counts[r.kind] += 1
         self.assertEqual(len(report.registrations), len(load_skills()))
@@ -147,10 +149,21 @@ class LiveRegistrationTests(unittest.TestCase):
         # moves it from the doc-named standalones to
         # the corpus-measured (eight doc-named and four
         # corpus-measured when this change opened; the
-        # store stands at twenty-five skills).
+        # store stands at twenty-five skills), and as
+        # #927's custody statement lapses the five
+        # corpus-measured skills to unmeasured — their
+        # historical measurements stand as history, but
+        # their fixtures were issue-local acceptance
+        # builds that never entered repo custody, so the
+        # corpus cannot re-measure them until a fixture
+        # built for custody stands — and they stand
+        # doc-named meanwhile, in #734's lapse form (five
+        # corpus-measured and seven doc-named when this
+        # change opened; the store stands at twenty-five
+        # skills).
         self.assertEqual(counts[PACK_MEMBER], 13)
-        self.assertEqual(counts[CORPUS_MEASURED], 5)
-        self.assertEqual(counts[DOC_STANDALONE], 7)
+        self.assertEqual(counts[CORPUS_MEASURED], 0)
+        self.assertEqual(counts[DOC_STANDALONE], 12)
         self.assertNotIn(None, counts)
 
 
