@@ -37,7 +37,7 @@
   },
  {
     "path": "README.md",
-    "bytes": 15983,
+    "bytes": 16000,
     "raises": [
       {
         "from": 13434,
@@ -86,12 +86,18 @@
         "to": 15983,
         "reason": "merge-in union growth joined at landing",
         "issue": "#782"
+      },
+      {
+        "from": 15983,
+        "to": 16000,
+        "reason": "README.md rises 15983 -> 16000 bytes in the landing re-render: its generated roadmap block catches up to the board \u2014 51 of 51 pieces done as the completion programme's last items closed \u2014 declared in this change so the landing regeneration re-derives against a current record",
+        "issue": "#910"
       }
     ]
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 23364,
+    "bytes": 23208,
     "raises": [
       {
         "from": null,
@@ -1145,7 +1151,7 @@
   },
  {
     "component": "doors",
-    "bytes": 49558,
+    "bytes": 49419,
     "raises": [
       {
         "from": null,
