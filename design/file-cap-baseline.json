@@ -3795,7 +3795,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_watchact.py",
-    "bytes": 67217,
+    "bytes": 67168,
     "raises": [
       {
         "from": null,
@@ -5639,7 +5639,7 @@
   },
  {
     "component": "core",
-    "bytes": 4253025,
+    "bytes": 4252981,
     "raises": [
       {
         "from": null,
