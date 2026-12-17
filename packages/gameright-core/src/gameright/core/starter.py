@@ -39,10 +39,12 @@ into a target tree:
   from the route model (routegen.py) in generic capability
   language; per profile, its incorporation files (a frame at
   each declared path) and its human-side setup doc,
-  ``protocol/agent-<name>-setup.md``; the routes and profiles
-  are recorded under the boot section of
-  ``design/routes.yaml``, the one declaration home the
-  readers (routedecl.py) validate;
+  ``protocol/agent-<name>-setup.md`` — or, for a profile
+  declaring ``operator: human`` (issue #950), its operator
+  doc ``protocol/operator-<name>.md`` in operator voice;
+  the routes and profiles are recorded under the boot
+  section of ``design/routes.yaml``, the one declaration
+  home the readers (routedecl.py) validate;
 - the usage scenario the run is given (``--scenario``,
   issue #556): one of the profiles docs/setup.md states
   (``shared`` — several people and agents work in the repo
@@ -335,6 +337,10 @@ class _Plan:
 
     def route_file(self, name: str) -> str:
         return f"protocol/route-{name}.md"
+
+    def operator_file(self, name: str) -> str:
+        """A human profile's operator doc (issue #950)."""
+        return f"protocol/operator-{name}.md"
 
     def session_file(self, surface: str) -> str:
         return f"protocol/session-{surface}.md"
@@ -712,8 +718,12 @@ def _classification_rows(plan: _Plan) -> list[tuple[str, str, str]]:
             "the project; rendered by `setup starter` from the route declaration in `design/routes.yaml`",
         ))
     for profile in plan.profiles:
+        doc_rel = (
+            plan.operator_file(profile.name) if profile.human
+            else f"protocol/agent-{profile.name}-setup.md"
+        )
         rows.append((
-            f"protocol/agent-{profile.name}-setup.md", "authored",
+            doc_rel, "authored",
             "the project; rendered by `setup starter` from the profile declaration in `design/routes.yaml`",
         ))
         for path, _what in profile.files:
@@ -742,6 +752,10 @@ def _standing_covers(rel: str) -> str:
     if name.startswith("agent-") and name.endswith("-setup"):
         return (f"Setting up the {name[len('agent-'):-len('-setup')]} "
                 "agent — left standing: the current declaration "
+                "does not render it")
+    if name.startswith("operator-"):
+        return (f"Operating as the {name[len('operator-'):]} human "
+                "operator — left standing: the current declaration "
                 "does not render it")
     if name.startswith("session-"):
         return (f"The {name[len('session-'):]} surface's session "
@@ -777,7 +791,10 @@ def _protocol_index(plan: _Plan) -> str:
     for route in plan.routes:
         rows.append((plan.route_file(route.name), routegen.route_covers(route), "open"))
     for profile in plan.profiles:
-        rows.append((f"protocol/agent-{profile.name}-setup.md", f"Setting up the {profile.name} agent: its incorporation files, permissions and first message — the human's half of the profile", "open"))
+        if profile.human:
+            rows.append((plan.operator_file(profile.name), routegen.operator_covers(profile), "open"))
+        else:
+            rows.append((f"protocol/agent-{profile.name}-setup.md", f"Setting up the {profile.name} agent: its incorporation files, permissions and first message — the human's half of the profile", "open"))
     for rel in plan.standing:
         rows.append((rel, _standing_covers(rel), "open"))
     if plan.has("graph"):
@@ -970,11 +987,19 @@ def _setup_notes(plan: _Plan) -> str:
                 f"the {profile.route} route" if profile.route
                 else "its own capability vector"
             )
-            routes_block += (
-                f"\n- Agent profile: `{profile.name}` (rides "
-                f"{rides}) — its setup doc is "
-                f"`protocol/agent-{profile.name}-setup.md`"
-            )
+            if profile.human:
+                routes_block += (
+                    f"\n- Human operator profile: `{profile.name}` "
+                    f"(rides {rides}) — its operator doc is "
+                    f"`protocol/operator-{profile.name}.md`, the "
+                    "route's steps in operator voice"
+                )
+            else:
+                routes_block += (
+                    f"\n- Agent profile: `{profile.name}` (rides "
+                    f"{rides}) — its setup doc is "
+                    f"`protocol/agent-{profile.name}-setup.md`"
+                )
             if profile.files:
                 paths = ", ".join(f"`{path}`" for path, _what in profile.files)
                 routes_block += (
@@ -1830,22 +1855,33 @@ def _route_files(plan: _Plan) -> dict[str, str]:
     """The route family's files (issue #557, slice S2): one
     protocol file per declared route, rendered from the preset
     (or, for a custom route, its nearest preset with the
-    substitutions stated); one human-side setup doc per
-    profile; and a frame at each incorporation path a profile
-    declares. All rendered from the declaration by routegen, in
-    the starter's doc shapes — the declaration is the one
-    source, so a re-render from the same declaration is the
-    same files."""
+    substitutions stated); one human-side setup doc per agent
+    profile — or, for a human profile (issue #950), its
+    operator doc in operator voice; and a frame at each
+    incorporation path a profile declares. All rendered from
+    the declaration by routegen, in the starter's doc shapes —
+    the declaration is the one source, so a re-render from the
+    same declaration is the same files."""
     files: dict[str, str] = {}
     for route in plan.routes:
         riders = [p for p in plan.profiles if p.route == route.name]
         title, read_when, body = routegen.route_doc(route, riders)
         files[plan.route_file(route.name)] = _protocol_doc(title, read_when, body)
     for profile in plan.profiles:
-        title, read_when, body = routegen.setup_doc(profile)
-        files[f"protocol/agent-{profile.name}-setup.md"] = _protocol_doc(
-            title, read_when, body
-        )
+        if profile.human:
+            # A human profile renders an operator doc, not an
+            # agent setup doc (issue #950): the setup doc is a
+            # human setting up an agent, and here the human is
+            # the operator.
+            title, read_when, body = routegen.operator_doc(profile)
+            files[plan.operator_file(profile.name)] = _protocol_doc(
+                title, read_when, body
+            )
+        else:
+            title, read_when, body = routegen.setup_doc(profile)
+            files[f"protocol/agent-{profile.name}-setup.md"] = _protocol_doc(
+                title, read_when, body
+            )
         files.update(routegen.incorporation_files(profile))
     return files
 
@@ -2460,6 +2496,7 @@ _STARTER_PATH_RES = tuple(re.compile(p) for p in (
     r"protocol/worker-jobs/README\.md",
     r"protocol/route-[a-z0-9][a-z0-9-]*\.md",
     r"protocol/agent-[a-z0-9][a-z0-9-]*-setup\.md",
+    r"protocol/operator-[a-z0-9][a-z0-9-]*\.md",
 ))
 
 
@@ -2763,7 +2800,7 @@ def build_starter(root, *, topic: str = "first-topic",
     standing: set[str] = set()
     protocol_dir = root_path / "protocol"
     if protocol_dir.is_dir():
-        for pattern in ("route-*.md", "agent-*-setup.md"):
+        for pattern in ("route-*.md", "agent-*-setup.md", "operator-*.md"):
             for path in sorted(protocol_dir.glob(pattern)):
                 rel = _rel(root_path, path)
                 if rel not in authored:
@@ -3008,7 +3045,7 @@ def build_starter(root, *, topic: str = "first-topic",
     leftovers: set[str] = set()
     protocol_dir = root_path / "protocol"
     if protocol_dir.is_dir():
-        for pattern in ("route-*.md", "agent-*-setup.md"):
+        for pattern in ("route-*.md", "agent-*-setup.md", "operator-*.md"):
             for path in sorted(protocol_dir.glob(pattern)):
                 rel = _rel(root_path, path)
                 if rel not in authored:

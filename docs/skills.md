@@ -17,6 +17,7 @@ gameright doc skills                    # list the bundled skills
 gameright doc skills oversized-files    # print one, whole
 gameright doc skills --route web        # list only the skills serving web
 gameright doc skills oversized-files --route web   # print its web form
+gameright doc skills oversized-files --operator human   # print it for a human operator
 ```
 
 The list names each skill, its version, the routes it
@@ -27,6 +28,26 @@ truncated. The same surface is on the MCP server as the
 `skills` op of the `gameright_doc` root (read-only), so an
 agent attached over MCP discovers it through `orient` like
 every other op.
+
+## The human operator: the same skills, in your voice
+
+The store's reader is not always an agent. `--operator
+human` renders the print for a person working the tree by
+hand: the framing speaks to you, a named print opens with
+a line saying you run the steps yourself, and the phrases
+that address an agent as such — today, the machinery
+summaries' "The agent's part is …" — render as "Your part
+is …". Nothing else changes, and the stored skill files
+never change at all: the operator rendering is generated
+at print time from the one text of record, through a small
+explicit substitution table — a phrase joins it
+deliberately or prints as written. The pack print
+(`--pack`) takes the same rendering, so the two print
+paths cannot diverge in voice. `--operator agent` is the
+default and prints exactly what the command has always
+printed. The route dimension below is the other axis of
+the same print: routes say what the reader *can do*;
+the operator says *who is reading*.
 
 ## Routes: one store, three kinds of agent
 
@@ -148,7 +169,13 @@ version, and per member the modifications applied or
 are never silently the same cell, and a configuration's
 effect is measured apart from the conjunction's. The
 recorder is `benchmarks/runner/packrecord.py`; the drain
-measure runs on the fixed probe set it carries.
+measure runs on the fixed probe set it carries. A pack
+certification pass counts under the same discipline as any
+acceptance batch: its ground truths stand reference-run
+before it runs, and the pass certifies only if at least
+90% of its denominated attempts stand measured — the rule
+and its denomination stand in benchmarks/README.md
+(*Certification passes: the measured-share rule*).
 
 ## The flow's step languages
 
@@ -643,12 +670,22 @@ re-derived by hand, fifteen times in the #583 series
 alone: a genuine fixture rehearsed end to end before
 any run counts, ground truth planted in the fixture
 and graded from disk rather than from the agent's word,
+and reference-run by a hand other than its author's
+before it counts — an end state no independent execution
+has reproduced is a denomination, not a ground truth —
 the operation denominated into sub-items each carrying
 its exact-answer form, a control arm kept honest — a
 control that can read the skill text is not a control —
 the row's fields widened before the first run, drain
 probes on the fixed probe set, and every miss named on
 its row, with no re-run taken to improve a figure.
+And a batch certifies nothing unless the share of its
+attempts that stand measured — completed or failed on
+the work, stopped attempts not counted — meets the
+measured-share bar the benchmark protocol denominates
+(90%; benchmarks/README.md, *Certification passes: the
+measured-share rule*): a batch whose attempts mostly
+stopped measured the environment, not the operation.
 ADE's rehearse command — one full loop per
 configuration on throwaway ground, reporting calls and
 refusals before a real run — is the prior art for the

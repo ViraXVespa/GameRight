@@ -24,6 +24,12 @@ the form served, the modifications applied or
 denominates is a product fact produced by the load, not a
 fixture's claim. The surface writes nothing, so every
 refusal lands before any write by construction.
+
+Under ``--operator human`` (issue #950) a named print
+renders the assembled text through the same operator
+rendering the plain print applies (skills.py's preface and
+substitutions) — the assembly and its load record are
+untouched; only the voice of the serving changes.
 """
 from __future__ import annotations
 
@@ -40,9 +46,11 @@ from gameright.core.skillpacks import (
 from gameright.core.skills import (
     MAX_SKILL_BYTES,
     MAX_SKILL_LINES,
+    OPERATOR_PREFACE,
     Skill,
     SkillError,
     load_store,
+    operator_text,
     resolve_form,
 )
 
@@ -172,6 +180,7 @@ def pack_skills(ctx, pack_name: str) -> tuple[str, dict]:
             f"The bundled packs are: {names}."
         )
         return "FAIL", {"error": "unknown-pack", "pack": pack_name}
+    human = str(getattr(ctx.args, "operator", "") or "") == "human"
     name = str(getattr(ctx.args, "name", "") or "")
     if not name:
         ctx.out.line(f"Pack {pack.name} (v{pack.version}) — {pack.summary}")
@@ -186,12 +195,15 @@ def pack_skills(ctx, pack_name: str) -> tuple[str, dict]:
             loaded.append(assembled)
             ctx.out.line(_denomination(assembled))
             ctx.out.line(f"  applies when: {assembled.base.applies_when}")
-        return "PASS", {
+        fields: dict = {
             "pack": pack.name,
             "pack_version": pack.version,
             "members": len(loaded),
             "configured": sum(1 for a in loaded if a.configured),
         }
+        if human:
+            fields["operator"] = "human"
+        return "PASS", fields
     if name not in pack.members:
         ctx.out.line(
             f"{name!r} is not a member of the {pack.name} pack. Its "
@@ -205,7 +217,17 @@ def pack_skills(ctx, pack_name: str) -> tuple[str, dict]:
     except SkillError as exc:
         ctx.out.line(f"The pack does not load: {exc}")
         return "FAIL", {"error": "pack-unloadable", "pack": pack.name}
-    ctx.out.extend(assembled.text.splitlines())
+    if human:
+        # The operator rendering of the assembled text (issue
+        # #950): the same generated preface and substitutions
+        # the plain print applies, so the two print paths
+        # cannot diverge in voice. The assembly itself — the
+        # pack's configuration record — is untouched.
+        ctx.out.line(OPERATOR_PREFACE)
+        ctx.out.line("")
+        ctx.out.extend(operator_text(assembled.text).splitlines())
+    else:
+        ctx.out.extend(assembled.text.splitlines())
     fields: dict = {
         "skill": assembled.base.name,
         "version": assembled.form.version,
@@ -215,6 +237,8 @@ def pack_skills(ctx, pack_name: str) -> tuple[str, dict]:
         "form": "variant" if assembled.form.form_route else "base",
         "configured": assembled.configured,
     }
+    if human:
+        fields["operator"] = "human"
     if assembled.form.form_route:
         fields["route"] = assembled.form.form_route
     if assembled.config:

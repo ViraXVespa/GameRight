@@ -1,5 +1,17 @@
 [
  {
+    "path": "packages/gameright-core/src/gameright/core/agentroutes.py",
+    "bytes": 10797,
+    "raises": [
+      {
+        "from": null,
+        "to": 10797,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
     "bytes": 92353,
     "raises": [
@@ -475,7 +487,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 105513,
+    "bytes": 105982,
     "raises": [
       {
         "from": 35011,
@@ -800,6 +812,12 @@
         "to": 105513,
         "reason": "the board-organization actors: the statusissuesort module, its witnesses, and the three commands' registry growth (issue #841)",
         "issue": "#841"
+      },
+      {
+        "from": 105513,
+        "to": 105982,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
       }
     ]
   },
@@ -1290,35 +1308,59 @@
       {
         "from": null,
         "to": 11085,
-        "reason": "the platform module (platformfact.py) and its starter/record wiring, issue #946's first act",
+        "reason": "the platform module (platformfact.py), its starter/record wiring and the platform tests' full-surface guard, issue #946's first act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
       }
     ]
   },
  {
-  "path": "packages/gameright-core/src/gameright/core/routedrift.py",
-  "bytes": 14836,
-  "raises": [
-   {
-    "from": null,
-    "to": 14836,
-    "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
-    "issue": "#557"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/routedecl.py",
+    "bytes": 11431,
+    "raises": [
+      {
+        "from": null,
+        "to": 11431,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
+      }
+    ]
+  },
  {
-  "path": "packages/gameright-core/src/gameright/core/routegen.py",
-  "bytes": 27900,
-  "raises": [
-   {
-    "from": null,
-    "to": 27900,
-    "reason": "issue #557 slice S2: the starter's route generation \u2014 the --route/--agent plan inputs and their registration (definitions.py), the generation in the starter and its new routegen module (the preset protocols and example profile data as harness data), and the generation's tests (test_starter.py)",
-    "issue": "#557"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/routedrift.py",
+    "bytes": 15104,
+    "raises": [
+      {
+        "from": null,
+        "to": 14836,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
+      },
+      {
+        "from": 14836,
+        "to": 15104,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/src/gameright/core/routegen.py",
+    "bytes": 41589,
+    "raises": [
+      {
+        "from": null,
+        "to": 27900,
+        "reason": "issue #557 slice S2: the starter's route generation \u2014 the --route/--agent plan inputs and their registration (definitions.py), the generation in the starter and its new routegen module (the preset protocols and example profile data as harness data), and the generation's tests (test_starter.py)",
+        "issue": "#557"
+      },
+      {
+        "from": 27900,
+        "to": 41589,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/src/gameright/core/rulings.py",
     "bytes": 15883,
@@ -1380,38 +1422,44 @@
   ]
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/skills.py",
-  "bytes": 15125,
-  "raises": [
-   {
-    "from": null,
-    "to": 13800,
-    "reason": "issue #557 slice S4: skills.py gains the route dimension (Routes header, variant files, deterministic resolution) and definitions.py gains the doc skills --route argument; the test growth was cut instead (the skills tests split under the floor)",
-    "issue": "#557"
-   },
-   {
-    "from": 13800,
-    "to": 14261,
-    "reason": "skills.py grows by the load_store wiring and the docstring pointer for the refused-route guard this issue builds; the guard itself stands in the new skillguard module under the cap",
-    "issue": "#672"
-   },
-   {
-    "from": 14261,
-    "to": 14816,
-    "reason": "merge-in of origin/main (PR #740) into the pack-configuration branch: shared files carry both landings' growth; this change's share is the pack mechanism's",
-    "issue": "#713"
-   },
-   {
-    "from": 14261,
-    "to": 14570,
-    "reason": "Issue #729: the pr-verify registration in definitions.py, its MCP access line in mcp.py, the amended guard law in skills.py's docstring, and the federation surface pins are the build itself",
-    "issue": "#729"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/skills.py",
+    "bytes": 18112,
+    "raises": [
+      {
+        "from": null,
+        "to": 13800,
+        "reason": "issue #557 slice S4: skills.py gains the route dimension (Routes header, variant files, deterministic resolution) and definitions.py gains the doc skills --route argument; the test growth was cut instead (the skills tests split under the floor)",
+        "issue": "#557"
+      },
+      {
+        "from": 13800,
+        "to": 14261,
+        "reason": "skills.py grows by the load_store wiring and the docstring pointer for the refused-route guard this issue builds; the guard itself stands in the new skillguard module under the cap",
+        "issue": "#672"
+      },
+      {
+        "from": 14261,
+        "to": 14816,
+        "reason": "merge-in of origin/main (PR #740) into the pack-configuration branch: shared files carry both landings' growth; this change's share is the pack mechanism's",
+        "issue": "#713"
+      },
+      {
+        "from": 14261,
+        "to": 14570,
+        "reason": "Issue #729: the pr-verify registration in definitions.py, its MCP access line in mcp.py, the amended guard law in skills.py's docstring, and the federation surface pins are the build itself",
+        "issue": "#729"
+      },
+      {
+        "from": 15125,
+        "to": 18112,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 143853,
+    "bytes": 145628,
     "raises": [
       {
         "from": 110355,
@@ -1487,8 +1535,14 @@
       },
       {
         "from": 142501,
-        "to": 143853,
-        "reason": "the platform module (platformfact.py) and its starter/record wiring, issue #946's first act",
+        "to": 144276,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
+      },
+      {
+        "from": 144276,
+        "to": 145628,
+        "reason": "the platform module (platformfact.py), its starter/record wiring and the platform tests' full-surface guard, issue #946's first act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
       }
     ]
@@ -1988,7 +2042,7 @@
       {
         "from": 74803,
         "to": 74815,
-        "reason": "the platform module (platformfact.py) and its starter/record wiring, issue #946's first act",
+        "reason": "the platform module (platformfact.py), its starter/record wiring and the platform tests' full-surface guard, issue #946's first act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
       }
     ]
@@ -2798,6 +2852,18 @@
     ]
   },
  {
+    "path": "packages/gameright-core/tests/test_humanoperator.py",
+    "bytes": 13537,
+    "raises": [
+      {
+        "from": null,
+        "to": 13537,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/tests/test_mcp.py",
     "bytes": 19190,
     "raises": [
@@ -2967,7 +3033,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_starter.py",
-    "bytes": 44357,
+    "bytes": 44373,
     "raises": [
       {
         "from": 28198,
@@ -2992,6 +3058,12 @@
         "to": 44366,
         "reason": "Issue #548: the starter's refactor recipe text grows to the demo recipe's rule level inside starter.py's template, plus the pinning test in test_starter.py \u2014 re-banked on the merged tree after origin/main moved (PRs #619/#621/#622/#623 landed mid-flight); the growth over the merged baseline is the recipe text, the test, and main's own starter additions carried in the same file",
         "issue": "#548"
+      },
+      {
+        "from": 44357,
+        "to": 44373,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
       }
     ]
   },
@@ -4969,7 +5041,7 @@
   },
  {
     "component": "core",
-    "bytes": 4075405,
+    "bytes": 4111515,
     "raises": [
       {
         "from": null,
@@ -4991,14 +5063,14 @@
       },
       {
         "from": 4053823,
-        "to": 4075070,
-        "reason": "the platform module (platformfact.py) and its starter/record wiring, issue #946's first act",
-        "issue": "#946"
+        "to": 4089933,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
       },
       {
-        "from": 4075070,
-        "to": 4075405,
-        "reason": "the platform starter tests' full-surface guard, curing the core-only independence leg, issue #946",
+        "from": 4089933,
+        "to": 4111515,
+        "reason": "the platform module (platformfact.py), its starter/record wiring and the platform tests' full-surface guard, issue #946's first act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
       }
     ]

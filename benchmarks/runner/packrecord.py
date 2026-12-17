@@ -519,6 +519,14 @@ def render_summary(rows: list[dict]) -> str:
         "singles, per dimension) is `packrecord.py compare` over "
         "these rows.",
         "",
+        "Scope: the pack fixtures are synthetic single-purpose "
+        "trees built around denominated caps, graded from disk "
+        "against planted ground truth; these figures measure "
+        "performance on trees like the fixtures, not on a real "
+        "adopter's repo. Standing annotation: the 2026-12-17 "
+        "(0.3.4) pass's lc-3 grades rest on a substituted basis "
+        "— see benchmarks/README.md, The pack programme.",
+        "",
     ]
     runs = [r for r in rows if r.get("kind") == "pack-run"]
     packs = sorted({r["pack"] for r in runs})
