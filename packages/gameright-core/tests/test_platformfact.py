@@ -26,7 +26,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from gameright.core import platformfact
+from gameright.core.registry import GROUP_NAMES, load_registry
 from gameright.core.starter import build_starter
+
+
+def _full_surface() -> bool:
+    groups = {c.group for c in load_registry().commands()}
+    return set(GROUP_NAMES) <= groups
+
+
+requires_full_surface = unittest.skipUnless(
+    _full_surface(), "needs every toolset installed (full-install job)"
+)
 
 
 def make_tree(files: dict[str, str]) -> tuple[tempfile.TemporaryDirectory, Path]:
@@ -117,6 +128,7 @@ class RecordBlockTests(unittest.TestCase):
             self.assertEqual(text.count("gameright-platform:start"), 1)
 
 
+@requires_full_surface
 class StarterRecordTests(unittest.TestCase):
     def test_fresh_laydown_records_the_detected_platform(self):
         tmp, root = make_tree({})
