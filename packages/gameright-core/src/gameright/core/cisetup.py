@@ -2209,7 +2209,7 @@ def render_issue_sort_workflow(
         *_job_setup_steps(form),
         "      - name: Handle the sort event",
         "        env:",
-"          GITHUB_TOKEN: <redacted>
+        "          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
         *_run_lines("gameright status issue-event"),
         "  sweep:",
         "    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'",
@@ -2219,7 +2219,7 @@ def render_issue_sort_workflow(
         *_job_setup_steps(form),
         "      - name: Sort the issue board",
         "        env:",
-"          GITHUB_TOKEN: <redacted>
+        "          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
         *_run_lines("gameright status issue-sort"),
     ]
     return "\n".join(lines) + "\n"
