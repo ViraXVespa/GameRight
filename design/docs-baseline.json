@@ -354,6 +354,18 @@
     ]
   },
  {
+    "path": "docs/credits.md",
+    "bytes": 14961,
+    "raises": [
+      {
+        "from": null,
+        "to": 14961,
+        "reason": "docs/credits.md grows by the 2026-12-17 novelty audits' prior-art credits, consolidated into the one credits surface on the Author's single-source-of-truth ruling",
+        "issue": "#1006"
+      }
+    ]
+  },
+ {
     "path": "docs/flow.md",
     "bytes": 21869,
     "raises": [
@@ -1229,7 +1241,7 @@
   },
  {
     "component": "guides",
-    "bytes": 637380,
+    "bytes": 645229,
     "raises": [
       {
         "from": null,
@@ -1284,6 +1296,12 @@
         "to": 637380,
         "reason": "the platform fact stated in the setup guide and the non-godot path's machine expectations, issue #946's fourth act",
         "issue": "#946"
+      },
+      {
+        "from": 637380,
+        "to": 645229,
+        "reason": "docs/credits.md grows by the 2026-12-17 novelty audits' prior-art credits, consolidated into the one credits surface on the Author's single-source-of-truth ruling",
+        "issue": "#1006"
       }
     ]
   },
