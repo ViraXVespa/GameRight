@@ -7,6 +7,10 @@ conflict itself, and `baselines_report` derives the landed
 baseline over the merged tree from the claims read out of
 git. Beyond-claim growth refuses without the raise pair and
 banks under it, the raise recorded.
+
+A claim standing inside its band (issue #924) derives the
+same way: the merged file is judged against the greatest
+size any version claimed for it, not against the cap.
 """
 import json
 import subprocess
@@ -25,6 +29,7 @@ from gameright.prove.filecap import file_cap
 
 CAP = "design/file-cap-baseline.json"
 PY_ROUTES = "code_roots: [src]\nfile_types:\n  python:\n    extensions: [.py]\n    limit: 100\n"
+BAND_ROUTES = "code_roots: [src]\nfile_types:\n  python:\n    extensions: [.py]\n    limit: 560\n"
 
 
 def write(root: Path, rel: str, text: str) -> Path:
@@ -166,6 +171,47 @@ class LandingModeTests(unittest.TestCase):
             entry["raises"],
             [{"from": 150, "to": 260,
               "reason": "the merge combined growth", "issue": "#735"}],
+        )
+
+    def test_band_claim_derives_at_landing_under_the_pair(self):
+        # Issue #924: the claim stands inside the band — 420
+        # recorded under a 560 cap — and the branch grows the
+        # file inside the band, unbanked. The derivation keeps
+        # the claim: growth beyond every claim refuses without
+        # the pair, and banks under it at the measured size
+        # with the raise recorded.
+        write(self.root, "design/routes.yaml", BAND_ROUTES)
+        sized(self.root, "src/signals.py", 420)
+        write(
+            self.root, CAP,
+            json.dumps([{"path": "src/signals.py", "bytes": 420}]),
+        )
+        self._commit_all("base: signals.py claimed at 420 in the band")
+        self._git("checkout", "-b", "branch-gale")
+        sized(self.root, "src/signals.py", 549)
+        self._commit_all("branch gale: signals.py grows in the band")
+        self._git("checkout", "main")
+        self._git(
+            "merge", "--no-commit", "--no-ff", "branch-gale", check=False
+        )
+        refused = baselines_report(
+            self.root, save=True, landing_with="MERGE_HEAD"
+        )
+        self.assertEqual(refused.status, "FAIL", refused.lines)
+        self.assertEqual(refused.fields["file_cap"], "refused")
+        self.assertEqual(self._records(CAP)["src/signals.py"]["bytes"], 420)
+        banked = baselines_report(
+            self.root, save=True, landing_with="MERGE_HEAD",
+            allowance=("the gale growth earned its size", "#663"),
+        )
+        self.assertEqual(banked.status, "PASS", banked.lines)
+        entry = self._records(CAP)["src/signals.py"]
+        self.assertEqual(entry["bytes"], 549)
+        self.assertEqual(
+            entry["raises"],
+            [{"from": 420, "to": 549,
+              "reason": "the gale growth earned its size",
+              "issue": "#663"}],
         )
 
 

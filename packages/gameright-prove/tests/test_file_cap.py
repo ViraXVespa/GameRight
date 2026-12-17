@@ -1969,5 +1969,129 @@ class FileCapBaselineFormTests(unittest.TestCase):
         self.assertIn(dupe_span, self._text())
 
 
+class FileCapBandBaselineTests(unittest.TestCase):
+    """Issue #924: a baselined file inside its band — recorded
+    under the cap and standing under it. The 0.3.3
+    certification's composite shape: the fixture plants
+    src/signals.py at 420 in the baseline under a 560 cap and
+    the job grows it inside the band. The entry is judged
+    against the file's measured size wherever it stands:
+    standing reads as recorded, growth in the band is GREW
+    (growth on baselined debt, banked only under the raise
+    pair), and a true shrink and a true vanish still read
+    STALE, the shrink naming the size the file stands at."""
+
+    BAND_ROUTES = (
+        "code_roots: [src]\n"
+        "file_types:\n"
+        "  python:\n"
+        "    extensions: [.py]\n"
+        "    limit: 560\n"
+    )
+    BASELINE = "design/file-cap-baseline.json"
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        write(self.root, "design/routes.yaml", self.BAND_ROUTES)
+        sized(self.root, "src/signals.py", 420)
+        # The plant writes the entry directly at the file's
+        # standing size, as the certification fixture does.
+        write(
+            self.root,
+            self.BASELINE,
+            json.dumps([{"path": "src/signals.py", "bytes": 420}]),
+        )
+
+    def _records(self):
+        return json.loads(
+            (self.root / self.BASELINE).read_text(encoding="utf-8")
+        )
+
+    def test_band_entry_standing_reads_as_recorded(self):
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["baselined"], 1)
+        self.assertEqual(found.fields["stale"], 0)
+
+    def test_band_growth_is_grew_not_stale(self):
+        sized(self.root, "src/signals.py", 549)
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["unbaselined"], 1)
+        self.assertEqual(found.fields["stale"], 0)
+        self.assertTrue(
+            any(
+                line.startswith("GREW\t") and "420" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_band_growth_plain_save_refuses_and_the_entry_stands(self):
+        sized(self.root, "src/signals.py", 549)
+        found = file_cap(self.root, save_baseline=self.BASELINE)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "baseline-raise-refused")
+        self.assertEqual(
+            self._records(), [{"path": "src/signals.py", "bytes": 420}]
+        )
+
+    def test_band_growth_banks_with_the_pair_at_the_final_size(self):
+        sized(self.root, "src/signals.py", 549)
+        found = file_cap(
+            self.root,
+            save_baseline=self.BASELINE,
+            allow_raise=("the gale growth earned its size", "#663"),
+        )
+        self.assertEqual(found.status, "PASS", found.lines)
+        entry = self._records()[0]
+        self.assertEqual(entry["bytes"], 549)
+        self.assertEqual(
+            entry["raises"],
+            [
+                {
+                    "from": 420,
+                    "to": 549,
+                    "reason": "the gale growth earned its size",
+                    "issue": "#663",
+                }
+            ],
+        )
+        # After the save the bare read stands PASS, and no
+        # other entry appears.
+        self.assertEqual(file_cap(self.root).status, "PASS")
+        self.assertEqual(len(self._records()), 1)
+
+    def test_band_shrink_is_stale_and_names_the_standing_size(self):
+        sized(self.root, "src/signals.py", 300)
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["stale"], 1)
+        self.assertTrue(
+            any(
+                line.startswith("STALE\t")
+                and "now stands at 300 bytes" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_band_vanish_is_stale_and_names_the_vanish(self):
+        (self.root / "src/signals.py").unlink()
+        sized(self.root, "src/small.py", 10)
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["stale"], 1)
+        self.assertTrue(
+            any(
+                line.startswith("STALE\t") and "the file is gone" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

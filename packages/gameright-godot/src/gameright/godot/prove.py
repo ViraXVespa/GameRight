@@ -290,6 +290,7 @@ def script_cap(
     }
     over_map = {rel: size for size, rel in over}
     dupe_map = {name: list(paths) for name, paths in dupes}
+    measured = {_rel(root, path): path.stat().st_size for path in own}
     sliced = limit != SCRIPT_CAP_BYTES
     if change_base is not None:
         if save_baseline:
@@ -379,11 +380,13 @@ def script_cap(
             refused, defect = _write_cap_baseline_at_landing(
                 root, save_baseline, over_map, dupe_map, claims,
                 allowance=allow_raise,
+                measured=measured,
             )
         else:
             refused = _write_cap_baseline(
                 root, save_baseline, over_map, dupe_map,
                 allowance=allow_raise,
+                measured=measured,
             )
         if defect:
             return Found(
@@ -406,11 +409,17 @@ def script_cap(
                     "baseline": save_baseline,
                 },
             )
+        # The written baseline's own count of size entries,
+        # as in file-cap (issue #924).
+        written_sizes, _w_dupes, _w_comps, _w_problem = (
+            _load_cap_baseline(root, save_baseline)
+        )
+        written = len(written_sizes or {})
         if landing_with is not None:
             lines.append(
                 f"baseline: re-derived at landing with "
-                f"{landing_with} — wrote {len(over_map)} standing "
-                f"oversize script(s) and {len(dupe_map)} duplicate "
+                f"{landing_with} — wrote {written} standing "
+                f"script(s) and {len(dupe_map)} duplicate "
                 f"basename(s) to {save_baseline} from the merged "
                 "tree's measurements, judged against the two "
                 "landings' recorded claims, and verified "
@@ -418,7 +427,7 @@ def script_cap(
             )
         else:
             lines.append(
-                f"baseline: wrote {len(over_map)} standing oversize "
+                f"baseline: wrote {written} standing "
                 f"script(s) and {len(dupe_map)} duplicate basename(s) "
                 f"to {save_baseline}"
             )
@@ -430,7 +439,7 @@ def script_cap(
         save_fields = {
             **fields,
             "baseline": save_baseline,
-            "baselined": len(over_map),
+            "baselined": written,
             "dupes_baselined": len(dupe_map),
         }
         if landing_with is not None:
@@ -534,16 +543,16 @@ def script_cap(
             status="FAIL" if problems else "PASS",
             fields=fields,
         )
-    standing, new, grown, stale = _baseline_split(over_map, recorded)
+    standing, new, grown, stale = _baseline_split(over_map, recorded, measured)
     if change_base is not None:
         lines += _change_baseline_lines(
             "script-cap", baseline_rel, change_base, recorded,
-            standing, new, grown, stale, over_map,
+            standing, new, grown, stale, measured,
         )
     else:
         lines += _baseline_lines(
             "script-cap", baseline_rel, recorded, standing, new, grown, stale,
-            over_map,
+            measured,
         )
     d_standing, d_new, d_grown, d_stale = _dupe_split(dupe_map, recorded_dupes)
     if recorded_dupes or dupe_map:
