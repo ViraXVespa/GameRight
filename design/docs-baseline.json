@@ -1241,7 +1241,7 @@
   },
  {
     "component": "guides",
-    "bytes": 645229,
+    "bytes": 645446,
     "raises": [
       {
         "from": null,
@@ -1302,18 +1302,30 @@
         "to": 645229,
         "reason": "docs/credits.md grows by the 2026-12-17 novelty audits' prior-art credits, consolidated into the one credits surface on the Author's single-source-of-truth ruling",
         "issue": "#1006"
+      },
+      {
+        "from": 645229,
+        "to": 645446,
+        "reason": "Issue #1007: docs/doc.md conformed to the code-map check's unplaceable class (the manual's enumeration of what the check fails); re-banked on the merged tree after the landing merge took main's docs-baseline in the conflict",
+        "issue": "#1007"
       }
     ]
   },
  {
     "component": "manuals",
-    "bytes": 108656,
+    "bytes": 108873,
     "raises": [
       {
         "from": null,
         "to": 108656,
         "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the manuals, guides and doors components' totals banked as first records, judged by the published 0.3.3 build",
         "issue": "#887"
+      },
+      {
+        "from": 108656,
+        "to": 108873,
+        "reason": "Issue #1007: docs/doc.md conformed to the code-map check's unplaceable class (the manual's enumeration of what the check fails); re-banked on the merged tree after the landing merge took main's docs-baseline in the conflict",
+        "issue": "#1007"
       }
     ]
   }
