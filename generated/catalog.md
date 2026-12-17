@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.2 · registry: 158 commands · sha256: 022d367f8f51503e2c5a9736d73e2fb62f005ee0fd523e255847fae95b3fc4a1
+Producer: gameright 0.3.2 · registry: 161 commands · sha256: 916480bb57cd398a5496e8f1bcdb7761db23aca736db618da812b543fefd76bc
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1541,6 +1541,41 @@ Arguments:
 - `--root` (option, str) — The watching tree: holds design/status.yaml (default: the project tree the working directory is in).
 - `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool and read source. An unconfigured name watches the default pool.
 - `--repo` (option, str, repeatable) — Watch this repo (owner/name) instead of the configured pool; repeatable.
+
+### `gameright status issue-event`
+
+Handle one board event (GITHUB_EVENT_PATH / GITHUB_EVENT_NAME): an issue opened or edited, or a comment created, gets the sorter's per-issue pass; anything else is ignored, its reason named. Settings: .github/issue-sort.yml; acts through the GitHub API (GITHUB_TOKEN).
+
+Arguments:
+
+- `--repo` (option, str) — The repo the event stands on, as OWNER/REPO (default: the GITHUB_REPOSITORY the runner names).
+- `--root` (option, str) — The tree the sorter's settings stand in: .github/issue-sort.yml under it (default: the working directory's tree).
+
+### `gameright status issue-route`
+
+Route a batch selected on the derived axes (--row, --door, --state, --desk, --needs) to a desk (--to-desk): the membership prints first, and only --execute posts the /route statement and moves the desk: label. Settings: .github/issue-sort.yml; acts through the GitHub API (GITHUB_TOKEN).
+
+Arguments:
+
+- `--repo` (option, str) — The repo to route on, as OWNER/REPO (default: the GITHUB_REPOSITORY the runner names).
+- `--root` (option, str) — The tree the sorter's settings stand in: .github/issue-sort.yml under it (default: the working directory's tree).
+- `--row` (option, str) — Select on the derived row (a code-map row slug, e.g. smoke): the derivation record first, the row: cache label second.
+- `--door` (option, str) — Select on a door (design/routes.yaml), by its exception or its systems join.
+- `--state` (option, str) — Select on the derived state (the consolidated vocabulary: blocked, needs-design-decision, awaiting-verdict, waiting-external, claimed, buildable).
+- `--desk` (option, str) — Select on the current desk: label.
+- `--needs` (option, str) — Select on a needs: label (e.g. gpu).
+- `--to-desk` (option, str) — The destination desk the batch is routed to. Required: a route's target is never guessed.
+- `--execute` (flag) — Perform the route (default: dry run — membership printed, nothing posted).
+
+### `gameright status issue-sort`
+
+Sort a repo's open issues once, judging each through the rows check's own read: the row: label cache reconciled to the derivation record, the settings' default desk applied where no desk stands, each act and the suggested row named in a sort comment. Settings: .github/issue-sort.yml; acts through the GitHub API (GITHUB_TOKEN).
+
+Arguments:
+
+- `--repo` (option, str) — The repo to sort, as OWNER/REPO (default: the GITHUB_REPOSITORY the runner names).
+- `--root` (option, str) — The tree the sorter's settings stand in: .github/issue-sort.yml under it (default: the working directory's tree). A tree without the settings file sorts under the empty settings.
+- `--dry-run` (flag) — Print what the sorter would do and change nothing: no comments, no labels.
 
 ### `gameright status lag-check`
 

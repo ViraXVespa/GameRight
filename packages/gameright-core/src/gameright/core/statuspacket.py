@@ -997,7 +997,7 @@ def about_lines() -> list[str]:
     key explained in one line. The schema lives here, beside the
     parser that accepts it — the CLI surface an adopter meets
     first must show the shape, not just name the file (#170).
-    The block is sized to the contract's stdout budget (32 lines
+    The block is sized to the contract's stdout budget (35 lines
     for the whole about output); the tests pin that it fits, so
     an addition that would silently truncate fails there first.
     The separator line after the example is the line the
@@ -1336,6 +1336,21 @@ def about_lines() -> list[str]:
     scripture-check families' literals, the look
     context test's) move with it, named in their own
     comments.
+    The lines and bytes ``issue-sort``'s,
+    ``issue-event``'s and ``issue-route``'s entries
+    cost (issue #841) are paid the same way, the
+    folds standing spent: the three entries stand
+    in compressed form (the manual carries the
+    actors' full account), and the remainder comes
+    from the contract's budget itself —
+    ``DEFAULT_MAX_LINES`` rises 32 to 35 and
+    ``DEFAULT_MAX_BYTES`` 9216 to 10240 in
+    gameright.core.contract, by the three entries'
+    measured weight (three lines, 979 bytes of
+    entry text, the about standing at 35 lines /
+    9848 bytes as they land), and the pins that
+    copied the budget's numbers move with it,
+    named in their own comments.
     The budget is spent deliberately, never silently."""
     return [
         *CONFIG_EXAMPLE.splitlines(),

@@ -190,7 +190,7 @@ SURFACE_ORDER = (
     "benchmark-summaries", "baselines",
     "contracts", "load-graph", "routes", "claims", "decisions",
     "gates", "tasks", "file-cap", "floor-check", "script-cap", "deps", "prove",
-    "affected-tests", "workflows", "pr-sweep", "claims-sweep",
+    "affected-tests", "workflows", "pr-sweep", "claims-sweep", "issue-sort",
 )
 
 # Surfaces detected and reported but deliberately given no job.
@@ -228,6 +228,13 @@ SURFACE_ORDER = (
 # stand in their own generated workflow
 # (.github/workflows/gameright-claims-sweep.yml), so no
 # job for them stands here either.
+# issue-sort (issue #841): the same shape on the
+# organization the rows check verifies — the sorter, its
+# event handler and the router are actors over the repo's
+# issues, not checks on a change, and they stand in their
+# own generated workflow
+# (.github/workflows/gameright-issue-sort.yml), so no
+# job for them stands here either.
 # baselines (issue #873): the prove size baselines are
 # derived global state — each is a pure function of the
 # landed tree's measurements and its recorded claims — so
@@ -238,7 +245,7 @@ SURFACE_ORDER = (
 # A PR-time job taxing a change for its branch copy's
 # freshness would tax every landing's movement on every
 # open branch — the churn this surface exists to end.
-NO_JOB_SURFACES = ("deps", "registry", "showcase", "benchmark-summaries", "baselines", "workflows", "pr-sweep", "claims-sweep")
+NO_JOB_SURFACES = ("deps", "registry", "showcase", "benchmark-summaries", "baselines", "workflows", "pr-sweep", "claims-sweep", "issue-sort")
 
 # The comment the generated workflow carries where the deps
 # job would have stood (the scoping, named in place).
@@ -343,6 +350,23 @@ CLAIMS_SWEEP_WORKFLOW_COMMENT = [
     "  # claim events and an hourly schedule.",
 ]
 
+# The comment the generated workflow carries where an
+# issue-sort job would have stood (issue #841): no job
+# sorts here, because the sorter and its event handler
+# are actors over the repo's issues, not checks on a
+# change — they stand in their own generated workflow
+# beside this one.
+ISSUE_SORT_WORKFLOW_COMMENT = [
+    "  # No issue-sort job, deliberately (issue #841): the issue",
+    "  # sorter (`gameright status issue-sort`, with its event handler",
+    "  # `gameright status issue-event`) is an actor over this repo's",
+    "  # issues — it reconciles the row: label cache to the derivation",
+    "  # records the rows check reads — not a check on a change, so it",
+    "  # stands in its own generated workflow",
+    "  # (.github/workflows/gameright-issue-sort.yml), on issue events",
+    "  # and an hourly schedule.",
+]
+
 # The comment the generated workflow carries where a
 # baselines job would have stood (issue #873): no job
 # judges the baselines' freshness, because they are
@@ -369,6 +393,7 @@ NO_JOB_COMMENTS = {
     "workflows": WORKFLOWS_WORKFLOW_COMMENT,
     "pr-sweep": PR_SWEEP_WORKFLOW_COMMENT,
     "claims-sweep": CLAIMS_SWEEP_WORKFLOW_COMMENT,
+    "issue-sort": ISSUE_SORT_WORKFLOW_COMMENT,
 }
 
 

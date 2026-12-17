@@ -312,6 +312,8 @@ SWEEP_WORKFLOW_REL = ".github/workflows/gameright-pr-sweep.yml"
 SWEEP_CONFIG_REL = ".github/pr-sweep.yml"
 CLAIMS_SWEEP_WORKFLOW_REL = ".github/workflows/gameright-claims-sweep.yml"
 CLAIMS_SWEEP_CONFIG_REL = ".github/claims-sweep.yml"
+ISSUE_SORT_WORKFLOW_REL = ".github/workflows/gameright-issue-sort.yml"
+ISSUE_SORT_CONFIG_REL = ".github/issue-sort.yml"
 
 CHANGELOG_REL = "CHANGELOG.md"
 UNRELEASED_REL = "changelog/unreleased"
@@ -458,6 +460,7 @@ SURFACE_TITLES = {
     "workflows": "CI workflows (regenerated at landing, no check)",
     "pr-sweep": "PR-verification sweep (its own scheduled workflow, no check job)",
     "claims-sweep": "claims sweep (its own event + scheduled workflow, no check job)",
+    "issue-sort": "issue sort (its own event + scheduled workflow, no check job)",
 }
 
 DEPS_NOTE = (
@@ -547,6 +550,21 @@ CLAIMS_SWEEP_NOTE = (
     "live claims, a lapsed claim's pool return named, a "
     "collision named with both claimants and lifted as it "
     "clears."
+)
+
+ISSUE_SORT_NOTE = (
+    "issue-sort: the tree carries the issue sorter's settings "
+    "(.github/issue-sort.yml), and the sorter stands in its "
+    "own generated workflow "
+    "(.github/workflows/gameright-issue-sort.yml), not in the "
+    "checks workflow (issue #841) — `gameright status "
+    "issue-sort` and `gameright status issue-event` are "
+    "actors over the repo's issues, not checks on a change: "
+    "per event and hourly they reconcile the board to the "
+    "rows check's read — the row: label cache following the "
+    "derivation records, the settings' default desk applied "
+    "where no desk stands, each act and the suggested row "
+    "named on its issue."
 )
 
 COUPLED_NOTE = (
@@ -1105,6 +1123,16 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         # workflow: the sweep is an actor over the repo's
         # issues, not a check.
         surfaces.add("claims-sweep")
+    if (root / ISSUE_SORT_CONFIG_REL).is_file():
+        # The issue-sort surface (issue #841): the tree
+        # carries the sorter's settings file — the tree's
+        # opt-in to the sorter, the declaration the sort
+        # commands themselves read — so the generation
+        # stands the sorter's workflow beside the checks
+        # workflow. No job stands in the checks workflow:
+        # the sorter is an actor over the repo's issues,
+        # not a check.
+        surfaces.add("issue-sort")
     if any(
         name.startswith("test_") and name.endswith(".py")
         for _dirpath, filenames in _walk(root)
@@ -1475,6 +1503,18 @@ def build_ci(
                 _read_existing(root / CLAIMS_SWEEP_WORKFLOW_REL),
             )
         )
+    if "issue-sort" in surfaces:
+        # The issue sorter's workflow (issue #841), on
+        # the same discipline: the settings file is the
+        # opt-in, and the generation it earns is managed
+        # beside the checks workflow.
+        managed.append(
+            (
+                ISSUE_SORT_WORKFLOW_REL,
+                render_issue_sort_workflow(__version__, form),
+                _read_existing(root / ISSUE_SORT_WORKFLOW_REL),
+            )
+        )
 
     if check:
         return _check_ci(root, managed, auto_render, renderable, fields, form, provisioning)
@@ -1496,6 +1536,8 @@ def build_ci(
             if differing[0] == WORKFLOW_REL
             else "sweep-differs"
             if differing[0] == SWEEP_WORKFLOW_REL
+            else "issue-sort-differs"
+            if differing[0] == ISSUE_SORT_WORKFLOW_REL
             else "autorender-differs"
         )
         return Found(lines=lines, status="FAIL", fields={**fields, "error": error})
@@ -1520,6 +1562,11 @@ def build_ci(
             lines.append(
                 f"{CLAIMS_SWEEP_WORKFLOW_REL} is likewise current — "
                 "the claims sweep is set up too."
+            )
+        if any(rel == ISSUE_SORT_WORKFLOW_REL for rel, _text, _existing in managed):
+            lines.append(
+                f"{ISSUE_SORT_WORKFLOW_REL} is likewise current — "
+                "the issue sorter is set up too."
             )
         if "deps" in surfaces:
             lines.append(DEPS_NOTE)
@@ -1627,6 +1674,19 @@ def build_ci(
             )
             lines.append(f"  claims-sweep: {SURFACE_TITLES['claims-sweep']}")
             lines.append(CLAIMS_SWEEP_NOTE)
+        elif rel == ISSUE_SORT_WORKFLOW_REL:
+            lines.append(
+                f"{verb} {ISSUE_SORT_WORKFLOW_REL}: on issue "
+                "events and on an hourly schedule it sorts the "
+                "repo's open issues with `gameright status "
+                "issue-event` and `gameright status issue-sort` "
+                "— the row: label cache following the derivation "
+                "records, the default desk applied where no "
+                "desk stands, each act named on its issue "
+                "(settings: .github/issue-sort.yml):"
+            )
+            lines.append(f"  issue-sort: {SURFACE_TITLES['issue-sort']}")
+            lines.append(ISSUE_SORT_NOTE)
         else:
             lines.append(
                 f"{verb} {AUTORENDER_WORKFLOW_REL}: on every push to the "
@@ -1798,6 +1858,8 @@ def _check_ci(
             lines.append(note)
     if "claims-sweep" in fields["surfaces"].split(","):
         lines.append(CLAIMS_SWEEP_NOTE)
+    if "issue-sort" in fields["surfaces"].split(","):
+        lines.append(ISSUE_SORT_NOTE)
     lines += _unwired_notes(fields["surfaces"].split(","), form)
     gated_field = fields.get("gated", "")
     lines += _form_notes(
@@ -2060,6 +2122,105 @@ def render_claims_sweep_workflow(
         "        env:",
         "          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
         *_run_lines("gameright status claims-sweep"),
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def render_issue_sort_workflow(
+    version: str, form: CiForm = None
+) -> str:
+    """The issue-sort workflow text, as `version`
+    generates it (issue #841).
+
+    The sorter's own workflow, standing beside the
+    checks workflow for a tree that carries the
+    sorter's settings file: two jobs under one
+    concurrency group, so an event handling and a
+    scheduled pass never act on the board at once.
+    The event job runs `gameright status issue-event`
+    on the events that can change an issue's sort
+    state — an issue opened or edited, a comment
+    created (a comment can carry the derivation
+    record) — and the sweep job runs `gameright
+    status issue-sort` on an hourly schedule and
+    manual dispatch, the pass that sees what no
+    event announces: a filing the event leg missed.
+    What the commands judge stands in the commands
+    and the tree's settings (.github/issue-sort.yml,
+    read from the checked-out tree at run time), so
+    the file only fixes the triggers, the least
+    permissions the acts need, the install in the
+    tree's form, and the invocations. The install is
+    the checks jobs' own (issue #392): the latest
+    published gameright at run time in the published
+    form, the checkout itself in the home form
+    (issue #902) — its version reported before the
+    commands run, so every run names the version it
+    acted with, and in the published form the
+    workflow earns its first green at the first
+    release that carries the sort commands.
+    """
+    lines = [
+        f"# Generated by `gameright setup ci` (gameright {version}): the",
+        "# issue sorter's workflow. Generated once, owned thereafter —",
+        "# edit freely. `gameright setup ci --check` reports the drift",
+        "# from a fresh generation; `--force` regenerates it.",
+        "#",
+        "# The rows check reads the board's row organization; this",
+        "# workflow is the board-side half that applies it (issue",
+        "# #841): the row: label cache following the derivation",
+        "# records, the settings' default desk applied where no desk",
+        "# stands, and a sort comment naming each act and the",
+        "# suggested row where one derives. The event job handles an",
+        "# issue's opening, editing or new comment as it lands; the",
+        "# sweep job walks the board hourly for what no event",
+        "# announces. The commands judge through the rows check's own",
+        "# read, the same read the shipped check verifies. The sorter",
+        "# uses only the built-in GITHUB_TOKEN.",
+        "name: GameRight issue sort",
+        "",
+        "on:",
+        "  issues:",
+        "    types: [opened, edited]",
+        "  issue_comment:",
+        "    types: [created]",
+        "  schedule:",
+        '    - cron: "45 * * * *"',
+        "  workflow_dispatch:",
+        "    inputs:",
+        "      dry_run:",
+        '        description: "Only print what the sorter would do (true or false)"',
+        '        default: "false"',
+        "",
+        "permissions: {}",
+        "",
+        "# Serialize runs: an event handling and a scheduled pass",
+        "# never act on the same board at once.",
+        "concurrency:",
+        "  group: gameright-issue-sort",
+        "  cancel-in-progress: false",
+        "",
+        "jobs:",
+        "  event:",
+        "    if: github.event_name == 'issues' || github.event_name == 'issue_comment'",
+        "    permissions:",
+        "      contents: read",
+        "      issues: write",
+        *_job_setup_steps(form),
+        "      - name: Handle the sort event",
+        "        env:",
+        "          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+        *_run_lines("gameright status issue-event"),
+        "  sweep:",
+        "    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'",
+        "    permissions:",
+        "      contents: read",
+        "      issues: write",
+        *_job_setup_steps(form),
+        "      - name: Sort the issue board",
+        "        env:",
+        "          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+        *_run_lines("gameright status issue-sort"),
     ]
     return "\n".join(lines) + "\n"
 

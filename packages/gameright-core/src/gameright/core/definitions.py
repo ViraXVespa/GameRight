@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``setup ci``, ``setup merge-driver``, ``setup starter``, ``status packet``, ``status report``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status claims-sweep``, ``status claims-event``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status pr-sweep``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``setup ci``, ``setup merge-driver``, ``setup starter``, ``status packet``, ``status report``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status claims-sweep``, ``status claims-event``, ``status issue-sort``, ``status issue-event``, ``status issue-route``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status pr-sweep``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -752,6 +752,94 @@ def register(registry: Registry) -> None:
                 Arg(
                     "root",
                     help="The tree the sweep's settings and the status config stand in: .github/claims-sweep.yml and design/status.yaml under it (default: the working directory's tree).",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="issue-sort",
+            group="status",
+            help="Sort a repo's open issues once, judging each through the rows check's own read: the row: label cache reconciled to the derivation record, the settings' default desk applied where no desk stands, each act and the suggested row named in a sort comment. Settings: .github/issue-sort.yml; acts through the GitHub API (GITHUB_TOKEN).",
+            handler="gameright.core.statusissuesort:issue_sort",
+            args=(
+                Arg(
+                    "repo",
+                    help="The repo to sort, as OWNER/REPO (default: the GITHUB_REPOSITORY the runner names).",
+                ),
+                Arg(
+                    "root",
+                    help="The tree the sorter's settings stand in: .github/issue-sort.yml under it (default: the working directory's tree). A tree without the settings file sorts under the empty settings.",
+                ),
+                Arg(
+                    "dry-run",
+                    kind="flag",
+                    help="Print what the sorter would do and change nothing: no comments, no labels.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="issue-event",
+            group="status",
+            help="Handle one board event (GITHUB_EVENT_PATH / GITHUB_EVENT_NAME): an issue opened or edited, or a comment created, gets the sorter's per-issue pass; anything else is ignored, its reason named. Settings: .github/issue-sort.yml; acts through the GitHub API (GITHUB_TOKEN).",
+            handler="gameright.core.statusissuesort:issue_event",
+            args=(
+                Arg(
+                    "repo",
+                    help="The repo the event stands on, as OWNER/REPO (default: the GITHUB_REPOSITORY the runner names).",
+                ),
+                Arg(
+                    "root",
+                    help="The tree the sorter's settings stand in: .github/issue-sort.yml under it (default: the working directory's tree).",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="issue-route",
+            group="status",
+            help="Route a batch selected on the derived axes (--row, --door, --state, --desk, --needs) to a desk (--to-desk): the membership prints first, and only --execute posts the /route statement and moves the desk: label. Settings: .github/issue-sort.yml; acts through the GitHub API (GITHUB_TOKEN).",
+            handler="gameright.core.statusissuesort:issue_route",
+            args=(
+                Arg(
+                    "repo",
+                    help="The repo to route on, as OWNER/REPO (default: the GITHUB_REPOSITORY the runner names).",
+                ),
+                Arg(
+                    "root",
+                    help="The tree the sorter's settings stand in: .github/issue-sort.yml under it (default: the working directory's tree).",
+                ),
+                Arg(
+                    "row",
+                    help="Select on the derived row (a code-map row slug, e.g. smoke): the derivation record first, the row: cache label second.",
+                ),
+                Arg(
+                    "door",
+                    help="Select on a door (design/routes.yaml), by its exception or its systems join.",
+                ),
+                Arg(
+                    "state",
+                    help="Select on the derived state (the consolidated vocabulary: blocked, needs-design-decision, awaiting-verdict, waiting-external, claimed, buildable).",
+                ),
+                Arg(
+                    "desk",
+                    help="Select on the current desk: label.",
+                ),
+                Arg(
+                    "needs",
+                    help="Select on a needs: label (e.g. gpu).",
+                ),
+                Arg(
+                    "to-desk",
+                    help="The destination desk the batch is routed to. Required: a route's target is never guessed.",
+                ),
+                Arg(
+                    "execute",
+                    kind="flag",
+                    help="Perform the route (default: dry run — membership printed, nothing posted).",
                 ),
             ),
         )
