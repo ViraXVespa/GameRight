@@ -42,13 +42,18 @@ worker.started --line "..."`), never a separate act and never
 written by anyone else on the worker's behalf. The envelope
 holds the words verbatim and refuses a line over the limit
 rather than trimming it. Where no line was authored, the served
-item may carry one **extracted** from the text the event itself
-carries — its heading, bold lead, or first sentence, cut at a
-clause boundary — and the served item names the line's
-provenance (`line_source`: `authored` or `extracted`) beside it,
-so a fallback line is never dressed up as an authored one. No
-model stands anywhere in that path; a source that cannot yield
-a clean line inside the limit yields none.
+item may carry one **extracted** from the source text the event
+denominates — a heading or bold lead the source wrote, or the
+human-written title its opening movement carries, in each case
+its first sentence cut at a clause boundary — and the served
+item names the line's provenance (`line_source`: `authored` or
+`extracted`) beside it, so a fallback line is never dressed up
+as an authored one. The adapters' manufactured labels (a
+comment-by line, a claim record, a CI rollup) denominate no
+source text and yield no line: extraction preserves the
+source's own words, and a label was never written for a viewer.
+No model stands anywhere in that path; a source that cannot
+yield a clean line inside the limit yields none.
 
 ## The pieces
 

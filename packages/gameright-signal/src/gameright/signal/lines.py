@@ -27,11 +27,24 @@ boundary inside it, yields nothing).
 Derivation is a pure function of the event, applied where the
 journal is served (the publish endpoint's read routes), so the
 stored journal is never rewritten and every reader sees the same
-line and the same provenance on the item. The extraction source
-is the text the event itself carries — its summary. Reader-
-derived workers send no emissions and author no lines: their
-items extract from the relayed summary where it cuts clean and
-carry no line where it doesn't.
+line and the same provenance on the item.
+
+The extraction source is denominated narrowly (the correction
+recorded on #951 after the first build's live feed measured the
+wider reading): a summary is not itself a source text — most
+summaries are the adapters' manufactured labels *for* a source,
+and passing a label through as a line dresses machine text as
+narration. A summary denominates a source text only where the
+source's own words ride in it, in ``source_text``'s shapes: a
+markdown heading it carries, a bold lead it opens with, or a
+human-written title in the adapters' denominated tail forms.
+Everything else — comment-by labels, claim records, CI rollups,
+tenant sentences, lifecycle labels, relayed tool descriptions —
+denominates no source text, and the item carries no extracted
+line. Reader-derived workers send no emissions and author no
+lines: their items take a line only from a denominated source
+on the item (its opening title, in practice) or from an
+authored line — a relayed tool description never becomes one.
 """
 
 from __future__ import annotations
@@ -125,14 +138,54 @@ def extract_line(text: str) -> str | None:
     return fitted or None
 
 
+#: The adapters' title-carrying colon forms: a head naming the
+#: GPU-job label, or a repo#number plus a verb segment, then the
+#: human-written title. A colon hard against the number
+#: ("<repo>#<n>: comment by …") is the label family and matches
+#: nothing here — the head must carry its verb.
+_TITLE_TAIL = re.compile(r"^(?:GPU job \w+|[^ ]+#\d+ [^:]+): (.+)$")
+_HEAD_FORM = re.compile(r"^(?:Issue|PR) #\d+ ")
+
+
+def source_text(summary: str) -> str | None:
+    """The source text a summary denominates, or None. The
+    shapes, in order: the summary itself, when it carries a
+    markdown heading or opens with a bold lead (the source's
+    own lead rides in it whole); the em-dash tail of the
+    headed form ("Issue #952 claimed — <the work>" — the same
+    form the page's title rule denominates); the colon tail of
+    a title-carrying head ("GPU job finished: <title>",
+    "<repo>#<n> PR merged: <title>"). Any other summary is a
+    manufactured label and denominates nothing."""
+    if not summary or not summary.strip():
+        return None
+    stripped = summary.strip()
+    for raw in stripped.splitlines():
+        if _HEADING.match(raw.strip()):
+            return summary
+    if _BOLD_LEAD.match(stripped):
+        return summary
+    if _HEAD_FORM.match(stripped) and " — " in stripped:
+        return stripped.split(" — ", 1)[1]
+    tail = _TITLE_TAIL.match(stripped)
+    if tail:
+        return tail.group(1)
+    return None
+
+
 def derive_line(event: Event) -> tuple[str, str] | None:
     """The item's viewer line and its provenance, or None where
     the event denominates no line. An authored line stands
     verbatim and its provenance never upgrades or downgrades:
-    where one exists, extraction is not consulted."""
+    where one exists, extraction is not consulted. Extraction
+    runs only on the source text the event's summary
+    denominates — never on the summary as a whole."""
     if event.line and event.line.strip():
         return event.line, "authored"
-    extracted = extract_line(event.summary or "")
+    text = source_text(event.summary or "")
+    if text is None:
+        return None
+    extracted = extract_line(text)
     if extracted is not None:
         return extracted, "extracted"
     return None
