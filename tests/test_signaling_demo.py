@@ -451,15 +451,24 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("data-title-for", page)
         self.assertNotIn("item.title = String(item.latest.summary", page)
 
-    def test_the_verifier_is_named_absent_not_drawn(self):
-        # The journal carries no verification movement, so the
-        # verifier's role stands in the legend with its absence
-        # stated — no node, no dashed link, nothing faked.
+    def test_the_verifier_stands_removed_until_it_earns_its_slot(self):
+        # The journal carries no verification movement, and the
+        # legend carries no Verifier entry: the category stands
+        # removed until verification movement by a distinct actor
+        # earns the slot back (the Author's ruling, 2026-12-17) —
+        # no node, no dashed link, nothing faked, not even an
+        # absence stated as an entry.
         page = self._page()
-        self.assertIn("Verifier — none yet", page)
+        self.assertNotIn("Verifier — none yet", page)
+        self.assertNotIn("sw verf", page)
         self.assertIn(
-            "node or link is drawn: the journal carries no verification",
+            "category stands removed until verification",
             page)
+        legend = page.split('aria-label="Legend"', 1)[1].split("</div>", 1)[0]
+        self.assertIn("Main Chat", legend)
+        self.assertIn("Desk", legend)
+        self.assertIn("Worker", legend)
+        self.assertNotIn("Verifier", legend)
 
     def test_motion_is_the_references_grammar_and_can_be_stilled(self):
         # Pops on arrival, pulses along the crossed connector,
