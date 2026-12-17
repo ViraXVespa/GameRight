@@ -3803,7 +3803,7 @@
   },
  {
     "path": "packages/gameright-godot/src/gameright/godot/prove.py",
-    "bytes": 37516,
+    "bytes": 37893,
     "raises": [
       {
         "from": 28027,
@@ -3828,6 +3828,12 @@
         "to": 37516,
         "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
         "issue": "#873"
+      },
+      {
+        "from": 37516,
+        "to": 37893,
+        "reason": "issue #924's cure: size-baseline entries are judged and banked against measured sizes; the growth is the fix and its witnesses",
+        "issue": "#924"
       }
     ]
   },
@@ -4041,7 +4047,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
-    "bytes": 133566,
+    "bytes": 139185,
     "raises": [
       {
         "from": 40614,
@@ -4090,6 +4096,12 @@
         "to": 133566,
         "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
         "issue": "#873"
+      },
+      {
+        "from": 133566,
+        "to": 139185,
+        "reason": "issue #924's cure: size-baseline entries are judged and banked against measured sizes; the growth is the fix and its witnesses",
+        "issue": "#924"
       }
     ]
   },
@@ -4411,7 +4423,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/docssize.py",
-    "bytes": 30572,
+    "bytes": 30904,
     "raises": [
       {
         "from": 19304,
@@ -4436,12 +4448,18 @@
         "to": 30572,
         "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
         "issue": "#873"
+      },
+      {
+        "from": 30572,
+        "to": 30904,
+        "reason": "issue #924's cure: size-baseline entries are judged and banked against measured sizes; the growth is the fix and its witnesses",
+        "issue": "#924"
       }
     ]
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/filecap.py",
-    "bytes": 29395,
+    "bytes": 30093,
     "raises": [
       {
         "from": 16143,
@@ -4472,6 +4490,12 @@
         "to": 29395,
         "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
         "issue": "#873"
+      },
+      {
+        "from": 29395,
+        "to": 30093,
+        "reason": "issue #924's cure: size-baseline entries are judged and banked against measured sizes; the growth is the fix and its witnesses",
+        "issue": "#924"
       }
     ]
   },
@@ -4654,6 +4678,18 @@
     ]
   },
  {
+    "path": "packages/gameright-prove/tests/test_baselinereport.py",
+    "bytes": 11513,
+    "raises": [
+      {
+        "from": null,
+        "to": 11513,
+        "reason": "issue #924's cure: size-baseline entries are judged and banked against measured sizes; the growth is the fix and its witnesses",
+        "issue": "#924"
+      }
+    ]
+  },
+ {
   "path": "packages/gameright-prove/tests/test_botstatus.py",
   "bytes": 24903,
   "raises": [
@@ -4767,7 +4803,7 @@
   },
  {
     "path": "packages/gameright-prove/tests/test_file_cap.py",
-    "bytes": 75819,
+    "bytes": 80392,
     "raises": [
       {
         "from": 59172,
@@ -4792,6 +4828,12 @@
         "to": 75819,
         "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
         "issue": "#873"
+      },
+      {
+        "from": 75819,
+        "to": 80392,
+        "reason": "issue #924's cure: size-baseline entries are judged and banked against measured sizes; the growth is the fix and its witnesses",
+        "issue": "#924"
       }
     ]
   },
@@ -4909,13 +4951,19 @@
   },
  {
     "component": "godot",
-    "bytes": 606414,
+    "bytes": 606791,
     "raises": [
       {
         "from": null,
         "to": 606414,
         "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
         "issue": "#887"
+      },
+      {
+        "from": 606414,
+        "to": 606791,
+        "reason": "issue #924's cure: size-baseline entries are judged and banked against measured sizes; the growth is the fix and its witnesses",
+        "issue": "#924"
       }
     ]
   },
@@ -4969,13 +5017,19 @@
   },
  {
     "component": "prove",
-    "bytes": 1136567,
+    "bytes": 1153031,
     "raises": [
       {
         "from": null,
         "to": 1136567,
         "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
         "issue": "#887"
+      },
+      {
+        "from": 1136567,
+        "to": 1153031,
+        "reason": "issue #924's cure: size-baseline entries are judged and banked against measured sizes; the growth is the fix and its witnesses",
+        "issue": "#924"
       }
     ]
   }
