@@ -778,7 +778,7 @@ const OWNER = "ViraXVespa";
 // when the settlement lands. Empty means not denominated yet,
 // and the page renders that state honestly rather than falling
 // back to a lagging feed.
-const JOURNAL_URL = "";
+const JOURNAL_URL = "https://vincentv-laptop.tail34b98c.ts.net/feed";
 // Position words for the Waiting lines: a waiting item is named
 // by where it stands, not by the verb of its last movement — an
 // opened issue nobody has claimed is unclaimed, not "working".
