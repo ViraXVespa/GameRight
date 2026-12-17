@@ -4672,17 +4672,23 @@
     "bytes": 18534
   },
  {
-  "path": "packages/gameright-media/src/gameright/media/clip.py",
-  "bytes": 50030,
-  "raises": [
-   {
-    "from": 50019,
-    "to": 50030,
-    "reason": "issue #698: the seqframes stderr close and the get_flattened_data migration lengthen these files; growth is the fix itself, banked at landing",
-    "issue": "#698"
-   }
-  ]
- },
+    "path": "packages/gameright-media/src/gameright/media/clip.py",
+    "bytes": 50875,
+    "raises": [
+      {
+        "from": 50019,
+        "to": 50030,
+        "reason": "issue #698: the seqframes stderr close and the get_flattened_data migration lengthen these files; growth is the fix itself, banked at landing",
+        "issue": "#698"
+      },
+      {
+        "from": 50030,
+        "to": 50875,
+        "reason": "the #946 witness loop's W4 tail, class W4-M1: media's font finding denominated per platform in panelbook_draw, and clip's default-font resolution reads it on Windows",
+        "issue": "#946"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-media/src/gameright/media/compose.py",
     "bytes": 41809
@@ -6169,13 +6175,19 @@
   },
  {
     "component": "media",
-    "bytes": 498475,
+    "bytes": 501311,
     "raises": [
       {
         "from": null,
         "to": 498475,
         "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
         "issue": "#887"
+      },
+      {
+        "from": 498475,
+        "to": 501311,
+        "reason": "the #946 witness loop's W4 tail, class W4-M1: media's font finding denominated per platform in panelbook_draw, and clip's default-font resolution reads it on Windows",
+        "issue": "#946"
       }
     ]
   },
