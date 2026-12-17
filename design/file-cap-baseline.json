@@ -5530,6 +5530,18 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/tests/measure_s13_settlement.py",
+    "bytes": 27840,
+    "raises": [
+      {
+        "from": null,
+        "to": 27840,
+        "reason": "The §13 settlement's confirming measurement lands (GR #969): the harness is one denominated measurement whole — the store plateaus, the concurrent-ingress pair, the authentication attack cases, and the live-read trials in a single scripted run, as the settlement's record on #952 denominates it.",
+        "issue": "#969"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/tests/test_movement_suite.py",
     "bytes": 22984,
     "raises": [
