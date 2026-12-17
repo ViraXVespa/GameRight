@@ -1282,11 +1282,19 @@ function render(feed) {
     }
   }
   const monitors = document.getElementById("monitors");
-  monitors.replaceChildren(
+  const monitorRow = [
     monitor("Desks", desks.size, "#8f7ff5"),
     monitor("Workers", workerTotal, "#43b581"),
     monitor("Moving", movingCount, "#43b581"),
-    monitor("Waiting", waitingCount, "#e0a52e"));
+    monitor("Waiting", waitingCount, "#e0a52e")];
+  // Viewers — the feed's own count of pollers inside the last
+  // minute (the envelope's viewers field, #951). Rendered only
+  // when the endpoint denominates it: a page reading an older
+  // envelope shows no fabricated audience.
+  if (typeof feed.viewers === "number") {
+    monitorRow.push(monitor("Viewers", feed.viewers, "#4aa3e0"));
+  }
+  monitors.replaceChildren(...monitorRow);
   // Pulse — only the lines the journal can carry.
   const pulseLines = [];
   const jobItems = [...items.values()].filter(i =>
