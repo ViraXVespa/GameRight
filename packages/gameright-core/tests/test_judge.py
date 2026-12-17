@@ -101,6 +101,58 @@ class DerivationTests(unittest.TestCase):
         self.assertIsNone(judge.judge_for("fakepkg.checks", records=[]))
 
 
+class _StubDist:
+    """A distribution reduced to its direct_url.json text."""
+
+    def __init__(self, text):
+        self._text = text
+
+    def read_text(self, name):
+        if name != "direct_url.json" or self._text is None:
+            raise OSError("no such metadata")
+        return self._text
+
+
+class EditableRootUrlTests(unittest.TestCase):
+    """The editable root is read through the platform's own
+    URL-to-path conversion (issue #946's W1 witness): a Windows
+    file URL's path is /C:/... — a spelling that never equals the
+    checkout it names — so the bare parsed path named no judge
+    for any editable install on Windows."""
+
+    def _root(self, url):
+        import json as _json
+
+        text = _json.dumps({"url": url, "dir_info": {"editable": True}})
+        return judge._editable_root(_StubDist(text))
+
+    def test_posix_file_url_names_its_path(self):
+        found = self._root("file:///home/someone/tree")
+        self.assertIsNotNone(found)
+        self.assertEqual(
+            [p for p in found.parts if p not in ("/", "\\")][-3:],
+            ["home", "someone", "tree"],
+        )
+
+    def test_windows_drive_file_url_names_the_drives_path(self):
+        found = self._root("file:///C:/Users/Vira/tree")
+        self.assertIsNotNone(found)
+        self.assertEqual(found.parts[-4:], ("C:", "Users", "Vira", "tree"))
+        import os
+
+        if os.name == "nt":
+            self.assertEqual(found.drive, "C:")
+            under = found / "packages" / "x.py"
+            self.assertTrue(judge._is_under(under, found))
+
+    def test_non_editable_and_non_file_urls_name_no_root(self):
+        import json as _json
+
+        plain = _json.dumps({"url": "file:///home/someone/tree"})
+        self.assertIsNone(judge._editable_root(_StubDist(plain)))
+        self.assertIsNone(self._root("https://example.invalid/tree"))
+
+
 class GateShapeTests(unittest.TestCase):
     def test_prove_commands_are_verdicts_but_the_about_listing_is_not(self):
         check = Command(
