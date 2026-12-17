@@ -179,7 +179,7 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
-from . import cisetup, enginefact, routegen, scenarioprofile
+from . import cisetup, enginefact, platformfact, routegen, scenarioprofile
 from .agentroutes import PRESETS, RouteError
 from .found import Found, _missing_root, _rel, _root, _tree_root_from, read_routes
 from .registry import load_registry
@@ -1037,6 +1037,12 @@ def _setup_notes(plan: _Plan) -> str:
                     f"down as frames at {paths}"
                 )
             routes_block += "."
+    platform_section = (
+        "\n## Platform\n\n"
+        + platformfact.render_block(
+            platformfact.detect_platform(), date.today().isoformat())
+        + "\n"
+    )
     scenario_line = ""
     skipped_block = """- <A surface the project has no use for yet, a tier not
   taken, a module not selected — each named with its reason.
@@ -1149,7 +1155,7 @@ to this section as it lands.>
   awkwardly, and how each was answered: declared, moved, or
   left standing on purpose. A fresh tree has none yet; the
   project's start here.>
-{scenario_section}{engine_section}
+{platform_section}{scenario_section}{engine_section}
 ## Proof record
 
 <!-- gameright-proof:start -->
@@ -3166,6 +3172,29 @@ def build_starter(root, *, topic: str = "first-topic",
                     "gameright-scenario block) — the governed "
                     "surfaces read it back from there."
                 )
+        # The platform record (issue #946) rides the same
+        # block-keeping act: a run that maintains the
+        # scenario block also records the platform it
+        # detects on a tree carrying no platform block —
+        # the first recording on an existing tree. A plain
+        # re-run writes nothing in the create-once file,
+        # the create-once discipline; a block already
+        # standing is the tree's declared fact and is left
+        # exactly as it stands.
+        if platformfact.parse_platform(
+            notes_path.read_text(encoding="utf-8", errors="replace")
+        ) is None:
+            detected = platformfact.detect_platform()
+            platformfact.write_block(
+                notes_path, detected, date.today().isoformat()
+            )
+            lines.append(
+                f"platform: the {detected} platform is recorded "
+                "in SETUP_NOTES.md (the gameright-platform "
+                "block) — the platform this setup serves, "
+                "detected by the starter; the generated CI's "
+                "runner denomination reads it back from there."
+            )
 
     # The engine record (issue #949): the same discipline
     # as the scenario record — a run that names an engine
