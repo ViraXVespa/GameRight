@@ -189,6 +189,43 @@ class ParseRoutesTests(unittest.TestCase):
         data = parse_routes("doors:\n  ui:\n    jobs: []\n")
         self.assertEqual(data["doors"]["ui"]["jobs"], [])
 
+    def test_double_quoted_scalar_decodes_its_escapes(self):
+        # Issue #925: a double-quoted scalar's text is its
+        # escapes decoded, as YAML defines — a reader that
+        # strips only the outer quotes hands consumers a
+        # string the author never wrote.
+        data = parse_routes(
+            "doors:\n"
+            "  ui:\n"
+            '    run: "python3 -c \\"import sys\\" tail"\n'
+        )
+        self.assertEqual(
+            data["doors"]["ui"]["run"], 'python3 -c "import sys" tail'
+        )
+
+    def test_double_quoted_escape_forms(self):
+        data = parse_routes(
+            "doors:\n"
+            "  ui:\n"
+            '    backslash: "a\\\\b"\n'
+            '    newline: "a\\nb"\n'
+            '    hex: "\\x41\\u00e9"\n'
+        )
+        ui = data["doors"]["ui"]
+        self.assertEqual(ui["backslash"], "a\\b")
+        self.assertEqual(ui["newline"], "a\nb")
+        self.assertEqual(ui["hex"], "Aé")
+
+    def test_single_quoted_scalar_keeps_its_backslashes(self):
+        # YAML gives a single-quoted scalar no escapes to
+        # decode: what stands between the quotes stands.
+        data = parse_routes("doors:\n  ui:\n    run: 'a\\nb'\n")
+        self.assertEqual(data["doors"]["ui"]["run"], "a\\nb")
+
+    def test_unnamed_escape_keeps_its_literal_characters(self):
+        data = parse_routes('doors:\n  ui:\n    run: "a\\db"\n')
+        self.assertEqual(data["doors"]["ui"]["run"], "a\\db")
+
 
 class RoutesJobsTests(unittest.TestCase):
     def test_mapping_is_fine(self):
