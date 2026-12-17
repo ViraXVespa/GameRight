@@ -21,7 +21,7 @@ classifiers = [
     "Topic :: Software Development :: Build Tools",
 ]
 
-dependencies = ["tzdata; sys_platform == 'win32'"]
+dependencies = []
 
 [project.scripts]
 gameright = "gameright.core.cli:main"
