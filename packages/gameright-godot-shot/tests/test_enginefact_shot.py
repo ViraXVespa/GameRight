@@ -13,11 +13,13 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
 from gameright.core import enginefact
+from gameright.godot_shot import driver
 from gameright.godot_shot.driver import _preflight
 
 
@@ -73,6 +75,35 @@ class PreflightEngineTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         text = self.refuse(root)
         self.assertIn("not a denominated engine", text)
+
+
+class PreflightBinaryTests(unittest.TestCase):
+    """The resolved binary's judgement (issue #946): a path
+    is judged as a file, a bare name against PATH — and a
+    path carrying the Windows separator is a path. The
+    separator test once read only "/", so a resolved
+    C:\\... binary fell through to the name judgement and
+    every standing binary on a Windows host was refused
+    as not found."""
+
+    def test_a_backslash_path_is_judged_as_a_path(self):
+        tmp, root = make_tree({"project.godot": ""})
+        self.addCleanup(tmp.cleanup)
+        real_is_file = Path.is_file
+
+        def is_file(path):
+            if str(path) == "C:\\tools\\godot.exe":
+                return True
+            return real_is_file(path)
+
+        with mock.patch.object(
+            driver, "godot_binary", lambda arg: "C:\\tools\\godot.exe"
+        ), mock.patch.object(Path, "is_file", is_file), mock.patch.object(
+            driver.shutil, "which", lambda name: None
+        ):
+            binary, blocked = _preflight(root, "")
+        self.assertEqual(binary, "C:\\tools\\godot.exe")
+        self.assertIsNone(blocked)
 
 
 if __name__ == "__main__":
