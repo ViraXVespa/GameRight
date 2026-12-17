@@ -1,12 +1,11 @@
-"""The GPU queue adapter (signaling plan §3.2) — Beat 2, Tranche 2
-(issue #952).
+"""The GPU queue adapter (signaling plan §3.2) — Beat 2, Tranche 2.
 
 Watches the laptop queue as a movement source, with the two-pool
 rule encoded: the GPU pool is exactly one tenant, and the standard
 is *productive* work, never busyness.
 
 Reads (via a QueueSource): the queue folders' job and result
-records and the feeder's staged registry — the same records
+records and the staged registry — the same records
 ``gpu-queue.py status`` and ``gpu-queue.py staged`` read. Emits
 §3.6-envelope events (envelope.py — the spine's module, Tranche 1),
 provenance ``observed``:
@@ -34,7 +33,7 @@ check. Leaves alone: the queue itself, the one-job-at-a-time rule,
 and the prohibition on touching the shared checkout.
 
 Denominations this adapter makes where the plan leaves the shape
-to the build (all flagged on issue #952):
+to the build:
 
 * **Baseline, then diff.** The first successful poll establishes
   the baseline and emits nothing for state that already stands —
@@ -68,13 +67,16 @@ to the build (all flagged on issue #952):
   shaped like the live registry.)
 * **Job class (productive vs verification)** is a purpose axis,
   derived — the queue record carries no purpose field today:
-  an explicit ``job_class`` field on the record wins; a ``dd``
-  job whose args open with ``smoke`` is verification (the smoke
-  drain's re-earn runs are background verification by the house's
-  standing account); a job carrying a linked issue is productive;
-  anything else is ``unclassified`` and never silently productive.
-  The lane axis from the queue's job-classes work (DD #2353,
-  ``class_effective``: cpu vs gpu) is a different axis and is
+  an explicit ``job_class`` field on the record wins; a run
+  matching one of the deployment's declared verification
+  markers (QueueConfig.verification_markers — a job kind and
+  the arg its args open with) is verification; a job carrying
+  a linked issue is productive; anything else is
+  ``unclassified`` and never silently productive. Which run
+  shapes a deployment counts as verification is that
+  deployment's declared fact, not a convention shipped here.
+  The lane axis from the queue's job-classes work
+  (``class_effective``: cpu vs gpu) is a different axis and is
   deliberately not read here.
 * **Started-at evidence.** A running job's own record carries no
   start stamp (the runner writes started_at only into the result
@@ -86,14 +88,13 @@ to the build (all flagged on issue #952):
   The queue's records carry ISO stamps on the host's clock; a
   stamp with no offset is read as the host's zone
   (America/Chicago), never as UTC.
-* **File boundaries (the desk's landing call, issue #952).**
-  This module is the differ: QueueAdapter and its derivation.
-  The read model stands in queue_model.py and the sources in
-  queue_source.py; both were split from this file at its own
-  joints, and this module re-exports their names so the surface
-  the spine and the tests consume is unchanged. The
-  denominations above stand here, whole, as the adapter's
-  record.
+* **File boundaries.** This module is the differ:
+  QueueAdapter and its derivation. The read model stands in
+  queue_model.py and the sources in queue_source.py; both were
+  split from this file at its own joints, and this module
+  re-exports their names so the surface the spine and the tests
+  consume is unchanged. The denominations above stand here,
+  whole, as the adapter's record.
 """
 
 from __future__ import annotations
@@ -103,10 +104,10 @@ import time
 from .envelope import Event, make_event
 from .queue_model import (
     HOST_TZ, PRODUCTIVE, UNCLASSIFIED, VERIFICATION, JobRecord,
-    QueueReadError, QueueSnapshot, ResultRecord, SECTIONS,
-    StagedEntry, classify_job, epoch_of)
+    QueueConfig, QueueReadError, QueueSnapshot, ResultRecord,
+    SECTIONS, StagedEntry, classify_job, epoch_of)
 from .queue_source import (
-    DictQueueSource, LiveQueueSource, QueueSource,
+    DictQueueSource, LiveQueueSource, QueueSource, live_ps,
     snapshot_from_state)
 
 INGRESS = "gpu-queue"
@@ -119,9 +120,10 @@ JOB_REPEATING = "gpu.job_repeating"
 TENANT_IDLE = "gpu.tenant_idle"
 TENANT_VERIFICATION_ONLY = "gpu.tenant_verification_only"
 
-# The desk that owns a repo's queue work, for the envelope's
-# sub_contact field. Repos not listed carry no sub_contact.
-SUB_CONTACTS = {"DepthDriver": "DepthDriver HQ"}
+# Which coordinator owns a repo's queue work — the envelope's
+# sub_contact — is the deployment's declared mapping
+# (QueueConfig.sub_contacts); no deployment's desks ship here.
+# A repo absent from the map carries no sub_contact.
 
 
 # ------------------------------------------------------------------
@@ -156,9 +158,11 @@ class QueueAdapter:
     next diff needs, and the journal is the durable record.
     """
 
-    def __init__(self, source: QueueSource, sink=None):
+    def __init__(self, source: QueueSource, sink=None,
+                 config: QueueConfig | None = None):
         self._source = source
         self._sink = sink
+        self._config = config or QueueConfig()
         self._prev: QueueSnapshot | None = None
         self._announced_queued: set[str] = set()   # job/entry ids
         self._announced_started: set[str] = set()  # job ids
@@ -270,10 +274,12 @@ class QueueAdapter:
                     JOB_QUEUED, snap, entry.as_job(),
                     occurred_at=epoch_of(entry.staged_at, snap.taken_at),
                     source_key=f"gpu-queue:entry:{entry.id}:staged",
-                    refs={"queue_surface": "feeder",
+                    refs={"queue_surface":
+                          self._config.staged_surface,
                           "feeder_entry": entry.id},
                     summary=f"GPU job queued: {_short(entry.title)} "
-                            f"(staged in the feeder)"))
+                            f"(staged in the "
+                            f"{self._config.staged_surface_prose})"))
             elif (entry.status == "dispatched"
                     and entry.id not in self._announced_queued):
                 # Staged and dispatched inside one poll gap: the
@@ -286,11 +292,13 @@ class QueueAdapter:
                     JOB_QUEUED, snap, entry.as_job(),
                     occurred_at=epoch_of(entry.staged_at, snap.taken_at),
                     source_key=f"gpu-queue:entry:{entry.id}:staged",
-                    refs={"queue_surface": "feeder",
+                    refs={"queue_surface":
+                          self._config.staged_surface,
                           "feeder_entry": entry.id, "catch_up": True},
                     summary=f"GPU job queued: {_short(entry.title)} "
-                            f"(staged in the feeder; first seen "
-                            f"dispatched)"))
+                            f"(staged in the "
+                            f"{self._config.staged_surface_prose}; "
+                            f"first seen dispatched)"))
         for job in snap.pending.values():
             if job.id in self._announced_queued:
                 continue
@@ -441,13 +449,14 @@ class QueueAdapter:
         """(tenant job, waiting job) while the tenant runs
         verification and productive work waits, else None."""
         tenant = next((j for j in snap.running.values()
-                       if classify_job(j) == VERIFICATION), None)
+                       if classify_job(j, self._config) == VERIFICATION),
+                      None)
         if tenant is None:
             return None
         waiting = [e.as_job() for e in snap.staged.values() if e.standing]
         waiting += list(snap.pending.values())
         for job in waiting:
-            if classify_job(job) == PRODUCTIVE:
+            if classify_job(job, self._config) == PRODUCTIVE:
                 return tenant, job
         return None
 
@@ -462,8 +471,9 @@ class QueueAdapter:
                 source_record={"condition": "tenant_idle",
                                "taken_at": snap.taken_at},
                 ingress=INGRESS,
-                sub_contact=SUB_CONTACTS["DepthDriver"],
-                repo="DepthDriver",
+                sub_contact=self._config.sub_contacts.get(
+                    self._config.queue_repo, ""),
+                repo=self._config.queue_repo,
                 refs={"staged_next": None},
                 summary="GPU tenant idle: no job running, none "
                         "pending, none staged"))
@@ -508,7 +518,7 @@ class QueueAdapter:
             "job_title": job.title,
             "issue": job.issue,
             "feeder_entry": job.feeder_entry,
-            "job_class": classify_job(job),
+            "job_class": classify_job(job, self._config),
             "priority": job.priority,
         }
         full_refs.update(refs)
@@ -520,7 +530,8 @@ class QueueAdapter:
             source_key=source_key,
             source_record=evidence or _job_evidence(job),
             ingress=INGRESS,
-            sub_contact=SUB_CONTACTS.get(job.repo or "", ""),
+            sub_contact=self._config.sub_contacts.get(
+                job.repo or "", ""),
             worker=job.submitted_by or "",
             repo=job.repo or "",
             refs=full_refs,
