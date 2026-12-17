@@ -112,6 +112,13 @@ on the tree never gets a job:
   one for every published-form job whose command is a
   prove subcommand, from the job's own command — the
   plain jobs' checks carry theirs on the same terms.
+  The job also carries the provisioning (issue #907):
+  it is the one generated job that runs the tree's own
+  suites, so the generator derives provisioning steps
+  from the tree's deps aggregate (ciprovision) — the
+  declared external programs a stock runner lacks, stood
+  up before the selection runs — where every other job
+  judges with the gameright install alone.
 
 A routes.yaml that is present but unreadable, or a code_roots /
 file_types declaration the readers refuse, is a problem in plain
@@ -291,6 +298,11 @@ from .ciworkflow import (
 )
 from . import generate, scenarioprofile
 from .agentroutes import RouteError
+from .ciprovision import (
+    provisioning_field,
+    provisioning_note,
+    read_provisioning,
+)
 from .found import Found, _git, _missing_root, _root, _subset_scan_problem, _walk, code_roots, file_types, parse_routes, read_routes
 from .routedecl import declared_routes
 
@@ -807,6 +819,10 @@ def regenerate_workflows(root: Path) -> Found:
     for problem in change_problems:
         if problem not in problems:
             problems.append(problem)
+    provisioning, provisioning_problems = read_provisioning(root)
+    for problem in provisioning_problems:
+        if problem not in problems:
+            problems.append(problem)
     if problems:
         lines = [
             "The tree's check surfaces could not be read, so no "
@@ -820,7 +836,7 @@ def regenerate_workflows(root: Path) -> Found:
             fields={"error": "surfaces-unreadable", "surfaces": 0},
         )
     expected = [
-        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases)),
+        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, provisioning)),
     ]
     if (root / AUTORENDER_WORKFLOW_REL).is_file():
         expected.append(
@@ -856,6 +872,7 @@ def regenerate_workflows(root: Path) -> Found:
         "change_bases": ",".join(
             f"{key}={change_bases[key]}" for key in sorted(change_bases)
         ),
+        "provisioning": provisioning_field(provisioning),
         "version": __version__,
         "changed": 0,
     }
@@ -1248,6 +1265,10 @@ def build_ci(
     for problem in change_problems:
         if problem not in problems:
             problems.append(problem)
+    provisioning, provisioning_problems = read_provisioning(root)
+    for problem in provisioning_problems:
+        if problem not in problems:
+            problems.append(problem)
     if problems:
         lines = [
             "The tree's check surfaces could not be read, so no workflow "
@@ -1383,6 +1404,7 @@ def build_ci(
         "change_bases": ",".join(
             f"{key}={change_bases[key]}" for key in sorted(change_bases)
         ),
+        "provisioning": provisioning_field(provisioning),
         "jobs": len(job_surfaces(surfaces, form)),
         "version": __version__,
         "changed": 0,
@@ -1390,7 +1412,7 @@ def build_ci(
 
     # (rel, fresh text, existing text) for each file this run manages.
     managed: list[tuple[str, str, str | None]] = [
-        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases), _read_existing(root / WORKFLOW_REL))
+        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, provisioning), _read_existing(root / WORKFLOW_REL))
     ]
     if auto_render and renderable:
         managed.append(
@@ -1415,7 +1437,7 @@ def build_ci(
         )
 
     if check:
-        return _check_ci(root, managed, auto_render, renderable, fields, form)
+        return _check_ci(root, managed, auto_render, renderable, fields, form, provisioning)
 
     differing = [rel for rel, text, existing in managed if existing is not None and existing != text]
     if differing and not force:
@@ -1466,6 +1488,10 @@ def build_ci(
             lines.append(WORKFLOWS_NOTE)
         if "pr-sweep" in surfaces:
             lines.append(PR_SWEEP_NOTE)
+        if "affected-tests" in surfaces:
+            note = provisioning_note(provisioning)
+            if note:
+                lines.append(note)
         lines += _unwired_notes(surfaces, form)
         lines += _form_notes(form, gated)
         return Found(lines=lines, status="PASS", fields=fields)
@@ -1526,6 +1552,10 @@ def build_ci(
                 lines.append(BASELINES_NOTE)
             if "workflows" in surfaces:
                 lines.append(WORKFLOWS_NOTE)
+            if "affected-tests" in surfaces:
+                note = provisioning_note(provisioning)
+                if note:
+                    lines.append(note)
             lines += _unwired_notes(surfaces, form)
             lines += _form_notes(form, gated)
         elif rel == SWEEP_WORKFLOW_REL:
@@ -1578,6 +1608,7 @@ def _check_ci(
     renderable: list[str],
     fields: dict,
     form: CiForm = None,
+    provisioning=None,
 ) -> Found:
     """The drift read for ``build_ci``: every managed file, reported."""
     checks = list(managed)
@@ -1703,6 +1734,10 @@ def _check_ci(
         lines.append(WORKFLOWS_NOTE)
     if "pr-sweep" in fields["surfaces"].split(","):
         lines.append(PR_SWEEP_NOTE)
+    if "affected-tests" in fields["surfaces"].split(","):
+        note = provisioning_note(provisioning)
+        if note:
+            lines.append(note)
     lines += _unwired_notes(fields["surfaces"].split(","), form)
     gated_field = fields.get("gated", "")
     lines += _form_notes(

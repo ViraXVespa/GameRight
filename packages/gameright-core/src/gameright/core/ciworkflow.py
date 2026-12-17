@@ -60,6 +60,20 @@ diff-driven jobs on the same terms: its selection reads the
 change set against the base ref, so it runs on PRs only —
 beside manual dispatch in the published form.
 
+The affected-tests job alone carries provisioning steps
+(issue #907, :mod:`gameright.core.ciprovision`): it is the
+one generated job that runs the tree's own test suites, so
+it stands up the external programs the tree's deps
+declarations name — the apt set and the pinned Godot
+fetch, derived from the tree's aggregate by the caller —
+between its version report and its run. The other jobs
+judge with the gameright install alone and need no
+machine but the stock runner; this one's verdict is the
+suites', and the suites shell out. In the published form
+the provisioning steps stand down on the carry probe with
+the fetch and the run: no provisioning for a run that
+will not happen.
+
 The published form's prove-subcommand jobs carry one more
 step (issue #902, generalizing the affected-tests probe of
 issue #897): a carry probe between the version report and
@@ -161,6 +175,7 @@ from __future__ import annotations
 
 from .ciform import GUARD_TOOL_REL, CiForm, CoupledForm, HomeForm, guard_name
 from .ciprove import _prove_fallback_step
+from .ciprovision import Provisioning, provisioning_head, provisioning_steps
 from .cisteps import (
     GATE_IF,
     _checkout_step,
@@ -811,7 +826,9 @@ def _carry_step(job: str, subcommand: str) -> list[str]:
     ]
 
 
-def _affected_tests_job(form: CiForm = None) -> list[str]:
+def _affected_tests_job(
+    form: CiForm = None, provisioning: Provisioning | None = None
+) -> list[str]:
     # The prove job's shape, for the selection command
     # (issues #844, #868): the selection is diff-driven, so
     # the job reads the change set against the base ref and
@@ -823,11 +840,22 @@ def _affected_tests_job(form: CiForm = None) -> list[str]:
     # premise is the umbrella's published judge, and this
     # job's verdict is the test run itself.
     #
+    # The provisioning (issue #907, ciprovision): the
+    # caller derives it from the tree's deps aggregate and
+    # hands it in; the steps stand between the version
+    # report and the run — the head (the apt cache's key
+    # step) ahead of the fetch, the installs between the
+    # fetch and the run, in the step-ordering discipline's
+    # duration order. No provisioning derived — a tree
+    # whose declarations name nothing a stock runner lacks
+    # — and the job stands exactly as it stood before.
+    #
     # The coupled form (issue #806) takes the consumer's
     # standing shape, like the prove job's: the full
     # checkout (the selection's diff is a genuine read of
     # git history), the base ref read directly, pull
     # requests only.
+    provision = provisioning is not None and provisioning.steps_stand
     if isinstance(form, CoupledForm):
         return [
             "  affected-tests:",
@@ -839,6 +867,8 @@ def _affected_tests_job(form: CiForm = None) -> list[str]:
             "    # No guard gate: the selection is itself the",
             "    # selection.",
             *_job_setup_steps(form, full_history=True),
+            *(provisioning_head(provisioning) if provision else []),
+            *(provisioning_steps(provisioning) if provision else []),
             "      - name: Run the affected tests",
             "        env:",
             "          BASE_REF: origin/${{ github.base_ref }}",
@@ -857,7 +887,9 @@ def _affected_tests_job(form: CiForm = None) -> list[str]:
             "  affected-tests:",
             "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
             *_job_setup_steps(form),
+            *(provisioning_head(provisioning) if provision else []),
             *_fetch_base_step(with_tags=False),
+            *(provisioning_steps(provisioning) if provision else []),
             "      - name: Run the affected tests",
             "        env:",
             "          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}",
@@ -872,17 +904,22 @@ def _affected_tests_job(form: CiForm = None) -> list[str]:
     # ends the job at the probe's named stand-down instead
     # of at the run's argument parsing. The coupled form
     # above needs no probe: its install is the tree itself,
-    # which carries the command by construction.
+    # which carries the command by construction. The
+    # provisioning steps stand down on the probe with the
+    # fetch: no provisioning for a run that will not happen.
+    carried = _carried_if("affected-tests")
     fetch = _fetch_base_step(with_tags=False)
-    fetch = [fetch[0], _carried_if("affected-tests"), *fetch[1:]]
+    fetch = [fetch[0], carried, *fetch[1:]]
     return [
         "  affected-tests:",
         "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
         *_job_setup_steps(),
         *_carry_step("affected-tests", "affected-tests"),
+        *(provisioning_head(provisioning, carried) if provision else []),
         *fetch,
+        *(provisioning_steps(provisioning, carried) if provision else []),
         "      - name: Run the affected tests",
-        _carried_if("affected-tests"),
+        carried,
         "        env:",
         "          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}",
         *_run_lines(
@@ -1187,6 +1224,7 @@ def render_workflow(
     guards: frozenset[str] = frozenset(),
     baseline_bases: dict[str, str] | None = None,
     change_bases: dict[str, str] | None = None,
+    provisioning: Provisioning | None = None,
 ) -> str:
     """The workflow text for a surface set, as `version` generates it.
 
@@ -1197,7 +1235,11 @@ def render_workflow(
     tree the tree's coupling declaration names, whose version
     the jobs report from its core dist — or, in the home form
     (issue #902), the checkout's own build, whose version and
-    head the jobs report.
+    head the jobs report. The provisioning is the caller's
+    derivation from the tree's deps aggregate (issue #907),
+    handed in like the baseline bases: it shapes only the
+    affected-tests job, the one job that runs the tree's
+    own suites.
     """
     gated = gated_surfaces(surfaces, guards, form)
     unwired = unwired_surfaces(surfaces, form)
@@ -1251,7 +1293,7 @@ def render_workflow(
                 _common_change_base(change_bases, surfaces),
             )
         elif key == "affected-tests":
-            lines += _affected_tests_job(form)
+            lines += _affected_tests_job(form, provisioning)
         else:
             job, step_name, command, board_read = _PLAIN_JOBS[key]
             base = (
