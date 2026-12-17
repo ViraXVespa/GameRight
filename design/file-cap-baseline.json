@@ -6151,7 +6151,7 @@
   },
  {
     "component": "look",
-    "bytes": 92950,
+    "bytes": 93416,
     "raises": [
       {
         "from": null,
@@ -6164,6 +6164,12 @@
         "to": 92950,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 92950,
+        "to": 93416,
+        "reason": "the #946 witness loop's W4 tail, class W4-L1: the look default-root pair restores the working directory before the temporary tree is deleted",
+        "issue": "#946"
       }
     ]
   },
