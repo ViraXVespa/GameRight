@@ -181,7 +181,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 117985,
+    "bytes": 120527,
     "raises": [
       {
         "from": 36981,
@@ -349,6 +349,12 @@
         "from": 116800,
         "to": 117985,
         "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      },
+      {
+        "from": 117985,
+        "to": 120527,
+        "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
         "issue": "#946"
       }
     ]
@@ -1476,6 +1482,18 @@
     ]
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/routestanding.py",
+    "bytes": 10142,
+    "raises": [
+      {
+        "from": null,
+        "to": 10142,
+        "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
+        "issue": "#946"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/rulings.py",
     "bytes": 15883,
     "raises": [
@@ -1591,7 +1609,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 155431,
+    "bytes": 155818,
     "raises": [
       {
         "from": 110355,
@@ -1694,6 +1712,12 @@
         "to": 155431,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 155431,
+        "to": 155818,
+        "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
+        "issue": "#946"
       }
     ]
   },
@@ -2565,7 +2589,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 50752,
+    "bytes": 52208,
     "raises": [
       {
         "from": 34002,
@@ -2614,6 +2638,12 @@
         "to": 50752,
         "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
         "issue": "#907"
+      },
+      {
+        "from": 50752,
+        "to": 52208,
+        "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
+        "issue": "#946"
       }
     ]
   },
@@ -3117,7 +3147,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_judge.py",
-    "bytes": 11827,
+    "bytes": 11821,
     "raises": [
       {
         "from": null,
@@ -3194,23 +3224,29 @@
     ]
   },
  {
-  "path": "packages/gameright-core/tests/test_routedrift.py",
-  "bytes": 16324,
-  "raises": [
-   {
-    "from": null,
-    "to": 15667,
-    "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
-    "issue": "#557"
-   },
+    "path": "packages/gameright-core/tests/test_routedrift.py",
+    "bytes": 16920,
+    "raises": [
+      {
+        "from": null,
+        "to": 15667,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
+      },
       {
         "from": 15667,
         "to": 16324,
-        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the drift pins move with the placements — a clean tree's current count and a removed profile's leftover count now include its placed skills",
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the drift pins move with the placements \u2014 a clean tree's current count and a removed profile's leftover count now include its placed skills",
         "issue": "#947"
+      },
+      {
+        "from": 16324,
+        "to": 16920,
+        "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
+        "issue": "#946"
       }
-  ]
- },
+    ]
+  },
  {
     "path": "packages/gameright-core/tests/test_rulings.py",
     "bytes": 12464,
@@ -3345,7 +3381,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_starter.py",
-    "bytes": 44373,
+    "bytes": 44902,
     "raises": [
       {
         "from": 28198,
@@ -3376,6 +3412,12 @@
         "to": 44373,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 44373,
+        "to": 44902,
+        "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
+        "issue": "#946"
       }
     ]
   },
@@ -5597,7 +5639,7 @@
   },
  {
     "component": "core",
-    "bytes": 4247311,
+    "bytes": 4253025,
     "raises": [
       {
         "from": null,
@@ -5681,6 +5723,12 @@
         "from": 4245074,
         "to": 4247311,
         "reason": "the judging-installs gate's Windows editable-root cure and its URL-form tests, issue #946's W1 cure loop",
+        "issue": "#946"
+      },
+      {
+        "from": 4247311,
+        "to": 4253025,
+        "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
         "issue": "#946"
       }
     ]
