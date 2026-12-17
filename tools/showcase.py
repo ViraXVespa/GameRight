@@ -651,7 +651,6 @@ h2 {
 .legend .sw.desk { background: hsl(152, 52%, 40%); }
 .legend .sw.wrkr { width: 13px; height: 12px; border-radius: 0;
   background: hsl(152, 52%, 58%); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.legend .sw.verf { background: #e88bb0; }
 .legend .dash { display: inline-block; width: 18px; border-top: 2px dashed #e88bb0;
   margin-right: 5px; vertical-align: middle; }
 .npanel .activity { font-size: 14px; margin: 4px 0 0; }
@@ -768,7 +767,6 @@ journal yet.</p>
 <span><span class="sw root"></span>Main Chat</span>
 <span><span class="sw desk"></span>Desk</span>
 <span><span class="sw wrkr"></span>Worker</span>
-<span><span class="sw verf"></span><span class="dash"></span>Verifier — none yet</span>
 </div>
 <div class="strip" id="strip" role="group" aria-label="Monitors"></div>
 </div>
@@ -1584,8 +1582,11 @@ function render(feed) {
 // hand — the Author's direction of 2026-12-17, under which
 // starts and finishes are transitions into and out of it,
 // not the only motion on the page.
-// No verifier node or link is drawn: the journal carries no verification
-// movement to denominate one (the legend states the absence).
+// No verifier node or link is drawn, and the legend carries no
+// Verifier entry: the category stands removed until verification
+// movement by a distinct actor exists in the journal to earn the
+// slot back (the Author's ruling, 2026-12-17: "Take the Verifier
+// entry off the legend until something earns it.").
 // ------------------------------------------------------------------
 const SVGNS = "http://www.w3.org/2000/svg";
 function svgEl(tag, attrs) {
