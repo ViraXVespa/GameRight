@@ -6223,7 +6223,7 @@
   },
  {
     "component": "signal",
-    "bytes": 440826,
+    "bytes": 447224,
     "raises": [
       {
         "from": null,
@@ -6254,6 +6254,12 @@
         "to": 440826,
         "reason": "The worker's face and the board's top and bottom (issue #951): the label field through the envelope, sources and adapters; the page's rework in the generator (the bottom strip, the worker face, d3-hierarchy layout) with its vendored library; the vocabulary documentation's label paragraph",
         "issue": "#951"
+      },
+      {
+        "from": 440826,
+        "to": 447224,
+        "reason": "The GitHub adapter's live-source cure (issue #957): the board reads move to the REST paginated transport with the per-PR enrichment read and its boundary specimens, and the check-rollup vocabulary splits into github_checks.py at the file cap — the cure's own code and witnesses in the adapter's live source",
+        "issue": "#957"
       }
     ]
   }
