@@ -4385,7 +4385,7 @@
   },
  {
     "path": "packages/gameright-godot-shot/tests/test_shot2.py",
-    "bytes": 141221,
+    "bytes": 141664,
     "raises": [
       {
         "from": 139581,
@@ -4397,6 +4397,12 @@
         "from": 141051,
         "to": 141221,
         "reason": "the #946 witness loop's W4 fake-executable forms: the godot-shot fixtures hand the launcher the platform's executable form, the campaign kill denominated, the review expectation resolved",
+        "issue": "#946"
+      },
+      {
+        "from": 141221,
+        "to": 141664,
+        "reason": "the #946 witness loop's W4 steps witness: the bystander binary is a planted fake in the platform's form",
         "issue": "#946"
       }
     ]
@@ -6037,7 +6043,7 @@
   },
  {
     "component": "godot-shot",
-    "bytes": 531297,
+    "bytes": 531740,
     "raises": [
       {
         "from": null,
@@ -6067,6 +6073,12 @@
         "from": 529801,
         "to": 531297,
         "reason": "the #946 witness loop's W4 fake-executable forms: the godot-shot fixtures hand the launcher the platform's executable form, the campaign kill denominated, the review expectation resolved",
+        "issue": "#946"
+      },
+      {
+        "from": 531297,
+        "to": 531740,
+        "reason": "the #946 witness loop's W4 steps witness: the bystander binary is a planted fake in the platform's form",
         "issue": "#946"
       }
     ]
