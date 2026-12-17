@@ -17,7 +17,7 @@ from gameright.core.session import build_summary
 
 def _sized(path: Path, size: int, text: str = "") -> Path:
     body = text + "x" * max(0, size - len(text))
-    path.write_text(body[:size] if len(body) > size else body, encoding="utf-8")
+    path.write_text(body[:size] if len(body) > size else body, encoding="utf-8", newline="\n")
     return path
 
 
@@ -36,7 +36,7 @@ def make_prune_tree(root: Path) -> Path:
         "20261205-010000\tFAIL\t20261205-010000-alpha.txt\tnewest\n"
         "20261203-010000\tPASS\t20261203-010000-alpha.txt\tmiddle\n"
         "20261201-010000\tPASS\t20261201-010000-alpha.txt\toldest\n",
-        encoding="utf-8",
+        encoding="utf-8", newline="\n",
     )
     beta = root / "_logs" / "beta"
     beta.mkdir(parents=True)
@@ -45,7 +45,7 @@ def make_prune_tree(root: Path) -> Path:
     (beta / "index.txt").write_text(
         "20261206-010000\tPASS\t20261206-010000-beta.txt\tnewest\n"
         "20261202-010000\tPASS\t20261202-010000-beta.txt\told\n",
-        encoding="utf-8",
+        encoding="utf-8", newline="\n",
     )
     return root
 
