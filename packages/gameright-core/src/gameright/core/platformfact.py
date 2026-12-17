@@ -56,6 +56,7 @@ from __future__ import annotations
 import re
 import shlex
 import sys
+from typing import NamedTuple
 from pathlib import Path
 
 NOTES_REL = "SETUP_NOTES.md"
@@ -192,6 +193,59 @@ def recorded_platform(root: Path) -> str | None:
 # ---------------------------------------------------------------------------
 # declared command lines: one split, per platform grammar
 # ---------------------------------------------------------------------------
+
+
+class RunnerDenomination(NamedTuple):
+    """A platform's generated-CI runner denomination: the
+    ``runs-on`` value its jobs stand on, and the shell its
+    ``run:`` steps are denominated in (None where the
+    runner's own default is the denominated shell — the
+    Linux form, whose generated scripts are bash and whose
+    runner's default shell is bash)."""
+
+    runs_on: str
+    shell: str | None
+
+
+def runner_denomination(platform: str | None) -> RunnerDenomination:
+    """The CI runner denomination of a platform — the
+    recorded one, or the running tree's when none is named
+    (a tree with no platform block generates the Linux
+    form, exactly as it did before the fact existed).
+
+    The platform named is the tree's **recorded** one: a
+    generation is a function of the tree, never of the
+    machine that happens to generate it, so the running
+    platform is never consulted here. Two forms stand
+    denominated: **linux** (and no recorded platform —
+    a tree with no block generates exactly what it
+    generated before the fact existed) generates
+    ``ubuntu-latest`` with the runner's default shell;
+    **windows** generates ``windows-latest`` with its
+    jobs' ``run:`` steps denominated in bash — the
+    generated scripts are bash on every platform, and
+    the Windows runner carries bash (Git Bash), while
+    its own default shell is not bash, so the
+    denomination is stated on the job rather than left
+    to the default. Any other recorded platform has no
+    denominated runner form, and generation refuses it
+    in plain words rather than generating a form nobody
+    denominated.
+    """
+    if platform is None or platform == LINUX:
+        return RunnerDenomination("ubuntu-latest", None)
+    if platform == WINDOWS:
+        return RunnerDenomination("windows-latest", "bash")
+    raise ValueError(
+        f"the tree records the {platform} platform, and the CI "
+        "generator denominates a runner form for the linux "
+        "and windows platforms only — a tree on another "
+        "platform generates no CI until its platform's "
+        "runner form is denominated in "
+        "gameright.core.platformfact (issue #946); record "
+        "linux or windows in the platform block if this "
+        "tree's CI is meant to run there"
+    )
 
 
 def split_command(command: str, platform: str | None = None) -> list[str]:

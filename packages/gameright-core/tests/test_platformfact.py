@@ -128,6 +128,26 @@ class RecordBlockTests(unittest.TestCase):
             self.assertEqual(text.count("gameright-platform:start"), 1)
 
 
+class RunnerDenominationTests(unittest.TestCase):
+    def test_linux_and_no_platform_take_the_linux_form(self):
+        for platform in (None, "linux"):
+            denomination = platformfact.runner_denomination(platform)
+            self.assertEqual(denomination.runs_on, "ubuntu-latest")
+            self.assertIsNone(denomination.shell)
+
+    def test_windows_takes_the_windows_form_with_bash(self):
+        denomination = platformfact.runner_denomination("windows")
+        self.assertEqual(denomination.runs_on, "windows-latest")
+        self.assertEqual(denomination.shell, "bash")
+
+    def test_an_undenominated_platform_refuses_in_plain_words(self):
+        with self.assertRaises(ValueError) as caught:
+            platformfact.runner_denomination("macos")
+        self.assertIn("macos", str(caught.exception))
+        self.assertIn("linux", str(caught.exception))
+        self.assertIn("windows", str(caught.exception))
+
+
 @requires_full_surface
 class StarterRecordTests(unittest.TestCase):
     def test_fresh_laydown_records_the_detected_platform(self):
