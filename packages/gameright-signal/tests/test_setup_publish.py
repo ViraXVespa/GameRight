@@ -86,6 +86,21 @@ def test_endpoint_publish_tail_and_webhook(tmp_path):
             tail = json.loads(response.read().decode("utf-8"))
         types = [row["event"]["type"] for row in tail["events"]]
         assert types == ["deployment.started", "worker.started"]
+        # The live-read contract (the demo surface's fetch): the
+        # response names the journal's head so a reader polls
+        # incrementally, and the read routes carry CORS for a
+        # browser fetch from another origin.
+        assert tail["latest"] == 2
+        with urllib.request.urlopen(base + "/health", timeout=10) as response:
+            assert response.headers.get("Access-Control-Allow-Origin") == "*"
+            health = json.loads(response.read().decode("utf-8"))
+        assert health == {"events": 2, "chain_ok": True}
+        preflight = urllib.request.Request(base + "/tail", method="OPTIONS",
+                                           headers={"Origin": "https://example.github.io",
+                                                    "Access-Control-Request-Method": "GET"})
+        with urllib.request.urlopen(preflight, timeout=10) as response:
+            assert response.status == 204
+            assert response.headers.get("Access-Control-Allow-Origin") == "*"
         # Webhook: a bad signature is refused; a good one derives events.
         payload = json.dumps({
             "action": "opened", "repository": {"full_name": R},

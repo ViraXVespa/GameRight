@@ -88,6 +88,25 @@ through a Tailscale Funnel (the route the plan names sufficient);
 a hosted deployment fronts the same endpoint its own way. Tokens
 are revocable per agent without disturbing any other ingress.
 
+**Live reads (the settlement's third leg — the Author's
+requirement on #952, 2026-12-17): the store serves live reads to
+the demo surface.** The same endpoint process serves
+`GET /tail?from=N` straight from the SQLite store the webhook
+intake appends to: a page fetches the journal at view time, the
+response carries the journal's head seq (`latest`) so the page
+polls incrementally from its cursor, and freshness is the
+intake's own — webhook deliveries land at movement time, so the
+read is seconds-fresh by construction, never an export on a
+cadence. (This is also why the store had to be SQLite: a store
+whose reads contend with an append path that re-reads the file
+cannot serve view-time reads at this freshness.) The read is
+authenticated by the same per-agent tokens — a deployment
+issues the page a read-only token like any agent's
+(`gameright signal token issue`) — and the read routes carry
+open CORS: the envelope carries only public-record movement,
+so the token gates abuse, not secrecy. `GET /health` (journal
+count, chain state) is unauthenticated, for liveness checks.
+
 ## The GPU queue adapter (Beat 2, tranche 2)
 
 `gameright.signal.queue_adapter` is the journal's intake from the

@@ -12,7 +12,19 @@ One small HTTP service, standard library only:
   deployment's webhook secret; the payload maps through the GitHub
   adapter's webhook mapping and every derived event is appended.
 - ``GET /tail?from=N`` — the journal, readable by token: the
-  router's pull and any deployment tooling's read.
+  router's pull and any deployment tooling's read. **This is
+  also the demo surface's live read** (the Author's requirement
+  on #952, 2026-12-17): a page fetches the journal at view time
+  from this route — the read is served from the same store the
+  webhook intake appends to, so freshness is the intake's own
+  (seconds, driven by deliveries at movement time), never an
+  export cadence. The response carries ``latest`` (the
+  journal's head seq) so a reader polls incrementally from its
+  cursor. CORS is open on the read routes: the journal carries
+  only public-record movement (the §3.6 envelope carries no
+  tokens and no private data), and the token still gates the
+  read itself — a deployment issues the page a read-only token
+  like any agent's (``signal token issue``).
 - ``GET /health`` — journal count and chain state.
 
 The endpoint is transport-agnostic: the house deployment reaches it
@@ -50,8 +62,20 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
             self.send_response(code)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
+            # The demo surface's live read is a browser fetch from
+            # another origin (see the module docstring): CORS opens
+            # the transport; the token still gates the data.
+            self.send_header("Access-Control-Allow-Origin", "*")
             self.end_headers()
             self.wfile.write(body)
+
+        def do_OPTIONS(self) -> None:  # noqa: N802 - the server's own naming
+            self.send_response(204)
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
 
         def _agent(self) -> str | None:
             header = self.headers.get("Authorization", "")
@@ -118,6 +142,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 self._send(200, {
                     "events": [{"seq": seq, "event": ev.to_dict()} for seq, ev in read.events],
                     "dead_letters": read.dead_letters,
+                    "latest": journal.count(),
                 })
                 return
             if self.path == "/health":
