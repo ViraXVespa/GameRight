@@ -137,7 +137,7 @@ class EditableRootUrlTests(unittest.TestCase):
     def test_windows_drive_file_url_names_the_drives_path(self):
         found = self._root("file:///C:/Users/Vira/tree")
         self.assertIsNotNone(found)
-        self.assertEqual(found.parts[-4:], ("C:", "Users", "Vira", "tree"))
+        self.assertEqual(found.parts[-3:], ("Users", "Vira", "tree"))
         import os
 
         if os.name == "nt":

@@ -845,6 +845,37 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(found.fields["error"], "workflow-differs")
         self.assertEqual(kept, "name: Hand-written\n")
 
+    def test_first_recording_redenominates_the_generators_own_form(self):
+        # Issue #946: a tree's CI generated while no platform
+        # stood recorded is this generator's own form under the
+        # unrecorded denomination. The run that records the
+        # platform for the first time rewrites it under the
+        # recorded denomination and names the re-denomination;
+        # without the first-recording fact the same standing
+        # file refuses as differing, as any differing file does.
+        from datetime import date
+
+        from gameright.core import platformfact
+
+        with make_tree(FULL_TREE_FILES) as root:
+            build_ci(Path(root))
+            notes = Path(root) / "SETUP_NOTES.md"
+            notes.write_text(
+                "# Setup notes\n\n"
+                + platformfact.render_block("windows", date.today().isoformat()),
+                encoding="utf-8",
+            )
+            refused = build_ci(Path(root))
+            self.assertEqual(refused.status, "FAIL")
+            self.assertEqual(refused.fields["error"], "workflow-differs")
+            found = build_ci(Path(root), first_recording=True)
+            written = (Path(root) / WORKFLOW_REL).read_text(encoding="utf-8")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertIn("windows-latest", written)
+        self.assertTrue(
+            any("re-denominated" in line for line in found.lines), found.lines
+        )
+
     def test_force_overwrites_and_says_so(self):
         files = {**FULL_TREE_FILES, WORKFLOW_REL: "name: Hand-written\n"}
         with make_tree(files) as root:

@@ -95,8 +95,11 @@ def _frame_head(text: str) -> str | None:
     """A frame's generated part: everything above the
     owner-section marker, trailing blank lines aside — or
     None when the text carries no marker (not standing as a
-    frame at all)."""
-    lines = text.split("\n")
+    frame at all). The head is read by lines (splitlines):
+    the frame is a human-edited surface, and the line-ending
+    form an editor saved it in — LF or CRLF — is not a facts
+    difference (issue #946's W1 witness)."""
+    lines = text.splitlines()
     index = _owner_section_index(lines)
     if index is None:
         return None
@@ -108,7 +111,7 @@ def _frame_profile(text: str) -> str | None:
     its claim-of-origin sentence — or None when the text is
     not a starter frame (no claim, or no owner section: a
     prose quote of the first sentence is not a frame)."""
-    if _owner_section_index(text.split("\n")) is None:
+    if _owner_section_index(text.splitlines()) is None:
         return None
     for pattern in _FRAME_MARKERS:
         match = pattern.search(text)

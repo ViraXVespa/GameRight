@@ -1303,7 +1303,8 @@ def _read_existing(target: Path) -> str | None:
 
 
 def build_ci(
-    root: Path, *, check: bool = False, force: bool = False, auto_render: bool = False
+    root: Path, *, check: bool = False, force: bool = False, auto_render: bool = False,
+    first_recording: bool = False,
 ) -> Found:
     """Generate (or, with ``check``, drift-read) a tree's CI workflow.
 
@@ -1314,6 +1315,14 @@ def build_ci(
     the flag the auto-render file is never written and never
     blocks; in ``check`` mode an installed one is still read for
     drift, because its presence is the tree's opt-in.
+
+    With ``first_recording`` — the starter's block-keeping act
+    recorded the tree's platform in this same run (issue #946) —
+    a differing file that matches the render under the
+    previously-effective, unrecorded denomination is this
+    generator's own earlier form: it is rewritten under the
+    recorded denomination and named, instead of refusing the
+    run as hand-maintained.
     """
     if not root.is_dir():
         return _missing_root(root, "a tree to set up CI for")
@@ -1485,59 +1494,89 @@ def build_ci(
     }
 
     # (rel, fresh text, existing text) for each file this run manages.
-    managed: list[tuple[str, str, str | None]] = [
-        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, provisioning, platform), _read_existing(root / WORKFLOW_REL))
-    ]
-    if auto_render and renderable:
-        managed.append(
-            (
-                AUTORENDER_WORKFLOW_REL,
-                render_autorender_workflow(__version__, form, platform),
-                _read_existing(root / AUTORENDER_WORKFLOW_REL),
-            )
+    # The construction is a closure over the run's other inputs so
+    # the differs classification below can render the same surfaces
+    # under the previously-effective denomination (issue #946).
+    def _managed(denomination: str | None) -> list[tuple[str, str, str | None]]:
+        prov = (
+            provisioning
+            if denomination == platform
+            else provisioning._replace(platform=denomination or "linux")
         )
-    if "pr-sweep" in surfaces:
-        # The sweep's workflow (issue #838) is managed
-        # whenever the tree carries the sweep's settings —
-        # no flag gates it: the settings file is the opt-in,
-        # and the generation the file earns stands or drifts
-        # with the checks workflow's own discipline.
-        managed.append(
-            (
-                SWEEP_WORKFLOW_REL,
-                render_sweep_workflow(__version__, form, platform),
-                _read_existing(root / SWEEP_WORKFLOW_REL),
+        built: list[tuple[str, str, str | None]] = [
+            (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, prov, denomination), _read_existing(root / WORKFLOW_REL))
+        ]
+        if auto_render and renderable:
+            built.append(
+                (
+                    AUTORENDER_WORKFLOW_REL,
+                    render_autorender_workflow(__version__, form, denomination),
+                    _read_existing(root / AUTORENDER_WORKFLOW_REL),
+                )
             )
-        )
-    if "claims-sweep" in surfaces:
-        # The claims sweep's workflow (issue #837), on
-        # the same discipline as the PR sweep's: the
-        # settings file is the opt-in, and the generation
-        # it earns is managed beside the checks workflow.
-        managed.append(
-            (
-                CLAIMS_SWEEP_WORKFLOW_REL,
-                render_claims_sweep_workflow(__version__, form, platform),
-                _read_existing(root / CLAIMS_SWEEP_WORKFLOW_REL),
+        if "pr-sweep" in surfaces:
+            # The sweep's workflow (issue #838) is managed
+            # whenever the tree carries the sweep's settings —
+            # no flag gates it: the settings file is the opt-in,
+            # and the generation the file earns stands or drifts
+            # with the checks workflow's own discipline.
+            built.append(
+                (
+                    SWEEP_WORKFLOW_REL,
+                    render_sweep_workflow(__version__, form, denomination),
+                    _read_existing(root / SWEEP_WORKFLOW_REL),
+                )
             )
-        )
-    if "issue-sort" in surfaces:
-        # The issue sorter's workflow (issue #841), on
-        # the same discipline: the settings file is the
-        # opt-in, and the generation it earns is managed
-        # beside the checks workflow.
-        managed.append(
-            (
-                ISSUE_SORT_WORKFLOW_REL,
-                render_issue_sort_workflow(__version__, form, platform),
-                _read_existing(root / ISSUE_SORT_WORKFLOW_REL),
+        if "claims-sweep" in surfaces:
+            # The claims sweep's workflow (issue #837), on
+            # the same discipline as the PR sweep's: the
+            # settings file is the opt-in, and the generation
+            # it earns is managed beside the checks workflow.
+            built.append(
+                (
+                    CLAIMS_SWEEP_WORKFLOW_REL,
+                    render_claims_sweep_workflow(__version__, form, denomination),
+                    _read_existing(root / CLAIMS_SWEEP_WORKFLOW_REL),
+                )
             )
-        )
+        if "issue-sort" in surfaces:
+            # The issue sorter's workflow (issue #841), on
+            # the same discipline: the settings file is the
+            # opt-in, and the generation it earns is managed
+            # beside the checks workflow.
+            built.append(
+                (
+                    ISSUE_SORT_WORKFLOW_REL,
+                    render_issue_sort_workflow(__version__, form, denomination),
+                    _read_existing(root / ISSUE_SORT_WORKFLOW_REL),
+                )
+            )
+        return built
+
+    managed = _managed(platform)
 
     if check:
         return _check_ci(root, managed, auto_render, renderable, fields, form, provisioning, platform)
 
     differing = [rel for rel, text, existing in managed if existing is not None and existing != text]
+    redenominated: list[str] = []
+    if differing and first_recording and platform is not None and not force:
+        # The run that records the platform for the first time
+        # (the starter's block-keeping act, issue #946) changes
+        # the denomination the standing files were generated
+        # under: they were this generator's own form under the
+        # previously-effective, unrecorded denomination. A file
+        # matching that render is the generator's own earlier
+        # form — it is rewritten under the recorded denomination
+        # below and named in the lines — while a file matching
+        # neither render is hand-maintained and still refuses.
+        previous = {rel: text for rel, text, _e in _managed(None)}
+        redenominated = [
+            rel
+            for rel, _text, existing in managed
+            if rel in differing and existing is not None and previous.get(rel) == existing
+        ]
+        differing = [rel for rel in differing if rel not in redenominated]
     if differing and not force:
         lines = [
             f"{rel} already exists and differs from what this tree "
@@ -1717,6 +1756,14 @@ def build_ci(
             ]
         if overwrote:
             lines.append("The previous file was overwritten (--force).")
+    for rel in redenominated:
+        lines.append(
+            f"{rel}: re-denominated — the standing file was this "
+            "generator's own form under the previously-effective, "
+            "unrecorded denomination, and this run records the "
+            f"tree's platform ({platform}) for the first time, so "
+            "the file is rewritten under the recorded denomination."
+        )
     if auto_render and not renderable:
         lines.append(
             "Auto-render: this tree carries no surface with a render "
