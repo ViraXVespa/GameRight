@@ -653,7 +653,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 22475,
+    "bytes": 23649,
     "raises": [
       {
         "from": null,
@@ -738,6 +738,12 @@
         "to": 22475,
         "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
         "issue": "#950"
+      },
+      {
+        "from": 22475,
+        "to": 23649,
+        "reason": "the engine fact: docs/setup.md states the declared engine fact beside the scenario profiles",
+        "issue": "#949"
       }
     ]
   },
@@ -1187,7 +1193,7 @@
   },
  {
     "component": "guides",
-    "bytes": 625450,
+    "bytes": 626624,
     "raises": [
       {
         "from": null,
@@ -1212,6 +1218,12 @@
         "to": 625450,
         "reason": "the offline posture: docs/status.md states the posture at the packet's tool section",
         "issue": "#948"
+      },
+      {
+        "from": 625450,
+        "to": 626624,
+        "reason": "the engine fact: docs/setup.md states the declared engine fact beside the scenario profiles",
+        "issue": "#949"
       }
     ]
   },
