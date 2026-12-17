@@ -1,0 +1,89 @@
+# gameright-signal
+
+GameRight's signaling toolset: the excludable movement-signaling
+module. It watches the movement that already happens in the systems
+of record — GitHub issues, PRs and CI, the GPU queue, worker
+runtimes, the gates registry, the studio flag surface — and pushes
+the right signal to the right seat at the moment it happens, so
+orchestration stops depending on anyone noticing, remembering, and
+relaying.
+
+The module is **excludable**: a consumer adopts it per repo or
+leaves it out entire. `gameright-core` never imports it; an install
+without this distribution simply has no `signal` group. It answers a
+multi-agent problem — a solo developer in a single session needs
+none of it and pays nothing for it.
+
+**GitHub issues remain the truth.** The layer keeps an append-only
+journal of *movement events* (facts that something happened, with
+source links and timestamps) and **no current-state database**.
+Every signal that needs current state resolves it live from the
+source at handling time. If the journal and GitHub ever disagree,
+GitHub wins and the journal gets a correction event; history is
+never edited.
+
+## What ships here
+
+- **The event journal** (`gameright.signal.journal`) — append-only,
+  hash-chained, in the §3.6 envelope (`gameright.signal.envelope`).
+- **The four conventions** (`gameright.signal.conventions`) — the
+  protocol the signals run on, carried on the issues themselves:
+  claim records with declared expectations (§4.1), successor
+  declarations (§4.2), proof packets (§4.3), decision packets
+  (§4.4).
+- **The adapters** (`gameright.signal.adapters`) — GitHub
+  (webhook-first; polling is the reconciliation fallback only), the
+  GPU queue, worker runtimes, the gates registry, the studio flag
+  surface.
+- **The router** (`gameright.signal.router`) — dedupe, ordering,
+  live resolution, timers, the duplicate guard, and the standing
+  order actuators in their notify-only form: they prepare the exact
+  dispatch packet and signal; they do not fire.
+- **The reconciler** (`gameright.signal.reconciler`) — replays the
+  journal against the live sources, appends correction events for
+  divergence, flags proof-less closures and stale faces, verifies
+  aggregate claims against the board, and runs the lost-waits
+  census as its standing measurement.
+- **The measures** (`gameright.signal.metrics`) — the
+  instrumentation the efficiency benchmark will read, shipped with
+  the core rather than bolted on later: movement latency, lost
+  waits, signal coverage, coordination cost per landing.
+- **Setup** (`gameright signal setup`, and the Setup section below)
+  — the shipped setup surface: the system stands up from this
+  package's own routes alone.
+
+## Journal store settlement (§13 item 1)
+
+Settled by prototype measurement in the build's first act (GR
+#952), on the house VM, 5,000 house-scale events appended to each
+candidate store (harness: `tests/measure_journal_stores.py`):
+
+| store | append p50 (ms) | append p95 (ms) | tail-100 (ms) | replay (ms) | verify (ms) | bytes/event |
+|---|---|---|---|---|---|---|
+| sqlite | 0.061 | 0.123 | 1.5 | 313.2 | 686.1 | 905 |
+| jsonl | 2.821 | 66.376 | 15.8 | 177.0 | 311.8 | 635 |
+
+**Decision: SQLite** (WAL mode, `synchronous=FULL`), from Python's
+standard library. Its append cost is flat in the journal's size —
+the JSONL store's append, which must re-read the tail to extend the
+hash chain safely across processes, grows with the file and is
+already ~46× slower at the median and ~540× at p95 at only 5,000
+events — and its tail reads (the router's steady diet) are ~10×
+faster. Cross-process safety under concurrent ingress comes from
+the engine's write serialization rather than file-lock choreography.
+JSONL remains the journal's export and interchange form
+(`gameright signal tail` reads either store; the JSONL store class
+ships for deployments that want a text file and accept its append
+curve).
+
+**Publish-endpoint authentication: one bearer token per agent.**
+Tokens are issued per ingress (`gameright signal setup` issues the
+deployment's first ones), stored only as SHA-256 hashes in a
+deployment-private file (mode 0600), and verified in constant time
+— measured 1.2 µs per verification, noise against any network hop.
+The authenticated agent becomes the event's `ingress`; a publisher
+cannot claim another agent's name. The scheme is transport-
+agnostic by design: the house deployment reaches the endpoint
+through a Tailscale Funnel (the route the plan names sufficient);
+a hosted deployment fronts the same endpoint its own way. Tokens
+are revocable per agent without disturbing any other ingress.
