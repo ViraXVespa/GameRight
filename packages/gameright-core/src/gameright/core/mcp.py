@@ -367,6 +367,8 @@ ACCESS: dict[str, object] = {
     "status pr-sweep": "write",  # acts on the swept repo: comments and labels
     "status packet": lambda a: not _flag(a, "dry_run"),
     "status report": "write",
+    "status populate": lambda a: not _flag(a, "dry_run"),  # fixes the window: writes the flow files and moves the watermarks
+    "status generate": "write",  # writes the composed report file; moves no watermark
     # flow — the declaration reads: flow check reads the tree's
     # design/flow.yaml and renders its coherence verdict, flow
     # steps renders the same read as the pipeline view; neither

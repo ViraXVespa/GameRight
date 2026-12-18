@@ -12,7 +12,12 @@ holding pen, stretch state, and the deadline/pace read).
 
 The "since the last run" windows are per **requester**: the tool's
 only state is a watermark file mapping each (requester, repo) pair
-to the instant its last successful run began. One agent's pull
+to the instant its last successful read finished (issue #961: the
+stamp rule, as the Author amended it — the stamp is taken when
+the reading finishes, so consecutive windows tile exactly: the
+next window opens where the last read's coverage ended, and the
+since-last-report clock measures from the previous read's finish,
+a true report-to-report interval). One agent's pull
 never consumes another agent's delta. The anti-silent-loss rule:
 a repo whose GitHub read fails does NOT advance its watermark —
 the next run re-covers the gap — and a failed read never poisons
@@ -51,7 +56,7 @@ down to the nearest future instant among the watch's declared
 the read source): no deadlines declared, or every one past, is
 a named absence in the packet — never a fabricated zero. The
 since-last-report clock measures from the requester's
-pre-advance watermark — the previous run's start, read before
+pre-advance watermark — the previous read's finish, read before
 this run moves it — and names that provenance; a requester's
 first run is its baseline and carries the absence instead.
 Beside the watermarks, the state remembers each repo's last-read
@@ -1387,6 +1392,20 @@ def about_lines() -> list[str]:
     lines / 10289 bytes as it lands), and the pins
     that copied the budget's numbers move with it,
     named in their own comments.
+    The lines and bytes ``populate``'s and
+    ``generate``'s entries cost (issue #961) are
+    paid the same way, the folds standing spent:
+    the two entries stand in compressed form (the
+    manual carries the flow's full account), and
+    the remainder comes from the contract's budget
+    itself — ``DEFAULT_MAX_LINES`` rises 36 to 38
+    and ``DEFAULT_MAX_BYTES`` 11264 to 12288 in
+    gameright.core.contract, by the two entries'
+    measured weight (two lines, 512 bytes of entry
+    text, the about standing at 38 lines / 10801
+    bytes as they land), and the pins that copied
+    the budget's numbers move with it, named in
+    their own comments.
     The budget is spent deliberately, never silently."""
     return [
         *CONFIG_EXAMPLE.splitlines(),
@@ -2954,9 +2973,10 @@ def _clocks(
     clock is the named absence — the report renderer refuses on
     it rather than printing a countdown to nothing. The
     since-last-report clock measures from the newest pre-advance
-    watermark across the pool (the previous run's start: every
-    repo that run advanced carries that instant), and names the
-    state file it read as its provenance; a requester with no
+    watermark across the pool (the previous read's finish: every
+    repo that read advanced carries the instant its own read
+    finished), and names the state file it read as its
+    provenance; a requester with no
     watermark standing is on its baseline run and carries the
     absence instead."""
     declared: list[tuple[datetime, str]] = []
@@ -3009,7 +3029,7 @@ def _clocks(
             "source": (
                 f"the {STATE_REL} watermark for requester "
                 f"{watch.requester!r}, read before this run "
-                f"advanced it (the previous run began "
+                f"advanced it (the previous read finished "
                 f"{_iso(previous)})"
             ),
         }
@@ -3070,6 +3090,18 @@ def _packet_path(root: Path, watch: Watch, moment: datetime) -> Path:
     return candidate
 
 
+def _read_finish(now: datetime | None) -> datetime:
+    """The stamp for a read that has just finished (issue
+    #961's stamp rule): the run's own instant when the caller
+    pinned one — tests pin windows by passing an explicit run
+    instant, and a pinned run's reads finish at the pinned
+    instant — else the wall clock at the moment the read
+    completed. Each repo's watermark advances to its own
+    read's finish, so the next window opens exactly where
+    this read's coverage ended."""
+    return now if now is not None else datetime.now(timezone.utc)
+
+
 def build_packet(
     root: Path,
     *,
@@ -3088,8 +3120,9 @@ def build_packet(
     (Found, packet) — the packet dict is None when the run refused
     before building one (bad config, unreadable state, empty pool).
 
-    The watermark for a repo advances to the run's start instant,
-    and only for repos that read successfully, and only after the
+    The watermark for a repo advances to the instant that
+    repo's own read finished (issue #961's stamp rule), and
+    only for repos that read successfully, and only after the
     packet file is written — a failed read or a failed write
     leaves every window where it was. A failed GitHub roadmap
     read counts as a failed read for this purpose: the repo's
@@ -3172,6 +3205,7 @@ def build_packet(
 
     per_requester = marks.get(watch.requester, {})
     stamps = load_stamps(root)
+    finish_by_repo: dict[str, datetime] = {}
     pending_stamps: dict[str, dict] = {}
     reused_repos: list[str] = []
     clocks = _clocks(watch, per_requester, moment)
@@ -3287,8 +3321,12 @@ def build_packet(
             # every input the stamped section rests on
             # unchanged, so the full read is not repeated —
             # the section is the stamp's, its window this
-            # run's, and the reuse is named on the face.
+            # run's, and the reuse is named on the face. The
+            # probes are this run's read of the repo, so its
+            # stamp is the probes' finish (issue #961): they
+            # verified coverage up to that instant.
             section, issue_states = reused
+            finish_by_repo[repo] = _read_finish(now)
             read_ok.append(repo)
             states_by_repo[repo] = issue_states
             reused_repos.append(repo)
@@ -3357,6 +3395,15 @@ def build_packet(
                     "so its watermark did not move — the next run "
                     "re-covers the window."
                 )
+        if not read_problem:
+            # The stamp rule (issue #961): this repo's read —
+            # board and roadmap — has finished, so its window
+            # closes at the finish and its watermark (below)
+            # advances to it; the next window opens exactly
+            # where this read's coverage ended.
+            finish = _read_finish(now)
+            finish_by_repo[repo] = finish
+            section["window"]["until"] = _iso(finish)
         if notes:
             section["notes"] = notes
         sections.append(section)
@@ -3476,7 +3523,11 @@ def build_packet(
     if advancing:
         per = dict(per_requester)
         for repo in advancing:
-            per[repo] = _iso(moment)
+            # Each repo's watermark is its own read's finish
+            # (issue #961), not the run's start: the windows
+            # tile, with no interval between two runs claimed
+            # by both or covered by neither.
+            per[repo] = _iso(finish_by_repo.get(repo, moment))
             advanced += 1
         marks[watch.requester] = per
         # The roadmap memory advances with the watermarks, in the
