@@ -13,11 +13,23 @@
 # release benchmarks, not by pull-request self-judgement.
 # The version each job reports is the checkout's, with
 # its head.
+#
+# Trigger discipline (issue #1010): the pull_request
+# trigger names no branch filter, so a stacked pull
+# request (one based on another pull request's branch)
+# draws the full run set by design; the push trigger
+# names this tree's default branch (main),
+# discovered when this file was generated, so a push
+# to any other branch draws no run here and a pull
+# request head draws exactly one run set. Regenerate
+# (`gameright setup ci --force`) if the default branch
+# is renamed.
 name: GameRight checks
 
 on:
   pull_request:
   push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -95,7 +107,6 @@ jobs:
           gameright doc changelog check --root . --diff "$RUNNER_TEMP/change.diff" --base-ref "$BASE_REF"
 
   roadmap:
-    if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -142,7 +153,6 @@ jobs:
   # the regeneration clean on the landed tree.
 
   code-map:
-    if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -206,7 +216,6 @@ jobs:
   # baselines from the landed tree (the auto-render).
 
   contracts:
-    if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -245,7 +254,6 @@ jobs:
           gameright prove contracts
 
   load-graph:
-    if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -284,7 +292,6 @@ jobs:
           gameright prove load-graph --root .
 
   file-cap:
-    if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -325,7 +332,6 @@ jobs:
           gameright prove file-cap --root . --change-base origin/main
 
   floor-check:
-    if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -364,7 +370,6 @@ jobs:
           gameright prove floor-check --root .
 
   script-cap:
-    if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

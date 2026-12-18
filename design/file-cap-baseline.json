@@ -187,7 +187,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 120541,
+    "bytes": 123645,
     "raises": [
       {
         "from": 36981,
@@ -368,6 +368,12 @@
         "to": 120541,
         "reason": "issue #1009: the pr-sweep cure axis gains the settled-red trigger; statusprsweep.py carries the new leg and cure text, test_statusprsweep.py its pins, cisetup.py the widened workflow header",
         "issue": "#1009"
+      },
+      {
+        "from": 120541,
+        "to": 123645,
+        "reason": "issue #1010: the default-branch discovery (discover_default_branch and its git read) threaded through the setup/check renders, and the auto-render render's discovered-branch trigger and header denomination",
+        "issue": "#1010"
       }
     ]
   },
@@ -397,7 +403,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 62131,
+    "bytes": 63622,
     "raises": [
       {
         "from": 10995,
@@ -536,6 +542,12 @@
         "to": 62131,
         "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
+      },
+      {
+        "from": 62131,
+        "to": 63622,
+        "reason": "issue #1010: the one trigger discipline — the push trigger naming the discovered default branch, the generated header's denomination, and the plain and gated jobs' event guards removed",
+        "issue": "#1010"
       }
     ]
   },
@@ -2667,7 +2679,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 52208,
+    "bytes": 54982,
     "raises": [
       {
         "from": 34002,
@@ -2722,12 +2734,18 @@
         "to": 52208,
         "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
         "issue": "#946"
+      },
+      {
+        "from": 52208,
+        "to": 54982,
+        "reason": "issue #1010: the trigger-discipline witnesses — the one-discipline render pins replacing the #334 guard pins, and the default-branch discovery tests",
+        "issue": "#1010"
       }
     ]
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup_autorender.py",
-    "bytes": 11882,
+    "bytes": 12424,
     "raises": [
       {
         "from": null,
@@ -2740,6 +2758,12 @@
         "to": 11882,
         "reason": "merge-in union growth joined at landing",
         "issue": "#732"
+      },
+      {
+        "from": 11882,
+        "to": 12424,
+        "reason": "issue #1010: the auto-render trigger witness — the discovered-branch push trigger and the ref guard's removal",
+        "issue": "#1010"
       }
     ]
   },
@@ -4821,7 +4845,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/affectedrun.py",
-    "bytes": 10955,
+    "bytes": 11080,
     "raises": [
       {
         "from": null,
@@ -4834,6 +4858,12 @@
         "to": 10955,
         "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
+      },
+      {
+        "from": 10955,
+        "to": 11080,
+        "reason": "issue #1010: the affected CI emit path hands the discovered default branch to the surface's render",
+        "issue": "#1010"
       }
     ]
   },

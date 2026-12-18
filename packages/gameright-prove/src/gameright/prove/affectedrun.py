@@ -25,6 +25,7 @@ import sys
 from pathlib import Path
 
 from gameright.core import platformfact
+from gameright.core.cisetup import discover_default_branch
 from gameright.core.found import Found
 from gameright.core.suiterun import parse_failure_blocks
 
@@ -160,7 +161,10 @@ def affected(
             )
         target = root / emit_ci
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(render_ci_workflow(decl, platform), encoding="utf-8")
+        target.write_text(
+            render_ci_workflow(decl, platform, discover_default_branch(root)),
+            encoding="utf-8",
+        )
         return Found(
             lines=[f"affected: wrote the generated CI surface to {emit_ci} "
                    f"({len(decl.guards)} guard job(s) declared)."],

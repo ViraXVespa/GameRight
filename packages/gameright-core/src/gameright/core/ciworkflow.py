@@ -45,15 +45,30 @@ reach the runner cut in half (the failure DepthDriver's issue
 The test suite pins the round-trip, including a step whose
 text cites an issue.
 
-The workflow fires on pull_request, push, and manual dispatch
-(issue #334): a direct push to the default branch would
-otherwise land with no checks at all — the hole the audit
-found in this repo's own hand-written CI. The jobs sort by
-guard: the diff-driven jobs (changelog, prove) need a PR base
-ref, so they run on pull_request only; the plain tree checks
-carry the auto-render workflow's default-branch guard, so a
-default-branch push runs them while a PR-branch push —
-already covered by the pull_request runs — does not pay twice.
+The workflow fires on pull_request, on pushes to the
+default branch, and on manual dispatch — one trigger
+discipline (issue #1010), superseding issue #334's
+job-guard form. The push trigger names the tree's default
+branch, discovered at generation and denominated in the
+generated header, so a push to any other branch draws no
+run at all: a pull request head draws exactly one run set,
+the pull_request one. (Issue #334's form admitted every
+push and let each plain job guard itself by ref, so every
+push to a PR branch drew a second, all-skipped run whose
+skipped check runs stood paired with the pull_request
+run's real ones — the twin clusters a name-grouped read
+could collapse into a false green, issue #963's specimen.)
+The pull_request trigger carries no branch filter, by
+design: a stacked pull request — one based on another
+pull request's branch — draws the full run set like any
+other, a designed state the generated header names in the
+open, not an absence. The jobs sort by kind, not by
+guard: the diff-driven jobs (changelog, prove,
+affected-tests) need a PR base ref, so they run on
+pull_request and dispatch; the plain tree checks run on
+every event the trigger admits. A direct push to the
+default branch still lands checked — issue #334's hole
+stays closed — because the push trigger admits it.
 
 The affected-tests job (issues #844, #868) stands with the
 diff-driven jobs on the same terms: its selection reads the
@@ -409,14 +424,14 @@ def _plain_job(
     full_history: bool = False,
     platform: str | None = None,
 ) -> list[str]:
-    # A plain tree check: it runs on pull_request and dispatch
-    # events as before, and — the issue #334 addition — on pushes
-    # to the default branch, under the same guard the auto-render
-    # workflow carries. Pushes to other branches skip: a branch
-    # with a PR is covered by its pull_request runs, and a branch
-    # without one has no default-branch landing to prove. In a
-    # tree that declares its guards, a job whose surface the
-    # registry names takes the gated shape instead (issue #806).
+    # A plain tree check: it runs on every event the trigger
+    # admits — pull requests, pushes to the default branch,
+    # manual dispatch — with no job-level guard (issue #1010:
+    # the trigger alone decides which events draw runs, so no
+    # event-gated duplicate and no all-skipped twin can stand).
+    # In a tree that declares its guards, a job whose surface
+    # the registry names takes the gated shape instead
+    # (issue #806).
     if guard_name(job) in guards:
         return _gated_job(
             job, step_name, command, form,
@@ -425,8 +440,6 @@ def _plain_job(
         )
     lines = [
         f"  {job}:",
-        "    if: github.event_name != 'push' || "
-        "github.ref_name == github.event.repository.default_branch",
         *_job_setup_steps(form, full_history=full_history, platform=platform),
     ]
     # The published form's carry probe (issue #902): a job
@@ -527,23 +540,22 @@ def _gated_job(
 ) -> list[str]:
     """A plain job under the tree's guard gate (issue #806).
 
-    The job keeps the plain job's event guard — the trigger
-    admits every push, and which pushes run jobs is the
-    jobs' own business — and inside it the gate decides:
-    the checkout stands at depth 2 for the gate's diff, the
-    gate step reads the guard tool's verdict, the
-    not-touched step reports the skip, and every later step
-    (the setup prefix, the check) carries the gate's
-    condition. A job whose check reads the board through
-    `gh` (``board_read``) also carries issues: read and
-    hands its verdict and check steps the run's token.
+    The job carries no event guard (issue #1010: the
+    trigger admits only pull requests, default-branch
+    pushes and dispatch, and every admitted event stands
+    the job up); inside it the gate decides: the checkout
+    stands at depth 2 for the gate's diff, the gate step
+    reads the guard tool's verdict, the not-touched step
+    reports the skip, and every later step (the setup
+    prefix, the check) carries the gate's condition. A job
+    whose check reads the board through `gh` (``board_read``)
+    also carries issues: read and hands its verdict and
+    check steps the run's token.
     """
     guard = guard_name(job)
     display = step_name.removeprefix("Check the ").removeprefix("Check ")
     lines = [
         f"  {job}:",
-        "    if: github.event_name != 'push' || "
-        "github.ref_name == github.event.repository.default_branch",
         *_runner_lines(platform),
     ]
     if board_read:
@@ -1283,6 +1295,7 @@ def render_workflow(
     change_bases: dict[str, str] | None = None,
     provisioning: Provisioning | None = None,
     platform: str | None = None,
+    default_branch: str = "main",
 ) -> str:
     """The workflow text for a surface set, as `version` generates it.
 
@@ -1301,7 +1314,11 @@ def render_workflow(
     (issue #946), handed in the same way: every job's runner
     denomination follows it, and a tree recording none
     generates the Linux form it generated before the fact
-    existed.
+    existed. The default branch is the caller's discovery
+    for the tree (issue #1010, cisetup's
+    ``discover_default_branch``), handed in the same way:
+    the push trigger names it, and a caller handing none in
+    generates the standing ``main`` form.
     """
     gated = gated_surfaces(surfaces, guards, form)
     unwired = unwired_surfaces(surfaces, form)
@@ -1318,16 +1335,29 @@ def render_workflow(
     if gated:
         lines += GUARDED_HEADER
     lines += [
+        "#",
+        "# Trigger discipline (issue #1010): the pull_request",
+        "# trigger names no branch filter, so a stacked pull",
+        "# request (one based on another pull request's branch)",
+        "# draws the full run set by design; the push trigger",
+        f"# names this tree's default branch ({default_branch}),",
+        "# discovered when this file was generated, so a push",
+        "# to any other branch draws no run here and a pull",
+        "# request head draws exactly one run set. Regenerate",
+        "# (`gameright setup ci --force`) if the default branch",
+        "# is renamed.",
         "name: GameRight checks",
         "",
-        # The push trigger is bare, like the auto-render
-        # workflow's: which pushes run which jobs is the jobs'
-        # own guards' business (the module docstring tells why),
-        # not the trigger's — the trigger cannot name the default
-        # branch without presuming it is called "main".
+        # One trigger discipline (issue #1010): the trigger
+        # alone decides which events draw runs — pull_request
+        # unfiltered, push filtered to the default branch the
+        # caller discovered — and no job carries an event
+        # guard, so no admitted event manufactures a duplicate
+        # or an all-skipped twin run.
         "on:",
         "  pull_request:",
         "  push:",
+        f"    branches: [{default_branch}]",
         "  workflow_dispatch:",
         "",
     ]
