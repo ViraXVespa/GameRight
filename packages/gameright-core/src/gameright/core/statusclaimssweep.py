@@ -5,7 +5,7 @@ surface (issue #837).
 The claims family shipped its reading half (the
 ledger, ``statusclaims``) and its single-act half
 (``status claim``, which posts one claim or release
-block and its label together, verified by re-read).
+block and its labels together, verified by re-read).
 What stood missing is the board-side half
 DepthDriver's local ``tools/claims.py`` placeholder
 carries today: a handler and a sweep that react to
@@ -23,17 +23,19 @@ shipped checks verify, so the sweep can never
 disagree with the gate about what an issue needs.
 
 **The sweep** (``claims-sweep``, the scheduled pass)
-walks the repo's open issues, plus the claim label's
-standing set in any state, and performs three acts:
+walks the repo's open issues, plus the claim labels'
+standing sets in any state, and performs three acts:
 
 - **label reconciliation** — the ``claimed`` label
-  stands exactly where a live claim stands: applied
-  where a live claim stands without it (a hand-posted
-  claim's missing half), removed where it stands
-  with no live claim — a lapsed or released hold, an
-  issue carrying no claim at all, and a closed issue
-  still wearing it, the fossil the ledger cannot see
-  because it reads open issues;
+  and its ``active`` companion (issue #1184) stand
+  exactly where a live claim stands, as a pair:
+  either applied where a live claim stands without
+  it (a hand-posted claim's missing half), either
+  removed where it stands with no live claim — a
+  lapsed or released hold, an issue carrying no
+  claim at all, and a closed issue still wearing
+  one, the fossil the ledger cannot see because it
+  reads open issues;
 - **lapse naming** — a claim the ledger reads
   lapsed, on an issue no live claim holds, gets its
   pool return named on the issue: one comment per
@@ -55,19 +57,19 @@ placeholder's ``event`` mode, in this grammar. It
 reads the event payload the runner hands it
 (``GITHUB_EVENT_PATH`` / ``GITHUB_EVENT_NAME``) and
 acts only on events that can change claim state: a
-well-formed ``/claim`` block posted (the label half
+well-formed ``/claim`` block posted (the label pair
 ensured, a collision the posting forms named in the
 same handling), a well-formed ``/release`` block
-posted (the label reconciled), an issue closed (the
-label removed if it stands). Everything else — a
-plain comment, a malformed block, a bot's comment, a
-comment on a pull request, an unhandled event —
-performs no act, and the run's outcome says why.
-The evaluation an event reaches is the sweep's own,
-so event and sweep never disagree.
+posted (the pair reconciled), an issue closed (the
+labels removed if either stands). Everything else
+— a plain comment, a malformed block, a bot's
+comment, a comment on a pull request, an unhandled
+event — performs no act, and the run's outcome says
+why. The evaluation an event reaches is the sweep's
+own, so event and sweep never disagree.
 
 **State and the activity doctrine.** State lives on
-the board: the label, and small hidden markers
+the board: the labels, and small hidden markers
 inside the sweep's own comments
 (``gr-claims-sweep:`` — the mark the claims readers
 define at ``statusactive.SWEEP_MARK``). Only the
@@ -75,8 +77,8 @@ sweep's own (bot) comments count as its state: a
 quoted marker in a person's comment is prose, not
 state, and a label standing without the ledger's
 live claim under it is reconciled whoever applied
-it — the label is a cache of the ledger's read, and
-the cache is the sweep's to correct. The marked
+it — the labels are a cache of the ledger's read,
+and the cache is the sweep's to correct. The marked
 comments themselves stand outside the ledger's
 activity computation (the readers say why: a lapse
 note counted as activity would revive the hold it
@@ -87,9 +89,12 @@ nothing at all.
 **Settings and modes.** ``.github/claims-sweep.yml``
 is the opt-in, as ``.github/pr-sweep.yml`` is the PR
 sweep's: a flat ``key: value`` file whose honoured
-key is ``label`` (default ``claimed``, the
-protocol's label the claim act creates and applies);
-a tree without the file sweeps under the default,
+keys are ``label`` (default ``claimed``, the
+protocol's label the claim act creates and applies)
+and ``active_label`` (default ``active``, the
+protocol's companion label the claim act creates
+and applies beside it, issue #1184);
+a tree without the file sweeps under the defaults,
 and a malformed file is a plain-words refusal — the
 sweep judges nothing under settings it cannot read.
 A repo whose claims mode is ``off`` (#680) is named
@@ -122,7 +127,10 @@ from .statusclaimact import live_claims, scope_words
 CONFIG_REL = ".github/claims-sweep.yml"
 TIME_FMT = "%Y-%m-%dT%H:%M:%SZ"
 MARK = statusactive.SWEEP_MARK
-DEFAULTS = {"label": statusclaimboard.CLAIM_LABEL}
+DEFAULTS = {
+    "label": statusclaimboard.CLAIM_LABEL,
+    "active_label": statusclaimboard.ACTIVE_LABEL,
+}
 
 
 # ---------- settings ----------
@@ -141,6 +149,10 @@ def parse_config(text: str) -> dict:
         cfg[key] = val.strip("'\"")
     if not cfg["label"]:
         raise ValueError("claims-sweep.yml: label must not be empty")
+    if not cfg["active_label"]:
+        raise ValueError(
+            "claims-sweep.yml: active_label must not be empty"
+        )
     return cfg
 
 
@@ -213,30 +225,35 @@ class ClaimsSweep:
         self.gh, self.cfg = gh, cfg
         self.now = now or datetime.now(timezone.utc)
         self.label = cfg["label"]
+        self.active_label = cfg["active_label"]
         self._board_labels: list[str] | None = None
 
-    # -- the label's board half
+    # -- the labels' board half
 
-    def _ensure_board_label(self, dry_run: bool) -> str:
-        """Ensure the board carries the claim label
-        before it is applied anywhere; "" when it
-        stands, else the reason it could not be made
-        to stand. The board's labels are read once per
-        pass."""
+    def _ensure_board_label(
+        self, dry_run: bool, label: str | None = None
+    ) -> str:
+        """Ensure the board carries a claim label
+        before it is applied anywhere (the claim label
+        by default, its active companion when named);
+        "" when it stands, else the reason it could
+        not be made to stand. The board's labels are
+        read once per pass."""
+        label = label or self.label
         if self._board_labels is None:
             self._board_labels = self.gh.board_labels()
             if self._board_labels is None:
                 return (
                     "the board's labels could not be read, "
-                    "so the claim label could not be ensured"
+                    f"so the {label} label could not be ensured"
                 )
-        if self.label in self._board_labels:
+        if label in self._board_labels:
             return ""
         if dry_run:
             return ""
-        if not self.gh.create_label(self.label):
-            return "creating the claim label on the board failed"
-        self._board_labels.append(self.label)
+        if not self.gh.create_label(label):
+            return f"creating the {label} label on the board failed"
+        self._board_labels.append(label)
         return ""
 
     # -- the act texts
@@ -265,7 +282,8 @@ class ClaimsSweep:
             f"no referencing pull request within the protocol's "
             f"48 hours of its last activity "
             f"({claim['last_activity']}). The issue stands back "
-            f"in the pool, and the `{self.label}` label comes "
+            f"in the pool, and the `{self.label}` and "
+            f"`{self.active_label}` labels come "
             f"off. Claiming it again takes a fresh `/claim` "
             f"block (or `gameright status claim`)."
             f"{handoff}"
@@ -366,9 +384,12 @@ class ClaimsSweep:
                     self.gh.comment(number, self._lapse_text(number, claim))
                 acts.append("lapsed-named")
 
-        # Label reconciliation: the label is the
+        # Label reconciliation: the labels are the
         # ledger's cache, and the cache follows the
-        # read.
+        # read — the claim label and its active
+        # companion stand as a pair, exactly where a
+        # live claim stands.
+        has_active = self.active_label in labels
         if live:
             if not has_label:
                 problem = self._ensure_board_label(dry_run)
@@ -378,9 +399,17 @@ class ClaimsSweep:
                     if not dry_run:
                         self.gh.add_label(number, self.label)
                     acts.append("labelled")
-        elif has_label:
-            if not dry_run:
-                self.gh.remove_label(number, self.label)
+            if not has_active:
+                problem = self._ensure_board_label(
+                    dry_run, self.active_label
+                )
+                if problem:
+                    acts.append("active-label-failed")
+                else:
+                    if not dry_run:
+                        self.gh.add_label(number, self.active_label)
+                    acts.append("active-labelled")
+        elif has_label or has_active:
             if entry is None:
                 reason = "no claim"
             elif entry["verdict"] == "lapsed":
@@ -389,22 +418,37 @@ class ClaimsSweep:
                 reason = "released"
             else:
                 reason = "no claim"
-            acts.append(f"label-removed ({reason})")
+            if has_label:
+                if not dry_run:
+                    self.gh.remove_label(number, self.label)
+                acts.append(f"label-removed ({reason})")
+            if has_active:
+                if not dry_run:
+                    self.gh.remove_label(number, self.active_label)
+                acts.append(f"active-label-removed ({reason})")
 
         if acts:
             return "+".join(acts)
         return "held" if live else "clean"
 
     def evaluate_closed(self, record: dict, dry_run: bool = False) -> str:
-        """The closed-issue act: the label comes off a
-        closed issue still wearing it — the fossil the
-        ledger cannot see, since it reads open issues."""
+        """The closed-issue act: the labels come off a
+        closed issue still wearing either — the fossils
+        the ledger cannot see, since it reads open
+        issues."""
         labels = record.get("labels") or []
-        if self.label not in labels:
-            return "nothing"
-        if not dry_run:
-            self.gh.remove_label(record["number"], self.label)
-        return "closed-label-removed"
+        acts: list[str] = []
+        if self.label in labels:
+            if not dry_run:
+                self.gh.remove_label(record["number"], self.label)
+            acts.append("closed-label-removed")
+        if self.active_label in labels:
+            if not dry_run:
+                self.gh.remove_label(
+                    record["number"], self.active_label
+                )
+            acts.append("closed-active-label-removed")
+        return "+".join(acts) if acts else "nothing"
 
     # -- the passes
 
@@ -418,19 +462,41 @@ class ClaimsSweep:
             if not isinstance(comments, list):
                 comments = []
             entry = statusclaims.issue_ledger(number, comments, prs, self.now)
-            if entry is None and self.label not in (record.get("labels") or []):
+            labels = record.get("labels") or []
+            if entry is None and not (
+                self.label in labels or self.active_label in labels
+            ):
                 continue
             seen.add(number)
             results.append(
                 (number, self.evaluate_issue(record, entry, dry_run))
             )
-        for record in self.gh.labelled_issues(self.label):
+        for label in (self.label, self.active_label):
+            self._walk_labelled(label, prs, seen, results, dry_run)
+        results.sort(key=lambda pair: pair[0])
+        return results
+
+    def _walk_labelled(
+        self,
+        label: str,
+        prs: list[dict],
+        seen: set[int],
+        results: list[tuple[int, str]],
+        dry_run: bool,
+    ) -> None:
+        """One label's standing set, in any state: the
+        issues the main pass did not reach — a closed
+        issue still wearing the label, or an open one
+        its read raced."""
+        for record in self.gh.labelled_issues(label):
             number = record["number"]
             if number in seen:
                 continue
             seen.add(number)
             if record.get("state") != "open":
-                results.append((number, self.evaluate_closed(record, dry_run)))
+                results.append(
+                    (number, self.evaluate_closed(record, dry_run))
+                )
             else:
                 # An open labelled issue the main pass
                 # did not reach (its read raced the
@@ -444,8 +510,6 @@ class ClaimsSweep:
                 results.append(
                     (number, self.evaluate_issue(record, entry, dry_run))
                 )
-        results.sort(key=lambda pair: pair[0])
-        return results
 
     def handle_event(self, event_name: str, event: dict) -> tuple[int | None, str]:
         """One event's handling: (issue number, outcome
@@ -586,11 +650,18 @@ class Gh:
             return None
 
     def create_label(self, label: str) -> bool:
+        description, color = statusclaimboard.LABEL_SPECS.get(
+            label,
+            (
+                statusclaimboard.LABEL_DESCRIPTION,
+                statusclaimboard.LABEL_COLOR,
+            ),
+        )
         try:
             self._req("POST", f"/repos/{self.repo}/labels", {
                 "name": label,
-                "description": statusclaimboard.LABEL_DESCRIPTION,
-                "color": statusclaimboard.LABEL_COLOR,
+                "description": description,
+                "color": color,
             })
         except RuntimeError:
             return False

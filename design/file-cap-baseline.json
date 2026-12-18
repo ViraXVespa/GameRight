@@ -193,7 +193,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 136875,
+    "bytes": 136924,
     "raises": [
       {
         "from": 36981,
@@ -410,6 +410,12 @@
         "to": 136945,
         "reason": "issue #1147: the claims sweep's generated workflow states its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
         "issue": "#1147"
+      },
+      {
+        "from": 136875,
+        "to": 136924,
+        "reason": "Issue #1184: the claims label pair \u2014 the claim act and release carry the active companion through statusclaimboard/statusclaimact/statusclaimrelease, the sweep reconciles the pair in statusclaimssweep, the cisetup denominations name the pair, and the claims test family grows its pair cases",
+        "issue": "#1184"
       }
     ]
   },
@@ -2136,6 +2142,18 @@
   ]
  },
  {
+    "path": "packages/gameright-core/src/gameright/core/statusclaimact.py",
+    "bytes": 10287,
+    "raises": [
+      {
+        "from": null,
+        "to": 10287,
+        "reason": "Issue #1184: the claims label pair \u2014 the claim act and release carry the active companion through statusclaimboard/statusclaimact/statusclaimrelease, the sweep reconciles the pair in statusclaimssweep, the cisetup denominations name the pair, and the claims test family grows its pair cases",
+        "issue": "#1184"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
     "bytes": 44233,
     "raises": [
@@ -2167,7 +2185,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusclaimssweep.py",
-    "bytes": 32188,
+    "bytes": 34746,
     "raises": [
       {
         "from": null,
@@ -2180,6 +2198,12 @@
         "to": 32188,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 32188,
+        "to": 34746,
+        "reason": "Issue #1184: the claims label pair \u2014 the claim act and release carry the active companion through statusclaimboard/statusclaimact/statusclaimrelease, the sweep reconciles the pair in statusclaimssweep, the cisetup denominations name the pair, and the claims test family grows its pair cases",
+        "issue": "#1184"
       }
     ]
   },
@@ -4270,6 +4294,18 @@
   ]
  },
  {
+    "path": "packages/gameright-core/tests/test_statusclaim.py",
+    "bytes": 10175,
+    "raises": [
+      {
+        "from": null,
+        "to": 10175,
+        "reason": "Issue #1184: the claims label pair \u2014 the claim act and release carry the active companion through statusclaimboard/statusclaimact/statusclaimrelease, the sweep reconciles the pair in statusclaimssweep, the cisetup denominations name the pair, and the claims test family grows its pair cases",
+        "issue": "#1184"
+      }
+    ]
+  },
+ {
   "path": "packages/gameright-core/tests/test_statusclaims.py",
   "bytes": 33421,
   "raises": [
@@ -4289,13 +4325,19 @@
  },
  {
     "path": "packages/gameright-core/tests/test_statusclaimssweep.py",
-    "bytes": 19599,
+    "bytes": 22154,
     "raises": [
       {
         "from": null,
         "to": 19599,
         "reason": "Issue #837: the claims-sweep pair, re-derived on the tree merged with origin/main (PRs #909 and #913 landed during the build): the new statusclaimssweep module at family size, the sweep's wiring, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth",
         "issue": "#837"
+      },
+      {
+        "from": 19599,
+        "to": 22154,
+        "reason": "Issue #1184: the claims label pair \u2014 the claim act and release carry the active companion through statusclaimboard/statusclaimact/statusclaimrelease, the sweep reconciles the pair in statusclaimssweep, the cisetup denominations name the pair, and the claims test family grows its pair cases",
+        "issue": "#1184"
       }
     ]
   },
@@ -7089,7 +7131,7 @@
   },
  {
     "component": "core",
-    "bytes": 4844181,
+    "bytes": 4852358,
     "raises": [
       {
         "from": null,
@@ -7390,6 +7432,12 @@
         "to": 4845757,
         "reason": "issue #1147: the claims sweep's generated workflow states its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
         "issue": "#1147"
+      },
+      {
+        "from": 4844181,
+        "to": 4852358,
+        "reason": "Issue #1184: the claims label pair \u2014 the claim act and release carry the active companion through statusclaimboard/statusclaimact/statusclaimrelease, the sweep reconciles the pair in statusclaimssweep, the cisetup denominations name the pair, and the claims test family grows its pair cases",
+        "issue": "#1184"
       }
     ]
   },

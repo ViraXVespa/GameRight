@@ -1,8 +1,10 @@
 # The claims sweep's settings (`gameright status claims-sweep` and
-# `gameright status claims-event`, issue #837): the claim label the
-# sweep reconciles to the claims ledger's read. The protocol's label
-# is `claimed` — the label `gameright status claim` creates and
-# applies — and this file's presence in the tree is the opt-in that
-# earns the sweep its generated workflow
+# `gameright status claims-event`, issue #837): the claim label
+# pair the sweep reconciles to the claims ledger's read. The
+# protocol's labels are `claimed` and `active` — the pair
+# `gameright status claim` creates and applies together
+# (issue #1184) — and this file's presence in the tree is the
+# opt-in that earns the sweep its generated workflow
 # (.github/workflows/gameright-claims-sweep.yml) from `setup ci`.
 label: claimed
+active_label: active

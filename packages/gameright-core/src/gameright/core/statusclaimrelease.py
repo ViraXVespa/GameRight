@@ -5,15 +5,15 @@ module stands on its own.
 The release posts the release block in the grammar
 the ledger parses (``statusclaimtext`` composes it),
 verified by the ledger's own re-read: the hold must
-show released, and the ``claimed`` label is removed
-only when no live claim remains on the issue —
-another holder's live claim keeps it standing, and
-the lines say why it stays. The guards stand in
-:func:`run_release`: the release must name the
-standing claim's own agent, a lapsed claim is already
-back in the pool, and an already-released hold
-completes idempotently, as a standing claim does on
-the claim side.
+show released, and the ``claimed`` and ``active``
+labels are removed only when no live claim remains
+on the issue — another holder's live claim keeps
+them standing, and the lines say why they stay. The
+guards stand in :func:`run_release`: the release
+must name the standing claim's own agent, a lapsed
+claim is already back in the pool, and an
+already-released hold completes idempotently, as a
+standing claim does on the claim side.
 """
 from __future__ import annotations
 
@@ -149,41 +149,55 @@ def _verify_release(act: Act) -> Found:
             f"verified by the ledger's re-read: the "
             f"release stands, and the "
             f"{board.CLAIM_LABEL} label stays on "
-            f"{repo} #{issue} — {holder['agent']}'s "
-            f"live claim ({scope_words(holder)}, "
-            f"claimed {holder['date']}) still holds "
-            "the issue, and the label is the "
-            "issue's, not one holder's."
+            f"{repo} #{issue}, the "
+            f"{board.ACTIVE_LABEL} label with it — "
+            f"{holder['agent']}'s live claim "
+            f"({scope_words(holder)}, claimed "
+            f"{holder['date']}) still holds the "
+            "issue, and the labels are the issue's, "
+            "not one holder's."
         )
-    elif board.CLAIM_LABEL in board.label_names(record2):
-        if not board.edit_label(repo, issue, add=False):
+        act.lines.append(act.provenance_line())
+        return Found(
+            lines=act.lines, status="PASS", fields=act.fields
+        )
+    # No live claim remains: the pair comes off,
+    # whichever of the two stands.
+    standing_labels = board.label_names(record2)
+    removed: list[str] = []
+    for label in (board.CLAIM_LABEL, board.ACTIVE_LABEL):
+        if label not in standing_labels:
+            continue
+        if not board.edit_label(repo, issue, add=False, label=label):
             return act.fail(
                 "half-act-label",
                 f"the release stands in the ledger, "
-                f"but removing the "
-                f"{board.CLAIM_LABEL} label through "
-                "`gh issue edit` failed — the act is "
-                "a half-act: the hold is ended and "
-                "the board's label cache still shows "
-                "it claimed. Re-running the release "
-                "completes the act.",
+                f"but removing the {label} label "
+                "through `gh issue edit` failed — "
+                "the act is a half-act: the hold is "
+                "ended and the board's label cache "
+                "still shows it. Re-running the "
+                "release completes the act.",
             )
-        act.lines.append(
-            f"verified by the ledger's re-read: the "
-            f"release stands, no live claim remains "
-            f"on {repo} #{issue}, and the "
-            f"{board.CLAIM_LABEL} label is removed — "
-            "the issue stands back in the pool."
+        removed.append(label)
+    if removed == [board.CLAIM_LABEL, board.ACTIVE_LABEL]:
+        taken = (
+            f"the {board.CLAIM_LABEL} and "
+            f"{board.ACTIVE_LABEL} labels are removed"
         )
+    elif removed:
+        taken = f"the {removed[0]} label is removed"
     else:
-        act.lines.append(
-            f"verified by the ledger's re-read: the "
-            f"release stands, no live claim remains "
-            f"on {repo} #{issue}, and the "
-            f"{board.CLAIM_LABEL} label does not "
-            "stand — the issue stands back in the "
-            "pool."
+        taken = (
+            f"the {board.CLAIM_LABEL} and "
+            f"{board.ACTIVE_LABEL} labels do not stand"
         )
+    act.lines.append(
+        f"verified by the ledger's re-read: the "
+        f"release stands, no live claim remains "
+        f"on {repo} #{issue}, and {taken} — "
+        "the issue stands back in the pool."
+    )
     act.lines.append(act.provenance_line())
     return Found(
         lines=act.lines, status="PASS", fields=act.fields
