@@ -6323,12 +6323,6 @@
       },
       {
         "from": 4364852,
-        "to": 4364932,
-        "reason": "Issue #1018: the MCP classification table names the new signal emit command as a write \u2014 core's component total grows by that entry",
-        "issue": "#1018"
-      },
-      {
-        "from": 4364852,
         "to": 4367012,
         "reason": "Issue #1004's build: the coupled form carries the partner's declared name (ciform, cisteps and their witnesses grew by this change's measured bytes); the raise is this landing's own measured growth.",
         "issue": "#1004"
