@@ -707,7 +707,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 34691,
+    "bytes": 34694,
     "raises": [
       {
         "from": null,
@@ -833,6 +833,12 @@
         "from": 28530,
         "to": 34691,
         "reason": "the scenario census record (issue #945): docs/setup.md gains the census section \u2014 every posture's disposition with its evidence, the form the issue's deliverable takes in the setup doc's own home",
+        "issue": "#945"
+      },
+      {
+        "from": 34691,
+        "to": 34694,
+        "reason": "the census record's currency cure (issue #945): the Windows tail line now names both cures landed (#1093, #1092) where it named #1092 open \u2014 re-banked on the combined tree at the in-PR merge of current main",
         "issue": "#945"
       }
     ]
@@ -1307,7 +1313,7 @@
   },
  {
     "component": "guides",
-    "bytes": 671214,
+    "bytes": 673927,
     "raises": [
       {
         "from": null,
@@ -1461,8 +1467,20 @@
       },
       {
         "from": 668293,
-        "to": 671214,
-        "reason": "Issue #998: the guides component grows by docs/core.md's declared MCP providers section",
+        "to": 668296,
+        "reason": "the census record's currency cure (issue #945): the Windows tail line now names both cures landed (#1093, #1092) where it named #1092 open \u2014 re-banked on the combined tree at the in-PR merge of current main",
+        "issue": "#945"
+      },
+      {
+        "from": 668296,
+        "to": 671006,
+        "reason": "Issue #999: the sweep doc gains the credential-shaped class section and the corpus class-line paragraph",
+        "issue": "#999"
+      },
+      {
+        "from": 671006,
+        "to": 673927,
+        "reason": "Issue #998: the guides component grows by docs/core.md's declared MCP providers section; the figure composed on the merged tree over #999's raise",
         "issue": "#998"
       }
     ]

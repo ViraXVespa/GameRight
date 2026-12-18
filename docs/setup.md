@@ -320,11 +320,11 @@ it stands, and names its evidence.
   follow the POSIX forms, and no macOS runner form is
   denominated — a tree recording a platform with no
   runner form is refused at generation in plain
-  words. The coverage sweep's two Windows cures are
-  the adoption's own tail: the block writers' write
-  form has landed (#1093); the prove fallback's venv
-  layout under the Windows runner form stands open
-  (#1092).
+  words. The coverage sweep's two Windows cures were
+  the adoption's own tail, and both have landed: the
+  block writers' write form (#1093) and the prove
+  fallback's venv layout under the Windows runner
+  form (#1092).
 - **Offline — adopt the denomination, not new
   machinery.** The per-surface degradation already
   existed and was mostly honest — a published figure
