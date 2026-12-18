@@ -869,7 +869,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 20431,
+    "bytes": 22491,
     "raises": [
       {
         "from": null,
@@ -900,6 +900,12 @@
         "to": 20431,
         "reason": "docs/signal.md growth is the door/job grouping build's denomination: the composition (door first, phase within), the standing-door read, the fit's law for the band labels, and the live limit, stated where the door field's own denomination stands (issue #1162)",
         "issue": "#1162"
+      },
+      {
+        "from": 20431,
+        "to": 22491,
+        "reason": "docs/signal.md grows by the staffing runner's standing-form denomination (GR #1164): the runner's placement, journal mirror, delivery, and refusal discipline stand recorded beside the derived-signals passage",
+        "issue": "#1164"
       }
     ]
   },
@@ -1415,7 +1421,7 @@
   },
  {
     "component": "guides",
-    "bytes": 709259,
+    "bytes": 711319,
     "raises": [
       {
         "from": null,
@@ -1686,6 +1692,12 @@
         "to": 709259,
         "reason": "docs/signal.md growth is the door/job grouping build's denomination: the composition (door first, phase within), the standing-door read, the fit's law for the band labels, and the live limit, stated where the door field's own denomination stands (issue #1162)",
         "issue": "#1162"
+      },
+      {
+        "from": 709259,
+        "to": 711319,
+        "reason": "docs/signal.md grows by the staffing runner's standing-form denomination (GR #1164): the runner's placement, journal mirror, delivery, and refusal discipline stand recorded beside the derived-signals passage",
+        "issue": "#1164"
       }
     ]
   },

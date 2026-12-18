@@ -339,6 +339,40 @@ stand at all.
   the timing and latching; the watching stays the caller's,
   and a firing is a payload the caller answers — it actuates
   nothing.
+- **The staffing runner** (issue #1164) is the pool-staffing
+  signal's standing cadence in the house deployment: a
+  supervised runner beside the deployment's other pollers, one
+  evaluation every five minutes. It stands on the VM side of
+  the deployment, because the board reads are native there —
+  the evaluation reads the boards through the VM's
+  authenticated `gh` — and the journal is reached through the
+  deployment's own routes: the served read (`GET /tail`) for
+  the fold, the publish route (`POST /events`) for a firing's
+  append. Two consequences stand denominated: the runner keeps
+  a mirror of the journal beside itself, appended from the
+  served read under a durable cursor, and a firing's envelope
+  ingress is the publishing agent the endpoint stamps from its
+  token — the firing's staffing identity stands in its type,
+  source key, and refs, as the module builds them. The pools
+  record stands beside the runner in the command's `--pools`
+  form, written from the principal's standing orders; a desk
+  whose work gains no board staging in its own name carries no
+  pool — the record refuses to guess, in the module's own
+  discipline. The latch record stands beside the mirror. A
+  firing's journal event appends through the publish route
+  and its router signals append to the deployment's inbox of
+  record over the deployment's file route, both written to
+  the runner's durable outbox before either is delivered and
+  each verified by reading it back; the onward carry from the
+  inbox to the desks is the router's actuator layer, not the
+  runner's. A cycle that cannot read its record, its journal,
+  or a board refuses and names the defect in the runner's log
+  and status file, and the latch advances only on a completed
+  evaluation. The shipped command against a deployment
+  directory remains the form for a deployment whose journal
+  and boards stand local to it; the house runner takes the
+  served form until the deployment's packages and the journal
+  host's own board access stand in the local form's terms.
 - **The board-state reconciler** (`signal board-reconcile`)
   maintains the boards' triage state itself, so it does not
   decay between audits: run on a cadence or woken on an
