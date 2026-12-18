@@ -37,7 +37,7 @@
   },
  {
     "path": "README.md",
-    "bytes": 16337,
+    "bytes": 16361,
     "raises": [
       {
         "from": 13434,
@@ -98,12 +98,18 @@
         "to": 16337,
         "reason": "README names the tenth distribution: the gameright-signal table row and the corrected count lines; docs index gains the signal entry",
         "issue": "#1022"
+      },
+      {
+        "from": 16337,
+        "to": 16361,
+        "reason": "The roadmap render grows its surfaces with the signaling pillar's section (issue #1182): ROADMAP.md carries P5's standing items and done list, the README progress block gains the pillar's line",
+        "issue": "#1182"
       }
     ]
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 23163,
+    "bytes": 35668,
     "raises": [
       {
         "from": null,
@@ -236,6 +242,12 @@
         "to": 23364,
         "reason": "ROADMAP.md re-rendered on the stored basis under the 0.3.3 renderer: its header line grew the file 23306 -> 23364 bytes; the growth is declared in this change so the landing regeneration re-derives against a current record",
         "issue": "#887"
+      },
+      {
+        "from": 23163,
+        "to": 35668,
+        "reason": "The roadmap render grows its surfaces with the signaling pillar's section (issue #1182): ROADMAP.md carries P5's standing items and done list, the README progress block gains the pillar's line",
+        "issue": "#1182"
       }
     ]
   },
@@ -1421,7 +1433,7 @@
   },
  {
     "component": "doors",
-    "bytes": 49946,
+    "bytes": 62475,
     "raises": [
       {
         "from": null,
@@ -1434,6 +1446,12 @@
         "to": 49991,
         "reason": "README names the tenth distribution: the gameright-signal table row and the corrected count lines; docs index gains the signal entry",
         "issue": "#1022"
+      },
+      {
+        "from": 49946,
+        "to": 62475,
+        "reason": "The roadmap render grows its surfaces with the signaling pillar's section (issue #1182): ROADMAP.md carries P5's standing items and done list, the README progress block gains the pillar's line",
+        "issue": "#1182"
       }
     ]
   },

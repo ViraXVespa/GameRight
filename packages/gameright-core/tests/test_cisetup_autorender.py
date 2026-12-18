@@ -77,19 +77,19 @@ class AutoRenderRenderTests(unittest.TestCase):
         self.assertIn("autorender/landing-cure", text)
         self.assertIn("restored by a merge", text)
 
-    def test_autorender_carries_the_workflows_permission(self):
+    def test_autorender_permissions_block_carries_no_workflows_scope(self):
         text = render_autorender_workflow("9.9.9")
-        # Issue #1185: the render's commit can carry the CI
-        # workflows themselves, and the identity the job
-        # carries may not create or update a workflow file on
-        # any branch without the workflows permission declared
-        # in this block — WDB's autorender died push-failed on
-        # exactly that refusal (GH013), and a retry after the
-        # Author granted workflows to the app failed
-        # identically, because the grant does not reach the
-        # scopes of the token the job itself carries.
-        self.assertIn("  workflows: write", text)
-        self.assertIn("workflows: write (issue #1185)", text)
+        # Issue #1193: `workflows` is not a scope the Actions
+        # permissions block accepts — a workflow file carrying
+        # it does not compile and no job ever starts (the
+        # declaration issue #1185 added killed this tree's own
+        # autorender on main, and a consumer's regenerated one,
+        # at startup with zero jobs). The block carries exactly
+        # the two scopes it can declare; the GH013 refusal on
+        # workflow-carrying commits is answered on the pushing
+        # identity, not in this block (issue #1185).
+        self.assertIn("permissions:\n  contents: write\n  pull-requests: write\n", text)
+        self.assertNotIn("workflows: write", text)
 
     def test_autorender_render_step_carries_the_gh_token(self):
         text = render_autorender_workflow("9.9.9")
