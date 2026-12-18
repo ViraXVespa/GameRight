@@ -66,7 +66,15 @@ rendered facts:
   own — under a label standing at the band's head, and the
   flyout names a grouped worker's door; under a deep fit
   the labels thin in the fit's order while the banding and
-  every place stand (issue #1162).
+  every place stand (issue #1162);
+- each band's group of workers arranges by the Author's
+  stacking law (issue #1177, her rendering): the drawn
+  rows for the group's count — 1 through 11, the taper
+  at 10 and the taper doubled at its last row at 11 —
+  every row centered on the column's axis, the workers
+  filling the drawn positions in reading order in their
+  standing order, the bands composing the groups above
+  and below; and the fit holds at the widest cluster;
 - livestream mode stands off by default and no control
   on the page can turn it on (her finding #1168); set by
   her route alone — the page opened with the `livestream`
@@ -207,6 +215,19 @@ def phase_shaped_feed() -> dict:
         _worker("GameRight", "w-gather", "GameRight#1103",
                 now - 1800, phase="gather"),
     ]
+    events.sort(key=lambda e: e["occurred_at"])
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
+def stack_shaped_feed(count: int) -> dict:
+    """One desk, `count` workers in one group (#1177): no
+    doors, no stated phases — one band, so the whole set
+    arranges by the stacking law for its count, in start
+    order."""
+    now = int(time.time())
+    events = [_worker("GameRight", f"w-stack-{i + 1}",
+                      f"GameRight#{3501 + i}", now - 3000 + i * 60)
+              for i in range(count)]
     events.sort(key=lambda e: e["occurred_at"])
     return {"events": events, "served_at": now, "viewers": 1}
 
@@ -719,6 +740,100 @@ class SignalingFitTests(unittest.TestCase):
               return document.getElementById('nodepanel').textContent;
             }""")
             self.assertNotIn("Door:", text)
+        finally:
+            page.close()
+
+    def _stack_rows(self, page) -> dict:
+        return page.evaluate("""() => {
+          const nodes = [...nodeById.values()];
+          const desk = nodes.find(n => n.kind === 'desk');
+          const workers = nodes.filter(n => n.kind === 'worker')
+            .map(n => ({ id: n.id, x: n.x, y: n.y }));
+          const rows = [];
+          for (const w of workers) {
+            const row = rows.find(r => Math.abs(r.y - w.y) < 2);
+            if (row) row.members.push(w); else rows.push({y: w.y, members: [w]});
+          }
+          rows.sort((a, b) => a.y - b.y);
+          for (const r of rows) r.members.sort((a, b) => a.x - b.x);
+          return {
+            axis: desk.x,
+            rows: rows.map(r => ({
+              size: r.members.length,
+              meanX: r.members.reduce((s, m) => s + m.x, 0) / r.members.length,
+              order: r.members.map(m => m.id)
+            })),
+            readingOrder: rows.flatMap(r => r.members.map(m => m.id))
+          };
+        }""")
+
+    def test_the_stacking_law_arranges_counts_as_drawn(self):
+        # Her rendering (#1177): the rows for each count,
+        # read off the drawing and measured — balanced rows
+        # at the drawn widths, the taper at 10, the taper
+        # with its last row doubled at 11, every row
+        # centered on the column's axis, the workers
+        # filling the drawn positions in reading order in
+        # their standing order.
+        table = {1: [1], 2: [1, 1], 3: [2, 1], 4: [2, 2],
+                 5: [2, 2, 1], 6: [2, 2, 2], 7: [3, 2, 2],
+                 8: [3, 3, 2], 9: [3, 3, 3], 10: [4, 3, 2, 1],
+                 11: [4, 3, 2, 2]}
+        for count, want in table.items():
+            holder = {"feed": stack_shaped_feed(count)}
+            page = self._open(holder)
+            try:
+                facts = self._stack_rows(page)
+                self.assertEqual(
+                    [r["size"] for r in facts["rows"]], want,
+                    f"count {count}")
+                for r in facts["rows"]:
+                    self.assertAlmostEqual(
+                        r["meanX"], facts["axis"], delta=1.5,
+                        msg=f"count {count} row of {r['size']}")
+                self.assertEqual(
+                    facts["readingOrder"],
+                    [f"worker:GameRight|w-stack-{i + 1}"
+                     for i in range(count)],
+                    f"count {count}")
+                if count == 11:
+                    fit = self._fit_facts(page)
+                    self.assertLessEqual(fit["scrollW"], fit["clientW"])
+                    self.assertLessEqual(fit["scrollH"], fit["clientH"])
+                    self.assertEqual(fit["outside"], 0)
+            finally:
+                page.close()
+
+    def test_the_stacking_composes_with_the_bands(self):
+        # The composition stands (#1177 with #1079/#1162):
+        # the phase bands decide the groups and their
+        # order — gather above prove, however late each
+        # started — and the law arranges each group in its
+        # place: the two gathers (the stated one and the
+        # silent one, derived gather) as the pair [1,1] on
+        # the axis, the prove worker alone below them.
+        holder = {"feed": phase_shaped_feed()}
+        page = self._open(holder)
+        try:
+            facts = page.evaluate("""() => {
+              const nodes = [...nodeById.values()];
+              const desk = nodes.find(n => n.kind === 'desk');
+              const at = id => nodes.find(
+                n => n.kind === 'worker' && n.id.endsWith(id));
+              const pick = id => { const n = at(id);
+                return { x: n.x, y: n.y }; };
+              return { axis: desk.x, silent: pick('w-silent'),
+                gather: pick('w-gather'), prove: pick('w-prove') };
+            }""")
+            self.assertLess(facts["silent"]["y"], facts["prove"]["y"])
+            self.assertLess(facts["gather"]["y"], facts["prove"]["y"])
+            self.assertLess(facts["silent"]["y"], facts["gather"]["y"])
+            self.assertAlmostEqual(facts["silent"]["x"],
+                                   facts["axis"], delta=1.5)
+            self.assertAlmostEqual(facts["gather"]["x"],
+                                   facts["axis"], delta=1.5)
+            self.assertAlmostEqual(facts["prove"]["x"],
+                                   facts["axis"], delta=1.5)
         finally:
             page.close()
 

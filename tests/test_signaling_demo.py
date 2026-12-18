@@ -110,6 +110,16 @@ an export. These tests pin the promises the page now makes:
   the horizontal fan and, before it, the spine's single
   column (her original complaint was never the vertical
   stacking; it was every worker in one column);
+- within a column, each band's group of workers arranges
+  by her stacking law (#1177, her rendering of
+  2026-12-18): the drawing's rows for the group's count
+  — balanced rows at the drawn widths, the taper at 10
+  and the taper doubled at its last row at 11 — each row
+  centered on the column's axis, the workers filling the
+  drawn positions in reading order in their standing
+  order; the composition (door, then phase, slots
+  within) governs membership and order, the law governs
+  arrangement, and neither overrides the other;
 - a worker carries its associated PRs and their CI (her
   direction, 2026-12-17): the PRs the journal's GitHub
   movement ties to the worker's work in hand, each with its
@@ -951,6 +961,28 @@ class SignalingPageTests(unittest.TestCase):
             '<div class="legend"', 1)[0]
         self.assertLess(panel.index('id="strip"'),
                         panel.index('id="figstrip"'))
+
+    def test_the_stacking_law_arranges_each_group(self):
+        # Her rendering (#1177, 2026-12-18: "Here's a vague
+        # rendering of how the workers should stack
+        # depending on their count"): a group of workers —
+        # one band of the standing composition, door first
+        # then phase — arranges in its place by the
+        # drawing's rows for its count, each row centered
+        # on the column's axis. The composition decides who
+        # stands in which group and in what order; the law
+        # arranges them there, and neither overrides the
+        # other. The drawn table stands in the page: the
+        # taper at 10, the taper with its last row doubled
+        # at 11, the pair at 2, balanced rows between.
+        page = self._page()
+        self.assertIn("function stackRowsFor", page)
+        self.assertIn("if (count === 10) return [4, 3, 2, 1];", page)
+        self.assertIn("if (count === 11) return [4, 3, 2, 2];", page)
+        self.assertIn("if (count === 2) return [1, 1];", page)
+        self.assertIn("nd.stackCell = en.stackCell;", page)
+        self.assertIn("(c - (width - 1) / 2) * STACK_STEP", page)
+        self.assertIn("p.stackCell === c.stackCell &&", page)
 
     def test_orientation_is_columns(self):
         # Her clarification (#951, 2026-12-17: "Workers...

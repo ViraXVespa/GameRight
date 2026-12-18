@@ -180,6 +180,40 @@ ungrouped, as they did before the supply: the groupings
 stand proven on specimens, and draw live when the journal
 carries doors.
 
+Within a column, each group of workers — one band of the
+composition above, an empty slot standing in its band as
+an entry among the workers — arranges by the Author's
+**stacking law** (#1177, her rendering of 2026-12-18:
+"Here's a vague rendering of how the workers should
+stack depending on their count"). The law governs the
+arrangement inside a group, never its membership or its
+order: the composition decides who stands in which group
+and in what order within it, and the workers fill the
+group's drawn positions in reading order — top row
+first, left to right — in that standing order. The rows
+for a count stand as drawn, and as measured off the
+drawing by the batch seat (the measurements stand on the
+issue's face): 1 → [1]; 2 → [1,1]; then balanced rows at
+the drawn widths — width 2 through 6, width 3 for 7–9,
+rows descending and differing by at most one — giving
+[2,1], [2,2], [2,2,1], [2,2,2], [3,2,2], [3,3,2],
+[3,3,3]; at 10 the taper [4,3,2,1]; at 11 the taper with
+its last row doubled, [4,3,2,2]. Every row is centered
+on the column's axis — the drawing's horizontal law,
+exact under measurement — stepping across by the page's
+slot measure and down by its worker pitch. Counts past
+11 extend provisionally, as recorded on the issue's
+face with the question routed to the Author: the width
+steps up as the families grow, rows balanced descending
+as in the 7–9 family. A door band's label stands at its
+first group's head, centered on the column's axis. The
+GPU branch is not a worker group — its tenant and staged
+jobs are the queue's own chain of circles, not worker
+triangles — and keeps its form. The stacking stands
+inside the fit's law as the banding does: the tree
+scales whole, in both states of the tiles' subpanel,
+and an arrangement is a place, standing at every scale.
+
 The board's **current-work view** (#1081, the Author's
 direction: "There's no way to view what's currently being
 worked on. That should fit in those panels as well")
@@ -270,7 +304,10 @@ its state** — the webhooks, the queue, runtime and
 activity pollers, the script reader, the staffing
 runner, the emit route, the safety pass, and the
 supervision acts, and under the Postgres backend each
-NOTIFY channel and LISTEN subscription. This build
+NOTIFY channel and LISTEN subscription. Where the
+view stands a desk's workers, they stack under the
+page's stacking law (#1177), as every worker group on
+the page does. This build
 names the place and the form only; the trigger supply
 and the panel's data path are #1173's own act, and no
 placeholder stands on the page for them in the

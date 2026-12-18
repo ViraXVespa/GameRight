@@ -2517,6 +2517,43 @@ const ROOT_DROP = 92, DESK_DROP = 100, ROW_PITCH = 46,
 // it stands at every scale, and only the label's text
 // thins in the fit's order (detailFor).
 const DOOR_LABEL_DROP = 18;
+// The stacking law (#1177, the Author's rendering of
+// 2026-12-18 — eleven panels, counts 1–11, measured off
+// the drawing by the batch seat and recorded on the
+// issue's face): how a group of workers arranges in its
+// place. A group is one band of the standing composition
+// (door first, then phase — the banded sequence slotify
+// deals): the law governs the arrangement inside the
+// group, never its membership or its order, which the
+// composition states. The rows for a count, top-down:
+// balanced rows at the drawn widths for 3–9 (width 2
+// through 6, width 3 for 7–9 — rows descending, differing
+// by at most one), the taper at 10 and the taper with
+// its last row doubled at 11, both standing as drawn.
+// Every row is centered on the column's axis — the
+// drawing's horizontal law, exact under measurement.
+// Counts past 11 extend provisionally (named on the
+// issue's face, a question routed with the measurements):
+// the width steps up as the families grow, rows balanced
+// descending as in the 7–9 family. A group steps across
+// by the page's slot measure and down by its worker pitch.
+const STACK_STEP = SLOT_W;
+function stackRowsFor(count) {
+  if (count <= 1) return [1];
+  if (count === 2) return [1, 1];
+  if (count <= 9) {
+    const w = count <= 6 ? 2 : 3;
+    const r = Math.ceil(count / w);
+    const base = Math.floor(count / r), big = count % r;
+    return Array.from({ length: r }, (_, i) => base + (i < big ? 1 : 0));
+  }
+  if (count === 10) return [4, 3, 2, 1];
+  if (count === 11) return [4, 3, 2, 2];
+  const w = Math.max(4, Math.ceil(count / 4));
+  const r = Math.ceil(count / w);
+  const base = Math.floor(count / r), big = count % r;
+  return Array.from({ length: r }, (_, i) => base + (i < big ? 1 : 0));
+}
 // The layout is d3-hierarchy's tidy tree — the established
 // library, vendored and pinned in-tree (tools/vendor/
 // d3-hierarchy-3.0.1.min.js, inlined by the generator; no CDN,
@@ -2545,6 +2582,18 @@ const DOOR_LABEL_DROP = 18;
 // depth being a stack, not a level. Links are drawn along
 // the chain — the nearest standing ancestor — so a column
 // reads as one line of work hanging from its desk.
+//
+// Within the column, a band's workers arrange by the
+// stacking law (#1177, the Author's rendering): the
+// banded sequence's groups take the drawing's rows for
+// their count, centered on the column's axis — the chain
+// still threads them in their standing order, its links
+// stepping through the arrangement, and the pitch walk
+// drops nothing within a row and one pitch into the next
+// row or group. The law arranges; the composition
+// (door, then phase, slots within) decides who stands in
+// which group and in what order — neither overrides the
+// other.
 //
 // The room policy is the fit (#951, the Author's finding of
 // 2026-12-17: "You had to scroll to see this but somehow
@@ -2680,8 +2729,40 @@ function layoutTree(root) {
         if (door && door !== prevDoor) en.node.doorHead = true;
         prevDoor = door;
       }
-      const seq = entries.map(en => en.node ||
-        { placeholder: true, kind: "slot", children: [] });
+      // The stacking (#1177): the banded sequence's groups
+      // — a maximal run of one band, empty slots standing
+      // in their band as entries among the workers — take
+      // the drawing's arrangement for their count. Each
+      // entry is annotated with its group (its band), its
+      // row and column in the group's rows, and its offset
+      // from the column's axis: the row centered on the
+      // axis, positions filled in reading order in the
+      // sequence's standing order. The arrangement is a
+      // place, like the banding: it stands at every scale.
+      for (let i = 0; i < entries.length;) {
+        let j = i;
+        while (j < entries.length &&
+            entries[j].band === entries[i].band) j++;
+        const rows = stackRowsFor(j - i);
+        let k = i;
+        rows.forEach((width, r) => {
+          for (let c = 0; c < width; c++, k++) {
+            entries[k].stackCell = entries[i].band;
+            entries[k].stackRow = r;
+            entries[k].stackDx =
+              (c - (width - 1) / 2) * STACK_STEP;
+          }
+        });
+        i = j;
+      }
+      const seq = entries.map(en => {
+        const nd = en.node ||
+          { placeholder: true, kind: "slot", children: [] };
+        nd.stackCell = en.stackCell;
+        nd.stackRow = en.stackRow;
+        nd.stackDx = en.stackDx;
+        return nd;
+      });
       let placed = false;
       const next = [];
       for (const c of n.children) {
@@ -2752,8 +2833,16 @@ function layoutTree(root) {
       c.nodes.push(h);
       const n = h.data.data;
       if (!n.placeholder) {
-        c.l = Math.max(c.l, leftExt(n));
-        c.r = Math.max(c.r, rightExt(n));
+        const dx = n.stackDx || 0;
+        c.l = Math.max(c.l, leftExt(n) - dx);
+        c.r = Math.max(c.r, rightExt(n) + dx);
+        if (n.doorHead) {
+          // The band's label stands centered on the
+          // column's axis, not on its head's offset place.
+          const half = doorLabelHalf(n);
+          c.l = Math.max(c.l, half);
+          c.r = Math.max(c.r, half);
+        }
       }
     });
     const ordered = [...cols.values()]
@@ -2783,8 +2872,9 @@ function layoutTree(root) {
   const edges = [];
   (function place(h, y, realParent) {
     const n = h.data.data;
-    n.x = h.x;
+    n.x = h.x + (n.stackDx || 0);
     n.y = y;
+    if (n.doorHead) n.doorLabelX = h.x;
     let src = realParent;
     if (!n.placeholder) {
       if (realParent) edges.push([realParent, n]);
@@ -2806,10 +2896,20 @@ function layoutTree(root) {
     if (n.placeholder) return;
     rawL = Math.min(rawL, n.x - leftExt(n));
     rawR = Math.max(rawR, n.x + rightExt(n));
+    if (n.doorHead && n.doorLabelX !== undefined) {
+      const half = doorLabelHalf(n);
+      rawL = Math.min(rawL, n.doorLabelX - half);
+      rawR = Math.max(rawR, n.doorLabelX + half);
+    }
     rawB = Math.max(rawB, n.y + bottomExt(n));
   });
   const shift = SIDE_PAD - rawL;
-  laid.each(h => { h.data.data.x += shift; });
+  laid.each(h => {
+    h.data.data.x += shift;
+    if (h.data.data.doorLabelX !== undefined) {
+      h.data.data.doorLabelX += shift;
+    }
+  });
   const width = rawR - rawL + SIDE_PAD * 2;
   const height = rawB + 8;
   return { width, height, edges };
@@ -2827,6 +2927,14 @@ function chainDrop(p, c) {
       p.kind === "gpu-rest") drop = GPU_TENANT_DROP;
   else if (p.kind === "gpu-staged") drop = GPU_ROW_PITCH;
   else drop = ROW_PITCH;
+  if (p.stackCell !== undefined && c.stackCell !== undefined) {
+    // Both ends stand in a worker sequence's stacking
+    // (#1177): the drop is the arrangement's — nothing
+    // within a row of a group, one pitch into the next
+    // row or the next group.
+    drop = (p.stackCell === c.stackCell &&
+      p.stackRow === c.stackRow) ? 0 : ROW_PITCH;
+  }
   if (c.doorHead) drop += DOOR_LABEL_DROP;
   return drop;
 }
@@ -2856,7 +2964,10 @@ function leftExt(n) {
   if (n.kind === "desk") return deskHalf(n);
   if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
       n.kind === "gpu-rest" || n.kind === "gpu-held") return 62;
-  if (n.kind === "worker") return Math.max(21, doorLabelHalf(n));
+  // A worker's own left reach is its halo; a door band's
+  // label stands on the column's axis, and both extent
+  // passes account it there (separateColumns, and the
+  // placed extent in layoutTree), not at the head's place.
   return 21;
 }
 function rightExt(n) {
@@ -2865,8 +2976,7 @@ function rightExt(n) {
     return 23 + (n.label ? n.label.length * 7.4 : 0);
   }
   if (n.kind === "worker") {
-    return Math.max(19 + Math.min((n.tagText || "").length, 22) * 5.8,
-      doorLabelHalf(n));
+    return 19 + Math.min((n.tagText || "").length, 22) * 5.8;
   }
   if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
       n.kind === "gpu-rest" || n.kind === "gpu-held") return 62;
@@ -3136,9 +3246,10 @@ function nodeGroup(n) {
     // it names is a place, and stands at every scale.
     if (fitDetail.doorLabels) {
       const lines = doorLabelLines(n);
+      const labelX = n.doorLabelX !== undefined ? n.doorLabelX : n.x;
       lines.forEach((ln, i) => {
         const t = svgEl("text", { "class": "tlabel doorlabel",
-          x: n.x, y: n.y - 24 - (lines.length - 1 - i) * 13 });
+          x: labelX, y: n.y - 24 - (lines.length - 1 - i) * 13 });
         t.textContent = ln;
         g.appendChild(t);
       });
