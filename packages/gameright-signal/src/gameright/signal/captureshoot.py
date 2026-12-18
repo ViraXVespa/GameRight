@@ -237,18 +237,40 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
                         "the panel's triggers section "
                         "holds no card, so the trigger "
                         "views cannot be taken.")
-                cards = page.locator("#triggerslot .trigger")
+                # The page re-renders its sections on its
+                # poll, snapshot or not, and a re-render
+                # detaches the node under a capture in
+                # flight — so a card's capture re-resolves
+                # and retries, three attempts in all; the
+                # census order, not the node, is the
+                # capture's identity.
                 for i, name in enumerate(names):
-                    page.evaluate(
-                        "i => document.querySelectorAll("
-                        "'#triggerslot .trigger')[i]"
-                        ".scrollIntoView({block: 'center'})",
-                        i)
-                    page.wait_for_timeout(200)
                     view = (f"trigger-{i + 1:02d}-"
                             f"{slugify(name)}")
                     dest = staging / f"{view}.png"
-                    cards.nth(i).screenshot(path=str(dest))
+                    for attempt in range(3):
+                        try:
+                            page.evaluate(
+                                "i => document."
+                                "querySelectorAll("
+                                "'#triggerslot .trigger')[i]"
+                                ".scrollIntoView("
+                                "{block: 'center'})", i)
+                            page.wait_for_timeout(200)
+                            page.locator(
+                                "#triggerslot .trigger"
+                            ).nth(i).screenshot(
+                                path=str(dest))
+                            break
+                        except Exception:
+                            if attempt == 2:
+                                raise ShootError(
+                                    "a trigger card's "
+                                    "capture would not "
+                                    "stand through the "
+                                    "page's re-renders: "
+                                    f"{name}.")
+                            page.wait_for_timeout(300)
                     rows.append({
                         "view": view, "file": dest.name,
                         "bytes": dest.stat().st_size,
