@@ -60,16 +60,18 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from . import skillplace
+from . import memberplace, skillplace
 from .agentroutes import PRESETS, RouteError
 from .found import Found, _clip, _missing_root, read_routes
 from .routedecl import Profile, Route, declared_routes
 from .routestanding import (
     _frame_head,
     _leftover_line,
+    _member_leftover_line,
     _placement_leftover_line,
     _route_lines,
     _standing_leftovers,
+    _standing_member_leftovers,
     _standing_placement_leftovers,
 )
 from .skillplace import PlacementError
@@ -147,7 +149,8 @@ def check_route_drift(root) -> Found:
     if not declared and not profiles:
         leftovers = _standing_leftovers(root_path, {})
         placement_leftovers = _standing_placement_leftovers(root_path, {})
-        if not leftovers and not placement_leftovers:
+        member_leftovers = _standing_member_leftovers(root_path, {})
+        if not leftovers and not placement_leftovers and not member_leftovers:
             if data is None:
                 statement = (
                     "This tree has no design/routes.yaml, so it "
@@ -178,13 +181,19 @@ def check_route_drift(root) -> Found:
             lines.append(_leftover_line(rel, profile))
         for rel, profile in placement_leftovers:
             lines.append(_placement_leftover_line(rel, profile))
+        for rel, profile in member_leftovers:
+            lines.append(_member_leftover_line(rel, profile))
         return Found(
             lines=lines,
             status="FAIL",
             fields={
                 "declared": False, "routes": 0, "profiles": 0,
                 "current": 0, "drifted": 0, "missing": 0,
-                "leftover": len(leftovers) + len(placement_leftovers),
+                "leftover": (
+                    len(leftovers)
+                    + len(placement_leftovers)
+                    + len(member_leftovers)
+                ),
                 "error": "route-surface-leftover",
             },
         )
@@ -198,6 +207,7 @@ def check_route_drift(root) -> Found:
     try:
         expected: dict[str, str] = dict(_route_files(plan))
         origins = skillplace.placement_origins(profiles)
+        member_origins = memberplace.member_placement_origins(profiles)
     except (SkillError, PlacementError) as exc:
         return Found(
             lines=[
@@ -226,6 +236,10 @@ def check_route_drift(root) -> Found:
     for rel, (profile_name, skill_name) in origins.items():
         why[rel] = (
             f"the {profile_name} profile's placed skill {skill_name}"
+        )
+    for rel, (profile_name, member_label) in member_origins.items():
+        why[rel] = (
+            f"the {profile_name} profile's placed {member_label}"
         )
     if plan.cloud:
         expected[REFACTORER_REL] = _refactorer_doc()
@@ -390,6 +404,10 @@ def check_route_drift(root) -> Found:
 
     for rel, profile in _standing_placement_leftovers(root_path, expected):
         lines.append(_placement_leftover_line(rel, profile))
+        record("leftover", "route-surface-leftover")
+
+    for rel, profile in _standing_member_leftovers(root_path, expected):
+        lines.append(_member_leftover_line(rel, profile))
         record("leftover", "route-surface-leftover")
 
     fields: dict = {

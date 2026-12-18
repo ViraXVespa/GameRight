@@ -51,6 +51,24 @@ forms); a step both disabled and replaced; a step the
 member does not have; an empty replacement; a member that
 is not bundled; a second Route line or a second block for
 one member; a block for a skill the pack does not list.
+
+Typed members (issue #1003): a member carries a type —
+skill, hook, agent or mcp — and a type stands in the
+grammar only with its denomination written (docs/
+skills.md, *Typed members*). The header's ``Members:``
+line names the skill members; three further lines name
+the typed members — ``Hooks:``, ``Agents:``, ``Mcp:`` —
+each comma-separated, in load order. A name stands on
+exactly one membership line: a member has one type. The
+artefact stores are ``gameright.core.memberstore``; the
+cross-file check for typed members is
+``check_typed_members`` below. The configuration forms
+split by anatomy: membership, placement and whole-member
+Disable (``Disable: all``, which stands alone in its
+block) are type-general; the step-shaped forms — Route,
+Disable by step, Replace — are a skill's anatomy and
+refuse, in plain words, when a block addresses one to a
+hook, agent or mcp member.
 """
 from __future__ import annotations
 
@@ -60,7 +78,10 @@ from importlib import resources
 
 from gameright.core.skills import ROUTES, Skill, SkillError, resolve_form
 
-_HEADER_KEYS = ("Pack", "Version", "Summary", "Members")
+_HEADER_KEYS = ("Pack", "Version", "Summary", "Members", "Hooks", "Agents", "Mcp")
+_REQUIRED_HEADER_KEYS = ("Pack", "Version", "Summary", "Members")
+_TYPED_HEADER_KEYS = {"Hooks": "hook", "Agents": "agent", "Mcp": "mcp"}
+MEMBER_TYPES = ("skill", "hook", "agent", "mcp")
 _SKILL_HEADER_KEYS = ("Skill", "Version", "Applies when", "Summary", "Routes")
 _DIRECTIVE_LINE = re.compile(r"^(Member|Route|Disable|Replace):\s*(.*)$")
 _STEP_LINE = re.compile(r"^(\d+)\.\s")
@@ -73,10 +94,13 @@ class MemberConfig:
     route: str | None = None
     disabled: tuple[int, ...] = ()
     replaced: tuple[tuple[int, str], ...] = ()
+    whole_disabled: bool = False
 
     @property
     def modifies(self) -> bool:
-        return bool(self.route or self.disabled or self.replaced)
+        return bool(
+            self.route or self.disabled or self.replaced or self.whole_disabled
+        )
 
 
 @dataclass(frozen=True)
@@ -87,6 +111,22 @@ class Pack:
     members: tuple[str, ...]
     configs: dict[str, MemberConfig] = field(default_factory=dict)
     text: str = ""
+    typed_members: tuple[tuple[str, str], ...] = ()
+
+    def member_type(self, name: str) -> str | None:
+        """A member's type, or None when the pack does not
+        list the name as a member of any type."""
+        if name in self.members:
+            return "skill"
+        for member_type, member_name in self.typed_members:
+            if member_name == name:
+                return member_type
+        return None
+
+    def all_member_names(self) -> tuple[str, ...]:
+        """Every member's name: the skill members in load
+        order, then the typed members in declaration order."""
+        return self.members + tuple(name for _type, name in self.typed_members)
 
 
 def _fail(stem: str, why: str) -> SkillError:
@@ -104,6 +144,37 @@ def _parse_members(value: str, stem: str) -> tuple[str, ...]:
     if len(set(members)) != len(members):
         raise _fail(stem, "the Members line names a skill twice")
     return members
+
+
+def _parse_typed_line(
+    value: str, stem: str, line_key: str, member_type: str
+) -> tuple[str, ...]:
+    names = tuple(part.strip() for part in value.split(","))
+    if any(not name for name in names):
+        raise _fail(
+            stem,
+            f"the {line_key} line names an empty entry — name the "
+            f"member {member_type}s, comma-separated, in load order",
+        )
+    if len(set(names)) != len(names):
+        raise _fail(stem, f"the {line_key} line names a {member_type} twice")
+    return names
+
+
+def _step_form_refusal(stem: str, member: str, member_type: str, form: str) -> SkillError:
+    """The plain-words refusal of a step-shaped form addressed
+    to a non-skill member: the forms are a skill's anatomy."""
+    article = "an" if member_type == "agent" else "a"
+    return _fail(
+        stem,
+        f"member {member!r} is {article} {member_type} member — "
+        f"{form} is one of the step-shaped forms (Route, Disable "
+        "by step, Replace), which are a skill's anatomy and stay "
+        f"skills-only; a {member_type} member takes membership, "
+        "placement and whole-member Disable (Disable: all). A "
+        f"{member_type} has no steps, and the grammar will not "
+        "pretend one",
+    )
 
 
 def _parse_steps(value: str, stem: str, member: str) -> tuple[int, ...]:
@@ -148,7 +219,7 @@ def parse_pack(text: str, stem: str) -> Pack:
             break
         header[key.strip()] = value.strip()
         index += 1
-    missing = [key for key in _HEADER_KEYS if not header.get(key)]
+    missing = [key for key in _REQUIRED_HEADER_KEYS if not header.get(key)]
     if missing:
         raise _fail(
             stem,
@@ -168,10 +239,29 @@ def parse_pack(text: str, stem: str) -> Pack:
             stem, f"Version must be an integer, got {header['Version']!r}"
         ) from None
     members = _parse_members(header["Members"], stem)
+    typed_members: list[tuple[str, str]] = []
+    member_types: dict[str, str] = {name: "skill" for name in members}
+    for line_key, member_type in _TYPED_HEADER_KEYS.items():
+        if not header.get(line_key):
+            continue
+        for name in _parse_typed_line(header[line_key], stem, line_key, member_type):
+            if name in member_types:
+                raise _fail(
+                    stem,
+                    f"{name!r} is named as both a "
+                    f"{member_types[name]} member and a {member_type} "
+                    "member — a member has one type, and its name "
+                    "stands on exactly one membership line",
+                )
+            member_types[name] = member_type
+            typed_members.append((member_type, name))
     configs: dict[str, MemberConfig] = {}
     member: str | None = None
+    member_kind: str | None = None
     route: str | None = None
     disabled: tuple[int, ...] = ()
+    whole_disabled = False
+    disable_seen = False
     replaced: list[tuple[int, str]] = []
     seen: set[str] = set()
     capture: list[str] | None = None
@@ -195,12 +285,21 @@ def parse_pack(text: str, stem: str) -> Pack:
         if member is None:
             return
         close_replace()
-        if route is None and not disabled and not replaced:
+        if route is None and not disabled and not replaced and not whole_disabled:
             raise _fail(
                 stem,
                 f"member {member!r}: the block names no directive — a "
                 "block exists to configure its member; omit it for a "
                 "member that loads unmodified",
+            )
+        if whole_disabled and (route is not None or disabled or replaced):
+            raise _fail(
+                stem,
+                f"member {member!r}: the block disables the member "
+                "whole (Disable: all) and also carries another "
+                "directive — a member out of service whole is not "
+                "also re-formed in part; Disable: all stands alone "
+                "in its block",
             )
         both = sorted(set(disabled) & {step for step, _ in replaced})
         if both:
@@ -210,7 +309,9 @@ def parse_pack(text: str, stem: str) -> Pack:
                 "and replaced — a step is out of service or carries "
                 "new text, never both",
             )
-        configs[member] = MemberConfig(route, disabled, tuple(replaced))
+        configs[member] = MemberConfig(
+            route, disabled, tuple(replaced), whole_disabled
+        )
 
     for line in lines[index:]:
         match = _DIRECTIVE_LINE.match(line)
@@ -231,13 +332,17 @@ def parse_pack(text: str, stem: str) -> Pack:
             close_block()
             member = value
             route, disabled, replaced = None, (), []
-            if member not in members:
+            whole_disabled = False
+            disable_seen = False
+            if member not in member_types:
                 raise _fail(
                     stem,
                     f"a block configures {member!r}, which the pack "
                     "does not list as a member — a block stands only "
-                    "for a member named on the Members line",
+                    "for a member named on one of the pack's "
+                    "membership lines (Members, Hooks, Agents, Mcp)",
                 )
+            member_kind = member_types[member]
             if member in seen:
                 raise _fail(
                     stem,
@@ -254,6 +359,8 @@ def parse_pack(text: str, stem: str) -> Pack:
             )
         close_replace()
         if key == "Route":
+            if member_kind != "skill":
+                raise _step_form_refusal(stem, member, member_kind or "", "Route")
             if route is not None:
                 raise _fail(
                     stem,
@@ -269,14 +376,25 @@ def parse_pack(text: str, stem: str) -> Pack:
                 )
             route = value
         elif key == "Disable":
-            if disabled:
+            if disable_seen:
                 raise _fail(
                     stem,
                     f"member {member!r}: two Disable lines — name the "
-                    "steps to disable on one line, comma-separated",
+                    "steps to disable on one line, comma-separated, "
+                    "or Disable: all alone",
                 )
-            disabled = _parse_steps(value, stem, member)
+            disable_seen = True
+            if value == "all":
+                whole_disabled = True
+            elif member_kind != "skill":
+                raise _step_form_refusal(
+                    stem, member, member_kind or "", "Disable by step"
+                )
+            else:
+                disabled = _parse_steps(value, stem, member)
         else:  # Replace
+            if member_kind != "skill":
+                raise _step_form_refusal(stem, member, member_kind or "", "Replace")
             try:
                 step = int(value)
             except ValueError:
@@ -300,7 +418,15 @@ def parse_pack(text: str, stem: str) -> Pack:
             capture = []
             capture_step = step
     close_block()
-    return Pack(stem, version, header["Summary"], members, configs, text)
+    return Pack(
+        stem,
+        version,
+        header["Summary"],
+        members,
+        configs,
+        text,
+        typed_members=tuple(typed_members),
+    )
 
 
 def _pack_entries() -> list:
@@ -370,6 +496,12 @@ def check_packs(
                     + ", ".join(sorted(by_name) or ["none"]),
                 )
         for member, config in sorted(pack.configs.items()):
+            if member not in pack.members:
+                # A typed member's configuration: the only form
+                # that reaches it is whole-member Disable, which
+                # the grammar itself governs — there is no form
+                # or step set here to check it against.
+                continue
             base = by_name[member]
             if config.route is not None and config.route not in base.routes:
                 raise _fail(
@@ -391,10 +523,35 @@ def check_packs(
                     )
 
 
+def check_typed_members(packs: list[Pack], artefacts: list) -> None:
+    """The typed half of the pack convention's cross-file
+    laws, or SkillError: every typed member a pack names is
+    a bundled artefact of its type (the stores are
+    ``gameright.core.memberstore``'s; ``artefacts`` is its
+    enumerated list)."""
+    by_type: dict[str, dict[str, object]] = {}
+    for artefact in artefacts:
+        by_type.setdefault(artefact.type, {})[artefact.name] = artefact
+    for pack in packs:
+        for member_type, name in pack.typed_members:
+            store = by_type.get(member_type, {})
+            if name not in store:
+                raise _fail(
+                    pack.name,
+                    f"member {name!r} is not a bundled {member_type} "
+                    f"— a pack's {member_type} members are the "
+                    f"bundled {member_type} store's own artefacts; "
+                    f"the bundled {member_type}s are: "
+                    + ", ".join(sorted(store) or ["none"]),
+                )
+
+
 def config_words(config: MemberConfig | None) -> list[str]:
     """A configuration's modifications, in words, denomination order."""
     if config is None or not config.modifies:
         return []
+    if config.whole_disabled:
+        return ["member disabled"]
     words = []
     if config.route:
         words.append(f"route {config.route}")

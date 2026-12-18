@@ -104,6 +104,7 @@ EXAMPLE_PROFILES: dict[str, dict] = {
             ),
         },
         "skills": {"dir": ".claude/skills"},
+        "agents": {"dir": ".claude/agents"},
         "allow": [
             "the same-system work the task names",
             "running the project's own tools and checks",
@@ -156,6 +157,7 @@ EXAMPLE_PROFILES: dict[str, dict] = {
             "starts from the user's first message"
         ),
         "skills": {"dir": ".opencode/skills"},
+        "agents": {"dir": ".opencode/agents"},
         "addendum": (
             "When using write or edit tools, always write the "
             "complete file content: never omit any section, function "

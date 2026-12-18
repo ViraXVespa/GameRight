@@ -845,7 +845,7 @@
   },
  {
     "path": "docs/skills.md",
-    "bytes": 39333,
+    "bytes": 44288,
     "raises": [
       {
         "from": null,
@@ -1048,8 +1048,14 @@
       {
         "from": 38697,
         "to": 39333,
-        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the posture landings (#948, #949, #950, #962): docs/skills.md's Where-skills-live section gains the placement account — the starter rendering the bundled skills into each profile's native skill location, doc skills standing as the print form",
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the posture landings (#948, #949, #950, #962): docs/skills.md's Where-skills-live section gains the placement account \u2014 the starter rendering the bundled skills into each profile's native skill location, doc skills standing as the print form",
         "issue": "#947"
+      },
+      {
+        "from": 39333,
+        "to": 44288,
+        "reason": "issue #1003: the typed-members denomination in docs/skills.md \u2014 the per-type denominations (artefact, placement, accounting) and the anatomy split of the configuration forms",
+        "issue": "#1003"
       }
     ]
   },
@@ -1313,7 +1319,7 @@
   },
  {
     "component": "guides",
-    "bytes": 673927,
+    "bytes": 678882,
     "raises": [
       {
         "from": null,
@@ -1479,8 +1485,14 @@
       },
       {
         "from": 671006,
-        "to": 673927,
-        "reason": "Issue #998: the guides component grows by docs/core.md's declared MCP providers section; the figure composed on the merged tree over #999's raise",
+        "to": 675961,
+        "reason": "issue #1003: the typed-members denomination in docs/skills.md \u2014 the per-type denominations (artefact, placement, accounting) and the anatomy split of the configuration forms",
+        "issue": "#1003"
+      },
+      {
+        "from": 675961,
+        "to": 678882,
+        "reason": "Issue #998: the guides component grows by docs/core.md's declared MCP providers section; the figure composed on the merged tree over #1003's raise",
         "issue": "#998"
       }
     ]
