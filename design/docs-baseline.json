@@ -1379,7 +1379,7 @@
   },
  {
     "component": "guides",
-    "bytes": 698182,
+    "bytes": 699901,
     "raises": [
       {
         "from": null,
@@ -1614,6 +1614,12 @@
         "to": 698182,
         "reason": "the read-only classification passage in the posture section: the three classes, where the record stands, the dispatch gate, and the completeness read (issue #1123)",
         "issue": "#1123"
+      },
+      {
+        "from": 698182,
+        "to": 699901,
+        "reason": "the GUIP phase step (issue #1079): the phase denomination in the signal manual \u2014 the field, the stated and derived reads, the distance and motion the board reads from it",
+        "issue": "#1079"
       }
     ]
   },
