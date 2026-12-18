@@ -189,7 +189,7 @@ from . import (
     skillplace,
 )
 from .agentroutes import PRESETS, RouteError
-from .found import Found, _missing_root, _rel, _root, _tree_root_from, read_routes
+from .found import Found, _missing_root, _rel, _root, _tree_root_from, github_stand_down, read_routes
 from .registry import load_registry
 from .routedecl import Profile, Route, declared_routes
 from .skillplace import PlacementError
@@ -3366,17 +3366,59 @@ def build_starter(root, *, topic: str = "first-topic",
         )
 
     # ---- CI at lay-down (the #141 lesson) ------------------------------
-    ci = cisetup.build_ci(
-        root_path, force=force, auto_render=True,
-        first_recording=platform_first_recording,
+    # The posture (issue #1124): the generation phase takes
+    # the behaviour `setup ci` itself takes — under the
+    # local-git and none postures the CI render stands down
+    # by name, through the same stand-down the command's
+    # handler consults (same surface, same sentence), so a
+    # lay-down on such a tree writes no GitHub-shaped
+    # workflow files behind the posture's back. The block
+    # on disk carries this run's effective posture by now:
+    # the authored write and the block-keeping act above
+    # both precede generation. Workflow files of the
+    # generator's family already standing (an earlier
+    # github-posture run rendered them) are left standing —
+    # named, never compared or removed: the posture governs
+    # what this run renders, and #944's discipline reaches
+    # no further (the denomination stands on issue #1124).
+    ci_down = github_stand_down(
+        root_path, "The CI setup", cisetup.CI_STAND_DOWN_DISABLES,
     )
-    lines += [f"ci: {line}" for line in ci.lines]
-    if ci.status == "FAIL":
+    if ci_down is not None and ci_down.status == "FAIL":
         return Found(
-            lines=lines,
+            lines=lines + [f"ci: {line}" for line in ci_down.lines],
             status="FAIL",
-            fields={**fields, "error": ci.fields.get("error", "ci-failed")},
+            fields={**fields, "error": "posture-unreadable"},
         )
+    if ci_down is not None:
+        lines += [f"ci: {line}" for line in ci_down.lines]
+        fields["ci_stood_down"] = True
+        ci_left_standing = [
+            rel for rel in cisetup.CI_WORKFLOW_RELS
+            if (root_path / rel).is_file()
+        ]
+        for rel in ci_left_standing:
+            lines.append(
+                f"ci: left standing: {rel} — a CI workflow file "
+                "this run does not render under the tree's "
+                f"{eff_posture.source_control} posture; it is "
+                "not compared or removed (delete it by hand, "
+                "or return the tree to the github posture and "
+                "re-run to render it again)"
+            )
+        fields["ci_left_standing"] = len(ci_left_standing)
+    else:
+        ci = cisetup.build_ci(
+            root_path, force=force, auto_render=True,
+            first_recording=platform_first_recording,
+        )
+        lines += [f"ci: {line}" for line in ci.lines]
+        if ci.status == "FAIL":
+            return Found(
+                lines=lines,
+                status="FAIL",
+                fields={**fields, "error": ci.fields.get("error", "ci-failed")},
+            )
 
     # ---- prove the lay-down against its own checkers -------------------
     checks_passed = 0

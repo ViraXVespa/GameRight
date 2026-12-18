@@ -193,7 +193,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 133766,
+    "bytes": 134382,
     "raises": [
       {
         "from": 36981,
@@ -378,13 +378,13 @@
       {
         "from": 120541,
         "to": 123645,
-        "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
         "issue": "#1010"
       },
       {
         "from": 123645,
         "to": 133259,
-        "reason": "issue #1012: the autorender's protection-aware delivery — the gh runner, the slug and protection reads and the landing-cure delivery in cisetup, the generated workflow's pull-requests permission and form header, and their witnesses",
+        "reason": "issue #1012: the autorender's protection-aware delivery \u2014 the gh runner, the slug and protection reads and the landing-cure delivery in cisetup, the generated workflow's pull-requests permission and form header, and their witnesses",
         "issue": "#1012"
       },
       {
@@ -392,6 +392,12 @@
         "to": 133766,
         "reason": "Issue #1113: the autorender workflow's render step carries GH_TOKEN in the generator, with the pin over the generated text standing on the step that invokes the runner",
         "issue": "#1113"
+      },
+      {
+        "from": 133766,
+        "to": 134382,
+        "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
+        "issue": "#1124"
       }
     ]
   },
@@ -1927,7 +1933,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 156132,
+    "bytes": 158188,
     "raises": [
       {
         "from": 110355,
@@ -2042,6 +2048,12 @@
         "to": 156132,
         "reason": "issue #1003: typed pack members \u2014 the memberstore and memberplace modules, the pack grammar's typed membership and anatomy refusals, the typed placement facts and their drift read, and their suites",
         "issue": "#1003"
+      },
+      {
+        "from": 156132,
+        "to": 158188,
+        "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
+        "issue": "#1124"
       }
     ]
   },
@@ -3941,13 +3953,19 @@
   },
  {
     "path": "packages/gameright-core/tests/test_posture.py",
-    "bytes": 10698,
+    "bytes": 11127,
     "raises": [
       {
         "from": null,
         "to": 10698,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 10698,
+        "to": 11127,
+        "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
+        "issue": "#1124"
       }
     ]
   },
@@ -4127,7 +4145,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_starter.py",
-    "bytes": 44902,
+    "bytes": 49028,
     "raises": [
       {
         "from": 28198,
@@ -4164,6 +4182,12 @@
         "to": 44902,
         "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
         "issue": "#946"
+      },
+      {
+        "from": 44902,
+        "to": 49028,
+        "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
+        "issue": "#1124"
       }
     ]
   },
@@ -6891,7 +6915,7 @@
   },
  {
     "component": "core",
-    "bytes": 4794483,
+    "bytes": 4801710,
     "raises": [
       {
         "from": null,
@@ -7168,6 +7192,12 @@
         "to": 4794483,
         "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
         "issue": "#1140"
+      },
+      {
+        "from": 4794483,
+        "to": 4801710,
+        "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
+        "issue": "#1124"
       }
     ]
   },
