@@ -1061,7 +1061,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 127606,
+    "bytes": 131384,
     "raises": [
       {
         "from": 63392,
@@ -1230,6 +1230,12 @@
         "to": 127606,
         "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
+      },
+      {
+        "from": 127606,
+        "to": 131384,
+        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification's section in docs/status.md: the claim classes, the denominated forms, and the outcome states",
+        "issue": "#1042"
       }
     ]
   },
@@ -1319,7 +1325,7 @@
   },
  {
     "component": "guides",
-    "bytes": 678882,
+    "bytes": 682660,
     "raises": [
       {
         "from": null,
@@ -1494,6 +1500,12 @@
         "to": 678882,
         "reason": "Issue #998: the guides component grows by docs/core.md's declared MCP providers section; the figure composed on the merged tree over #1003's raise",
         "issue": "#998"
+      },
+      {
+        "from": 678882,
+        "to": 682660,
+        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification's section in docs/status.md: the claim classes, the denominated forms, and the outcome states",
+        "issue": "#1042"
       }
     ]
   },
