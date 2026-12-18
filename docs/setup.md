@@ -373,10 +373,18 @@ gameright partner it *consumes* (a partner entry carrying
 checks the partner out at its declared branch under
 `.coupling/<dir>` and installs its toolsets editable from
 that checkout by running the tree's own coupling tool
-(`tools/coupling.py setup --partner-path … --current
---no-config`): CI judges with the partner's live main, the
-same tree a coupled workstation judges with, and no job
-installs a published copy. Setup-python caches pip keyed on
+(`tools/coupling.py setup --partner-path … --partner …
+--current --no-config` — the partner named, so the pass
+binds its path to that partner alone): CI judges with the
+partner's live main, the same tree a coupled workstation
+judges with, and no job installs a published copy. What
+installs is derived at setup from the partner tree's own
+declaration — its root project's pins read through the
+pyprojects that carry them — so a distribution joining
+the partner enters every coupled install with no
+consuming tree's list changing by hand (issue #1004); the
+declaration's `packages` remains the tree's statement of
+what it consumes, the list the surface wiring reads. Setup-python caches pip keyed on
 the coupling tool, and the version report names the
 partner's core dist — the partner's packages release
 together, so its version is the coupled tree's. The

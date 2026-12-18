@@ -139,7 +139,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciform.py",
-    "bytes": 14470,
+    "bytes": 15312,
     "raises": [
       {
         "from": null,
@@ -164,6 +164,12 @@
         "to": 14470,
         "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
         "issue": "#902"
+      },
+      {
+        "from": 14470,
+        "to": 15312,
+        "reason": "Issue #1004's build: the coupled form carries the partner's declared name, generation refuses a consuming partner that declares none, and the module records that the install derives from the partner tree; the raise is this landing's own measured growth.",
+        "issue": "#1004"
       }
     ]
   },
@@ -385,7 +391,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisteps.py",
-    "bytes": 14382,
+    "bytes": 14751,
     "raises": [
       {
         "from": null,
@@ -404,6 +410,12 @@
         "to": 14382,
         "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
+      },
+      {
+        "from": 14382,
+        "to": 14751,
+        "reason": "Issue #1004's build: the coupled install step names its partner (--partner) so the checkout path binds to that partner alone; the raise is this landing's own measured growth.",
+        "issue": "#1004"
       }
     ]
   },
@@ -2667,7 +2679,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_ciform.py",
-    "bytes": 29360,
+    "bytes": 30249,
     "raises": [
       {
         "from": null,
@@ -2692,12 +2704,18 @@
         "to": 29360,
         "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
         "issue": "#902"
+      },
+      {
+        "from": 29360,
+        "to": 30249,
+        "reason": "Issue #1004's witnesses: the coupled fixtures carry the partner name, the pinned install command names it, and the nameless-partner refusal is pinned; the raise is this landing's own measured growth.",
+        "issue": "#1004"
       }
     ]
   },
  {
     "path": "packages/gameright-core/tests/test_ciprovision.py",
-    "bytes": 21999,
+    "bytes": 22029,
     "raises": [
       {
         "from": null,
@@ -2716,6 +2734,12 @@
         "to": 21999,
         "reason": "the #946 witness loop's sixth class: the platform-executing witnesses denominated \u2014 the godot-step execution witness stands POSIX, the setup-proof argv expectations take the resolved root",
         "issue": "#946"
+      },
+      {
+        "from": 21999,
+        "to": 22029,
+        "reason": "Issue #1004's build: the coupled-form fixture carries the partner's declared name; the raise is this landing's own measured growth.",
+        "issue": "#1004"
       }
     ]
   },
@@ -2817,7 +2841,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup_carry.py",
-    "bytes": 14708,
+    "bytes": 14738,
     "raises": [
       {
         "from": null,
@@ -2830,6 +2854,12 @@
         "to": 14708,
         "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
         "issue": "#907"
+      },
+      {
+        "from": 14708,
+        "to": 14738,
+        "reason": "Issue #1004's build: the coupled-form fixture carries the partner's declared name; the raise is this landing's own measured growth.",
+        "issue": "#1004"
       }
     ]
   },
@@ -6109,7 +6139,7 @@
   },
  {
     "component": "core",
-    "bytes": 4383404,
+    "bytes": 4385564,
     "raises": [
       {
         "from": null,
@@ -6269,7 +6299,13 @@
       },
       {
         "from": 4364852,
-        "to": 4383404,
+        "to": 4367012,
+        "reason": "Issue #1004's build: the coupled form carries the partner's declared name (ciform, cisteps and their witnesses grew by this change's measured bytes); the raise is this landing's own measured growth.",
+        "issue": "#1004"
+      },
+      {
+        "from": 4367012,
+        "to": 4385564,
         "reason": "issue #1012: the autorender's protection-aware delivery — the gh runner, the slug and protection reads and the landing-cure delivery in cisetup, the generated workflow's pull-requests permission and form header, and their witnesses",
         "issue": "#1012"
       }

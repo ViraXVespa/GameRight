@@ -695,7 +695,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 28051,
+    "bytes": 28530,
     "raises": [
       {
         "from": null,
@@ -807,7 +807,13 @@
       },
       {
         "from": 27783,
-        "to": 28051,
+        "to": 28262,
+        "reason": "Issue #1004's build: the coupled-form passage records the derived install list and the named-partner install step; the raise is this landing's own measured growth.",
+        "issue": "#1004"
+      },
+      {
+        "from": 28262,
+        "to": 28530,
         "reason": "issue #1012: the autorender passages in docs/core.md and docs/setup.md state the protection-aware delivery form in place of the plain push",
         "issue": "#1012"
       }
@@ -1277,7 +1283,7 @@
   },
  {
     "component": "guides",
-    "bytes": 653873,
+    "bytes": 653936,
     "raises": [
       {
         "from": null,
@@ -1389,9 +1395,9 @@
       },
       {
         "from": 653457,
-        "to": 653873,
-        "reason": "issue #1012: the autorender passages in docs/core.md and docs/setup.md state the protection-aware delivery form in place of the plain push",
-        "issue": "#1012"
+        "to": 653936,
+        "reason": "Issue #1004's build: docs/setup.md's coupled-form passage grew by this change's measured bytes; the raise is this landing's own measured growth.",
+        "issue": "#1004"
       }
     ]
   },

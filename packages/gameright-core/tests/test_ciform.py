@@ -75,6 +75,7 @@ ROOT_FIRST_FORM = CoupledForm(
     packages=frozenset(
         {"gameright", "gameright-core", "gameright-doc", "gameright-prove"}
     ),
+    partner_name="gameright",
 )
 
 GUARD_TOOL = (
@@ -106,6 +107,7 @@ FORM = CoupledForm(
     version_dist="gameright-core",
     python="3.12",
     packages=frozenset({"gameright-core", "gameright-doc", "gameright-prove"}),
+    partner_name="gameright",
 )
 GUARDS = frozenset({"roadmap", "code_map", "file_cap"})
 
@@ -153,6 +155,24 @@ class DetectionTests(unittest.TestCase):
         self.assertIsNone(form)
         self.assertEqual(len(problems), 1)
         self.assertIn("root package", problems[0])
+
+    def test_consuming_partner_without_a_name_refuses(self):
+        # Issue #1004: the install step binds its checkout
+        # path to the partner by name, so a consuming partner
+        # that declares no name leaves the generated pass
+        # speaking about whatever tree the path happens to
+        # hold — the form refuses instead of emitting it.
+        files = {
+            **COUPLED_FILES,
+            "coupling.toml": COUPLING_TOML.replace(
+                'name = "gameright"\n', ""
+            ),
+        }
+        with make_tree(files) as root:
+            form, _guards, problems = detect_ci_form(Path(root))
+        self.assertIsNone(form)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("no name", problems[0])
 
     def test_ci_python_comes_from_the_declaration(self):
         files = {**COUPLED_FILES, "coupling.toml": COUPLING_TOML + '\n[ci]\npython = "3.13"\n'}
@@ -290,6 +310,7 @@ class CoupledRenderTests(unittest.TestCase):
                 self.assertIn(
                     "python3 tools/coupling.py setup "
                     "--partner-path .coupling/GameRight "
+                    "--partner gameright "
                     "--current --no-config",
                     block,
                 )
@@ -519,6 +540,7 @@ def form_with(packages) -> CoupledForm:
         version_dist="gameright-core",
         python="3.12",
         packages=frozenset(packages),
+        partner_name="gameright",
     )
 
 
