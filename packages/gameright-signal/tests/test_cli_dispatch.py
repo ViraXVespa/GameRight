@@ -131,6 +131,11 @@ class CliDispatchTests(unittest.TestCase):
         code, out = _run(["signal", "census"], logs)
         assert code != 0 and "name the repos" in out
 
+        # The board-state reconciler refuses plainly the same way
+        # (its behaviour over boards is test_boardstate.py's ground).
+        code, out = _run(["signal", "board-reconcile"], logs)
+        assert code != 0 and "name the repos" in out
+
     def test_publish_with_a_leading_dash_token_via_cli(self):
         # Issue #1110: token issue draws from the urlsafe alphabet,
         # whose tokens open with "-" one draw in ~64; argparse read

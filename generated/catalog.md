@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 185 commands · sha256: c0fe303bc04bcc13269af38f1417ae82f51f0e71d5f92ec3d61322cd01e49a4f
+Producer: gameright 0.3.4 · registry: 186 commands · sha256: 5d5bae91f6946df6c828b6c6dc0cca9dd5a47f2cda853487ab5ee0fb3f565ea4
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2106,6 +2106,16 @@ Arguments:
 Describe the signal phase group and list its commands.
 
 Arguments: none.
+
+### `gameright signal board-reconcile`
+
+The board-state reconciler (issue #1140): one run over the named repos' boards — the reconcile set (blocked labels whose bars have discharged) and the flag set (judgment cases), reported; under --apply, acted and posted.
+
+Arguments:
+
+- `--repos` (option, str) — Comma-separated repos, e.g. owner/repo,owner/repo.
+- `--grace-hours` (option, float) — The untriaged-filing grace window in hours (default 24).
+- `--apply` (flag) — Act the plan: remove the discharged blocked labels, record the acts, post the flags. Without it the run only reports.
 
 ### `gameright signal census`
 

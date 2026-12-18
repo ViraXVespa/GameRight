@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.4 · registry: 183 commands · sha256: ec512cd2e1c723cbda58446e8169674214aa75b32876e54098059aad24837d89 -->
+<!-- producer: gameright 0.3.4 · registry: 186 commands · sha256: 5d5bae91f6946df6c828b6c6dc0cca9dd5a47f2cda853487ab5ee0fb3f565ea4 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -19,6 +19,16 @@
 <p>Describe the sweep phase group and list its commands.</p>
 <p class="label">What it produces</p>
 <p>The sweep department&#x27;s own card: what the group is for and its commands, listed from the same registry the catalog and the MCP surface are generated from.</p>
+<p class="label">Who it is for</p>
+<p class="who">For projects whose public surfaces — issue and PR bodies, comments, committed files — must be cleared of a text class that should never have stood there: the sweep enumerates every hit, excises only the blocks that stand alone, and queues the rest for a human&#x27;s judgement, verifying each edit byte-for-byte.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/sweep.md">the sweep docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-sweep-read-back" data-command="sweep read-back">
+<h3><code>gameright sweep read-back</code></h3>
+<p>Verify one published surface against the intended text (issue #1044): fetch the surface (--surface FILE or URL — a repo file, a wiki page, a store page) and diff it line by line against the intended text (--intended FILE, the staging copy the edit was made from). The comparison is literal — universal newlines, whitespace significant, a trailing final newline not itself a line. An exact read-back is a PASS; every differing line is reported with its number and both readings, every line standing in one text with no counterpart in the other is named, and the run is a FAIL: a landing is not verified until its surface reads back as intended. A surface that cannot be fetched is named in the report and the run fails unverified. Read-only — nothing is edited or written; an intended text that cannot be read or stands empty is refused in plain words before any fetch.</p>
+<p class="label">What it produces</p>
+<p>The read-back verification of one published surface: the surface the caller names — a file, or a page by its URL — fetched and diffed line by line against the intended text, every differing line reported with its number and both readings, every line standing in one text with no counterpart in the other named. An exact read-back is the pass that closes the loop on a landed edit; any difference fails, and a surface that cannot be fetched is named in the report and fails unverified. Nothing is edited.</p>
 <p class="label">Who it is for</p>
 <p class="who">For projects whose public surfaces — issue and PR bodies, comments, committed files — must be cleared of a text class that should never have stood there: the sweep enumerates every hit, excises only the blocks that stand alone, and queues the rest for a human&#x27;s judgement, verifying each edit byte-for-byte.</p>
 <p class="label">Try it</p>
@@ -49,6 +59,16 @@
 <p>Verify worktrees and working directories for retirement (issue #1047): for each named directory, gather the full evidence set — git state (clean/dirty, branch, HEAD), whether its commits stand in the repo&#x27;s main (--main, default main), unpushed commits, open PRs on its branch (through gh), live-process references, and consumer references across the config surfaces --consumer-root names — and render a disposition from the fixed table: safe-to-remove, holds-unmerged-work, or disqualified, with the reason. A directory whose state cannot be read is a hold, never a guess. The verifier only verifies: it removes nothing (the actuator is issue #1048). Origin refs are fetched (metadata only) unless --no-fetch; the process table is read from /proc where it stands, or from --process-table (pid&lt;TAB&gt;cwd&lt;TAB&gt;command line rows) — where no table can be read, every directory holds.</p>
 <p class="label">What it produces</p>
 <p>The retirement verdict over one or more worktrees or working directories: each one&#x27;s full evidence set — git state, its standing in the repo&#x27;s main, unpushed commits, open PRs, live-process references, consumer references across the named config surfaces — rendered as a disposition from a fixed table: safe-to-remove, holds-unmerged-work, or disqualified with the reason. A state that cannot be read is a hold, never a guess; the verifier removes nothing.</p>
+<p class="label">Who it is for</p>
+<p class="who">For projects whose public surfaces — issue and PR bodies, comments, committed files — must be cleared of a text class that should never have stood there: the sweep enumerates every hit, excises only the blocks that stand alone, and queues the rest for a human&#x27;s judgement, verifying each edit byte-for-byte.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/sweep.md">the sweep docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-sweep-stale" data-command="sweep stale">
+<h3><code>gameright sweep stale</code></h3>
+<p>Sweep named surfaces for retired terms (issue #1044): the retired-terms list (--terms FILE — one term per line, verbatim; blank lines declare nothing and a term listed twice is one term; matching is literal and case-sensitive, the list carrying its variants explicitly, in the pattern corpus&#x27;s discipline) against every named surface (--surface FILE or URL, repeatable — repo files, wiki pages, fetched public pages). Every standing occurrence is reported with its surface and line; a clean set is a PASS, any standing occurrence a FAIL. A surface that cannot be fetched is named in the report, the rest complete, and the run fails — an unchecked surface stands unverified. An empty terms list, or no surface named, refuses the run in plain words before any fetch. Read-only: the sweep reports, and fixing a surface is the caller&#x27;s act on the report.</p>
+<p class="label">What it produces</p>
+<p>The stale-string sweep: a declared list of retired terms — one per line, verbatim, matched literally and case-sensitively — against the surfaces the caller names, every standing occurrence reported with its surface and line. A clean set passes; any standing occurrence fails, and a surface that cannot be fetched is named in the report while the rest complete. The sweep reports; fixing a surface is the caller&#x27;s act on the report.</p>
 <p class="label">Who it is for</p>
 <p class="who">For projects whose public surfaces — issue and PR bodies, comments, committed files — must be cleared of a text class that should never have stood there: the sweep enumerates every hit, excises only the blocks that stand alone, and queues the rest for a human&#x27;s judgement, verifying each edit byte-for-byte.</p>
 <p class="label">Try it</p>
