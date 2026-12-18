@@ -116,6 +116,23 @@ for joins in the feed, never for a viewer's eye.
   the timing and latching; the watching stays the caller's,
   and a firing is a payload the caller answers — it actuates
   nothing.
+- **The board-state reconciler** (`signal board-reconcile`)
+  maintains the boards' triage state itself, so it does not
+  decay between audits: run on a cadence or woken on an
+  issue-close event, it reads the open set's labels, faces, and
+  native blocked-by links and computes two sets. The
+  **reconcile set** is the mechanically certain case — a
+  `blocked` label whose native blockers have all closed and
+  whose face names no other bar — and under `--apply` the
+  label is removed and the act recorded on the face. The
+  **flag set** is the judgment residue, posted on the face for
+  the desk's cure: a `blocked` label with no link and no bar
+  named, a spent link whose face's stated bar has moved on,
+  and a filing carrying no triage state past a denominated
+  grace window (24 hours by default). Computing and applying
+  are separate acts; without `--apply` the run only reports,
+  and a flag is never re-posted while the state it was
+  computed from stands unchanged.
 
 ## The conventions
 

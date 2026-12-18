@@ -1367,7 +1367,7 @@
   },
  {
     "component": "guides",
-    "bytes": 695233,
+    "bytes": 696216,
     "raises": [
       {
         "from": null,
@@ -1584,6 +1584,12 @@
         "to": 695233,
         "reason": "issue #1049: the dated-entry append denominated in docs/status.md, composed on the tree merged with gate-check",
         "issue": "#1049"
+      },
+      {
+        "from": 695233,
+        "to": 696216,
+        "reason": "the board-reconcile passage in docs/signal.md (issue #1140), composed over current main",
+        "issue": "#1140"
       }
     ]
   },

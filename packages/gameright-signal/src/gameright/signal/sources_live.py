@@ -133,6 +133,33 @@ class GhGitHubSource:
         return next((p for p in self._load(repo)[1] if p.number == number), None)
 
 
+class GhBoardActs:
+    """The board-state reconciler's live hand (boardstate.py):
+    the native blocked-by read and the two board acts its apply
+    form performs, all through the gh CLI. A failed blocked-by
+    read raises; the reconciler's reader turns that into an
+    unread reading for that one issue, never a guessed empty."""
+
+    def blocked_by(self, repo: str, number: int) -> tuple[tuple[int, str], ...]:
+        rows = _gh_json([f"repos/{repo}/issues/{number}/dependencies/blocked_by?per_page=100"])
+        return tuple(
+            (int(row["number"]), str(row.get("state", "open")).lower())
+            for row in rows if isinstance(row, dict)
+        )
+
+    def remove_label(self, repo: str, number: int, label: str) -> None:
+        subprocess.run(
+            ["gh", "api", "-X", "DELETE", f"repos/{repo}/issues/{number}/labels/{label}"],
+            capture_output=True, text=True, check=True,
+        )
+
+    def comment(self, repo: str, number: int, body: str) -> None:
+        subprocess.run(
+            ["gh", "api", "-X", "POST", f"repos/{repo}/issues/{number}/comments", "--input", "-"],
+            input=json.dumps({"body": body}), capture_output=True, text=True, check=True,
+        )
+
+
 class CommandQueueSource:
     """The live queue source: runs the deployment's configured queue
     command and reads its JSON status. The argv is configuration —
