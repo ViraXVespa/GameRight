@@ -719,7 +719,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 34875,
+    "bytes": 36660,
     "raises": [
       {
         "from": null,
@@ -858,6 +858,12 @@
         "to": 34875,
         "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
         "issue": "#1124"
+      },
+      {
+        "from": 34875,
+        "to": 36660,
+        "reason": "the read-only classification passage in the posture section: the three classes, where the record stands, the dispatch gate, and the completeness read (issue #1123)",
+        "issue": "#1123"
       }
     ]
   },
@@ -1373,7 +1379,7 @@
   },
  {
     "component": "guides",
-    "bytes": 696397,
+    "bytes": 698182,
     "raises": [
       {
         "from": null,
@@ -1602,6 +1608,12 @@
         "to": 696397,
         "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
         "issue": "#1124"
+      },
+      {
+        "from": 696397,
+        "to": 698182,
+        "reason": "the read-only classification passage in the posture section: the three classes, where the record stands, the dispatch gate, and the completeness read (issue #1123)",
+        "issue": "#1123"
       }
     ]
   },

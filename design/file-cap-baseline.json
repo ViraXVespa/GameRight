@@ -1237,19 +1237,25 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/judge.py",
-    "bytes": 10357,
+    "bytes": 10952,
     "raises": [
       {
         "from": null,
         "to": 10357,
         "reason": "the judging-installs gate's Windows editable-root cure and its URL-form tests, issue #946's W1 cure loop",
         "issue": "#946"
+      },
+      {
+        "from": 10357,
+        "to": 10952,
+        "reason": "the read-only classification: readonly.py denominates the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
+        "issue": "#1123"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 41901,
+    "bytes": 41960,
     "raises": [
       {
         "from": 31698,
@@ -1616,6 +1622,12 @@
         "to": 41901,
         "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
         "issue": "#1140"
+      },
+      {
+        "from": 41901,
+        "to": 41960,
+        "reason": "the read-only classification: readonly.py denominates the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
+        "issue": "#1123"
       }
     ]
   },
@@ -1688,6 +1700,18 @@
         "to": 14829,
         "reason": "Issue #1092: the prove fallback's venv invocation is stated per platform (venv_program_dir beside the runner denomination), with the Windows-form pins in the setup suites",
         "issue": "#1092"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/src/gameright/core/readonly.py",
+    "bytes": 20617,
+    "raises": [
+      {
+        "from": null,
+        "to": 20617,
+        "reason": "the read-only classification: readonly.py denominates the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
+        "issue": "#1123"
       }
     ]
   },
@@ -1939,7 +1963,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 158188,
+    "bytes": 159251,
     "raises": [
       {
         "from": 110355,
@@ -2060,6 +2084,12 @@
         "to": 158188,
         "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
         "issue": "#1124"
+      },
+      {
+        "from": 158188,
+        "to": 159251,
+        "reason": "the read-only classification: readonly.py denominates the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
+        "issue": "#1123"
       }
     ]
   },
@@ -3976,6 +4006,18 @@
     ]
   },
  {
+    "path": "packages/gameright-core/tests/test_readonly.py",
+    "bytes": 19150,
+    "raises": [
+      {
+        "from": null,
+        "to": 19150,
+        "reason": "the read-only classification: readonly.py denominates the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
+        "issue": "#1123"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/tests/test_routedrift.py",
     "bytes": 16920,
     "raises": [
@@ -4917,7 +4959,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 217935,
+    "bytes": 218492,
     "raises": [
       {
         "from": 177294,
@@ -4966,6 +5008,12 @@
         "to": 218030,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 217935,
+        "to": 218492,
+        "reason": "the read-only classification: readonly.py denominates the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
+        "issue": "#1123"
       }
     ]
   },
@@ -6921,7 +6969,7 @@
   },
  {
     "component": "core",
-    "bytes": 4802938,
+    "bytes": 4844422,
     "raises": [
       {
         "from": null,
@@ -7210,12 +7258,18 @@
         "to": 4802938,
         "reason": "issue #1128: the PR sweep's generated workflow denominates its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
         "issue": "#1128"
+      },
+      {
+        "from": 4802938,
+        "to": 4844422,
+        "reason": "the read-only classification: readonly.py denominates the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
+        "issue": "#1123"
       }
     ]
   },
  {
     "component": "doc",
-    "bytes": 863635,
+    "bytes": 864192,
     "raises": [
       {
         "from": null,
@@ -7240,6 +7294,12 @@
         "to": 863805,
         "reason": "the #946 witness loop's W4 doc forms: the prune plants take the denominated byte form, the scaffold index read spells paths as the index does",
         "issue": "#946"
+      },
+      {
+        "from": 863635,
+        "to": 864192,
+        "reason": "the read-only classification: readonly.py denominates the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
+        "issue": "#1123"
       }
     ]
   },

@@ -137,7 +137,7 @@ ACCESS: dict[str, object] = {
     # given (issue #725).
     "prove about": "read",
     "prove affected-tests": lambda a: bool(_value(a, "emit_ci")),
-    "prove baselines": lambda a: bool(_value(a, "save")),
+    "prove baselines": lambda a: _flag(a, "save"),
     "prove build": "read",
     "prove caption-correspondence": "read",
     "prove cases": "read",
@@ -238,7 +238,7 @@ ACCESS: dict[str, object] = {
     # (check / next / get / list / show / row) read, the rest write,
     # and every writer honours --dry-run.
     "doc about": "read",
-    "doc changelog": lambda a: _value(a, "action") == "assemble"
+    "doc changelog": lambda a: _value(a, "action") in ("assemble", "land")
     and not _flag(a, "dry_run"),
     "doc code-map": lambda a: _value(a, "action") in ("patch", "sweep", "sync")
     and not _flag(a, "dry_run"),
@@ -255,7 +255,8 @@ ACCESS: dict[str, object] = {
     "doc roadmap": lambda a: _value(a, "action")
     in ("init", "pillar", "milestone", "add", "set", "render")
     or (_value(a, "action") == "sync" and not _flag(a, "dry_run"))
-    or (_value(a, "action") == "milestones" and not _flag(a, "dry_run")),
+    or (_value(a, "action") == "milestones" and not _flag(a, "dry_run"))
+    or (_value(a, "action") == "diagnose" and _flag(a, "fix")),
     "doc routes": "read",
     "doc skills": "read",
     "doc task": lambda a: _value(a, "action") in ("new", "update", "done", "index")
@@ -454,7 +455,7 @@ ACCESS: dict[str, object] = {
     # face records), and token writes when it issues or
     # revokes — list only reads.
     "signal about": "read",
-    "signal board-reconcile": lambda a: bool(_value(a, "apply")),
+    "signal board-reconcile": lambda a: _flag(a, "apply"),
     "signal census": "read",
     "signal handover": "read",
     "signal metrics": "read",
