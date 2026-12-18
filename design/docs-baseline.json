@@ -1055,7 +1055,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 127606,
+    "bytes": 130270,
     "raises": [
       {
         "from": 63392,
@@ -1224,6 +1224,12 @@
         "to": 127606,
         "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
+      },
+      {
+        "from": 127606,
+        "to": 130270,
+        "reason": "Issue #1041: docs/status.md gains the landing-receipt section \u2014 the assembler's reads, the linkage denomination, the verdict in pr-verify's own words, and the unsettled discipline",
+        "issue": "#1041"
       }
     ]
   },
@@ -1313,7 +1319,7 @@
   },
  {
     "component": "guides",
-    "bytes": 675961,
+    "bytes": 678625,
     "raises": [
       {
         "from": null,
@@ -1482,6 +1488,12 @@
         "to": 675961,
         "reason": "issue #1003: the typed-members denomination in docs/skills.md \u2014 the per-type denominations (artefact, placement, accounting) and the anatomy split of the configuration forms",
         "issue": "#1003"
+      },
+      {
+        "from": 675961,
+        "to": 678625,
+        "reason": "Issue #1041: docs/status.md gains the landing-receipt section \u2014 the assembler's reads, the linkage denomination, the verdict in pr-verify's own words, and the unsettled discipline",
+        "issue": "#1041"
       }
     ]
   },

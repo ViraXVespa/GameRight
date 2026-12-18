@@ -601,7 +601,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 119299,
+    "bytes": 120430,
     "raises": [
       {
         "from": 35011,
@@ -974,6 +974,12 @@
         "to": 119299,
         "reason": "Issue #999: the sweep's credential-shaped class \u2014 the corpus grammar's class line and corpus parse in sweepcore, the handler's lead filing in sweep, the surface command's help in definitions, the new sweepcred matcher module and its suites, and the docs section; the core component total grows by exactly this change's measured bytes",
         "issue": "#999"
+      },
+      {
+        "from": 119299,
+        "to": 120536,
+        "reason": "Issue #1041: the landing-receipt assembler \u2014 statusprreceipt (the gh reads and handler) and statusprcompose (the pure composition) land in gameright-core, the command registers in definitions.py, and its MCP classification lands in mcp.py",
+        "issue": "#1041"
       }
     ]
   },
@@ -1183,7 +1189,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 40244,
+    "bytes": 40339,
     "raises": [
       {
         "from": 31698,
@@ -1502,6 +1508,12 @@
         "to": 40244,
         "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
         "issue": "#1048"
+      },
+      {
+        "from": 40244,
+        "to": 40339,
+        "reason": "Issue #1041: the landing-receipt assembler \u2014 statusprreceipt (the gh reads and handler) and statusprcompose (the pure composition) land in gameright-core, the command registers in definitions.py, and its MCP classification lands in mcp.py",
+        "issue": "#1041"
       }
     ]
   },
@@ -2199,7 +2211,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 149057,
+    "bytes": 149697,
     "raises": [
       {
         "from": 98532,
@@ -2332,6 +2344,12 @@
         "to": 149057,
         "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
+      },
+      {
+        "from": 149057,
+        "to": 149697,
+        "reason": "Issue #1041: the about-budget payment for landing-receipt's entry \u2014 statuspacket's ledger paragraph, the federation and scripture pins moved, contract's budget constants, and the core and look component totals grown by exactly this change",
+        "issue": "#1041"
       }
     ]
   },
@@ -3201,7 +3219,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14247,
+    "bytes": 14299,
     "raises": [
       {
         "from": 12127,
@@ -3412,6 +3430,12 @@
         "to": 14247,
         "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
         "issue": "#1048"
+      },
+      {
+        "from": 14247,
+        "to": 14299,
+        "reason": "Issue #1041: the about-budget payment for landing-receipt's entry \u2014 statuspacket's ledger paragraph, the federation and scripture pins moved, contract's budget constants, and the core and look component totals grown by exactly this change",
+        "issue": "#1041"
       }
     ]
   },
@@ -4311,7 +4335,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statusscripture.py",
-    "bytes": 12432,
+    "bytes": 12510,
     "raises": [
       {
         "from": null,
@@ -4348,6 +4372,12 @@
         "to": 12432,
         "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
+      },
+      {
+        "from": 12432,
+        "to": 12510,
+        "reason": "Issue #1041: the about-budget payment for landing-receipt's entry \u2014 statuspacket's ledger paragraph, the federation and scripture pins moved, contract's budget constants, and the core and look component totals grown by exactly this change",
+        "issue": "#1041"
       }
     ]
   },
@@ -6547,7 +6577,7 @@
   },
  {
     "component": "core",
-    "bytes": 4568391,
+    "bytes": 4594862,
     "raises": [
       {
         "from": null,
@@ -6764,6 +6794,18 @@
         "to": 4568391,
         "reason": "issue #1003: typed pack members \u2014 the memberstore and memberplace modules, the pack grammar's typed membership and anatomy refusals, the typed placement facts and their drift read, and their suites",
         "issue": "#1003"
+      },
+      {
+        "from": 4568391,
+        "to": 4594011,
+        "reason": "Issue #1041: the landing-receipt assembler \u2014 statusprreceipt (the gh reads and handler) and statusprcompose (the pure composition) land in gameright-core, the command registers in definitions.py, and its MCP classification lands in mcp.py",
+        "issue": "#1041"
+      },
+      {
+        "from": 4594011,
+        "to": 4594862,
+        "reason": "Issue #1041: the about-budget payment for landing-receipt's entry \u2014 statuspacket's ledger paragraph, the federation and scripture pins moved, contract's budget constants, and the core and look component totals grown by exactly this change",
+        "issue": "#1041"
       }
     ]
   },
@@ -6895,7 +6937,7 @@
   },
  {
     "component": "look",
-    "bytes": 93572,
+    "bytes": 93631,
     "raises": [
       {
         "from": null,
@@ -6926,6 +6968,12 @@
         "to": 93572,
         "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
+      },
+      {
+        "from": 93572,
+        "to": 93631,
+        "reason": "Issue #1041: the about-budget payment for landing-receipt's entry \u2014 statuspacket's ledger paragraph, the federation and scripture pins moved, contract's budget constants, and the core and look component totals grown by exactly this change",
+        "issue": "#1041"
       }
     ]
   },
