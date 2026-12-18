@@ -56,12 +56,25 @@ class ShootError(Exception):
 
 def _fetch(url: str) -> bytes:
     """One GET through the standard library, which
-    honours the host's proxy configuration."""
-    req = urllib.request.Request(
-        url, headers={"User-Agent":
-                      "gameright-signal capture-review"})
-    with urllib.request.urlopen(req, timeout=90) as resp:
-        return resp.read()
+    honours the host's proxy configuration. A proxied
+    read can drop mid-body (the feed is ten megabytes
+    through a funnel); the GET is idempotent, so a
+    dropped read is retried whole, three attempts in
+    all, before the failure is the caller's."""
+    last: Exception | None = None
+    for _ in range(3):
+        try:
+            req = urllib.request.Request(
+                url, headers={
+                    "User-Agent":
+                    "gameright-signal capture-review"})
+            with urllib.request.urlopen(
+                    req, timeout=90) as resp:
+                return resp.read()
+        except Exception as exc:  # a dropped read retries
+            last = exc
+    raise last if last is not None else RuntimeError(
+        "fetch failed without an error")
 
 
 def shoot(url: str, serve_root: Path | None, staging: Path,
