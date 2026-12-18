@@ -8,7 +8,7 @@ version = "0.3.4"
 description = "GameRight img toolset: the img command surface (key / remap / matte / compare / info) over the imglib image library, folded into one distribution (GameRight reorganization, steps 4+6) — the gameright.img surface and the importable imglib library (chroma-plate keying, geometry, colour, comparison and inspection helpers; Pillow, numpy and OpenCV) ship together, the imglib import name unchanged."
 readme = "README.md"
 requires-python = ">=3.11"
-license = "MIT"
+license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "Vira" }]
 keywords = ["gamedev", "game-development", "tooling", "cli", "automation"]
