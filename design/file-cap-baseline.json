@@ -13,7 +13,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
-    "bytes": 94222,
+    "bytes": 94211,
     "raises": [
       {
         "from": 43454,
@@ -85,7 +85,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/changelogland.py",
-    "bytes": 11392,
+    "bytes": 11387,
     "raises": [
       {
         "from": null,
@@ -139,7 +139,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciform.py",
-    "bytes": 15312,
+    "bytes": 15307,
     "raises": [
       {
         "from": null,
@@ -193,7 +193,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 136945,
+    "bytes": 136875,
     "raises": [
       {
         "from": 36981,
@@ -415,7 +415,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisteps.py",
-    "bytes": 14739,
+    "bytes": 14713,
     "raises": [
       {
         "from": null,
@@ -445,7 +445,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 66349,
+    "bytes": 66332,
     "raises": [
       {
         "from": 10995,
@@ -607,7 +607,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cli.py",
-    "bytes": 10956,
+    "bytes": 10946,
     "raises": [
       {
         "from": null,
@@ -619,7 +619,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/contract.py",
-    "bytes": 10304,
+    "bytes": 10299,
     "raises": [
       {
         "from": null,
@@ -637,7 +637,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 130664,
+    "bytes": 130583,
     "raises": [
       {
         "from": 35011,
@@ -1093,7 +1093,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/flowprove.py",
-    "bytes": 43957,
+    "bytes": 43951,
     "raises": [
       {
         "from": null,
@@ -1123,7 +1123,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/flowreview.py",
-    "bytes": 33462,
+    "bytes": 33441,
     "raises": [
       {
         "from": null,
@@ -1134,23 +1134,23 @@
     ]
   },
  {
-  "path": "packages/gameright-core/src/gameright/core/flowrun.py",
-  "bytes": 41791,
-  "raises": [
-   {
-    "from": null,
-    "to": 35437,
-    "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery; definitions.py and mcp.py grow by the flow gather registration and its write classification; the surface pins in test_flowcheck.py and test_federation.py move to the four-command flow group; the run record stands at flow-runs/ at the tree root, outside the assembly builder's design-documents sweep. Re-banked on the merged tree after origin/main moved (#578, #587, #520 landed)",
-    "issue": "#552"
-   },
-   {
-    "from": 35437,
-    "to": 41791,
-    "reason": "Merge of origin/main (PR #632, issue #611) into #615: the two branches banked disjoint file-cap growth; the merged baseline is re-derived by the check's own save over the merged tree",
-    "issue": "#615"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/flowrun.py",
+    "bytes": 41781,
+    "raises": [
+      {
+        "from": null,
+        "to": 35437,
+        "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery; definitions.py and mcp.py grow by the flow gather registration and its write classification; the surface pins in test_flowcheck.py and test_federation.py move to the four-command flow group; the run record stands at flow-runs/ at the tree root, outside the assembly builder's design-documents sweep. Re-banked on the merged tree after origin/main moved (#578, #587, #520 landed)",
+        "issue": "#552"
+      },
+      {
+        "from": 35437,
+        "to": 41791,
+        "reason": "Merge of origin/main (PR #632, issue #611) into #615: the two branches banked disjoint file-cap growth; the merged baseline is re-derived by the check's own save over the merged tree",
+        "issue": "#615"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/flowsteps.py",
   "bytes": 44022,
@@ -1183,7 +1183,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/found.py",
-    "bytes": 71541,
+    "bytes": 71536,
     "raises": [
       {
         "from": 58290,
@@ -1219,7 +1219,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/generate.py",
-    "bytes": 25798,
+    "bytes": 25793,
     "raises": [
       {
         "from": 21455,
@@ -1243,7 +1243,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/judge.py",
-    "bytes": 10952,
+    "bytes": 10947,
     "raises": [
       {
         "from": null,
@@ -1261,7 +1261,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 41960,
+    "bytes": 41955,
     "raises": [
       {
         "from": 31698,
@@ -1639,7 +1639,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/memberstore.py",
-    "bytes": 12977,
+    "bytes": 12932,
     "raises": [
       {
         "from": null,
@@ -1669,7 +1669,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/outputstore.py",
-    "bytes": 11044,
+    "bytes": 11029,
     "raises": [
       {
         "from": null,
@@ -1681,7 +1681,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/platformfact.py",
-    "bytes": 14829,
+    "bytes": 14686,
     "raises": [
       {
         "from": null,
@@ -1711,7 +1711,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/readonly.py",
-    "bytes": 20617,
+    "bytes": 20584,
     "raises": [
       {
         "from": null,
@@ -1723,7 +1723,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/routedecl.py",
-    "bytes": 20201,
+    "bytes": 20196,
     "raises": [
       {
         "from": null,
@@ -1734,7 +1734,7 @@
       {
         "from": 11431,
         "to": 15707,
-        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the declaration reader gains the skills fact — the placement record, its validation in plain words, and the fact's place in the profile grammar beside the operator fact",
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the declaration reader gains the skills fact \u2014 the placement record, its validation in plain words, and the fact's place in the profile grammar beside the operator fact",
         "issue": "#947"
       },
       {
@@ -1825,7 +1825,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/rulings.py",
-    "bytes": 15883,
+    "bytes": 15876,
     "raises": [
       {
         "from": null,
@@ -1837,7 +1837,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/scenarioprofile.py",
-    "bytes": 14340,
+    "bytes": 14310,
     "raises": [
       {
         "from": null,
@@ -1897,7 +1897,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/skillpackload.py",
-    "bytes": 13672,
+    "bytes": 13657,
     "raises": [
       {
         "from": null,
@@ -1909,7 +1909,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/skillpacks.py",
-    "bytes": 21678,
+    "bytes": 21671,
     "raises": [
       {
         "from": null,
@@ -1969,7 +1969,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 159251,
+    "bytes": 159231,
     "raises": [
       {
         "from": 110355,
@@ -2201,7 +2201,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusfigures.py",
-    "bytes": 27635,
+    "bytes": 27605,
     "raises": [
       {
         "from": null,
@@ -2213,7 +2213,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusflow.py",
-    "bytes": 18713,
+    "bytes": 18703,
     "raises": [
       {
         "from": null,
@@ -2225,7 +2225,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusgatecheck.py",
-    "bytes": 20316,
+    "bytes": 20241,
     "raises": [
       {
         "from": null,
@@ -2267,7 +2267,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusissuesort.py",
-    "bytes": 53654,
+    "bytes": 53644,
     "raises": [
       {
         "from": null,
@@ -2333,7 +2333,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusorient.py",
-    "bytes": 29150,
+    "bytes": 29145,
     "raises": [
       {
         "from": null,
@@ -2375,7 +2375,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 151732,
+    "bytes": 151731,
     "raises": [
       {
         "from": 98532,
@@ -2537,7 +2537,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusprjudge.py",
-    "bytes": 13337,
+    "bytes": 13332,
     "raises": [
       {
         "from": null,
@@ -2549,7 +2549,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusprsweep.py",
-    "bytes": 30564,
+    "bytes": 30548,
     "raises": [
       {
         "from": null,
@@ -2653,7 +2653,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statussource.py",
-    "bytes": 24497,
+    "bytes": 24461,
     "raises": [
       {
         "from": null,
@@ -2669,7 +2669,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/sweep.py",
-    "bytes": 10742,
+    "bytes": 10741,
     "raises": [
       {
         "from": null,
@@ -2717,7 +2717,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/watchact.py",
-    "bytes": 75689,
+    "bytes": 75669,
     "raises": [
       {
         "from": null,
@@ -2807,7 +2807,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/watchqueue.py",
-    "bytes": 21410,
+    "bytes": 21369,
     "raises": [
       {
         "from": null,
@@ -2861,7 +2861,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_autorender_run.py",
-    "bytes": 33326,
+    "bytes": 33321,
     "raises": [
       {
         "from": null,
@@ -2920,14 +2920,14 @@
       {
         "from": 24956,
         "to": 33326,
-        "reason": "issue #1012: the autorender's protection-aware delivery — the gh runner, the slug and protection reads and the landing-cure delivery in cisetup, the generated workflow's pull-requests permission and form header, and their witnesses",
+        "reason": "issue #1012: the autorender's protection-aware delivery \u2014 the gh runner, the slug and protection reads and the landing-cure delivery in cisetup, the generated workflow's pull-requests permission and form header, and their witnesses",
         "issue": "#1012"
       }
     ]
   },
  {
     "path": "packages/gameright-core/tests/test_changelog.py",
-    "bytes": 93935,
+    "bytes": 93919,
     "raises": [
       {
         "from": 61772,
@@ -3095,7 +3095,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_ciform.py",
-    "bytes": 30244,
+    "bytes": 30239,
     "raises": [
       {
         "from": null,
@@ -3131,7 +3131,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_ciprovision.py",
-    "bytes": 22023,
+    "bytes": 22017,
     "raises": [
       {
         "from": null,
@@ -3161,7 +3161,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 56004,
+    "bytes": 55991,
     "raises": [
       {
         "from": 34002,
@@ -3305,7 +3305,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 18738,
+    "bytes": 18733,
     "raises": [
       {
         "from": 13633,
@@ -3767,7 +3767,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_flowreview.py",
-    "bytes": 23815,
+    "bytes": 23810,
     "raises": [
       {
         "from": null,
@@ -3826,29 +3826,29 @@
     ]
   },
  {
-  "path": "packages/gameright-core/tests/test_flowstore.py",
-  "bytes": 18112,
-  "raises": [
-   {
-    "from": null,
-    "to": 17413,
-    "reason": "Issue #552 S2: flowcheck.py grows by the experiment-descriptor machinery (parser, application read, handler wiring); test_flowstore.py is the slice's new suite",
-    "issue": "#552"
-   },
-   {
-    "from": 17413,
-    "to": 17514,
-    "reason": "the #724 reduction's one-line version expectation in test_flowstore.py",
-    "issue": "#724"
-   },
-   {
-    "from": 17514,
-    "to": 18112,
-    "reason": "test_flowstore.py growth is the two stacked version pins: #724's flow-prove v2 assertion (claimed on main) and #723's EXPECTED_VERSIONS table pinning flow-gather-assembly v2 \u2014 the merged file is larger than either side's claim by construction",
-    "issue": "#723"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_flowstore.py",
+    "bytes": 18111,
+    "raises": [
+      {
+        "from": null,
+        "to": 17413,
+        "reason": "Issue #552 S2: flowcheck.py grows by the experiment-descriptor machinery (parser, application read, handler wiring); test_flowstore.py is the slice's new suite",
+        "issue": "#552"
+      },
+      {
+        "from": 17413,
+        "to": 17514,
+        "reason": "the #724 reduction's one-line version expectation in test_flowstore.py",
+        "issue": "#724"
+      },
+      {
+        "from": 17514,
+        "to": 18112,
+        "reason": "test_flowstore.py growth is the two stacked version pins: #724's flow-prove v2 assertion (claimed on main) and #723's EXPECTED_VERSIONS table pinning flow-gather-assembly v2 \u2014 the merged file is larger than either side's claim by construction",
+        "issue": "#723"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/tests/test_found.py",
     "bytes": 42230,
@@ -3875,7 +3875,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_generate.py",
-    "bytes": 20014,
+    "bytes": 20009,
     "raises": [
       {
         "from": 15593,
@@ -3947,7 +3947,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_outputstore.py",
-    "bytes": 10888,
+    "bytes": 10883,
     "raises": [
       {
         "from": null,
@@ -3959,7 +3959,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_packmembers.py",
-    "bytes": 17491,
+    "bytes": 17453,
     "raises": [
       {
         "from": null,
@@ -3971,7 +3971,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_platformfact.py",
-    "bytes": 12685,
+    "bytes": 12674,
     "raises": [
       {
         "from": null,
@@ -4013,7 +4013,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_readonly.py",
-    "bytes": 19150,
+    "bytes": 19144,
     "raises": [
       {
         "from": null,
@@ -4049,7 +4049,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_rulings.py",
-    "bytes": 12460,
+    "bytes": 12455,
     "raises": [
       {
         "from": null,
@@ -4121,7 +4121,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_skillpacks.py",
-    "bytes": 15103,
+    "bytes": 15101,
     "raises": [
       {
         "from": null,
@@ -4157,7 +4157,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_skills.py",
-    "bytes": 13597,
+    "bytes": 13592,
     "raises": [
       {
         "from": null,
@@ -4199,7 +4199,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_starter.py",
-    "bytes": 49028,
+    "bytes": 49022,
     "raises": [
       {
         "from": 28198,
@@ -4335,7 +4335,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statusfigures.py",
-    "bytes": 14786,
+    "bytes": 14781,
     "raises": [
       {
         "from": null,
@@ -4359,7 +4359,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statusgatecheck.py",
-    "bytes": 11121,
+    "bytes": 11111,
     "raises": [
       {
         "from": null,
@@ -4471,7 +4471,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statusorient.py",
-    "bytes": 20101,
+    "bytes": 20100,
     "raises": [
       {
         "from": null,
@@ -4701,7 +4701,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statussource.py",
-    "bytes": 17983,
+    "bytes": 17968,
     "raises": [
       {
         "from": null,
@@ -4843,7 +4843,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_watchqueue.py",
-    "bytes": 14329,
+    "bytes": 14323,
     "raises": [
       {
         "from": null,
@@ -4897,7 +4897,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
-    "bytes": 18095,
+    "bytes": 18084,
     "raises": [
       {
         "from": 14614,
@@ -4965,7 +4965,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 218480,
+    "bytes": 218441,
     "raises": [
       {
         "from": 177294,
@@ -5025,7 +5025,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap_diagnose.py",
-    "bytes": 10858,
+    "bytes": 10835,
     "raises": [
       {
         "from": null,
@@ -5113,7 +5113,7 @@
   },
  {
     "path": "packages/gameright-doc/tests/test_roadmap.py",
-    "bytes": 132834,
+    "bytes": 132804,
     "raises": [
       {
         "from": 107507,
@@ -5155,7 +5155,7 @@
   },
  {
     "path": "packages/gameright-doc/tests/test_roadmap_diagnose.py",
-    "bytes": 15902,
+    "bytes": 15876,
     "raises": [
       {
         "from": null,
@@ -5373,7 +5373,7 @@
   },
  {
     "path": "packages/gameright-godot/src/gameright/godot/prove.py",
-    "bytes": 49765,
+    "bytes": 49759,
     "raises": [
       {
         "from": 28027,
@@ -5469,7 +5469,7 @@
   },
  {
     "path": "packages/gameright-godot/tests/test_prove.py",
-    "bytes": 37775,
+    "bytes": 37774,
     "raises": [
       {
         "from": 25058,
@@ -5639,7 +5639,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/affectedrun.py",
-    "bytes": 11765,
+    "bytes": 11760,
     "raises": [
       {
         "from": null,
@@ -5837,7 +5837,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/caserunner.py",
-    "bytes": 16039,
+    "bytes": 16038,
     "raises": [
       {
         "from": null,
@@ -5907,7 +5907,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 26545,
+    "bytes": 26527,
     "raises": [
       {
         "from": 10352,
@@ -6009,7 +6009,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
-    "bytes": 29787,
+    "bytes": 29778,
     "raises": [
       {
         "from": 12726,
@@ -6129,7 +6129,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/filecap.py",
-    "bytes": 30093,
+    "bytes": 30088,
     "raises": [
       {
         "from": 16143,
@@ -6199,7 +6199,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 24482,
+    "bytes": 24467,
     "raises": [
       {
         "from": 13871,
@@ -6307,7 +6307,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/ruleset.py",
-    "bytes": 24659,
+    "bytes": 24652,
     "raises": [
       {
         "from": 13965,
@@ -6633,7 +6633,7 @@
   },
  {
     "path": "packages/gameright-prove/tests/test_prove_selection.py",
-    "bytes": 16016,
+    "bytes": 16009,
     "raises": [
       {
         "from": null,
@@ -6651,7 +6651,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/boardstate.py",
-    "bytes": 17141,
+    "bytes": 17094,
     "raises": [
       {
         "from": null,
@@ -6663,7 +6663,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 18076,
+    "bytes": 18061,
     "raises": [
       {
         "from": null,
@@ -6705,7 +6705,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
-    "bytes": 16335,
+    "bytes": 16298,
     "raises": [
       {
         "from": null,
@@ -6723,7 +6723,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py",
-    "bytes": 27042,
+    "bytes": 27032,
     "raises": [
       {
         "from": null,
@@ -6741,7 +6741,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/journal.py",
-    "bytes": 10226,
+    "bytes": 10221,
     "raises": [
       {
         "from": null,
@@ -6753,7 +6753,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 14644,
+    "bytes": 14616,
     "raises": [
       {
         "from": null,
@@ -6795,7 +6795,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/queue_adapter.py",
-    "bytes": 25705,
+    "bytes": 25703,
     "raises": [
       {
         "from": null,
@@ -6813,7 +6813,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/router.py",
-    "bytes": 40621,
+    "bytes": 40619,
     "raises": [
       {
         "from": null,
@@ -6837,7 +6837,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/runtime_source.py",
-    "bytes": 17762,
+    "bytes": 17694,
     "raises": [
       {
         "from": null,
@@ -6849,7 +6849,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/runtimeadapter.py",
-    "bytes": 16978,
+    "bytes": 16970,
     "raises": [
       {
         "from": null,
@@ -6891,7 +6891,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/staffing.py",
-    "bytes": 14995,
+    "bytes": 14962,
     "raises": [
       {
         "from": null,
@@ -6909,19 +6909,19 @@
   },
  {
     "path": "packages/gameright-signal/tests/measure_s13_settlement.py",
-    "bytes": 27840,
+    "bytes": 27809,
     "raises": [
       {
         "from": null,
         "to": 27840,
-        "reason": "The §13 settlement's confirming measurement lands (GR #969): the harness is one named measurement whole — the store plateaus, the concurrent-ingress pair, the authentication attack cases, and the live-read trials in a single scripted run, as the settlement's record on #952 states it.",
+        "reason": "The \u00a713 settlement's confirming measurement lands (GR #969): the harness is one named measurement whole \u2014 the store plateaus, the concurrent-ingress pair, the authentication attack cases, and the live-read trials in a single scripted run, as the settlement's record on #952 states it.",
         "issue": "#969"
       }
     ]
   },
  {
     "path": "packages/gameright-signal/tests/test_boardstate.py",
-    "bytes": 12237,
+    "bytes": 12222,
     "raises": [
       {
         "from": null,
@@ -6933,7 +6933,7 @@
   },
  {
     "path": "packages/gameright-signal/tests/test_feed_route.py",
-    "bytes": 10928,
+    "bytes": 10922,
     "raises": [
       {
         "from": null,
@@ -6945,7 +6945,7 @@
   },
  {
     "path": "packages/gameright-signal/tests/test_lines.py",
-    "bytes": 10594,
+    "bytes": 10569,
     "raises": [
       {
         "from": null,
@@ -6957,7 +6957,7 @@
   },
  {
     "path": "packages/gameright-signal/tests/test_movement_suite.py",
-    "bytes": 23926,
+    "bytes": 23921,
     "raises": [
       {
         "from": null,
@@ -6999,7 +6999,7 @@
   },
  {
     "path": "packages/gameright-signal/tests/test_runtime_adapter.py",
-    "bytes": 11908,
+    "bytes": 11897,
     "raises": [
       {
         "from": null,
@@ -7029,7 +7029,7 @@
   },
  {
     "path": "packages/gameright-signal/tests/test_staffing.py",
-    "bytes": 12212,
+    "bytes": 12202,
     "raises": [
       {
         "from": null,
@@ -7041,7 +7041,7 @@
   },
  {
     "component": "core",
-    "bytes": 4845757,
+    "bytes": 4844181,
     "raises": [
       {
         "from": null,
@@ -7347,7 +7347,7 @@
   },
  {
     "component": "doc",
-    "bytes": 864164,
+    "bytes": 864035,
     "raises": [
       {
         "from": null,
@@ -7383,7 +7383,7 @@
   },
  {
     "component": "godot",
-    "bytes": 636496,
+    "bytes": 636474,
     "raises": [
       {
         "from": null,
@@ -7431,7 +7431,7 @@
   },
  {
     "component": "godot-shot",
-    "bytes": 531740,
+    "bytes": 531725,
     "raises": [
       {
         "from": null,
@@ -7545,7 +7545,7 @@
   },
  {
     "component": "media",
-    "bytes": 501924,
+    "bytes": 501914,
     "raises": [
       {
         "from": null,
@@ -7569,7 +7569,7 @@
   },
  {
     "component": "prove",
-    "bytes": 1180798,
+    "bytes": 1180558,
     "raises": [
       {
         "from": null,
@@ -7641,7 +7641,7 @@
   },
  {
     "component": "signal",
-    "bytes": 632226,
+    "bytes": 631712,
     "raises": [
       {
         "from": null,
