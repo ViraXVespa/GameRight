@@ -21,7 +21,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal.boardstate import (  # noqa: E402
-    FLAG_BLOCKED_UNNAMED, FLAG_SPENT_LINK, FLAG_UNTRIAGED_FILING,
+    FLAG_BLOCKED_UNNAMED, FLAG_GROUPING_NO_MILESTONE, FLAG_GROUPING_NO_TASK,
+    FLAG_SPENT_LINK, FLAG_UNTRIAGED_FILING,
     BlockerRef, BoardIssue, apply_plan, flag_record, named_bars,
     read_board, reconcile_board,
 )
@@ -243,6 +244,112 @@ class ApplyTests(unittest.TestCase):
                           flag_record(flag))
 
 
+class GroupingTests(unittest.TestCase):
+    """The grouping axis (issue #1181): the signal family's
+    occasion in miniature — a family standing bare on the
+    milestone axis, the umbrella included — and the board's
+    own forms that bound the judgment."""
+
+    def forms(self, board):
+        plan = reconcile_board(board, NOW)
+        return {f.issue.number: f.form for f in plan.flags}, plan
+
+    def test_grouped_member_and_its_umbrella_without_milestone_flag(self):
+        board = [
+            issue(900, labels=("priority:high",), parent=()),
+            issue(901, labels=("task:page",), parent=(900,)),
+        ]
+        flags, plan = self.forms(board)
+        self.assertEqual(flags, {900: FLAG_GROUPING_NO_MILESTONE,
+                                 901: FLAG_GROUPING_NO_MILESTONE})
+        self.assertEqual(plan.standing, [])
+
+    def test_member_without_task_where_its_family_carries_one_flags(self):
+        board = [
+            issue(910, labels=("priority:high",), milestone="M6", parent=()),
+            issue(911, labels=("task:page",), milestone="M6", parent=(910,)),
+            issue(912, labels=("priority:low",), milestone="M6", parent=(910,)),
+        ]
+        flags, plan = self.forms(board)
+        self.assertEqual(flags, {912: FLAG_GROUPING_NO_TASK})
+        # The umbrella stands exempt (it is the family); the
+        # grouped member stands whole.
+        self.assertEqual(sorted(i.number for i in plan.standing), [910, 911])
+
+    def test_a_family_carrying_no_grouping_anywhere_is_not_imposed_on(self):
+        board = [
+            issue(920, labels=("priority:low",), milestone="M7", parent=()),
+            issue(921, labels=("priority:medium",), milestone="M7", parent=()),
+        ]
+        flags, plan = self.forms(board)
+        self.assertEqual(flags, {})
+        self.assertEqual(sorted(i.number for i in plan.standing), [920, 921])
+
+    def test_the_grace_window_covers_an_in_flight_filing(self):
+        board = [
+            issue(930, labels=("priority:high",), created_at=NOW - 3600.0, parent=()),
+            issue(931, labels=("task:page",), created_at=NOW - 3600.0, parent=(930,)),
+        ]
+        flags, _plan = self.forms(board)
+        self.assertEqual(flags, {})
+
+    def test_a_closed_umbrella_lends_no_membership(self):
+        board = [
+            # #940 stands closed — it is not in the read.
+            issue(941, labels=("priority:low",), milestone="M8", parent=(940,)),
+            issue(942, labels=("task:ci",), parent=(940,)),
+        ]
+        flags, plan = self.forms(board)
+        # #941 is judged on its own record alone and stands;
+        # #942's own grouping label is whole evidence of a
+        # family, and it carries no milestone.
+        self.assertEqual(flags, {942: FLAG_GROUPING_NO_MILESTONE})
+        self.assertEqual([i.number for i in plan.standing], [941])
+
+    def test_the_row_vocabulary_is_a_boards_own_grouping(self):
+        board = [issue(950, repo="ViraXVespa/DepthDriver",
+                       labels=("row:mesh",), parent=())]
+        flags, _plan = self.forms(board)
+        self.assertEqual(flags, {950: FLAG_GROUPING_NO_MILESTONE})
+
+    def test_an_unread_parent_claims_no_parentage(self):
+        board = [
+            issue(960, labels=("priority:low",), parent=None),
+            issue(961, labels=("task:page",), parent=None),
+        ]
+        flags, plan = self.forms(board)
+        # #960's own record shows no family — no flag on a
+        # guess. #961's grouping label is whole evidence on
+        # its own record, and it carries no milestone.
+        self.assertEqual(flags, {961: FLAG_GROUPING_NO_MILESTONE})
+        self.assertEqual([i.number for i in plan.standing], [960])
+
+    def test_a_grouping_flag_stands_beside_a_blocked_flag(self):
+        board = [issue(970, labels=("blocked", "task:page"),
+                       blocked_by=(), parent=())]
+        plan = reconcile_board(board, NOW)
+        self.assertEqual(
+            sorted(f.form for f in plan.flags),
+            [FLAG_BLOCKED_UNNAMED, FLAG_GROUPING_NO_MILESTONE])
+
+    def test_the_cure_clears_and_the_fingerprint_follows_the_state(self):
+        board = [issue(980, labels=("task:page",), parent=())]
+        first = reconcile_board(board, NOW)
+        self.assertEqual([f.form for f in first.flags], [FLAG_GROUPING_NO_MILESTONE])
+        board[0].milestone = "M6"
+        cured = reconcile_board(board, NOW + 60)
+        self.assertEqual(cured.flags, [])
+        self.assertEqual([i.number for i in cured.standing], [980])
+        # A changed grouping state under the same form is a
+        # new fingerprint: the face's standing flag does not
+        # suppress the new state's flag.
+        board[0].milestone = ""
+        board[0].labels = ("task:page", "priority:low")
+        recurred = reconcile_board(board, NOW + 120)
+        self.assertEqual([f.form for f in recurred.flags], [FLAG_GROUPING_NO_MILESTONE])
+        self.assertNotEqual(recurred.flags[0].fingerprint, first.flags[0].fingerprint)
+
+
 class ReadBoardTests(unittest.TestCase):
     def test_assembly_from_a_fixture_source(self):
         gh = FixtureGitHub(now=NOW)
@@ -258,6 +365,24 @@ class ReadBoardTests(unittest.TestCase):
         self.assertEqual(board[0].blocked_by, (BlockerRef(699, "closed"),))
         plan = reconcile_board(board, NOW)
         self.assertEqual([a.issue.number for a in plan.reconcile], [700])
+
+    def test_assembly_carries_the_grouping_facts(self):
+        gh = FixtureGitHub(now=NOW)
+        gh.add_issue(IssueRecord(repo=R, number=710, title="member", state="open",
+                                 labels=("task:page",), created_at=NOW - DAY,
+                                 milestone="M6"))
+        gh.add_issue(IssueRecord(repo=R, number=711, title="lone", state="open",
+                                 created_at=NOW - DAY))
+        parents = {(R, 710): (709,), (R, 711): ()}
+        board = read_board(gh, lambda repo, n: (), [R],
+                           parent_of=lambda repo, n: parents.get((repo, n)))
+        by_number = {i.number: i for i in board}
+        self.assertEqual(by_number[710].milestone, "M6")
+        self.assertEqual(by_number[710].parent, (709,))
+        self.assertEqual(by_number[711].parent, ())
+        # Without a parent read, parentage stands unread.
+        board2 = read_board(gh, lambda repo, n: (), [R])
+        self.assertTrue(all(i.parent is None for i in board2))
 
 
 if __name__ == "__main__":
