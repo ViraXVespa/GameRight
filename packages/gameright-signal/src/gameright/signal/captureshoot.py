@@ -2,20 +2,22 @@
 capture-review``: headless Chromium driven through
 Playwright over the signaling page — the published page
 by URL, or a local tree's ``site/`` served on an
-ephemeral loopback port (a file-loaded page photographs
-its own loading shell; the page's fetches need a real
-origin).
+ephemeral loopback port.
 
-The engine waits on the page's own standing signals —
-the scene's first node or the empty marker, the depth
-class, the panel's states — never on network idle: the
-page's feed never idles, and a settle budget spent
-waiting for it is the step that timed out in the audit
-harness's record. Playwright is this toolset's one
-optional reach for the capture, imported lazily here
-and nowhere else; its absence is a plain-words refusal
-in the caller (the package's deps.toml declares it,
-not-required, needed by the capture command only).
+The command fetches the page and its feed itself and
+hands both to the browser, which drives states, not
+networks: a sandboxed browser's own egress is not the
+page's property, and a run must not stand or fall on
+it. The page's code path is untouched — it asks its
+own URL for its document and its journal URL for its
+feed, and the engine's routes answer both from the
+copies fetched at the run's start, so a set is one
+moment across its views. The engine waits on the
+page's own standing signals, never on network idle:
+the feed never idles, and a settle budget spent
+waiting for it is the step that timed out in the
+audit harness's record. Playwright is imported
+lazily here; its absence is a refusal in the caller.
 """
 from __future__ import annotations
 
@@ -23,15 +25,17 @@ import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import json
 import re
+import urllib.request
 
 _SLUG = re.compile(r"[^a-z0-9]+")
+_JOURNAL = re.compile(rb'JOURNAL_URL\s*=\s*"([^"]+)"')
 
 INSTALL = (
     "Install the capture extra into the Python running "
-    "gameright: `python3 -m pip install "
-    "\"gameright-signal[capture]\"`, then fetch its "
-    "Chromium: `python3 -m playwright install chromium`."
+    "gameright, then fetch its Chromium: "
+    "`python3 -m playwright install chromium`."
 )
 
 
@@ -50,98 +54,137 @@ class ShootError(Exception):
     text."""
 
 
+def _fetch(url: str) -> bytes:
+    """One GET through the standard library, which
+    honours the host's proxy configuration."""
+    req = urllib.request.Request(
+        url, headers={"User-Agent":
+                      "gameright-signal capture-review"})
+    with urllib.request.urlopen(req, timeout=90) as resp:
+        return resp.read()
+
+
 def shoot(url: str, serve_root: Path | None, staging: Path,
           css: tuple[int, int], dsf: int,
-          settle_ms: int) -> list[dict]:
+          settle_ms: int) -> dict:
     """Drive the page through its named views, capturing
-    each into ``staging``. Returns the capture rows
-    ({view, file, bytes, note}) in the set's order.
-    Raises ShootError, naming the state the page stood
-    in, when a view cannot be taken."""
+    each into ``staging``. Returns {"rows": the capture
+    rows in the set's order, "feed_served_at": the
+    feed's served-at stamp}. Raises ShootError, naming
+    the state the page stood in, when a view cannot be
+    taken."""
     from playwright.sync_api import sync_playwright
 
     server = None
-    if serve_root is not None:
-        class _Quiet(SimpleHTTPRequestHandler):
-            def log_message(self, *args):
-                pass
-
-        server = ThreadingHTTPServer(
-            ("127.0.0.1", 0),
-            partial(_Quiet, directory=str(serve_root)))
-        port = server.server_address[1]
-        threading.Thread(target=server.serve_forever,
-                         daemon=True).start()
-        url = f"http://127.0.0.1:{port}/signaling/"
-    rows: list[dict] = []
-
-    def take(page, view: str) -> None:
-        dest = staging / f"{view}.png"
-        page.screenshot(path=str(dest))
-        rows.append({"view": view, "file": dest.name,
-                     "bytes": dest.stat().st_size, "note": ""})
-
     try:
+        if serve_root is not None:
+            class _Quiet(SimpleHTTPRequestHandler):
+                def log_message(self, *args):
+                    pass
+
+            server = ThreadingHTTPServer(
+                ("127.0.0.1", 0),
+                partial(_Quiet, directory=str(serve_root)))
+            threading.Thread(target=server.serve_forever,
+                             daemon=True).start()
+            url = (f"http://127.0.0.1:"
+                   f"{server.server_address[1]}/signaling/")
+        try:
+            html = _fetch(url)
+        except Exception as exc:
+            raise ShootError(
+                f"the page at {url} could not be fetched "
+                f"({exc.__class__.__name__}: {exc})."
+            ) from exc
+        match = _JOURNAL.search(html)
+        journal_url = match.group(1).decode() if match else ""
+        feed, served_at = b"", None
+        if journal_url:
+            try:
+                feed = _fetch(journal_url)
+                served_at = json.loads(feed).get("served_at")
+            except Exception as exc:
+                raise ShootError(
+                    "the page's feed at "
+                    f"{journal_url} could not be fetched "
+                    f"({exc.__class__.__name__}: {exc})."
+                ) from exc
+        rows: list[dict] = []
+
+        def take(page, view: str) -> None:
+            dest = staging / f"{view}.png"
+            page.screenshot(path=str(dest))
+            rows.append({"view": view, "file": dest.name,
+                         "bytes": dest.stat().st_size,
+                         "note": ""})
+
+        def wait(page, js: str, ms: int = 5000) -> None:
+            page.wait_for_function(js, timeout=ms)
+
         with sync_playwright() as pw:
             try:
                 browser = pw.chromium.launch(
                     args=["--no-sandbox"])
             except Exception as exc:
                 raise ShootError(
-                    "playwright is installed but its "
-                    f"Chromium cannot launch "
+                    "playwright's Chromium cannot launch "
                     f"({exc.__class__.__name__}: {exc}). "
                     f"{INSTALL}") from exc
             try:
                 context = browser.new_context(
-                    viewport={"width": css[0], "height": css[1]},
+                    viewport={"width": css[0],
+                              "height": css[1]},
                     device_scale_factor=dsf)
+
+                def route(route):
+                    req = route.request
+                    if journal_url and req.url == journal_url:
+                        route.fulfill(
+                            status=200, body=feed,
+                            content_type="application/json",
+                            headers={
+                                "Access-Control-Allow-Origin":
+                                "*"})
+                    elif req.resource_type == "document":
+                        route.fulfill(
+                            status=200, body=html,
+                            content_type="text/html")
+                    else:
+                        route.abort()
+
+                context.route("**/*", route)
                 page = context.new_page()
                 try:
-                    try:
-                        page.goto(url, wait_until="load",
-                                  timeout=60000)
-                    except Exception:
-                        # A proxy tunnel can refuse a first
-                        # attempt and carry the second; the
-                        # page is the subject, not the
-                        # tunnel, so one retry stands before
-                        # any refusal is named.
-                        page.goto(url, wait_until="load",
-                                  timeout=60000)
-                    page.wait_for_function(
-                        "document.querySelectorAll("
-                        "'#tree [data-node]').length > 0 || "
-                        "!document.getElementById('empty')"
-                        ".hidden", timeout=90000)
+                    page.goto(url, wait_until="load",
+                              timeout=60000)
+                    wait(page,
+                         "document.querySelectorAll('#tree "
+                         "[data-node]').length > 0 || "
+                         "!document.getElementById('empty')"
+                         ".hidden", 60000)
                 except Exception as exc:
                     raise ShootError(
                         "the page stood without its scene "
                         f"at {url} — no node and no empty "
-                        "marker inside 90 s, so there is "
-                        "no standing page to capture "
-                        f"({exc.__class__.__name__}).") from exc
+                        "marker inside 60 s "
+                        f"({exc.__class__.__name__})."
+                    ) from exc
                 page.wait_for_timeout(settle_ms)
 
                 def set_depth(n: int) -> None:
                     page.click("#settingsbtn")
-                    page.wait_for_function(
-                        "!document.getElementById("
-                        "'settingspanel').hidden",
-                        timeout=5000)
+                    wait(page, "!document.getElementById("
+                               "'settingspanel').hidden")
                     page.click(
                         f'#settingspanel [data-depth="{n}"]')
-                    page.wait_for_function(
-                        "document.getElementById('main')"
-                        f".className.includes('depth-{n}')",
-                        timeout=5000)
+                    wait(page, "document.getElementById("
+                               f"'main').className.includes("
+                               f"'depth-{n}')")
                     page.click("#settingsbtn")
                     page.wait_for_timeout(settle_ms)
 
-                page.wait_for_function(
-                    "document.getElementById('main')"
-                    ".className.includes('depth-3')",
-                    timeout=5000)
+                wait(page, "document.getElementById('main')"
+                           ".className.includes('depth-3')")
                 take(page, "scene-depth3")
                 set_depth(2)
                 take(page, "scene-depth2")
@@ -154,27 +197,21 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
                 if worker is None:
                     raise ShootError(
                         "no worker stands in the scene, so "
-                        "the flyout view cannot be taken: "
-                        "the set is a review of a standing "
-                        "house, and this run's scene holds "
-                        "no worker.")
+                        "the flyout view cannot be taken.")
                 page.evaluate(
                     "el => el.dispatchEvent(new MouseEvent("
                     "'click', {bubbles: true}))", worker)
-                page.wait_for_function(
-                    "!document.getElementById('nodepanel')"
-                    ".hidden", timeout=5000)
+                wait(page, "!document.getElementById("
+                           "'nodepanel').hidden")
                 page.wait_for_timeout(300)
                 take(page, "worker-flyout")
                 page.keyboard.press("Escape")
-                page.wait_for_function(
-                    "document.getElementById('nodepanel')"
-                    ".hidden", timeout=5000)
+                wait(page, "document.getElementById("
+                           "'nodepanel').hidden")
 
                 page.click('.mcell[data-monitor="desks"]')
-                page.wait_for_function(
-                    "!document.getElementById("
-                    "'monitorpanel').hidden", timeout=5000)
+                wait(page, "!document.getElementById("
+                           "'monitorpanel').hidden")
                 page.wait_for_timeout(settle_ms)
                 take(page, "panel-standing")
 
@@ -184,21 +221,15 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
                     "s.querySelector('.tname').textContent)")
                 if not names:
                     raise ShootError(
-                        "the panel's triggers section holds "
-                        "no card, so the trigger views "
-                        "cannot be taken — the census view "
-                        "the set exists to read is absent "
-                        "from the page.")
+                        "the panel's triggers section "
+                        "holds no card, so the trigger "
+                        "views cannot be taken.")
                 cards = page.locator("#triggerslot .trigger")
                 for i, name in enumerate(names):
                     page.evaluate(
-                        "i => { const c = document."
-                        "querySelectorAll('#triggerslot "
-                        ".trigger')[i]; const sc = document."
-                        "querySelector('.panelscroll'); "
-                        "sc.scrollTop += c."
-                        "getBoundingClientRect().top - sc."
-                        "getBoundingClientRect().top - 8; }",
+                        "i => document.querySelectorAll("
+                        "'#triggerslot .trigger')[i]"
+                        ".scrollIntoView({block: 'center'})",
                         i)
                     page.wait_for_timeout(200)
                     view = (f"trigger-{i + 1:02d}-"
@@ -211,10 +242,9 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
                         "note": f"trigger card: {name}"})
 
                 page.click('.monitor[data-monitor="workers"]')
-                page.wait_for_function(
-                    "document.getElementById("
-                    "'monitorpanel').classList.contains("
-                    "'expanded')", timeout=5000)
+                wait(page, "document.getElementById("
+                           "'monitorpanel').classList"
+                           ".contains('expanded')")
                 page.wait_for_timeout(settle_ms)
                 take(page, "panel-expanded")
                 context.close()
@@ -224,27 +254,9 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
         if server is not None:
             server.shutdown()
             server.server_close()
-    return rows
+    return {"rows": rows, "feed_served_at": served_at}
 
 
 def slugify(name: str) -> str:
-    """A trigger card's filing slug: its name lowered,
-    runs of non-alphanumerics folded to one dash."""
+    """A trigger card's filing slug from its name."""
     return _SLUG.sub("-", name.lower()).strip("-")
-
-
-
-
-def stamp(path: Path, texts: dict[str, str]) -> None:
-    """Write the stamp into a capture's PNG text
-    metadata."""
-    from PIL import Image
-    from PIL.PngImagePlugin import PngInfo
-
-    info = PngInfo()
-    for key, value in texts.items():
-        info.add_text(key, value)
-    with Image.open(path) as image:
-        image.save(path, pnginfo=info)
-
-
