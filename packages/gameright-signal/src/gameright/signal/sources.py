@@ -121,6 +121,13 @@ class WorkerRecord:
     # The worker's work label (#951): its own words for the work
     # in its hands, carried on its started emission.
     label: str = ""
+    # The worker's GUIP phase (#1079): the step of the work
+    # loop the worker states it stands in (one of the
+    # envelope's PHASES), carried on its lifecycle emissions —
+    # the started states the step it takes the work up in, a
+    # finished the step the work ended in. Stated by the
+    # worker alone; an empty phase states nothing.
+    phase: str = ""
     # The worker that spawned this one, where the record knows
     # it (#1018): the emission form's parent field, and the
     # session-file source's spawn join. The runtime adapter's

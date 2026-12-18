@@ -64,6 +64,38 @@ board denominates a worker's name from the label where one
 stands — the raw session identifier in the `worker` field is
 for joins in the feed, never for a viewer's eye.
 
+An event may likewise carry a worker's **GUIP phase** (the
+`phase` field, #1079): the step of the work loop the worker
+stands in — `gather`, `understand`, `implement`, or `prove`
+— stated by the worker itself on its lifecycle emissions
+(`gameright signal emit started --phase ...`): its started
+states the step it takes the work up in, its finished the
+step the work ended in. The field is optional and additive —
+an emission without one is complete as it stands, a phase
+outside the four steps is refused in plain words at every
+door, and nothing infers a phase from silence: the phase is
+the worker's own signal, or it is not in the journal at all.
+
+The board reads a standing worker's phase in two kinds,
+named apart wherever the read stands (its flyout names
+which): a **stated** phase is the worker's own, from its
+standing lifecycle; a **derived** phase is the board's
+coarse read of a worker that stated none, computed from
+what the journal can see — a PR standing in review for the
+work reads `prove`; the worker's own movement on its work
+past its start reads `implement`; a worker that has only
+started reads `gather`. The derivation never names
+`understand`: that step is the worker's alone to state,
+and a board that derived it would be claiming a step it
+cannot see. On the board a worker's distance from its desk
+reads its phase — Gather nearest the desk, then Understand,
+then Implement, Prove farthest, banded down the desk's own
+column — and the working motion breathes in a per-phase
+character (the breathe quickens and deepens as the loop
+advances: Gather slowest and shallowest, Prove quickest
+and deepest), thinning to the one standing motion under a
+deep fit, in the fit's own order.
+
 ## The pieces
 
 - **Adapters** translate each source's movement into envelope

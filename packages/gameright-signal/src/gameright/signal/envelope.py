@@ -40,6 +40,22 @@ riding its started movement. The board denominates a worker's
 name from the label where one stands — the raw session
 identifier an event's ``worker`` field carries is for joins in
 the feed, never for a viewer's eye.
+
+An event may likewise carry a worker's **GUIP phase**
+(``phase``, issue #1079, the Author's direction of 2026-12-17:
+"we should have them signal their GUIP state"): the step of
+the house's work loop — Gather, Understand, Implement, Prove —
+the worker stands in, stated by the worker itself on its
+lifecycle movements (its started states the step it takes the
+work up in; its finished, the step the work ended in). The
+field is optional and additive: an emission that carries none
+is complete as it stands, and nothing anywhere infers a phase
+from silence — the board's coarse read of a standing worker
+that stated none is a derivation the board denominates as its
+own (docs/signal.md), never a value written back into the
+journal under the worker's name. A phase outside the four
+steps is refused here, in plain words, rather than carried
+into the record under a name the loop does not denominate.
 """
 
 from __future__ import annotations
@@ -53,6 +69,11 @@ from zoneinfo import ZoneInfo
 SCHEMA_VERSION = 1
 
 PROVENANCES = ("reported", "observed", "derived")
+
+#: The GUIP steps a worker's phase may name (issue #1079), in
+#: the loop's own order: the order the board's distance bands
+#: read (Gather nearest its desk, Prove farthest).
+PHASES = ("gather", "understand", "implement", "prove")
 
 #: The viewer line's limit, in words (the Author's denomination
 #: on #951): a line is narration for an audience, short enough to
@@ -121,6 +142,12 @@ class Event:
     #: from it where it stands; the raw session identifier is
     #: for joins in the feed, never for a viewer's eye.
     label: str = ""
+    #: The worker's GUIP phase (#1079): the step of the work
+    #: loop the worker states it stands in, one of PHASES,
+    #: carried on its lifecycle movements. Stated by the worker
+    #: alone; an event that carries none states nothing, and
+    #: no reader upgrades a silence into a claim.
+    phase: str = ""
     schema: int = SCHEMA_VERSION
     event_id: str = ""
 
@@ -129,6 +156,13 @@ class Event:
             raise ValueError(f"provenance must be one of {PROVENANCES}: {self.provenance!r}")
         if self.schema != SCHEMA_VERSION:
             raise UnknownSchema(f"event schema {self.schema}, this build reads {SCHEMA_VERSION}")
+        if self.phase and self.phase not in PHASES:
+            raise ValueError(
+                f"a worker's phase is one of {PHASES}: {self.phase!r} — "
+                "the loop denominates four steps, and a phase outside "
+                "them is refused rather than carried under a name the "
+                "record does not hold"
+            )
         if self.line.strip() and line_word_count(self.line) > LINE_WORD_LIMIT:
             raise ValueError(
                 f"a viewer line is at most {LINE_WORD_LIMIT} words: "
@@ -164,6 +198,8 @@ class Event:
             data.pop("line", None)
         if not self.label:
             data.pop("label", None)
+        if not self.phase:
+            data.pop("phase", None)
         return json.dumps(data, sort_keys=True, separators=(",", ":"))
 
     def to_dict(self) -> dict:

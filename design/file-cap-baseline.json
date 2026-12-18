@@ -6729,7 +6729,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 14522,
+    "bytes": 14584,
     "raises": [
       {
         "from": null,
@@ -6754,6 +6754,12 @@
         "to": 14522,
         "reason": "The worker's face and the board's top and bottom (issue #951): the label field through the envelope, sources and adapters; the page's rework in the generator (the bottom strip, the worker face, d3-hierarchy layout) with its vendored library; the vocabulary documentation's label paragraph",
         "issue": "#951"
+      },
+      {
+        "from": 14522,
+        "to": 14584,
+        "reason": "the GUIP phase step: the phase field on the envelope and worker record, its carry through the emit wrapper and runtime adapter, and its specimens",
+        "issue": "#1079"
       }
     ]
   },
@@ -6813,13 +6819,31 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/runtimeadapter.py",
-    "bytes": 16730,
+    "bytes": 16858,
     "raises": [
       {
         "from": null,
         "to": 16730,
         "reason": "Issue #1018: the runtime adapter of record, the live session-file source, and the adapter's proof file land as their own modules \u2014 the growth is the build itself, as the queue and GitHub adapters of record stand in this baseline",
         "issue": "#1018"
+      },
+      {
+        "from": 16730,
+        "to": 16858,
+        "reason": "the GUIP phase step: the phase field on the envelope and worker record, its carry through the emit wrapper and runtime adapter, and its specimens",
+        "issue": "#1079"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/sources.py",
+    "bytes": 10365,
+    "raises": [
+      {
+        "from": null,
+        "to": 10365,
+        "reason": "the GUIP phase step: the phase field on the envelope and worker record, its carry through the emit wrapper and runtime adapter, and its specimens",
+        "issue": "#1079"
       }
     ]
   },
@@ -7575,7 +7599,7 @@
   },
  {
     "component": "signal",
-    "bytes": 601885,
+    "bytes": 608204,
     "raises": [
       {
         "from": null,
@@ -7648,6 +7672,12 @@
         "to": 601885,
         "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
         "issue": "#1140"
+      },
+      {
+        "from": 601885,
+        "to": 608204,
+        "reason": "the GUIP phase step: the phase field on the envelope and worker record, its carry through the emit wrapper and runtime adapter, and its specimens",
+        "issue": "#1079"
       }
     ]
   }

@@ -110,3 +110,29 @@ class EnvelopeTests(unittest.TestCase):
 
         keys = set(_json.loads(sample(label="Relaying worker movement").canonical()))
         assert "label" in keys
+
+    def test_a_stated_phase_round_trips_verbatim(self):
+        for phase in ("gather", "understand", "implement", "prove"):
+            event = sample(phase=phase)
+            assert event.phase == phase
+            assert Event.from_dict(event.to_dict()) == event
+
+    def test_a_phase_outside_the_four_steps_is_refused(self):
+        with self.assertRaises(ValueError):
+            sample(phase="polish")
+
+    def test_an_event_without_a_phase_canonicalizes_as_before(self):
+        # Chain continuity, the phase's form of the line's and
+        # label's rule: a phase-less event's canonical form
+        # carries no phase key, so standing journals verify
+        # byte-identically.
+        import json as _json
+
+        keys = set(_json.loads(sample().canonical()))
+        assert "phase" not in keys
+
+    def test_a_stated_phase_is_part_of_the_chained_record(self):
+        import json as _json
+
+        keys = set(_json.loads(sample(phase="prove").canonical()))
+        assert "phase" in keys
