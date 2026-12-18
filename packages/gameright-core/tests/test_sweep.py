@@ -54,6 +54,30 @@ class CorpusTests(unittest.TestCase):
         _, problem = sweepcore.parse_patterns("# only a comment\n")
         self.assertIn("no patterns", problem)
 
+    def test_a_class_line_enables_and_is_not_a_pattern(self):
+        patterns, classes, problem = sweepcore.parse_corpus(
+            f"class\tcredential-shaped\ngrant\t{GRANT}\n"
+        )
+        self.assertEqual(problem, "")
+        self.assertEqual(classes, ["credential-shaped"])
+        self.assertEqual([(p.tag, p.text) for p in patterns], [("grant", GRANT)])
+
+    def test_parse_patterns_reads_past_a_class_line(self):
+        patterns, problem = sweepcore.parse_patterns(
+            f"class\tcredential-shaped\ngrant\t{GRANT}\n"
+        )
+        self.assertEqual(problem, "")
+        self.assertEqual([(p.tag, p.text) for p in patterns], [("grant", GRANT)])
+
+    def test_a_class_line_naming_no_shipped_class_refuses(self):
+        _, _, problem = sweepcore.parse_corpus("class\tmade-up-class\ngrant\tfoo\n")
+        self.assertIn("does not ship", problem)
+        self.assertIn("Nothing was swept", problem)
+
+    def test_a_class_line_alone_names_no_patterns(self):
+        _, _, problem = sweepcore.parse_corpus("class\tcredential-shaped\n")
+        self.assertIn("no patterns", problem)
+
 
 class ClassifyTests(unittest.TestCase):
     def test_standalone_paragraph_is_a_block_and_excises(self):
