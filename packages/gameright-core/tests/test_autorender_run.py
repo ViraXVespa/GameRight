@@ -48,6 +48,29 @@ ROADMAP_YAML = (
 
 README_WITH_MARKERS = "# Fixture\n\n<!-- roadmap:begin -->\n<!-- roadmap:end -->\n"
 
+WORKFLOW_REL_PATH = ".github/workflows/gameright.yml"
+WORKFLOW_ORIGINAL = "name: Fixture checks\n"
+WORKFLOW_RENDERED = "name: Fixture checks, regenerated\n"
+
+
+def workflow_writing_main(tree):
+    """A cli.main stand-in whose roadmap render also writes
+    a workflow file (issue #1185): the specimen form of a
+    render whose output carries a workflow file — the same
+    content on every pass, so the regeneration settles."""
+
+    real_main = cli.main
+
+    def writing_main(argv, **kwargs):
+        code = real_main(argv, **kwargs)
+        if list(argv[:3]) == ["doc", "roadmap", "render"]:
+            path = tree.work / WORKFLOW_REL_PATH
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(WORKFLOW_RENDERED, encoding="utf-8")
+        return code
+
+    return writing_main
+
 
 def git(cwd, *args):
     proc = subprocess.run(
@@ -193,6 +216,83 @@ class AutoRenderRunTests(unittest.TestCase):
         # in the working tree, uncommitted.
         self.assertEqual(tree.remote_count(), count)
         self.assertIn("ROADMAP.md", cisetup._changed_paths(tree.work))
+
+    def test_a_workflow_carrying_render_holds_the_workflow_files(self):
+        # Issue #1185: a render whose output includes a
+        # workflow file lands everything else — the workflow
+        # file is held out of the commit (the run's own token
+        # can never push it, GH013), named in the run's
+        # output, and left standing changed in the working
+        # tree for the seat route.
+        tree = self.make_git_tree(
+            {
+                "design/roadmap.yaml": ROADMAP_YAML,
+                "README.md": README_WITH_MARKERS,
+                WORKFLOW_REL_PATH: WORKFLOW_ORIGINAL,
+            }
+        )
+        with mock.patch.object(cli, "main", workflow_writing_main(tree)):
+            found = auto_render_run(tree.work, branch="main")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["committed"], 1)
+        self.assertEqual(found.fields["held"], WORKFLOW_REL_PATH)
+        self.assertNotIn(WORKFLOW_REL_PATH, found.fields["files"])
+        joined = "\n".join(found.lines)
+        self.assertIn(f"held: {WORKFLOW_REL_PATH}", joined)
+        self.assertIn("seat-carried", joined)
+        # The pushed commit carries the render's other
+        # surfaces; the remote's workflow file is untouched.
+        self.assertEqual(tree.remote_subject(), COMMIT_MESSAGE)
+        self.assertEqual(
+            git(tree.remote, "show", f"main:{WORKFLOW_REL_PATH}"),
+            WORKFLOW_ORIGINAL.strip(),
+        )
+        self.assertTrue((tree.work / "ROADMAP.md").is_file())
+        # The held file stands changed and uncommitted —
+        # the seat route's to land.
+        self.assertEqual(
+            cisetup._changed_paths(tree.work), [WORKFLOW_REL_PATH]
+        )
+
+    def test_a_render_changing_only_a_workflow_file_commits_nothing(self):
+        # Issue #1185: where the render's only change is a
+        # workflow file, the run has nothing of its own to
+        # commit — it passes, names the hold, and pushes
+        # nothing.
+        tree = self.make_git_tree(
+            {
+                "design/roadmap.yaml": ROADMAP_YAML,
+                "README.md": README_WITH_MARKERS,
+                WORKFLOW_REL_PATH: WORKFLOW_ORIGINAL,
+            }
+        )
+        stream = io.StringIO()
+        code = cli.main(
+            ["doc", "roadmap", "render", "--root", str(tree.work)],
+            stream=stream,
+            log_root=tree.work,
+        )
+        self.assertEqual(code, 0, stream.getvalue())
+        git(tree.work, "add", "-A")
+        git(
+            tree.work,
+            "-c", "user.name=Fixture", "-c", "user.email=fixture@localhost",
+            "commit", "-m", "Render by hand",
+        )
+        git(tree.work, "push", "origin", "main")
+        count = tree.remote_count()
+        with mock.patch.object(cli, "main", workflow_writing_main(tree)):
+            found = auto_render_run(tree.work, branch="main")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["committed"], 0)
+        self.assertEqual(found.fields["held"], WORKFLOW_REL_PATH)
+        self.assertEqual(tree.remote_count(), count)
+        self.assertIn(
+            f"held: {WORKFLOW_REL_PATH}", "\n".join(found.lines)
+        )
+        self.assertEqual(
+            cisetup._changed_paths(tree.work), [WORKFLOW_REL_PATH]
+        )
 
     def test_dirty_tree_is_a_refusal(self):
         tree = self.roadmap_tree()
@@ -393,6 +493,125 @@ class GitHubDeliveryTests(unittest.TestCase):
         self.assertEqual(found.fields["delivery"], "pull-request")
         self.assertEqual(self.cure_subject(tree), COMMIT_MESSAGE)
         self.assertEqual(tree.remote_count(), 1)
+
+    def test_a_workflow_carrying_render_names_held_files_in_the_pr(self):
+        # Issue #1185: on the pull-request route the held
+        # workflow files are named in the run's lines and in
+        # the pull request's body (the fake gh records its
+        # argv, body included), and the cure branch's commit
+        # does not carry them.
+        tree = GitTree(
+            {
+                "design/roadmap.yaml": ROADMAP_YAML,
+                "README.md": README_WITH_MARKERS,
+                WORKFLOW_REL_PATH: WORKFLOW_ORIGINAL,
+            }
+        )
+        self._trees.append(tree)
+        env = {
+            "PATH": self._bin.name + os.pathsep + os.environ["PATH"],
+            "FAKE_GH_CALLS": str(self.calls),
+        }
+        with mock.patch.dict(os.environ, env), mock.patch.object(
+            cisetup, "_github_slug", return_value="ViraXVespa/GameRight"
+        ), mock.patch.object(cli, "main", workflow_writing_main(tree)):
+            found = auto_render_run(tree.work, branch="main")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["delivery"], "pull-request")
+        self.assertEqual(found.fields["held"], WORKFLOW_REL_PATH)
+        self.assertIn(
+            f"held: {WORKFLOW_REL_PATH}", "\n".join(found.lines)
+        )
+        calls = self.calls_text()
+        self.assertIn("pr create", calls)
+        self.assertIn("Held out of this delivery", calls)
+        self.assertIn(WORKFLOW_REL_PATH, calls)
+        # The cure branch carries the render without the
+        # workflow file: its committed copy is the original.
+        self.assertEqual(
+            git(
+                tree.remote,
+                "show",
+                f"autorender/landing-cure:{WORKFLOW_REL_PATH}",
+            ),
+            WORKFLOW_ORIGINAL.strip(),
+        )
+        self.assertEqual(self.cure_subject(tree), COMMIT_MESSAGE)
+
+    def test_a_gh013_refusal_is_named_and_never_falls_back(self):
+        # Issue #1185: a direct push refused with the
+        # workflows-permission text fails under its own
+        # named class — the refusal and the seat route
+        # stated — and is NOT routed to the cure branch: the
+        # cure push carries the same identity, so the
+        # fallback cannot cure this refusal. Simulated at
+        # the git-runner boundary, like the GH006 specimen.
+        tree = self.github_tree()
+        real_git = cisetup._git
+
+        def refusing_git(root, *argv):
+            if argv[:2] == ("push", "origin") and argv[-1] == (
+                "HEAD:refs/heads/main"
+            ):
+                return (
+                    1,
+                    "",
+                    "remote: refusing to allow a GitHub App to "
+                    "create or update workflow "
+                    "`.github/workflows/gameright.yml` without "
+                    "`workflows` permission",
+                )
+            return real_git(root, *argv)
+
+        env = {
+            "PATH": self._bin.name + os.pathsep + os.environ["PATH"],
+            "FAKE_GH_CALLS": str(self.calls),
+            "FAKE_GH_PROTECTION": "error",
+        }
+        with mock.patch.dict(os.environ, env), mock.patch.object(
+            cisetup, "_github_slug", return_value="ViraXVespa/GameRight"
+        ), mock.patch.object(cisetup, "_git", refusing_git):
+            found = auto_render_run(tree.work, branch="main")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields["error"], "push-refused-workflows")
+        joined = "\n".join(found.lines)
+        self.assertIn("GH013", joined)
+        self.assertIn("seat-carried", joined)
+        self.assertNotIn("pr create", self.calls_text())
+        self.assertEqual(tree.remote_count(), 1)
+
+    def test_a_gh013_refusal_on_the_cure_push_is_named(self):
+        # Issue #1185: the same named class on the cure
+        # branch's own push — a workflow file that reached
+        # the push by a route outside the split is named as
+        # what it is, not as a bare pr-open failure.
+        tree = self.github_tree()
+        real_git = cisetup._git
+
+        def refusing_git(root, *argv):
+            if argv[:2] == ("push", "--force"):
+                return (
+                    1,
+                    "",
+                    "remote: refusing to allow a GitHub App to "
+                    "create or update workflow "
+                    "`.github/workflows/gameright.yml` without "
+                    "`workflows` permission",
+                )
+            return real_git(root, *argv)
+
+        env = {
+            "PATH": self._bin.name + os.pathsep + os.environ["PATH"],
+            "FAKE_GH_CALLS": str(self.calls),
+        }
+        with mock.patch.dict(os.environ, env), mock.patch.object(
+            cisetup, "_github_slug", return_value="ViraXVespa/GameRight"
+        ), mock.patch.object(cisetup, "_git", refusing_git):
+            found = auto_render_run(tree.work, branch="main")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields["error"], "push-refused-workflows")
+        self.assertEqual(found.fields["stage"], "cure-push")
+        self.assertIn("GH013", "\n".join(found.lines))
 
 
 class GitHubSlugTests(unittest.TestCase):
@@ -836,20 +1055,42 @@ class WorkflowsRenderRunTests(unittest.TestCase):
         self.assertIn("workflows", found.fields["renders"].split(","))
         self.assertEqual(found.fields["committed"], 1)
         self.assertEqual(tree.remote_subject(), COMMIT_MESSAGE)
-        # The committed checks workflow is the tree's own
+        # The regenerated checks workflow is the tree's own
         # generator's fresh generation of the tree's check
-        # surfaces, verified clean: nothing stale remains.
+        # surfaces, verified clean in the working tree —
+        # and, since issue #1185, it is HELD there: the run
+        # never pushes a workflow file (GH013), so the
+        # commit carries the run's other surfaces and the
+        # workflow file stands changed for the seat route.
         surfaces, _ = detect_surfaces(tree.work)
         self.assertEqual(
             (tree.work / WORKFLOW_REL).read_text(encoding="utf-8"),
             render_workflow(surfaces, __version__),
         )
-        self.assertEqual(cisetup._changed_paths(tree.work), [])
+        self.assertEqual(found.fields["held"], WORKFLOW_REL)
+        self.assertEqual(cisetup._changed_paths(tree.work), [WORKFLOW_REL])
+        # The remote's committed workflow file is still the
+        # stale one: nothing of it was pushed.
+        self.assertEqual(
+            git(tree.remote, "show", f"main:{WORKFLOW_REL}"),
+            "name: Stale",
+        )
 
     def test_second_run_noops_the_regeneration_is_idempotent(self):
         tree = self.workflows_tree()
         first = auto_render_run(tree.work, branch="main")
         self.assertEqual(first.fields["committed"], 1)
+        # The seat route lands the held workflow file whole
+        # (issue #1185's two-step form): a worker commits
+        # the regenerated file under an identity that holds
+        # the right, and the tree is fresh for the next run.
+        git(tree.work, "add", "-A")
+        git(
+            tree.work,
+            "-c", "user.name=Fixture", "-c", "user.email=fixture@localhost",
+            "commit", "-m", "Seat-carried regeneration",
+        )
+        git(tree.work, "push", "origin", "main")
         count = tree.remote_count()
         second = auto_render_run(tree.work, branch="main")
         self.assertEqual(second.status, "PASS", second.lines)

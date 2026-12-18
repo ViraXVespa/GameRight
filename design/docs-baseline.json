@@ -719,7 +719,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 36554,
+    "bytes": 37470,
     "raises": [
       {
         "from": null,
@@ -864,6 +864,12 @@
         "to": 36660,
         "reason": "the read-only classification passage in the posture section: the three classes, where the record stands, the dispatch gate, and the completeness read (issue #1123)",
         "issue": "#1123"
+      },
+      {
+        "from": 36554,
+        "to": 37470,
+        "reason": "GR #1185: docs/setup.md's auto-render section denominates the workflow files' seat route and the named GH013 refusal class",
+        "issue": "#1185"
       }
     ]
   },
@@ -1439,7 +1445,7 @@
   },
  {
     "component": "guides",
-    "bytes": 719956,
+    "bytes": 720872,
     "raises": [
       {
         "from": null,
@@ -1734,6 +1740,12 @@
         "to": 719956,
         "reason": "The page batch's denominations in docs/signal.md: the bottom panel's re-derived form and the triggers view's reserved place (#1173) under #1167, and the stacking law's denomination (#1177) \u2014 one growth, banked once over the merged tree",
         "issue": "#1167"
+      },
+      {
+        "from": 719956,
+        "to": 720872,
+        "reason": "GR #1185: docs/setup.md's auto-render section denominates the workflow files' seat route and the named GH013 refusal class",
+        "issue": "#1185"
       }
     ]
   },
