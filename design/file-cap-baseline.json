@@ -7129,7 +7129,7 @@
   },
  {
     "component": "core",
-    "bytes": 4392445,
+    "bytes": 4441975,
     "raises": [
       {
         "from": null,
@@ -7316,6 +7316,12 @@
         "to": 4392445,
         "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
         "issue": "#1093"
+      },
+      {
+        "from": 4392445,
+        "to": 4441975,
+        "reason": "Issue #1110: the CLI accepts dash-leading option values — cli.py's argument-handling growth and its witnesses in test_cli.py, with their build copies; PR #1118 banked the per-file raises and the signal component total but not the core component total, so this record declares it (the landing cure filed as issue #1120)",
+        "issue": "#1110"
       }
     ]
   },
