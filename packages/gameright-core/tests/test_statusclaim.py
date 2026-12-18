@@ -78,14 +78,16 @@ class FakeBoard:
         if action == "edit":
             add = "--add-label" in args
             kind = "label-add" if add else "label-remove"
-            if kind in self.fail:
+            flag = "--add-label" if add else "--remove-label"
+            name = args[args.index(flag) + 1]
+            if kind in self.fail or f"{kind}:{name}" in self.fail:
                 return None
             names = [l["name"] for l in record["labels"]]
-            if add and "claimed" not in names:
-                record["labels"].append({"name": "claimed"})
-            if not add and "claimed" in names:
+            if add and name not in names:
+                record["labels"].append({"name": name})
+            if not add and name in names:
                 record["labels"] = [l for l in record["labels"]
-                                    if l["name"] != "claimed"]
+                                    if l["name"] != name]
             return ""
         raise AssertionError(f"unhandled gh call: {args}")
 
@@ -138,6 +140,7 @@ class ClaimAct(ClaimCase):
         self.assertEqual(record["row"], "gameright-core")
         self.assertEqual(record["batch"], "claim command")
         self.assertIn("claimed", self.labels(7))
+        self.assertIn("active", self.labels(7))
         entry = self.entry(7)
         self.assertEqual(entry["verdict"], "held")
         self.assertEqual(entry["claims"][0]["agent"], ME)
@@ -188,13 +191,15 @@ class ClaimAct(ClaimCase):
         self.assertEqual(run.status, "PASS")
         self.assertEqual(len(self.comments(12)), 1)
         self.assertIn("claimed", self.labels(12))
+        self.assertIn("active", self.labels(12))
 
-    def test_the_label_is_created_when_the_board_lacks_it(self):
+    def test_the_labels_are_created_when_the_board_lacks_them(self):
         self.board.labels[REPO] = ["bug"]
         self.board.add_issue(7, body=ROW_BODY)
         run = self.act(7, batch="claim command")
         self.assertEqual(run.status, "PASS")
         self.assertIn("claimed", self.board.labels[REPO])
+        self.assertIn("active", self.board.labels[REPO])
         self.assertTrue(any("created it" in line
                             for line in run.lines))
 
@@ -204,6 +209,18 @@ class ClaimAct(ClaimCase):
         run = self.act(7, batch="claim command")
         self.assertEqual(run.fields["error"], "half-act-label")
         self.assertEqual(len(self.comments(7)), 1)
+
+    def test_a_failed_active_application_is_a_named_half_act(self):
+        # The pair's own half-act (issue #1184): the claim
+        # and its claimed label land, the active companion
+        # does not — the act names it rather than passing.
+        self.board.fail.add("label-add:active")
+        self.board.add_issue(7, body=ROW_BODY)
+        run = self.act(7, batch="claim command")
+        self.assertEqual(run.fields["error"], "half-act-label")
+        self.assertEqual(len(self.comments(7)), 1)
+        self.assertIn("claimed", self.labels(7))
+        self.assertNotIn("active", self.labels(7))
 
     def test_a_closed_issue_refuses(self):
         self.board.add_issue(13, body=ROW_BODY, state="CLOSED")

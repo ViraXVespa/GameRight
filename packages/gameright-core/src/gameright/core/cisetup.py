@@ -574,10 +574,10 @@ CLAIMS_SWEEP_NOTE = (
     "claims-sweep` and `gameright status claims-event` are "
     "actors over the repo's issues, not checks on a change: "
     "per event and hourly they reconcile the board to the "
-    "claims ledger's read — the claimed label following the "
-    "live claims, a lapsed claim's pool return named, a "
-    "collision named with both claimants and lifted as it "
-    "clears."
+    "claims ledger's read — the claimed and active labels "
+    "following the live claims, a lapsed claim's pool return "
+    "named, a collision named with both claimants and lifted "
+    "as it clears."
 )
 
 ISSUE_SORT_NOTE = (
@@ -1825,8 +1825,8 @@ def build_ci(
                 "the repo's claim board to the claims ledger "
                 "with `gameright status claims-event` and "
                 "`gameright status claims-sweep` — the claimed "
-                "label following the live claims, lapses and "
-                "collisions named on their issues "
+                "and active labels following the live claims, "
+                "lapses and collisions named on their issues "
                 "(settings: .github/claims-sweep.yml):"
             )
             lines.append(f"  claims-sweep: {SURFACE_TITLES['claims-sweep']}")
@@ -2319,8 +2319,9 @@ def render_claims_sweep_workflow(
         "#",
         "# The claims ledger reads the board; this workflow is the",
         "# board-side half that reconciles it (issue #837): the",
-        "# claimed label following the live claims, a lapsed claim's",
-        "# pool return named on its issue, a collision named with",
+        "# claimed and active labels following the live claims,",
+        "# a lapsed claim's pool return named on its issue, a",
+        "# collision named with",
         "# both claimants and lifted as it clears. The event job",
         "# handles the events that can change claim state as they",
         "# land; the sweep job walks the board hourly for what no",

@@ -11,11 +11,20 @@ guards and its verification are judged by the reader
 the claim will be judged by. The writes go through
 the family's own ``gh`` — a comment posted with
 `gh issue comment`, the board's labels read with
-`gh label list`, the claim label created with
-`gh label create` when the board lacks it and applied
-or removed with `gh issue edit`. No new network
-surface: every call here is a `gh` call the family
-already makes in kind.
+`gh label list`, the claim labels created with
+`gh label create` when the board lacks them and
+applied or removed with `gh issue edit`. No new
+network surface: every call here is a `gh` call the
+family already makes in kind.
+
+The label the act caches under is a pair (issue
+#1184): ``claimed``, the claim's standing, and
+``active``, its companion — the board's face for
+work live now, standing where she reads the board.
+Both are denominated here, created and applied by
+the claim act together, removed by the release
+together, and reconciled as a pair by the sweep
+(``statusclaimssweep``).
 """
 from __future__ import annotations
 
@@ -30,6 +39,18 @@ LABEL_DESCRIPTION = (
     "(auto-released when idle)"
 )
 LABEL_COLOR = "0e8a16"
+
+ACTIVE_LABEL = "active"
+ACTIVE_LABEL_DESCRIPTION = (
+    "Work is live on this issue now — a claim stands; "
+    "see the claim comment"
+)
+ACTIVE_LABEL_COLOR = "1d76db"
+
+LABEL_SPECS = {
+    CLAIM_LABEL: (LABEL_DESCRIPTION, LABEL_COLOR),
+    ACTIVE_LABEL: (ACTIVE_LABEL_DESCRIPTION, ACTIVE_LABEL_COLOR),
+}
 
 
 def read_issue(repo: str, number: int) -> tuple[dict | None, str]:
@@ -123,58 +144,68 @@ def board_labels(repo: str) -> list[str] | None:
     ]
 
 
-def create_label(repo: str) -> bool:
-    """Create the claim label on the board, with the
-    protocol's standing description and colour."""
+def create_label(repo: str, label: str = CLAIM_LABEL) -> bool:
+    """Create a claim label on the board, with the
+    protocol's standing description and colour for
+    that label."""
+    description, color = LABEL_SPECS.get(
+        label, (LABEL_DESCRIPTION, LABEL_COLOR)
+    )
     return found._gh(
-        "label", "create", CLAIM_LABEL, "--repo", repo,
-        "--description", LABEL_DESCRIPTION,
-        "--color", LABEL_COLOR,
+        "label", "create", label, "--repo", repo,
+        "--description", description,
+        "--color", color,
     ) is not None
 
 
-def edit_label(repo: str, number: int, *, add: bool) -> bool:
-    """Apply the claim label to the issue, or remove
+def edit_label(
+    repo: str, number: int, *, add: bool, label: str = CLAIM_LABEL
+) -> bool:
+    """Apply a claim label to the issue, or remove
     it, through `gh issue edit`."""
     flag = "--add-label" if add else "--remove-label"
     return found._gh(
         "issue", "edit", str(number), "--repo", repo,
-        flag, CLAIM_LABEL,
+        flag, label,
     ) is not None
 
 
 def ensure_label(
-    repo: str, number: int, record: dict, lines: list[str]
+    repo: str,
+    number: int,
+    record: dict,
+    lines: list[str],
+    label: str = CLAIM_LABEL,
 ) -> str:
-    """Ensure the claim label exists on the board and
+    """Ensure a claim label exists on the board and
     stands on the issue. Returns "" when the label
     stands (the lines say how it got there), or the
     half-act's reason when it does not."""
-    if CLAIM_LABEL in label_names(record):
+    if label in label_names(record):
         return ""
     board = board_labels(repo)
     if board is None:
         return (
             f"the board's labels could not be read "
-            f"through `gh`, so the {CLAIM_LABEL} label "
+            f"through `gh`, so the {label} label "
             "could not be applied"
         )
-    if CLAIM_LABEL not in board:
-        if not create_label(repo):
+    if label not in board:
+        if not create_label(repo, label):
             return (
-                f"the board carries no {CLAIM_LABEL} "
+                f"the board carries no {label} "
                 "label and creating it through `gh` "
                 "failed, so the label could not be applied"
             )
         lines.append(
-            f"the board carried no {CLAIM_LABEL} label; "
+            f"the board carried no {label} label; "
             "the act created it with the protocol's "
             "standing description, as adopting the act "
             "on a board includes its label."
         )
-    if not edit_label(repo, number, add=True):
+    if not edit_label(repo, number, add=True, label=label):
         return (
-            f"applying the {CLAIM_LABEL} label through "
+            f"applying the {label} label through "
             "`gh issue edit` failed"
         )
     return ""
