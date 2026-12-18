@@ -1258,8 +1258,20 @@
       {
         "from": 134048,
         "to": 136838,
-        "reason": "issue #1049: the dated-entry append denominated in docs/status.md, beside the landing receipt it follows",
+        "reason": "issue #1049: the dated-entry append denominated in docs/status.md, composed on the tree merged with the surface-check pair",
         "issue": "#1049"
+      }
+    ]
+  },
+ {
+    "path": "docs/sweep.md",
+    "bytes": 13429,
+    "raises": [
+      {
+        "from": null,
+        "to": 13429,
+        "reason": "issue #1044: docs/sweep.md's expectation-checks section and the docs component total, recomposed on the tree merged with current main (the #1045 landing composed in); main's raise chains preserved",
+        "issue": "#1044"
       }
     ]
   },
@@ -1349,7 +1361,7 @@
   },
  {
     "component": "guides",
-    "bytes": 689923,
+    "bytes": 692300,
     "raises": [
       {
         "from": null,
@@ -1551,8 +1563,14 @@
       },
       {
         "from": 687133,
-        "to": 689923,
-        "reason": "issue #1049: the dated-entry append denominated in docs/status.md, beside the landing receipt it follows",
+        "to": 689510,
+        "reason": "issue #1044: docs/sweep.md's expectation-checks section and the docs component total, recomposed on the tree merged with current main (the #1045 landing composed in); main's raise chains preserved",
+        "issue": "#1044"
+      },
+      {
+        "from": 689510,
+        "to": 692300,
+        "reason": "issue #1049: the dated-entry append denominated in docs/status.md, composed on the tree merged with the surface-check pair",
         "issue": "#1049"
       }
     ]

@@ -601,7 +601,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 125661,
+    "bytes": 128289,
     "raises": [
       {
         "from": 35011,
@@ -995,8 +995,14 @@
       },
       {
         "from": 123338,
-        "to": 125661,
-        "reason": "issue #1049: the dated-entry append tool \u2014 statusrecord.py and statusrecordform.py land, definitions.py and mcp.py grow by the command's registration and classification, and test_statusrecord.py carries its specimens",
+        "to": 125966,
+        "reason": "issue #1044: the sweep family's expectation checks, recomposed on the tree merged with current main (the #1042 and #1043 landings composed in): the sweepcheck core and sweepverify handlers, their command definitions and MCP classification, the specimen suite, and the docs/sweep.md section",
+        "issue": "#1044"
+      },
+      {
+        "from": 125966,
+        "to": 128289,
+        "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with the surface-check pair \u2014 statusrecord.py and statusrecordform.py land, definitions.py and mcp.py grow by the registration and classification, the moved pins grow test_cli.py and test_federation.py, and test_statusrecord.py carries its specimens",
         "issue": "#1049"
       }
     ]
@@ -1207,7 +1213,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 41473,
+    "bytes": 41681,
     "raises": [
       {
         "from": 31698,
@@ -1553,8 +1559,14 @@
       },
       {
         "from": 41376,
-        "to": 41473,
-        "reason": "issue #1049: the dated-entry append tool \u2014 statusrecord.py and statusrecordform.py land, definitions.py and mcp.py grow by the command's registration and classification, and test_statusrecord.py carries its specimens",
+        "to": 41584,
+        "reason": "issue #1044: the sweep family's expectation checks, recomposed on the tree merged with current main (the #1042 and #1043 landings composed in): the sweepcheck core and sweepverify handlers, their command definitions and MCP classification, the specimen suite, and the docs/sweep.md section",
+        "issue": "#1044"
+      },
+      {
+        "from": 41584,
+        "to": 41681,
+        "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with the surface-check pair \u2014 statusrecord.py and statusrecordform.py land, definitions.py and mcp.py grow by the registration and classification, the moved pins grow test_cli.py and test_federation.py, and test_statusrecord.py carries its specimens",
         "issue": "#1049"
       }
     ]
@@ -3171,7 +3183,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 18594,
+    "bytes": 18704,
     "raises": [
       {
         "from": 13633,
@@ -3253,8 +3265,8 @@
       },
       {
         "from": 18542,
-        "to": 18594,
-        "reason": "issue #1049: the pin moves in test_cli.py and test_federation.py grow the core component by the record-append entries' weight",
+        "to": 18704,
+        "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with the surface-check pair \u2014 statusrecord.py and statusrecordform.py land, definitions.py and mcp.py grow by the registration and classification, the moved pins grow test_cli.py and test_federation.py, and test_statusrecord.py carries its specimens",
         "issue": "#1049"
       }
     ]
@@ -3291,7 +3303,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14435,
+    "bytes": 14503,
     "raises": [
       {
         "from": 12127,
@@ -3523,8 +3535,14 @@
       },
       {
         "from": 14387,
-        "to": 14435,
-        "reason": "issue #1049: the pin moves in test_cli.py and test_federation.py grow the core component by the record-append entries' weight",
+        "to": 14455,
+        "reason": "issue #1044: the copied pins move for the two new sweep commands \u2014 the core-only command count and surface lists in test_cli and test_federation, and the sweep group's registered set in test_sweepapi",
+        "issue": "#1044"
+      },
+      {
+        "from": 14455,
+        "to": 14503,
+        "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with the surface-check pair \u2014 statusrecord.py and statusrecordform.py land, definitions.py and mcp.py grow by the registration and classification, the moved pins grow test_cli.py and test_federation.py, and test_statusrecord.py carries its specimens",
         "issue": "#1049"
       }
     ]
@@ -4496,6 +4514,18 @@
  {
     "path": "packages/gameright-core/tests/test_statusverify.py",
     "bytes": 14553
+  },
+ {
+    "path": "packages/gameright-core/tests/test_sweepcheck.py",
+    "bytes": 10617,
+    "raises": [
+      {
+        "from": null,
+        "to": 10617,
+        "reason": "issue #1044: the sweep family's expectation checks, recomposed on the tree merged with current main (the #1042 and #1043 landings composed in): the sweepcheck core and sweepverify handlers, their command definitions and MCP classification, the specimen suite, and the docs/sweep.md section",
+        "issue": "#1044"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/tests/test_sweepretire.py",
@@ -6709,7 +6739,7 @@
   },
  {
     "component": "core",
-    "bytes": 4730046,
+    "bytes": 4758053,
     "raises": [
       {
         "from": null,
@@ -6959,14 +6989,20 @@
       },
       {
         "from": 4705205,
-        "to": 4729946,
-        "reason": "issue #1049: the dated-entry append tool \u2014 statusrecord.py and statusrecordform.py land, definitions.py and mcp.py grow by the command's registration and classification, and test_statusrecord.py carries its specimens",
-        "issue": "#1049"
+        "to": 4733000,
+        "reason": "issue #1044: the sweep family's expectation checks, recomposed on the tree merged with current main (the #1042 and #1043 landings composed in): the sweepcheck core and sweepverify handlers, their command definitions and MCP classification, the specimen suite, and the docs/sweep.md section",
+        "issue": "#1044"
       },
       {
-        "from": 4729946,
-        "to": 4730046,
-        "reason": "issue #1049: the pin moves in test_cli.py and test_federation.py grow the core component by the record-append entries' weight",
+        "from": 4733000,
+        "to": 4733102,
+        "reason": "issue #1044: the copied pins move for the two new sweep commands \u2014 the core-only command count and surface lists in test_cli and test_federation, and the sweep group's registered set in test_sweepapi",
+        "issue": "#1044"
+      },
+      {
+        "from": 4733102,
+        "to": 4758053,
+        "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with the surface-check pair \u2014 statusrecord.py and statusrecordform.py land, definitions.py and mcp.py grow by the registration and classification, the moved pins grow test_cli.py and test_federation.py, and test_statusrecord.py carries its specimens",
         "issue": "#1049"
       }
     ]
