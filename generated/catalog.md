@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 182 commands · sha256: d35cdff6e0fc44f68099098f99c0969da4829dd38cbe2fdab7de6e90c1cd25eb
+Producer: gameright 0.3.4 · registry: 183 commands · sha256: ec512cd2e1c723cbda58446e8169674214aa75b32876e54098059aad24837d89
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1648,6 +1648,15 @@ Arguments:
 - `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its landing: path wins over the top-level one. Unused when --config names the declaration directly.
 - `--config` (option, str) — The landing declaration to run, named directly: overrides the configured landing: path and the design/landing.yaml default, and the status config is not loaded at all.
 - `--issue` (option, int) — The issue this build lands: the gate also reads the tree's roadmap (design/roadmap.yaml) for the issue's coverage and prints a warning — never a miss — when no roadmap item cites it, or when the citing item's stored status is planned over a build that exists. Without it, no issue read runs and the verdict is unchanged.
+
+### `gameright status landing-receipt`
+
+Assemble the standard landing receipt for one PR or a set (issue #1041) from live reads through gh: the PR read, its head's whole check-runs read, one read per issue the PR's record links, and the head branch's standing — composed with pr-verify's own verdict over the same reads, every fact traced to its read and a fact no read settles named unsettled. Judges nothing, writes nothing. Reads only.
+
+Arguments:
+
+- `--pr` (option, str, repeatable) — A PR to receipt: NNN (its repo is --repo's) or OWNER/REPO#NNN; repeatable — a set assembles one receipt per PR in one run.
+- `--repo` (option, str) — The repo (OWNER/REPO) a bare --pr number belongs to. A --pr in OWNER/REPO#NNN form names its own repo and wins.
 
 ### `gameright status mechanism-check`
 
