@@ -1,7 +1,7 @@
 [
  {
     "path": "CHANGELOG.md",
-    "bytes": 722251,
+    "bytes": 845537,
     "raises": [
       {
         "from": 454098,
@@ -32,6 +32,12 @@
         "to": 722547,
         "reason": "The 0.3.4 release section assembled into CHANGELOG.md: 8 entries under the new heading \u2014 the release's own growth, declared in the release change",
         "issue": "#910"
+      },
+      {
+        "from": 722251,
+        "to": 845537,
+        "reason": "The 0.3.5 release assembles 132 changelog entries into CHANGELOG.md (issue #1139); the growth is the release's own record.",
+        "issue": "#1139"
       }
     ]
   },

@@ -1,6 +1,6 @@
 {
   "producer": {
-    "gameright": "0.3.4",
+    "gameright": "0.3.5",
     "commands": 188,
     "registry_sha256": "c8fa278aba2d338d5d2ba757f379dfae03ad7e0e083683e15a5293a7f1a355d5"
   },
