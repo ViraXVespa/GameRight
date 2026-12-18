@@ -2275,9 +2275,16 @@ def render_claims_sweep_workflow(
     the commands judge stands in the commands and the
     tree's settings (.github/claims-sweep.yml, read
     from the checked-out tree at run time), so the
-    file only fixes the triggers, the least
-    permissions the acts need, the install in the
-    tree's form, and the invocations. The install is
+    file only fixes the triggers (the hourly schedule
+    standing as a best-effort floor, and manual
+    dispatch — the chartered wake is an external
+    dispatch on the same cadence, issue #1147: the
+    platform's schedule delivery is a fraction of the
+    stated cadence, measured over the harness's own
+    repo, and both triggers are ones no commit
+    message can suppress), the least permissions the
+    acts need, the install in the tree's form, and
+    the invocations. The install is
     the checks jobs' own (issue #392): the latest
     published gameright at run time in the published
     form, the checkout itself in the home form (issue
@@ -2292,6 +2299,23 @@ def render_claims_sweep_workflow(
         "# claims sweep's workflow. Generated once, owned thereafter —",
         "# edit freely. `gameright setup ci --check` reports the drift",
         "# from a fresh generation; `--force` regenerates it.",
+        "#",
+        "# The wake (issue #1147): the schedule below is a",
+        "# best-effort floor, not the chartered wake. Measured",
+        "# over the harness's own repo, the platform delivered",
+        "# only a small fraction of every scheduled workflow's",
+        "# ticks — the PR sweep, the claims sweep and the watch",
+        "# reconcile alike, a run every ~5–7 hours regardless of",
+        "# the stated cadence — so a sweep that must speak",
+        "# hourly is woken by an external dispatch on the same",
+        "# cadence, a caller no commit message can reach",
+        "# either. A delivered schedule tick is only extra",
+        "# speech: the sweep's own state discipline makes a",
+        "# second run read the first's state, never repeat it.",
+        "# A tree with no external dispatcher gets the floor",
+        "# alone, and denominates its own watch over the",
+        "# sweep's last-run age, so the silence is itself",
+        "# visible.",
         "#",
         "# The claims ledger reads the board; this workflow is the",
         "# board-side half that reconciles it (issue #837): the",
