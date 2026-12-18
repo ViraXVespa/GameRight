@@ -398,10 +398,12 @@ concerned PR's check runs and mergeable state fresh through gh's
 API, judges the read through `watch reconcile` over the same pure
 core, and performs the act through `watch reconcile-act` on the
 green-unmergeable transition, exactly as the polling carrier of
-#686 did. The machinery the run installs comes from this repo's own
-tree at a ref pinned on the workflow's face — the watch family
-stands unreleased, and the pin's update path is stated there; a
-published release carrying the family supersedes the pin.
+#686 did. The machinery the run installs is the latest published
+build, resolved at run time from the registry's version metadata
+and installed only when that version has moved against the cached
+environment's recorded version — no version literal stands in the
+workflow (issue #1194), and the run's record names the build it
+ran.
 
 Two properties of the platform shape the form. A head pushed with a
 workflow token does not retrigger workflows, so the reconciled head
