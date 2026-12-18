@@ -28,7 +28,7 @@ from .watchverdict import GREEN_CONCLUSIONS
 SLOT = "outcome: [the desk's line — the draft writes none]"
 
 
-def denominate_checks(payload: object) -> dict | None:
+def count_checks(payload: object) -> dict | None:
     """The counts over one check-runs read (the
     ``get_check_runs`` payload shape: a mapping with a
     ``check_runs`` list), or None when the payload is

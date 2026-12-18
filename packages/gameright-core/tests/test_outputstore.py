@@ -154,7 +154,7 @@ class StoredPresentationTests(unittest.TestCase):
             ]
             self.assertLessEqual(len(body_printed), 10)
 
-    def test_verdict_header_denominates_served_of_total(self):
+    def test_verdict_header_states_served_of_total(self):
         with tempfile.TemporaryDirectory() as tmp:
             store = _store(tmp)
             lines = [f"plain {i}" for i in range(60)]

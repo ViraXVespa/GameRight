@@ -309,7 +309,7 @@ class ReadVerdictTests(unittest.TestCase):
 
 
 class ReviewRunTests(unittest.TestCase):
-    def test_seating_denominates_the_seat_on_the_record(self):
+    def test_seating_states_the_seat_on_the_record(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = built_tree(tmp)
             status, lines, fields, _record = run_review(root)

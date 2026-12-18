@@ -157,7 +157,7 @@ class SignalingShellTests(unittest.TestCase):
             first["signaling/index.html"], second["signaling/index.html"]
         )
 
-    def test_the_envelope_contract_stands_denominated(self):
+    def test_the_envelope_contract_stands_stated(self):
         showcase = _load_generator()
         self.assertEqual(
             showcase.ENVELOPE_FIELDS,
@@ -235,7 +235,7 @@ class SignalingPageTests(unittest.TestCase):
             "is the #996 defect returning")
         self.assertIn("const ms = Date.parse(v);", page)
 
-    def test_page_names_its_undenominated_endpoint_honestly(self):
+    def test_page_names_its_unnamed_endpoint_honestly(self):
         page = self._page()
         self.assertIn("not denominated yet", page)
         self.assertIn("Not connected to the live journal yet", page)
@@ -599,7 +599,7 @@ class SignalingPageTests(unittest.TestCase):
         self.assertTrue(vendored.exists())
         self.assertIn("v3.0.1", vendored.read_text(encoding="utf-8")[:60])
 
-    def test_a_workers_face_denominates_in_human_terms(self):
+    def test_a_workers_face_names_in_human_terms(self):
         # The worker's face (#951): desk, work label, viewer
         # line, current activity — and no fold vocabulary on
         # the surface. The raw session identifier never stands

@@ -303,13 +303,13 @@ def _runner_lines(platform: str | None = None) -> list[str]:
     ``defaults`` stating it for the job's ``run:`` steps.
     Every generated job's header opens with exactly these
     lines, whichever builder writes the job."""
-    denomination = platformfact.runner_denomination(platform)
-    lines = [f"    runs-on: {denomination.runs_on}"]
-    if denomination.shell is not None:
+    runner_form = platformfact.runner_form(platform)
+    lines = [f"    runs-on: {runner_form.runs_on}"]
+    if runner_form.shell is not None:
         lines += [
             "    defaults:",
             "      run:",
-            f"        shell: {denomination.shell}",
+            f"        shell: {runner_form.shell}",
         ]
     return lines
 

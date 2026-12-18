@@ -89,13 +89,13 @@ def fixable(
 def _summary(
     problems: list[str],
     divergence: list,
-    denominated: list,
+    derived: list,
     blind_pending: list,
     derived_only: list,
     live: bool,
 ) -> str:
     if (
-        not problems and not divergence and not denominated
+        not problems and not divergence and not derived
         and not blind_pending and not derived_only
     ):
         if live:
@@ -121,10 +121,10 @@ def _summary(
             f"{len(divergence)} item(s) store a status the "
             "board has moved past"
         )
-    if denominated:
+    if derived:
         parts.append(
             f"denominated divergence — "
-            f"{len(denominated)} item(s) stand ahead of the "
+            f"{len(derived)} item(s) stand ahead of the "
             "board on their denomination (standing, named, "
             "not a defect)"
         )
@@ -152,7 +152,7 @@ def compose(
     blind_status: str,
     blind_problem_count: int,
     divergence: list,
-    denominated: list,
+    derived: list,
     derived_freshness: list,
     blind_freshness: list,
 ) -> tuple[list[str], str, dict]:
@@ -194,7 +194,7 @@ def compose(
         status = "PASS"
     lines = [
         "diagnosis: " + _summary(
-            problems, divergence, denominated, blind_pending,
+            problems, divergence, derived, blind_pending,
             derived_only, live,
         )
     ]
@@ -214,9 +214,9 @@ def compose(
             f"- item {iid}: stored '{old}' -> derived '{new}'"
             for iid, old, new in divergence
         ]
-    if denominated:
+    if derived:
         lines.append(
-            f"denominated divergence — {len(denominated)} "
+            f"denominated divergence — {len(derived)} "
             "item(s) stand ahead of the board on their "
             "denomination (standing, named, not a defect):"
         )
@@ -224,7 +224,7 @@ def compose(
             f"- item {iid}: stored '{old}' stands ahead of "
             f"the board's derived '{new}' on its "
             f"denomination: {text}"
-            for iid, old, new, text in denominated
+            for iid, old, new, text in derived
         ]
     # The cause a behind surface carries is the derived
     # judge's read of it (the blind read separates no causes);
@@ -295,7 +295,7 @@ def compose(
     fields = {
         "problems": len(problems),
         "divergence": len(divergence),
-        "denominated": len(denominated),
+        "denominated": len(derived),
         "regen": len(blind_pending),
     }
     return lines, status, fields

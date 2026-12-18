@@ -192,7 +192,7 @@ class FullFlowRb1Reachability(unittest.TestCase):
             bf.SIZES["src/signals.py@standing"])
         self.assertNotIn(bf.PY_FILLER, bf.SIGNALS_PY)
 
-    def test_the_cap_leaves_the_denominated_growth_standing(self):
+    def test_the_cap_leaves_the_stated_growth_standing(self):
         # The arithmetic half of the same repair: at the
         # first build's cap of 500, the headroom over the
         # standing 420 was 80 bytes — less than the growth

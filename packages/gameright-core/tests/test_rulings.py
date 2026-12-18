@@ -282,7 +282,7 @@ class BriefTests(unittest.TestCase):
         self.assertEqual([r["id"] for r in served], ["r-big"])
         self.assertEqual(overflow, [])
 
-    def test_a_ruling_line_carries_its_denomination(self):
+    def test_a_ruling_line_carries_its_citation(self):
         line = ruling_line(record())
         self.assertIn("The dungeon music is Bitter.", line)
         self.assertIn("Vira, 2026-12-01", line)

@@ -46,11 +46,11 @@ class CaptionCorrTests(unittest.TestCase):
         self.root = Path(self._tmp.name)
         self.page = write(self.root, "page.html", PAGE)
 
-    def denominations(self, entries) -> Path:
+    def card_texts(self, entries) -> Path:
         return write(self.root, "denom.json", json.dumps(entries))
 
     def test_full_correspondence_passes(self):
-        denom = self.denominations([
+        denom = self.card_texts([
             {"card": "a", "text": "Heading Body text over lines."},
             {"card": "b", "text": "Inline bold word."},
             {"card": "c", "text": ""},
@@ -61,7 +61,7 @@ class CaptionCorrTests(unittest.TestCase):
         self.assertEqual(found.fields["cards"], 3)
 
     def test_blank_card_fails_and_is_named(self):
-        denom = self.denominations([
+        denom = self.card_texts([
             {"card": "a", "text": "Heading Body text over lines."},
             {"card": "c", "text": "The caption that should stand here"},
         ])
@@ -72,7 +72,7 @@ class CaptionCorrTests(unittest.TestCase):
                             for line in found.lines))
 
     def test_mismatch_shows_both_texts(self):
-        denom = self.denominations([{"card": "b", "text": "Other words."}])
+        denom = self.card_texts([{"card": "b", "text": "Other words."}])
         found = caption_correspondence(self.page, denom)
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["mismatch"], 1)
@@ -81,13 +81,13 @@ class CaptionCorrTests(unittest.TestCase):
                             for line in found.lines))
 
     def test_unpresented_card_fails(self):
-        denom = self.denominations([{"card": "ghost", "text": "Boo."}])
+        denom = self.card_texts([{"card": "ghost", "text": "Boo."}])
         found = caption_correspondence(self.page, denom)
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["unpresented"], 1)
 
-    def test_undenominated_only_in_population_mode(self):
-        denom = self.denominations([
+    def test_unstated_only_in_population_mode(self):
+        denom = self.card_texts([
             {"card": "a", "text": "Heading Body text over lines."},
             {"card": "b", "text": "Inline bold word."},
             {"card": "c", "text": ""},
@@ -102,7 +102,7 @@ class CaptionCorrTests(unittest.TestCase):
         self.assertEqual(gated.fields["cards"], 4)
 
     def test_duplicate_identity_fails(self):
-        denom = self.denominations([
+        denom = self.card_texts([
             {"card": "a", "text": "Heading Body text over lines."},
             {"card": "a", "text": "Heading Body text over lines."},
         ])
@@ -114,7 +114,7 @@ class CaptionCorrTests(unittest.TestCase):
         page = write(self.root, "nested.html",
                      '<div data-card="outer">Before '
                      '<span data-card="inner">middle</span> after</div>')
-        denom = self.denominations([
+        denom = self.card_texts([
             {"card": "outer", "text": "Before middle after"},
             {"card": "inner", "text": "middle"},
         ])
@@ -126,7 +126,7 @@ class CaptionCorrTests(unittest.TestCase):
               '<p data-card="x">First</p>')
         write(self.root, "site/two.html",
               '<p data-card="y">Second</p>')
-        denom = self.denominations([
+        denom = self.card_texts([
             {"card": "x", "text": "First"}, {"card": "y", "text": "Second"}])
         found = caption_correspondence(self.root / "site", denom)
         self.assertEqual(found.status, "PASS")
@@ -135,19 +135,19 @@ class CaptionCorrTests(unittest.TestCase):
     def test_card_attr_override(self):
         page = write(self.root, "custom.html",
                      '<article data-beat="n1">Named otherwise</article>')
-        denom = self.denominations([{"card": "n1", "text": "Named otherwise"}])
+        denom = self.card_texts([{"card": "n1", "text": "Named otherwise"}])
         found = caption_correspondence(page, denom, card_attr="data-beat")
         self.assertEqual(found.status, "PASS")
 
     def test_no_cards_is_info_never_a_vacuous_pass(self):
         page = write(self.root, "bare.html", "<html><body>No cards</body></html>")
-        denom = self.denominations([])
+        denom = self.card_texts([])
         found = caption_correspondence(page, denom)
         self.assertEqual(found.status, "INFO")
         self.assertEqual(found.fields["cards"], 0)
 
     def test_unreadable_inputs_refuse_in_plain_words(self):
-        denom = self.denominations([{"card": "a", "text": "x"}])
+        denom = self.card_texts([{"card": "a", "text": "x"}])
         missing = caption_correspondence(self.root / "nope.html", denom)
         self.assertEqual(missing.status, "FAIL")
         self.assertEqual(missing.fields["error"], "artefact-unreadable")

@@ -2858,7 +2858,7 @@ items:
     status: in-progress
 """
 
-DENOMINATED_SOURCE = """\
+DERIVED_SOURCE = """\
 milestones:
   M1: Core
 
@@ -2891,13 +2891,13 @@ def ahead_gh():
     )
 
 
-class DenominatedUnitTests(unittest.TestCase):
+class DerivedUnitTests(unittest.TestCase):
     def test_the_predicate_honors_only_a_standing_lead(self):
         def mark(status, board, text="the evidence"):
             it = Item(fields={
                 "status": status, "ahead": text, "issue": "21",
             })
-            return roadmap_mod._denominated(it, board)
+            return roadmap_mod._derived(it, board)
 
         self.assertTrue(mark("in-progress", "planned"))
         self.assertTrue(mark("pending-verification", "in-progress"))
@@ -2937,7 +2937,7 @@ class DenominatedUnitTests(unittest.TestCase):
         self.assertNotIn("item fine", joined)
 
 
-class DenominatedStateTests(TreeCase):
+class DerivedStateTests(TreeCase):
     def setUp(self):
         super().setUp()
         self.write("design/roadmap.yaml", AHEAD_SOURCE)
@@ -2953,7 +2953,7 @@ class DenominatedStateTests(TreeCase):
     def stored(self, iid):
         return parse_roadmap(self.source_text()).item_by_id(iid)
 
-    def test_list_honors_the_denominated_state(self):
+    def test_list_honors_the_derived_state(self):
         found = self.run_action("list", ahead_gh())
         self.assertEqual(found.status, "PASS")
         text = "\n".join(found.lines)
@@ -2986,8 +2986,8 @@ class DenominatedStateTests(TreeCase):
         self.assertEqual(self.stored("twin-piece").status,
                          "in-progress")
 
-    def test_check_passes_both_modes_with_denomination_printed(self):
-        self.write("design/roadmap.yaml", DENOMINATED_SOURCE)
+    def test_check_passes_both_modes_with_the_derived_states_printed(self):
+        self.write("design/roadmap.yaml", DERIVED_SOURCE)
         rendered = self.run_action("render", ahead_gh())
         self.assertEqual(rendered.status, "PASS")
         joined = "\n".join(rendered.lines)
@@ -3044,7 +3044,7 @@ class DenominatedStateTests(TreeCase):
             offline.lines,
         )
 
-    def test_sync_stored_never_moves_a_denominated_state(self):
+    def test_sync_stored_never_moves_a_derived_state(self):
         found = self.run_action(
             "render", ahead_gh(), sync_stored=True
         )
@@ -3075,7 +3075,7 @@ class DenominatedStateTests(TreeCase):
         self.assertEqual(self.stored("done-piece").status, "planned")
         self.assertEqual(self.stored("caught-piece").status, "done")
 
-    def test_show_prints_the_denomination(self):
+    def test_show_prints_the_stated_evidence(self):
         shown = self.run_action("show", ahead_gh(),
                                 id="programme-piece")
         self.assertEqual(shown.status, "PASS")

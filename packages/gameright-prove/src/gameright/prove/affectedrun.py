@@ -152,7 +152,7 @@ def affected(
     if emit_ci is not None:
         platform = platformfact.recorded_platform(root)
         try:
-            platformfact.runner_denomination(platform)
+            platformfact.runner_form(platform)
         except ValueError as exc:
             return Found(
                 lines=[str(exc)],

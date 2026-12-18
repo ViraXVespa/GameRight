@@ -9,7 +9,7 @@ silence.
 """
 from __future__ import annotations
 
-from .statusdrafttext import denominate_checks
+from .statusdrafttext import count_checks
 from .statuspacket import _entries, _gh_json, _gh_on_path, _parse_ts
 
 
@@ -109,7 +109,7 @@ def read_checks(repo: str, sha: str) -> tuple[dict | None, str]:
     payload = _gh_json(
         "api", f"repos/{repo}/commits/{sha}/check-runs?per_page=100"
     )
-    counts = denominate_checks(payload)
+    counts = count_checks(payload)
     if counts is None:
         return None, (
             "the check-runs read could not be read through `gh`"

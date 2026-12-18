@@ -185,7 +185,7 @@ class LiveReadBackTests(unittest.TestCase):
         self.assertEqual(found.status, "PASS", "\n".join(found.lines))
         self.assertEqual(found.fields["behind"], 0)
 
-    def test_the_checkout_at_the_repo_root_denominates_expected(self):
+    def test_the_checkout_at_the_repo_root_states_expected(self):
         from gameright.core import __version__
 
         version, _source = setupinstall.expected_version(ROOT, None)

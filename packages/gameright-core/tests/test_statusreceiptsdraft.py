@@ -22,7 +22,7 @@ from gameright.core import (
 )
 from gameright.core.contract import Reporter
 from gameright.core.registry import Context, Registry
-from gameright.core.statusdrafttext import denominate_checks, draft_lines
+from gameright.core.statusdrafttext import count_checks, draft_lines
 from gameright.core.statusreceipts import parse_batch, repo_verdict
 from gameright.core.statusreceiptsdraft import build_draft
 
@@ -41,9 +41,9 @@ def run(name, started, status="completed", conclusion="success"):
             "started_at": started.strftime("%Y-%m-%dT%H:%M:%SZ")}
 
 
-class DenominateTests(unittest.TestCase):
+class CountChecksTests(unittest.TestCase):
     def test_the_newest_cluster_per_name_is_counted(self):
-        counts = denominate_checks({"check_runs": [
+        counts = count_checks({"check_runs": [
             run("tests", at(20), conclusion="failure"), run("tests", at(21)),
             run("build", at(21), conclusion="skipped"),
             run("lint", at(21), status="in_progress", conclusion=None),
@@ -56,18 +56,18 @@ class DenominateTests(unittest.TestCase):
         self.assertEqual(counts["failing"], ["docs"])
 
     def test_duplicate_names_at_one_start_second_each_stand(self):
-        counts = denominate_checks({"check_runs": [
+        counts = count_checks({"check_runs": [
             run("tests", at(21)), run("tests", at(21), conclusion="failure"),
         ]})
         self.assertEqual(counts["checks"], 2)
         self.assertEqual(counts["failed"], 1)
 
     def test_neutral_counts_with_skipped_and_non_payloads_refuse(self):
-        counts = denominate_checks(
+        counts = count_checks(
             {"check_runs": [run("x", at(21), conclusion="neutral")]})
         self.assertEqual(counts["skipped"], 1)
-        self.assertIsNone(denominate_checks(None))
-        self.assertIsNone(denominate_checks({"total_count": 3}))
+        self.assertIsNone(count_checks(None))
+        self.assertIsNone(count_checks({"total_count": 3}))
 
 
 def board_of(*entries, branches=()):

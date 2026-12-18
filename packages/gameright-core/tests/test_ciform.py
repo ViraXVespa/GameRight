@@ -355,7 +355,7 @@ class CoupledRenderTests(unittest.TestCase):
         self.assertNotIn("published_prove", text)
         self.assertNotIn("prove-tree-venv", text)
 
-    def test_the_form_is_denominated_in_the_header(self):
+    def test_the_form_is_stated_in_the_header(self):
         text = self.render()
         self.assertIn("This tree is a coupled consumer (coupling.toml)", text)
         self.assertIn("This tree declares its guards", text)

@@ -133,7 +133,7 @@ def assemble(
     return Assembled(pack, base, form, config, text)
 
 
-def _denomination(assembled: Assembled) -> str:
+def _load_record_line(assembled: Assembled) -> str:
     """One member's load record as a printed line."""
     form = assembled.form
     shape = f"the {form.form_route} variant form" if form.form_route else "base form"
@@ -194,7 +194,7 @@ def pack_skills(ctx, pack_name: str) -> tuple[str, dict]:
                 ctx.out.line(f"The pack does not load: {exc}")
                 return "FAIL", {"error": "pack-unloadable", "pack": pack.name}
             loaded.append(assembled)
-            ctx.out.line(_denomination(assembled))
+            ctx.out.line(_load_record_line(assembled))
             ctx.out.line(f"  applies when: {assembled.base.applies_when}")
         fields: dict = {
             "pack": pack.name,

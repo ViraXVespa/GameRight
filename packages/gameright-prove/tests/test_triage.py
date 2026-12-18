@@ -119,13 +119,13 @@ class CatalogsClassificationTests(unittest.TestCase):
         entries = classify_check("catalogs", self.STALE, set(RUNNING), RUNNING)
         self.assertEqual(species_of(entries), [STALE_SURFACE])
 
-    def test_divergence_when_the_catalog_denominates_more(self):
+    def test_divergence_when_the_catalog_states_more(self):
         surface = set(RUNNING) | {("prove", "triage")}
         entries = classify_check("catalogs", self.STALE, surface, RUNNING)
         self.assertEqual(species_of(entries), [DIVERGENCE])
         self.assertIn("gameright prove triage", entries[0][2])
 
-    def test_a_denominated_reference_is_divergence(self):
+    def test_a_stated_reference_is_divergence(self):
         lines = [
             "FAIL\tdocs/prove.md: `gameright prove triage` is "
             "not a registered command",
@@ -134,7 +134,7 @@ class CatalogsClassificationTests(unittest.TestCase):
         entries = classify_check("catalogs", lines, surface, RUNNING)
         self.assertEqual(species_of(entries), [DIVERGENCE])
 
-    def test_an_undenominated_reference_is_a_defect(self):
+    def test_an_unstated_reference_is_a_defect(self):
         lines = [
             "FAIL\tdocs/prove.md: `gameright prove frobnicate` "
             "is not a registered command",
@@ -226,7 +226,7 @@ class ReportTests(unittest.TestCase):
 
 
 class SurfaceCommandsTests(unittest.TestCase):
-    def test_catalog_headings_are_the_denominated_set(self):
+    def test_catalog_headings_are_the_stated_set(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             write(root, "generated/catalog.md",

@@ -866,7 +866,7 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(found.fields["error"], "workflow-differs")
         self.assertEqual(kept, "name: Hand-written\n")
 
-    def test_first_recording_redenominates_the_generators_own_form(self):
+    def test_first_recording_rewrites_the_generators_own_form(self):
         # Issue #946: a tree's CI generated while no platform
         # stood recorded is this generator's own form under the
         # unrecorded denomination. The run that records the

@@ -71,7 +71,7 @@ MACOS = "macos"
 #: produce other names (an unmapped sys.platform stands
 #: verbatim); consumers that denominate per platform
 #: refuse those in plain words rather than guessing.
-DENOMINATED = (WINDOWS, LINUX, MACOS)
+NAMED_PLATFORMS = (WINDOWS, LINUX, MACOS)
 
 
 def detect_platform() -> str:
@@ -195,7 +195,7 @@ def recorded_platform(root: Path) -> str | None:
 # ---------------------------------------------------------------------------
 
 
-class RunnerDenomination(NamedTuple):
+class RunnerForm(NamedTuple):
     """A platform's generated-CI runner denomination: the
     ``runs-on`` value its jobs stand on, and the shell its
     ``run:`` steps are denominated in (None where the
@@ -207,7 +207,7 @@ class RunnerDenomination(NamedTuple):
     shell: str | None
 
 
-def runner_denomination(platform: str | None) -> RunnerDenomination:
+def runner_form(platform: str | None) -> RunnerForm:
     """The CI runner denomination of a platform — the
     recorded one, or the running tree's when none is named
     (a tree with no platform block generates the Linux
@@ -233,9 +233,9 @@ def runner_denomination(platform: str | None) -> RunnerDenomination:
     denominated.
     """
     if platform is None or platform == LINUX:
-        return RunnerDenomination("ubuntu-latest", None)
+        return RunnerForm("ubuntu-latest", None)
     if platform == WINDOWS:
-        return RunnerDenomination("windows-latest", "bash")
+        return RunnerForm("windows-latest", "bash")
     raise ValueError(
         f"the tree records the {platform} platform, and the CI "
         "generator denominates a runner form for the linux "

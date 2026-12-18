@@ -95,7 +95,7 @@ class EmitCiPlatformTests(unittest.TestCase):
         self.decl, problem = load_declaration(self.root)
         self.assertEqual(problem, "")
 
-    def test_the_windows_form_denominates_every_job(self):
+    def test_the_windows_form_states_every_job(self):
         text = render_ci_workflow(self.decl, "windows")
         self.assertNotIn("ubuntu-latest", text)
         self.assertEqual(

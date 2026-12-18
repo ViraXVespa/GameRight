@@ -869,7 +869,7 @@ def regenerate_workflows(root: Path) -> Found:
     # the same plain words, before anything is written.
     platform = platformfact.recorded_platform(root)
     try:
-        platformfact.runner_denomination(platform)
+        platformfact.runner_form(platform)
     except ValueError as exc:
         problems.append(str(exc))
     if problems:
@@ -1421,7 +1421,7 @@ def build_ci(
     # the same plain words, before anything is written.
     platform = platformfact.recorded_platform(root)
     try:
-        platformfact.runner_denomination(platform)
+        platformfact.runner_form(platform)
     except ValueError as exc:
         problems.append(str(exc))
     # The tree's default branch (issue #1010): the generated
@@ -1573,20 +1573,20 @@ def build_ci(
     # The construction is a closure over the run's other inputs so
     # the differs classification below can render the same surfaces
     # under the previously-effective denomination (issue #946).
-    def _managed(denomination: str | None) -> list[tuple[str, str, str | None]]:
+    def _managed(render_platform: str | None) -> list[tuple[str, str, str | None]]:
         prov = (
             provisioning
-            if denomination == platform
-            else provisioning._replace(platform=denomination or "linux")
+            if render_platform == platform
+            else provisioning._replace(platform=render_platform or "linux")
         )
         built: list[tuple[str, str, str | None]] = [
-            (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, prov, denomination, default_branch), _read_existing(root / WORKFLOW_REL))
+            (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, prov, render_platform, default_branch), _read_existing(root / WORKFLOW_REL))
         ]
         if auto_render and renderable:
             built.append(
                 (
                     AUTORENDER_WORKFLOW_REL,
-                    render_autorender_workflow(__version__, form, denomination, default_branch),
+                    render_autorender_workflow(__version__, form, render_platform, default_branch),
                     _read_existing(root / AUTORENDER_WORKFLOW_REL),
                 )
             )
@@ -1599,7 +1599,7 @@ def build_ci(
             built.append(
                 (
                     SWEEP_WORKFLOW_REL,
-                    render_sweep_workflow(__version__, form, denomination),
+                    render_sweep_workflow(__version__, form, render_platform),
                     _read_existing(root / SWEEP_WORKFLOW_REL),
                 )
             )
@@ -1611,7 +1611,7 @@ def build_ci(
             built.append(
                 (
                     CLAIMS_SWEEP_WORKFLOW_REL,
-                    render_claims_sweep_workflow(__version__, form, denomination),
+                    render_claims_sweep_workflow(__version__, form, render_platform),
                     _read_existing(root / CLAIMS_SWEEP_WORKFLOW_REL),
                 )
             )
@@ -1623,7 +1623,7 @@ def build_ci(
             built.append(
                 (
                     ISSUE_SORT_WORKFLOW_REL,
-                    render_issue_sort_workflow(__version__, form, denomination),
+                    render_issue_sort_workflow(__version__, form, render_platform),
                     _read_existing(root / ISSUE_SORT_WORKFLOW_REL),
                 )
             )
@@ -1635,7 +1635,7 @@ def build_ci(
         return _check_ci(root, managed, auto_render, renderable, fields, form, provisioning, platform, default_branch)
 
     differing = [rel for rel, text, existing in managed if existing is not None and existing != text]
-    redenominated: list[str] = []
+    rewritten: list[str] = []
     if differing and first_recording and platform is not None and not force:
         # The run that records the platform for the first time
         # (the starter's block-keeping act, issue #946) changes
@@ -1647,12 +1647,12 @@ def build_ci(
         # below and named in the lines — while a file matching
         # neither render is hand-maintained and still refuses.
         previous = {rel: text for rel, text, _e in _managed(None)}
-        redenominated = [
+        rewritten = [
             rel
             for rel, _text, existing in managed
             if rel in differing and existing is not None and previous.get(rel) == existing
         ]
-        differing = [rel for rel in differing if rel not in redenominated]
+        differing = [rel for rel in differing if rel not in rewritten]
     if differing and not force:
         lines = [
             f"{rel} already exists and differs from what this tree "
@@ -1832,7 +1832,7 @@ def build_ci(
             ]
         if overwrote:
             lines.append("The previous file was overwritten (--force).")
-    for rel in redenominated:
+    for rel in rewritten:
         lines.append(
             f"{rel}: re-denominated — the standing file was this "
             "generator's own form under the previously-effective, "

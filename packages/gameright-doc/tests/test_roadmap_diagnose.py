@@ -325,7 +325,7 @@ items:
     status: in-progress
 """
 
-DENOMINATED_ONLY_SOURCE = """\
+DERIVED_ONLY_SOURCE = """\
 milestones:
   M1: Core
 
@@ -354,7 +354,7 @@ def ahead_gh():
     )
 
 
-class DenominatedDiagnoseTests(DiagnoseCase):
+class DerivedDiagnoseTests(DiagnoseCase):
     def setUp(self):
         super().setUp()
         self.write("design/roadmap.yaml", AHEAD_SOURCE)
@@ -409,8 +409,8 @@ class DenominatedDiagnoseTests(DiagnoseCase):
             joined,
         )
 
-    def test_a_denominated_tree_passes_and_fix_leaves_it(self):
-        self.write("design/roadmap.yaml", DENOMINATED_ONLY_SOURCE)
+    def test_a_derived_tree_passes_and_fix_leaves_it(self):
+        self.write("design/roadmap.yaml", DERIVED_ONLY_SOURCE)
         self.run_board("render")
         found = self.run_board("diagnose")
         self.assertEqual(found.status, "PASS")
