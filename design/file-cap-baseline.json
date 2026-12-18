@@ -1135,7 +1135,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 39563,
+    "bytes": 39702,
     "raises": [
       {
         "from": 31698,
@@ -1430,6 +1430,12 @@
         "to": 39563,
         "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
         "issue": "#1047"
+      },
+      {
+        "from": 39563,
+        "to": 39702,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+        "issue": "#1056"
       }
     ]
   },
@@ -5916,6 +5922,18 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/commands.py",
+    "bytes": 13866,
+    "raises": [
+      {
+        "from": null,
+        "to": 13866,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+        "issue": "#1056"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/src/gameright/signal/conventions.py",
     "bytes": 10455,
     "raises": [
@@ -6007,7 +6025,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/router.py",
-    "bytes": 40588,
+    "bytes": 40621,
     "raises": [
       {
         "from": null,
@@ -6020,6 +6038,24 @@
         "to": 40588,
         "reason": "The naming cure lands on main (GR #957, the sweep on GR #951): the router's principal_logins configuration replaces the person-named author_logins beside main's flag_receiver \u2014 the cure's own lines in the one router class.",
         "issue": "#957"
+      },
+      {
+        "from": 40588,
+        "to": 40621,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+        "issue": "#1056"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/staffing.py",
+    "bytes": 14762,
+    "raises": [
+      {
+        "from": null,
+        "to": 14762,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+        "issue": "#1056"
       }
     ]
   },
@@ -6120,8 +6156,20 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/tests/test_staffing.py",
+    "bytes": 12212,
+    "raises": [
+      {
+        "from": null,
+        "to": 12212,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+        "issue": "#1056"
+      }
+    ]
+  },
+ {
     "component": "core",
-    "bytes": 4367012,
+    "bytes": 4367151,
     "raises": [
       {
         "from": null,
@@ -6276,7 +6324,7 @@
       {
         "from": 4356938,
         "to": 4364852,
-        "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
         "issue": "#1010"
       },
       {
@@ -6284,6 +6332,12 @@
         "to": 4367012,
         "reason": "Issue #1004's build: the coupled form carries the partner's declared name (ciform, cisteps and their witnesses grew by this change's measured bytes); the raise is this landing's own measured growth.",
         "issue": "#1004"
+      },
+      {
+        "from": 4367012,
+        "to": 4367151,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+        "issue": "#1056"
       }
     ]
   },
@@ -6535,7 +6589,7 @@
   },
  {
     "component": "signal",
-    "bytes": 450123,
+    "bytes": 483568,
     "raises": [
       {
         "from": null,
@@ -6578,6 +6632,12 @@
         "to": 450123,
         "reason": "The GitHub adapter's live-source cure (issue #957): the board reads move to the REST paginated transport with the per-PR enrichment read and its boundary specimens, and the check-rollup vocabulary splits into github_checks.py at the file cap \u2014 the cure's own code and witnesses in the adapter's live source",
         "issue": "#957"
+      },
+      {
+        "from": 450123,
+        "to": 483568,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+        "issue": "#1056"
       }
     ]
   }

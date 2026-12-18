@@ -1,0 +1,346 @@
+"""The pool-staffing signal (issue #1056): fire when the open
+worker set stands below a pool's standing order while buildable
+work for that pool stands unstaffed.
+
+The failure this answers, in the Author's words (2026-12-17
+15:43–15:47 CST): "Shouldn't we have like 10+ of those?" / "How
+did this happen?" The house's live worker count fell to two in
+mid-afternoon with full boards — the morning's programmes landed
+in a cluster, their workers dissolved as designed, and nothing
+re-staffed the buildable residue. The GPU lane has a signal for
+exactly this shape (the smoke-fallback signal); worker staffing
+had none, so the emptying waited for the Author to see it on the
+page. This build is that signal, in the signal family's form.
+
+The denomination — everything below is read from records; the
+module denominates no pool, order, or board of its own:
+
+- **Pools** come from the record: a list of pool declarations,
+  each naming the pool, its owning desk, its boards (repos), its
+  standing order (the minimum open workers the pool stands at —
+  DepthDriver's CPU pool's "5+ workers until cleared" is an
+  order of 5 in this form), its member kind (``worker`` — the
+  default — or ``gpu``), and optionally its own hold. The record
+  stands in the deployment's configuration (``staffing_pools``)
+  or in a file the command names. A record that cannot be read,
+  or a declaration missing a field the comparison needs, is a
+  named defect that refuses the evaluation — a signal that
+  cannot read its record does not guess about it.
+- **The open set** is folded from the signaling journal, open
+  lifecycles only — a finished worker does not count, per the
+  standing rule. A worker pool folds ``worker.started`` /
+  ``worker.finished`` by worker id, attributed to the pool
+  whose desk the started event's ``sub_contact`` names. A gpu
+  pool folds ``gpu.job_started`` / ``gpu.job_finished`` /
+  ``gpu.job_failed`` by the job id the events carry in their
+  refs, attributed the same way. A journal read carrying dead
+  letters refuses the evaluation: a torn lifecycle read could
+  manufacture a gap that is not there.
+- **The buildable set** is read from the pool's boards in the
+  boards' own staging terms: an issue that is open, carries
+  none of the wait labels (``WAIT_LABELS`` — blocked,
+  needs-design-decision, awaiting-verdict, waiting-external),
+  and stands unclaimed. Claimed is the board's own grammar: the
+  ``claimed`` label standing, or a live §3 claim in the
+  comments — a comment opening ``/claim`` carrying its
+  ``Agent:`` line, not ended by a later ``/release`` from the
+  same agent. A head an open worker already denominates (its
+  started event's issue ref) is staffed, not buildable-standing-
+  unstaffed, and is not named.
+
+The episode and latching terms — stated here so the
+sustained-condition primitive (issue #1045) can adopt them,
+this build landing first:
+
+- The **condition** stands for a pool when its open set is
+  below its order AND at least one buildable head stands
+  unstaffed.
+- An **episode** is a maximal run of evaluations in which the
+  condition stands continuously. The episode's clock starts at
+  the first evaluation that finds it standing.
+- The signal **fires once per episode**, when the condition
+  has held for the pool's **hold** (default
+  ``DEFAULT_HOLD_SECONDS`` — ten minutes: a finish→successor
+  handoff completes in seconds to minutes, so ten minutes
+  separates a handoff from a gap; the caught failure stood for
+  hours). After firing, the episode is **latched** — silent
+  while the condition stands — until an evaluation finds the
+  condition not standing, which closes the episode and resets
+  the latch. The latch's record is the state file; losing it
+  re-opens episodes, and that is stated rather than hidden.
+- A **firing** appends one journal event (type
+  ``staffing.understaffed``, provenance ``derived``, ingress
+  ``staffing``) carrying the evidence — the pool, the open
+  count, the order, the episode's start, and the named heads —
+  and emits the router's signal of the same kind to two
+  receivers: the pool's owning desk and the orchestrator role.
+  Both directions of the done-proof read back from the journal
+  and the boards, never from this signal's own log.
+
+The comparison is the deterministic part. **The staffing
+choice stays the desk's judgment** — the signal names the gap
+and the heads; it does not dispatch, claim, or staff.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+from .conventions import WAIT_LABELS
+from .envelope import Event, make_event
+from .router import ORCHESTRATOR, Signal
+from .sources import IssueRecord
+
+#: The hold's default, in seconds (the denomination stands in
+#: this module's docstring; a pool's record may override it).
+DEFAULT_HOLD_SECONDS = 600.0
+
+#: The firing's journal event type and signal kind — one name
+#: for both, in the family's dotted form.
+KIND = "staffing.understaffed"
+
+_START_TYPES = {"worker": ("worker.started",), "gpu": ("gpu.job_started",)}
+_END_TYPES = {
+    "worker": ("worker.finished",),
+    "gpu": ("gpu.job_finished", "gpu.job_failed"),
+}
+
+_REF_RE = re.compile(r"([^#\s]+)#(\d+)\s*$")
+_AGENT_RE = re.compile(r"(?im)^Agent:\s*(.+?)\s*$")
+
+
+@dataclass
+class Pool:
+    """One pool's declaration, as read from the record."""
+
+    name: str
+    desk: str
+    repos: tuple[str, ...]
+    order: int
+    hold_seconds: float = DEFAULT_HOLD_SECONDS
+    member: str = "worker"  # worker | gpu
+
+    def record_dict(self) -> dict:
+        return {
+            "name": self.name, "desk": self.desk, "repos": list(self.repos),
+            "order": self.order, "hold_seconds": self.hold_seconds,
+            "member": self.member,
+        }
+
+
+def parse_pools(record) -> list[Pool]:
+    """Read the pools record. A malformed record raises, naming
+    the defect — the evaluation refuses rather than guesses."""
+    if not isinstance(record, list) or not record:
+        raise ValueError("the pools record is not a non-empty list of pool declarations")
+    pools: list[Pool] = []
+    seen: set[str] = set()
+    for idx, entry in enumerate(record):
+        if not isinstance(entry, dict):
+            raise ValueError(f"pool declaration {idx} is not an object")
+        name = str(entry.get("name") or "").strip()
+        desk = str(entry.get("desk") or "").strip()
+        repos = entry.get("repos") or []
+        order = entry.get("order")
+        member = str(entry.get("member") or "worker").strip()
+        if not name:
+            raise ValueError(f"pool declaration {idx} names no pool")
+        if name in seen:
+            raise ValueError(f"pool {name!r} is declared twice")
+        if not desk:
+            raise ValueError(f"pool {name!r} names no owning desk")
+        if not isinstance(repos, list) or not repos or not all(isinstance(r, str) and "/" in r for r in repos):
+            raise ValueError(f"pool {name!r} names no boards (repos as owner/name)")
+        if not isinstance(order, int) or isinstance(order, bool) or order < 1:
+            raise ValueError(f"pool {name!r} carries no standing order (a positive integer)")
+        if member not in _START_TYPES:
+            raise ValueError(f"pool {name!r} declares member {member!r} — worker or gpu are the denominated kinds")
+        hold = entry.get("hold_seconds", DEFAULT_HOLD_SECONDS)
+        if not isinstance(hold, (int, float)) or isinstance(hold, bool) or hold < 0:
+            raise ValueError(f"pool {name!r} carries a hold that is not a non-negative number of seconds")
+        seen.add(name)
+        pools.append(Pool(name=name, desk=desk, repos=tuple(repos), order=order,
+                          hold_seconds=float(hold), member=member))
+    return pools
+
+
+def _norm_ref(text: str) -> tuple[str, int] | None:
+    """Normalize an issue reference (``DepthDriver#2340``,
+    ``ViraXVespa/GameRight#957``) to (repo short name, number)."""
+    match = _REF_RE.search(str(text or "").strip())
+    if not match:
+        return None
+    return (match.group(1).split("/")[-1].lower(), int(match.group(2)))
+
+
+def _issue_key(repo: str, number: int) -> tuple[str, int]:
+    return (repo.split("/")[-1].lower(), number)
+
+
+def open_members(events: list[Event], pool: Pool) -> dict[str, dict]:
+    """Fold the journal's events into the pool's open set:
+    member id → the started event's evidence (its issue ref).
+    Attribution is the started event's ``sub_contact`` naming
+    the pool's desk; an end event removes by member id whatever
+    desk it carries, as the lifecycle's other half."""
+    starts = _START_TYPES[pool.member]
+    ends = _END_TYPES[pool.member]
+    open_set: dict[str, dict] = {}
+    for event in events:
+        if event.type in starts:
+            if pool.member == "gpu":
+                member = str(event.refs.get("job_id") or "")
+            else:
+                member = event.worker or ""
+            if not member or event.sub_contact != pool.desk:
+                continue
+            ref = event.refs.get("issue_ref") or event.refs.get("issue") or ""
+            open_set[member] = {"issue_ref": str(ref), "started_at": event.occurred_at}
+        elif event.type in ends:
+            if pool.member == "gpu":
+                member = str(event.refs.get("job_id") or "")
+            else:
+                member = event.worker or ""
+            if member:
+                open_set.pop(member, None)
+    return open_set
+
+
+def _agent_of(body: str) -> str:
+    match = _AGENT_RE.search(body or "")
+    return match.group(1).strip() if match else ""
+
+
+def issue_claimed(issue: IssueRecord) -> bool:
+    """Claimed, in the board's own grammar: the ``claimed``
+    label standing, or a live §3 claim in the comments — a
+    comment opening ``/claim`` whose ``Agent:`` line's hold no
+    later ``/release`` from the same agent has ended."""
+    if "claimed" in issue.labels:
+        return True
+    holds: set[str] = set()
+    for comment in sorted(issue.comments, key=lambda c: c.created_at):
+        lines = [ln.strip() for ln in (comment.body or "").splitlines() if ln.strip()]
+        if not lines:
+            continue
+        if lines[0] == "/claim":
+            agent = _agent_of(comment.body)
+            if agent:
+                holds.add(agent)
+        elif lines[0] == "/release":
+            holds.discard(_agent_of(comment.body))
+    return bool(holds)
+
+
+def buildable_heads(github, pool: Pool, staffed: set[tuple[str, int]]) -> list[IssueRecord]:
+    """The pool's buildable heads standing unstaffed, in board
+    order: open, no wait label, unclaimed, and not denominated
+    by an open worker's ref."""
+    heads: list[IssueRecord] = []
+    for repo in pool.repos:
+        for issue in github.issues(repo):
+            if issue.state != "open":
+                continue
+            if any(label in WAIT_LABELS for label in issue.labels):
+                continue
+            if _issue_key(issue.repo, issue.number) in staffed:
+                continue
+            if issue_claimed(issue):
+                continue
+            heads.append(issue)
+    return heads
+
+
+@dataclass
+class PoolReading:
+    pool: Pool
+    open_count: int
+    heads: list[IssueRecord] = field(default_factory=list)
+    condition: bool = False
+    since: float | None = None
+    action: str = "silent"  # fired | holding | latched | silent
+
+    @property
+    def head_refs(self) -> list[str]:
+        return [f"{issue.repo}#{issue.number}" for issue in self.heads]
+
+
+@dataclass
+class StaffingReport:
+    readings: list[PoolReading] = field(default_factory=list)
+    events: list[Event] = field(default_factory=list)
+    signals: list[Signal] = field(default_factory=list)
+
+
+def _fire(pool: Pool, reading: PoolReading, since: float, now: float) -> tuple[Event, list[Signal]]:
+    heads = reading.head_refs
+    named = ", ".join(heads[:3]) + (f", +{len(heads) - 3} more" if len(heads) > 3 else "")
+    summary = (
+        f"{pool.name}: {reading.open_count} of {pool.order} standing, "
+        f"{len(heads)} buildable head{'s' if len(heads) != 1 else ''} unstaffed — {named}"
+    )
+    evidence = {
+        "pool": pool.record_dict(), "open": reading.open_count,
+        "order": pool.order, "since": since, "heads": heads,
+    }
+    refs = {
+        "pool": pool.name, "desk": pool.desk, "open": reading.open_count,
+        "order": pool.order, "heads": heads,
+    }
+    event = make_event(
+        KIND, occurred_at=now, observed_at=now, provenance="derived",
+        source_key=f"staffing:{pool.name}:{since:.3f}",
+        source_record=evidence, ingress="staffing", sub_contact=pool.desk,
+        summary=summary, refs=refs,
+    )
+    signals = [
+        Signal(kind=KIND, receiver=receiver, summary=summary, refs=dict(refs),
+               event_type=KIND, occurred_at=now, signaled_at=now)
+        for receiver in (pool.desk, ORCHESTRATOR)
+    ]
+    return event, signals
+
+
+def evaluate(pools: list[Pool], events: list[Event], github,
+             state: dict, now: float) -> tuple[StaffingReport, dict]:
+    """One evaluation of every pool against the journal fold and
+    the boards. Pure: returns the report (with any firing's
+    event and signals) and the next episode state; the caller
+    appends, emits, and persists. ``state`` is the latch record
+    ``{pool name: {"since": float|None, "fired": bool}}``."""
+    report = StaffingReport()
+    next_state: dict = {}
+    for pool in pools:
+        members = open_members(events, pool)
+        staffed = {
+            key for key in (_norm_ref(m["issue_ref"]) for m in members.values())
+            if key is not None
+        }
+        heads = buildable_heads(github, pool, staffed)
+        reading = PoolReading(pool=pool, open_count=len(members), heads=heads)
+        reading.condition = reading.open_count < pool.order and bool(heads)
+        prior = state.get(pool.name) or {}
+        since = prior.get("since")
+        fired = bool(prior.get("fired"))
+        if reading.condition:
+            if since is None:
+                since, fired = now, False
+            reading.since = since
+            if fired:
+                reading.action = "latched"
+            elif now - since >= pool.hold_seconds:
+                event, signals = _fire(pool, reading, since, now)
+                report.events.append(event)
+                report.signals.extend(signals)
+                reading.action = "fired"
+                fired = True
+            else:
+                reading.action = "holding"
+        else:
+            since, fired = None, False
+            reading.action = "silent"
+        reading.since = since if reading.condition else None
+        next_state[pool.name] = {"since": since, "fired": fired}
+        report.readings.append(reading)
+    return report, next_state
