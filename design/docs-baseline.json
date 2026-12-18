@@ -265,7 +265,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 33604,
+    "bytes": 33745,
     "raises": [
       {
         "from": 15484,
@@ -398,6 +398,12 @@
         "to": 33641,
         "reason": "Issue #998: the declared MCP providers section \u2014 the declaration form, the enumeration, the fold, the routed call and its named states, in docs/core.md",
         "issue": "#998"
+      },
+      {
+        "from": 33604,
+        "to": 33745,
+        "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text.",
+        "issue": "#1192"
       }
     ]
   },
@@ -1487,7 +1493,7 @@
   },
  {
     "component": "guides",
-    "bytes": 722573,
+    "bytes": 723038,
     "raises": [
       {
         "from": null,
@@ -1800,12 +1806,18 @@
         "to": 722573,
         "reason": "Issue #1194: docs/watch.md's Actions-form paragraph states the install's true form \u2014 the latest published build resolved at run time, cache-checked, its version recorded \u2014 in place of the stale source-pin sentence it carried.",
         "issue": "#1194"
+      },
+      {
+        "from": 722573,
+        "to": 723038,
+        "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text.",
+        "issue": "#1192"
       }
     ]
   },
  {
     "component": "manuals",
-    "bytes": 108872,
+    "bytes": 109002,
     "raises": [
       {
         "from": null,
@@ -1818,6 +1830,12 @@
         "to": 108873,
         "reason": "Issue #1007: docs/doc.md conformed to the code-map check's unplaceable class (the manual's enumeration of what the check fails); re-banked on the merged tree after the landing merge took main's docs-baseline in the conflict",
         "issue": "#1007"
+      },
+      {
+        "from": 108872,
+        "to": 109002,
+        "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text.",
+        "issue": "#1192"
       }
     ]
   }
