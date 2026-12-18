@@ -36,6 +36,7 @@ from .caserunner import (
 )
 from .catalogs import catalogs_check
 from .contracts import contracts_check
+from .doorjoin import case_doors, check_doors, routes_join
 from .diffsemantics import diff_claim, diff_drift, diff_stale
 from .docssize import docs_size
 from .filecap import file_cap
@@ -617,14 +618,32 @@ def prove_diff(
                 "ruleset denominates these checks to run on every "
                 "change set"
             )
+    # The verdict lines carry their owning door (issue
+    # #1008): the tree's row→door join (design/routes.yaml's
+    # `systems:` lists, read once here via doorjoin) over each
+    # check's implementing system and each case's covers, so a
+    # report routes a verdict from the verdict's own fields.
+    # A system or area the join does not govern stamps
+    # nothing — the owner is the tree's denomination, never
+    # a guess made here.
+    join = routes_join(root)
+    doors_by_check = check_doors(join)
+    doors_by_case = {
+        outcome.case.id: case_doors(outcome.case, join)
+        for outcome in case_outcomes
+    }
     failed = 0
     saw_pass = False
     failed_classes: set[str] = set()
     for name, found in plan:
-        label = f"check {name}: {found.status}"
+        parts: list[str] = []
         if rules is not None and found.status == "FAIL" and rules[name]["classes"]:
-            label += f" ({', '.join(rules[name]['classes'])})"
+            parts += rules[name]["classes"]
             failed_classes.update(rules[name]["classes"])
+        parts += [f"door: {door}" for door in doors_by_check.get(name, ())]
+        label = f"check {name}: {found.status}"
+        if parts:
+            label += f" ({', '.join(parts)})"
         lines.append(label)
         if found.status == "FAIL":
             failed += 1
@@ -662,7 +681,9 @@ def prove_diff(
                 "the change set carries paths inside them"
             )
         for outcome in case_outcomes:
-            lines += outcome_lines(outcome)
+            lines += outcome_lines(
+                outcome, doors=doors_by_case.get(outcome.case.id, ())
+            )
             if outcome.mark == "flaky":
                 case_flaky += 1
             if outcome.verdict in ("FAIL", "UNRUNNABLE"):

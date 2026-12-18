@@ -93,8 +93,8 @@ indexes:
 # (issue #469): a batch on a row ingests its governing door's
 # packet. Every code-map row needs a join decision — a door's
 # systems list, or a deliberate doorless entry in a top-level
-# doorless_systems list (this tree needs none: every row is
-# governed). `gameright doc roadmap check` judges a declared
+# doorless_systems list (this tree takes one: the root suite,
+# declared below). `gameright doc roadmap check` judges a declared
 # join like the code map itself; an undecided row fails it,
 # and a batch packet on an undecided row refuses outright.
 doors:
@@ -195,6 +195,16 @@ doors:
     file: docs/conventions.md
     read_when: this repo's working conventions
     jobs: {}
+
+# doorless_systems: the code-map rows no door governs, by
+# deliberate decision (the join's other half, above). One: the
+# root suite (issue #1008) — the tree's own guard layer at
+# tests/: the package guards, the command-coverage map, the
+# metapackage and benchmark records, the integration tests no
+# package suite holds. It answers to the whole tree, so no
+# single door's manual governs it; declaring it doorless is
+# the decision, recorded here rather than left undecided.
+doorless_systems: [root suite]
 
 # gates: the standing charters a session runs under — the
 # Refactorer constitution, whose job table bot-status routes by.

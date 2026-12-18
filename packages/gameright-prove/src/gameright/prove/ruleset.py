@@ -69,6 +69,30 @@ PROVE_CHECK_NAMES = (
     "selftests",
 )
 
+# The system that implements each check — the code-map row the
+# check's verdicts answer to (issue #1008). The split is the one
+# prove.py's header states: the generic half lives in this
+# package; script-cap and gd-load live on the Godot side. The
+# umbrella reads the tree's row→door join (design/routes.yaml's
+# `systems:` lists, via doorjoin) over this table to stamp each
+# verdict line with its owning door. This table names only
+# which row a check is — whose it is stays the tree's
+# denomination, read at emission, never guessed here.
+CHECK_SYSTEMS = {
+    "script-cap": "gameright-godot",
+    "gd-load": "gameright-godot",
+    "file-cap": "gameright-prove",
+    "floor-check": "gameright-prove",
+    "load-graph": "gameright-prove",
+    "docs-size": "gameright-prove",
+    "contracts": "gameright-prove",
+    "catalogs": "gameright-prove",
+    "diff-drift": "gameright-prove",
+    "diff-claim": "gameright-prove",
+    "diff-stale": "gameright-prove",
+    "selftests": "gameright-prove",
+}
+
 # The default ruleset: what a tree with no design/prove_rules.yaml
 # gets. The triggers stay the built-in conditions in prove_diff
 # (they are conditions on the change set's shape, not data); the

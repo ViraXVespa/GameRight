@@ -497,7 +497,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 59774,
+    "bytes": 60858,
     "raises": [
       {
         "from": 22672,
@@ -642,6 +642,12 @@
         "to": 59774,
         "reason": "docs/prove.md states the affected selection's scope and run shape as landed",
         "issue": "#914"
+      },
+      {
+        "from": 59774,
+        "to": 60858,
+        "reason": "issue #1008: docs/prove.md states the verdict door stamp beside the failure classes",
+        "issue": "#1008"
       }
     ]
   },
@@ -826,7 +832,7 @@
       {
         "from": 34691,
         "to": 34694,
-        "reason": "the census record's currency cure (issue #945): the Windows tail line now names both cures landed (#1093, #1092) where it named #1092 open \u2014 the wording change moves the file's size by its own length",
+        "reason": "the census record's currency cure (issue #945): the Windows tail line now names both cures landed (#1093, #1092) where it named #1092 open \u2014 re-banked on the combined tree at the in-PR merge of current main",
         "issue": "#945"
       }
     ]
@@ -1301,7 +1307,7 @@
   },
  {
     "component": "guides",
-    "bytes": 667212,
+    "bytes": 668296,
     "raises": [
       {
         "from": null,
@@ -1449,8 +1455,14 @@
       },
       {
         "from": 667209,
-        "to": 667212,
-        "reason": "the census record's currency cure (issue #945): the Windows tail line now names both cures landed (#1093, #1092) where it named #1092 open \u2014 the wording change moves the file's size by its own length",
+        "to": 668293,
+        "reason": "issue #1008: docs/prove.md states the verdict door stamp beside the failure classes",
+        "issue": "#1008"
+      },
+      {
+        "from": 668293,
+        "to": 668296,
+        "reason": "the census record's currency cure (issue #945): the Windows tail line now names both cures landed (#1093, #1092) where it named #1092 open \u2014 re-banked on the combined tree at the in-PR merge of current main",
         "issue": "#945"
       }
     ]

@@ -90,7 +90,14 @@ tree, with no Godot runtime:
                 diff, one identical rerun of a failed case
                 with a pass on rerun recorded as flaky on its
                 ledger row, and reds that stand at the change
-                set's base carried rather than taxed
+                set's base carried rather than taxed. Beside the
+                classes, every verdict line the umbrella prints —
+                a check's, a case's — carries its owning door
+                where the tree's routes denominate one: the join
+                over the system the check lives in, or over the
+                areas a case covers (issue #1008), so a report
+                routes a verdict from the verdict's own fields
+                instead of joining by hand
 
 The prove group's Godot half lives in the Godot toolset
 (``gameright.godot``, step 5): ``script-cap`` and the godot-qa
