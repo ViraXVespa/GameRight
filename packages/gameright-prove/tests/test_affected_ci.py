@@ -110,6 +110,22 @@ class EmitCiPlatformTests(unittest.TestCase):
         self.assertIn("runs-on: ubuntu-latest", text)
         self.assertNotIn("windows-latest", text)
 
+    def test_the_push_trigger_names_the_default_branch(self):
+        # Issue #1010: the surface carries the one trigger
+        # discipline — the push trigger names the tree's
+        # default branch (the standing name in a bare render,
+        # the discovered name handed in by the emit path), the
+        # pull_request trigger names no branch filter, so a
+        # stacked pull request draws the surface like any
+        # other and a PR head draws exactly one run set.
+        text = render_ci_workflow(self.decl)
+        self.assertIn(
+            "on:\n  pull_request:\n  push:\n    branches: [main]", text
+        )
+        trunk = render_ci_workflow(self.decl, None, "trunk")
+        self.assertIn("    branches: [trunk]", trunk)
+        self.assertNotIn("    branches: [main]", trunk)
+
 
 class EmitCiCarryProbeTests(unittest.TestCase):
     def setUp(self):

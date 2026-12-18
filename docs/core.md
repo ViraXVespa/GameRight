@@ -290,13 +290,20 @@ log and step summary, before its check runs:
   #361) — the workflow says so in a comment where the job would
   have stood, and the check's home is a set-up machine.
 
-The workflow fires on pull requests, on pushes, and on manual
-dispatch. The push trigger is what closes the untested-landing
-hole (issue #334): a direct push to the default branch runs the
-plain tree checks — each carries the default-branch guard the
-auto-render workflow uses, so a PR branch's pushes, already
-covered by its pull-request runs, do not pay twice — while the
-two diff-driven jobs (changelog, prove) stay pull-request-only,
+The workflow fires on pull requests, on pushes to the default
+branch, and on manual dispatch — one trigger discipline
+(issue #1010). The push trigger names the tree's default
+branch, discovered when the file is generated and denominated
+in its header, so a direct push to the default branch runs the
+checks — the untested-landing hole (issue #334) stays closed —
+while a push to any other branch draws no run at all: a pull
+request head draws exactly one run set, never a second,
+all-skipped twin beside its pull-request runs. The
+pull-request trigger names no branch filter, so a stacked
+pull request — one based on another pull request's branch —
+draws the full run set by design, a state the generated header
+names in the open. No job carries an event guard; the two
+diff-driven jobs (changelog, prove) stay pull-request-only,
 because the range they judge only exists on a pull request.
 
 Each surface mirrors how its check decides applicability, so a
