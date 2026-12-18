@@ -1295,7 +1295,7 @@
   },
  {
     "component": "guides",
-    "bytes": 660041,
+    "bytes": 662132,
     "raises": [
       {
         "from": null,
@@ -1431,7 +1431,13 @@
       },
       {
         "from": 658957,
-        "to": 660041,
+        "to": 661048,
+        "reason": "Issue #1048 documents retire-act and retire-restore in docs/sweep.md: the guides component grows by the actuator section",
+        "issue": "#1048"
+      },
+      {
+        "from": 661048,
+        "to": 662132,
         "reason": "issue #1008: docs/prove.md states the verdict door stamp beside the failure classes",
         "issue": "#1008"
       }

@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``setup ci``, ``setup merge-driver``, ``setup starter``, ``status packet``, ``status report``, ``status populate``, ``status generate``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status claims-sweep``, ``status claims-event``, ``status issue-sort``, ``status issue-event``, ``status issue-route``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status figures-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status pr-sweep``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``, ``sweep retire-verify``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``setup ci``, ``setup merge-driver``, ``setup starter``, ``status packet``, ``status report``, ``status populate``, ``status generate``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status claims-sweep``, ``status claims-event``, ``status issue-sort``, ``status issue-event``, ``status issue-route``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status figures-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status pr-sweep``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``, ``sweep retire-verify``, ``sweep retire-act``, ``sweep retire-restore``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -1685,6 +1685,35 @@ def register(registry: Registry) -> None:
                 Arg("no-fetch", kind="flag", help="Judge against the refs as they stand; fetch nothing."),
                 Arg("consumer-root", help="Directories whose files are consumer surfaces, comma-separated: config files naming a candidate's path, or records naming it, count as consumer references against it."),
                 Arg("process-table", help="A process table file (pid<TAB>cwd<TAB>command line, one row per process) to judge live-process references from, for platforms with no readable process table."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="retire-act",
+            group="sweep",
+            help="Act on the retirement verifier's verdicts (issue #1048): for each named directory, gather the same evidence set and render the same disposition as retire-verify, then hand the verdict — never a bare path — to the actuator. A directory the conjunction passes (safe-to-remove) is removed RECOVERABLY into the trash store (--trash-root, else $GAMERIGHT_TRASH_ROOT, else the house store the standard trash tooling reads): one entry per act with a recorded trash id and an expiry (--expiry-days, default 30), restorable whole by retire-restore until the expiry. Anything else stands, held with its reason. Every act and every hold appends an audit record (what, which evidence, which id) to the store's retire-audit.jsonl. Nothing is ever permanently deleted; expiry ends restorability, not the entry. A run that completes is a PASS however the verdicts fall.",
+            handler="gameright.core.sweepretireact:retire_act",
+            args=(
+                Arg("paths", kind="positional", help="The directories to verify and act on, comma-separated."),
+                Arg("main", help="The main branch name the merged read judges against (default: main)."),
+                Arg("no-fetch", kind="flag", help="Judge against the refs as they stand; fetch nothing."),
+                Arg("consumer-root", help="Directories whose files are consumer surfaces, comma-separated: config files naming a candidate's path, or records naming it, count as consumer references against it."),
+                Arg("process-table", help="A process table file (pid<TAB>cwd<TAB>command line, one row per process) to judge live-process references from, for platforms with no readable process table."),
+                Arg("trash-root", help="The recoverable trash store's root (default: $GAMERIGHT_TRASH_ROOT, else the house trash store)."),
+                Arg("expiry-days", type="int", default=30, help="Days an entry stays restorable (default: 30, the house convention). Expiry ends restorability only; it deletes nothing."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="retire-restore",
+            group="sweep",
+            help="Restore one directory trashed by retire-act, whole, by its recorded trash id (issue #1048): the entry returns to its original path and the record is marked restored. Refuses in plain words — and audit-records the refusal — when the id names no standing record, the record is already spent, the entry's expiry has passed (an expired entry stands in the store, unrestorable; expiry deletes nothing), its payload is gone, or the original path stands occupied. The store is --trash-root, else $GAMERIGHT_TRASH_ROOT, else the house trash store.",
+            handler="gameright.core.sweepretireact:retire_restore",
+            args=(
+                Arg("id", kind="positional", help="The trash id retire-act recorded for the entry."),
+                Arg("trash-root", help="The recoverable trash store's root (default: $GAMERIGHT_TRASH_ROOT, else the house trash store)."),
             ),
         )
     )
