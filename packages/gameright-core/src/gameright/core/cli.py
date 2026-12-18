@@ -11,6 +11,13 @@ does not carry (a partial install) is not bad usage: the bare menu
 marks it not installed, and invoking it — with or without a command
 under it — degrades to a plain-words INFO naming the distribution
 that provides it (issue #115).
+
+An option value that begins with a dash is folded into the option's
+``=`` form before argparse sees the argv (issue #1110): argparse
+reads a bare dash-leading token after an option as another option
+string and dies with "expected one argument", so a value the product
+itself issues — a publish token from the urlsafe alphabet — could
+not be passed back through the documented space form.
 """
 from __future__ import annotations
 
@@ -89,6 +96,62 @@ def build_parser(registry: Registry) -> argparse.ArgumentParser:
             for arg in command.args:
                 _add_arg(command_parser, arg)
     return parser
+
+
+def _fold_dash_leading_values(registry: Registry, tokens: list[str]) -> list[str]:
+    """Fold dash-leading option values into the ``--name=value`` form.
+
+    The fold is deliberately narrow — it fires only where the
+    command's own definition settles the reading. The token after a
+    value-taking option is folded when it begins with a dash and is
+    not one of the command's option strings (nor the ``--``
+    separator): such a token can only be the option's value, and
+    argparse would refuse it in the space form. A token that IS one
+    of the command's option strings is left alone — there the value
+    is genuinely missing and argparse's "expected one argument" is
+    the right answer. Argv the registry does not resolve to a
+    command is returned untouched, so every other usage error keeps
+    argparse's own shape (issue #1110).
+    """
+    if len(tokens) < 2 or tokens[0] not in GROUP_NAMES:
+        return tokens
+    try:
+        command = registry.get(tokens[0], tokens[1])
+    except KeyError:
+        return tokens
+    value_options = {
+        f"--{arg.name}" for arg in command.args if arg.kind == "option"
+    }
+    if not value_options:
+        return tokens
+    option_strings = value_options | {
+        f"--{arg.name}" for arg in command.args if arg.kind == "flag"
+    }
+
+    def _is_option_string(token: str) -> bool:
+        if token == "--" or token in option_strings:
+            return True
+        head, sep, _ = token.partition("=")
+        return bool(sep) and head in option_strings
+
+    folded = list(tokens[:2])
+    rest = tokens[2:]
+    index = 0
+    while index < len(rest):
+        current = rest[index]
+        if current in value_options and index + 1 < len(rest):
+            value = rest[index + 1]
+            if (
+                len(value) > 1
+                and value.startswith("-")
+                and not _is_option_string(value)
+            ):
+                folded.append(f"{current}={value}")
+                index += 2
+                continue
+        folded.append(current)
+        index += 1
+    return folded
 
 
 def _list_groups(registry: Registry, out: contract.Reporter) -> int:
@@ -177,7 +240,7 @@ def main(
         # instead of naming the missing toolset (issue #115).
         return _missing_group(registry, tokens[0], contract.Reporter(stream))
     parser = build_parser(registry)
-    args = parser.parse_args(argv)
+    args = parser.parse_args(_fold_dash_leading_values(registry, tokens))
 
     if not getattr(args, "group", None):
         return _list_groups(registry, contract.Reporter(stream))

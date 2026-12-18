@@ -19,6 +19,7 @@ from gameright.core import registry as registry_module
 from gameright.core.registry import (
     GROUP_NAMES,
     GROUPS,
+    Arg,
     Command,
     Registry,
     load_registry,
@@ -339,6 +340,85 @@ class PartialInstallTests(unittest.TestCase):
                 code, lines = self.run_with(FULL_PROVIDERS, [group])
                 self.assertEqual(code, 0)
                 self.assertEqual(lines[-1], f"RESULT INFO group={group}")
+
+
+class DashLeadingValueTests(unittest.TestCase):
+    """Option values that begin with a dash (issue #1110).
+
+    argparse reads a bare dash-leading token after an option as
+    another option string, so the space form the docs teach died
+    with "expected one argument" on any value that opens with a
+    dash — a signal publish token from the urlsafe alphabet (one
+    draw in ~64 opens with "-") was the witness that fired on
+    main's CI. The entry folds such a value into the option's
+    ``=`` form, but only where the command's own definition
+    settles the reading; these specimens pin both halves.
+    """
+
+    def _registry(self) -> Registry:
+        registry = Registry()
+        registry.register(
+            Command(
+                name="publish",
+                group="signal",
+                help="A fake publish command.",
+                handler="fake_toolset:handler",
+                args=(
+                    Arg("type", kind="positional"),
+                    Arg("summary"),
+                    Arg("token"),
+                    Arg("url"),
+                    Arg("verbose", kind="flag"),
+                ),
+            )
+        )
+        return registry
+
+    def _parse(self, registry, argv):
+        parser = cli.build_parser(registry)
+        folded = cli._fold_dash_leading_values(registry, list(argv))
+        return parser.parse_args(folded)
+
+    def test_dash_leading_value_parses_as_the_value(self):
+        registry = self._registry()
+        args = self._parse(
+            registry,
+            ["signal", "publish", "worker.started",
+             "--token", "-Kx9_token", "--summary", "-leading dash text"],
+        )
+        self.assertEqual(args.token, "-Kx9_token")
+        self.assertEqual(args.summary, "-leading dash text")
+
+    def test_plain_values_are_not_folded(self):
+        registry = self._registry()
+        argv = ["signal", "publish", "worker.started", "--token", "plain"]
+        self.assertEqual(cli._fold_dash_leading_values(registry, argv), argv)
+        args = self._parse(registry, argv)
+        self.assertEqual(args.token, "plain")
+
+    def test_an_option_string_in_value_position_is_not_folded(self):
+        # The value is genuinely missing — the next token is the
+        # command's own --url — so the fold stands down and
+        # argparse's "expected one argument" remains the answer.
+        registry = self._registry()
+        argv = ["signal", "publish", "worker.started",
+                "--token", "--url", "http://127.0.0.1:9"]
+        self.assertEqual(cli._fold_dash_leading_values(registry, argv), argv)
+        with contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as caught:
+                self._parse(registry, argv)
+        self.assertEqual(caught.exception.code, 2)
+
+    def test_unresolved_argv_is_untouched(self):
+        registry = self._registry()
+        for argv in (
+            ["--version"],
+            ["signal"],
+            ["signal", "nope", "--token", "-Kx9_token"],
+            ["dance", "publish", "--token", "-Kx9_token"],
+        ):
+            self.assertEqual(
+                cli._fold_dash_leading_values(registry, list(argv)), argv)
 
 
 class ParserShapeTests(unittest.TestCase):

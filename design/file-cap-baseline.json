@@ -1350,6 +1350,18 @@
     ]
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/cli.py",
+    "bytes": 10956,
+    "raises": [
+      {
+        "from": null,
+        "to": 10956,
+        "reason": "Issue #1110: the CLI entry folds a dash-leading option value into the option's = form before argparse reads the argv, so a value the product itself issues (a urlsafe publish token) survives the documented space form",
+        "issue": "#1110"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
     "bytes": 115522,
     "raises": [
@@ -2269,7 +2281,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/platformfact.py",
-    "bytes": 14787,
+    "bytes": 14829,
     "raises": [
       {
         "from": null,
@@ -2285,7 +2297,13 @@
       },
       {
         "from": 13423,
-        "to": 14787,
+        "to": 13429,
+        "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
+        "issue": "#1093"
+      },
+      {
+        "from": 13429,
+        "to": 14829,
         "reason": "Issue #1092: the prove fallback's venv invocation is stated per platform (venv_program_dir beside the runner denomination), with the Windows-form pins in the setup suites",
         "issue": "#1092"
       }
@@ -2383,13 +2401,19 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/scenarioprofile.py",
-    "bytes": 14298,
+    "bytes": 14340,
     "raises": [
       {
         "from": null,
         "to": 14298,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 14298,
+        "to": 14340,
+        "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
+        "issue": "#1093"
       }
     ]
   },
@@ -2407,7 +2431,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/setupproof.py",
-    "bytes": 31222,
+    "bytes": 31277,
     "raises": [
       {
         "from": null,
@@ -2426,6 +2450,12 @@
         "to": 31222,
         "reason": "issue #730: the setup proof --run closing run (setupproof.py), its command definition and args (definitions.py), the MCP classification line (mcp.py), and the run's deciding-step fixtures (test_setuproof.py)",
         "issue": "#730"
+      },
+      {
+        "from": 31222,
+        "to": 31277,
+        "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
+        "issue": "#1093"
       }
     ]
   },
@@ -3717,7 +3747,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 15132,
+    "bytes": 18335,
     "raises": [
       {
         "from": 13633,
@@ -3778,6 +3808,12 @@
         "to": 15132,
         "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
+      },
+      {
+        "from": 15132,
+        "to": 18335,
+        "reason": "Issue #1110: the dash-leading value fold's specimens (both halves of the fold pinned over a fake command definition)",
+        "issue": "#1110"
       }
     ]
   },
@@ -4299,7 +4335,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_platformfact.py",
-    "bytes": 10919,
+    "bytes": 12685,
     "raises": [
       {
         "from": null,
@@ -4309,7 +4345,13 @@
       },
       {
         "from": 10028,
-        "to": 10919,
+        "to": 11720,
+        "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
+        "issue": "#1093"
+      },
+      {
+        "from": 11720,
+        "to": 12685,
         "reason": "Issue #1092: the prove fallback's venv invocation is stated per platform (venv_program_dir beside the runner denomination), with the Windows-form pins in the setup suites",
         "issue": "#1092"
       }
@@ -4365,7 +4407,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_scenarioprofile.py",
-    "bytes": 20375,
+    "bytes": 22077,
     "raises": [
       {
         "from": null,
@@ -4378,12 +4420,18 @@
         "to": 20375,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 20375,
+        "to": 22077,
+        "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
+        "issue": "#1093"
       }
     ]
   },
  {
     "path": "packages/gameright-core/tests/test_setuproof.py",
-    "bytes": 22924,
+    "bytes": 24506,
     "raises": [
       {
         "from": null,
@@ -4408,6 +4456,12 @@
         "to": 22924,
         "reason": "the #946 witness loop's sixth class: the platform-executing witnesses denominated \u2014 the godot-step execution witness stands POSIX, the setup-proof argv expectations take the resolved root",
         "issue": "#946"
+      },
+      {
+        "from": 22924,
+        "to": 24506,
+        "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
+        "issue": "#1093"
       }
     ]
   },
@@ -7099,7 +7153,7 @@
   },
  {
     "component": "core",
-    "bytes": 4433576,
+    "bytes": 4446165,
     "raises": [
       {
         "from": null,
@@ -7283,9 +7337,15 @@
       },
       {
         "from": 4385783,
-        "to": 7050782,
-        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
-        "issue": "#961"
+        "to": 4392445,
+        "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
+        "issue": "#1093"
+      },
+      {
+        "from": 4392445,
+        "to": 4446165,
+        "reason": "Issue #1092: the prove fallback's venv invocation is stated per platform (venv_program_dir beside the runner denomination), with the Windows-form pins in the setup suites",
+        "issue": "#1092"
       }
     ]
   },
@@ -7543,7 +7603,7 @@
   },
  {
     "component": "signal",
-    "bytes": 551912,
+    "bytes": 554308,
     "raises": [
       {
         "from": null,
@@ -7598,6 +7658,12 @@
         "to": 551912,
         "reason": "Issue #1018: the runtime adapter of record, the live session-file source, and the adapter's proof file land as their own modules \u2014 the growth is the build itself, as the queue and GitHub adapters of record stand in this baseline",
         "issue": "#1018"
+      },
+      {
+        "from": 551912,
+        "to": 554308,
+        "reason": "Issue #1110: the leading-dash publish specimen joins the signal package's CLI dispatch suite",
+        "issue": "#1110"
       }
     ]
   }
