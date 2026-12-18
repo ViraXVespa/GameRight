@@ -133,6 +133,74 @@ class DeskDenomination(unittest.TestCase):
                 parse_board_desks(bad)
 
 
+def bare_family(number: int, repo: str = R, **kw) -> BoardIssue:
+    """The grouping specimen (issue #1181): a filing carrying
+    its family's grouping label and no milestone — the family
+    standing bare on the milestone axis."""
+    kw.setdefault("title", f"Specimen {number}")
+    kw.setdefault("labels", ("task:page",))
+    kw.setdefault("body", "A specimen face, grouped at filing.")
+    kw.setdefault("created_at", NOW - 10 * DAY)
+    kw.setdefault("blocked_by", ())
+    kw.setdefault("parent", ())
+    return BoardIssue(repo=repo, number=number, **kw)
+
+
+class GroupingEmission(unittest.TestCase):
+    """The grouping kinds (issue #1181) fire through the same
+    emission form: no second path — a bare-family filing's
+    flag is a triage.flagged episode like any other, its
+    evidence carrying the grouping facts whole."""
+
+    def test_a_bare_family_filing_fires_the_grouping_kind(self):
+        plan = plan_for(bare_family(42))
+        self.assertEqual([f.form for f in plan.flags], ["grouping-no-milestone"])
+        emission, _state = emit_flags(plan, {}, NOW, DESKS)
+        self.assertEqual(len(emission.events), 1)
+        event = emission.events[0]
+        self.assertEqual(event.type, KIND)
+        self.assertEqual(event.refs["flag"], "grouping-no-milestone")
+        self.assertEqual(emission.fired, [f"{R}#42:grouping-no-milestone"])
+
+    def test_the_grouping_evidence_stands_in_the_source_record(self):
+        # The source record is the event's hash basis (the
+        # envelope's form): the hash commits to the evidence
+        # whole, so a read whose grouping facts differ —
+        # another parent, a milestone standing — commits to a
+        # different hash, and the same read commits to the
+        # same one.
+        plan = plan_for(bare_family(42, parent=(900,)))
+        emission, _state = emit_flags(plan, {}, NOW, DESKS)
+        event = emission.events[0]
+        self.assertTrue(event.source_hash)
+        self.assertIn("carries no milestone", event.summary)
+        again, _state = emit_flags(plan, {}, NOW, DESKS)
+        self.assertEqual(again.events[0].source_hash, event.source_hash)
+        other_parent, _state = emit_flags(
+            plan_for(bare_family(42, parent=(901,))), {}, NOW, DESKS)
+        self.assertNotEqual(other_parent.events[0].source_hash, event.source_hash)
+
+    def test_a_grouped_filing_raises_nothing(self):
+        plan = plan_for(bare_family(42, milestone="M6"))
+        self.assertEqual(plan.flags, [])
+        emission, _state = emit_flags(plan, {}, NOW, DESKS)
+        self.assertEqual(emission.events, [])
+        self.assertEqual(emission.signals, [])
+
+    def test_the_episode_latches_and_clears_as_the_grouping_is_cured(self):
+        bare = plan_for(bare_family(42))
+        _first, state = emit_flags(bare, {}, NOW, DESKS)
+        latched, state = emit_flags(bare, state, NOW + 1800.0, DESKS)
+        self.assertEqual(latched.events, [])
+        self.assertEqual(latched.latched, [f"{R}#42:grouping-no-milestone"])
+        cured = plan_for(bare_family(42, milestone="M6"))
+        cleared_run, state = emit_flags(cured, state, NOW + 3600.0, DESKS)
+        self.assertEqual(cleared_run.cleared, [f"{R}#42:grouping-no-milestone"])
+        self.assertEqual(state, {})
+        refired, _state = emit_flags(bare, state, NOW + 5400.0, DESKS)
+        self.assertEqual(len(refired.events), 1)
+
+
 class JournalReadBack(unittest.TestCase):
     def test_a_firing_reads_back_from_the_journal_itself(self):
         plan = plan_for(unnamed(42))
@@ -148,6 +216,22 @@ class JournalReadBack(unittest.TestCase):
         self.assertEqual(carried[0].refs["issue"], 42)
         self.assertEqual(carried[0].refs["flag"], "blocked-unnamed")
         self.assertEqual(flag_key(plan.flags[0]), f"{R}#42:blocked-unnamed")
+
+    def test_a_grouping_firing_reads_back_from_the_journal_itself(self):
+        plan = plan_for(bare_family(42))
+        emission, _state = emit_flags(plan, {}, NOW, DESKS)
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = open_journal(str(Path(tmp) / "journal.jsonl"))
+            for event in emission.events:
+                journal.append(event)
+            read = journal.read()
+            journal.close()
+        carried = [ev for _seq, ev in read.events if ev.type == KIND]
+        self.assertEqual(len(carried), 1)
+        self.assertEqual(carried[0].refs["issue"], 42)
+        self.assertEqual(carried[0].refs["flag"], "grouping-no-milestone")
+        self.assertEqual(carried[0].source_hash, emission.events[0].source_hash)
+        self.assertEqual(flag_key(plan.flags[0]), f"{R}#42:grouping-no-milestone")
 
 
 if __name__ == "__main__":

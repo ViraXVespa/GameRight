@@ -551,7 +551,18 @@ stands, and the denomination claims none.
   the desk's cure: a `blocked` label with no link and no bar
   named, a spent link whose face's stated bar has moved on,
   and a filing carrying no triage state past a stated
-  grace window (24 hours by default). Computing and applying
+  grace window (24 hours by default). The read also carries
+  each issue's milestone and parent, and the flag set
+  extends to the grouping axis (#1181): an issue standing
+  in a family — a sub-issue of an open umbrella, an umbrella
+  itself, or a carrier of the board's grouping labels (the
+  `task:` family here, the `row:` family on DepthDriver) —
+  carrying no milestone, and a family member carrying its
+  milestone but no grouping label where its family carries
+  grouping. The umbrella itself stands exempt from the
+  second form (it is the family); the grouping judgment
+  shares the grace window, and the reconciler flags the
+  bare family — it does not assign its grouping. Computing and applying
   are separate acts; without `--apply` the run only reports,
   and a flag is never re-posted while the state it was
   computed from stands unchanged.
@@ -576,7 +587,12 @@ stands, and the denomination claims none.
   the run names the board as desk-unnamed; a desk is never
   guessed. The flags stand in the triggers view's census
   (#1173) as a named trigger source, beside the other
-  firings. The house deployment's standing run is a VM-side
+  firings — the grouping kinds among them (#1181): a
+  `grouping-no-milestone` or `grouping-no-task` firing is
+  the census's record that a family stood bare on a board
+  the reconciler reads, its evidence (the issue's labels,
+  milestone, and parent as read) committed in the event's
+  source hash. The house deployment's standing run is a VM-side
   runner in the staffing runner's form — board reads native
   through the VM's `gh`, firings appended through the
   deployment's publish route and delivered to the inbox of

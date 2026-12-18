@@ -21,9 +21,13 @@ The stated form:
   the flag's fingerprint, and the owning desk where one is
   denominated; its source record carries the evidence whole —
   the flag's detail, the issue's title, labels, and blockers
-  as read. The source key is the episode's identity (board,
-  issue, form, episode start), so a duplicate delivery
-  dedupes in the journal and an episode never double-fires.
+  as read, and (issue #1181, whose grouping kinds fire
+  through this same form) the issue's milestone and parent
+  as read, so a grouping flag's source record carries its
+  grouping evidence whole. The source key is the episode's
+  identity (board, issue, form, episode start), so a
+  duplicate delivery dedupes in the journal and an episode
+  never double-fires.
 - **The latch.** The staffing discipline, through the
   sustained-condition primitive (``sustained.py``) with a
   hold of zero — a flag is already a judged state, not a raw
@@ -125,6 +129,8 @@ def _fire(flag: Flag, desk: str, since: float, fired_at: float) -> tuple[Event, 
         "blockers": [
             {"number": b.number, "state": b.state} for b in (issue.blocked_by or ())
         ],
+        "milestone": issue.milestone,
+        "parent": (issue.parent[0] if issue.parent else None),
         "desk": desk, "since": since,
     }
     refs = {

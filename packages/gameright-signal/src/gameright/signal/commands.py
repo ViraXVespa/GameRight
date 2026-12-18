@@ -244,8 +244,14 @@ def board_reconcile_cmd(ctx) -> tuple[str, dict]:
         except Exception:
             return None  # an unread reading for this one issue, never a guessed empty
 
+    def parent_of(repo: str, number: int):
+        try:
+            return acts.parent(repo, number)
+        except Exception:
+            return None  # an unread parent: the grouping axis claims no parentage
+
     try:
-        issues = read_board(GhGitHubSource(repos), blocked_by_of, repos)
+        issues = read_board(GhGitHubSource(repos), blocked_by_of, repos, parent_of)
     except Exception as exc:  # a board that cannot be read is a named unknown, never a zero
         return _emit(ctx, Found(lines=[f"a board read failed: {exc}"],
                                 status="FAIL", fields={"ok": False}))

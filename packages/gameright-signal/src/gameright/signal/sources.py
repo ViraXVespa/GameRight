@@ -54,6 +54,9 @@ class IssueRecord:
     created_at: float = 0.0
     updated_at: float = 0.0
     closed_at: float | None = None
+    # The milestone's title, or "" when none stands — the
+    # board-state reconciler's grouping axis reads it (#1181).
+    milestone: str = ""
 
     def record_dict(self) -> dict:
         data = asdict(self)
