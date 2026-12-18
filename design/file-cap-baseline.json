@@ -5904,6 +5904,30 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/runtime_source.py",
+    "bytes": 17762,
+    "raises": [
+      {
+        "from": null,
+        "to": 17762,
+        "reason": "Issue #1018: the runtime adapter of record, the live session-file source, and the adapter's proof file land as their own modules \u2014 the growth is the build itself, as the queue and GitHub adapters of record stand in this baseline",
+        "issue": "#1018"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/runtimeadapter.py",
+    "bytes": 16730,
+    "raises": [
+      {
+        "from": null,
+        "to": 16730,
+        "reason": "Issue #1018: the runtime adapter of record, the live session-file source, and the adapter's proof file land as their own modules \u2014 the growth is the build itself, as the queue and GitHub adapters of record stand in this baseline",
+        "issue": "#1018"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/tests/measure_s13_settlement.py",
     "bytes": 27840,
     "raises": [
@@ -5978,6 +6002,18 @@
         "to": 19924,
         "reason": "The queue adapter's configuration cure lands (GR #956): the adapter's tests gain the cure's witnesses \u2014 unconfigured classification carries no marker, another deployment's markers classify by its own declaration, the unconfigured live source refuses before any runner call, and the rendered read script carries the declared directory.",
         "issue": "#956"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/tests/test_runtime_adapter.py",
+    "bytes": 11908,
+    "raises": [
+      {
+        "from": null,
+        "to": 11908,
+        "reason": "Issue #1018: the runtime adapter of record, the live session-file source, and the adapter's proof file land as their own modules \u2014 the growth is the build itself, as the queue and GitHub adapters of record stand in this baseline",
+        "issue": "#1018"
       }
     ]
   },
@@ -6379,7 +6415,7 @@
   },
  {
     "component": "signal",
-    "bytes": 450123,
+    "bytes": 518467,
     "raises": [
       {
         "from": null,
@@ -6422,6 +6458,12 @@
         "to": 450123,
         "reason": "The GitHub adapter's live-source cure (issue #957): the board reads move to the REST paginated transport with the per-PR enrichment read and its boundary specimens, and the check-rollup vocabulary splits into github_checks.py at the file cap \u2014 the cure's own code and witnesses in the adapter's live source",
         "issue": "#957"
+      },
+      {
+        "from": 450123,
+        "to": 518467,
+        "reason": "Issue #1018: the runtime adapter of record, the live session-file source, and the adapter's proof file land as their own modules \u2014 the growth is the build itself, as the queue and GitHub adapters of record stand in this baseline",
+        "issue": "#1018"
       }
     ]
   }

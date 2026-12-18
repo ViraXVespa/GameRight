@@ -127,81 +127,12 @@ def publish_cmd(ctx) -> tuple[str, dict]:
 
 
 def emit_cmd(ctx) -> tuple[str, dict]:
-    """The dispatch/finish wrapper as a shipped command (§3.3;
-    issue #1018): append one emission record, in the runtime
-    adapter's contract shape, to the deployment's emissions
-    file — the file the adapter's emissions intake tails. The
-    worker's own viewer line is part of the act, as the
-    deployment form denominated it under #951: required on both
-    acts, at most the envelope's limit, refused over it and
-    never trimmed."""
-    from .envelope import LINE_WORD_LIMIT, line_word_count
-    from .sources import WorkerRecord
+    """The dispatch/finish wrapper (§3.3; issue #1018): append
+    one emission record to the deployment's emissions file.
+    The wrapper's own module (``emit``) carries the act."""
+    from .emit import run_emit
 
-    kind = str(getattr(ctx.args, "kind", "") or "")
-    if kind not in ("started", "finished"):
-        return _emit(ctx, Found(
-            lines=[f"name the act: started or finished (got {kind!r})"],
-            status="FAIL", fields={"ok": False}))
-    worker_id = str(getattr(ctx.args, "worker", "") or "")
-    if not worker_id:
-        return _emit(ctx, Found(
-            lines=["name the worker (--worker ID)"],
-            status="FAIL", fields={"ok": False}))
-    line = str(getattr(ctx.args, "line", "") or "")
-    if not line.strip():
-        return _emit(ctx, Found(
-            lines=["refused: this emission carries no viewer line — a wrapper "
-                   "emission without its line is incomplete (#951). Write the "
-                   "line in plain words (at most "
-                   f"{LINE_WORD_LIMIT}) and emit again."],
-            status="FAIL", fields={"ok": False, "reason": "no viewer line"}))
-    words = line_word_count(line)
-    if words > LINE_WORD_LIMIT:
-        return _emit(ctx, Found(
-            lines=[f"refused: a viewer line is at most {LINE_WORD_LIMIT} words; "
-                   f"this one carries {words}. Shorten it in your own words — "
-                   "the line is never trimmed for you."],
-            status="FAIL", fields={"ok": False, "reason": "line over limit", "words": words}))
-
-    path = getattr(ctx.args, "file", None)
-    deployment = getattr(ctx.args, "deployment", None)
-    if not path and deployment:
-        path = str(Path(deployment) / "emissions.jsonl")
-    if not path:
-        return _emit(ctx, Found(
-            lines=["name the emissions file (--file PATH or --deployment DIR)"],
-            status="FAIL", fields={"ok": False}))
-
-    now = time.time()
-    started_at = float(getattr(ctx.args, "started_at", 0.0) or now)
-    finished_at = None
-    if kind == "finished":
-        finished_at = float(getattr(ctx.args, "finished_at", 0.0) or now)
-    worker = WorkerRecord(
-        worker_id=worker_id,
-        sub_contact=str(getattr(ctx.args, "desk", "") or ""),
-        issue_ref=str(getattr(ctx.args, "issue", "") or ""),
-        state="finished" if kind == "finished" else "running",
-        started_at=started_at,
-        last_heartbeat=started_at,
-        finished_at=finished_at,
-        line=line,
-        label=str(getattr(ctx.args, "label", "") or "") if kind == "started" else "",
-        parent=str(getattr(ctx.args, "parent", "") or ""),
-    )
-    record = {"act": kind, "worker": worker.record_dict(),
-              "proof_ref": str(getattr(ctx.args, "proof", "") or "") if kind == "finished" else ""}
-    target = Path(path)
-    with target.open("a", encoding="utf-8") as fh:
-        fh.write(json.dumps(record, sort_keys=True) + "\n")
-        fh.flush()
-        import os
-        os.fsync(fh.fileno())
-    return _emit(ctx, Found(
-        lines=[f"emitted {kind}: {worker_id} ({worker.issue_ref}) -> {target}"],
-        status="PASS", fields={"ok": True, "kind": kind, "worker": worker_id, "file": str(target)},
-    ))
+    return _emit(ctx, run_emit(ctx.args))
 
 
 def tail_cmd(ctx) -> tuple[str, dict]:

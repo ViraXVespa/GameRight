@@ -1,5 +1,5 @@
 """Sources of record: the interfaces the adapters and the router
-read, and the implementations behind them.
+read, and their implementations.
 
 The signaling layer never keeps state of its own about the world;
 it reads the systems of record through these sources — at intake
@@ -9,17 +9,16 @@ interface:
 
 - **Fixture sources** — in-memory, scripted, clock-controlled. The
   scripted movement suite runs against these: a sandbox board and a
-  fixture queue, exactly as the test plan (§9) specifies.
+  fixture queue, as the test plan (§9) specifies.
 - **Live sources** — the real reads: GitHub through the ``gh`` CLI
   (§3.1), the GPU queue through a deployment-configured command
-  (the queue CLI's own argv is the deployment's declaration, so the
-  adapter executes configured argv rather than hard-coding a host
+  (its argv is the deployment's declaration, not a hard-coded host
   path), worker emissions through the file the dispatch/finish
   wrappers append to.
 
 Records are plain dataclasses with a canonical ``record_dict`` —
-the adapter hashes it into the event's ``source_hash``, so an event
-can always be tied back to the exact record it was derived from.
+the adapter hashes it into the event's ``source_hash``, tying the
+event to the exact record it was derived from.
 """
 
 from __future__ import annotations
@@ -115,20 +114,17 @@ class WorkerRecord:
     heartbeat_interval: float = 900.0  # the declared interval (§5 #4)
     # The worker's own viewer line (#951): plain language for an
     # outside viewer, at most 15 words, authored by the worker
-    # doing the work at the moment of movement and carried on the
-    # started/finished emission it already sends — never written
-    # by anyone else on the worker's behalf.
+    # doing the work at the moment of movement and carried on
+    # the emission it already sends — never written by anyone
+    # else on the worker's behalf.
     line: str = ""
     # The worker's work label (#951): its own words for the work
-    # in its hands, carried on its started emission. The board
-    # denominates the worker's name from it where it stands.
+    # in its hands, carried on its started emission.
     label: str = ""
     # The worker that spawned this one, where the record knows
-    # it (#1018): the parent field on the runtime emission form
-    # the tree's denomination on #951 assigns to this cure, and
-    # the session-file source's spawn join. Carried into the
-    # events' refs by the runtime adapter's derivers, so the
-    # delegation tree reads from the journal at its true depth.
+    # it (#1018): the emission form's parent field, and the
+    # session-file source's spawn join. The runtime adapter's
+    # derivers carry it into the events' refs.
     parent: str = ""
 
     def record_dict(self) -> dict:
@@ -174,7 +170,7 @@ class FixtureGitHub:
     """An in-memory board. Tests script movement by mutating records
     and advancing the fixture clock; every mutation stamps
     ``updated_at`` from that clock, so occurred-at times are the
-    script's, not the wall clock's."""
+    script's."""
 
     def __init__(self, now: float = 0.0):
         self.now = now
