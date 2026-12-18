@@ -899,7 +899,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 37780,
+    "bytes": 38727,
     "raises": [
       {
         "from": null,
@@ -978,6 +978,12 @@
         "to": 37780,
         "reason": "the triggers view's fit denomination completed in docs/signal.md: the panel's bounded lower region (GR #1173)",
         "issue": "#1173"
+      },
+      {
+        "from": 37780,
+        "to": 38727,
+        "reason": "docs/signal.md records the triggers' place in the graph beside the panel view's place \u2014 the representation GR #1233 lands",
+        "issue": "#1233"
       }
     ]
   },
@@ -1505,7 +1511,7 @@
   },
  {
     "component": "guides",
-    "bytes": 727602,
+    "bytes": 728549,
     "raises": [
       {
         "from": null,
@@ -1836,6 +1842,12 @@
         "to": 727602,
         "reason": "the triggers view's fit denomination completed in docs/signal.md: the panel's bounded lower region (GR #1173)",
         "issue": "#1173"
+      },
+      {
+        "from": 727602,
+        "to": 728549,
+        "reason": "docs/signal.md records the triggers' place in the graph beside the panel view's place \u2014 the representation GR #1233 lands",
+        "issue": "#1233"
       }
     ]
   },
