@@ -85,8 +85,19 @@ indexes:
 
 # doors: one per manual in docs/ — the manual is the room the
 # README's table opens onto, and the door is how the tools name
-# it. Jobs ride the constitution's table (the refactorer gate
-# below), so the doors carry none of their own yet.
+# it. One page in docs/ is not a manual: credits.md, the tree's
+# credits and thanks — a human page, kin to the README — stands
+# outside the doors by the exception this header names.
+#
+# jobs: every door carries its own. A job names a part of the
+# door's system and the doc that carries that part — the door's
+# own manual, or the standing part-manual where the tree keeps
+# that part as its own file. door.job is the address the tools
+# resolve: the packet, the verdict and the batch key on it. A
+# door whose manual is one indivisible body of work states
+# jobs: {} with its reason at its entry, rather than inventing
+# parts. The standing maintenance jobs are no door's: they
+# stand in the worker_jobs section below.
 #
 # systems: a door may declare the code-map systems its doc
 # governs — the row→door join the roadmap's door axis reads
@@ -102,99 +113,214 @@ doors:
     file: docs/core.md
     read_when: the core package, the registry, or core's own commands
     systems: [gameright-core]
-    jobs: {}
+    jobs:
+      changelog: docs/core.md
+      mcp: docs/core.md
+      generation: docs/core.md
+      deps: docs/core.md
   doc:
     file: docs/doc.md
     read_when: the doc group or the design-document system
     systems: [gameright-doc]
-    jobs: {}
+    jobs:
+      design-docs: docs/doc.md
+      write-batch: docs/doc.md
+      code-map: docs/doc.md
+      roadmap: docs/doc.md
+      guards: docs/doc.md
   prove:
     file: docs/prove.md
     read_when: the prove checks or the diff-driven umbrella
     systems: [gameright-prove]
-    jobs: {}
+    jobs:
+      static-checks: docs/prove.md
+      selection: docs/prove.md
+      cases: docs/prove.md
+      triage: docs/prove.md
+      ruleset: docs/prove.md
   look:
     file: docs/look.md
     read_when: context packets or the find batch
     systems: [gameright-look]
-    jobs: {}
+    jobs:
+      context: docs/look.md
+      find: docs/look.md
+      runs: docs/look.md
   media:
     file: docs/media.md
     read_when: clip edits or placeholder sound effects
     systems: [gameright-media]
-    jobs: {}
+    jobs:
+      clips: docs/media.md
+      audio: docs/media.md
+      books: docs/media.md
+      animatic: docs/media.md
+      review: docs/media.md
   img:
     file: docs/img.md
     read_when: the image commands or the imglib library
     systems: [gameright-img]
-    jobs: {}
+    jobs:
+      key: docs/img.md
+      remap: docs/img.md
+      matte: docs/img.md
+      compare: docs/img.md
+      matte-constants: docs/img-keyer-constants.md
+      plate-constants: docs/img-keyer-plate-constants.md
   godot:
     file: docs/godot.md
     read_when: the Godot toolset or the godot-qa kit
     systems: [gameright-godot]
-    jobs: {}
+    jobs:
+      look: docs/godot.md
+      script-cap: docs/godot.md
+      runtime-gates: docs/godot.md
+      lint: docs/godot.md
+      godot-qa: docs/godot.md
   godot-shot:
     file: docs/godot-shot.md
     read_when: screenshots or the shot protocol
     systems: [gameright-godot-shot]
-    jobs: {}
+    jobs:
+      subjects: docs/godot-shot.md
+      capture: docs/godot-shot.md
+      flows: docs/godot-shot.md
+      inspect: docs/godot-shot.md
+      gaps: docs/godot-shot.md
+      movies: docs/godot-shot.md
+      review: docs/godot-shot.md
   signal:
     file: docs/signal.md
     read_when: the signaling module, the journal, or movement signals
     systems: [gameright-signal]
-    jobs: {}
+    jobs:
+      journal: docs/signal.md
+      adapters: docs/signal.md
+      runtime: docs/signal.md
+      router: docs/signal.md
+      reconciler: docs/signal.md
+      measures: docs/signal.md
   godot-ship:
     file: docs/godot-ship.md
     read_when: the ship group, web export, or post-export stamping
     systems: [gameright-godot]
-    jobs: {}
+    jobs:
+      targets: docs/godot-ship.md
+      export: docs/godot-ship.md
+      adopting: docs/godot-ship.md
   setup:
     file: docs/setup.md
     read_when: external dependencies or proving a machine is set up
-    jobs: {}
+    jobs:
+      starter: docs/setup.md
+      scenarios: docs/setup.md
+      ci-checks: docs/setup.md
+      closing-checks: docs/closing-checks.md
   install:
     file: docs/install.md
     read_when: installing the metapackage or a single toolset
-    jobs: {}
+    jobs:
+      metapackage: docs/install.md
+      toolsets: docs/install.md
+      portable: docs/install.md
+      checkout: docs/install.md
   adopting:
     file: docs/adopting.md
     read_when: adopting GameRight on a project that already exists
-    jobs: {}
+    jobs:
+      simple-route: docs/adopting.md
+      setup-record: docs/adopting.md
+      full-setup: docs/adopting.md
   game-setup:
     file: docs/game-setup.md
     read_when: setting up a game project to use GameRight
-    jobs: {}
+    jobs:
+      new-project: docs/game-setup.md
+      godot-side: docs/game-setup.md
+      boundaries: docs/game-setup.md
   non-godot:
     file: docs/non-godot.md
     read_when: the portable path on an engine other than Godot
-    jobs: {}
+    jobs:
+      install: docs/non-godot.md
+      toolsets: docs/non-godot.md
+      adoption: docs/non-godot.md
+      seams: docs/non-godot.md
   roadmaps:
     file: docs/roadmaps.md
     read_when: the roadmap system as a worker's guide
-    jobs: {}
+    jobs:
+      mode: docs/roadmaps.md
+      authoring: docs/roadmaps.md
+      automation: docs/roadmaps.md
+      stretch: docs/roadmaps.md
+      recovery: docs/roadmaps.md
+      mcp: docs/roadmaps.md
   status:
     file: docs/status.md
     read_when: status packets or watched-repo polling
-    jobs: {}
+    jobs:
+      packet: docs/status.md
+      report: docs/status.md
+      watch: docs/watch.md
+      sweep: docs/sweep.md
+      claims: docs/status.md
+      board-actors: docs/status.md
+      receipts: docs/status.md
+      gates: docs/status.md
+      cross-checks: docs/status.md
   flow:
     file: docs/flow.md
     read_when: the GUIP flow as data — declaring steps, toggles, owners, and step language
+    jobs:
+      declaration: docs/flow.md
+      check: docs/flow.md
+      run: docs/flow.md
+      review: docs/flow.md
   job-cycle:
     file: docs/job-cycle.md
     read_when: starting, resuming or finishing a piece of work — the Gather–Understand–Implement–Prove flow
-    jobs: {}
+    jobs:
+      gather: docs/job-cycle.md
+      understand: docs/job-cycle.md
+      implement: docs/job-cycle.md
+      prove: docs/job-cycle.md
+      finish: docs/job-cycle.md
+      context: docs/job-cycle.md
   adding-a-command:
     file: docs/adding-a-command.md
     read_when: adding a command to a toolset
+    # jobs: none — one procedure, taken whole — the parts it touches stand under their own doors.
     jobs: {}
   publishing:
     file: docs/publishing.md
     read_when: publishing the distributions to PyPI
-    jobs: {}
+    jobs:
+      pypi-setup: docs/publishing.md
+      release: docs/publishing.md
   conventions:
     file: docs/conventions.md
     read_when: this repo's working conventions
+    # jobs: none — one body of standing rules, read whole — work is governed by it, not divided by it.
     jobs: {}
+
+  skills:
+    file: docs/skills.md
+    read_when: the bundled agent skills — loading one, packs, or the task guides
+    jobs:
+      loading: docs/skills.md
+      packs: docs/skills.md
+      step-languages: docs/skills.md
+      prove-skills: docs/skills.md
+      task-guides: docs/skills.md
+  agent-routes:
+    file: docs/routes.md
+    read_when: agent routes — the Local, Cloud and Web presets, classifying an agent, or declaring a project's routes
+    jobs:
+      capabilities: docs/routes.md
+      presets: docs/routes.md
+      classifying: docs/routes.md
+      declaring: docs/routes.md
 
 # doorless_systems: the code-map rows no door governs, by
 # deliberate decision (the join's other half, above). One: the
@@ -206,8 +332,22 @@ doors:
 # the decision, recorded here rather than left undecided.
 doorless_systems: [root suite]
 
+# worker_jobs: the standing maintenance jobs — the sweeps that
+# keep this tree's shape honest, run as chartered jobs by a
+# session that did not build what it cuts, and never building.
+# Each names its charter doc; a job's goal and its tools stand
+# stated in the charter. Named by their function, as one
+# standing-jobs class.
+worker_jobs:
+  size-sweep: protocol/refactorer.md
+  extract: protocol/refactorer.md
+  relocate: protocol/refactorer.md
+  docs-sweep: protocol/refactorer.md
+  warnscan: protocol/refactorer.md
+
 # gates: the standing charters a session runs under — the
-# Refactorer constitution, whose job table bot-status routes by.
+# maintenance charter, whose job table stands in the
+# worker_jobs section above.
 gates:
   refactorer:
     file: protocol/refactorer.md

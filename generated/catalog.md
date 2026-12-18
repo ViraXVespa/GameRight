@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.5 · registry: 188 commands · sha256: 3c9a3482c5471eea2d2675dad237c5aaa8fe2f3c0fb4090840cfa30b11a02d62
+Producer: gameright 0.3.5 · registry: 188 commands · sha256: baebd7d26c88e24684660946752e05db22bda39c8404d3cb05d748b040251454
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1132,16 +1132,17 @@ Arguments: none.
 
 ### `gameright doc changelog`
 
-Changelog mechanics: check entries, derive the next version, land a change (assign its entry's number at landing), assemble a release.
+Changelog mechanics: check entries, suggest the next version, land a change (assign its entry's number at landing), assemble a release under the version the releaser names.
 
 Arguments:
 
-- `action` (positional, str) — What to do: check a change set, derive the next version, land a change set, or assemble a release.
+- `action` (positional, str) — What to do: check a change set, print the suggested next version (advice — the releaser names the version), land a change set, or assemble a release.
 - `--root` (option, str) — Repo tree to work on (default: the project tree the working directory is in).
 - `--diff` (option, str) — File holding `git diff --name-status` output for the change set (check only).
 - `--range` (option, str) — Git range to diff for the change set, e.g. origin/main...HEAD (check only).
-- `--base-ref` (option, str) — Git ref whose pool a derivation reads: the change set is measured against it, its base entries and changelog read from it (check), `next` derives against its pending pool and changelog instead of this tree's alone (next), or `land` assigns and corrects entry names against its live chain (land; required there). Without one, `next` anchors to the base discovered for the tree — the remote's default branch (origin/HEAD, else origin/main) — and refuses when a remote stands but no base can be discovered.
+- `--base-ref` (option, str) — Git ref whose pool a derivation reads: the change set is measured against it, its base entries and changelog read from it (check), `next` suggests against its pending pool and changelog instead of this tree's alone (next), or `land` assigns and corrects entry names against its live chain (land; required there). Without one, `next` anchors to the base discovered for the tree — the remote's default branch (origin/HEAD, else origin/main) — and refuses when a remote stands but no base can be discovered.
 - `--date` (option, str) — Release date for the assembled heading, YYYY-MM-DD (assemble only; default: today).
+- `--version` (option, str) — The version the releaser names for the release (assemble only; required there): the release is assembled under exactly this name — the entry files feed the changelog, and no derivation names or gates the version; `next`'s suggestion stands as advice beside the name.
 - `--dry-run` (flag) — Preview without writing anything: the assembled release (assemble) or the landing step's assignments and corrections (land).
 
 ### `gameright doc code-map`
