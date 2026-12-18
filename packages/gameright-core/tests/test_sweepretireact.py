@@ -9,6 +9,7 @@ against a local bare remote, the PR read's slug
 derivation is fixtured to a GitHub slug, and the gh
 seam is a fake.
 """
+import io
 import json
 import subprocess
 import sys
@@ -20,7 +21,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from gameright.core import retirecollect, retirestore
+from gameright.core import cli, retirecollect, retirestore
 
 
 def git(cwd, *args):
@@ -159,6 +160,40 @@ class HandlerTests(unittest.TestCase):
             trash_root=str(self.store_root))
         self.assertEqual(status, "FAIL")
         self.assertEqual(fields["error"], "no-id")
+
+
+class DispatchTests(HandlerTests):
+    """The same acts driven through the real CLI dispatch
+    (the argv form), so the registered commands — not
+    only their handlers — carry the behaviour."""
+
+    def run_cli(self, argv):
+        stream = io.StringIO()
+        code = cli.main(argv, stream=stream,
+                        log_root=self.root / "logs")
+        return code, stream.getvalue().splitlines()
+
+    def test_act_and_restore_dispatch(self):
+        git(self.candidate, "checkout", "-b", "done")
+        code, lines = self.run_cli(
+            ["sweep", "retire-act", str(self.candidate),
+             "--trash-root", str(self.store_root)])
+        self.assertEqual(code, 0)
+        self.assertTrue(any("RESULT PASS" in ln and "acted=1" in ln
+                            for ln in lines), lines)
+        self.assertFalse(self.candidate.exists())
+        audit = [json.loads(ln) for ln in
+                 (self.store_root / retirestore.AUDIT_NAME)
+                 .read_text(encoding="utf-8").splitlines()]
+        code, lines = self.run_cli(
+            ["sweep", "retire-restore", audit[0]["trash_id"],
+             "--trash-root", str(self.store_root)])
+        self.assertEqual(code, 0)
+        self.assertTrue(any("RESULT PASS" in ln for ln in lines),
+                        lines)
+        self.assertEqual(
+            (self.candidate / "f.txt").read_text(
+                encoding="utf-8"), "one\n")
 
 
 if __name__ == "__main__":
