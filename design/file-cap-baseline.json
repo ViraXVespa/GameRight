@@ -193,7 +193,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 137229,
+    "bytes": 145750,
     "raises": [
       {
         "from": 36981,
@@ -421,6 +421,12 @@
         "from": 136924,
         "to": 137474,
         "reason": "The autorender generator declares workflows: write and names it in the generated header; the pin test grows with the assertion.",
+        "issue": "#1185"
+      },
+      {
+        "from": 137229,
+        "to": 145750,
+        "reason": "GR #1185: the autorender push-set split (workflow files held out of the run's push), the named GH013 refusal class, the seat-route denomination, and their specimens",
         "issue": "#1185"
       }
     ]
@@ -2891,7 +2897,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_autorender_run.py",
-    "bytes": 33321,
+    "bytes": 43746,
     "raises": [
       {
         "from": null,
@@ -2952,6 +2958,12 @@
         "to": 33326,
         "reason": "issue #1012: the autorender's protection-aware delivery \u2014 the gh runner, the slug and protection reads and the landing-cure delivery in cisetup, the generated workflow's pull-requests permission and form header, and their witnesses",
         "issue": "#1012"
+      },
+      {
+        "from": 33321,
+        "to": 43746,
+        "reason": "GR #1185: the autorender push-set split (workflow files held out of the run's push), the named GH013 refusal class, the seat-route denomination, and their specimens",
+        "issue": "#1185"
       }
     ]
   },
@@ -3263,7 +3275,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup_autorender.py",
-    "bytes": 15300,
+    "bytes": 16036,
     "raises": [
       {
         "from": null,
@@ -3306,6 +3318,12 @@
         "to": 15300,
         "reason": "Issue #1193: the autorender permissions pin re-denominated — the guard asserts the block's true contents and the invalid key's absence; the generator and component shrink as the invalid declaration comes out",
         "issue": "#1193"
+      },
+      {
+        "from": 15300,
+        "to": 16036,
+        "reason": "GR #1185: the autorender push-set split (workflow files held out of the run's push), the named GH013 refusal class, the seat-route denomination, and their specimens",
+        "issue": "#1185"
       }
     ]
   },
@@ -7167,7 +7185,7 @@
   },
  {
     "component": "core",
-    "bytes": 4853485,
+    "bytes": 4873167,
     "raises": [
       {
         "from": null,
@@ -7479,6 +7497,12 @@
         "from": 4852358,
         "to": 4853672,
         "reason": "The autorender generator declares workflows: write and names it in the generated header; the pin test grows with the assertion.",
+        "issue": "#1185"
+      },
+      {
+        "from": 4853485,
+        "to": 4873167,
+        "reason": "GR #1185: the autorender push-set split (workflow files held out of the run's push), the named GH013 refusal class, the seat-route denomination, and their specimens",
         "issue": "#1185"
       }
     ]
