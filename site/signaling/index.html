@@ -21,7 +21,11 @@ body {
 .sig-head, .sig-main, .sig-moves { max-width: 620px; margin: 0 auto; padding: 0 14px; }
 .sig-head { padding-top: 10px; }
 .titleline { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
-.controlbar { display: flex; gap: 6px; margin: 0 0 6px; }
+/* The controls are the bottom strip's chrome (#1080): the
+   depth bar and the animations toggle stand in the dock,
+   under the monitors — the header keeps the title and the
+   feed line, and nothing else earns the top. */
+.controlbar { display: flex; gap: 6px; margin: 6px 0 0; }
 .depthbar { display: flex; gap: 6px; flex: 1; }
 .depthbar button, .animbtn {
   flex: 1; background: var(--card); color: var(--muted);
@@ -185,14 +189,6 @@ a { color: #7aa5e8; }
 <body>
 <header class="sig-head">
 <p class="titleline">Who&rsquo;s doing what, right now.</p>
-<div class="controlbar">
-<div class="depthbar" role="group" aria-label="Depth">
-<button type="button" data-depth="1">Orchestrator</button>
-<button type="button" data-depth="2">+ Desks</button>
-<button type="button" data-depth="3" class="on">+ Workers</button>
-</div>
-<button type="button" id="animtoggle" class="animbtn on" aria-pressed="true">Animations: on</button>
-</div>
 <p id="feedline" class="feedline">reading the journal…</p>
 </header>
 <div id="stale" class="stale" hidden></div>
@@ -228,6 +224,14 @@ journal yet.</p>
 <span><span class="sw wrkr"></span>Worker</span>
 </div>
 <div class="strip" id="strip" role="group" aria-label="Monitors"></div>
+<div class="controlbar">
+<div class="depthbar" role="group" aria-label="Depth">
+<button type="button" data-depth="1">Orchestrator</button>
+<button type="button" data-depth="2">+ Desks</button>
+<button type="button" data-depth="3" class="on">+ Workers</button>
+</div>
+<button type="button" id="animtoggle" class="animbtn on" aria-pressed="true">Animations: on</button>
+</div>
 </div>
 <script>
 // https://d3js.org/d3-hierarchy/ v3.0.1 Copyright 2010-2021 Mike Bostock
@@ -2858,6 +2862,14 @@ function resolveLive(items, folded) {
   }
 }
 
+// The controls stand in the bottom strip's dock (#1080, the
+// door/job step): the Author's spec puts everything except
+// the main panel inside the bottom UI controls, and the
+// re-derived order (#951) denominated the depth buttons and
+// the animations toggle as that strip's chrome. They stand
+// under the monitors in the dock; the header keeps the title
+// and the feed line only. Nothing the controls do changes —
+// only their place.
 document.querySelectorAll(".depthbar button").forEach(btn => {
   btn.addEventListener("click", () =>
     setDepth(parseInt(btn.dataset.depth, 10), false));

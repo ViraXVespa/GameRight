@@ -669,6 +669,33 @@ class SignalingPageTests(unittest.TestCase):
                         page.index('id="strip"'))
         self.assertIn("Latest, in plain words", page)
 
+    def test_the_controls_stand_in_the_bottom_strip(self):
+        # The door/job step (#1080): the controls are the
+        # bottom strip's chrome. The Author's spec — everything
+        # on the page except the main panel fits inside the
+        # bottom UI controls — and the re-derived order (#951)
+        # denominated the depth buttons and the animations
+        # toggle as that strip's chrome, their move riding
+        # this step. They stand in the dock under the monitors;
+        # the header keeps the title and the feed line only.
+        # Nothing the controls do changes — only their place.
+        page = self._page()
+        head = page.split('<header class="sig-head">', 1)[1].split(
+            "</header>", 1)[0]
+        self.assertIn('class="titleline"', head)
+        self.assertIn('id="feedline"', head)
+        self.assertNotIn("controlbar", head)
+        self.assertNotIn("depthbar", head)
+        self.assertNotIn('id="animtoggle"', head)
+        dock = page.split('<div class="stripdock">', 1)[1].split(
+            "<script>", 1)[0]
+        self.assertIn('id="strip"', dock)
+        self.assertIn('class="controlbar"', dock)
+        self.assertLess(dock.index('id="strip"'),
+                        dock.index('class="controlbar"'))
+        self.assertIn('class="depthbar"', dock)
+        self.assertIn('id="animtoggle"', dock)
+
     def test_the_layout_library_stands_and_the_tree_fits(self):
         # The layout is d3-hierarchy's tidy tree (#951):
         # vendored and pinned in-tree, inlined by the

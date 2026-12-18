@@ -29,7 +29,13 @@ rendered facts:
   same band, a later band below an earlier whatever the
   start order was — and the flyout names each worker's
   phase with the kind of read it is, stated or derived
-  (issue #1079).
+  (issue #1079);
+- the controls stand in the bottom strip's dock, under the
+  monitors, and work from there — the depth bar changes
+  the depth, the toggle stills the motion — while the
+  header carries neither and the fit still holds (issue
+  #1080: everything except the main panel inside the
+  bottom UI controls, the Author's spec).
 
 The suite runs wherever a browser stands — this machine
 included. Where none stands it skips, with the reason on
@@ -338,6 +344,58 @@ class SignalingFitTests(unittest.TestCase):
             self.assertIn(
                 "Phase: Gather — the page's read of its standing work",
                 text)
+        finally:
+            page.close()
+
+    def test_the_controls_stand_in_the_bottom_strip(self):
+        holder = {"feed": live_shaped_feed()}
+        page = self._open(holder)
+        try:
+            facts = page.evaluate("""() => {
+              const head = document.querySelector('.sig-head');
+              const dock = document.querySelector('.stripdock');
+              const strip = document.getElementById('strip');
+              const bar = dock.querySelector('.controlbar');
+              const before = {
+                inHeader: !!head.querySelector('.controlbar'),
+                inDock: !!bar,
+                underStrip: !!bar &&
+                  strip.getBoundingClientRect().bottom <=
+                    bar.getBoundingClientRect().bottom + 1.5 &&
+                  bar.getBoundingClientRect().top >=
+                    strip.getBoundingClientRect().top - 1.5,
+                dockBottom: dock.getBoundingClientRect().bottom,
+                depth: document.getElementById('main').className
+              };
+              dock.querySelector('[data-depth="1"]').click();
+              const afterDepth =
+                document.getElementById('main').className;
+              const anim = document.getElementById('animtoggle');
+              anim.click();
+              return { ...before, afterDepth,
+                noanim: document.body.classList.contains('noanim'),
+                animText: anim.textContent };
+            }""")
+            # The controls stand in the dock, not the header,
+            # under the monitors row, with the dock standing
+            # at the viewport's bottom — and they work from
+            # there: the depth bar re-depths the scene, the
+            # toggle stills it.
+            self.assertFalse(facts["inHeader"])
+            self.assertTrue(facts["inDock"])
+            self.assertTrue(facts["underStrip"])
+            self.assertLessEqual(facts["dockBottom"], 740 + 1.5)
+            self.assertIn("depth-3", facts["depth"])
+            self.assertIn("depth-1", facts["afterDepth"])
+            self.assertTrue(facts["noanim"])
+            self.assertEqual(facts["animText"], "Animations: off")
+            # And the fit still holds with the controls in
+            # the dock: the tree region does not scroll and
+            # every node stands inside it.
+            fit = self._fit_facts(page)
+            self.assertLessEqual(fit["scrollW"], fit["clientW"])
+            self.assertLessEqual(fit["scrollH"], fit["clientH"])
+            self.assertEqual(fit["outside"], 0)
         finally:
             page.close()
 
