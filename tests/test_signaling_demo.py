@@ -78,6 +78,20 @@ an export. These tests pin the promises the page now makes:
   character, which the fit thins past its band like the
   other prose-like detail; the flyout names the phase and
   the kind of read it is;
+- the current-work view and the movement figures stand on
+  the page (#1081, the Author's direction: "There's no way
+  to view what's currently being worked on... issues per
+  hour/prs per hour. Things like that."): a panel with the
+  panels, first among them, listing each open worker's
+  work in its plain line — the worker's own viewer line,
+  else the reference its record carries, else the face's
+  plain fallback — each entry naming its desk and phase,
+  the open set only; and the movement figures in the
+  bottom strip, rates the journal states from its own
+  events over a denominated window (the last hour, or the
+  last day for the whole row when the hour holds no
+  counted movement), every figure labelled with its
+  window, and an empty journal stating no figures;
 - orientation is the columns form (her clarification,
   2026-12-17: "Workers... Vertically stacked... Multiple
   columns."): the desks spread in a row under the root and
@@ -647,6 +661,8 @@ class SignalingPageTests(unittest.TestCase):
         # followed): the stale banner directly under the
         # header, before all content; then the moves — the
         # signals themselves, in words; then the tree; then
+        # the panels in the page's tense order — the
+        # current-work view first (the present), then
         # Waiting above Landed in the last hour; the strip
         # along the bottom. The title stack is one small
         # line, and the denomination prose stands on the
@@ -663,6 +679,8 @@ class SignalingPageTests(unittest.TestCase):
         self.assertLess(page.index('id="moves-wrap"'),
                         page.index('id="tree"'))
         self.assertLess(page.index('id="tree"'),
+                        page.index('id="working-wrap"'))
+        self.assertLess(page.index('id="working-wrap"'),
                         page.index('id="waiting-wrap"'))
         self.assertLess(page.index('id="waiting-wrap"'),
                         page.index('id="landed-wrap"'))
@@ -756,6 +774,69 @@ class SignalingPageTests(unittest.TestCase):
         page = self._page()
         self.assertIn('id="waiting-wrap" hidden', page)
         self.assertIn("waitingOpen = !waitingOpen", page)
+
+    def test_the_current_work_panel_stands_with_the_panels(self):
+        # Her direction (#1081, 2026-12-17 16:09 CST):
+        # "There's no way to view what's currently being
+        # worked on. That should fit in those panels as
+        # well..." The panel stands with the panels — first
+        # among them, directly under the tree — and lists
+        # the open set only: each open worker's work in its
+        # plain line, down the face's own fallback chain
+        # (the worker's viewer line; where none stands, the
+        # reference its record carries; where neither, the
+        # plain fallback), each entry naming its worker's
+        # desk and phase, capped where the Waiting list
+        # caps, the rest counted on its face.
+        page = self._page()
+        self.assertIn('id="working-wrap" hidden', page)
+        self.assertIn("<h2>Working now</h2>", page)
+        self.assertIn('id="working"', page)
+        self.assertIn("function workLineFor", page)
+        self.assertIn("face.line || face.ref || face.name", page)
+        self.assertIn('" · " + PHASE_WORDS[ph.phase]', page)
+        self.assertIn("d.workers.filter(w => w.open)", page)
+        self.assertIn(
+            "workingWrap.hidden = openWorkers.length === 0", page)
+        self.assertIn("openWorkers.slice(0, 12)", page)
+        self.assertIn(
+            '" more at work — the earliest started are shown"', page)
+
+    def test_the_movement_figures_read_the_journal_only(self):
+        # Her direction (#1081): "issues per hour/prs per
+        # hour. Things like that." The figures stand in the
+        # bottom strip as their own row of monitors, and
+        # they are rates the journal states from its own
+        # events — the counted kinds denominated in the
+        # page, the window denominated (the last hour; the
+        # last day for the whole row when the hour holds no
+        # counted movement), every figure's label naming
+        # its window, and an empty journal stating no
+        # figures at all.
+        page = self._page()
+        self.assertIn('id="figstrip"', page)
+        self.assertIn("function movementFigures", page)
+        self.assertIn("movementFigures(events, now)", page)
+        self.assertIn("FIG_HOUR_MS = 60 * 60 * 1000", page)
+        self.assertIn("FIG_DAY_MS = 24 * FIG_HOUR_MS", page)
+        for label in ("Issues per hour", "PRs per hour",
+                      "Landings per hour", "Started per hour",
+                      "Finished per hour"):
+            self.assertIn('label: "' + label + '"', page)
+        for kind in ('"issue opened"', '"pr opened"',
+                     '"pr merged"', '"worker started"',
+                     '"worker finished"'):
+            self.assertIn(kind, page)
+        self.assertIn('" · last hour"', page)
+        self.assertIn('" · last day"', page)
+        self.assertIn("if (!events.length) return [];", page)
+        self.assertIn("figstrip.hidden = figures.length === 0", page)
+        dock = page.split('<div class="stripdock">', 1)[1].split(
+            "<script>", 1)[0]
+        self.assertLess(dock.index('id="strip"'),
+                        dock.index('id="figstrip"'))
+        self.assertLess(dock.index('id="figstrip"'),
+                        dock.index('class="controlbar"'))
 
     def test_orientation_is_columns(self):
         # Her clarification (#951, 2026-12-17: "Workers...

@@ -35,7 +35,17 @@ rendered facts:
   the depth, the toggle stills the motion — while the
   header carries neither and the fit still holds (issue
   #1080: everything except the main panel inside the
-  bottom UI controls, the Author's spec).
+  bottom UI controls, the Author's spec);
+- the current-work panel lists the open set in its plain
+  lines — a lined worker by its own line, a line-less
+  worker by the reference its record carries, a finished
+  worker nowhere — each entry naming its desk and phase
+  (issue #1081);
+- the movement figures state the journal's own rates
+  exactly, over the denominated window: the last hour's
+  counts where the hour moved, the last day's rates where
+  it did not, and no figures at all over an empty journal
+  (issue #1081).
 
 The suite runs wherever a browser stands — this machine
 included. Where none stands it skips, with the reason on
@@ -159,6 +169,100 @@ def wide_shaped_feed() -> dict:
         "type": "gpu.job_started", "occurred_at": now - 500,
         "refs": {"job_id": "job-tenant", "job_title": "A GPU piece",
                  "job_class": "productive", "issue": "DepthDriver#2340"}})
+    events.sort(key=lambda e: e["occurred_at"])
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
+def working_shaped_feed() -> dict:
+    """The current-work panel's specimen (#1081): two open
+    workers — one carrying its own authored line and a
+    stated phase, one with neither, standing by the
+    reference its record carries — and one finished worker,
+    who stands nowhere on the page."""
+    now = int(time.time())
+    events = [
+        _worker("GameRight", "w-lined", "GameRight#1081",
+                now - 1200, line="Building the current-work view",
+                phase="prove"),
+        _worker("DepthDriver HQ", "w-plain", "DepthDriver#2401",
+                now - 900),
+        _worker("GameRight", "w-done", "GameRight#1079",
+                now - 600),
+        {"type": "worker finished", "occurred_at": now - 300,
+         "sub_contact": "GameRight", "worker": "w-done",
+         "refs": {"issue_ref": "GameRight#1079"}},
+    ]
+    events.sort(key=lambda e: e["occurred_at"])
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
+def figures_hour_feed() -> dict:
+    """Hand-counted movement inside the last hour (#1081):
+    2 issues opened, 1 PR opened, 1 PR merged, 3 workers
+    started, 1 worker finished — the figures read the hour,
+    exactly."""
+    now = int(time.time())
+    events: list[dict] = []
+    for i in range(2):
+        events.append({
+            "type": "issue.opened", "occurred_at": now - 1500 + i * 60,
+            "repo": "ViraXVespa/GameRight",
+            "refs": {"issue": 2101 + i},
+            "summary": f"ViraXVespa/GameRight#{2101 + i} Issue opened: "
+                       "A specimen piece of work"})
+    events.append({
+        "type": "pr.opened", "occurred_at": now - 1200,
+        "repo": "ViraXVespa/GameRight", "refs": {"pr": 1201},
+        "summary": "ViraXVespa/GameRight#1201 PR opened: "
+                   "A specimen change"})
+    events.append({
+        "type": "pr.merged", "occurred_at": now - 1100,
+        "repo": "ViraXVespa/GameRight", "refs": {"pr": 1200},
+        "summary": "ViraXVespa/GameRight#1200 PR merged: "
+                   "A specimen landing"})
+    for i in range(3):
+        events.append(_worker("GameRight", f"w-fig{i + 1}",
+                              f"GameRight#{2201 + i}",
+                              now - 900 + i * 60))
+    events.append({
+        "type": "worker finished", "occurred_at": now - 300,
+        "sub_contact": "GameRight", "worker": "w-fig3",
+        "refs": {"issue_ref": "GameRight#2203"}})
+    events.sort(key=lambda e: e["occurred_at"])
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
+def figures_day_feed() -> dict:
+    """Hand-counted movement in the last day and none in
+    the last hour (#1081): the row falls back to the day
+    together — 12 issues opened (0.5 an hour), 24 PRs
+    opened (1 an hour), 48 PRs merged (2 an hour), 12
+    workers started (0.5 an hour), none finished (0)."""
+    now = int(time.time())
+    at = now - 3 * 3600
+    events: list[dict] = []
+    for i in range(12):
+        events.append({
+            "type": "issue.opened", "occurred_at": at + i * 30,
+            "repo": "ViraXVespa/GameRight",
+            "refs": {"issue": 3101 + i},
+            "summary": f"ViraXVespa/GameRight#{3101 + i} Issue opened: "
+                       "A specimen piece of work"})
+    for i in range(24):
+        events.append({
+            "type": "pr.opened", "occurred_at": at + i * 30,
+            "repo": "ViraXVespa/GameRight", "refs": {"pr": 3201 + i},
+            "summary": f"ViraXVespa/GameRight#{3201 + i} PR opened: "
+                       "A specimen change"})
+    for i in range(48):
+        events.append({
+            "type": "pr.merged", "occurred_at": at + i * 30,
+            "repo": "ViraXVespa/GameRight", "refs": {"pr": 3301 + i},
+            "summary": f"ViraXVespa/GameRight#{3301 + i} PR merged: "
+                       "A specimen landing"})
+    for i in range(12):
+        events.append(_worker("GameRight", f"w-day{i + 1}",
+                              f"GameRight#{3401 + i}", at + i * 30))
     events.sort(key=lambda e: e["occurred_at"])
     return {"events": events, "served_at": now, "viewers": 1}
 
@@ -427,6 +531,131 @@ class SignalingFitTests(unittest.TestCase):
             # page's origin or its unfitted place.
             self.assertLess(
                 abs(facts["panelLeft"] - facts["nodeCx"]), 200)
+        finally:
+            page.close()
+
+    def _figures(self, page) -> dict:
+        return page.evaluate("""() => {
+          const out = {};
+          for (const w of document.querySelectorAll(
+              '#figstrip .widget')) {
+            out[w.querySelector('span').textContent] =
+              w.querySelector('b').textContent;
+          }
+          return out;
+        }""")
+
+    def test_the_current_work_panel_lists_the_open_set(self):
+        holder = {"feed": working_shaped_feed()}
+        page = self._open(holder)
+        try:
+            facts = page.evaluate("""() => {
+              const rows = [...document.querySelectorAll(
+                '#working li')].map(li => li.textContent);
+              return {
+                hidden: document.getElementById('working-wrap')
+                  .hidden,
+                rows,
+                doneNode: !!document.querySelector(
+                  '[data-node="worker:GameRight|w-done"]')
+              };
+            }""")
+            # The panel stands, listing the open set only:
+            # the lined worker by its own line, the line-less
+            # worker by the reference its record carries, each
+            # entry naming its desk and phase — and the
+            # finished worker nowhere, neither in the list
+            # nor on the tree.
+            self.assertFalse(facts["hidden"])
+            self.assertEqual(len(facts["rows"]), 2)
+            lined = [r for r in facts["rows"]
+                     if "Building the current-work view" in r]
+            self.assertEqual(len(lined), 1)
+            self.assertIn("GameRight desk", lined[0])
+            self.assertIn("Prove", lined[0])
+            plain = [r for r in facts["rows"]
+                     if "DepthDriver #2401" in r]
+            self.assertEqual(len(plain), 1)
+            self.assertIn("DepthDriver HQ", plain[0])
+            self.assertIn("Gather", plain[0])
+            self.assertFalse(any("#1079" in r for r in facts["rows"]))
+            self.assertFalse(facts["doneNode"])
+            # And the fit still holds with the panel standing:
+            # the tree region does not scroll and every node
+            # stands inside it.
+            fit = self._fit_facts(page)
+            self.assertLessEqual(fit["scrollW"], fit["clientW"])
+            self.assertLessEqual(fit["scrollH"], fit["clientH"])
+            self.assertEqual(fit["outside"], 0)
+        finally:
+            page.close()
+
+    def test_the_figures_state_the_hours_rates(self):
+        holder = {"feed": figures_hour_feed()}
+        page = self._open(holder)
+        try:
+            # The hand-counted hour, stated exactly — the
+            # counts themselves, each labelled with the hour.
+            self.assertEqual(self._figures(page), {
+                "Issues per hour · last hour": "2",
+                "PRs per hour · last hour": "1",
+                "Landings per hour · last hour": "1",
+                "Started per hour · last hour": "3",
+                "Finished per hour · last hour": "1",
+            })
+        finally:
+            page.close()
+
+    def test_the_figures_fall_back_to_the_day_together(self):
+        holder = {"feed": figures_day_feed()}
+        page = self._open(holder)
+        try:
+            # Nothing moved in the last hour, so the whole
+            # row reads the last day — the day's counts
+            # divided by its hours, each labelled with the
+            # day, never a mix of windows.
+            self.assertEqual(self._figures(page), {
+                "Issues per hour · last day": "0.5",
+                "PRs per hour · last day": "1",
+                "Landings per hour · last day": "2",
+                "Started per hour · last day": "0.5",
+                "Finished per hour · last day": "0",
+            })
+        finally:
+            page.close()
+
+    def test_an_empty_journal_states_no_figures(self):
+        holder = {"feed": {"events": [],
+                           "served_at": int(time.time()),
+                           "viewers": 0}}
+        page = self._browser.new_page(
+            viewport={"width": 360, "height": 740})
+        page.route("**/*", lambda r: r.abort())
+
+        def feed_route(route):
+            route.fulfill(status=200, content_type="application/json",
+                          headers=CORS,
+                          body=json.dumps(holder["feed"]))
+
+        page.route("**/feed", feed_route)
+        page.set_content(self._html)
+        try:
+            page.wait_for_function(
+                "document.getElementById('feedline').textContent"
+                ".indexOf('empty') >= 0", timeout=15000)
+            facts = page.evaluate("""() => ({
+              figHidden: document.getElementById('figstrip').hidden,
+              figCount: document.querySelectorAll(
+                '#figstrip .widget').length,
+              workHidden: document.getElementById('working-wrap')
+                .hidden
+            })""")
+            # An empty journal states no figures and lists no
+            # current work: the rows stand hidden rather than
+            # reading a stillness into silence.
+            self.assertTrue(facts["figHidden"])
+            self.assertEqual(facts["figCount"], 0)
+            self.assertTrue(facts["workHidden"])
         finally:
             page.close()
 

@@ -139,6 +139,49 @@ workers stand ungrouped in its column, each under its own
 number tag: the absence is the record's, stated, not
 papered over.
 
+The board's **current-work view** (#1081, the Author's
+direction: "There's no way to view what's currently being
+worked on. That should fit in those panels as well")
+stands with the board's panels, first among them —
+directly under the tree, above Waiting and Landed in the
+last hour: the panels read in the page's tense order, the
+present before what waits and what has landed. The panel
+lists each **open** worker's work in its plain line — the
+worker's own viewer line where one stands; where none
+stands, the reference its record carries, standing plainly
+as the reference it is; where neither stands, the face's
+plain fallback — and each entry names its worker's desk
+and its phase, the phase the board reads for it in the
+two kinds the phase denomination states. The open set is
+the whole list: a finished worker dissolved into the work
+it did and stands nowhere in the view, as nowhere on the
+board. Entries stand in the board's identity order —
+desks in their table's order, workers by start then id —
+and the list caps where the Waiting list caps, the rest
+counted on its face.
+
+The board's **movement figures** (#1081, the same
+direction: "issues per hour/prs per hour. Things like
+that.") stand in the bottom strip as their own row of
+monitors: rates the journal states from its own events,
+and from nothing else. The counted kinds stand
+denominated — an issue opened, a PR opened, a PR merged
+(a landing), a worker started, a worker finished — and a
+figure the journal cannot state from its own events is
+not shown. The window is denominated, never silently
+chosen: the figures read the **last hour**; when the hour
+holds no counted movement at all, the row reads the
+**last day** together — the served feed's own tail — so
+the row always speaks of one window, and every figure's
+label names its window in plain words. A rate over the
+day is the day's count divided by its hours, stated to
+one decimal where it is not whole. An empty journal
+states no figures at all: the board says the journal is
+empty, and a row of zeroes would read a stillness into
+silence. Neither the view nor the figures adds an
+emission or a field — both are reads of the journal as it
+stands.
+
 ## The pieces
 
 - **Adapters** translate each source's movement into envelope

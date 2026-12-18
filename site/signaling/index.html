@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.4 · registry: 188 commands · sha256: ce81338b61a21c162372ee40e11812f8db3b06674b6a0bd6a839c19d8bece299 -->
+<!-- producer: gameright 0.3.4 · registry: 188 commands · sha256: 4f4e5e8aad2a16319178a1364930d6ad48f540506e9b27422e94c6617399368f -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -41,6 +41,8 @@ body {
   background: var(--paper); border-top: 1px solid var(--line);
 }
 .strip { display: flex; gap: 6px; }
+.strip[hidden] { display: none; }
+#figstrip { margin-top: 6px; }
 .widget {
   flex: 1 1 0; min-width: 0; background: var(--card);
   border: 1px solid var(--line); border-top: 3px solid var(--wc, var(--line));
@@ -205,6 +207,11 @@ agent(s) to begin!</p>
 <p id="nodesks" class="none" hidden>No desk has logged a signal in the
 journal yet.</p>
 </section>
+<section id="working-wrap" hidden>
+<h2>Working now</h2>
+<ul id="working" class="lines"></ul>
+<p id="working-more" class="none" hidden></p>
+</section>
 <section id="waiting-wrap" hidden>
 <h2>Waiting</h2>
 <ul id="waiting" class="lines"></ul>
@@ -224,6 +231,7 @@ journal yet.</p>
 <span><span class="sw wrkr"></span>Worker</span>
 </div>
 <div class="strip" id="strip" role="group" aria-label="Monitors"></div>
+<div class="strip" id="figstrip" role="group" aria-label="Movement figures" hidden></div>
 <div class="controlbar">
 <div class="depthbar" role="group" aria-label="Depth">
 <button type="button" data-depth="1">Orchestrator</button>
@@ -309,6 +317,8 @@ const POSITION_WORDS = {
 };
 const STALE_MS = 60 * 1000;
 const LANDED_MS = 60 * 60 * 1000;
+const FIG_HOUR_MS = 60 * 60 * 1000;
+const FIG_DAY_MS = 24 * FIG_HOUR_MS;
 const TZ = "America/Chicago";
 const fmtTime = new Intl.DateTimeFormat("en-US", { timeZone: TZ,
   hour: "2-digit", minute: "2-digit", hour12: false });
@@ -981,6 +991,57 @@ function widget(label, value, hue, action) {
   m.appendChild(el("span", null, label));
   return m;
 }
+
+// The movement figures (#1081): rates the journal states
+// from its own events — the counted kinds stand denominated
+// here (an issue opened, a PR opened, a PR merged — a
+// landing — a worker started, a worker finished), and
+// nothing but the journal's events feeds them: a figure the
+// journal cannot state from its own record is not shown.
+// The window is denominated, never silently chosen: the
+// figures read the last hour; when the hour holds no
+// counted movement at all, the row reads the last day
+// together — the feed's own tail — so the row always speaks
+// of one window, and every figure's label names its window.
+// A rate over the day is the day's count divided by its
+// hours, stated to one decimal where it is not whole. An
+// empty journal states no figures: the feedline already
+// says the journal is empty, and a row of zeroes would read
+// a stillness into silence.
+const FIG_KINDS = [
+  { types: ["issue opened"], label: "Issues per hour", hue: "#e0a52e" },
+  { types: ["pr opened"], label: "PRs per hour", hue: "#4aa3e0" },
+  { types: ["pr merged"], label: "Landings per hour", hue: "#8f7ff5" },
+  { types: ["worker started"], label: "Started per hour", hue: "#43b581" },
+  { types: ["worker finished"], label: "Finished per hour", hue: "#e88bb0" }
+];
+function figRate(count, hours) {
+  if (hours === 1) return String(count);
+  const r = count / hours;
+  if (Number.isInteger(r)) return String(r);
+  const s = r.toFixed(1);
+  return s.endsWith(".0") ? s.slice(0, -2) : s;
+}
+function movementFigures(events, now) {
+  if (!events.length) return [];
+  const counted = FIG_KINDS.map(k => ({ kind: k, hour: 0, day: 0 }));
+  for (const e of events) {
+    const n = normType(e.type);
+    const age = now - tsMs(e.occurred_at);
+    for (const c of counted) {
+      if (c.kind.types.indexOf(n) < 0) continue;
+      if (age <= FIG_HOUR_MS) c.hour += 1;
+      if (age <= FIG_DAY_MS) c.day += 1;
+    }
+  }
+  const hourTotal = counted.reduce((s, c) => s + c.hour, 0);
+  const day = hourTotal === 0;
+  return counted.map(c => ({
+    label: c.kind.label + (day ? " · last day" : " · last hour"),
+    value: figRate(day ? c.day : c.hour, day ? 24 : 1),
+    hue: c.kind.hue
+  }));
+}
 let waitingOpen = false;
 function setDepth(n, scroll) {
   document.querySelectorAll(".depthbar button").forEach(b =>
@@ -1136,6 +1197,18 @@ function render(feed) {
   }
   stripRow.push(widget("GPU", gpuWord, gpuHue));
   document.getElementById("strip").replaceChildren(...stripRow);
+  // The movement figures stand as their own row of monitors
+  // in the strip (#1081): rates the journal states from its
+  // own events, in the strip's widget form, each figure
+  // labelled in plain words with its window (the
+  // denomination stands at movementFigures). An empty
+  // journal states no figures — the row stands hidden
+  // rather than zeroed.
+  const figstrip = document.getElementById("figstrip");
+  const figures = movementFigures(events, now);
+  figstrip.hidden = figures.length === 0;
+  figstrip.replaceChildren(...figures.map(f =>
+    widget(f.label, f.value, f.hue)));
   // The moves render before the tree: the section stands at
   // the top of the page (the re-derived order, #951 — the
   // signals themselves, in words, directly under the header;
@@ -1190,6 +1263,37 @@ function render(feed) {
     !(standingDesks === 0 && !gpu.tenant &&
       gpu.staged.length === 0);
   document.getElementById("nodesks").hidden = desks.size > 0;
+  // Working now — the current-work view (#1081): each open
+  // worker's work in its plain line, standing first among
+  // the panels — the present tense, above what waits and
+  // what landed. The open set only: a finished worker
+  // dissolved into the work it did and stands nowhere here.
+  // Entries stand in the page's identity order — desks in
+  // their table's order, workers by start then id — so a
+  // refresh cannot deal the list out in a new order. The
+  // list caps where the Waiting list caps, and the rest
+  // are counted on its face.
+  const openWorkers = [];
+  const orderedDesks = [...desks.values()].sort((a, b) =>
+    a.style.ord - b.style.ord ||
+    (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  for (const d of orderedDesks) {
+    for (const w of d.workers.filter(w => w.open)
+        .sort(startThenId)) {
+      openWorkers.push({ w, d });
+    }
+  }
+  const workingWrap = document.getElementById("working-wrap");
+  workingWrap.hidden = openWorkers.length === 0;
+  document.getElementById("working").replaceChildren(
+    ...openWorkers.slice(0, 12).map(({ w, d }) =>
+      workLineFor(w, d, items)));
+  const wkMore = document.getElementById("working-more");
+  wkMore.hidden = openWorkers.length <= 12;
+  if (openWorkers.length > 12) {
+    wkMore.textContent = "+ " + (openWorkers.length - 12) +
+      " more at work — the earliest started are shown";
+  }
   // Waiting — positions no worker's card carries.
   const waitingItems = [...items.values()].filter(i => {
     if (i.worker && i.desk) return false;
@@ -2669,6 +2773,29 @@ function viewerLineEl(item) {
   if (!item.line) return null;
   return el("span", "vline", item.line);
 }
+// A current-work line (#1081): one open worker's work in
+// its plain line — the worker's own viewer line where one
+// stands; where none stands, the reference its record
+// carries, standing plainly as the reference it is; where
+// neither stands, the face's plain fallback. The entry
+// wears its desk's colour at its edge, and its meta names
+// its desk and its phase — the phase the page reads for
+// the worker (workerPhase: the worker's own statement, or
+// the board's coarse derivation; the kind of read stands
+// named in the worker's flyout, as on the tree).
+function workLineFor(w, d, items) {
+  const face = workerFace(w);
+  const li = el("li", "working");
+  li.style.borderLeftColor = "hsl(" + d.style.h + ", " +
+    d.style.s + "%, " + w.shade + "%)";
+  const text = face.line || face.ref || face.name;
+  li.appendChild(el("span", face.line ? "vline" : "sum", text));
+  const ph = workerPhase(w, items);
+  li.appendChild(el("span", "meta",
+    d.style.label + (ph ? " · " + PHASE_WORDS[ph.phase] : "")));
+  return li;
+}
+
 function lineFor(item, now, cls, words) {
   const basis = item.workLatest || item.latest;
   const li = el("li", cls || "");
