@@ -193,7 +193,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 136924,
+    "bytes": 137474,
     "raises": [
       {
         "from": 36981,
@@ -416,6 +416,12 @@
         "to": 136924,
         "reason": "Issue #1184: the claims label pair \u2014 the claim act and release carry the active companion through statusclaimboard/statusclaimact/statusclaimrelease, the sweep reconciles the pair in statusclaimssweep, the cisetup denominations name the pair, and the claims test family grows its pair cases",
         "issue": "#1184"
+      },
+      {
+        "from": 136924,
+        "to": 137474,
+        "reason": "The autorender generator declares workflows: write and names it in the generated header; the pin test grows with the assertion.",
+        "issue": "#1185"
       }
     ]
   },
@@ -3257,7 +3263,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup_autorender.py",
-    "bytes": 14478,
+    "bytes": 15242,
     "raises": [
       {
         "from": null,
@@ -3288,6 +3294,12 @@
         "to": 14478,
         "reason": "Issue #1113: the autorender workflow's render step carries GH_TOKEN in the generator, with the pin over the generated text standing on the step that invokes the runner",
         "issue": "#1113"
+      },
+      {
+        "from": 14478,
+        "to": 15242,
+        "reason": "The autorender generator declares workflows: write and names it in the generated header; the pin test grows with the assertion.",
+        "issue": "#1185"
       }
     ]
   },
@@ -7131,7 +7143,7 @@
   },
  {
     "component": "core",
-    "bytes": 4852358,
+    "bytes": 4853672,
     "raises": [
       {
         "from": null,
@@ -7438,6 +7450,12 @@
         "to": 4852358,
         "reason": "Issue #1184: the claims label pair \u2014 the claim act and release carry the active companion through statusclaimboard/statusclaimact/statusclaimrelease, the sweep reconciles the pair in statusclaimssweep, the cisetup denominations name the pair, and the claims test family grows its pair cases",
         "issue": "#1184"
+      },
+      {
+        "from": 4852358,
+        "to": 4853672,
+        "reason": "The autorender generator declares workflows: write and names it in the generated header; the pin test grows with the assertion.",
+        "issue": "#1185"
       }
     ]
   },
