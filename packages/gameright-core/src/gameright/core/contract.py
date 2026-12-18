@@ -41,12 +41,14 @@ EXIT_USAGE = 2
 # 36 lines, 10240 to 11264 bytes), when figures-check (issue #1046)
 # landed with the folds standing spent; then by two entries' weight
 # (36 to 38 lines, 11264 to 12288 bytes), when the Status Update
-# flow's populate and generate (issue #961) landed the same way —
+# flow's populate and generate (issue #961) landed the same way;
+# then by one entry's weight (38 to 39 lines, 12288 to 13312
+# bytes), when landing-receipt (issue #1041) landed the same way —
 # each raise is recorded in
 # the about_lines ledger in statuspacket.py, and the pins that copied
 # the numbers moved with it, named in their comments.
-DEFAULT_MAX_LINES = 38
-DEFAULT_MAX_BYTES = 12288
+DEFAULT_MAX_LINES = 39
+DEFAULT_MAX_BYTES = 13312
 
 
 def exit_for(status: str) -> int:

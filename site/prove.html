@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.4 · registry: 176 commands · sha256: dca0d585e3ca39f300b9f9797f9bb3136e71357a9f14b99435e5a0d9fe01ac35 -->
+<!-- producer: gameright 0.3.4 · registry: 182 commands · sha256: 96b68f0cd2f90bc399d7b8238ea94dd665b677d08939e8453643a6306b9532d2 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -219,6 +219,16 @@ RESULT INFO checked=0 roots=scripts,tools/data</pre>
 <p class="label">Try it</p>
 <p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/prove.md">the prove docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
 </article>
+<article class="card" id="cmd-prove-format" data-command="prove format">
+<h3><code>gameright prove format</code></h3>
+<p>Format check (gdtoolkit): every .gd in the tree against gdformat&#x27;s --check reading, findings reported under the output contract — read-only, nothing is reformatted, and there is no fixing form. gdformat is a declared external program of the godot toolset (see prove deps); without it the check reports the declared-not-installed state instead of checking.</p>
+<p class="label">What it produces</p>
+<p>A findings list from gdformat&#x27;s --check reading over the tree&#x27;s scripts: each file it would reformat, and each file it cannot parse with the parser&#x27;s complaint — read-only, nothing is reformatted. gdformat is a declared external program of the godot toolset; without gdtoolkit the check names the declared, not-installed state instead of checking.</p>
+<p class="label">Who it is for</p>
+<p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md">the godot docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
+</article>
 <article class="card" id="cmd-prove-gd-load" data-command="prove gd-load">
 <h3><code>gameright prove gd-load</code></h3>
 <p>Load scripts inside the real Godot project (autoloads present): a parse or compile error fails.</p>
@@ -294,6 +304,16 @@ RESULT INFO checked=0 roots=scripts,tools/data</pre>
 <p>Run a Godot project&#x27;s smoke phases: one surface, --mode headless (bot/CI) or display (PC).</p>
 <p class="label">What it produces</p>
 <p>Runs the project&#x27;s smoke phases and reports per-phase verdicts; --mode picks headless (bot/CI) or display (PC) runs.</p>
+<p class="label">Who it is for</p>
+<p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md">the godot docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-prove-style" data-command="prove style">
+<h3><code>gameright prove style</code></h3>
+<p>Style lint (gdtoolkit): gdlint&#x27;s findings over every .gd in the tree, each row carrying the file, line, rule and the program&#x27;s words — read-only. gdlint is a declared external program of the godot toolset (see prove deps); without it the check reports the declared-not-installed state instead of checking.</p>
+<p class="label">What it produces</p>
+<p>gdlint&#x27;s findings over the tree&#x27;s scripts, each row carrying the file, the line, the rule that fired and the program&#x27;s words, judged under the tree&#x27;s own gdlintrc where one stands — read-only. gdlint is a declared external program of the godot toolset; without gdtoolkit the check names the declared, not-installed state instead of checking.</p>
 <p class="label">Who it is for</p>
 <p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
 <p class="label">Try it</p>

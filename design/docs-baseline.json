@@ -1073,7 +1073,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 127606,
+    "bytes": 130270,
     "raises": [
       {
         "from": 63392,
@@ -1242,6 +1242,12 @@
         "to": 127606,
         "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
+      },
+      {
+        "from": 127606,
+        "to": 130270,
+        "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
+        "issue": "#1041"
       }
     ]
   },
@@ -1331,7 +1337,7 @@
   },
  {
     "component": "guides",
-    "bytes": 680016,
+    "bytes": 682680,
     "raises": [
       {
         "from": null,
@@ -1512,6 +1518,12 @@
         "to": 680016,
         "reason": "Issue #1005: the gdtoolkit pair's denomination paragraph in docs/godot.md (the godot-qa kit section), re-banked on the tree merged with current main",
         "issue": "#1005"
+      },
+      {
+        "from": 680016,
+        "to": 682680,
+        "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
+        "issue": "#1041"
       }
     ]
   },
