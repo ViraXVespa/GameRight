@@ -869,7 +869,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 24792,
+    "bytes": 26235,
     "raises": [
       {
         "from": null,
@@ -912,6 +912,12 @@
         "to": 24792,
         "reason": "docs/signal.md growth is the activity poller denomination (GR #1169): the worker.screen carriage, its provenance as the runtime's generated presentation, the fifteen-minute freshness window, and the poller's delivery discipline, standing beside the authored line it never displaces",
         "issue": "#1169"
+      },
+      {
+        "from": 24792,
+        "to": 26235,
+        "reason": "docs/signal.md carries the supply batch's denominations: the derived phase's evidence base and the cured prove tie (#1178), the tag's gap form and the feeder-entry job key (#1179) \u2014 the record follows the page",
+        "issue": "#1178"
       }
     ]
   },
@@ -1427,7 +1433,7 @@
   },
  {
     "component": "guides",
-    "bytes": 713620,
+    "bytes": 715063,
     "raises": [
       {
         "from": null,
@@ -1710,6 +1716,12 @@
         "to": 713620,
         "reason": "docs/signal.md growth is the activity poller denomination (GR #1169): the worker.screen carriage, its provenance as the runtime's generated presentation, the fifteen-minute freshness window, and the poller's delivery discipline, standing beside the authored line it never displaces",
         "issue": "#1169"
+      },
+      {
+        "from": 713620,
+        "to": 715063,
+        "reason": "docs/signal.md carries the supply batch's denominations: the derived phase's evidence base and the cured prove tie (#1178), the tag's gap form and the feeder-entry job key (#1179) \u2014 the record follows the page",
+        "issue": "#1178"
       }
     ]
   },

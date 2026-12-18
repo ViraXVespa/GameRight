@@ -477,10 +477,24 @@ function deskFor(e, ref) {
 function itemRef(e) {
   const r = e.refs || {};
   if (r.job_id) {
+    // A job's issue stands in its refs in the canonical
+    // string form ("DepthDriver#2340") where the queue's
+    // record names one: the repo and the number are the
+    // record's own word, read as they stand — the job's
+    // title remains its name and is never mined for one.
+    // The item's key is the feeder entry where a movement
+    // carries one (#1179): one entry is one work across
+    // the queue's surfaces, and keying by job_id alone
+    // stood the feeder's read and the poller's catch-up
+    // of the same work as two items, two workers.
     const iss = (typeof r.issue === "string" &&
       r.issue.indexOf("#") > 0) ? r.issue.split("#")[0] : "";
-    return { kind: "job", key: "job:" + r.job_id, repo: iss,
-      number: null, url: "", title: r.job_title || "" };
+    const inum = (typeof r.issue === "string" &&
+      r.issue.indexOf("#") > 0)
+      ? parseInt(r.issue.split("#")[1], 10) : null;
+    return { kind: "job",
+      key: "job:" + (r.feeder_entry || r.job_id), repo: iss,
+      number: inum || null, url: "", title: r.job_title || "" };
   }
   if (typeof r.issue_ref === "string" && r.issue_ref.indexOf("#") > 0) {
     const repo = r.issue_ref.split("#")[0];
@@ -570,6 +584,7 @@ function fold(events) {
   const desks = new Map();
   const workers = new Map();
   const gpuJobs = new Map();
+  const gpuAlias = new Map();
   let gpuIdle = null;
   function deskOf(name) {
     if (!desks.has(name)) {
@@ -601,14 +616,50 @@ function fold(events) {
       const gr = e.refs || {};
       if (normType(e.type) === "tenant idle") gpuIdle = e;
       if (gr.job_id) {
-        if (!gpuJobs.has(gr.job_id)) {
-          gpuJobs.set(gr.job_id, { id: gr.job_id,
+        // One feeder entry is one work across the queue's
+        // surfaces (#1179): the feeder's own movement keys
+        // the entry by its entry id, and the queue poller's
+        // catch-up keys the same work by the running job's
+        // own id — keyed by job_id alone, the work stood
+        // twice (a tenant and its own staged twin). The
+        // entry id is the work's key wherever a movement
+        // carries it; an alias learned late moves a job
+        // first keyed by its job id onto its entry.
+        let jkey = gr.feeder_entry || gpuAlias.get(gr.job_id) ||
+          gr.job_id;
+        if (gr.feeder_entry) {
+          gpuAlias.set(gr.job_id, gr.feeder_entry);
+          if (gr.job_id !== jkey && gpuJobs.has(gr.job_id)) {
+            const first = gpuJobs.get(gr.job_id);
+            gpuJobs.delete(gr.job_id);
+            if (!gpuJobs.has(jkey)) {
+              gpuJobs.set(jkey, first);
+            } else {
+              // The entry's job already stands (the feeder's
+              // own movement arrived first): the dropped
+              // key's state folds into it, field by field,
+              // so nothing the earlier key learned is lost.
+              const keep = gpuJobs.get(jkey);
+              for (const k of ["queuedAt", "startedAt",
+                               "endedAt"]) {
+                if (keep[k] === null) keep[k] = first[k];
+              }
+              if (first.status === "ended" ||
+                  (first.status === "running" &&
+                   keep.status === "queued")) {
+                keep.status = first.status;
+              }
+            }
+          }
+        }
+        if (!gpuJobs.has(jkey)) {
+          gpuJobs.set(jkey, { id: jkey,
             title: gr.job_title || gr.job_id, cls: gr.job_class || "",
             issue: gr.issue || "", status: "queued",
             queuedAt: null, startedAt: null, endedAt: null,
             stagedNext: null, feederEntry: gr.feeder_entry || null });
         }
-        const j = gpuJobs.get(gr.job_id);
+        const j = gpuJobs.get(jkey);
         const gn = normType(e.type);
         if (gr.job_title) j.title = gr.job_title;
         if (gr.job_class) j.cls = gr.job_class;
@@ -849,7 +900,7 @@ function workerPrs(w, items) {
     if (!tied && cur && item.key === cur.key) tied = true;
     if (!tied && cur && cur.kind !== "job" && item.repo === cur.repo &&
         cur.number != null) {
-      const names = new RegExp("(?:#|issue )" + cur.number + "(\D|$)");
+      const names = new RegExp("(?:#|issue )" + cur.number + "(\\D|$)");
       if (names.test(item.title || "")) tied = true;
     }
     if (tied) out.push(item);
@@ -867,8 +918,15 @@ function workerPrs(w, items) {
 // - derived: the board's coarse read of a worker that
 //   stated none, from what the journal can see — a PR
 //   standing in review for the work reads prove; the
-//   worker's own movement on its work past its start reads
-//   implement; a worker that has only started reads gather.
+//   worker's own movement past its start reads implement;
+//   a worker that has only started reads gather. The
+//   movement's evidence is the worker's own direct record
+//   (its activity and screen movements stand in the
+//   journal under its own name), never the current item's
+//   event list: a worker's movements carry tool and screen
+//   refs, not its item's ref, so an item-scoped read sees
+//   none of them and every worker without a standing PR
+//   read gather forever (the #1178 finding).
 // The derivation never names understand — that step is the
 // worker's alone to state, and a read that claimed it would
 // be the house claiming a step it cannot see. A worker that
@@ -883,11 +941,10 @@ function workerPhase(w, items) {
       return { phase: "prove", source: "derived" };
     }
   }
-  const cur = workerCurrent(w);
   const start = workerStart(w);
-  if (cur && start !== null) {
-    for (const e of cur.events) {
-      if (e.worker === w.name && tsMs(e.occurred_at) > start &&
+  if (start !== null) {
+    for (const e of w.direct) {
+      if (tsMs(e.occurred_at) > start &&
           normType(e.type) !== "worker started") {
         return { phase: "implement", source: "derived" };
       }
@@ -974,11 +1031,13 @@ function workerStart(w) {
 // names its issue in refs, and that is the record's own word
 // for the work. Nothing is mined from summaries to make one,
 // and a queue job's title is its name already, not a
-// reference. The form is the page's own for an item: the repo
-// and the number.
+// reference — a job item carries a number only where its
+// own refs state the issue outright (#1179), and that
+// statement is the record's word in the same way. The form
+// is the page's own for an item: the repo and the number.
 function workerRef(w) {
   const cur = workerCurrent(w);
-  if (cur && cur.kind !== "job" && cur.repo && cur.number != null) {
+  if (cur && cur.repo && cur.number != null) {
     return cur.repo + " #" + cur.number;
   }
   for (let i = w.direct.length - 1; i >= 0; i--) {
@@ -995,10 +1054,12 @@ function workerRef(w) {
 // the little "#NNNN" form — the number only, no repo prefix,
 // because the desk's colour already carries which repo. A
 // worker whose record carries no reference returns "" here
-// and keeps the face's plain fallback for its tag (the
-// face cure's stated form: its own label, else the work's
-// title, else the plain word) — the tag never invents a
-// number the record does not carry.
+// and its tag stands empty — the gap shown as a gap, never
+// a label or a title fragment standing in the tag's place
+// (the Author, #1179: labels are "just being #NNNN
+// labels"); its label and title stand in its flyout and
+// its working line, where prose belongs. The tag never
+// invents a number the record does not carry.
 function workerTag(w) {
   const m = /#(\d+)$/.exec(workerRef(w) || "");
   return m ? "#" + m[1] : "";
@@ -1663,7 +1724,7 @@ function buildTree(folded, deskItems, settlingKeys) {
           labelKind: face.label ? "label"
             : face.ref ? "ref"
             : face.name === "Worker" ? "plain" : "label",
-          tag, tagText: tag || face.name,
+          tag, tagText: tag,
           prs: workerPrs(w, folded.items),
           phase: ph ? ph.phase : "",
           phaseSource: ph ? ph.source : "",
@@ -2416,7 +2477,8 @@ function nodeGroup(n) {
     // of 2026-12-17): the little "#NNNN" beside the node —
     // the issue number only, the desk's colour carrying the
     // repo. Where the record carries no reference, the tag
-    // keeps the face's plain fallback (workerTag). The
+    // stands empty (#1179): the gap is shown as a gap, and
+    // no label or title fragment stands in its place. The
     // worker's text beyond the tag does not stand: it pops
     // up when an update arrives, travelling to the worker
     // (showTravelers), and it stands in the worker's flyout
