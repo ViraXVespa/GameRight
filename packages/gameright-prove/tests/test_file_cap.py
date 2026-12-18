@@ -2109,5 +2109,258 @@ class FileCapBandBaselineTests(unittest.TestCase):
         )
 
 
+class FileCapMovedBaseTests(unittest.TestCase):
+    """Issue #1243: the change judgement scoped to the change's
+    own moves. The base ref moves while a change stands open:
+    a sibling landing banks its own declared raise on the same
+    entry, and the strict claim rule then read the change's
+    honest claim as uncovered — the chain no longer started at
+    the base's moved value, and the append-only leg taxed the
+    claim for records the base gained after the claim was
+    written. The scoped rule judges the claim against the
+    merge base: a chain from any waypoint of the entry's own
+    recorded history covers, records gained by the base after
+    the merge base are not the claim's debt, and a record that
+    stood at the merge base and is missing from the claim is
+    still the pardon problem."""
+
+    BASELINE = "design/file-cap-baseline.json"
+    R0 = {
+        "from": 100,
+        "to": 150,
+        "reason": "the standing record",
+        "issue": "#873",
+    }
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        write(self.root, "design/routes.yaml", PY_ROUTES)
+        git(self.root, "init", "-q")
+        git(self.root, "config", "user.email", "test@example.com")
+        git(self.root, "config", "user.name", "Test")
+
+    def _commit_all(self, message: str) -> None:
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", message)
+
+    def _head(self) -> str:
+        return subprocess.run(
+            ["git", "-C", str(self.root), "rev-parse", "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+
+    def _write_baseline(self, records: list) -> None:
+        write(self.root, self.BASELINE, json.dumps(records, indent=2) + "\n")
+
+    def _diverged_base(self) -> None:
+        """The merge base stands at 150 under R0; the base ref
+        then moves to 200 under a sibling's own declared raise
+        (R1), and HEAD returns to the divergence point, where
+        the change is built."""
+        sized(self.root, "src/big.py", 150)
+        self._write_baseline(
+            [{"path": "src/big.py", "bytes": 150, "raises": [self.R0]}]
+        )
+        self._commit_all("the divergence point")
+        divergence = self._head()
+        sized(self.root, "src/big.py", 200)
+        self._write_baseline(
+            [
+                {
+                    "path": "src/big.py",
+                    "bytes": 200,
+                    "raises": [
+                        self.R0,
+                        {
+                            "from": 150,
+                            "to": 200,
+                            "reason": "a sibling landing's growth",
+                            "issue": "#999",
+                        },
+                    ],
+                }
+            ]
+        )
+        self._commit_all("the base moves under a sibling landing")
+        git(self.root, "branch", "moved-base")
+        git(self.root, "checkout", "-q", divergence)
+
+    def _claim(self, size: int, raises: list) -> None:
+        sized(self.root, "src/big.py", size)
+        self._write_baseline(
+            [{"path": "src/big.py", "bytes": size, "raises": raises}]
+        )
+        self._commit_all("the change")
+
+    def test_a_claim_written_against_an_older_base_still_covers(self):
+        self._diverged_base()
+        self._claim(
+            250,
+            [
+                self.R0,
+                {
+                    "from": 150,
+                    "to": 250,
+                    "reason": "this change's growth, declared",
+                    "issue": "#1243",
+                },
+            ],
+        )
+        found = file_cap(self.root, change_base="moved-base")
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_a_record_removed_since_the_merge_base_still_fails(self):
+        self._diverged_base()
+        self._claim(
+            250,
+            [
+                {
+                    "from": 150,
+                    "to": 250,
+                    "reason": "this change's growth, declared",
+                    "issue": "#1243",
+                }
+            ],
+        )
+        found = file_cap(self.root, change_base="moved-base")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertTrue(
+            any("merge base" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_a_chain_from_no_waypoint_still_fails(self):
+        self._diverged_base()
+        self._claim(
+            250,
+            [
+                self.R0,
+                {
+                    "from": 120,
+                    "to": 250,
+                    "reason": "a chain from nowhere",
+                    "issue": "#1243",
+                },
+            ],
+        )
+        found = file_cap(self.root, change_base="moved-base")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields.get("change_claim_problems"), 1)
+
+    def test_a_malformed_record_still_fails(self):
+        self._diverged_base()
+        self._claim(
+            250,
+            [
+                self.R0,
+                {
+                    "from": 150,
+                    "to": 250,
+                    "reason": "",
+                    "issue": "#1243",
+                },
+            ],
+        )
+        found = file_cap(self.root, change_base="moved-base")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertTrue(
+            any("cannot stand" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_undeclared_growth_still_fails_against_a_moved_base(self):
+        self._diverged_base()
+        sized(self.root, "src/big.py", 250)
+        self._commit_all("the change, claiming nothing")
+        found = file_cap(self.root, change_base="moved-base")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertTrue(
+            any(
+                line.startswith("GREW") and "src/big.py" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_a_dupe_claim_written_against_an_older_base_still_covers(self):
+        # The dupe half under the same scoping: the base gains a
+        # third path under its own record after the merge base;
+        # the change's claim, chained from the merge base's
+        # paths to its own third path, still covers.
+        write(self.root, "design/routes.yaml", PY_ROUTES)
+        sized(self.root, "src/x/dup.py", 10)
+        sized(self.root, "src/y/dup.py", 10)
+        self._write_baseline(
+            [
+                {
+                    "dupe": "dup.py",
+                    "paths": ["src/x/dup.py", "src/y/dup.py"],
+                }
+            ]
+        )
+        self._commit_all("the divergence point")
+        divergence = self._head()
+        sized(self.root, "src/z/dup.py", 10)
+        self._write_baseline(
+            [
+                {
+                    "dupe": "dup.py",
+                    "paths": [
+                        "src/x/dup.py",
+                        "src/y/dup.py",
+                        "src/z/dup.py",
+                    ],
+                    "raises": [
+                        {
+                            "from": ["src/x/dup.py", "src/y/dup.py"],
+                            "to": [
+                                "src/x/dup.py",
+                                "src/y/dup.py",
+                                "src/z/dup.py",
+                            ],
+                            "reason": "a sibling landing's duplicate",
+                            "issue": "#999",
+                        }
+                    ],
+                }
+            ]
+        )
+        self._commit_all("the base moves under a sibling landing")
+        git(self.root, "branch", "moved-base")
+        git(self.root, "checkout", "-q", divergence)
+        sized(self.root, "src/w/dup.py", 10)
+        self._write_baseline(
+            [
+                {
+                    "dupe": "dup.py",
+                    "paths": [
+                        "src/x/dup.py",
+                        "src/y/dup.py",
+                        "src/w/dup.py",
+                    ],
+                    "raises": [
+                        {
+                            "from": ["src/x/dup.py", "src/y/dup.py"],
+                            "to": [
+                                "src/x/dup.py",
+                                "src/y/dup.py",
+                                "src/w/dup.py",
+                            ],
+                            "reason": "this change's duplicate, declared",
+                            "issue": "#1243",
+                        }
+                    ],
+                }
+            ]
+        )
+        self._commit_all("the change")
+        found = file_cap(self.root, change_base="moved-base")
+        self.assertEqual(found.status, "PASS", found.lines)
+
+
 if __name__ == "__main__":
     unittest.main()

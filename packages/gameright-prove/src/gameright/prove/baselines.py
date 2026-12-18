@@ -1521,6 +1521,102 @@ def _entry_base_problems(
     return problems
 
 
+def _claimed_entry_problems(
+    rel: str,
+    ref: str,
+    path: str,
+    base_bytes: int | None,
+    cur_bytes: int,
+    base_record: dict,
+    cur_record: dict,
+    anchor_bytes: int | None,
+    anchor_record: dict,
+) -> list[str]:
+    """The change judgement's scoped verdict on one size
+    entry's claim (issue #1243): _entry_base_problems' rules
+    with the two legs that taxed the base's own movement
+    re-anchored. The append-only leg judges the claim against
+    the records that stood at the change's merge base — a
+    record the base gained after the merge base is the
+    landing's, not the claim's, while a record that stood at
+    the merge base and is missing from the claim remains the
+    pardon problem. The chain leg accepts a chain that starts
+    at any waypoint of the entry's own recorded history — the
+    value at the ref, the value at the merge base, or any
+    from/to the standing records name — provided the claim's
+    added records chain continuously from there to the
+    claimed value; every byte of the claim's move stays
+    recorded, and what stops being taxed is the base's own
+    declared movement between the merge base and the ref."""
+    problems: list[str] = []
+    base_raises = _raises_of(base_record)
+    anchor_raises = _raises_of(anchor_record)
+    cur_raises = _raises_of(cur_record)
+    by_canon: dict[str, dict] = {}
+    for record in anchor_raises + base_raises + cur_raises:
+        if isinstance(record, dict):
+            by_canon.setdefault(_canon(record), record)
+    anchor_count = Counter(_canon(r) for r in anchor_raises)
+    cur_count = Counter(_canon(r) for r in cur_raises)
+    for canon in (anchor_count - cur_count).elements():
+        record = by_canon.get(canon) or {}
+        problems.append(
+            f"{rel}: the raise record ({path} "
+            f"{record.get('from')} -> {record.get('to')}) stood at "
+            f"the merge base of this change and {ref} and was "
+            "edited or removed — raise records are append-only "
+            "while their entry stands; land a correction as a "
+            "new record"
+        )
+    base_count = Counter(_canon(r) for r in base_raises)
+    remaining = Counter(base_count)
+    added: list = []
+    for record in cur_raises:
+        canon = _canon(record)
+        if remaining[canon] > 0:
+            remaining[canon] -= 1
+        else:
+            added.append(record)
+    waypoints: set = {base_bytes, anchor_bytes}
+    for record in base_raises + anchor_raises:
+        if isinstance(record, dict):
+            waypoints.add(record.get("from"))
+            waypoints.add(record.get("to"))
+    expected = None
+    covered = True
+    for index, record in enumerate(added):
+        why = _size_raise_record_problem(record)
+        if why:
+            problems.append(
+                f"{rel}: the raise record added for {path} in "
+                f"this change cannot stand: {why}"
+            )
+            covered = False
+            break
+        if index == 0:
+            if record.get("from") not in waypoints:
+                covered = False
+                break
+        elif record.get("from") != expected:
+            covered = False
+            break
+        expected = record.get("to")
+    if covered and expected != cur_bytes:
+        covered = False
+    if not covered:
+        frm_desc = (
+            "no entry" if base_bytes is None else f"{base_bytes} bytes"
+        )
+        problems.append(
+            f"{rel}: {path} rose from {frm_desc} to {cur_bytes} "
+            f"bytes since {ref} with no raise record covering "
+            "the move — record it in the same change (re-save "
+            "with --allow-raise \"<reason>\" --raise-issue "
+            "#<issue>), or bring the file down instead"
+        )
+    return problems
+
+
 def baseline_base_problems(root: Path, rel: str, ref: str) -> list[str]:
     """The base check (issue #472): the standing size baseline
     at rel judged against its version at the git ref — the
@@ -1645,6 +1741,32 @@ def baseline_base_problems(root: Path, rel: str, ref: str) -> list[str]:
 # the base) is judged against its own record, as the base
 # check rules an introduction: the file itself is the record,
 # and its entries are the change's claims entire.
+#
+# The claim judgement is scoped to the change's own moves
+# (issue #1243): the base ref moves while a change stands
+# open, and two legs of the strict per-entry rule taxed the
+# claim for the base's own declared movement — the chain had
+# to start at the base's value as it stands when the check
+# runs, so a sibling landing's banked raise broke an honest
+# claim's chain; and the append-only leg taxed the claim for
+# records the base gained after the claim was written. The
+# scoped rule (_claimed_entry_problems): a claim's added
+# records cover their move where they chain continuously
+# from any waypoint of the base entry's own recorded history
+# (its standing value, or any from/to its records name) to
+# the claimed value, and the append-only leg judges the
+# claim against the records that stood at the merge base of
+# the change and the ref — records the base gained after the
+# merge base are the landing's, not the claim's, while a
+# record that stood at the merge base and is missing from
+# the claim remains the pardon problem. Where no merge base
+# can be read, the strict rule stands as it was. The standing
+# base check (--baseline-base) is untouched: there the two
+# files are one branch's own history, and both legs are the
+# pardon catch they were built as. Nothing the scoping
+# stands down is lost — the landing derivation re-derives
+# the baseline from the landed tree against the union of
+# claims, on the tree that actually lands.
 
 
 def _records_from_text(
@@ -1785,11 +1907,25 @@ def _baseline_records_at_ref(
     return (sizes, dupe_records, components), ""
 
 
+def _merge_base_ref(root: Path, ref: str) -> str | None:
+    """The merge base of HEAD and ref in root's git, as a
+    commit sha — None where git cannot be run or the two
+    share no ancestor. The change judgement's scoping anchor
+    (issue #1243): what stood where the change diverged."""
+    code, out = _git_lines(root, ["merge-base", "HEAD", ref])
+    if code != 0:
+        return None
+    lines = out.strip().splitlines()
+    sha = lines[0].strip() if lines else ""
+    return sha or None
+
+
 def _claimed_size_map(
     rel: str,
     ref: str,
     base_records: dict[str, dict],
     claim_records: dict[str, dict],
+    anchor_records: dict[str, dict] | None = None,
 ) -> tuple[dict[str, int], list[str]]:
     """({name: bytes}, problems) — the base's recorded sizes
     for one record kind (files, or the component tier's
@@ -1798,7 +1934,13 @@ def _claimed_size_map(
     check's per-entry one (_entry_base_problems): records
     chaining from the base value to the claimed value, the
     history append-only. A claim the records do not cover
-    stands as the pawl's problems and raises nothing."""
+    stands as the pawl's problems and raises nothing.
+
+    With anchor_records standing (the baseline's records at
+    the change's merge base, issue #1243), the scoped rule
+    (_claimed_entry_problems) judges instead: the claim is
+    taxed for its own moves, not for the base's declared
+    movement after the merge base."""
     effective: dict[str, int] = {}
     for name, record in base_records.items():
         size = _recorded_size(record)
@@ -1812,15 +1954,29 @@ def _claimed_size_map(
         base_size = effective.get(name)
         if base_size is not None and claim <= base_size:
             continue
-        entry_problems = _entry_base_problems(
-            rel,
-            ref,
-            name,
-            base_size,
-            claim,
-            base_records.get(name) or {},
-            claim_records[name],
-        )
+        if anchor_records is None:
+            entry_problems = _entry_base_problems(
+                rel,
+                ref,
+                name,
+                base_size,
+                claim,
+                base_records.get(name) or {},
+                claim_records[name],
+            )
+        else:
+            anchor_record = anchor_records.get(name) or {}
+            entry_problems = _claimed_entry_problems(
+                rel,
+                ref,
+                name,
+                base_size,
+                claim,
+                base_records.get(name) or {},
+                claim_records[name],
+                _recorded_size(anchor_record),
+                anchor_record,
+            )
         if entry_problems:
             problems += entry_problems
         else:
@@ -1866,6 +2022,7 @@ def _dupe_claim_problems(
     cur_paths: list[str],
     base_record: dict,
     cur_record: dict,
+    anchor_record: dict | None = None,
 ) -> list[str]:
     """The base check's verdict on one dupe entry's claim (see
     _entry_base_problems, whose rules these are, for paths):
@@ -1873,26 +2030,45 @@ def _dupe_claim_problems(
     the move between the base's recorded paths and the claimed
     ones — append-only history, and added records chaining
     from the base's paths to the claimed paths, each with its
-    reason stated and its issue named."""
+    reason stated and its issue named.
+
+    With an anchor record standing (the entry's record at the
+    change's merge base, issue #1243), the size rule's scoping
+    applies in path form: the append-only leg judges the claim
+    against the merge base's records, and the chain may start
+    at any waypoint path-set the entry's standing records
+    name, provided it chains continuously to the claim."""
     problems: list[str] = []
     base_raises = _raises_of(base_record)
     cur_raises = _raises_of(cur_record)
+    scoped = anchor_record is not None
+    anchor_raises = _raises_of(anchor_record) if scoped else []
     by_canon: dict[str, dict] = {}
-    for record in base_raises + cur_raises:
+    for record in anchor_raises + base_raises + cur_raises:
         if isinstance(record, dict):
             by_canon.setdefault(_canon(record), record)
     base_count = Counter(_canon(r) for r in base_raises)
     cur_count = Counter(_canon(r) for r in cur_raises)
-    for canon in (base_count - cur_count).elements():
+    removed_count = (
+        Counter(_canon(r) for r in anchor_raises)
+        if scoped
+        else base_count
+    )
+    for canon in (removed_count - cur_count).elements():
         record = by_canon.get(canon) or {}
         frm = record.get("from")
         frm_desc = " | ".join(frm) if isinstance(frm, list) else "no entry"
         to = record.get("to")
         to_desc = " | ".join(to) if isinstance(to, list) else "?"
+        stood_at = (
+            f"the merge base of this change and {ref}"
+            if scoped
+            else ref
+        )
         problems.append(
             f"{rel}: the raise record ({name} "
             f"{frm_desc} -> {to_desc}) stood at "
-            f"{ref} and was edited or removed — raise records are "
+            f"{stood_at} and was edited or removed — raise records are "
             "append-only while their entry stands; land a "
             "correction as a new record"
         )
@@ -1904,9 +2080,21 @@ def _dupe_claim_problems(
             remaining[canon] -= 1
         else:
             added.append(record)
+
+    def _path_key(paths) -> tuple | None:
+        return tuple(sorted(paths)) if isinstance(paths, list) else None
+
+    waypoints: set = set()
+    if scoped:
+        waypoints.add(_path_key(base_paths))
+        waypoints.add(_path_key(_recorded_paths(anchor_record or {})))
+        for record in base_raises + anchor_raises:
+            if isinstance(record, dict):
+                waypoints.add(_path_key(record.get("from")))
+                waypoints.add(_path_key(record.get("to")))
     expected = base_paths
     covered = True
-    for record in added:
+    for index, record in enumerate(added):
         why = _dupe_raise_record_problem(record)
         if why:
             problems.append(
@@ -1915,9 +2103,12 @@ def _dupe_claim_problems(
             )
             covered = False
             break
-        frm = record.get("from")
-        frm_list = sorted(frm) if isinstance(frm, list) else None
-        if frm_list != (sorted(expected) if expected is not None else None):
+        frm_list = _path_key(record.get("from"))
+        if index == 0 and scoped:
+            if frm_list not in waypoints:
+                covered = False
+                break
+        elif frm_list != _path_key(expected):
             covered = False
             break
         expected = sorted(record.get("to") or [])
@@ -1973,6 +2164,30 @@ def change_baseline(
     base, problem = _baseline_records_at_ref(root, rel, ref, dupes=dupes)
     if problem:
         return "", None, None, None, [], problem
+    # The scoping anchor (issue #1243): the baseline's records
+    # at the merge base of HEAD and the ref, read where a merge
+    # base can be read at all. An anchor that cannot be read
+    # (no merge base, an unparseable baseline standing there)
+    # leaves the claim judgement in its strict form — the
+    # scoping engages only on a read anchor, never on a guess.
+    anchor_sizes: dict[str, dict] | None = None
+    anchor_dupes: dict[str, dict] | None = None
+    anchor_components: dict[str, dict] | None = None
+    if base is not None:
+        merge_base = _merge_base_ref(root, ref)
+        if merge_base is not None:
+            anchor, anchor_problem = _baseline_records_at_ref(
+                root, rel, merge_base, dupes=dupes
+            )
+            if not anchor_problem:
+                if anchor is None:
+                    anchor_sizes, anchor_dupes, anchor_components = (
+                        {},
+                        {},
+                        {},
+                    )
+                else:
+                    anchor_sizes, anchor_dupes, anchor_components = anchor
     claim_sizes, claim_dupes, claim_components = _prior_baseline_entries(
         root, rel
     )
@@ -2028,11 +2243,11 @@ def change_baseline(
             "",
         )
     sizes, problems = _claimed_size_map(
-        rel, ref, base_sizes, claim_sizes
+        rel, ref, base_sizes, claim_sizes, anchor_sizes
     )
     if components:
         component_map, component_problems = _claimed_size_map(
-            rel, ref, base_components, claim_components
+            rel, ref, base_components, claim_components, anchor_components
         )
         problems += component_problems
     else:
@@ -2059,6 +2274,9 @@ def change_baseline(
                 cur_paths,
                 base_dupes.get(name) or {},
                 claim_dupes[name],
+                (anchor_dupes or {}).get(name)
+                if anchor_dupes is not None
+                else None,
             )
             if claim_problems:
                 problems += claim_problems
