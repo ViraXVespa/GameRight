@@ -39,6 +39,18 @@ unreadable declaration is a problem to name, never a silent fall
 back. Migration keeps existing pools' names (the chain starts
 from a pooled pool's derived version — see ``chain_head``).
 
+The scheme's other per-repo declaration stands beside it:
+``changelog/entries`` (issue #1216) records whether the tree
+requires an entry of every change — ``entries: on``, the standing
+form, or ``entries: off``, the recorded choice of a tree whose
+changes carry no entries, under which the change check idles its
+entry requirement. No declaration means on, so a tree stands in
+the standing form until it records the other choice. The file is
+its own (never a second line in ``changelog/mode``, which every
+standing reader of the scheme reads whole); the grammar and the
+discipline are the mode declaration's — an unreadable declaration
+is a problem to name, never a silent fall back to either state.
+
 A derivation reads one pool, and a pool read from one tree
 cannot see entries standing on other in-flight branches: under
 the sequential mode those entries renumber the chain when they
@@ -415,3 +427,65 @@ def read_mode(changelog_dir: Path) -> tuple[str, str | None]:
         return parse_mode_declaration(text), None
     except EntryError as exc:
         return DEFAULT_MODE, str(exc)
+
+
+# --- the entries requirement (issue #1216) ------------------------------
+
+ENTRIES_NAME = "entries"  # the declaration file, in the changelog folder
+ENTRIES_VALUES = ("on", "off")
+DEFAULT_ENTRIES = "on"
+_ENTRIES_SHAPE = "'entries: on' or 'entries: off'"
+
+
+def parse_entries_declaration(text: str) -> str:
+    """The entries requirement a ``changelog/entries`` declaration
+    names, in the mode declaration's grammar: ``key: value`` lines,
+    blank lines and ``#`` comments free, exactly one line declaring
+    ``entries``. Anything else raises EntryError — an unreadable
+    declaration refuses plainly, never idles or enforces silently."""
+    declared: str | None = None
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        key, sep, value = line.partition(":")
+        if not sep or key.strip() != "entries":
+            raise EntryError(
+                f"changelog/entries: cannot read the line {line!r} — the "
+                f"file holds one declaration line, {_ENTRIES_SHAPE}"
+            )
+        if declared is not None:
+            raise EntryError("changelog/entries declares the requirement twice")
+        declared = value.strip()
+    if declared is None:
+        raise EntryError(
+            f"changelog/entries declares no requirement: it must hold "
+            f"{_ENTRIES_SHAPE}"
+        )
+    if declared not in ENTRIES_VALUES:
+        raise EntryError(
+            f"changelog/entries: the requirement must be 'on' or "
+            f"'off', not {declared!r}"
+        )
+    return declared
+
+
+def read_entries_toggle(changelog_dir: Path) -> tuple[bool, str | None]:
+    """Whether the changelog folder's declaration requires an
+    entry of every change, as (required, problem): no declaration
+    file means required, no problem — the standing form is the
+    default a tree stands in until it records the other choice;
+    a file present but unreadable or malformed comes back as a
+    problem string with the requirement standing, so callers
+    surface it instead of idling the gate on a broken read."""
+    path = changelog_dir / ENTRIES_NAME
+    if not path.is_file():
+        return True, None
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return True, f"changelog/entries is not readable: {exc}"
+    try:
+        return parse_entries_declaration(text) == DEFAULT_ENTRIES, None
+    except EntryError as exc:
+        return True, str(exc)

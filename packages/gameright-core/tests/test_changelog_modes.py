@@ -69,6 +69,59 @@ class DeclarationTests(unittest.TestCase):
                 self.assertIn("changelog/mode", problem)
 
 
+class EntriesDeclarationTests(unittest.TestCase):
+    """Issue #1216: the entries requirement's declaration —
+    ``changelog/entries``, the mode declaration's grammar and
+    discipline, read by ``read_entries_toggle``. Absence stands
+    on; a malformed file is a problem with the requirement
+    standing, never a silent fall back to either state."""
+
+    def _read(self, root: Path, text: str | None):
+        if text is not None:
+            (root / "changelog" / "entries").write_text(text, encoding="utf-8")
+        return cl.read_entries_toggle(root / "changelog")
+
+    def test_absent_declaration_stands_on(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp))
+            self.assertEqual(self._read(root, None), (True, None))
+
+    def test_on_and_off_declarations_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp))
+            self.assertEqual(self._read(root, "entries: on\n"), (True, None))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp))
+            self.assertEqual(
+                self._read(root, "# our choice\n\nentries: off\n"),
+                (False, None),
+            )
+
+    def test_malformed_declarations_are_problems_with_the_requirement_on(self):
+        for text in (
+            "entries: sideways\n",
+            "off\n",
+            "",
+            "entries: off\nentries: off\n",
+            "mode: pooled\n",
+        ):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = make_repo(Path(tmp))
+                required, problem = self._read(root, text)
+                self.assertTrue(required, text)
+                self.assertIsNotNone(problem, text)
+                self.assertIn("changelog/entries", problem)
+
+    def test_the_toggle_leaves_the_mode_declaration_alone(self):
+        # The two declarations are separate files: a tree may
+        # stand pooled and off at once, each read by its own
+        # reader, neither file's grammar carrying the other.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), mode="mode: pooled\n")
+            self.assertEqual(self._read(root, "entries: off\n"), (False, None))
+            self.assertEqual(cl.read_mode(root / "changelog"), ("pooled", None))
+
+
 class DerivationTests(unittest.TestCase):
     def test_pooled_takes_the_largest_bump(self):
         pool = [entry("0.1.1-a.md", PATCH), entry("0.2.0-b.md", MINOR)]

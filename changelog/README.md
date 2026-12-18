@@ -145,6 +145,33 @@ repo that starts chaining sequentially chains from that version —
 the first sequential entry raises it by its bump, and later
 entries chain from there.
 
+### The entries requirement
+
+A second declaration file stands beside the mode's, in the same
+folder and the same grammar: `changelog/entries` records whether
+the scheme requires an entry of every change in this repo
+(issue #1216):
+
+```
+entries: on
+```
+
+`on` is the standing form — a change set without its entry is
+refused, as above. `off` is a tree's recorded choice that its
+changes carry no entries: the change check reads the declaration
+at run time and idles its entry requirement there — no entry is
+required, and none of entry mode's own refusals (the missing
+entry, the count, the label judgments) is raised. The toggle
+governs that requirement only: the fragment grammar and the
+assembly are untouched, the local landed-tree check judges the
+tree as it always has, and a deliberate changelog act — a
+release, a pool assignment — judges as itself in either state.
+No file means `on`: every existing tree keeps today's behavior
+until it records the other choice. A declaration that cannot be
+read is a problem wherever the requirement is consulted — never
+a silent fall back to either state, for the same reason as the
+mode's.
+
 ## The version is named, not derived
 
 The releaser names the version (Vira's ruling, 2026-12-18 —
@@ -323,7 +350,17 @@ an entry's version is the one it declares for itself (its `reset:`
 target if it carries one, else its filename's label). A restart is
 the exception: it redraws the version line, so no label reads as
 "later" across it, and a restart release still consumes the whole
-pool.
+pool. A named release — a `reset:` naming a version at or above
+the standing base, the form a releaser-named version takes —
+steps the line forward without redrawing it, and there the
+pending entries partition by their `ship:` flag (issue #1212):
+an entry carrying `ship: no` is **held** — the release does not
+take it, the check names it as held rather than pending, and it
+stands in the pool under its flag until the release it belongs to
+takes it — while an unshipped `ship: yes` entry still blocks.
+The held partition lives in that branch alone: under a derived
+release the scoping above judges `ship: no` leftovers like any
+other, and across a restart the whole-pool rule stands.
 
 When a release PR merges, CI places the `v<version>` tag on the merge
 commit and reports whether the release contains any `ship: yes`

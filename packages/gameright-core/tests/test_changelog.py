@@ -764,6 +764,178 @@ class CheckChangesetTests(unittest.TestCase):
         self.assertEqual(verdict.mode, "invalid")
 
 
+ENTRY_NAMED_RESET = (
+    "bump: minor\nship: yes\nkind: changed\nreset: 0.3.5\n\n"
+    "The releaser names 0.3.5.\n"
+)
+
+
+def named_release_changeset(**overrides) -> cl.ChangeSet:
+    """The named-release shape (issue #1212): a release whose
+    consumed entries carry a ``reset:`` declaration naming a
+    version above the base — the standing mechanism by which a
+    releaser-named version (issue #1192) reaches the check."""
+    cs = changeset(
+        base=cl.Version(0, 3, 4),
+        base_versions=[cl.Version(0, 3, 4), cl.Version(0, 3, 3)],
+        derivation="pooled",
+        removed=[entry("0.3.5-named-release.md", ENTRY_NAMED_RESET)],
+        changelog_changed=True,
+        new_versions=[cl.Version(0, 3, 5), cl.Version(0, 3, 4)],
+        version_file=cl.Version(0, 3, 5),
+    )
+    for key, value in overrides.items():
+        setattr(cs, key, value)
+    return cs
+
+
+class NamedReleaseHeldTests(unittest.TestCase):
+    """Issue #1212: under a named release (a reset at or above
+    the base), a leftover carrying ``ship: no`` is held — excluded
+    from the no-pending rule and named as held — while an
+    unshipped ``ship: yes`` leftover still blocks. The exclusion
+    is scoped to this branch: the two tests after the pair pin
+    the standing rules it does not reach."""
+
+    def test_named_release_leaves_a_ship_no_entry_held(self):
+        held = entry("0.3.5-held.md", ENTRY_PATCH_QUIET)
+        verdict = cl.check_changeset(named_release_changeset(pending=[held]))
+        self.assertTrue(verdict.ok, verdict.problems)
+        self.assertEqual(verdict.mode, "release")
+        self.assertEqual(verdict.held, 1)
+        self.assertEqual(verdict.held_names, ["0.3.5-held.md"])
+        self.assertEqual(verdict.tolerated, 0)
+
+    def test_named_release_still_refuses_an_unshipped_ship_yes_entry(self):
+        leftover = entry("0.3.5-other.md", ENTRY_MINOR_SHIP)
+        verdict = cl.check_changeset(
+            named_release_changeset(pending=[leftover])
+        )
+        self.assertFalse(verdict.ok)
+        self.assertTrue(
+            any(
+                "leaves no entries pending" in p and "0.3.5-other.md" in p
+                for p in verdict.problems
+            ),
+            verdict.problems,
+        )
+        self.assertEqual(verdict.held, 0)
+
+    def test_named_release_names_both_halves_at_once(self):
+        held = entry("0.3.5-held.md", ENTRY_PATCH_QUIET)
+        leftover = entry("0.3.5-other.md", ENTRY_MINOR_SHIP)
+        verdict = cl.check_changeset(
+            named_release_changeset(pending=[held, leftover])
+        )
+        self.assertFalse(verdict.ok)
+        self.assertEqual(verdict.held_names, ["0.3.5-held.md"])
+        self.assertTrue(
+            any(
+                "leaves no entries pending" in p
+                and "0.3.5-other.md" in p
+                and "0.3.5-held.md" not in p
+                for p in verdict.problems
+            ),
+            verdict.problems,
+        )
+
+    def test_a_true_restart_still_consumes_a_ship_no_leftover(self):
+        # The scoping's edge, pinned: a reset below the base
+        # redraws the line, and the whole-pool rule stands for a
+        # ship: no leftover there — it is not held.
+        consumed = entry("0.1.0-gameright-rename.md", ENTRY_RESET)
+        leftover = entry("0.2.2-next.md", ENTRY_PATCH_QUIET)
+        verdict = cl.check_changeset(
+            changeset(
+                base=cl.Version(0, 2, 0),
+                base_versions=[cl.Version(0, 2, 0), cl.Version(0, 1, 0)],
+                removed=[consumed],
+                pending=[leftover],
+                changelog_changed=True,
+                new_versions=[
+                    cl.Version(0, 1, 0),
+                    cl.Version(0, 2, 0),
+                    cl.Version(0, 1, 0),
+                ],
+                version_file=cl.Version(0, 1, 0),
+            )
+        )
+        self.assertFalse(verdict.ok)
+        self.assertEqual(verdict.held, 0)
+        self.assertTrue(
+            any(
+                "leaves no entries pending" in p and "0.2.2-next.md" in p
+                for p in verdict.problems
+            ),
+            verdict.problems,
+        )
+
+    def test_a_derived_release_still_refuses_a_ship_no_leftover(self):
+        # The other edge: no reset declared, so issue #152's
+        # scoping judges — a ship: no entry deriving the release's
+        # own version blocks as it always has; it is not held.
+        consumed = entry("0.2.0-a.md", ENTRY_MINOR_SHIP)
+        leftover = entry("0.2.0-b.md", ENTRY_PATCH_QUIET)
+        verdict = cl.check_changeset(
+            changeset(
+                derivation="pooled",
+                removed=[consumed],
+                pending=[leftover],
+                changelog_changed=True,
+                new_versions=[cl.Version(0, 2, 0), cl.Version(0, 1, 0)],
+                version_file=cl.Version(0, 2, 0),
+            )
+        )
+        self.assertFalse(verdict.ok)
+        self.assertEqual(verdict.held, 0)
+
+
+class EntriesToggleCheckTests(unittest.TestCase):
+    """Issue #1216: the tree's recorded entries requirement,
+    judged at the check. On (the default) the standing refusal
+    stands; off, entry mode raises none of its own problems —
+    while a deliberate changelog act still judges as itself."""
+
+    def test_no_entry_is_refused_while_the_requirement_stands_on(self):
+        verdict = cl.check_changeset(changeset())
+        self.assertFalse(verdict.ok)
+        self.assertTrue(
+            any("no changelog entry" in p for p in verdict.problems),
+            verdict.problems,
+        )
+
+    def test_no_entry_passes_when_the_tree_stands_off(self):
+        verdict = cl.check_changeset(changeset(entries_required=False))
+        self.assertTrue(verdict.ok, verdict.problems)
+        self.assertEqual(verdict.mode, "entry")
+
+    def test_two_entries_pass_when_the_tree_stands_off(self):
+        # The counting idles with the requirement: a change
+        # carrying entries in an off tree is not refused for
+        # carrying them.
+        first = entry("0.1.1-a.md", ENTRY_PATCH_QUIET)
+        second = entry("0.1.2-b.md", ENTRY_PATCH_QUIET)
+        verdict = cl.check_changeset(
+            changeset(
+                entries_required=False,
+                touched=[first, second],
+                added_names={first.name, second.name},
+                pending=[first, second],
+            )
+        )
+        self.assertTrue(verdict.ok, verdict.problems)
+
+    def test_a_release_still_judges_as_itself_when_the_tree_stands_off(self):
+        leftover = entry("0.3.5-other.md", ENTRY_MINOR_SHIP)
+        verdict = cl.check_changeset(
+            named_release_changeset(
+                entries_required=False, pending=[leftover]
+            )
+        )
+        self.assertFalse(verdict.ok)
+        self.assertEqual(verdict.mode, "release")
+
+
 class AssembleTests(unittest.TestCase):
     def test_assemble_writes_section_deletes_entries_stamps_versions(self):
         with tempfile.TemporaryDirectory() as tmp:
