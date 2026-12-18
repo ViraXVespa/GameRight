@@ -9,12 +9,14 @@ it: a journal offers ``append``, ``read``, ``tail``, ``count`` and
 
 Every row carries a chain hash over the previous row's chain and
 its own canonical envelope, so a shortened, reordered or edited
-history fails ``verify`` instead of passing quietly. Two stores
-implement the interface — SQLite and JSONL — because §13 item 1
-(the journal store settlement) was decided by measuring both; the
-measurement and the decision are recorded in this package's README.
-The router and the publish endpoint program against the interface,
-never against a store.
+history fails ``verify`` instead of passing quietly. Three stores
+implement the interface: SQLite and JSONL — the §13 item 1 pair,
+settled by measuring both, the measurement and the decision
+recorded in this package's README — and Postgres (GR #1091), the
+optional server backend, whose appends NOTIFY so consumers LISTEN
+instead of polling. SQLite stands as the default. The router and
+the publish endpoint program against the interface, never
+against a store.
 
 Publish-endpoint authentication (§13 item 1, second half) is the
 ``TokenStore`` below: one bearer token per agent (per ingress),
@@ -243,9 +245,16 @@ class SqliteJournal:
 
 
 def open_journal(path: str | Path):
-    """Open the journal at ``path``: SQLite for ``.db``/``.sqlite``
-    paths, JSONL otherwise. The store is the deployment's declared
+    """Open the journal the deployment declares: a ``postgres://``
+    or ``postgresql://`` DSN opens the Postgres backend (GR #1091);
+    a ``.db``/``.sqlite`` path the settled SQLite store; any other
+    path the JSONL store. The store is the deployment's declared
     choice (§13 item 1); the interface is identical either way."""
+    target = str(path)
+    if target.startswith(("postgres://", "postgresql://")):
+        from .journal_postgres import PostgresJournal
+
+        return PostgresJournal(target)
     p = Path(path)
     if p.suffix in (".db", ".sqlite", ".sqlite3"):
         return SqliteJournal(p)

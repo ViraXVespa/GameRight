@@ -63,6 +63,8 @@ def setup_cmd(ctx) -> tuple[str, dict]:
         host=getattr(ctx.args, "host", None) or "127.0.0.1",
         display_tz=getattr(ctx.args, "tz", None) or "UTC",
         flag_receiver=getattr(ctx.args, "flag_receiver", None) or "flag-desk",
+        journal_backend=getattr(ctx.args, "journal_backend", None) or "sqlite",
+        journal_dsn=getattr(ctx.args, "journal_dsn", None) or "",
     )
     return _emit(ctx, found)
 

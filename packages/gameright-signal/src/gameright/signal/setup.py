@@ -6,9 +6,11 @@ house knowledge, no chat context. `gameright signal setup` performs
 the whole stand-up:
 
 1. lays down a deployment directory: the journal (SQLite, the
-   settled store), the token file, the signal inbox, and a
-   `deployment.json` carrying the deployment's own configuration
-   (repos watched, endpoint host/port, the webhook secret);
+   settled store — or Postgres, the optional server backend of
+   GR #1091, where the deployment declares it), the token file,
+   the signal inbox, and a `deployment.json` carrying the
+   deployment's own configuration (repos watched, endpoint
+   host/port, the webhook secret, the journal's denomination);
 2. issues the first per-agent publish tokens — shown once, in this
    command's output, and stored only as hashes;
 3. generates the deployment's webhook secret;
@@ -26,23 +28,48 @@ output names the exact URL, secret and event set to register).
 from __future__ import annotations
 
 import json
+import os
 import secrets
 import time
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 from gameright.core.found import Found
 
 from .envelope import configure_display_tz, make_event
-from .journal import SqliteJournal
+from .journal import open_journal
 from .tokens import TokenStore
+
+#: The environment variable a deployment may name its Postgres
+#: DSN through, so the value need not ride a command line
+#: (GR #1091). Setup reads it only when no --journal-dsn is given.
+DSN_ENV = "GAMERIGHT_JOURNAL_DSN"
+
+
+def mask_dsn(dsn: str) -> str:
+    """A DSN with its password removed, for display: the host and
+    database a reader needs, never the credential."""
+    parts = urlsplit(dsn)
+    netloc = parts.hostname or ""
+    if parts.username:
+        netloc = f"{parts.username}@{netloc}"
+    if parts.port:
+        netloc = f"{netloc}:{parts.port}"
+    return urlunsplit((parts.scheme, netloc, parts.path, "", ""))
 
 SETUP_STEPS = [
     "1. Lay down a deployment:\n"
     "     gameright signal setup --root <deployment-dir> --repos owner/repo[,owner/repo...]\n"
     "       [--agents orchestrator,worker-a] [--port 8790] [--tz America/Chicago]\n"
+    "       [--journal-backend postgres --journal-dsn postgres://...]\n"
     "   Writes the journal, the token file (hashes only), the command inbox and\n"
     "   deployment.json; prints each agent's publish token ONCE; and verifies the\n"
     "   journal against itself (a deployment.started event, read back, chain checked).\n"
+    "   The journal store is SQLite unless the deployment declares Postgres\n"
+    "   (--journal-backend postgres, the optional server backend of issue #1091;\n"
+    "   its DSN from --journal-dsn or the GAMERIGHT_JOURNAL_DSN environment\n"
+    "   variable — written to deployment.json like the webhook secret, and\n"
+    "   never printed; needs the package's postgres extra installed).\n"
     "   deployment.json also carries the deployment's own declarations: display_tz\n"
     "   (the timezone signal times render in; UTC until declared) and flag_receiver\n"
     "   (the desk flag signals route to; the role name flag-desk until the\n"
@@ -107,6 +134,8 @@ def run_setup(
     host: str = "127.0.0.1",
     display_tz: str = "UTC",
     flag_receiver: str = "flag-desk",
+    journal_backend: str = "sqlite",
+    journal_dsn: str = "",
 ) -> Found:
     base = Path(root)
     base.mkdir(parents=True, exist_ok=True)
@@ -120,6 +149,24 @@ def run_setup(
         lines.append(f"A deployment already stands at {base} — setup is not re-run over it.")
         return Found(lines=lines, status="FAIL", fields={"ok": False, "reason": "deployment exists"})
 
+    # The journal's denomination (GR #1091): SQLite stands as the
+    # default; Postgres is the deployment's declared opt-in, its
+    # DSN named on the command line or through the environment,
+    # and carried in deployment.json like the webhook secret —
+    # the deployment's own secret-keeping, never printed here.
+    backend = (journal_backend or "sqlite").strip().lower()
+    if backend not in ("sqlite", "postgres"):
+        lines.append(f"Unknown journal backend {journal_backend!r} — sqlite or postgres.")
+        return Found(lines=lines, status="FAIL", fields={"ok": False, "reason": "unknown journal backend"})
+    dsn = journal_dsn or os.environ.get(DSN_ENV, "")
+    if backend == "postgres" and not dsn:
+        lines.append(
+            "The postgres journal backend needs its DSN: --journal-dsn, or the "
+            f"{DSN_ENV} environment variable."
+        )
+        return Found(lines=lines, status="FAIL", fields={"ok": False, "reason": "postgres backend without a DSN"})
+    journal_ref: str = dsn if backend == "postgres" else str(journal_path)
+
     tokens = TokenStore(tokens_path)
     issued: dict[str, str] = {}
     for agent in agents or ["orchestrator"]:
@@ -127,7 +174,7 @@ def run_setup(
 
     webhook_secret = secrets.token_urlsafe(32)
     config = {
-        "journal": str(journal_path),
+        "journal": journal_ref,
         "tokens": str(tokens_path),
         "inbox": str(inbox_path),
         "repos": repos,
@@ -150,7 +197,7 @@ def run_setup(
     }
     config_path.write_text(json.dumps(config, indent=2, sort_keys=True), encoding="utf-8")
 
-    journal = SqliteJournal(journal_path)
+    journal = open_journal(journal_ref)
     event = make_event(
         "deployment.started", occurred_at=time.time(), observed_at=time.time(),
         provenance="reported", source_key=f"deployment:{base.name}:started",
@@ -165,7 +212,10 @@ def run_setup(
     proven = len(read.events) == 1 and read.events[0][1].event_id == event.event_id and verdict.ok
 
     lines.append(f"Deployment laid down at {base}:")
-    lines.append(f"  journal:  {journal_path} (SQLite, append-only, hash-chained)")
+    if backend == "postgres":
+        lines.append(f"  journal:  {mask_dsn(dsn)} (Postgres, append-only, hash-chained, NOTIFY on append)")
+    else:
+        lines.append(f"  journal:  {journal_path} (SQLite, append-only, hash-chained)")
     lines.append(f"  tokens:   {tokens_path} (hashes only, mode 0600)")
     lines.append(f"  inbox:    {inbox_path}")
     lines.append(f"  config:   {config_path}")
@@ -182,7 +232,8 @@ def run_setup(
     return Found(
         lines=lines,
         status="PASS" if proven else "FAIL",
-        fields={"ok": proven, "seq": seq, "agents": sorted(issued), "root": str(base)},
+        fields={"ok": proven, "seq": seq, "agents": sorted(issued), "root": str(base),
+                "journal_backend": backend},
     )
 
 
