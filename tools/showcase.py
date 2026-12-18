@@ -903,10 +903,10 @@ body {
    selected monitor fills the panel and its chart carries
    labels and the scrub. The movement figures stand housed
    in the panel under the monitors (#1165's corrected form,
-   carried into the derivation), and the triggers view's
-   place stands last among the panel's sections (§6.6),
-   filled by its own act (#1173) — no placeholder stands
-   on the page for it in the meantime. */
+   carried into the derivation), and the triggers view
+   stands last among the panel's sections (§6.6; #1173) —
+   every named trigger in the chain with its last firing,
+   its cadence, and its state. */
 #monitorpanel {
   margin: 0 0 8px; border-radius: 10px; padding: 8px;
   background: linear-gradient(180deg,
@@ -946,6 +946,30 @@ body {
   border-radius: 6px; padding: 2px 7px; font-size: 12px;
   white-space: nowrap; pointer-events: none; z-index: 3;
 }
+/* The triggers view (§6.6; #1173): a two-column grid of
+   trigger cards under a plain heading, last among the
+   panel's sections. A card names its trigger, its state,
+   its last firing with its time, its cadence, and — where
+   the census denominates one — its note. */
+.trigtitle { margin-top: 8px; font-size: 11px;
+  text-transform: uppercase; letter-spacing: .05em;
+  color: var(--muted); }
+.triggers { display: grid; grid-template-columns: 1fr 1fr;
+  gap: 6px; margin-top: 4px; }
+.trigger { min-width: 0; background: var(--card);
+  border: 1px solid var(--line); border-radius: 8px;
+  padding: 6px 8px; }
+.trigger .thead { display: flex; align-items: baseline;
+  gap: 6px; }
+.tname { font-size: 12px; font-weight: 600; }
+.tstate { margin-left: auto; font-size: 11px;
+  white-space: nowrap; color: var(--muted); }
+.tstate.ok { color: #43b581; }
+.tstate.stale { color: #e8a33d; }
+.tstate.refused, .tstate.failed { color: #f04747; }
+.tlast { font-size: 11px; margin-top: 2px; }
+.tdetail, .tcad, .tnote { font-size: 11px;
+  color: var(--muted); margin-top: 2px; }
 .strip { display: flex; gap: 6px; }
 .strip[hidden] { display: none; }
 /* The figures' row wraps at phone width: five tiles at a
@@ -2346,17 +2370,184 @@ window.addEventListener("popstate", () => {
   applyPanelState();
   if (lastFeed) render(lastFeed);
 });
-// The triggers view's place (§6.6): last among the panel's
-// sections, directly as the panel's order denominates it —
-// every signal trigger represented with its last firing,
-// its cadence, and its state, a firing, a silence, and a
-// failure three different visible states. The view and its
-// supply are GR #1173's own build, sequenced after this
-// one; this act carries the place and builds nothing into
-// it — no placeholder stands on the page for it in the
-// meantime (docs/signal.md states the denomination whole).
+// The triggers view (§6.6; GR #1173): last among the
+// panel's sections — every named trigger in the signaling
+// chain standing with its last firing, its cadence, and its
+// state, in plain words, so the Author can see every signal
+// as it happens and diagnose from the page. The census —
+// each trigger's identity, its journal presence, and its
+// gap — stands denominated in docs/signal.md and on #1173's
+// face; this table is its page form, in census order.
+//
+// A trigger's firing is a `trigger.fired` event in the
+// journal (the type normalized: "trigger fired") whose refs
+// carry the trigger's key and its outcome — delivered,
+// quiet, latched, refused, or failed, failures and refusals
+// included. Where a trigger's firing already stands in the
+// journal as its own events, the fold reads those instead:
+// the webhooks' payload deliveries (ingress github-webhook,
+// per repo — a receipt naming the repo speaks for that
+// repo's row, and a receipt naming no repo, an unverified
+// delivery's refusal, stands on every webhook row, the
+// latest state winning by time) and the emit route's
+// accepted emissions (the journal's reported-provenance
+// events). The view authors nothing: it folds the feed as
+// served, and a trigger with no firing in the feed's window
+// reads as never fired, not as absent. A cyclic trigger
+// traces at a coarser cadence than its cycle (the census's
+// denomination, so the journal carries traces, not floods);
+// its row reads stale when its last firing stands older
+// than its stated trace span, and a refused or failed
+// outcome stands as the row's state until a later firing
+// clears it.
+const TRIGGERS = [
+  { key: "webhook", repo: "GameRight", kind: "event",
+    name: "GitHub webhook — GameRight",
+    cadence: "fires on each delivery" },
+  { key: "webhook", repo: "DepthDriver", kind: "event",
+    name: "GitHub webhook — DepthDriver",
+    cadence: "fires on each delivery" },
+  { key: "webhook", repo: "WhatDwellsBelow", kind: "event",
+    name: "GitHub webhook — WhatDwellsBelow",
+    cadence: "fires on each delivery" },
+  { key: "queue-poller", kind: "cycle", staleAfter: 900,
+    name: "Queue poller",
+    cadence: "checks every 20 seconds; traces every 5 minutes" },
+  { key: "runtime-poller", kind: "cycle", staleAfter: 900,
+    name: "Runtime poller",
+    cadence: "checks every 5 seconds; traces every 5 minutes" },
+  { key: "script-reader", kind: "cycle", staleAfter: 900,
+    name: "Script reader",
+    cadence: "reads every 3 seconds; traces every 5 minutes" },
+  { key: "safety-pass", kind: "event",
+    name: "Safety pass",
+    cadence: "fires when a cycle holds a line back" },
+  { key: "activity-poller", kind: "cycle", staleAfter: 900,
+    name: "Activity poller",
+    cadence: "runs every 5 minutes" },
+  { key: "staffing-runner", kind: "cycle", staleAfter: 900,
+    name: "Staffing runner",
+    cadence: "checks every 5 minutes" },
+  { key: "staffing-listener", kind: "event",
+    name: "Staffing listener",
+    cadence: "wakes on each journal notice",
+    note: "stands with the Postgres switch (#1180): each " +
+      "notice wakes the staffing cycle, which fires under " +
+      "this key" },
+  { key: "emit-route", kind: "event",
+    name: "Emit route",
+    cadence: "fires on each emission and each refusal" },
+  { key: "board-reconciler", kind: "cycle", staleAfter: 3900,
+    name: "Board reconciler",
+    cadence: "checks every 30 minutes" },
+  { key: "warden", kind: "event",
+    name: "Warden",
+    cadence: "fires when it relaunches the reader" },
+  { key: "boot-recovery", kind: "event",
+    name: "Boot recovery",
+    cadence: "fires when it restores a link" },
+  { key: "router-timers", kind: "event",
+    name: "Router timers",
+    cadence: "their own stated cadences",
+    note: "built under #881 and run by nothing yet — the " +
+      "engine that runs them is #1204's build" },
+  { key: "postgres-notify", kind: "event",
+    name: "Postgres notices",
+    cadence: "on each journal entry",
+    note: "stands with the Postgres switch (#1180): under " +
+      "that backend every journal entry is a notice, and " +
+      "the switch's act records its firings under this key" },
+  { key: "router-listen", kind: "event",
+    name: "Board-event router",
+    cadence: "on each board event",
+    note: "lands with the board-event router (#1172)" }
+];
+// One trigger row's last firing, folded from the feed: the
+// latest of its firing events and, where the census names
+// one, its payload evidence (see the table's head comment).
+function triggerFiring(row, events, fired) {
+  let best = null;
+  const take = (at, outcome, detail) => {
+    if (at && (!best || at >= best.at)) {
+      best = { at, outcome, detail: detail || "" };
+    }
+  };
+  for (const f of fired) {
+    if (f.key !== row.key) continue;
+    if (row.repo) {
+      if (f.repo && shortRepo(f.repo) !== row.repo) continue;
+      if (!f.repo && f.outcome !== "refused" &&
+          f.outcome !== "failed") continue;
+    }
+    take(f.at, f.outcome, f.detail);
+  }
+  if (row.repo) {
+    for (const e of events) {
+      if (e.ingress === "github-webhook" &&
+          shortRepo(e.repo || "") === row.repo) {
+        take(tsMs(e.occurred_at), "delivered", "");
+      }
+    }
+  }
+  if (row.key === "emit-route") {
+    for (const e of events) {
+      if (e.provenance === "reported") {
+        take(tsMs(e.occurred_at), "delivered", "");
+      }
+    }
+  }
+  return best;
+}
+function triggerSection(row, events, fired, now) {
+  const sec = el("section", "trigger");
+  const f = triggerFiring(row, events, fired);
+  let state, cls;
+  if (!f) { state = "never fired"; cls = "never"; }
+  else if (f.outcome === "refused" || f.outcome === "failed") {
+    state = f.outcome; cls = f.outcome;
+  } else if (row.kind === "cycle" &&
+             now - f.at > row.staleAfter * 1000) {
+    state = "stale"; cls = "stale";
+  } else if (f.outcome === "quiet" || f.outcome === "latched") {
+    state = f.outcome; cls = "ok";
+  } else { state = "standing"; cls = "ok"; }
+  const head = el("div", "thead");
+  head.appendChild(el("span", "tname", row.name));
+  head.appendChild(el("span", "tstate " + cls, state));
+  sec.appendChild(head);
+  sec.appendChild(el("div", "tlast", f
+    ? "last firing " + ago(f.at, now) + " · " +
+      fmtDay.format(new Date(f.at))
+    : "no firing recorded"));
+  if (f && f.detail) {
+    sec.appendChild(el("div", "tdetail", f.detail));
+  }
+  sec.appendChild(el("div", "tcad", row.cadence));
+  if (row.note) sec.appendChild(el("div", "tnote", row.note));
+  return sec;
+}
 function renderTriggers(feed) {
-  document.getElementById("triggerslot").replaceChildren();
+  const slot = document.getElementById("triggerslot");
+  const events = (feed && feed.events) || [];
+  const now = tsMs(feed && feed.served_at) || Date.now();
+  const fired = [];
+  for (const e of events) {
+    if (normType(e.type) === "trigger fired" &&
+        e.refs && e.refs.trigger) {
+      fired.push({ key: e.refs.trigger, repo: e.repo || "",
+        at: tsMs(e.occurred_at),
+        outcome: e.refs.outcome || "delivered",
+        detail: e.refs.detail || "" });
+    }
+  }
+  const wrap = el("div", "triggerswrap");
+  wrap.appendChild(el("div", "trigtitle", "Triggers"));
+  const grid = el("div", "triggers");
+  for (const row of TRIGGERS) {
+    grid.appendChild(triggerSection(row, events, fired, now));
+  }
+  wrap.appendChild(grid);
+  slot.replaceChildren(wrap);
 }
 // The monitors' render: the bar's widgets, the panel's
 // sections and charts, and the movement figures housed in
