@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.4 · registry: 186 commands · sha256: 5d5bae91f6946df6c828b6c6dc0cca9dd5a47f2cda853487ab5ee0fb3f565ea4 -->
+<!-- producer: gameright 0.3.4 · registry: 187 commands · sha256: a2da56a773de800d45d0dbf9ec74c10fcfeacda61c535e19a79bb1e4b19aa2ee -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -190,6 +190,16 @@ RESULT INFO group=status</pre>
 <p>The friction scrape&#x27;s ledger: name the pool entries no scrape has dispositioned (--pool against --state&#x27;s consumed set), or record dispositions (--record, --run); consumption hides an entry from the other path. The append hook fires on the --fired set. Writes only on the acts.</p>
 <p class="label">What it produces</p>
 <p>The friction scrape&#x27;s shared ledger over the house pool: the entries no scrape has dispositioned (the pool&#x27;s entries against the state file&#x27;s consumed set, matched against the pool&#x27;s own headings), the append hook&#x27;s fire set beside them, and — on the consume act — dispositions recorded in the consumed set in its own form, validated before any write and never recorded twice, so the append trigger and the cadence backstop convert each entry exactly once.</p>
+<p class="label">Who it is for</p>
+<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-status-gate-check" data-command="status gate-check">
+<h3><code>gameright status gate-check</code></h3>
+<p>The dispatch-time consultation of the approval-gates registry (issue #1043): read the registry (--registry, the gates: path, or gates.md) fresh and judge one act, stated in denominated scope terms (--term, repeatable; --act names it for the record), against it. A standing gate whose Scope field&#x27;s terms meet the act&#x27;s blocks, named with its release condition; a gate whose coverage the terms cannot settle stands in the residue, named for a person&#x27;s call (INFO, state=residue — neither blocked nor cleared); a released gate over the act&#x27;s ground is named as a fact. An act stating no terms is refused, and an unread registry is unverified, never a clearance. The check releases nothing, edits nothing, and dispatches nothing. Reads only.</p>
+<p class="label">What it produces</p>
+<p>The dispatch-time consultation of the approval-gates registry (issue #1043): the registry (named by --registry, by design/status.yaml&#x27;s gates: path, or gates.md at the watching tree&#x27;s root) is read fresh and never edited, and one act — stated in denominated scope terms (--term, repeatable; --act names it for the record) — is judged against it. A gate denominates its scope with an optional Scope field on its entry, terms match exactly over their normalized forms, and the verdict is one of four states: blocked (a standing gate whose scope meets the act&#x27;s terms, named with its release condition; the run fails), clear (no standing gate covers and no residue stands; the dispatch proceeds), residue (no gate covers deterministically, but a candidate whose coverage the terms cannot settle — a gate carrying no Scope field, a covering gate carrying a cited Override, a gate whose state cannot be consulted, or a release cited by no event — stands named for a person&#x27;s call; INFO, neither blocked nor cleared), or unverified (the registry unread or parsed to no entries; never a clearance). A released gate over the act&#x27;s ground is named as a fact and blocks nothing, and an act stating no terms is refused. The check releases nothing, edits nothing, and dispatches nothing itself; it writes nothing and moves no watermark.</p>
 <p class="label">Who it is for</p>
 <p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
 <p class="label">Try it</p>

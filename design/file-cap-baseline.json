@@ -600,8 +600,20 @@
     ]
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/contract.py",
+    "bytes": 10123,
+    "raises": [
+      {
+        "from": null,
+        "to": 10123,
+        "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 125966,
+    "bytes": 128341,
     "raises": [
       {
         "from": 35011,
@@ -998,6 +1010,12 @@
         "to": 125966,
         "reason": "issue #1044: the sweep family's expectation checks, recomposed on the tree merged with current main (the #1042 and #1043 landings composed in): the sweepcheck core and sweepverify handlers, their command definitions and MCP classification, the specimen suite, and the docs/sweep.md section",
         "issue": "#1044"
+      },
+      {
+        "from": 125966,
+        "to": 128341,
+        "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
       }
     ]
   },
@@ -1207,7 +1225,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 41584,
+    "bytes": 41804,
     "raises": [
       {
         "from": 31698,
@@ -1556,6 +1574,18 @@
         "to": 41584,
         "reason": "issue #1044: the sweep family's expectation checks, recomposed on the tree merged with current main (the #1042 and #1043 landings composed in): the sweepcheck core and sweepverify handlers, their command definitions and MCP classification, the specimen suite, and the docs/sweep.md section",
         "issue": "#1044"
+      },
+      {
+        "from": 41584,
+        "to": 41617,
+        "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
+      },
+      {
+        "from": 41617,
+        "to": 41804,
+        "reason": "the board-reconcile command surface: the MCP classification entry and the CLI dispatch specimen, composed over current main",
+        "issue": "#1140"
       }
     ]
   },
@@ -2122,8 +2152,28 @@
     ]
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/statusgatecheck.py",
+    "bytes": 20316,
+    "raises": [
+      {
+        "from": null,
+        "to": 20316,
+        "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/statusgates.py",
-    "bytes": 19976
+    "bytes": 20116,
+    "raises": [
+      {
+        "from": 19976,
+        "to": 20116,
+        "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusgauges.py",
@@ -2253,7 +2303,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 150413,
+    "bytes": 151048,
     "raises": [
       {
         "from": 98532,
@@ -2398,6 +2448,12 @@
         "to": 150413,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 150413,
+        "to": 151048,
+        "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
       }
     ]
   },
@@ -3171,7 +3227,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 18542,
+    "bytes": 18651,
     "raises": [
       {
         "from": 13633,
@@ -3250,6 +3306,12 @@
         "to": 18542,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 18542,
+        "to": 18651,
+        "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
       }
     ]
   },
@@ -3285,7 +3347,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14455,
+    "bytes": 14529,
     "raises": [
       {
         "from": 12127,
@@ -3520,6 +3582,12 @@
         "to": 14455,
         "reason": "issue #1044: the copied pins move for the two new sweep commands \u2014 the core-only command count and surface lists in test_cli and test_federation, and the sweep group's registered set in test_sweepapi",
         "issue": "#1044"
+      },
+      {
+        "from": 14455,
+        "to": 14529,
+        "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
       }
     ]
   },
@@ -4118,6 +4186,18 @@
     ]
   },
  {
+    "path": "packages/gameright-core/tests/test_statusclosure.py",
+    "bytes": 10014,
+    "raises": [
+      {
+        "from": null,
+        "to": 10014,
+        "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/tests/test_statusdecisions.py",
     "bytes": 21507,
     "raises": [
@@ -4154,6 +4234,18 @@
         "to": 13325,
         "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_statusgatecheck.py",
+    "bytes": 11121,
+    "raises": [
+      {
+        "from": null,
+        "to": 11121,
+        "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
       }
     ]
   },
@@ -4419,7 +4511,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statusscripture.py",
-    "bytes": 12542,
+    "bytes": 12636,
     "raises": [
       {
         "from": null,
@@ -4468,6 +4560,12 @@
         "to": 12542,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 12542,
+        "to": 12636,
+        "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
       }
     ]
   },
@@ -6745,7 +6843,7 @@
   },
  {
     "component": "core",
-    "bytes": 4733102,
+    "bytes": 4768442,
     "raises": [
       {
         "from": null,
@@ -7004,6 +7102,18 @@
         "to": 4733102,
         "reason": "issue #1044: the copied pins move for the two new sweep commands \u2014 the core-only command count and surface lists in test_cli and test_federation, and the sweep group's registered set in test_sweepapi",
         "issue": "#1044"
+      },
+      {
+        "from": 4733102,
+        "to": 4768255,
+        "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
+      },
+      {
+        "from": 4768255,
+        "to": 4768442,
+        "reason": "the board-reconcile command surface: the MCP classification entry and the CLI dispatch specimen, composed over current main",
+        "issue": "#1140"
       }
     ]
   },
@@ -7141,7 +7251,7 @@
   },
  {
     "component": "look",
-    "bytes": 93687,
+    "bytes": 93741,
     "raises": [
       {
         "from": null,
@@ -7184,6 +7294,12 @@
         "to": 93687,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 93687,
+        "to": 93741,
+        "reason": "Issue #1043: the look budget pin's growth as the contract budget's line number rises for gate-check's entry",
+        "issue": "#1043"
       }
     ]
   },
@@ -7285,7 +7401,7 @@
   },
  {
     "component": "signal",
-    "bytes": 601633,
+    "bytes": 601885,
     "raises": [
       {
         "from": null,
@@ -7357,6 +7473,12 @@
         "from": 568435,
         "to": 601633,
         "reason": "Issue #1140: the board-state reconciler \u2014 boardstate.py (the denomination and the pure core in one single-responsibility whole), its command wiring, the live board hand in sources_live.py, and its specimen suite",
+        "issue": "#1140"
+      },
+      {
+        "from": 601633,
+        "to": 601885,
+        "reason": "the board-reconcile command surface: the MCP classification entry and the CLI dispatch specimen, composed over current main",
         "issue": "#1140"
       }
     ]

@@ -1073,7 +1073,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 134048,
+    "bytes": 136981,
     "raises": [
       {
         "from": 63392,
@@ -1254,6 +1254,12 @@
         "to": 134048,
         "reason": "Issue #1042: status source-check's docs/status.md section, composed on the tree merged with current main",
         "issue": "#1042"
+      },
+      {
+        "from": 134048,
+        "to": 136981,
+        "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the status doc's claim re-derived against current main",
+        "issue": "#1043"
       }
     ]
   },
@@ -1355,7 +1361,7 @@
   },
  {
     "component": "guides",
-    "bytes": 690493,
+    "bytes": 693426,
     "raises": [
       {
         "from": null,
@@ -1563,8 +1569,14 @@
       },
       {
         "from": 689510,
-        "to": 690493,
-        "reason": "Issue #1140: the board-state reconciler's passage in docs/signal.md \u2014 the reconcile and flag sets denominated on the signal family's own page",
+        "to": 692443,
+        "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the status doc's claim re-derived against current main",
+        "issue": "#1043"
+      },
+      {
+        "from": 692443,
+        "to": 693426,
+        "reason": "the board-reconcile passage in docs/signal.md and the merge-composed docs growth",
         "issue": "#1140"
       }
     ]
