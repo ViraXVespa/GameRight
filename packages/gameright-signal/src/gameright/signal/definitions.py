@@ -80,6 +80,7 @@ def register(registry: Registry) -> None:
             Arg("line", help="The worker's own viewer line: plain language, at most 15 words, required — refused without one, never trimmed."),
             Arg("label", help="The worker's work label, its own words for the work in its hands (started only)."),
             Arg("phase", help="The worker's GUIP phase, stated by the worker itself: gather | understand | implement | prove (issue #1079)."),
+            Arg("door", help="The worker's door: the dispatch batch the work belongs to, the batch's own name stated by the dispatching desk in plain words (issue #1157)."),
             Arg("parent", help="The worker that spawned this one, where the record knows it."),
             Arg("proof", help="The finish's proof reference (finished only)."),
             Arg("started-at", type="float", help="The start's epoch moment (finished: the start it closes; default: now)."),

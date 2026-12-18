@@ -136,3 +136,48 @@ class EnvelopeTests(unittest.TestCase):
 
         keys = set(_json.loads(sample(phase="prove").canonical()))
         assert "phase" in keys
+
+    def test_a_stated_door_round_trips_verbatim(self):
+        door = "the rename chain, door two"
+        event = sample(door=door)
+        assert event.door == door
+        assert Event.from_dict(event.to_dict()) == event
+
+    def test_a_door_over_the_cap_is_refused(self):
+        # The grammar's cap (issue #1157): the batch's own name
+        # stands in plain words at most DOOR_CHAR_LIMIT long,
+        # and a name over it is refused, never trimmed.
+        with self.assertRaises(ValueError):
+            sample(door="d" * 121)
+
+    def test_a_door_carrying_control_characters_is_refused(self):
+        # A door is a single line of plain words: a name with a
+        # line break in it is not one name but two lines.
+        with self.assertRaises(ValueError):
+            sample(door="door one\ndoor two")
+
+    def test_an_event_without_a_door_canonicalizes_as_before(self):
+        # Chain continuity, the door's form of the phase's rule:
+        # a door-less event's canonical form carries no door
+        # key, so standing journals verify byte-identically.
+        import json as _json
+
+        keys = set(_json.loads(sample().canonical()))
+        assert "door" not in keys
+
+    def test_a_phase_less_door_less_event_canonicalizes_as_before(self):
+        # The combined specimen the supply's Done bar names:
+        # an event carrying neither of the additive lifecycle
+        # fields is byte-identical to the form that stood
+        # before either existed.
+        import json as _json
+
+        keys = set(_json.loads(sample().canonical()))
+        assert "phase" not in keys
+        assert "door" not in keys
+
+    def test_a_stated_door_is_part_of_the_chained_record(self):
+        import json as _json
+
+        keys = set(_json.loads(sample(door="the rename chain").canonical()))
+        assert "door" in keys

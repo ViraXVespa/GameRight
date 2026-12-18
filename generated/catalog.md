@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 188 commands · sha256: 610fff21c68cee240fd1d334e67586c92589b5dca60c464e896f6d7f654d3e1e
+Producer: gameright 0.3.4 · registry: 188 commands · sha256: cd070dfb8fed8e4186575dd037fd9a69f68de2cb1d452086ffd8a33e56312920
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2163,6 +2163,7 @@ Arguments:
 - `--line` (option, str) — The worker's own viewer line: plain language, at most 15 words, required — refused without one, never trimmed.
 - `--label` (option, str) — The worker's work label, its own words for the work in its hands (started only).
 - `--phase` (option, str) — The worker's GUIP phase, stated by the worker itself: gather | understand | implement | prove (issue #1079).
+- `--door` (option, str) — The worker's door: the dispatch batch the work belongs to, the batch's own name stated by the dispatching desk in plain words (issue #1157).
 - `--parent` (option, str) — The worker that spawned this one, where the record knows it.
 - `--proof` (option, str) — The finish's proof reference (finished only).
 - `--started-at` (option, float) — The start's epoch moment (finished: the start it closes; default: now).
