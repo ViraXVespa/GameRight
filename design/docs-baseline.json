@@ -1283,7 +1283,7 @@
   },
  {
     "component": "guides",
-    "bytes": 653936,
+    "bytes": 654352,
     "raises": [
       {
         "from": null,
@@ -1398,6 +1398,12 @@
         "to": 653936,
         "reason": "Issue #1004's build: docs/setup.md's coupled-form passage grew by this change's measured bytes; the raise is this landing's own measured growth.",
         "issue": "#1004"
+      },
+      {
+        "from": 653936,
+        "to": 654352,
+        "reason": "issue #1012: the autorender passages in docs/core.md and docs/setup.md state the protection-aware delivery form in place of the plain push",
+        "issue": "#1012"
       }
     ]
   },
