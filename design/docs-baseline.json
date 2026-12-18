@@ -869,7 +869,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 25425,
+    "bytes": 27726,
     "raises": [
       {
         "from": null,
@@ -909,7 +909,13 @@
       },
       {
         "from": 22491,
-        "to": 25425,
+        "to": 24792,
+        "reason": "docs/signal.md growth is the activity poller denomination (GR #1169): the worker.screen carriage, its provenance as the runtime's generated presentation, the fifteen-minute freshness window, and the poller's delivery discipline, standing beside the authored line it never displaces",
+        "issue": "#1169"
+      },
+      {
+        "from": 24792,
+        "to": 27726,
         "reason": "The page batch's denominations: the bottom panel's re-derived form, the figures' subpanel standing, and the triggers view's reserved place (#1173) recorded in docs/signal.md",
         "issue": "#1167"
       }
@@ -1427,7 +1433,7 @@
   },
  {
     "component": "guides",
-    "bytes": 714253,
+    "bytes": 716554,
     "raises": [
       {
         "from": null,
@@ -1707,7 +1713,13 @@
       },
       {
         "from": 711319,
-        "to": 714253,
+        "to": 713620,
+        "reason": "docs/signal.md growth is the activity poller denomination (GR #1169): the worker.screen carriage, its provenance as the runtime's generated presentation, the fifteen-minute freshness window, and the poller's delivery discipline, standing beside the authored line it never displaces",
+        "issue": "#1169"
+      },
+      {
+        "from": 713620,
+        "to": 716554,
         "reason": "The page batch's denominations: the bottom panel's re-derived form, the figures' subpanel standing, and the triggers view's reserved place (#1173) recorded in docs/signal.md",
         "issue": "#1167"
       }

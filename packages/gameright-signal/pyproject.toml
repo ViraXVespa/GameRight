@@ -23,6 +23,13 @@ classifiers = [
 
 dependencies = ["gameright-core", "tzdata; sys_platform == 'win32'"]
 
+# The Postgres journal backend's driver (issue #1091): an optional
+# extra, because the backend is an optional setup — an install
+# without it has the SQLite journal exactly as before, and the
+# store names this extra when a DSN is opened without the driver.
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.1"]
+
 # The federated registry: gameright-core discovers this entry point
 # (group "gameright.commands") and calls register(registry) to add the
 # signal group's commands — the same mechanism a third-party toolset

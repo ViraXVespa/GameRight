@@ -6663,7 +6663,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 18061,
+    "bytes": 18207,
     "raises": [
       {
         "from": null,
@@ -6688,6 +6688,12 @@
         "to": 18076,
         "reason": "the livestream-mode build: the direction event, its deriver, the publish route's direction fields, and their specimens",
         "issue": "#1082"
+      },
+      {
+        "from": 18061,
+        "to": 18207,
+        "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
+        "issue": "#1091"
       }
     ]
   },
@@ -6700,6 +6706,18 @@
         "to": 10455,
         "reason": "GR #971: the successor parser's cure \u2014 a prose mention no longer manufactures a successor record, and the keyed Successor declaration line is read as the declaration text; conventions.py crosses the per-file cap on that substance, and the signal component grows by the cure and its drill/conventions tests",
         "issue": "#971"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
+    "bytes": 10214,
+    "raises": [
+      {
+        "from": null,
+        "to": 10214,
+        "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
+        "issue": "#1091"
       }
     ]
   },
@@ -6741,13 +6759,19 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/journal.py",
-    "bytes": 10221,
+    "bytes": 12287,
     "raises": [
       {
         "from": null,
         "to": 10226,
         "reason": "The serving route lands (GR #986): publish.py gains the public feed route and its contract docstring, journal.py gains the tail-window read and the #983 chain cure \u2014 the module's own growth, declared in its landing change.",
         "issue": "#986"
+      },
+      {
+        "from": 10221,
+        "to": 12287,
+        "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
+        "issue": "#1091"
       }
     ]
   },
@@ -6872,6 +6896,18 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/setup.py",
+    "bytes": 13705,
+    "raises": [
+      {
+        "from": null,
+        "to": 13705,
+        "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
+        "issue": "#1091"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/src/gameright/signal/sources.py",
     "bytes": 10623,
     "raises": [
@@ -6940,6 +6976,18 @@
         "to": 10928,
         "reason": "Viewer lines (issue #951): the signal envelope's authored line field, the derivation module and its tests, the served item fields, and the vocabulary's documentation",
         "issue": "#951"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/tests/test_journal_postgres.py",
+    "bytes": 11505,
+    "raises": [
+      {
+        "from": null,
+        "to": 11505,
+        "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
+        "issue": "#1091"
       }
     ]
   },
@@ -7641,7 +7689,7 @@
   },
  {
     "component": "signal",
-    "bytes": 631712,
+    "bytes": 659456,
     "raises": [
       {
         "from": null,
@@ -7732,6 +7780,12 @@
         "to": 632226,
         "reason": "the livestream-mode build: the direction event, its deriver, the publish route's direction fields, and their specimens",
         "issue": "#1082"
+      },
+      {
+        "from": 631712,
+        "to": 659456,
+        "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
+        "issue": "#1091"
       }
     ]
   }

@@ -345,6 +345,49 @@ no desk, and no worker on the board; they stand beside
 the movement, as the principal's word, or they do not
 stand at all.
 
+The app screen's text joins the board through the
+**activity poller**: an agent-mediated poll of the
+runtime's activity records — the store the Muse app's own
+activity screen reads — on a denominated five-minute
+cadence. The poller reads, for each worker standing in
+the journal, the screen's newest action: its generated
+title, and its thread's status title. The join key is the
+journal's own worker id, exactly — the activity record's
+agent id is that id, and no lineage mapping stands
+between them. The carriage is one event, **`worker.screen`**,
+published through the deployment's publish route under
+the worker's desk: provenance `observed`; its summary is
+the screen's newest action title, passed through the
+relay screen under its cap (a title carrying a credential
+shape relays as a stated withholding, never as itself
+with holes); its refs carry the thread's status title and
+the action's status; its source record carries the
+action's and thread's own fields. The text is the
+runtime's **generated presentation** of the work, stated
+as such wherever it stands: it is not the worker's
+authored line, and it is not the journal's own
+`worker.activity` — the session reader's tool-call
+supply, which stands untouched beside it. On the board
+the screen text joins at the pop-up's text supply
+(`popupTextFor`): where it stands **fresh** — its event
+within fifteen minutes of the page's render clock, three
+poll cycles — it takes the place of the fallback supplies
+(the work label, the current activity, the movement's own
+summary) and never the place of an authored line, the
+movement's or the worker's, which is the worker's own
+word for its movement. The worker's flyout carries it as
+its own line, beside the authored line and the journal's
+activity. Past its freshness window the text ages out
+rather than standing as current: the pop-up falls back to
+the standing supply, and the flyout's screen line stands
+down. Delivery follows the pollers' discipline: a
+durable outbox before delivery, per-desk tokens, state
+advancing only after the outbox stands, delivery verified
+by reading the journal back. The poll itself is an agent
+act on a schedule, because the record's inspection
+surface is agent-mediated — no script-shaped read route
+stands, and the denomination claims none.
+
 ## The pieces
 
 - **Adapters** translate each source's movement into envelope

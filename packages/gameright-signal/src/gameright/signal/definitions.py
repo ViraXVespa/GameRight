@@ -34,6 +34,8 @@ def register(registry: Registry) -> None:
             Arg("host", help="Endpoint host (default 127.0.0.1)."),
             Arg("tz", help="The deployment's display timezone, an IANA name (default: UTC; signal times render in it)."),
             Arg("flag-receiver", help="The receiver flag signals route to — the deployment's flag-owning desk (default: flag-desk)."),
+            Arg("journal-backend", help="Journal store: sqlite (the default) or postgres, the optional server backend (issue #1091)."),
+            Arg("journal-dsn", help="The Postgres DSN (with --journal-backend postgres); may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Written to deployment.json; never printed."),
         ),
     ))
     registry.register(_cmd(
