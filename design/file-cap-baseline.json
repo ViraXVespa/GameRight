@@ -1111,7 +1111,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 39563,
+    "bytes": 39702,
     "raises": [
       {
         "from": 31698,
@@ -1406,6 +1406,12 @@
         "to": 39563,
         "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
         "issue": "#1047"
+      },
+      {
+        "from": 39563,
+        "to": 39702,
+        "reason": "Issue #1056: the core component grows by the staffing command's MCP classification line and its comment, inside this same landing",
+        "issue": "#1056"
       }
     ]
   },
@@ -6103,7 +6109,7 @@
   },
  {
     "component": "core",
-    "bytes": 4356938,
+    "bytes": 4357077,
     "raises": [
       {
         "from": null,
@@ -6254,6 +6260,12 @@
         "to": 4356938,
         "reason": "issue #977: the prove job's fetch carries the branches its own ref arguments name \u2014 ciworkflow.py grows by the factored merge-base loop and the extra-branch fetch, and the stacked-case witnesses grow test_cibaseline.py past the cap; re-banked on the combined tree at the landing merge",
         "issue": "#977"
+      },
+      {
+        "from": 4356938,
+        "to": 4357077,
+        "reason": "Issue #1056: the core component grows by the staffing command's MCP classification line and its comment, inside this same landing",
+        "issue": "#1056"
       }
     ]
   },
