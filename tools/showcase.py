@@ -519,13 +519,20 @@ def render_site(
 # its record carries — standing plainly as the reference it
 # is, never dressed as a label — else the plain fallback the
 # face has always used; a tap opens its flyout at the node.
-# The tree's orientation is horizontal (her direction,
-# 2026-12-17, superseding the wrap and the column before it):
-# the desks spread in a row under the root and the workers
-# fan out beneath their desk, laid out by the vendored tidy
-# tree, and the tree takes room rather than scale — it grows
-# rightward and downward at scale 1 and the page scrolls to
-# it, so no fan-out shrinks the tree past reading. A worker
+# The tree's orientation is the columns form (her
+# clarification, 2026-12-17, superseding the horizontal fan
+# and, before it, the spine's single column): the desks
+# spread in a row under the root and each desk's workers
+# stack down its own column, laid out by the vendored tidy
+# tree fed the columns as chains. And the tree fits the
+# viewport whole (her finding, 2026-12-17: "You had to
+# scroll to see this but somehow didn't figure out that's
+# unacceptable."): a fit transform scales the tree whole into
+# the tree's area at once, so the tree never scrolls in
+# either direction; past the fit's legibility floor the
+# tree's prose-like detail thins in a denominated order
+# (layoutTree's denomination) rather than the tree ever
+# scrolling or a place ever moving. A worker
 # stands only while its work is in hand, its state from its
 # own lifecycle alone; a desk stands only while it has work
 # in hand (her question of the same evening — settled
@@ -662,13 +669,16 @@ h2 {
   margin-right: 5px; vertical-align: middle; }
 .npanel .activity { font-size: 14px; margin: 4px 0 0; }
 .sig-moves { padding-bottom: 28px; }
-.tree { margin: 6px 0 2px; position: relative; overflow-x: auto; }
+.tree { margin: 6px 0 2px; position: relative; overflow: hidden; height: 46dvh; }
+.treefit { position: absolute; left: 0; top: 0; transform-origin: 0 0;
+  transition: transform .45s ease; will-change: transform; }
 .tree svg { display: block; }
 .tlabel { fill: var(--ink); font-size: 11.5px; text-anchor: middle; pointer-events: none; }
 .tlabel.side { text-anchor: start; font-size: 13px; font-weight: 600; }
 .tlabel.ref, .tlabel.plain { fill: var(--muted); }
 .tlabel.tag { text-anchor: start; font-size: 10.5px; fill: var(--muted); }
-.tlabel.deskitem { text-anchor: start; font-size: 10.5px; fill: var(--muted); }
+.tlabel.deskname { font-size: 13px; font-weight: 600; }
+.tlabel.deskitem { text-anchor: middle; font-size: 10.5px; fill: var(--muted); }
 .cimark circle.markdot { stroke: var(--paper); stroke-width: 1.5; }
 .cimark.ci-green circle.markdot { fill: var(--move); }
 .cimark.ci-red circle.markdot { fill: var(--blocked); }
@@ -781,9 +791,13 @@ SIGNALING_BODY = """\
 <p id="feedline" class="feedline">reading the journal…</p>
 </header>
 <div id="stale" class="stale" hidden></div>
+<section class="sig-moves" id="moves-wrap" hidden>
+<h2>Latest, in plain words</h2>
+<ul id="moves" class="lines"></ul>
+</section>
 <main class="sig-main depth-3" id="main">
 <section id="tree-wrap">
-<div id="tree" class="tree"></div>
+<div id="tree" class="tree"><div id="treefit" class="treefit"></div></div>
 <div id="nodepanel" class="npanel" hidden></div>
 <p id="empty" class="empty" hidden>No one&rsquo;s here! Connect your
 agent(s) to begin!</p>
@@ -810,10 +824,6 @@ journal yet.</p>
 </div>
 <div class="strip" id="strip" role="group" aria-label="Monitors"></div>
 </div>
-<section class="sig-moves" id="moves-wrap" hidden>
-<h2>Latest, in plain words</h2>
-<ul id="moves" class="lines"></ul>
-</section>
 <!--D3-HIERARCHY-->
 <script>
 "use strict";
@@ -1647,6 +1657,50 @@ function render(feed) {
   }
   stripRow.push(widget("GPU", gpuWord, gpuHue));
   document.getElementById("strip").replaceChildren(...stripRow);
+  // The moves render before the tree: the section stands at
+  // the top of the page (the re-derived order, #951 — the
+  // signals themselves, in words, directly under the header;
+  // the tree below is the same movement drawn), and the
+  // tree's area is measured against the section's standing
+  // height, so it must stand in the page before the tree is
+  // laid into what remains. The recent movement, in viewer
+  // lines — the newest movements that carry one, in the
+  // line's own words, with the desk that moved and how long
+  // ago. A movement with no line does not appear here (its
+  // face is the tree below); when nothing in the window
+  // carries a line, the section stands absent rather than
+  // padded. The section's name is its bar (the Author's
+  // witness finding, 2026-12-17, #951): an extracted line
+  // that fails the plainness bar (plainEnough) does not
+  // render here, the same work read twice over reads once
+  // (lineKey), and the section shrinks to what genuinely
+  // qualifies rather than padding to its count. Authored
+  // lines stand as authored: the bar governs the extraction
+  // fallback, never the worker's own words.
+  const seenLines = new Set();
+  const lined = [];
+  for (const e of events.slice().reverse()) {
+    if (!e.line) continue;
+    if (e.line_source !== "authored" && !plainEnough(e.line)) {
+      continue;
+    }
+    const k = lineKey(e.line);
+    if (seenLines.has(k)) continue;
+    seenLines.add(k);
+    lined.push(e);
+    if (lined.length >= 10) break;
+  }
+  const movesWrap = document.getElementById("moves-wrap");
+  movesWrap.hidden = lined.length === 0;
+  document.getElementById("moves").replaceChildren(...lined.map(e => {
+    const li = el("li");
+    li.appendChild(el("span", "vline", e.line));
+    const meta = el("span", "meta",
+      (e.sub_contact || "") + (e.sub_contact ? " · " : "") +
+      ago(e.occurred_at, now));
+    li.appendChild(meta);
+    return li;
+  }));
   // The tree — the page's main area now.
   renderTree(folded, deskItems, events, now);
   // The empty state follows presence, as the tree does: the
@@ -1692,44 +1746,6 @@ function render(feed) {
   if (landed.length > 8) {
     more.textContent = "+ " + (landed.length - 8) + " more in the last hour";
   }
-  // Below the strip: the recent movement, in viewer lines —
-  // the newest movements that carry one, in the line's own
-  // words, with the desk that moved and how long ago. A
-  // movement with no line does not appear here (its face is
-  // the board above); when nothing in the window carries a
-  // line, the section stands absent rather than padded.
-  // The section's name is its bar (the Author's witness
-  // finding, 2026-12-17, #951): an extracted line that fails
-  // the plainness bar (plainEnough) does not render here, the
-  // same work read twice over reads once (lineKey), and the
-  // section shrinks to what genuinely qualifies rather than
-  // padding to its count. Authored lines stand as authored:
-  // the bar governs the extraction fallback, never the
-  // worker's own words.
-  const seenLines = new Set();
-  const lined = [];
-  for (const e of events.slice().reverse()) {
-    if (!e.line) continue;
-    if (e.line_source !== "authored" && !plainEnough(e.line)) {
-      continue;
-    }
-    const k = lineKey(e.line);
-    if (seenLines.has(k)) continue;
-    seenLines.add(k);
-    lined.push(e);
-    if (lined.length >= 10) break;
-  }
-  const movesWrap = document.getElementById("moves-wrap");
-  movesWrap.hidden = lined.length === 0;
-  document.getElementById("moves").replaceChildren(...lined.map(e => {
-    const li = el("li");
-    li.appendChild(el("span", "vline", e.line));
-    const meta = el("span", "meta",
-      (e.sub_contact || "") + (e.sub_contact ? " · " : "") +
-      ago(e.occurred_at, now));
-    li.appendChild(meta);
-    return li;
-  }));
   resolveLive(items, folded);
 }
 
@@ -1763,15 +1779,19 @@ function render(feed) {
 // reference and never dressed as a label, else the plain
 // fallback. The panel is a flyout anchored at the tapped node
 // (anchorPanel), never a scroll away. Orientation is the
-// horizontal form (layoutTree): the desks spread in a row
-// under the root and the workers fan out beneath their desk,
-// laid out by d3-hierarchy's tidy tree, which crosses no
-// links by construction; the tree grows rightward and
-// downward at scale 1 and the page scrolls to it. A node's
-// place derives from its identity (startThenId, the desks'
-// table order, slotMemory), never from arrival or
-// recomputation, so a refresh cannot deal the tree out in a
-// new order. And a worker whose work is in hand carries the
+// columns form (layoutTree): the desks spread in a row
+// under the root and each desk's workers stack down its own
+// column, laid out by d3-hierarchy's tidy tree fed the
+// columns as chains, which crosses no links by
+// construction; and the whole tree is fitted to its
+// area by a view transform (computeFit), so it stands
+// entire on the screen at once and the tree never scrolls
+// in either direction. A node's place derives from its
+// identity (startThenId, the desks' table order,
+// slotMemory), never from arrival or recomputation, so a
+// refresh cannot deal the tree out in a new order — and a
+// rescale cannot either: the fit transforms the view of the
+// places, never the places. And a worker whose work is in hand carries the
 // working state (nodeGroup): one named, sustained animation
 // for the whole time the work is in hand, on a halo's opacity
 // only (the Author's choppiness cure of 2026-12-17) — starts
@@ -1999,8 +2019,17 @@ function nodeState(n) {
   if (os.wt) return { cls: "wait", word: "waiting", os };
   return { cls: "idle", word: "nothing in hand", os };
 }
-const SLOT_W = 104, LEVEL_H = 100, TOP_PAD = 30,
+const SLOT_W = 104, TOP_PAD = 30,
   SIDE_PAD = 16, LABEL_CHARS = 16;
+// The vertical pitches of the columns form, by the pair they
+// join: the root's drop to its row, a desk's drop to its
+// first worker (the desk's square, its name beneath it, and
+// its face lines stand in it), a worker's pitch down its
+// column, and the GPU branch's own drops (the tenant's and
+// the staged jobs' wrapped labels stand in theirs).
+const ROOT_DROP = 92, DESK_DROP = 100, ROW_PITCH = 46,
+  GPU_DROP = 88, GPU_TENANT_DROP = 66, GPU_ROW_PITCH = 62,
+  COL_PAD = 10;
 // The layout is d3-hierarchy's tidy tree — the established
 // library, vendored and pinned in-tree (tools/vendor/
 // d3-hierarchy-3.0.1.min.js, inlined by the generator; no CDN,
@@ -2010,26 +2039,39 @@ const SLOT_W = 104, LEVEL_H = 100, TOP_PAD = 30,
 // the place is computed from (the fold, the depth levels, the
 // honest states).
 //
-// Orientation is horizontal (#951, the Author's direction of
-// 2026-12-17: "Why are all of the desks vertically stacked
-// instead of horizontally oriented?"): the desks spread in a
-// row under the Orchestrator, and each desk's workers fan out
-// in a row beneath their desk — the tidy tree's own form,
-// which crosses no links by construction: every subtree
-// stands in its own band of the row, and a parent's connector
-// drops to children inside that band alone. This supersedes
-// two earlier forms, each answering a reading of hers: the
-// wrap (a tidy tree scaled down until nothing could be read)
-// and the column (desks on a spine, workers in one column —
-// uncrossed, but stacked when she asked for spread).
+// Orientation is the columns form (#951, the Author's
+// clarification of 2026-12-17: "Workers... Vertically
+// stacked... Multiple columns."): the desks spread in a row
+// under the Orchestrator, and each desk's workers stack
+// vertically down that desk's own column — the page reads as
+// multiple columns, one per desk, with the GPU branch as a
+// column of its own. Her original complaint was never the
+// vertical stacking; it was every worker in ONE column
+// regardless of desk (the spine form). The horizontal fan
+// (PR #1105) overcorrected the other way and is superseded.
+// The tidy tree is fed the columns as chains — a desk's
+// workers parented one to the next in their standing order —
+// so each desk's subtree is a single leaf path: the library
+// gives the columns their spread and their order (its x),
+// crossing nothing by construction, and the page's own
+// pitch walk gives the stack its y (chainDrop), a column's
+// depth being a stack, not a level. Links are drawn along
+// the chain — the nearest standing ancestor — so a column
+// reads as one line of work hanging from its desk.
 //
-// The room policy re-derives for width: the tree never
-// scales. It grows rightward as the fan-out widens and
-// downward by its depth, at scale 1, and the page scrolls to
-// it — the svg stands at the layout's own size, and the tree
-// box pans across it. A level's height (LEVEL_H) carries the
-// node, its tag, and a desk's face lines; a leaf's width
-// (SLOT_W) carries the node and its tag.
+// The room policy is the fit (#951, the Author's finding of
+// 2026-12-17: "You had to scroll to see this but somehow
+// didn't figure out that's unacceptable."): the tree never
+// scrolls, in either direction. The layout stands at its own
+// size in layout space, and a fit transform (computeFit)
+// scales the whole tree — root, desks, workers, the GPU
+// branch — into the tree's area on the screen at once,
+// recomputed at every render and animated on the transform,
+// the compositor's own property, so the smoothness cure
+// stands. The fit never scales up: a small tree stands at
+// its natural size, centred. Position stability is untouched
+// — the fit is a view transform over the layout, never a
+// re-layout, so a worker's place survives every rescale.
 function wrapLabel(text, per) {
   const words = String(text || "").split(/\\s+/).filter(Boolean)
     .map(w => w.length > per ? w.slice(0, per - 1) + "…" : w);
@@ -2056,14 +2098,14 @@ function layoutTree(root) {
   // Slots stand (#951): a worker keeps the slot it first took
   // for the life of the page. A joiner takes the lowest free
   // slot under its parent or the next at the end; a leaver's
-  // slot stands empty in its desk's band — the band keeps its
-  // width — rather than dealing every worker after it a new
-  // place. The tidy tree is fed the slots as its leaves: an
+  // slot stands empty in its desk's column — the column keeps
+  // its depth — rather than dealing every worker after it a
+  // new place. The chain is fed the slots in their order: an
   // empty slot below a desk's highest occupied one enters the
-  // hierarchy as a placeholder leaf, drawn as nothing, so
-  // each standing worker lands at its slot's place in the
-  // row. Memory of a worker the tree no longer carries is
-  // pruned, so its slot frees for a later joiner.
+  // chain as a placeholder link, drawn as nothing, so each
+  // standing worker lands at its slot's place in the column.
+  // Memory of a worker the tree no longer carries is pruned,
+  // so its slot frees for a later joiner.
   const presentIds = new Set();
   (function collect(n) {
     if (n.kind === "worker") presentIds.add(n.id);
@@ -2108,34 +2150,233 @@ function layoutTree(root) {
       if (!c.placeholder) slotify(c);
     }
   })(root);
-  const hierarchy = d3.hierarchy(root, n => n.children);
-  hierarchy.each(h => { h.data.depth = h.depth; });
-  const laid = d3.tree().nodeSize([SLOT_W, LEVEL_H])(hierarchy);
-  let minX = Infinity, maxX = -Infinity, maxDepth = 0;
-  laid.each(h => {
-    if (h.x < minX) minX = h.x;
-    if (h.x > maxX) maxX = h.x;
-    if (h.depth > maxDepth) maxDepth = h.depth;
-  });
-  // Places land on the page's own nodes: x normalised so the
-  // leftmost place stands at the side pad, y by depth under
-  // the top pad. The width carries the widest side label's
-  // extent as well as the widest place, so a desk's name at
-  // the row's right edge is not clipped by the scroll.
-  let labelExtent = 0;
-  laid.each(h => {
-    const n = h.data;
-    n.x = h.x - minX + SIDE_PAD;
-    n.y = TOP_PAD + h.y;
-    if ((n.kind === "desk" || n.kind === "root") && n.label) {
-      labelExtent = Math.max(labelExtent,
-        n.x + 23 + n.label.length * 7.4);
+  // The columns form, fed to the tidy tree as chains: a
+  // node's worker children (its slot sequence, placeholders
+  // among them) parent one to the next in their standing
+  // order, so the subtree under a desk is a single leaf path
+  // and the library's leaf spread deals the columns out side
+  // by side — each column one slot wide, in the desks' table
+  // order, the Orchestrator's own workers a column of their
+  // own, the GPU branch likewise (its tenant first, the
+  // staged work chained behind it). Non-worker children keep
+  // their parentage. The library's x is the place's column;
+  // the y is the page's pitch walk over the chain (chainDrop).
+  function toLayout(n) {
+    const ln = { data: n, kids: [] };
+    let chainTail = null;
+    const gpuBranch = n.kind === "gpu" ||
+      n.kind.indexOf("gpu-") === 0;
+    for (const c of n.children) {
+      const cl = toLayout(c);
+      if (c.kind === "worker" || c.placeholder || gpuBranch) {
+        if (chainTail) chainTail.kids.push(cl);
+        else ln.kids.push(cl);
+        chainTail = cl;
+      } else {
+        ln.kids.push(cl);
+        chainTail = null;
+      }
     }
+    return ln;
+  }
+  const hierarchy = d3.hierarchy(toLayout(root), d => d.kids);
+  hierarchy.each(h => { h.data.data.depth = h.depth; });
+  const laid = d3.tree().nodeSize([SLOT_W, ROW_PITCH])(hierarchy);
+  // The columns' separation: the tidy spread deals the
+  // columns out by slots, but a column's own extent — a
+  // desk's centred name above all — can run wider than its
+  // slot and into its neighbour's name. The layout
+  // guarantees the columns air: neighbouring columns stand
+  // at least their extents and a pad apart, later columns
+  // shifting right to make the room, and each parent then
+  // re-centres over its children as the library centres it.
+  // The shift is a function of the columns' extents alone,
+  // never of arrival, so position stability stands.
+  (function separateColumns() {
+    function leafOf(h) {
+      let n = h;
+      while (n.children && n.children.length) n = n.children[0];
+      return n;
+    }
+    const cols = new Map();
+    laid.each(h => {
+      if (h === laid) return;
+      const leaf = leafOf(h);
+      if (!cols.has(leaf)) cols.set(leaf, { leaf, l: 0, r: 0, nodes: [] });
+      const c = cols.get(leaf);
+      c.nodes.push(h);
+      const n = h.data.data;
+      if (!n.placeholder) {
+        c.l = Math.max(c.l, leftExt(n));
+        c.r = Math.max(c.r, rightExt(n));
+      }
+    });
+    const ordered = [...cols.values()]
+      .sort((a, b) => a.leaf.x - b.leaf.x);
+    let prev = null;
+    for (const c of ordered) {
+      let delta = 0;
+      if (prev) {
+        const need = prev.leaf.x + prev.r + COL_PAD + c.l;
+        if (c.leaf.x < need) delta = need - c.leaf.x;
+      }
+      if (delta) for (const h of c.nodes) h.x += delta;
+      prev = c;
+    }
+    (function recentre(h) {
+      const kids = h.children || [];
+      for (const k of kids) recentre(k);
+      if (kids.length) h.x = (kids[0].x + kids[kids.length - 1].x) / 2;
+    })(laid);
+  })();
+  // The pitch walk: each node's y is its parent's plus the
+  // drop the pair denominates. Links are collected along the
+  // chain in the same walk — each standing node links from
+  // its nearest standing ancestor, a placeholder never a
+  // link's end, so the column's line runs unbroken from its
+  // desk through the empty slots to the workers below them.
+  const edges = [];
+  (function place(h, y, realParent) {
+    const n = h.data.data;
+    n.x = h.x;
+    n.y = y;
+    let src = realParent;
+    if (!n.placeholder) {
+      if (realParent) edges.push([realParent, n]);
+      src = n;
+    }
+    for (const k of h.children || []) {
+      place(k, y + chainDrop(n, k.data.data), src);
+    }
+  })(laid, TOP_PAD, null);
+  // The layout's extent: every standing node's own extent —
+  // its shape, its centred name and face lines (a desk's),
+  // its tag running right (a worker's), its wrapped label
+  // (the GPU branch's) — so nothing the layout stands is
+  // clipped by the layout's own edges before the fit is even
+  // computed.
+  let rawL = Infinity, rawR = -Infinity, rawB = 0;
+  laid.each(h => {
+    const n = h.data.data;
+    if (n.placeholder) return;
+    rawL = Math.min(rawL, n.x - leftExt(n));
+    rawR = Math.max(rawR, n.x + rightExt(n));
+    rawB = Math.max(rawB, n.y + bottomExt(n));
   });
-  const width = Math.max(maxX - minX + SIDE_PAD * 2,
-    labelExtent + 10);
-  const height = TOP_PAD + maxDepth * LEVEL_H + 48;
-  return { width, height };
+  const shift = SIDE_PAD - rawL;
+  laid.each(h => { h.data.data.x += shift; });
+  const width = rawR - rawL + SIDE_PAD * 2;
+  const height = rawB + 8;
+  return { width, height, edges };
+}
+// The drop between a node and the next in its chain, by the
+// pair's kinds: what stands between the two places — a
+// desk's name and face lines, a wrapped label — denominates
+// the room, and a plain worker's pitch is the tightest.
+function chainDrop(p, c) {
+  if (p.kind === "root") return ROOT_DROP;
+  if (p.kind === "desk") return DESK_DROP;
+  if (p.kind === "gpu") return GPU_DROP;
+  if (p.kind === "gpu-tenant" || p.kind === "gpu-held" ||
+      p.kind === "gpu-rest") return GPU_TENANT_DROP;
+  if (p.kind === "gpu-staged") return GPU_ROW_PITCH;
+  return ROW_PITCH;
+}
+// How far a node's drawing reaches left and right of its
+// place, and below it — the layout's extent is computed from
+// these, per kind, from the same forms nodeGroup draws.
+function leftExt(n) {
+  if (n.kind === "desk") return deskHalf(n);
+  if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
+      n.kind === "gpu-rest" || n.kind === "gpu-held") return 62;
+  return 21;
+}
+function rightExt(n) {
+  if (n.kind === "desk") return deskHalf(n);
+  if (n.kind === "root" || n.kind === "gpu") {
+    return 23 + (n.label ? n.label.length * 7.4 : 0);
+  }
+  if (n.kind === "worker") {
+    return 19 + Math.min((n.tagText || "").length, 22) * 5.8;
+  }
+  if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
+      n.kind === "gpu-rest" || n.kind === "gpu-held") return 62;
+  return 21;
+}
+function deskHalf(n) {
+  let half = Math.max(16, (n.label ? n.label.length * 7.4 : 0) / 2);
+  for (const item of (n.openItems || []).slice(0, 2)) {
+    half = Math.max(half, itemShortForm(item).length * 3.1);
+  }
+  if ((n.openItems || []).length > 2) half = Math.max(half, 50);
+  return half;
+}
+function bottomExt(n) {
+  if (n.kind === "desk") {
+    const open = n.openItems || [];
+    if (!open.length) return 36;
+    const lines = Math.min(open.length, 2) + (open.length > 2 ? 1 : 0);
+    return 42 + lines * 13 + 4;
+  }
+  if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
+      n.kind === "gpu-rest" || n.kind === "gpu-held") return 46;
+  if (n.kind === "worker") return 22;
+  return 20;
+}
+// The fit (#951): the tree, laid out at its own size, is
+// scaled whole into the tree's area — the smaller of the two
+// axis ratios, never above 1 — and centred in what remains.
+// The area is the main area the page leaves the tree at
+// render: the viewport's height less the stack that stands
+// over and under it (the header, the stale banner when it
+// stands, the moves at their standing height, the bottom
+// strip), measured from the page's own elements, floored at
+// FIT_AREA_MIN — below the floor the area does not grow into
+// a scroll; the tree shrinks further instead. That is the
+// trade the fit denominates, and its legibility floor is
+// FIT_FLOOR: the scale at which the smallest standing marks
+// (the tag's text, the indicator disc) reach the edge of
+// readable. Past it the fit still holds — the whole tree
+// on the screen outranks any single mark — and what thins
+// is denominated in detailFor's order, never a node's place:
+// degradation draws less, it never re-lays out.
+const FIT_AREA_MIN = 240, FIT_FLOOR = 0.3;
+let treeFit = { s: 1, tx: 0, ty: 0 };
+let fitDetail = { deskItems: true, gpuSecondLine: true, tagChars: 22 };
+function treeArea() {
+  const box = document.getElementById("tree");
+  const head = document.querySelector(".sig-head");
+  const stale = document.getElementById("stale");
+  const moves = document.getElementById("moves-wrap");
+  const strip = document.querySelector(".stripdock");
+  let used = 30;
+  if (head) used += head.offsetHeight;
+  if (stale && !stale.hidden) used += stale.offsetHeight + 12;
+  if (moves && !moves.hidden) used += moves.offsetHeight;
+  if (strip) used += strip.offsetHeight;
+  return { w: box ? box.clientWidth : 0,
+    h: Math.max(FIT_AREA_MIN, window.innerHeight - used) };
+}
+function computeFit(w, h, aw, ah) {
+  if (!w || !h || !aw || !ah) return { s: 1, tx: 0, ty: 0 };
+  const s = Math.min(aw / w, ah / h, 1);
+  return { s, tx: (aw - w * s) / 2, ty: (ah - h * s) / 2 };
+}
+// What thins as the fit deepens, in order (the floor's
+// denomination): first the prose-like extras — a desk's face
+// lines and the GPU labels' second line, the longest text on
+// the tree, at 0.62 — then the fallback name tags' length
+// at 0.45. A desk's and the root's names, the workers'
+// number tags, and the PR/CI discs stand at every scale:
+// they are the tree's identity and state, the glanceable
+// core, and are never the trade. All of it stands whole in
+// the flyout at any scale.
+function detailFor(s) {
+  return {
+    deskItems: s >= 0.62,
+    gpuSecondLine: s >= 0.62,
+    tagChars: s >= 0.45 ? 22 : 10
+  };
 }
 function edgeId(id) {
   return "edge-" + id.replace(/[^a-zA-Z0-9]+/g, "-");
@@ -2297,22 +2538,27 @@ function nodeGroup(n) {
     // on a tap.
     const tag = svgEl("text", { "class": "tlabel tag",
       x: n.x + 17, y: n.y + 3.5 });
-    tag.textContent = n.tagText.length > 22
-      ? n.tagText.slice(0, 21) + "…" : n.tagText;
+    tag.textContent = n.tagText.length > fitDetail.tagChars
+      ? n.tagText.slice(0, fitDetail.tagChars - 1) + "…"
+      : n.tagText;
     g.appendChild(tag);
     g.appendChild(ciMark(n));
   } else if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
       n.kind === "gpu-rest" || n.kind === "gpu-held") {
     wrapLabel(shortTitle(n.label), LABEL_CHARS + 4)
+      .slice(0, fitDetail.gpuSecondLine ? 2 : 1)
       .forEach((ln, i) => {
         const t = svgEl("text", { "class": "tlabel plain",
           x: n.x, y: n.y + 27 + i * 14 });
         t.textContent = ln;
         g.appendChild(t);
       });
-  } else {
-    const t = svgEl("text", { "class": "tlabel side",
-      x: n.x + 23, y: n.y + 4 });
+  } else if (n.kind === "desk") {
+    // A desk's name stands centred under its square — the
+    // columns form gives a desk one slot of width, and a
+    // side label would run into the next column.
+    const t = svgEl("text", { "class": "tlabel deskname",
+      x: n.x, y: n.y + 30 });
     t.textContent = n.label;
     g.appendChild(t);
     // A desk standing on desk-level work alone shows that
@@ -2320,20 +2566,27 @@ function nodeGroup(n) {
     // short form under its name — so a desk working through
     // PRs does not read bare in the tree while its panel
     // carries the detail. Two lines stand, and a count of
-    // the rest.
-    const open = n.openItems || [];
+    // the rest. Under a deep fit the lines thin first
+    // (detailFor): they are the tree's longest text, and
+    // they stand whole in the desk's flyout at any scale.
+    const open = fitDetail.deskItems ? (n.openItems || []) : [];
     open.slice(0, 2).forEach((item, i) => {
       const lt = svgEl("text", { "class": "tlabel deskitem",
-        x: n.x + 23, y: n.y + 20 + i * 13 });
+        x: n.x, y: n.y + 46 + i * 13 });
       lt.textContent = itemShortForm(item);
       g.appendChild(lt);
     });
     if (open.length > 2) {
       const lt = svgEl("text", { "class": "tlabel deskitem",
-        x: n.x + 23, y: n.y + 20 + 2 * 13 });
+        x: n.x, y: n.y + 46 + 2 * 13 });
       lt.textContent = "+ " + (open.length - 2) + " more in hand";
       g.appendChild(lt);
     }
+  } else {
+    const t = svgEl("text", { "class": "tlabel side",
+      x: n.x + 23, y: n.y + 4 });
+    t.textContent = n.label;
+    g.appendChild(t);
   }
   if (n.kind === "worker" && !n.w.open) {
     // Settled: the reference's white core — the finish's mark,
@@ -2363,27 +2616,42 @@ function renderTree(folded, deskItems, events, now) {
   for (const k of openKeys) settleShown.delete(k);
   const { root, byId } = buildTree(folded, deskItems, settlingKeys);
   nodeById = byId;
-  const { width, height } = layoutTree(root);
+  const { width, height, edges } = layoutTree(root);
   treeBoxW = width;
   treeBoxH = height;
+  // The fit, applied: the tree's area is set to the height
+  // the page leaves it (treeArea), and the tree is scaled
+  // whole into that area on the wrapper's transform — the
+  // wrapper's transition animates a rescale between renders
+  // on the compositor's property, and the box itself holds
+  // nothing to scroll. What the scale thins is settled
+  // before anything is drawn (detailFor), and it never moves
+  // a place.
+  const box = document.getElementById("tree");
+  const area = treeArea();
+  box.style.height = area.h + "px";
+  treeFit = computeFit(width, height, area.w, area.h);
+  fitDetail = detailFor(treeFit.s);
+  const wrap = document.getElementById("treefit");
+  wrap.style.width = width + "px";
+  wrap.style.height = height + "px";
+  wrap.style.transform = "translate(" + treeFit.tx + "px, " +
+    treeFit.ty + "px) scale(" + treeFit.s + ")";
   const svg = svgEl("svg", { viewBox: "0 0 " + width + " " + height,
     width, height, role: "img",
     "aria-label": "The house as a tree: the Orchestrator, its desks, and their workers" });
   svg.addEventListener("click", (ev) => {
     if (ev.target === svg) closePanel();
   });
-  (function edges(n) {
-    for (const c of n.children) {
-      if (c.placeholder) continue;
-      svg.appendChild(svgEl("path", { "class": "tedge",
-        id: edgeId(c.id), stroke: edgeColour(c),
-        d: "M " + n.x + " " + (n.y + 16) +
-          " C " + n.x + " " + (n.y + 46) +
-          ", " + c.x + " " + (c.y - 46) +
-          ", " + c.x + " " + (c.y - 15) }));
-      edges(c);
-    }
-  })(root);
+  for (const [p, c] of edges) {
+    const drop = c.y - p.y;
+    svg.appendChild(svgEl("path", { "class": "tedge",
+      id: edgeId(c.id), stroke: edgeColour(c),
+      d: "M " + p.x + " " + (p.y + 16) +
+        " C " + p.x + " " + (p.y + drop * 0.45) +
+        ", " + c.x + " " + (c.y - drop * 0.45) +
+        ", " + c.x + " " + (c.y - 15) }));
+  }
   const nodeIds = new Set();
   (function draw(n) {
     if (n.placeholder) return;
@@ -2391,8 +2659,7 @@ function renderTree(folded, deskItems, events, now) {
     svg.appendChild(nodeGroup(n));
     for (const c of n.children) draw(c);
   })(root);
-  const box = document.getElementById("tree");
-  box.replaceChildren(svg);
+  wrap.replaceChildren(svg);
   if (animOn && prevNodeIds) {
     for (const id of nodeIds) {
       if (!prevNodeIds.has(id)) {
@@ -2495,15 +2762,16 @@ function showTravelers(events, byId, folded) {
   if (!seenEventIds) seenEventIds = new Set();
   for (const e of events) if (e.event_id) seenEventIds.add(e.event_id);
   if (!fresh.length) return;
-  const box = document.getElementById("tree");
+  const wrap = document.getElementById("treefit");
   const layer = el("div", "travel-layer");
-  // The layer spans the tree's whole laid-out extent, not
-  // the visible box: the tree scrolls under it, and a text
-  // travelling to a worker off the first screen still flies
-  // the full path in the tree's own coordinates.
+  // The layer spans the tree's whole laid-out extent, in the
+  // layout's own coordinates, inside the fit wrapper: the
+  // wrapper's transform carries it with the tree, so a text
+  // travelling to its worker flies the path as drawn, at the
+  // tree's fitted scale.
   layer.style.width = treeBoxW + "px";
   layer.style.height = treeBoxH + "px";
-  box.appendChild(layer);
+  wrap.appendChild(layer);
   for (const e of fresh.slice(-6)) {
     const desk = deskFor(e, itemRef(e));
     let target = null;
@@ -2569,27 +2837,37 @@ function showTravelers(events, byId, folded) {
 // clamped inside the screen at phone width, dismissible by
 // its close button, a second tap on the node, a tap on the
 // tree's background, or Escape. The page never scrolls to
-// show it. Scrolling the tree closes it rather than leaving
-// it floating over the wrong place; a re-render re-anchors
-// it to its node's new place. The bottom panels and monitors
-// stand as they are — the flyout is the node's own surface,
-// not their replacement.
+// show it. The anchor is computed from the node's layout
+// place under the current fit (anchorPanel), so it follows
+// the fitted coordinates at any scale; a re-render re-anchors
+// it to its node's place under the new fit. The bottom panels
+// and monitors stand as they are — the flyout is the node's
+// own surface, not their replacement.
 function closePanel() {
   selectedId = null;
   document.getElementById("nodepanel").hidden = true;
 }
 function anchorPanel(n) {
   const panel = document.getElementById("nodepanel");
-  const g = document.querySelector(
-    '[data-node="' + n.id + '"]');
-  if (!g) return;
-  const r = g.getBoundingClientRect();
+  const box = document.getElementById("tree");
+  if (!box) return;
+  // The node's place on the screen is its layout place under
+  // the fit: the tree box's own rect, plus the fit's
+  // translation, plus the place scaled by the fit's scale.
+  // The scale is an input here, not a measurement — the
+  // anchor follows the fitted coordinates exactly, at any
+  // depth of fit.
+  const br = box.getBoundingClientRect();
+  const f = treeFit || { s: 1, tx: 0, ty: 0 };
+  const cx = br.left + f.tx + n.x * f.s;
+  const cy = br.top + f.ty + n.y * f.s;
+  const reach = 20 * f.s + 8;
   const pw = panel.offsetWidth, ph = panel.offsetHeight;
   const vw = window.innerWidth, vh = window.innerHeight;
-  let left = r.right + 10;
-  if (left + pw > vw - 8) left = r.left - pw - 10;
+  let left = cx + reach + 2;
+  if (left + pw > vw - 8) left = cx - reach - pw - 2;
   if (left < 8) left = Math.max(8, vw - pw - 8);
-  let top = r.top - 6;
+  let top = cy - 6;
   if (top + ph > vh - 8) top = vh - ph - 8;
   if (top < 8) top = 8;
   panel.style.left = left + "px";
@@ -3073,13 +3351,11 @@ function load() {
       stale.textContent = "Journal unreadable. Treat every line below as unverified.";
     });
 }
-// The flyout's dismissals (#951): scrolling the tree closes
-// it — it is anchored at the tap, and a scrolled tree would
-// leave it floating over the wrong place — and Escape
-// closes it from the keyboard.
-document.getElementById("tree").addEventListener("scroll", () => {
-  if (selectedId) closePanel();
-});
+// The flyout's dismissals (#951): a page scroll closes it —
+// it is anchored at the tap, and a scrolled page would leave
+// it floating over the wrong place — and Escape closes it
+// from the keyboard. The tree itself no longer scrolls to
+// close it: under the fit there is nothing in it to scroll.
 window.addEventListener("scroll", () => {
   if (selectedId) closePanel();
 }, { passive: true });
@@ -3092,10 +3368,14 @@ setInterval(load, 10000);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) load();
 });
-// The horizontal layout does not wrap at the page's width —
-// the tree grows rightward at scale 1 and the page scrolls
-// to it — so a change of width (a turned phone) re-lays
-// nothing: the same places stand, and only the scroll moves.
+// A change of viewport (a turned phone) re-fits the tree:
+// the places stand exactly as the layout dealt them — the
+// fit is a view transform, never a re-layout — and the
+// render recomputes the area and the scale for the new
+// screen.
+window.addEventListener("resize", () => {
+  if (lastFeed) render(lastFeed);
+});
 </script>
 """
 
