@@ -56,6 +56,7 @@ CATALOGUE = {
     "duplicate": 18,
     "author.comment": 19,
     "staffing.understaffed": 20,
+    "triage.flagged": 21,
 }
 
 CRITICAL_KINDS = {"gpu.finished", "gate.changed", "flag", "worker.died", "proofless"}
