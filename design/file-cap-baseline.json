@@ -6818,6 +6818,18 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/capturereview.py",
+    "bytes": 10270,
+    "raises": [
+      {
+        "from": null,
+        "to": 10270,
+        "reason": "GR #1238: the standing capture command \u2014 definitions registration, the signal component's four capture modules, and capturereview's command module",
+        "issue": "#1238"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
     "bytes": 22739,
     "raises": [
@@ -6896,7 +6908,7 @@
       {
         "from": 10968,
         "to": 12724,
-        "reason": "Issue #1238: the capture-review command's registration grows the signal definitions, and the signal component grows on the two new capture modules",
+        "reason": "GR #1238: the standing capture command \u2014 definitions registration, the signal component's four capture modules, and capturereview's command module",
         "issue": "#1238"
       }
     ]
@@ -7941,7 +7953,7 @@
   },
  {
     "component": "signal",
-    "bytes": 736532,
+    "bytes": 746140,
     "raises": [
       {
         "from": null,
@@ -8065,8 +8077,8 @@
       },
       {
         "from": 715391,
-        "to": 736532,
-        "reason": "Issue #1238: the capture-review command's registration grows the signal definitions, and the signal component grows on the two new capture modules",
+        "to": 746140,
+        "reason": "GR #1238: the standing capture command \u2014 definitions registration, the signal component's four capture modules, and capturereview's command module",
         "issue": "#1238"
       }
     ]
