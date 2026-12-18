@@ -3,6 +3,23 @@
 # edit freely. `gameright setup ci --check` reports the drift
 # from a fresh generation; `--force` regenerates it.
 #
+# The wake (issue #1147): the schedule below is a
+# best-effort floor, not the chartered wake. Measured
+# over the harness's own repo, the platform delivered
+# only a small fraction of every scheduled workflow's
+# ticks — the PR sweep, the claims sweep and the watch
+# reconcile alike, a run every ~5–7 hours regardless of
+# the stated cadence — so a sweep that must speak
+# hourly is woken by an external dispatch on the same
+# cadence, a caller no commit message can reach
+# either. A delivered schedule tick is only extra
+# speech: the sweep's own state discipline makes a
+# second run read the first's state, never repeat it.
+# A tree with no external dispatcher gets the floor
+# alone, and denominates its own watch over the
+# sweep's last-run age, so the silence is itself
+# visible.
+#
 # The claims ledger reads the board; this workflow is the
 # board-side half that reconciles it (issue #837): the
 # claimed label following the live claims, a lapsed claim's
