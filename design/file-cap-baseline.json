@@ -7209,7 +7209,7 @@
   },
  {
     "component": "look",
-    "bytes": 93687,
+    "bytes": 93741,
     "raises": [
       {
         "from": null,
@@ -7252,6 +7252,12 @@
         "to": 93687,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 93687,
+        "to": 93741,
+        "reason": "Issue #1043: the look budget pin's growth as the contract budget's line number rises for gate-check's entry",
+        "issue": "#1043"
       }
     ]
   },
