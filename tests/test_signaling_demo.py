@@ -1031,6 +1031,86 @@ class SignalingPageTests(unittest.TestCase):
         page = self._page()
         self.assertIn('n.indexOf("gpu ") === 0', page)
 
+    def test_livestream_mode_stands_off_by_default_and_hers_alone(self):
+        # Her ask (#1082, 2026-12-17 12:10 CST): livestream
+        # mode is off by default, her switch alone. The switch
+        # stands in the bottom strip's dock beside the
+        # animations toggle — the controls' standing home —
+        # off in the page as generated and off in its state on
+        # every load; nothing but the control's own handler
+        # turns it on, and throwing it stamps the moment the
+        # page carries direction live from. The denomination
+        # stands on the page for exactly what the switch is:
+        # a viewing state, never an access control.
+        page = self._page()
+        dock = page.split('<div class="stripdock">', 1)[1].split(
+            "<script>", 1)[0]
+        self.assertIn('id="livetoggle"', dock)
+        self.assertIn(
+            '<button type="button" id="livetoggle" class="animbtn" '
+            'aria-pressed="false">Livestream: off</button>', page)
+        self.assertIn("let liveOn = false;", page)
+        self.assertIn("let liveSince = 0;", page)
+        self.assertIn('document.getElementById("livetoggle")', page)
+        self.assertIn(
+            "liveSince = liveOn ? Date.now() : 0;", page)
+        self.assertIn("a viewing control, denominated as exactly that", page)
+        self.assertIn("never the journal's record", page)
+
+    def test_direction_events_fold_into_nothing(self):
+        # A direction event (#1082) is the principal's word,
+        # not movement of any item: the fold skips it whole —
+        # it moves no item's state, names no desk into
+        # standing, and holds no worker in hand. Its line
+        # displaces no item's viewer line either: the moves
+        # read it from the events themselves, under the mode.
+        page = self._page()
+        self.assertIn(
+            'if (normType(e.type) === "principal directed") continue;',
+            page)
+        self.assertIn("it folds into no item's", page)
+
+    def test_the_moves_carry_direction_only_live_and_marked(self):
+        # While the mode stands on, the page carries her
+        # direction in the moves (#1082): a direction event
+        # stands only where its moment is at or after the
+        # switch was thrown in this viewing — direction
+        # recorded while the mode stood off is never
+        # retro-shown — each on its own identity (the line
+        # dedup that reads repeated work once does not fold
+        # two directions into one), in its own colour and
+        # mark, its authored summary as its line, its meta
+        # naming who was directed and at what. Off, none
+        # stand and no placeholder stands for them.
+        page = self._page()
+        self.assertIn(
+            "if (!liveOn || tsMs(e.occurred_at) < liveSince) continue;",
+            page)
+        self.assertIn('"direction:" + (e.event_id || e.occurred_at)', page)
+        self.assertIn('li.className = "direction";', page)
+        self.assertIn('"dirtag", "Author\'s direction"', page)
+        self.assertIn("function directionMeta(e, now)", page)
+        self.assertIn('"The Author directed " + who', page)
+        self.assertIn(".lines li.direction { border-left-color: var(--live); }",
+                      page)
+        self.assertIn("--live: #e88bb0;", page)
+
+    def test_a_direction_travels_only_under_the_mode(self):
+        # A fresh direction (#1082) travels to its recipient
+        # on the tree as it arrives — from the root, in the
+        # direction's own mark, its meta naming the Author as
+        # its source — under the same live gate the moves
+        # carry it under. With the mode off it does not
+        # travel: off means absent, everywhere on the page.
+        page = self._page()
+        self.assertIn(
+            "if (directed && (!liveOn || tsMs(e.occurred_at) < liveSince))",
+            page)
+        self.assertIn('t.classList.add("direction")', page)
+        self.assertIn('directed ? "The Author"', page)
+        self.assertIn(".traveler.direction { border-left-color: var(--live); }",
+                      page)
+
 
 if __name__ == "__main__":
     unittest.main()

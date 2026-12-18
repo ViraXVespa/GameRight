@@ -182,6 +182,70 @@ silence. Neither the view nor the figures adds an
 emission or a field — both are reads of the journal as it
 stands.
 
+The board's **livestream mode** (#1082, the Author's ask:
+off by default, her switch alone; while on, the page
+carries her direction as events, never raw chat text)
+stands on a journal event of its own: the **direction
+event**, `principal.directed`. The deployment's declared
+principal — the Author — directs a desk or a worker at a
+piece of work, and the event states who she directed
+(a desk in `sub_contact`; a worker in `worker`, where the
+direction was aimed at one), at what (the work's
+reference in `refs`), and a summary of the direction in
+the event's `line`. The summary is **authored by the
+desk that received the direction, at the act of
+receiving**, in the viewer line's own discipline — at
+most 15 words of plain language — and it is never raw
+chat text and never extracted from chat text by a model:
+a direction no desk has stated in summary form is not in
+the journal at all. The form is enforced in the envelope
+at every door: a direction event naming no directed
+party, carrying no work reference, or carrying no
+authored summary is refused in plain words rather than
+recorded half-stated. A desk records a direction through
+the publish route (`gameright signal publish
+principal.directed --desk ... --issue-ref ... --line
+"..."`, to an endpoint or straight into a journal) or
+through its deployment's emit form, whose directed act
+the deployment's poller carries into the journal under
+the desk's own name. One standing is named plainly: the
+live deployment's readers run the published package, so
+a direction record's journal carry rides the
+deployment's package upgrade in the release flow
+(#1139), the gate the phase and door carries ride — the
+record itself stands in the deployment's emissions file
+from the act of recording.
+
+**Recording is not gated by the mode.** A direction is
+recorded when it is received, whether or not any page is
+watching: the journal is the house's record, and its
+completeness does not depend on a viewing state. The
+mode gates only the page's carrying, and its switch is
+denominated for exactly what it is: a viewing control in
+the bottom strip's dock, standing off on every load,
+which nothing but the Author's own hand on that control
+turns on — no event, no default, and no other surface
+does. A static page's switch is a viewing state, not
+access control, and the denomination claims no more for
+it: the journal and its feed stand as they already
+stand. While the mode stands on, the page carries
+direction events **live**: an event stands in the moves
+only where its moment is at or after the moment the
+switch was thrown in that viewing, so direction recorded
+while the mode stood off is never retro-shown — the mode
+is a livestream, not an archive. A fresh direction
+travels to its recipient on the tree as it arrives, the
+way a worker's update travels to its worker. In the
+moves a direction event stands in its own colour and
+mark, its authored summary as its line, its meta naming
+who was directed and at what. With the mode off the page
+carries no direction events and shows no placeholder
+for them: off means absent. Direction events are not
+movement of any item — they fold into no item's state,
+no desk, and no worker on the board; they stand beside
+the movement, as the principal's word, or they do not
+stand at all.
+
 ## The pieces
 
 - **Adapters** translate each source's movement into envelope

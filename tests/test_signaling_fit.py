@@ -45,7 +45,13 @@ rendered facts:
   exactly, over the stated window: the last hour's
   counts where the hour moved, the last day's rates where
   it did not, and no figures at all over an empty journal
-  (issue #1081).
+  (issue #1081);
+- livestream mode stands off by default, and a direction
+  recorded before the switch is thrown is never
+  retro-shown; a direction recorded after it stands in
+  the moves in its own mark, its meta naming who was
+  directed and at what — and the fit still holds with the
+  mode on (issue #1082).
 
 The suite runs wherever a browser stands — this machine
 included. Where none stands it skips, with the reason on
@@ -102,6 +108,28 @@ def phase_shaped_feed() -> dict:
                 now - 2400),
         _worker("GameRight", "w-gather", "GameRight#1103",
                 now - 1800, phase="gather"),
+    ]
+    events.sort(key=lambda e: e["occurred_at"])
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
+def directed_feed() -> dict:
+    """One standing worker, and one direction already in
+    the journal (#1082): the Author directed the GameRight
+    desk at this very work two minutes ago — recorded
+    before any viewing, while the mode stands off, so it
+    stands nowhere on the page, and throwing the switch
+    does not retro-show it."""
+    now = int(time.time())
+    events = [
+        _worker("GameRight", "w-standing", "GameRight#1082",
+                now - 900, line="Building the livestream mode"),
+        {"type": "principal.directed", "event_id": "dir-old",
+         "occurred_at": now - 120, "sub_contact": "GameRight",
+         "refs": {"issue_ref": "GameRight#1082"},
+         "line": "Take the rename chain next, ahead of the sweep",
+         "line_source": "authored",
+         "summary": "The Author directed GameRight at GameRight#1082"},
     ]
     events.sort(key=lambda e: e["occurred_at"])
     return {"events": events, "served_at": now, "viewers": 1}
@@ -496,6 +524,88 @@ class SignalingFitTests(unittest.TestCase):
             # And the fit still holds with the controls in
             # the dock: the tree region does not scroll and
             # every node stands inside it.
+            fit = self._fit_facts(page)
+            self.assertLessEqual(fit["scrollW"], fit["clientW"])
+            self.assertLessEqual(fit["scrollH"], fit["clientH"])
+            self.assertEqual(fit["outside"], 0)
+        finally:
+            page.close()
+
+    def test_livestream_mode_carries_direction_live_only(self):
+        holder = {"feed": directed_feed()}
+        page = self._open(holder)
+        try:
+            def moves_facts() -> dict:
+                return page.evaluate("""() => {
+                  const items = [...document.querySelectorAll('#moves li')];
+                  const live = document.getElementById('livetoggle');
+                  return {
+                    texts: items.map(li => li.textContent),
+                    directions: items.filter(li =>
+                      li.classList.contains('direction')).length,
+                    liveText: live.textContent,
+                    livePressed: live.getAttribute('aria-pressed')
+                  };
+                }""")
+
+            # Off by default, her switch alone: the switch
+            # stands off, and the direction the journal
+            # already carries stands nowhere — though the
+            # worker's own line stands in the moves as ever.
+            facts = moves_facts()
+            self.assertEqual(facts["liveText"], "Livestream: off")
+            self.assertEqual(facts["livePressed"], "false")
+            self.assertEqual(facts["directions"], 0)
+            self.assertFalse(
+                any("rename chain" in t for t in facts["texts"]))
+            # Throwing the switch turns the mode on — and
+            # the direction recorded before the throw is not
+            # retro-shown: the mode is a livestream, not an
+            # archive.
+            page.evaluate(
+                "document.getElementById('livetoggle').click()")
+            facts = moves_facts()
+            self.assertEqual(facts["liveText"], "Livestream: on")
+            self.assertEqual(facts["livePressed"], "true")
+            self.assertEqual(facts["directions"], 0)
+            # A direction recorded after the throw stands in
+            # the moves on the next read: its own mark, its
+            # authored summary as its line, its meta naming
+            # who was directed and at what. (The beat between
+            # the throw and the record is the record's own:
+            # the journal stamps whole seconds, the switch
+            # stamps its moment finer, and a direction is
+            # live only from the throw onward.)
+            page.wait_for_timeout(1200)
+            now = int(time.time())
+            feed = directed_feed()
+            feed["events"].append({
+                "type": "principal.directed", "event_id": "dir-fresh",
+                "occurred_at": now, "sub_contact": "GameRight",
+                "refs": {"issue_ref": "GameRight#1082"},
+                "line": "Pause the sweep work until the corpus lands",
+                "line_source": "authored",
+                "summary":
+                    "The Author directed GameRight at GameRight#1082"})
+            feed["events"].sort(key=lambda e: e["occurred_at"])
+            feed["served_at"] = now
+            holder["feed"] = feed
+            page.evaluate("load()")
+            page.wait_for_function(
+                "document.querySelectorAll('#moves li.direction')"
+                ".length === 1", timeout=15000)
+            facts = moves_facts()
+            self.assertEqual(facts["directions"], 1)
+            carried = [t for t in facts["texts"]
+                       if "Pause the sweep work" in t]
+            self.assertEqual(len(carried), 1)
+            self.assertIn("Author's direction", carried[0])
+            self.assertIn(
+                "The Author directed GameRight desk at GameRight#1082",
+                carried[0])
+            # And the fit still holds with the mode on: the
+            # tree region does not scroll and every node
+            # stands inside it.
             fit = self._fit_facts(page)
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
             self.assertLessEqual(fit["scrollH"], fit["clientH"])
