@@ -600,8 +600,20 @@
     ]
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/contract.py",
+    "bytes": 10123,
+    "raises": [
+      {
+        "from": null,
+        "to": 10123,
+        "reason": "Issue #1043: gate-check recomposed on the combined tree at the #1042 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 123338,
+    "bytes": 125713,
     "raises": [
       {
         "from": 35011,
@@ -992,6 +1004,12 @@
         "to": 123338,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 123338,
+        "to": 125713,
+        "reason": "Issue #1043: gate-check recomposed on the combined tree at the #1042 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
       }
     ]
   },
@@ -1201,7 +1219,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 41376,
+    "bytes": 41409,
     "raises": [
       {
         "from": 31698,
@@ -1544,6 +1562,12 @@
         "to": 41376,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 41376,
+        "to": 41409,
+        "reason": "Issue #1043: gate-check recomposed on the combined tree at the #1042 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
       }
     ]
   },
@@ -2110,8 +2134,28 @@
     ]
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/statusgatecheck.py",
+    "bytes": 20316,
+    "raises": [
+      {
+        "from": null,
+        "to": 20316,
+        "reason": "Issue #1043: gate-check recomposed on the combined tree at the #1042 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/statusgates.py",
-    "bytes": 19976
+    "bytes": 20116,
+    "raises": [
+      {
+        "from": 19976,
+        "to": 20116,
+        "reason": "Issue #1043: gate-check recomposed on the combined tree at the #1042 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusgauges.py",
@@ -2241,7 +2285,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 150413,
+    "bytes": 151048,
     "raises": [
       {
         "from": 98532,
@@ -2386,6 +2430,12 @@
         "to": 150413,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 150413,
+        "to": 151048,
+        "reason": "Issue #1043: gate-check recomposed on the combined tree at the #1042 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
       }
     ]
   },
@@ -3159,7 +3209,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 18542,
+    "bytes": 18605,
     "raises": [
       {
         "from": 13633,
@@ -3238,6 +3288,12 @@
         "to": 18542,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 18542,
+        "to": 18605,
+        "reason": "Issue #1043: gate-check recomposed on the combined tree at the #1042 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
       }
     ]
   },
@@ -3273,7 +3329,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14387,
+    "bytes": 14461,
     "raises": [
       {
         "from": 12127,
@@ -3502,6 +3558,12 @@
         "to": 14387,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 14387,
+        "to": 14461,
+        "reason": "Issue #1043: gate-check recomposed on the combined tree at the #1042 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
       }
     ]
   },
@@ -4100,6 +4162,18 @@
     ]
   },
  {
+    "path": "packages/gameright-core/tests/test_statusclosure.py",
+    "bytes": 10014,
+    "raises": [
+      {
+        "from": null,
+        "to": 10014,
+        "reason": "Issue #1043: gate-check recomposed on the combined tree at the #1042 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/tests/test_statusdecisions.py",
     "bytes": 21507,
     "raises": [
@@ -4136,6 +4210,18 @@
         "to": 13325,
         "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_statusgatecheck.py",
+    "bytes": 11121,
+    "raises": [
+      {
+        "from": null,
+        "to": 11121,
+        "reason": "Issue #1043: gate-check recomposed on the combined tree at the #1042 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
       }
     ]
   },
@@ -4401,7 +4487,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statusscripture.py",
-    "bytes": 12542,
+    "bytes": 12636,
     "raises": [
       {
         "from": null,
@@ -4450,6 +4536,12 @@
         "to": 12542,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 12542,
+        "to": 12636,
+        "reason": "Issue #1043: gate-check recomposed on the combined tree at the #1042 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
       }
     ]
   },
@@ -6679,7 +6771,7 @@
   },
  {
     "component": "core",
-    "bytes": 4705205,
+    "bytes": 4740312,
     "raises": [
       {
         "from": null,
@@ -6926,6 +7018,12 @@
         "to": 4705205,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 4705205,
+        "to": 4740312,
+        "reason": "Issue #1043: gate-check recomposed on the combined tree at the #1042 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
       }
     ]
   },
