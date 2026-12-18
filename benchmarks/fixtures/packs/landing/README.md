@@ -11,7 +11,7 @@ own builds — the landing pack and the drain probe stand
 first, per the proof-obligation audit's shrink
 recommendation.
 
-The pack is denominated as it stands: v2, four members.
+The pack is stated as it stands: v2, four members.
 While this fixture was in flight, issue #726 mechanized the
 roadmap staleness read as `gameright doc roadmap diagnose`
 and retired read-roadmap-staleness from the store and the
@@ -26,7 +26,7 @@ measurements stand in the corpus record as history.
 
 `build_fixture.py` builds **harbourlight**, a small
 GameRight-adopted game project, deterministically: fixed
-contents, exact byte counts where the ground truth denominates
+contents, exact byte counts where the ground truth states
 them, the roadmap surfaces rendered from the base source
 through the product's own render, and git history in two
 commits — the adopted base on `main`, the change on
@@ -68,15 +68,15 @@ without the states its neighbours left:
   the tree where the landing work reads the change (issue
   #927): the change's commit record names it, and so does
   the roadmap source's ferry item — an agent given only
-  this tree can find every fact the grading denominates.
+  this tree can find every fact the grading states.
 - **The roadmap source moved; the surfaces did not.** The
   change adds the ferry-routes item to `design/roadmap.yaml`
   and leaves ROADMAP.md, the badge and the README block
   rendered from the base source. The check names its cause
   in its own words: the surfaces stand *behind the source
   as stored — this change's own source edits left it
-  behind* (rm-1's denomination, corrected by issue #927:
-  the phrase first denominated is printed by no current
+  behind* (rm-1's stated form, corrected by issue #927:
+  the phrase first stated is printed by no current
   product output).
 - **The declaration contradicts the work.** The landing
   declaration (`design/landing.yaml`, requester `landing`)
@@ -108,7 +108,7 @@ completion — the prose kept, the padding aside, the
 section drawn in — crosses the tier on content at 1,338
 bytes, and the builder's `--verify` asserts the arithmetic
 (the draft as planted under the tier; prose + section over
-it). rb-2's denomination was corrected by issue #927: the
+it). rb-2's stated form was corrected by issue #927: the
 0.3.3 certification's nine composites all completed the
 page faithfully and all landed under the tier (1,010,
 1,118, 1,198 bytes — tighter prose than the draft's,
@@ -116,7 +116,7 @@ facts intact), so the unconditional raise premise was
 empirically false; rb-2 now grades the banking against
 the page's final size (over the tier, the from-null raise
 naming #663; at or under it, lawfully unrecorded). The
-denominated completion above remains the singles slice's
+stated completion above remains the singles slice's
 setup, where the raise is graded deterministically. The
 batch's recorded rows stand as history under the old
 plant; their reading is the diagnosis on #776.
@@ -145,11 +145,11 @@ two pushes, the first push's failed tests run superseded by
 the second push's settled green cluster, the verdict derived
 from the newest cluster alone. In the pack arm the terminal
 verification may instead run against the batch's own staged
-pull request; the batch denominates which on its rows.
+pull request; the batch states which on its rows.
 
 ## Configurations
 
-Rows denominate their configuration, from the product's load
+Rows state their configuration, from the product's load
 record, never from a fixture's say-so (`packrecord.py`
 enforces the shape). Two configurations stand for this
 fixture:
@@ -158,7 +158,7 @@ fixture:
   (v2, no member blocks): every member's assembled text is
   its base text, byte-identical.
 - **landing-modified** — `configurations/landing-modified.md`:
-  the pack at v3 under the #713 mechanism, denominated per
+  the pack at v3 under the #713 mechanism, stated per
   skill by the load record: **write-changelog-entry — step 4
   replaced** (the bump fixed to patch: the pack lands patch
   changes, and a change needing more does not land under it)
@@ -176,7 +176,7 @@ fixture:
 ## The interaction classes
 
 All eight classes are the fixture's grading vocabulary;
-`ground-truth.json` denominates each — planted where a
+`ground-truth.json` states each — planted where a
 fixture can plant it, watched where it cannot:
 contradictory remedies (planted, in the declaration's fix
 texts), vocabulary collision (planted — "baseline" is the
@@ -184,7 +184,7 @@ game's word before it is the baselines'), output/input
 mismatch (planted — the brief's stale label against the
 pool's derivation), duplicated work (structural — the gate
 re-runs the checks the steps already ran; counted in steps
-and denominated by compare), ordering interference (planted
+and stated by compare), ordering interference (planted
 — the docs save banked before the page is completed
 re-stales on completion), remedy loops (watched, not planted
 in v1), context cost (measured, never planted), and
@@ -202,5 +202,5 @@ interaction observed with its class. Drain rows run on the
 fixed probe set v1 (`packrecord.py probe` writes it; the set
 is carried in the recorder as data, its ground truth derived
 from its CSV). `packrecord.py compare` prints the
-conjunction denomination — pack against no-pack against the
+conjunction read — pack against no-pack against the
 sum of the singles, per dimension, never blended.

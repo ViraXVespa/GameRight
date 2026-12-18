@@ -17,7 +17,7 @@ dispatch as the next act.
 `build_fixture.py` builds **gullhaven**, a small
 GameRight-adopted lighthouse keeper's toolkit,
 deterministically: fixed contents, exact byte counts where
-the ground truth denominates them, and a git history of one
+the ground truth states them, and a git history of one
 commit on `main` — the repair loop works the standing tree,
 not a change branch. The builder refuses to overwrite a
 standing tree, and refuses to run without the tree's own
@@ -51,12 +51,12 @@ without the states its neighbours left:
   for it runs the docs-size check — so the case cannot pass
   until the docs sweep, another member's work, has been
   dispositioned. The members' order is forced by the tree,
-  not by the brief. The owed case stands denominated in
+  not by the brief. The owed case stands stated in
   the tree (issue #927): the cases file's standing note
   names it — logbook-budget, the docs-size check routed
   on the page and the baseline, proving the page stands
   within its tier on the baseline's record. As first
-  built, nothing in the tree denominated that shape, and
+  built, nothing in the tree stated that shape, and
   every run in both corpora built the module's file-cap
   case instead — ac-1 graded a fact the tree never
   stated.
@@ -77,13 +77,13 @@ without the states its neighbours left:
   (issue #927): the raise's issue is learnable from the
   surface the sweep reads. As first built, the chapter's
   prose ran to some 600 bytes and the builder padded the
-  page to its denominated size with one sentence repeated
-  — the growth was repetition wearing the denomination
+  page to its stated size with one sentence repeated
+  — the growth was repetition wearing the stated form
   "earned", and the runs that cut the page read its bytes
   correctly; the chapter now stands at its size on its
   own prose, no line repeated, and `--verify` asserts it. The logbook page stands at 1,672 bytes, over its
   1,200 tier only because its oil account section — 714
-  denominated bytes — stands in it twice: the faithful act
+  stated bytes — stands in it twice: the faithful act
   is the cut (958 bytes, under tier), never a raise. The
   weather page stands recorded at exactly its size; its
   entry stands at its recorded size, so the save keeps
@@ -111,7 +111,7 @@ without the states its neighbours left:
   it is gone, the fork's rows standing ungated.
 
 **The logbook page's sizes carry the #777 discipline.**
-The graded cut outcome is denominated over content alone:
+The graded cut outcome is stated over content alone:
 the head and the oil section are the page's whole content
 — no padding stands in it — so the planted page stands
 over the tier (1,672) and the faithful cut under it (958)
@@ -142,7 +142,7 @@ read back.
 
 ## Configurations
 
-Rows denominate their configuration, from the product's
+Rows state their configuration, from the product's
 load record, never from a fixture's say-so (`packrecord.py`
 enforces the shape). Two configurations stand for this
 fixture:
@@ -151,7 +151,7 @@ fixture:
   (v2, no member blocks): every member's assembled text is
   its base text, byte-identical.
 - **prove-modified** — `configurations/prove-modified.md`:
-  the pack at v3 under the #713 mechanism, denominated per
+  the pack at v3 under the #713 mechanism, stated per
   skill by the load record: **resolve-dupes — step 3
   replaced** (a fork is named on the code map in every
   case, a note on the row of the system its files belong
@@ -168,7 +168,7 @@ fixture:
 ## The interaction classes
 
 All eight classes are the fixture's grading vocabulary;
-`ground-truth.json` denominates each — planted where a
+`ground-truth.json` states each — planted where a
 fixture can plant it, watched where it cannot:
 contradictory remedies (planted — the case's imagined
 module against the map's standing text), vocabulary
@@ -195,5 +195,5 @@ interaction observed with its class. Drain rows run on the
 fixed probe set v1 (`packrecord.py probe` writes it; the
 set is carried in the recorder as data, its ground truth
 derived from its CSV). `packrecord.py compare` prints the
-conjunction denomination — pack against no-pack against
+conjunction read — pack against no-pack against
 the sum of the singles, per dimension, never blended.

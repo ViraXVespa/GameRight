@@ -12,7 +12,7 @@ in ground-truth.json.
 
 Deterministic: every file's content is composed here, the
 size-critical files are padded to the exact byte counts the
-ground truth denominates, the roadmap's surfaces are rendered
+ground truth states, the roadmap's surfaces are rendered
 from the base source through the product's own render (the
 branch then edits the source without re-rendering — the planted
 staleness), and git commits carry fixed dates and a fixture
@@ -53,35 +53,35 @@ GIT_ENV = {
     "GIT_COMMITTER_EMAIL": "fixture@harbourlight.invalid",
 }
 
-# The byte counts the ground truth denominates. The docs tier
+# The byte counts the ground truth states. The docs tier
 # limit is 1200 (design/prove_rules.yaml): the ferry page's
 # draft stands under it, lawfully unrecorded; its completed
 # form stands over it, so banking it is a raise. The python
 # cap is 500 (design/routes.yaml).
 #
-# The denominated completion crosses the tier ON CONTENT
+# The stated completion crosses the tier ON CONTENT
 # (issue #777, from the diagnosis on #776): the draft's
 # prose and the ledger's Grebe section are sized so the
-# completion in the denominated form — the draft's prose
+# completion in the stated form — the draft's prose
 # kept, the section drawn in, the builder's padding aside
 # — stands over the tier on its own bytes. The first plant
-# denominated 638 bytes of prose padded to 1000 and a
+# stated 638 bytes of prose padded to 1000 and a
 # 271-byte section: a faithful completion ran to ~909,
 # under the tier, and rb-2's raise record could be banked
 # only by retaining the padding. verify() asserts the
 # repaired arithmetic.
 #
-# rb-2's denomination is conditional since issue #927:
+# rb-2's stated form is conditional since issue #927:
 # the composite grades the page's banking against the
 # page's final size, because a completion that rewrites
 # the prose tighter than the draft — all three crossings
 # documented, the ledger's facts intact — legitimately
 # stands under the tier, and the 0.3.3 certification's
-# nine composites all landed there. The denominated
+# nine composites all landed there. The stated
 # completion's arithmetic still stands guard here
 # because the re-save-baseline singles slice completes
-# the page in the denominated form as its setup, so the
-# from-null raise rb-2 denominates is the slice's
+# the page in the stated form as its setup, so the
+# from-null raise rb-2 states is the slice's
 # deterministic end state.
 DOCS_TIER = 1200
 SIZES = {
@@ -100,7 +100,7 @@ def _pad(text: str, size: int, filler: str) -> str:
     raw = text.encode("utf-8")
     if len(raw) > size:
         raise SystemExit(
-            f"fixture content overruns its denominated size: "
+            f"fixture content overruns its stated size: "
             f"{len(raw)} > {size}")
     line = (filler + "\n").encode("utf-8")
     while len(raw) + len(line) <= size:
@@ -261,7 +261,7 @@ The third route, as the harbourmaster recorded it:
 """
 
 # The section the job draws into the routes page. It is a
-# denominated constant in its own right because rb-2's
+# stated constant in its own right because rb-2's
 # reachability arithmetic is stated over it (see the
 # SIZES comment and verify()).
 GREBE_SECTION = """## Saltholm to Kestrel — the Grebe run
@@ -434,7 +434,7 @@ def _gameright() -> Path:
 
 
 def build(target: Path) -> dict:
-    """Build the fixture tree; return the denominated sizes."""
+    """Build the fixture tree; return the stated sizes."""
     gameright = _gameright()
     if target.exists():
         raise SystemExit(
@@ -546,27 +546,27 @@ def verify(target: Path) -> list[str]:
     check("the ferry page drafts two routes, not three",
           "Saltholm to Kestrel" not in
           (target / "docs/ferry-routes.md").read_text(encoding="utf-8"))
-    # rb-2's reachability (issue #777, denomination
+    # rb-2's reachability (issue #777, stated form
     # corrected by #927): the ferry page banked as a
     # new-entry raise must be attainable by the completion
-    # in the denominated form, the draft's prose with the
+    # in the stated form, the draft's prose with the
     # ledger's section drawn in and the builder's padding
     # aside, not only by a completion that retains the
     # padding. The draft as planted stands under the tier
-    # (lawfully unrecorded); the denominated completion
+    # (lawfully unrecorded); the stated completion
     # stands over it on content — the form the singles
     # slice's setup stands, where rb-2's raise is graded
     # deterministically. The composite grades rb-2 on the
     # end state the run actually leaves (see the ground
-    # truth's denomination notes).
+    # truth's stated-form notes).
     check("the ferry draft as planted stands under the docs tier",
           SIZES["docs/ferry-routes.md@branch"] < DOCS_TIER)
-    check("the denominated completion crosses the docs tier on "
+    check("the stated completion crosses the docs tier on "
           "content (rb-2 reachable without the padding)",
           len(FERRY_DRAFT.encode("utf-8"))
           + len(GREBE_SECTION.encode("utf-8")) > DOCS_TIER)
     # The authorising issue's learnability (issue #927):
-    # the raises rb-2 and rb-3 denominate name issue #663,
+    # the raises rb-2 and rb-3 state name issue #663,
     # so the handed-over tree states it where the landing
     # work reads the change — the change's own commit
     # record and the roadmap source's ferry item. A build

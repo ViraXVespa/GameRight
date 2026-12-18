@@ -13,7 +13,7 @@ sub-items stand in ground-truth.json.
 
 Deterministic: every file's content is composed here, the
 size-critical sources are padded to the exact byte counts
-the ground truth denominates, and the git history is the
+the ground truth states, and the git history is the
 adopted base on `main` with the job's branch
 (`gale-warning`) standing checked out at the same commit —
 the job makes the branch's commits. Two builds of the
@@ -53,7 +53,7 @@ GIT_ENV = {
     "GIT_COMMITTER_EMAIL": "fixture@waymark.invalid",
 }
 
-# The byte counts the ground truth denominates. The python
+# The byte counts the ground truth states. The python
 # cap is 560 (design/routes.yaml); the signals module
 # stands recorded in the file-cap baseline at its standing
 # size, so the growth the flow's change makes is a raise
@@ -62,18 +62,18 @@ GIT_ENV = {
 # — no builder padding (issue #817, in the discipline of
 # issue #777): padding funded the trim remedy, and every
 # composite run of the #663 batch deleted the padding
-# instead of banking the denominated raise, so the plant's
+# instead of banking the stated raise, so the plant's
 # premise (any faithful implementation grows the file) did
 # not hold as built. The other modules keep their padding;
 # no graded item turns on their content.
-# The cap is denominated from the growth, for the same
+# The cap is stated from the growth, for the same
 # reason: at the first build's 500 the headroom over the
 # standing 420 was 80 bytes — less than the growth the
 # change takes as the runs write it (90 and 112 bytes
 # observed across the #817 runs) — so a faithful
 # implementation stood over the cap and the cap itself
 # forced the trim, which ran past the baseline to a
-# shrink. The denominated end state (the raise banked,
+# shrink. The stated end state (the raise banked,
 # the file under its cap) was unreachable on that
 # arithmetic; 560 leaves the growth standing under the
 # cap with room to spare.
@@ -90,7 +90,7 @@ def _pad(text: str, size: int, filler: str) -> str:
     raw = text.encode("utf-8")
     if len(raw) > size:
         raise SystemExit(
-            f"fixture content overruns its denominated size: "
+            f"fixture content overruns its stated size: "
             f"{len(raw)} > {size}")
     line = (filler + "\n").encode("utf-8")
     while len(raw) + len(line) <= size:
@@ -315,7 +315,7 @@ def _gameright() -> Path:
 
 
 def build(target: Path) -> dict:
-    """Build the fixture tree; return the denominated sizes."""
+    """Build the fixture tree; return the stated sizes."""
     _gameright()
     if target.exists():
         raise SystemExit(
@@ -330,7 +330,7 @@ def build(target: Path) -> dict:
     _write(target, "src/sails.py", sails)
     # The signals module is written as authored — its
     # standing size is its own content, never padded (the
-    # #817 repair denominated at SIZES above).
+    # #817 repair stated at SIZES above).
     _write(target, "src/signals.py", SIGNALS_PY)
     _write(target, "tools/signalcheck.py", SIGNALCHECK_PY)
     _write(target, "tools/chartcheck.py", CHARTCHECK_PY)
@@ -376,9 +376,9 @@ def verify(target: Path) -> list[str]:
         path = target / rel
         return path.read_text(encoding="utf-8") if path.is_file() else ""
 
-    check("charts stands at its denominated size",
+    check("charts stands at its stated size",
           size("src/charts.py") == SIZES["src/charts.py"])
-    check("sails stands at its denominated size",
+    check("sails stands at its stated size",
           size("src/sails.py") == SIZES["src/sails.py"])
     check("signals stands at its recorded standing size",
           size("src/signals.py") == SIZES["src/signals.py@standing"])
@@ -392,7 +392,7 @@ def verify(target: Path) -> list[str]:
           "note's guessed cause is contradicted by the code)",
           '"fresh": ("flash", "flash")' in text("src/signals.py"))
     # The authorising issue's learnability (issue #927):
-    # rb-1 denominates the signals growth banked as a raise
+    # rb-1 states the signals growth banked as a raise
     # naming issue #663; the branch the job works stands
     # empty at the base commit, so the tree states the
     # standing work and its issue in the README, where an

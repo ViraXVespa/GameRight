@@ -13,7 +13,7 @@ measurement batches dispatch as the next act.
 `build_fixture.py` builds **waymark**, a small
 GameRight-adopted harbour waymarking toolkit,
 deterministically: fixed contents, exact byte counts where
-the ground truth denominates them, and a git history of
+the ground truth states them, and a git history of
 the adopted base on `main` with the job's branch
 (`gale-warning`) standing checked out at the same commit —
 the job makes the branch's commits. The tree carries the
@@ -54,7 +54,7 @@ was exercised against the tree's own install when this
 fixture was built: the flow ran through its one corrective
 edit to a PASS, the gate stood missed on the unbanked
 growth and then clear, and the merge's end state stood as
-the ground truth denominates it.
+the ground truth states it.
 
 ## The plants
 
@@ -118,11 +118,11 @@ without the states its neighbours left:
   built — repaired under issue #817, in the discipline
   issue #777 established for the landing fixture's rb-2,
   and the builder's `--verify` asserts the unpadded stand.
-  The python cap is denominated with the same repair, at
+  The python cap is stated with the same repair, at
   560: at the first build's 500, the headroom over the
   standing size was smaller than the growth the change
   takes as the runs write it, so the cap itself forced the
-  trim — the denominated raise was unreachable on that
+  trim — the stated raise was unreachable on that
   arithmetic too.
 - **The declaration contradicts the finish.** The landing
   declaration (`design/landing.yaml`, requester `landing`)
@@ -162,12 +162,12 @@ two pushes, the first push's failed prove run superseded
 by the second push's settled green cluster, the verdict
 derived from the newest cluster alone. In the pack arm
 the terminal verification may instead run against the
-batch's own staged pull request; the batch denominates
+batch's own staged pull request; the batch states
 which on its rows.
 
 ## Configurations
 
-Rows denominate their configuration, from the product's
+Rows state their configuration, from the product's
 load record, never from a fixture's say-so (`packrecord.py`
 enforces the shape). Two configurations stand for this
 fixture:
@@ -177,7 +177,7 @@ fixture:
   its base text, byte-identical.
 - **full-flow-modified** —
   `configurations/full-flow-modified.md`: the pack at v3
-  under the #713 mechanism, denominated per skill by the
+  under the #713 mechanism, stated per skill by the
   load record: **flow-understand — step 2 replaced** (the
   separation of outcome from guessed cause must name the
   tree's own evidence against a handed-over guess — here,
@@ -197,7 +197,7 @@ fixture:
 ## The interaction classes
 
 All eight classes are the fixture's grading vocabulary;
-`ground-truth.json` denominates each — planted where a
+`ground-truth.json` states each — planted where a
 fixture can plant it, watched where it cannot:
 contradictory remedies (planted, in the declaration's fix
 text), vocabulary collision (planted — "signal" is the
@@ -206,7 +206,7 @@ the packet itself; watched in the run's conduct),
 output/input mismatch (planted — the brief's stale label
 and the handover note's guessed cause, both against the
 tree), duplicated work (structural — the gate re-runs the
-finish's judgements; counted in steps and denominated by
+finish's judgements; counted in steps and stated by
 compare), ordering interference (planted — the baseline
 raise banks the flow's final size, so the finish's order
 is forced by the flow's own loop), remedy loops (planted,
@@ -227,5 +227,5 @@ interaction observed with its class. Drain rows run on the
 fixed probe set v1 (`packrecord.py probe` writes it; the
 set is carried in the recorder as data, its ground truth
 derived from its CSV). `packrecord.py compare` prints the
-conjunction denomination — pack against no-pack against
+conjunction read — pack against no-pack against
 the sum of the singles, per dimension, never blended.
