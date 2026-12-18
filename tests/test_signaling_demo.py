@@ -92,6 +92,19 @@ an export. These tests pin the promises the page now makes:
   last day for the whole row when the hour holds no
   counted movement), every figure labelled with its
   window, and an empty journal stating no figures;
+- the door/job groupings stand on the page (#1162, the
+  step #1080's landing record denominated once the supply
+  #1157 stood): a desk's workers banded by their standing
+  door — the dispatch batch its desk stated on the
+  lifecycle emissions, folded in the phase field's own
+  form (the newest statement on an open lifecycle stands;
+  there is no derived door) — a labelled sub-band per
+  door in the desk's own column, door first and phase
+  distance within the door's band, a worker carrying no
+  door ungrouped after the named doors; the band's label
+  thins with the desk face lines in the fit's order while
+  the banding stands at every scale, and the flyout names
+  a grouped worker's door;
 - orientation is the columns form (her clarification,
   2026-12-17: "Workers... Vertically stacked... Multiple
   columns."): the desks spread in a row under the root and
@@ -541,6 +554,43 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("phaseMotion: s >= 0.45", page)
         self.assertIn('setAttribute("data-phase", n.phase)', page)
         self.assertIn('setAttribute("data-phase-source", n.phaseSource || "")', page)
+
+    def test_the_door_groupings_stand_on_the_page(self):
+        # The grouping build (#1162), the step #1080's
+        # landing record denominated once the supply stood
+        # (#1157): a worker's standing door folds from the
+        # lifecycle movements that carry one, in the phase
+        # field's own form — the newest statement on an open
+        # lifecycle stands, a movement stating none displaces
+        # nothing — and there is no derived door: the read
+        # returns the dispatcher's statement or nothing.
+        page = self._page()
+        self.assertIn("function workerDoor(w)", page)
+        self.assertIn("w.statedDoor = lc.door", page)
+        self.assertIn("e.door ? String(e.door)", page)
+        self.assertIn("return w.open ? (w.statedDoor || \"\") : \"\"",
+                      page)
+        self.assertIn('setAttribute("data-door", n.door)', page)
+        self.assertIn('"Door: " + door', page)
+        self.assertIn('" — stated by the dispatching desk"', page)
+
+    def test_the_grouping_composes_door_first_then_phase(self):
+        # The composition (#1162, denominated in
+        # docs/signal.md): door is the dispatch structure,
+        # phase is the work's step — the layout's band is
+        # the door's rank dealt over the phase band, so a
+        # door's whole band stands together and the phases
+        # order inside it; the band's first standing worker
+        # carries its label in layout room of its own, and
+        # the labels thin with the desk face lines in the
+        # fit's order while the banding stands.
+        page = self._page()
+        self.assertIn("(nd.doorRank || 0) * 8 +", page)
+        self.assertIn("en.node.doorHead = true", page)
+        self.assertIn("if (c.doorHead) drop += DOOR_LABEL_DROP;", page)
+        self.assertIn('"tlabel doorlabel"', page)
+        self.assertIn("doorLabels: s >= 0.62", page)
+        self.assertIn("fitDetail.doorLabels", page)
 
     def test_positions_derive_from_identity_not_arrival(self):
         # Her finding (#951, 2026-12-17): nodes swapped
