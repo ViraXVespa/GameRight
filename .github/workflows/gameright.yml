@@ -475,6 +475,29 @@ jobs:
             fi
           done
           echo "merge-base $base...HEAD = $prev"
+          if [ "$base" != "origin/main" ]; then
+            cspec="+refs/heads/main:refs/remotes/origin/main"
+            git fetch --no-tags --depth=32 origin "$cspec"
+            depth=32
+            prev=""
+            while true; do
+              mb="$(git merge-base "origin/main" HEAD || true)"
+              if [ -n "$mb" ] && [ "$mb" = "$prev" ]; then
+                break
+              fi
+              if [ -z "$mb" ] && [ "$(git rev-parse --is-shallow-repository)" != "true" ]; then
+                echo "No merge base between origin/main and HEAD even with full history." >&2
+                exit 1
+              fi
+              prev="$mb"
+              if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+                depth=$((depth * 2))
+                git fetch --no-tags --deepen=$depth origin "$cspec"
+                git fetch --no-tags --deepen=$depth origin "+$HEAD_REF:refs/remotes/origin/pr-head"
+              fi
+            done
+            echo "merge-base origin/main...HEAD = $prev"
+          fi
       - name: Prove the change set under the tree's ruleset
         env:
           BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}
