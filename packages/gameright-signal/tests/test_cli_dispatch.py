@@ -131,6 +131,64 @@ class CliDispatchTests(unittest.TestCase):
         code, out = _run(["signal", "census"], logs)
         assert code != 0 and "name the repos" in out
 
+    def test_publish_with_a_leading_dash_token_via_cli(self):
+        # Issue #1110: token issue draws from the urlsafe alphabet,
+        # whose tokens open with "-" one draw in ~64; argparse read
+        # such a token, passed in the documented space form, as an
+        # option string and died with "expected one argument" — the
+        # failure that reddened main's package-independence leg
+        # while the aggregated suite, drawing a luckier token,
+        # stayed green. Draw on the product's own issuance until a
+        # leading-dash token stands, then publish with it through
+        # the real CLI: before the cure this test dies in
+        # SystemExit 2; after it, the publish lands.
+        from gameright.signal.tokens import TokenStore
+
+        logs = self.tmp_path / "_logs"
+        root = self.tmp_path / "deployment"
+        code, out = _run(
+            ["signal", "setup", "--root", str(root), "--repos", R,
+             "--agents", "orchestrator"],
+            logs,
+        )
+        assert code == 0 and "RESULT PASS" in out
+
+        store = TokenStore(root / "tokens.json")
+        token = store.issue("orchestrator")
+        draws = 0
+        while not token.startswith("-"):
+            token = store.issue("orchestrator")
+            draws += 1
+            assert draws < 10000, "issuance never drew a leading-dash token"
+
+        port = _free_port()
+        serve_thread = threading.Thread(
+            target=_run,
+            args=(["signal", "serve", "--journal", str(root / "journal.db"),
+                   "--tokens", str(root / "tokens.json"), "--port", str(port)], logs),
+            daemon=True,
+        )
+        serve_thread.start()
+        base = f"http://127.0.0.1:{port}"
+        deadline = time.time() + 15
+        while True:
+            try:
+                with urllib.request.urlopen(base + "/health", timeout=2) as response:
+                    response.read()
+                break
+            except Exception:
+                if time.time() > deadline:
+                    raise AssertionError("signal serve did not come up on its port")
+                time.sleep(0.1)
+
+        code, out = _run(
+            ["signal", "publish", "worker.started",
+             "--summary", "published with a leading-dash token",
+             "--url", base, "--token", token],
+            logs,
+        )
+        assert code == 0 and "published at seq 2" in out
+
     def test_staffing_refusals_via_cli(self):
         # The staffing signal's offline-provable surface (its live
         # comparison is the module suite's ground): with no pools

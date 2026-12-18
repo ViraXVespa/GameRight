@@ -1344,6 +1344,18 @@
     ]
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/cli.py",
+    "bytes": 10956,
+    "raises": [
+      {
+        "from": null,
+        "to": 10956,
+        "reason": "Issue #1110: the CLI entry folds a dash-leading option value into the option's = form before argparse reads the argv, so a value the product itself issues (a urlsafe publish token) survives the documented space form",
+        "issue": "#1110"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
     "bytes": 115522,
     "raises": [
@@ -3699,7 +3711,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 15132,
+    "bytes": 18335,
     "raises": [
       {
         "from": 13633,
@@ -3760,6 +3772,12 @@
         "to": 15132,
         "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
+      },
+      {
+        "from": 15132,
+        "to": 18335,
+        "reason": "Issue #1110: the dash-leading value fold's specimens (both halves of the fold pinned over a fake command definition)",
+        "issue": "#1110"
       }
     ]
   },
@@ -7519,7 +7537,7 @@
   },
  {
     "component": "signal",
-    "bytes": 551912,
+    "bytes": 554308,
     "raises": [
       {
         "from": null,
@@ -7574,6 +7592,12 @@
         "to": 551912,
         "reason": "Issue #1018: the runtime adapter of record, the live session-file source, and the adapter's proof file land as their own modules \u2014 the growth is the build itself, as the queue and GitHub adapters of record stand in this baseline",
         "issue": "#1018"
+      },
+      {
+        "from": 551912,
+        "to": 554308,
+        "reason": "Issue #1110: the leading-dash publish specimen joins the signal package's CLI dispatch suite",
+        "issue": "#1110"
       }
     ]
   }
