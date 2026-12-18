@@ -29,6 +29,12 @@ dependencies = ["gameright-core", "tzdata; sys_platform == 'win32'"]
 # store names this extra when a DSN is opened without the driver.
 [project.optional-dependencies]
 postgres = ["psycopg[binary]>=3.1"]
+# The review capture's engine (issue #1238): Playwright drives
+# headless Chromium over the signaling page, Pillow writes each
+# capture's stamp. Optional like the Postgres driver — an install
+# without it has every other signal command exactly as before, and
+# capture-review names this extra when the engine is absent.
+capture = ["playwright>=1.40", "Pillow>=10"]
 
 # The federated registry: gameright-core discovers this entry point
 # (group "gameright.commands") and calls register(registry) to add the

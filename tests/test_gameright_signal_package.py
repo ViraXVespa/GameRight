@@ -29,7 +29,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "packages" / "gameright-signal"
 CORE = ROOT / "packages" / "gameright-core"
 MODULES = (
-    "__init__", "adapters", "census", "commands", "conventions",
+    "__init__", "adapters", "capturereview", "census", "commands",
+    "conventions",
     "definitions", "envelope", "finish", "github_live",
     "github_webhook", "githubadapter", "journal", "journal_jsonl",
     "metrics", "publish", "questions", "queue_adapter",
@@ -70,7 +71,7 @@ assert ids == [
     "doc changelog", "doc mcp", "doc mcp-providers", "doc mcp-verify", "doc routes", "doc skills", "flow about", "flow check",
     "flow gather", "flow implement", "flow prove", "flow review", "flow steps",
     "flow understand", "prove deps", "setup about", "setup ci", "setup install-check", "setup merge-driver", "setup proof", "setup starter",
-    "signal about", "signal board-reconcile", "signal census", "signal emit", "signal handover", "signal metrics", "signal publish",
+    "signal about", "signal board-reconcile", "signal capture-review", "signal census", "signal emit", "signal handover", "signal metrics", "signal publish",
     "signal serve", "signal setup", "signal staffing", "signal tail", "signal token",
     "status about",  "status active-check",  "status bullets-gather",  "status claim",  "status claims-check",  "status claims-event",  "status claims-sweep",  "status closure-sweep",
     "status decisions-check",  "status dispatch",  "status dispatch-check",  "status figures-check",  "status friction-scrape",  "status gate-check", "status gates-check",  "status gauges-check",  "status generate",

@@ -13,3 +13,17 @@ find = ["gh"]
 version_args = ["--version"]
 needed_by = "gameright signal — the GitHub adapter's live reads (board snapshots for reconciliation, the lost-waits census, live resolution at signal time) go through the gh CLI; without it the webhook intake and the journal still work, and the polling fallback, the census and live resolution degrade to plain-words notes"
 get = "Install the GitHub CLI from https://cli.github.com and keep it on PATH, then run `gh auth login` once."
+
+[playwright]
+kind = "python-module"
+required = false
+module = "playwright"
+needed_by = "gameright signal capture-review — drives headless Chromium over the signaling page to photograph its review set; without it that one command refuses in plain words and every other signal command is unaffected"
+get = "Install it into the Python running gameright: `python3 -m pip install playwright`, then fetch its Chromium: `python3 -m playwright install chromium`."
+
+[Pillow]
+kind = "python-module"
+required = false
+module = "PIL"
+needed_by = "gameright signal capture-review — writes each capture's stamp (the build it is of) into the PNG's text metadata; without it that one command refuses in plain words and every other signal command is unaffected"
+get = "Install it into the Python running gameright: `python3 -m pip install Pillow`."

@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.5 · registry: 188 commands · sha256: baebd7d26c88e24684660946752e05db22bda39c8404d3cb05d748b040251454
+Producer: gameright 0.3.5 · registry: 189 commands · sha256: bcb3c3c8e726d3f0d6cedcfb852fead204cf2cb397258c9cab26878a03464092
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2147,6 +2147,21 @@ Arguments:
 - `--desks` (option, str) — Board-desks record file (JSON: repo -> the owning desk's name); default: the deployment's board_desks.
 - `--state` (option, str) — Flag latch state file (default: board-flag-state.json beside the deployment or journal).
 - `--inbox` (option, str) — Signal inbox JSONL for the routed flags (default: the deployment's).
+
+### `gameright signal capture-review`
+
+Capture the signaling page's review set: its named views — the scene at its three depths, a worker's flyout, the panel standing, every trigger's card, the panel expanded — photographed in one run at the Author's screen target (720x1600 device px), stamped with the build they are of, filed as one set with its manifest (issue #1238).
+
+Arguments:
+
+- `--set` (option, str, required) — The set's name: its folder under --out, swapped in whole when the run completes.
+- `--build` (option, str, required) — The build head (or state name) the captures are of: stamped on every capture and the set's manifest. With --root, a head given as a sha must match the tree's HEAD.
+- `--url` (option, str) — The page to capture (default: the published signaling page).
+- `--root` (option, str) — A local build tree instead of a URL: its site/ is served on a loopback port and its signaling page captured, against the same live feed the page itself reads.
+- `--out` (option, str) — The review folder the sets land in (default: ~/workspace/gameright-chat, the desk's standing capture folder).
+- `--target` (option, str, default 720x1600) — The capture target in device pixels, WxH (default: 720x1600, the Author's screen target).
+- `--dpr` (option, int, default 2) — The device pixel ratio the target is photographed at (default: 2); the target must divide by it exactly.
+- `--wait` (option, int, default 700) — Milliseconds to let the page settle after each state change before its capture (default: 700).
 
 ### `gameright signal census`
 

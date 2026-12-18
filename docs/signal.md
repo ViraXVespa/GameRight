@@ -687,6 +687,24 @@ stands, and the denomination claims none.
   outbox before delivery and verified by read-back — on a
   thirty-minute cadence the latch keeps silent when nothing
   changes.
+- **The review capture** (`signal capture-review`, issue
+  #1238) photographs the page itself for review: one run
+  takes the page's named views — the scene at its three
+  depths, a worker's flyout, the panel standing, every
+  census trigger's card, the panel expanded — at the
+  Author's screen target (720x1600 device px), and files
+  them as one set under the review folder, each capture
+  stamped with the build it is of and a manifest naming
+  what the set holds. A capture is a fully determined
+  operation, so it stands as a command, not as a script
+  a seat writes per occasion: the set discipline is the
+  media group's build review set's (staged, swapped in
+  whole only when complete), and the engine waits on the
+  page's own standing signals rather than network idle —
+  the settle the generic engine's budget timed out on.
+  The published page is the default subject; a local
+  tree's page can stand in its place, read against the
+  same live feed.
 
 ## The conventions
 
