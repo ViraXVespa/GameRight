@@ -333,6 +333,9 @@ CLASS: dict[str, Entry] = {
     "signal board-reconcile": _form(
         (("apply", False),), "the reconcile read, unapplied"
     ),
+    "signal capture-review": _down(
+        "The signal capture-review surface", "its capture-set writes"
+    ),
     "signal emit": _down(
         "The signal emit surface", "its append to the emissions file"
     ),
