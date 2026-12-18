@@ -74,6 +74,7 @@ from .caseledger import (
     now_stamp,
 )
 from .cases import Case
+from .doorjoin import case_doors, routes_join
 from .ruleset import prove_ruleset
 from .selftests import _negative_timeout
 
@@ -284,12 +285,17 @@ def execute_cases(
     return outcomes, append_rows(root, rows)
 
 
-def outcome_lines(outcome: CaseOutcome) -> list[str]:
+def outcome_lines(
+    outcome: CaseOutcome, doors: tuple[str, ...] = ()
+) -> list[str]:
     """One outcome's lines on a run's face: the verdict,
     its failure classes where the case declares them and
     the run discipline's mark where it made one (issue
     #747: flaky beside the rerun's pass, red-on-main
-    beside the carried failure), the
+    beside the carried failure), the owning door(s) the
+    tree's routes join names for the areas the case covers
+    (issue #1008 — the caller reads the join, via doorjoin;
+    an ungoverned case carries none), the
     judge's evidence line, and — for a failure or an
     unrunnable — the run's bounded output tail."""
     case = outcome.case
@@ -301,6 +307,7 @@ def outcome_lines(outcome: CaseOutcome) -> list[str]:
         marks.append("flaky — passed on the identical rerun")
     elif outcome.mark == "red-on-main":
         marks.append("red on main — carried, not taxed")
+    marks += [f"door: {door}" for door in doors]
     if marks:
         line += f" ({', '.join(marks)})"
     if outcome.detail:
@@ -389,7 +396,9 @@ def run_one_case(
             fields={"case": case_id, "error": "case-run-unrecorded"},
         )
     outcome = outcomes[0]
-    lines = outcome_lines(outcome)
+    lines = outcome_lines(
+        outcome, doors=case_doors(case, routes_join(root))
+    )
     if problem:
         lines.append(
             f"the verdict could not be recorded: {problem} — "
