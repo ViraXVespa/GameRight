@@ -362,7 +362,8 @@ content only — a generated surface behind its source is a note,
 never a failure — so freshness belongs to the landing: a second,
 separate workflow —
 `.github/workflows/gameright-autorender.yml`, the only generated
-workflow that writes (`contents: write`; the checks workflow
+workflow that writes (`contents: write` and
+`pull-requests: write`; the checks workflow
 stays read-only) — regenerates the surfaces on every push to the
 default branch. It runs
 `python3 -m gameright.core.cisetup autorender`, which re-renders
@@ -372,7 +373,9 @@ suite's summaries) twice,
 commits the regenerated files back only when the second pass
 changed nothing further — the regeneration verified idempotent
 on the landed tree — and
-pushes — or, finding the tree already fresh, no-ops. The pair is
+delivers the commit, by push where the branch allows it or as
+a landing-cure pull request where the default branch is
+protected — or, finding the tree already fresh, no-ops. The pair is
 generated and refused as one under the same discipline, and
 `--check` reads both files' drift (an installed auto-render file
 joins the read even without the flag). [setup.md](setup.md)

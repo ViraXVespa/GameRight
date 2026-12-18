@@ -502,7 +502,12 @@ verification the old per-PR freshness tax approximated, moved
 to where it belongs: the regeneration is proved idempotent on
 the landed tree itself. If the passes settle and rendering
 changed anything, it commits the regenerated files back —
-`Regenerate surfaces (gameright setup ci)` — and pushes. If the
+`Regenerate surfaces (gameright setup ci)` — and delivers the
+commit: by direct push where the branch allows it, or, on the
+protected default branch, as a landing-cure pull request from
+the standing cure branch (`autorender/landing-cure`), so the
+fixed point is restored by a merge rather than a push the
+branch must refuse. If the
 tree was already fresh it no-ops, which is the loop guard: the
 workflow's own push re-triggers it, the re-run finds nothing to
 commit, and the chain stops. It refuses, in plain words, over a
