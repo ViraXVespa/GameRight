@@ -3,7 +3,7 @@ systems of record that carry no Tranche 2 seat of their own.
 
 The three Tranche 2 adapters of record stand in their own modules:
 ``githubadapter`` (GitHub, §3.1 — webhook-first, polling as the
-reconciliation fallback), ``queue_adapter`` (the GPU queue,
+reconciliation fallback), the queue adapter (the GPU queue,
 §3.2), and ``runtimeadapter`` (the worker runtime, §3.3 — the
 reported emissions and their observed cross-check; the interim
 deriver that stood here retired onto that module under #1018,
