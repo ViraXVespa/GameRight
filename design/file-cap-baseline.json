@@ -6420,8 +6420,20 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/boardstate.py",
+    "bytes": 17141,
+    "raises": [
+      {
+        "from": null,
+        "to": 17141,
+        "reason": "Issue #1140: the board-state reconciler \u2014 boardstate.py (the denomination and the pure core in one single-responsibility whole), its command wiring, the live board hand in sources_live.py, and its specimen suite",
+        "issue": "#1140"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 14165,
+    "bytes": 16056,
     "raises": [
       {
         "from": null,
@@ -6434,6 +6446,12 @@
         "to": 14165,
         "reason": "Issue #1018: the runtime adapter of record, the live session-file source, their proof file, and the MCP classification entry land in this change \u2014 the growth is the build itself",
         "issue": "#1018"
+      },
+      {
+        "from": 14165,
+        "to": 16056,
+        "reason": "Issue #1140: the board-state reconciler \u2014 boardstate.py (the denomination and the pure core in one single-responsibility whole), its command wiring, the live board hand in sources_live.py, and its specimen suite",
+        "issue": "#1140"
       }
     ]
   },
@@ -6602,6 +6620,18 @@
         "to": 27840,
         "reason": "The §13 settlement's confirming measurement lands (GR #969): the harness is one denominated measurement whole — the store plateaus, the concurrent-ingress pair, the authentication attack cases, and the live-read trials in a single scripted run, as the settlement's record on #952 denominates it.",
         "issue": "#969"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/tests/test_boardstate.py",
+    "bytes": 12237,
+    "raises": [
+      {
+        "from": null,
+        "to": 12237,
+        "reason": "Issue #1140: the board-state reconciler \u2014 boardstate.py (the denomination and the pure core in one single-responsibility whole), its command wiring, the live board hand in sources_live.py, and its specimen suite",
+        "issue": "#1140"
       }
     ]
   },
@@ -7255,7 +7285,7 @@
   },
  {
     "component": "signal",
-    "bytes": 568435,
+    "bytes": 601633,
     "raises": [
       {
         "from": null,
@@ -7322,6 +7352,12 @@
         "to": 568435,
         "reason": "Issue #1045: the sustained-condition primitive \u2014 the new sustained.py module and its specimens, the staffing evaluation's delegation to it, and the signal component's growth by exactly this change",
         "issue": "#1045"
+      },
+      {
+        "from": 568435,
+        "to": 601633,
+        "reason": "Issue #1140: the board-state reconciler \u2014 boardstate.py (the denomination and the pure core in one single-responsibility whole), its command wiring, the live board hand in sources_live.py, and its specimen suite",
+        "issue": "#1140"
       }
     ]
   }

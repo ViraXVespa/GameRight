@@ -105,6 +105,16 @@ def register(registry: Registry) -> None:
         args=(Arg("repos", help="Comma-separated repos, e.g. owner/repo,owner/repo."),),
     ))
     registry.register(_cmd(
+        "board-reconcile",
+        "The board-state reconciler (issue #1140): one run over the named repos' boards — the reconcile set (blocked labels whose bars have discharged) and the flag set (judgment cases), reported; under --apply, acted and posted.",
+        "board_reconcile_cmd",
+        args=(
+            Arg("repos", help="Comma-separated repos, e.g. owner/repo,owner/repo."),
+            Arg("grace-hours", type="float", help="The untriaged-filing grace window in hours (default 24)."),
+            Arg("apply", kind="flag", help="Act the plan: remove the discharged blocked labels, record the acts, post the flags. Without it the run only reports."),
+        ),
+    ))
+    registry.register(_cmd(
         "metrics",
         "The four measures over a deployment's journal and signal record (latency, lost waits, coverage, cost per landing).",
         "metrics_cmd",
