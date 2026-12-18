@@ -1355,7 +1355,7 @@
   },
  {
     "component": "guides",
-    "bytes": 689510,
+    "bytes": 690493,
     "raises": [
       {
         "from": null,
@@ -1560,6 +1560,12 @@
         "to": 689510,
         "reason": "issue #1044: docs/sweep.md's expectation-checks section and the docs component total, recomposed on the tree merged with current main (the #1045 landing composed in); main's raise chains preserved",
         "issue": "#1044"
+      },
+      {
+        "from": 689510,
+        "to": 690493,
+        "reason": "Issue #1140: the board-state reconciler's passage in docs/signal.md \u2014 the reconcile and flag sets denominated on the signal family's own page",
+        "issue": "#1140"
       }
     ]
   },
