@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 175 commands · sha256: a03a2895fa97e824a3c3c0ba5c93d6d5b2da342f478e01064b8216d2b82f138b
+Producer: gameright 0.3.4 · registry: 176 commands · sha256: dca0d585e3ca39f300b9f9797f9bb3136e71357a9f14b99435e5a0d9fe01ac35
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2026,6 +2026,25 @@ The lost-waits census over the named repos' live boards.
 Arguments:
 
 - `--repos` (option, str) — Comma-separated repos, e.g. owner/repo,owner/repo.
+
+### `gameright signal emit`
+
+The dispatch/finish wrapper: append one worker emission record to a deployment's emissions file, for the runtime adapter's intake.
+
+Arguments:
+
+- `kind` (positional, str) — started | finished — the wrapper act being reported.
+- `--worker` (option, str) — The worker's id.
+- `--issue` (option, str) — The work's anchor, e.g. GameRight#951 (carried as the record's issue_ref).
+- `--desk` (option, str) — The emitting desk's board name (the envelope's sub_contact).
+- `--line` (option, str) — The worker's own viewer line: plain language, at most 15 words, required — refused without one, never trimmed.
+- `--label` (option, str) — The worker's work label, its own words for the work in its hands (started only).
+- `--parent` (option, str) — The worker that spawned this one, where the record knows it.
+- `--proof` (option, str) — The finish's proof reference (finished only).
+- `--started-at` (option, float) — The start's epoch moment (finished: the start it closes; default: now).
+- `--finished-at` (option, float) — The finish's epoch moment (finished only; default: now).
+- `--file` (option, str) — The emissions file to append to.
+- `--deployment` (option, str) — Deployment directory (the emissions file is its emissions.jsonl).
 
 ### `gameright signal handover`
 

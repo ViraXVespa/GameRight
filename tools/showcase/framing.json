@@ -464,6 +464,9 @@
     "signal census": {
       "produces": "The lost-waits census over the named repos' live boards: every open item whose wait is declared somewhere but not carried on its face, counted and named — the reconciler's standing measurement, run on demand."
     },
+    "signal emit": {
+      "produces": "One worker emission, appended: the dispatch/finish wrapper's started or finished record in the runtime adapter's contract shape, written to the deployment's emissions file for the adapter's poll to carry into the journal — the worker's own viewer line required on the act, refused without one and never trimmed."
+    },
     "signal handover": {
       "produces": "A seat's handover brief generated from the records alone: open claims with their declared expectations and deadlines, in-flight PRs with their CI state, pending decision packets with their defaults, and the gates in force."
     },

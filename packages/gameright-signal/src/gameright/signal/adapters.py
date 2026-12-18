@@ -1,15 +1,15 @@
-"""The spine's own adapters (plan §3.3–§3.5): intake from the
+"""The spine's own adapters (plan §3.4–§3.5): intake from the
 systems of record that carry no Tranche 2 seat of their own.
 
-The two Tranche 2 adapters of record stand in their own modules:
+The three Tranche 2 adapters of record stand in their own modules:
 ``githubadapter`` (GitHub, §3.1 — webhook-first, polling as the
-reconciliation fallback) and ``queue_adapter`` (the GPU queue,
-§3.2). This module carries the remaining three:
+reconciliation fallback), the queue adapter (the GPU queue,
+§3.2), and ``runtimeadapter`` (the worker runtime, §3.3 — the
+reported emissions and their observed cross-check; the interim
+deriver that stood here retired onto that module under #1018,
+and its name is re-exported below for its standing consumers).
+This module carries the remaining two:
 
-- the **worker runtime** (§3.3): reported emissions from the
-  dispatch/finish wrappers, cross-checked by an observed poll
-  over the runtime source (a missed heartbeat is observed, never
-  reported);
 - the **gates registry** (§3.4): the registry file's state
   changes, re-read per poll;
 - the **flag surface** (§3.5): the Author's flags, raised and
@@ -25,77 +25,10 @@ keeps a fresh deployment from firing a signal for all of history.
 from __future__ import annotations
 
 from .envelope import make_event
-from .sources import FlagRecord, GateRecord, WorkerRecord
-
-
-class RuntimeAdapter:
-    """Worker lifecycle (§3.3): reported emissions from the
-    dispatch/finish wrappers, cross-checked by the observed poll
-    over the runtime source."""
-
-    name = "runtime"
-
-    def __init__(self, source=None):
-        self.source = source
-        self._baseline = False
-        self._states: dict[str, str] = {}
-        self._missed: set[tuple[str, float]] = set()
-
-    def report_started(self, worker: WorkerRecord, now: float):
-        return make_event(
-            "worker.started", occurred_at=worker.started_at, observed_at=now, provenance="reported",
-            source_key=f"runtime:{worker.worker_id}:started:{worker.started_at:.3f}",
-            source_record=worker.record_dict(), ingress=self.name,
-            sub_contact=worker.sub_contact, worker=worker.worker_id,
-            refs={"issue_ref": worker.issue_ref},
-            summary=f"Worker {worker.worker_id} started ({worker.issue_ref})",
-            line=worker.line,
-            label=worker.label,
-        )
-
-    def report_finished(self, worker: WorkerRecord, now: float, proof_ref: str = ""):
-        return make_event(
-            "worker.finished", occurred_at=worker.finished_at or now, observed_at=now, provenance="reported",
-            source_key=f"runtime:{worker.worker_id}:finished:{(worker.finished_at or now):.3f}",
-            source_record=worker.record_dict(), ingress=self.name,
-            sub_contact=worker.sub_contact, worker=worker.worker_id,
-            refs={"issue_ref": worker.issue_ref, "proof_ref": proof_ref},
-            summary=f"Worker {worker.worker_id} finished",
-            line=worker.line,
-        )
-
-    def poll(self, now: float) -> list:
-        events = []
-        if self.source is None:
-            return events
-        first = not self._baseline
-        for worker in self.source.workers():
-            prev = self._states.get(worker.worker_id)
-            if prev is None and not first:
-                events.append(make_event(
-                    "worker.started", occurred_at=worker.started_at, observed_at=now, provenance="observed",
-                    source_key=f"runtime:{worker.worker_id}:started:{worker.started_at:.3f}",
-                    source_record=worker.record_dict(), ingress=self.name,
-                    sub_contact=worker.sub_contact, worker=worker.worker_id,
-                    refs={"issue_ref": worker.issue_ref},
-                    summary=f"Worker {worker.worker_id} started (observed)",
-                ))
-            if worker.state == "running" and now - worker.last_heartbeat > worker.heartbeat_interval:
-                miss_key = (worker.worker_id, worker.last_heartbeat)
-                if miss_key not in self._missed:
-                    self._missed.add(miss_key)
-                    events.append(make_event(
-                        "worker.heartbeat_missed", occurred_at=worker.last_heartbeat + worker.heartbeat_interval,
-                        observed_at=now, provenance="observed",
-                        source_key=f"runtime:{worker.worker_id}:heartbeat_missed:{worker.last_heartbeat:.3f}",
-                        source_record=worker.record_dict(), ingress=self.name,
-                        sub_contact=worker.sub_contact, worker=worker.worker_id,
-                        refs={"issue_ref": worker.issue_ref, "last_heartbeat": worker.last_heartbeat},
-                        summary=f"Worker {worker.worker_id} heartbeat lost",
-                    ))
-            self._states[worker.worker_id] = worker.state
-        self._baseline = True
-        return events
+from .runtimeadapter import RuntimeAdapter  # noqa: F401 — the adapter
+# of record for the runtime (§3.3), re-exported: the spine's
+# consumers read it through this module, as they always have.
+from .sources import FlagRecord, GateRecord
 
 
 class GatesAdapter:

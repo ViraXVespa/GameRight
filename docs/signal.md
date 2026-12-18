@@ -18,6 +18,7 @@ single session needs none of it and pays nothing for it.
 $ gameright signal setup --root DEPLOY --repos OWNER/REPO --agents orchestrator,worker-a
 $ gameright signal serve --deployment DEPLOY
 $ gameright signal publish worker.started --summary "..." --url http://HOST:PORT --token TOKEN
+$ gameright signal emit started --worker ID --issue OWNER/REPO#NNN --line "..." --deployment DEPLOY
 $ gameright signal tail --deployment DEPLOY
 ```
 
@@ -37,9 +38,9 @@ An event may also carry a **viewer line** (the `line` field):
 at most 15 words of plain language for an outside viewer,
 written by the worker doing the work at the moment of movement —
 on a worker lifecycle, a field of the `worker.started` /
-`worker.finished` emission itself (`gameright signal publish
-worker.started --line "..."`), never a separate act and never
-written by anyone else on the worker's behalf. The envelope
+`worker.finished` emission itself (the dispatch/finish wrapper,
+`gameright signal emit started --line "..."`), never a separate
+act and never written by anyone else on the worker's behalf. The envelope
 holds the words verbatim and refuses a line over the limit
 rather than trimming it. Where no line was authored, the served
 item may carry one **extracted** from the source text the event
@@ -73,6 +74,20 @@ for joins in the feed, never for a viewer's eye.
   while productive work waits), worker runtimes, the gates
   registry, and the flag surface. The principal's comment is a
   first-class event type of its own.
+- **The worker runtime** runs two deliberately redundant paths.
+  Desks report through the shipped dispatch/finish wrapper
+  (`gameright signal emit`), which appends one record per act
+  to the deployment's emissions file; the runtime adapter's
+  intake tails that file. The observed path cross-checks it
+  against the runtime's own record through a live source —
+  the session-file source reads the transcripts the runtime
+  writes (one folder per agent under a configured root),
+  joining parentage from the parents' own spawn records and
+  finishes from their completion handoffs, with per-file
+  cursors as the read's frontier. A worker the reported path
+  missed still starts, finishes, or is named heartbeat-lost
+  from the observed record; the same movement derived by both
+  paths keys identically and fires once.
 - **The router** dedupes on each event's source identity, orders,
   live-resolves before acting, runs the timers (claim stalls,
   flag ageing, question deadlines, a green PR gone quiet), and
@@ -113,6 +128,11 @@ the journal, per-agent publish tokens (stored only as hashes;
 the authenticated agent becomes each event's ingress), the
 webhook secret, and the deployment's own declarations — the
 display timezone signal times render in, and the receiver flag
-signals route to. The same endpoint serves the journal's live
-tail read, so a page fetches movement at view time, seconds
-fresh, straight from the store the webhook intake appends to.
+signals route to. The printed steps also stand the
+worker-runtime path up from the same routes: the emit wrapper
+for the desks' reports, and the adapter wiring (emissions file
+in, session-file source as the cross-check, journal as sink) a
+deployment drives on its own cadence. The same endpoint serves
+the journal's live tail read, so a page fetches movement at
+view time, seconds fresh, straight from the store the webhook
+intake appends to.

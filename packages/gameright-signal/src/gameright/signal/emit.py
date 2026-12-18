@@ -1,0 +1,101 @@
+"""The dispatch/finish wrapper (plan §3.3; issue #1018): the
+shipped producer of the runtime adapter's emission log.
+
+One act, run by a desk at the moment of movement — the same act
+that dispatches a worker or closes one out appends one record,
+in the adapter's contract shape, to the deployment's emissions
+file (``emissions.jsonl`` beside the deployment's configuration,
+or a file named outright):
+
+    {"act": "started" | "finished",
+     "worker": {the WorkerRecord the wrapper reports},
+     "proof_ref": "the finish's proof (finished only)"}
+
+The runtime adapter's emissions intake tails that file and
+derives the event; the journal's dedupe on the derived key is
+the backstop if a record is ever appended twice.
+
+The worker's own viewer line is part of the act, as the
+deployment form denominated it under #951: required on both
+acts, at most the envelope's limit, refused over it and never
+trimmed — an emission without its line is incomplete, and the
+refusal names what is missing or the count it carries.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import time
+from pathlib import Path
+
+from gameright.core.found import Found
+
+from .envelope import LINE_WORD_LIMIT, line_word_count
+from .sources import WorkerRecord
+
+
+def run_emit(args) -> Found:
+    kind = str(getattr(args, "kind", "") or "")
+    if kind not in ("started", "finished"):
+        return Found(
+            lines=[f"name the act: started or finished (got {kind!r})"],
+            status="FAIL", fields={"ok": False})
+    worker_id = str(getattr(args, "worker", "") or "")
+    if not worker_id:
+        return Found(
+            lines=["name the worker (--worker ID)"],
+            status="FAIL", fields={"ok": False})
+    line = str(getattr(args, "line", "") or "")
+    if not line.strip():
+        return Found(
+            lines=["refused: this emission carries no viewer line — a wrapper "
+                   "emission without its line is incomplete (#951). Write the "
+                   "line in plain words (at most "
+                   f"{LINE_WORD_LIMIT}) and emit again."],
+            status="FAIL", fields={"ok": False, "reason": "no viewer line"})
+    words = line_word_count(line)
+    if words > LINE_WORD_LIMIT:
+        return Found(
+            lines=[f"refused: a viewer line is at most {LINE_WORD_LIMIT} words; "
+                   f"this one carries {words}. Shorten it in your own words — "
+                   "the line is never trimmed for you."],
+            status="FAIL", fields={"ok": False, "reason": "line over limit", "words": words})
+
+    path = getattr(args, "file", None)
+    deployment = getattr(args, "deployment", None)
+    if not path and deployment:
+        path = str(Path(deployment) / "emissions.jsonl")
+    if not path:
+        return Found(
+            lines=["name the emissions file (--file PATH or --deployment DIR)"],
+            status="FAIL", fields={"ok": False})
+
+    now = time.time()
+    started_at = float(getattr(args, "started_at", 0.0) or now)
+    finished_at = None
+    if kind == "finished":
+        finished_at = float(getattr(args, "finished_at", 0.0) or now)
+    worker = WorkerRecord(
+        worker_id=worker_id,
+        sub_contact=str(getattr(args, "desk", "") or ""),
+        issue_ref=str(getattr(args, "issue", "") or ""),
+        state="finished" if kind == "finished" else "running",
+        started_at=started_at,
+        last_heartbeat=started_at,
+        finished_at=finished_at,
+        line=line,
+        label=str(getattr(args, "label", "") or "") if kind == "started" else "",
+        parent=str(getattr(args, "parent", "") or ""),
+    )
+    record = {"act": kind, "worker": worker.record_dict(),
+              "proof_ref": str(getattr(args, "proof", "") or "") if kind == "finished" else ""}
+    target = Path(path)
+    with target.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(record, sort_keys=True) + "\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+    return Found(
+        lines=[f"emitted {kind}: {worker_id} ({worker.issue_ref}) -> {target}"],
+        status="PASS", fields={"ok": True, "kind": kind, "worker": worker_id, "file": str(target)},
+    )
