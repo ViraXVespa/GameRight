@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 182 commands · sha256: 96b68f0cd2f90bc399d7b8238ea94dd665b677d08939e8453643a6306b9532d2
+Producer: gameright 0.3.4 · registry: 183 commands · sha256: ec512cd2e1c723cbda58446e8169674214aa75b32876e54098059aad24837d89
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1793,6 +1793,15 @@ Arguments:
 - `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its gates: path and signal: mode win over the top-level ones. Unused when --registry names the registry directly.
 - `--registry` (option, str) — The approval-gates registry to consult, named directly: overrides the configured gates: path and the gates.md default, and the config is not loaded at all.
 - `--mode` (option, str) — The gate's mode for this run: shadow (advise, pass either way) or binding (the printed text is the signal; a refusal fails). Wins over the configured signal: mode; undeclared everywhere, the run is shadow.
+
+### `gameright status source-check`
+
+Verify a decision document's checkable factual claims against their live sources: the claims (--claims PATH), one per line in their denominated forms — a PyPI package's existence and version (and the family under its stem), a domain's registration state read by RDAP, a GitHub handle's existence, a count re-run under the method the claim itself states, a quotation read at its source — each reported verified, refuted (with the deciding read), or unverifiable (with its reason). Reads only.
+
+Arguments:
+
+- `--claims` (option, str) — The document's checkable claims, one per line in their denominated forms ('pypi: package = <name>, version = <v>', 'domain: name = <domain>, state = registered', 'count: value = <n>, roots = <path> ...', 'quote: source = <path>, text = <span>', and the rest of the classes docs/status.md denominates). A line in no denominated form is a malformed claim, named with its line.
+- `--document` (option, str) — The decision document the claims were drawn from: named in the run's provenance, not itself read for claims.
 
 ### `gameright status verify-check`
 

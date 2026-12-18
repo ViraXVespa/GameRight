@@ -601,7 +601,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 121900,
+    "bytes": 123338,
     "raises": [
       {
         "from": 35011,
@@ -986,6 +986,12 @@
         "to": 121900,
         "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
         "issue": "#1041"
+      },
+      {
+        "from": 121900,
+        "to": 123338,
+        "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
+        "issue": "#1042"
       }
     ]
   },
@@ -1195,7 +1201,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 41110,
+    "bytes": 41376,
     "raises": [
       {
         "from": 31698,
@@ -1532,6 +1538,12 @@
         "to": 41110,
         "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
         "issue": "#1041"
+      },
+      {
+        "from": 41110,
+        "to": 41376,
+        "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
+        "issue": "#1042"
       }
     ]
   },
@@ -2229,7 +2241,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 149697,
+    "bytes": 150413,
     "raises": [
       {
         "from": 98532,
@@ -2368,6 +2380,12 @@
         "to": 149697,
         "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
         "issue": "#1041"
+      },
+      {
+        "from": 149697,
+        "to": 150413,
+        "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
+        "issue": "#1042"
       }
     ]
   },
@@ -2486,6 +2504,18 @@
  {
     "path": "packages/gameright-core/src/gameright/core/statussignal.py",
     "bytes": 13251
+  },
+ {
+    "path": "packages/gameright-core/src/gameright/core/statussource.py",
+    "bytes": 24497,
+    "raises": [
+      {
+        "from": null,
+        "to": 24497,
+        "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
+        "issue": "#1042"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusverify.py",
@@ -3129,7 +3159,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 18402,
+    "bytes": 18542,
     "raises": [
       {
         "from": 13633,
@@ -3202,6 +3232,12 @@
         "to": 18402,
         "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
         "issue": "#1048"
+      },
+      {
+        "from": 18402,
+        "to": 18542,
+        "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
+        "issue": "#1042"
       }
     ]
   },
@@ -3237,7 +3273,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14341,
+    "bytes": 14387,
     "raises": [
       {
         "from": 12127,
@@ -3460,6 +3496,12 @@
         "to": 14341,
         "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
         "issue": "#1041"
+      },
+      {
+        "from": 14341,
+        "to": 14387,
+        "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
+        "issue": "#1042"
       }
     ]
   },
@@ -4359,7 +4401,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statusscripture.py",
-    "bytes": 12510,
+    "bytes": 12542,
     "raises": [
       {
         "from": null,
@@ -4402,12 +4444,30 @@
         "to": 12510,
         "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
         "issue": "#1041"
+      },
+      {
+        "from": 12510,
+        "to": 12542,
+        "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
+        "issue": "#1042"
       }
     ]
   },
  {
     "path": "packages/gameright-core/tests/test_statussignal.py",
     "bytes": 12857
+  },
+ {
+    "path": "packages/gameright-core/tests/test_statussource.py",
+    "bytes": 17983,
+    "raises": [
+      {
+        "from": null,
+        "to": 17983,
+        "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
+        "issue": "#1042"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/tests/test_statusverify.py",
@@ -6619,7 +6679,7 @@
   },
  {
     "component": "core",
-    "bytes": 4659914,
+    "bytes": 4705205,
     "raises": [
       {
         "from": null,
@@ -6860,6 +6920,12 @@
         "to": 4659914,
         "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
         "issue": "#1041"
+      },
+      {
+        "from": 4659914,
+        "to": 4705205,
+        "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
+        "issue": "#1042"
       }
     ]
   },
@@ -6997,7 +7063,7 @@
   },
  {
     "component": "look",
-    "bytes": 93631,
+    "bytes": 93687,
     "raises": [
       {
         "from": null,
@@ -7034,6 +7100,12 @@
         "to": 93631,
         "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
         "issue": "#1041"
+      },
+      {
+        "from": 93631,
+        "to": 93687,
+        "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
+        "issue": "#1042"
       }
     ]
   },

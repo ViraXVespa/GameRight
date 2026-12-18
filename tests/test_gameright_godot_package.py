@@ -72,7 +72,11 @@ assert ids == [
     "prove import", "prove script-cap", "prove smoke", "prove style", "prove unused",
     "prove warnscan", "setup about", "setup ci", "setup install-check", "setup merge-driver", "setup proof", "setup starter",
     "ship about", "ship check", "ship export", "ship mips",
-    "ship notes", "ship postexport", "status about", "status active-check", "status bullets-gather", "status claim", "status claims-check", "status claims-event", "status claims-sweep", "status closure-sweep", "status decisions-check", "status dispatch", "status dispatch-check", "status figures-check", "status friction-scrape", "status gates-check", "status gauges-check", "status generate", "status issue-event", "status issue-route", "status issue-sort", "status lag-check", "status landing-check", "status landing-receipt", "status mechanism-check", "status orient", "status packet", "status populate", "status pr-sweep", "status pr-verify", "status receipts-check", "status receipts-draft", "status report", "status rows-check", "status scripture-check", "status signal", "status verify-check", "sweep about", "sweep retire-act", "sweep retire-restore", "sweep retire-verify", "sweep surface",
+    "ship notes",  "ship postexport",  "status about",  "status active-check",  "status bullets-gather",  "status claim",  "status claims-check",  "status claims-event",  "status claims-sweep",
+    "status closure-sweep",  "status decisions-check",  "status dispatch",  "status dispatch-check",  "status figures-check",  "status friction-scrape",  "status gates-check",  "status gauges-check",
+    "status generate",  "status issue-event",  "status issue-route",  "status issue-sort",  "status lag-check",  "status landing-check",  "status landing-receipt",  "status mechanism-check",
+    "status orient",  "status packet",  "status populate",  "status pr-sweep",  "status pr-verify",  "status receipts-check",  "status receipts-draft",  "status report",  "status rows-check",
+    "status scripture-check",  "status signal",  "status source-check",  "status verify-check",  "sweep about",  "sweep retire-act",  "sweep retire-restore",  "sweep retire-verify",  "sweep surface",
 
     "watch about", "watch label-check", "watch list", "watch queue", "watch reconcile", "watch reconcile-act", "watch register",
     "watch serve", "watch unregister", "watch verdict",

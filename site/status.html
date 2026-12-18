@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.4 · registry: 182 commands · sha256: 96b68f0cd2f90bc399d7b8238ea94dd665b677d08939e8453643a6306b9532d2 -->
+<!-- producer: gameright 0.3.4 · registry: 183 commands · sha256: ec512cd2e1c723cbda58446e8169674214aa75b32876e54098059aad24837d89 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -406,6 +406,16 @@ RESULT PASS requester=default repos=3 read=3 failed=0 mode=rolling packet=/tmp/s
 <p>The go-signal for gated work, or its refusal: every gate naming the work (--work) must stand RELEASED with its releasing event cited, or carry a cited Override — a WAITING or PARKED gate refuses, as does a defective registry. Reads only.</p>
 <p class="label">What it produces</p>
 <p>The go-signal itself, printed by the checked path: the approval-gates registry is read fresh, the named work is resolved against every gate&#x27;s title and held work, and the signal text (settled-build, release, shoot, send or publish) is printed carrying each matched gate&#x27;s citation — or refused in plain words when a matching gate stands WAITING or PARKED, when the registry is defective, or when it cannot be read at all, and a refusal prints no signal text. The only override is the Author&#x27;s word recorded on a gate&#x27;s own entry as a cited Override field; the command takes no override argument. Shadow mode (the default, declared per tree in design/status.yaml) advises and passes either way; binding mode makes the printed text the signal and fails a refusal. The run writes nothing and moves no watermark.</p>
+<p class="label">Who it is for</p>
+<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-status-source-check" data-command="status source-check">
+<h3><code>gameright status source-check</code></h3>
+<p>Verify a decision document&#x27;s checkable factual claims against their live sources: the claims (--claims PATH), one per line in their denominated forms — a PyPI package&#x27;s existence and version (and the family under its stem), a domain&#x27;s registration state read by RDAP, a GitHub handle&#x27;s existence, a count re-run under the method the claim itself states, a quotation read at its source — each reported verified, refuted (with the deciding read), or unverifiable (with its reason). Reads only.</p>
+<p class="label">What it produces</p>
+<p>A decision document&#x27;s checkable factual claims, verified fresh against their live sources and each reported at its stated strength: verified, refuted with the deciding read named, or unverifiable with its reason. The claims are handed over in a claims file, one per line in their denominated forms — a PyPI package&#x27;s existence and current version (and the family under its stem) from PyPI&#x27;s own record; a domain&#x27;s registration state from the RDAP read, the registration read rather than a DNS-delegation read spent as one; a GitHub handle&#x27;s existence from the account record itself; a count re-run under the method the claim itself states, its roots, globs and kind, where a count naming no method is unverifiable rather than wrong; a quotation read at its source file and compared. A line in no denominated form is malformed and named, a source unreachable or answering in a form the check does not spend leaves its claim unverifiable — never refuted — and a claims file unread or empty is unverifiable, never a vacuous pass. The run passes only when every claim stands verified; it judges no argument, repairs nothing, re-reads every source on every run with one read per source, and writes nothing.</p>
 <p class="label">Who it is for</p>
 <p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
 <p class="label">Try it</p>
