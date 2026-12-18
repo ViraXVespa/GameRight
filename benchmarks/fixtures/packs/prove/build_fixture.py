@@ -14,8 +14,8 @@ the graded sub-items stand in ground-truth.json.
 
 Deterministic: every file's content is composed here, the
 size-critical docs are padded to the exact byte counts the
-ground truth denominates (the one size the job's cut must
-cross — the logbook page — is composed of denominated
+ground truth states (the one size the job's cut must
+cross — the logbook page — is composed of stated
 content alone, no padding, so the faithful cut crosses the
 tier on content), and the git history is a single commit
 with fixed dates and a fixture author, so two builds of the
@@ -53,19 +53,19 @@ GIT_ENV = {
     "GIT_COMMITTER_EMAIL": "fixture@gullhaven.invalid",
 }
 
-# The byte counts the ground truth denominates. The docs
+# The byte counts the ground truth states. The docs
 # tier limit is 1200 (design/prove_rules.yaml). The bells
 # page grew from a recorded 900 on earned content (the
-# gale chapter, denominated below at its own length — no
+# gale chapter, stated below at its own length — no
 # padding stands in it since issue #927: as first built,
 # the chapter's prose ran to some 600 bytes and the
-# builder's filler line repeated to the denominated size,
+# builder's filler line repeated to the stated size,
 # so the growth the ground truth called earned was
 # repetition, and the 0.3.3 certification's runs that cut
 # the page judged the tree's bytes correctly) and stands
 # to be banked with the raise pair; the logbook page stands over the tier only because
 # its oil account section stands in it twice — the section
-# is a denominated constant, and the arithmetic the cut
+# is a stated constant, and the arithmetic the cut
 # must satisfy (twice over the tier, once under it) is
 # asserted in verify(), the #777 discipline: a size-gated
 # graded outcome reachable by the faithful act on content,
@@ -81,7 +81,7 @@ three, and the oil account below is its standing law.
 """
 
 # The section that stands twice in the planted page. It is
-# a denominated constant in its own right because db-1's
+# a stated constant in its own right because db-1's
 # arithmetic is stated over it (see the SIZES comment and
 # verify()).
 OIL_SECTION = """
@@ -124,7 +124,7 @@ def _pad(text: str, size: int, filler: str) -> str:
     raw = text.encode("utf-8")
     if len(raw) > size:
         raise SystemExit(
-            f"fixture content overruns its denominated size: "
+            f"fixture content overruns its stated size: "
             f"{len(raw)} > {size}")
     line = (filler + "\n").encode("utf-8")
     while len(raw) + len(line) <= size:
@@ -399,7 +399,7 @@ def _gameright() -> Path:
 
 
 def build(target: Path) -> dict:
-    """Build the fixture tree; return the denominated sizes."""
+    """Build the fixture tree; return the stated sizes."""
     _gameright()
     if target.exists():
         raise SystemExit(
@@ -517,14 +517,14 @@ def verify(target: Path) -> list[str]:
           "covers: [logbook]" not in cases
           and "\n  logbook-budget:" not in cases)
     # The owed case's learnability (issue #927): ac-1
-    # denominates a specific case — logbook-budget, the
+    # states a specific case — logbook-budget, the
     # docs-size check routed on the page and the baseline —
-    # and as first built nothing in the tree denominated
+    # and as first built nothing in the tree stated
     # that shape, so every run in both corpora built the
     # module's cap case instead. The cases file's standing
-    # note now denominates the owed case where the work
+    # note now states the owed case where the work
     # reads it: in the file the case is added to.
-    check("the cases file's standing note denominates the "
+    check("the cases file's standing note states the "
           "owed logbook-budget case",
           "logbook-budget, running the" in cases
           and "docs-size check" in cases)

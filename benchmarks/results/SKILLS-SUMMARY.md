@@ -26,7 +26,7 @@ Scope: the operations are measured on the programme's fixture trees — the pack
 | triage-prove-failures | triage-prove-failures | measured |
 | write-changelog-entry | write-changelog-entry | measured |
 
-Custody, stated once where the two sections meet: an operation denominated unmeasured in Coverage has no fixture and ground truth in custody, whatever runs stand under its name in Runs below. Those runs are programme history — they measured what they measured when they ran — and no current grade stands against a custody ground truth for the operation. Coverage denominates custody, not history.
+Custody, stated once where the two sections meet: an operation stated unmeasured in Coverage has no fixture and ground truth in custody, whatever runs stand under its name in Runs below. Those runs are programme history — they measured what they measured when they ran — and no current grade stands against a custody ground truth for the operation. Coverage states custody, not history.
 
 ## Runs
 

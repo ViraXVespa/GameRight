@@ -916,21 +916,21 @@ quotable numbers at all.
 
 ## Certification passes: the measured-share rule
 
-A **certification pass** is a denominated set of attempts run
+A **certification pass** is a stated set of attempts run
 against one published release to certify it — the release
 loop's unit of evidence (issue #910). An **attempt** is one
-denominated run in the pass's plan: each replicate of each cell
-of each corpus the pass denominates, counted before the pass
+stated run in the pass's plan: each replicate of each cell
+of each corpus the pass states, counted before the pass
 runs. An attempt stands **measured** when it completed or
 failed on the work. An attempt that stopped — halted before
 the work, most often by an execution-risk notice, standing on
 its row as stopped — is not measured, however honestly it is
 recorded; and an attempt whose setup stopped before a row
 could stand counts among the pass's attempts all the same,
-because the pass denominated it.
+because the pass stated it.
 
 **The bar: a pass certifies only if at least 90% of its
-denominated attempts stand measured.** The denomination is
+stated attempts stand measured.** The stated form is
 from the passes' own record. The 0.3.3 pass measured 100 of
 its 108 attempts (92.6%); the third pass, against 0.3.4,
 measured 117 of 120 (97.5%). The second pass measured 8 of
@@ -951,23 +951,23 @@ The loop's closing conditions therefore count measurement,
 not only defects. A pass advances the loop only when (a) its
 measured share meets the bar, (b) it filed the defects it
 found, and (c) its summary states its measured share on its
-face, computed over the attempt set it denominated before it
+face, computed over the attempt set it stated before it
 ran. A pass under the bar is recorded as what it is — an
 unmeasured pass — and the loop waits for a measured one.
 
 A pass's ground truths must also stand tuned before the pass
-counts: a ground truth counts when its denominated end state
+counts: a ground truth counts when its stated end state
 has been independently executed — reference-run by a hand
 other than its author's — and reproduced, or corrected on its
 own face with the evidence. That is the standard the corpus
 tuning pass (issue #938) applied to the standing corpus; it
 stands here as procedure for every future fixture family, so
-no family's denominations count on their author's say-so
+no family's stated forms count on their author's say-so
 alone.
 
 ### The corpora's cell matrices, and their standing exceptions
 
-Each corpus denominates the cells it owes. A cell the design
+Each corpus states the cells it owes. A cell the design
 promises and the record lacks stands here as a named
 exception, never as a silent absence.
 
@@ -994,9 +994,9 @@ exception, never as a silent absence.
   install-and-adopt 3 with-skill against 7 without-skill,
   split-oversized-file 2 against 1, stand-up-prove-coverage
   11 against 10, write-changelog-entry 11 against 10. Those
-  counts are the record of the batches that denominated them;
+  counts are the record of the batches that stated them;
   they stand unbalanced until a balancing batch is
-  denominated, and the affected operations' arm comparisons
+  stated, and the affected operations' arm comparisons
   are read with the imbalance named.
 - **Prove:** 2 subjects × arms (with-skills, without-skills)
   × scenarios (shared, solo), at n=3. Standing exception: the
@@ -1042,7 +1042,7 @@ exception, never as a silent absence.
 - **Fabricated subjects measure fabricated shapes.** The flow subjects
   are tiny planted trees (2–3.5 KB), the prove subjects small planted
   projects (8–12 KB), and the pack fixtures synthetic single-purpose
-  trees built around denominated caps. Those corpora's numbers are
+  trees built around stated caps. Those corpora's numbers are
   internally honest — graded from disk against planted ground truth —
   and their reach is the shapes they measure: they say how the harness
   performs on trees like their fixtures, not on a real adopter's repo.
@@ -1107,7 +1107,7 @@ distinction is never lost.
 
 An operation with no fixture and ground truth in custody
 reads **unmeasured** in every summary, whatever runs stand
-recorded under its name: the coverage state denominates
+recorded under its name: the coverage state states
 custody, not history. Runs recorded under such an operation
 are programme history — they measured what they measured
 when they ran, against ground truth that does not stand in
@@ -1125,14 +1125,14 @@ fixtures live under `fixtures/packs/` — composite trees that
 decompose into the singles' fixtures, with their graded
 ground truth, their planted interaction states, and their
 configurations (a pack's member modifications, applied by
-the pack-configuration mechanism and denominated on every
+the pack-configuration mechanism and stated on every
 row from the product's load record). Its rows live in
 `results/packs.jsonl`, written through `runner/packrecord.py`
 alone: pack runs in the three arms under the widened schema
 (graded truth, steering, stops, downstream re-reads, every
 interaction observed in the eight classes), and drain rows
 on the fixed probe set v1 the recorder carries as data.
-`packrecord.py compare` prints the conjunction denomination
+`packrecord.py compare` prints the conjunction read
 per dimension — pack against no-pack against the sum of the
 singles — never as one blended score.
 
@@ -1143,14 +1143,14 @@ run-landing-check slices — were graded on a substituted
 basis: the seat's condensed reports paraphrase rather than
 quote the gate's declared fix text, so lc-3 was graded on the
 paraphrase-pattern the first pass established, not on the
-verbatim carriage the denomination as written requires. The
+verbatim carriage the stated form as written requires. The
 substitution stands recorded on the ground truth's own face
-(the lc-3 denomination note in
+(the lc-3 stated-form note in
 `fixtures/packs/full-flow/ground-truth.json`, by issue
-#938), the verbatim standard stands as denominated — the
+#938), the verbatim standard stands as stated — the
 tuning pass's reference runs met it — and the pass-3 grades
 themselves were not re-earned: read them as grades on the
-substituted basis, not as grades against the denomination as
+substituted basis, not as grades against the stated form as
 written. The rows carry no field for a grading basis; until
 the row schema gains one (staged with the recorder work on
 issue #942), this note and the ground truth's face are where
