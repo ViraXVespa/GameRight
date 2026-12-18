@@ -45,27 +45,28 @@ reach the runner cut in half (the failure DepthDriver's issue
 The test suite pins the round-trip, including a step whose
 text cites an issue.
 
-The workflow fires on pull_request, on pushes to the
+The workflow fires on pull requests, on pushes to the
 default branch, and on manual dispatch — one trigger
 discipline (issue #1010), superseding issue #334's
 job-guard form. The push trigger names the tree's default
 branch, discovered at generation and denominated in the
 generated header, so a push to any other branch draws no
-run at all: a pull request head draws exactly one run set,
-the pull_request one. (Issue #334's form admitted every
-push and let each plain job guard itself by ref, so every
-push to a PR branch drew a second, all-skipped run whose
-skipped check runs stood paired with the pull_request
-run's real ones — the twin clusters a name-grouped read
-could collapse into a false green, issue #963's specimen.)
-The pull_request trigger carries no branch filter, by
+run at all: a pull request head draws exactly one run
+set, the pull-request one. (Issue #334's form admitted
+every push and let each plain job guard itself by ref, so
+every push to a PR branch drew a second, all-skipped run
+whose skipped check runs stood paired with the
+pull-request run's real ones — the twin clusters a
+name-grouped read could collapse into a false green,
+issue #963's specimen.)
+The pull-request trigger carries no branch filter, by
 design: a stacked pull request — one based on another
 pull request's branch — draws the full run set like any
 other, a designed state the generated header names in the
 open, not an absence. The jobs sort by kind, not by
 guard: the diff-driven jobs (changelog, prove,
-affected-tests) need a PR base ref, so they run on
-pull_request and dispatch; the plain tree checks run on
+affected-tests) need a PR base ref, so they run on pull
+requests and dispatch; the plain tree checks run on
 every event the trigger admits. A direct push to the
 default branch still lands checked — issue #334's hole
 stays closed — because the push trigger admits it.
