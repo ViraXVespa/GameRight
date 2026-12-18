@@ -241,7 +241,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 30174,
+    "bytes": 30572,
     "raises": [
       {
         "from": 15484,
@@ -356,6 +356,12 @@
         "to": 30174,
         "reason": "the setup merge-driver section in the core manual",
         "issue": "#840"
+      },
+      {
+        "from": 30174,
+        "to": 30572,
+        "reason": "issue #1010: docs/core.md's setup ci section states the one trigger discipline in place of the #334 job-guard form",
+        "issue": "#1010"
       }
     ]
   },
@@ -1259,7 +1265,7 @@
   },
  {
     "component": "guides",
-    "bytes": 650172,
+    "bytes": 653457,
     "raises": [
       {
         "from": null,
@@ -1356,6 +1362,18 @@
         "to": 650172,
         "reason": "status figures-check: the figures-check section in docs/status.md",
         "issue": "#1046"
+      },
+      {
+        "from": 650172,
+        "to": 653059,
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
+        "issue": "#1047"
+      },
+      {
+        "from": 653059,
+        "to": 653457,
+        "reason": "issue #1010: docs/core.md's setup ci section states the one trigger discipline in place of the #334 job-guard form",
+        "issue": "#1010"
       }
     ]
   },

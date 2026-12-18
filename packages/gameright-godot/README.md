@@ -178,7 +178,7 @@ distribution (`wdbtools.gates` / `wdbtools.prove` /
 reorganization, themselves ports of the frozen WhatDwellsBelow
 demo's gate/lint tooling. The kit was extracted from the demo's
 `tools/lib/lint/` (the frozen WhatDwellsBelow-demo repo) — same
-author and owner (Vira X. Vespa), MIT licence, same as this repo.
+author and owner (Vira X. Vespa), Apache-2.0 licence, same as this repo.
 The demo keeps its copies, untouched; these are the copies that
 move. The kit lived as the standalone `packages/godot-qa` dist
 until the reorganization folded it into this distribution (step

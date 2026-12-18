@@ -152,7 +152,7 @@ class RegistrationTests(unittest.TestCase):
         registry = Registry()
         definitions.register(registry)
         ids = {command.id for command in registry.commands("sweep")}
-        self.assertEqual(ids, {"sweep about", "sweep surface"})
+        self.assertEqual(ids, {"sweep about", "sweep retire-verify", "sweep surface"})
 
 
 if __name__ == "__main__":
