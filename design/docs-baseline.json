@@ -545,7 +545,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 61112,
+    "bytes": 61820,
     "raises": [
       {
         "from": 22672,
@@ -701,6 +701,12 @@
         "from": 60801,
         "to": 61112,
         "reason": "Issue #1243: the prove manual's ratchet passages reworded to match the checks' new failure texts",
+        "issue": "#1243"
+      },
+      {
+        "from": 61112,
+        "to": 61820,
+        "reason": "docs/prove.md's change-base passage rewritten to state the scoped claim judgement this change builds",
         "issue": "#1243"
       }
     ]
@@ -1523,7 +1529,7 @@
   },
  {
     "component": "guides",
-    "bytes": 729325,
+    "bytes": 730033,
     "raises": [
       {
         "from": null,
@@ -1871,6 +1877,12 @@
         "from": 729014,
         "to": 729325,
         "reason": "Issue #1243: the prove manual's ratchet passages reworded to match the checks' new failure texts",
+        "issue": "#1243"
+      },
+      {
+        "from": 729325,
+        "to": 730033,
+        "reason": "docs/prove.md's change-base passage rewritten to state the scoped claim judgement this change builds",
         "issue": "#1243"
       }
     ]
