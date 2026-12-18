@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 188 commands · sha256: 7b14518c3495eb223a490a940dfdd92c067c6a3a52943a510ecd20ab4655f740
+Producer: gameright 0.3.4 · registry: 188 commands · sha256: c8fa278aba2d338d5d2ba757f379dfae03ad7e0e083683e15a5293a7f1a355d5
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2243,6 +2243,8 @@ Arguments:
 - `--host` (option, str) — Endpoint host (default 127.0.0.1).
 - `--tz` (option, str) — The deployment's display timezone, an IANA name (default: UTC; signal times render in it).
 - `--flag-receiver` (option, str) — The receiver flag signals route to — the deployment's flag-owning desk (default: flag-desk).
+- `--journal-backend` (option, str) — Journal store: sqlite (the default) or postgres, the optional server backend (issue #1091).
+- `--journal-dsn` (option, str) — The Postgres DSN (with --journal-backend postgres); may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Written to deployment.json; never printed.
 
 ### `gameright signal staffing`
 
