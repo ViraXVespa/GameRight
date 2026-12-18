@@ -1307,7 +1307,7 @@
   },
  {
     "component": "guides",
-    "bytes": 668296,
+    "bytes": 671006,
     "raises": [
       {
         "from": null,
@@ -1464,6 +1464,12 @@
         "to": 668296,
         "reason": "the census record's currency cure (issue #945): the Windows tail line now names both cures landed (#1093, #1092) where it named #1092 open \u2014 re-banked on the combined tree at the in-PR merge of current main",
         "issue": "#945"
+      },
+      {
+        "from": 668296,
+        "to": 671006,
+        "reason": "Issue #999: the sweep doc gains the credential-shaped class section and the corpus class-line paragraph",
+        "issue": "#999"
       }
     ]
   },
