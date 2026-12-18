@@ -153,18 +153,18 @@ def write_block(notes_path: Path, name: str, recorded: str) -> None:
         notes_path.write_text(
             "# Setup notes\n\nThe setup's record of itself.\n\n"
             "## Engine\n\n" + block + "\n",
-            encoding="utf-8",
+            encoding="utf-8", newline="\n",
         )
         return
     text = notes_path.read_text(encoding="utf-8")
     if MARK_START in text and MARK_END in text:
         head, rest = text.split(MARK_START, 1)
         _old, tail = rest.split(MARK_END, 1)
-        notes_path.write_text(head + block + tail, encoding="utf-8")
+        notes_path.write_text(head + block + tail, encoding="utf-8", newline="\n")
     else:
         notes_path.write_text(
             text.rstrip("\n") + "\n\n## Engine\n\n" + block + "\n",
-            encoding="utf-8",
+            encoding="utf-8", newline="\n",
         )
 
 
