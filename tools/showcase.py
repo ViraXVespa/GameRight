@@ -948,7 +948,12 @@ body {
 }
 .strip { display: flex; gap: 6px; }
 .strip[hidden] { display: none; }
-#figstrip { margin-top: 6px; }
+/* The figures' row wraps at phone width: five tiles at a
+   third of the panel each, so a figure's label — its name
+   and its window — stands in two lines at most, never a
+   five-line column that swells the panel. */
+#figstrip { margin-top: 6px; flex-wrap: wrap; }
+#figstrip .widget { flex: 1 1 30%; }
 .widget {
   flex: 1 1 0; min-width: 0; background: var(--card);
   border: 1px solid var(--line); border-top: 3px solid var(--wc, var(--line));
@@ -958,7 +963,7 @@ body {
 button.widget { cursor: pointer; }
 .widget b { display: block; font-size: 17px; line-height: 1.15;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.widget span { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.widget span { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); display: block; line-height: 1.3; }
 .tlabel { fill: var(--ink); font-size: 11.5px; text-anchor: middle; pointer-events: none; }
 .tlabel.side { text-anchor: start; font-size: 13px; font-weight: 600; }
 .tlabel.ref, .tlabel.plain { fill: var(--muted); }
