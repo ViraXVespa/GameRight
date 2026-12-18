@@ -432,7 +432,7 @@ builder named with `--builder`:
   under the **same-engine** disposition — named on the
   record and in the output, never a silent fallback.
 
-The choice and its reason are denominated on the run's
+The choice and its reason are stated on the run's
 record, in its `reviews` list: the builder and the seat
 beside their routes and vectors, the disposition, the
 axes the seat differs on, and the diff under review with

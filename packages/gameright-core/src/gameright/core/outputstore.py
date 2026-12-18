@@ -8,7 +8,7 @@ that surface (issue #744; the shape is Atlas ADE's q store, studied
 as prior art — the thanks stands in docs/credits.md):
 
 - A command whose body exceeds the budget stores the body whole
-  here and serves in its place the body's head, its denominated
+  here and serves in its place the body's head, its stated
   verdict lines and its tail, plus a handle (``q17``) naming the
   stored body. ``gameright look output`` pages or searches it.
 - The verdict lines are selected on the producing command's own
@@ -46,11 +46,11 @@ _VERDICT_RE = re.compile(r"(?<![A-Za-z])(PASS|FAIL|INFO)(?![A-Za-z])")
 
 
 def verdict_lines(lines: list[str], limit: int = VERDICT_LIMIT) -> list[str]:
-    """The body's denominated verdict lines, in order, at most ``limit``.
+    """The body's stated verdict lines, in order, at most ``limit``.
 
     A line is a verdict line when it carries one of the contract's
     statuses as a whole word, or opens with ``RESULT `` — the two
-    shapes in which GameRight commands denominate verdicts in their
+    shapes in which GameRight commands state verdicts in their
     bodies (``check file-cap: FAIL``, a nested run's own result
     line). Prose that merely mentions a status inside a longer word
     does not count.

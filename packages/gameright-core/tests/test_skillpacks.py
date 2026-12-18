@@ -4,9 +4,9 @@ skillpackload (issue #713).
 The declaration half — the pack grammar and its refusals —
 stands here with the load half: validation against the
 store, assembly's exactness (a modified member differs from
-its resolved form only at the denomination line and the
+its resolved form only at the stated form line and the
 named steps), the budget and refused-route guards over
-assembled texts, the handler's denominations and refusals,
+assembled texts, the handler's stated forms and refusals,
 and the bundled packs' membership as #663 fixed it.
 """
 import io

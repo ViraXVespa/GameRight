@@ -1,11 +1,11 @@
 """The source check (issue #1042): the claims read
-(denominated forms parsed, a line in no form malformed
+(stated forms parsed, a line in no form malformed
 and named), each class at its stated strength against
 its live read — PyPI existence and version, the family
 under a stem, a domain's RDAP registration state, a
 GitHub handle's account record, a count re-run under
 its stated method, a quotation read at its source —
-and unverifiable denominated with its reason (no
+and unverifiable stated with its reason (no
 source named, no method stated, a source unreachable
 or refusing).
 
@@ -63,7 +63,7 @@ def pypi_record(name, version):
 
 
 class ParseTests(unittest.TestCase):
-    def test_denominated_forms_parse(self):
+    def test_stated_forms_parse(self):
         claims, malformed = parse_claims(
             "# a comment\n"
             "\n"

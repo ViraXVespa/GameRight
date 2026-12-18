@@ -7,7 +7,7 @@ through the load machinery, the coverage corpus from
 ``benchmarks/results/skills-coverage.jsonl``, the doc
 from ``docs/skills.md``, and the standing version pins
 from their sites (the flowstore table by import, the
-denominated forms in the sibling suites by extraction)
+stated forms in the sibling suites by extraction)
 — prints the census, and fails on any failure line.
 Run it directly (``python -m unittest
 test_skillregistry_live``) to read the registration
@@ -72,14 +72,14 @@ def _live_inputs():
 
 
 # The pin inventory the extractor must find on today's
-# tree, denominated so an under-extraction fails loudly
+# tree, stated so an under-extraction fails loudly
 # instead of silently narrowing the check: the flowstore
 # table's seven, the lookup asserts (oversized-files,
 # flow-prove, re-save-baseline, run-landing-check,
 # review-the-diff, run-a-census,
 # design-measurement-batch), the guard's carrier
 # (verify-and-merge), and the listing
-# and echo denominations of oversized-files,
+# and echo stated forms of oversized-files,
 # flow-understand and verify-and-merge.
 EXPECTED_PIN_INVENTORY = {
     "design-measurement-batch": {1},
@@ -117,7 +117,7 @@ class LiveTypedMemberTests(unittest.TestCase):
         lines, failures = check_member_accounting(artefacts, packs, doc)
         print("\n" + "\n".join(lines))
         self.assertEqual(failures, [])
-        # Today's accounting, denominated: the plugin pack
+        # Today's accounting, stated: the plugin pack
         # carries one artefact of each type, so the store
         # stands at three, all pack members.
         self.assertEqual(len(artefacts), 3)
@@ -146,10 +146,10 @@ class LiveRegistrationTests(unittest.TestCase):
         for r in report.registrations:
             counts[r.kind] += 1
         self.assertEqual(len(report.registrations), len(load_skills()))
-        # Today's accounting, denominated: the three packs
+        # Today's accounting, stated: the three packs
         # carry thirteen, the corpus measures four more,
         # and three stand doc-named. A deliberate
-        # change to any surface updates this denomination
+        # change to any surface updates this stated form
         # with it — as #728's retirement of
         # triage-prove-failures did mid-flight on this
         # build (fourteen pack members when the build

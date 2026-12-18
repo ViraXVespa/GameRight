@@ -1,7 +1,7 @@
 [
  {
     "path": "CHANGELOG.md",
-    "bytes": 722547,
+    "bytes": 722251,
     "raises": [
       {
         "from": 454098,
@@ -103,7 +103,7 @@
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 23208,
+    "bytes": 23163,
     "raises": [
       {
         "from": null,
@@ -241,7 +241,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 33641,
+    "bytes": 33604,
     "raises": [
       {
         "from": 15484,
@@ -379,7 +379,7 @@
   },
  {
     "path": "docs/credits.md",
-    "bytes": 14961,
+    "bytes": 14960,
     "raises": [
       {
         "from": null,
@@ -391,7 +391,7 @@
   },
  {
     "path": "docs/flow.md",
-    "bytes": 21869,
+    "bytes": 21864,
     "raises": [
       {
         "from": null,
@@ -491,12 +491,12 @@
   },
  {
     "path": "docs/godot.md",
-    "bytes": 12660,
+    "bytes": 12655,
     "raises": [
       {
         "from": null,
         "to": 12660,
-        "reason": "Issue #1005: the gdtoolkit pair's denomination paragraph in docs/godot.md (the godot-qa kit section), re-banked on the tree merged with current main",
+        "reason": "Issue #1005: the gdtoolkit pair's naming paragraph in docs/godot.md (the godot-qa kit section), re-banked on the tree merged with current main",
         "issue": "#1005"
       }
     ]
@@ -515,7 +515,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 60858,
+    "bytes": 60801,
     "raises": [
       {
         "from": 22672,
@@ -671,7 +671,7 @@
   },
  {
     "path": "docs/roadmaps.md",
-    "bytes": 29026,
+    "bytes": 29009,
     "raises": [
       {
         "from": 23840,
@@ -694,7 +694,7 @@
       {
         "from": 26195,
         "to": 26895,
-        "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
+        "reason": "roadmap gains the ahead: statement field and its derivation, check, render, and diagnose handling (#757)",
         "issue": "#757"
       },
       {
@@ -719,7 +719,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 34694,
+    "bytes": 36554,
     "raises": [
       {
         "from": null,
@@ -852,12 +852,66 @@
         "to": 34694,
         "reason": "the census record's currency cure (issue #945): the Windows tail line now names both cures landed (#1093, #1092) where it named #1092 open \u2014 re-banked on the combined tree at the in-PR merge of current main",
         "issue": "#945"
+      },
+      {
+        "from": 34694,
+        "to": 34875,
+        "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
+        "issue": "#1124"
+      },
+      {
+        "from": 34875,
+        "to": 36660,
+        "reason": "the read-only classification passage in the posture section: the three classes, where the record stands, the dispatch gate, and the completeness read (issue #1123)",
+        "issue": "#1123"
+      }
+    ]
+  },
+ {
+    "path": "docs/signal.md",
+    "bytes": 22491,
+    "raises": [
+      {
+        "from": null,
+        "to": 12141,
+        "reason": "docs/signal.md gains the door/job stated form (issue #1080): the journal carries no door for a worker, the board draws no groupings rather than inventing them, and the supply that cures it is named",
+        "issue": "#1080"
+      },
+      {
+        "from": 12141,
+        "to": 12917,
+        "reason": "The door supply (issue #1157): docs/signal.md's door passage stands in its standing form \u2014 the field's statement, the reader derivation, and the deployment carry named.",
+        "issue": "#1157"
+      },
+      {
+        "from": 12917,
+        "to": 15119,
+        "reason": "Issue #1081: docs/signal.md gains the current-work view and movement figures stated form \u2014 the panel's place among the panels, the open set it lists, the counted kinds and the window rule the figures read",
+        "issue": "#1081"
+      },
+      {
+        "from": 15119,
+        "to": 18421,
+        "reason": "the livestream-mode denomination: the direction event, its routes, and the switch's honest form, stated in docs/signal.md",
+        "issue": "#1082"
+      },
+      {
+        "from": 18421,
+        "to": 20431,
+        "reason": "docs/signal.md growth is the door/job grouping build's denomination: the composition (door first, phase within), the standing-door read, the fit's law for the band labels, and the live limit, stated where the door field's own denomination stands (issue #1162)",
+        "issue": "#1162"
+      },
+      {
+        "from": 20431,
+        "to": 22491,
+        "reason": "docs/signal.md grows by the staffing runner's standing-form denomination (GR #1164): the runner's placement, journal mirror, delivery, and refusal discipline stand recorded beside the derived-signals passage",
+        "issue": "#1164"
       }
     ]
   },
  {
     "path": "docs/skills.md",
-    "bytes": 44288,
+    "bytes": 44170,
     "raises": [
       {
         "from": null,
@@ -982,7 +1036,7 @@
       {
         "from": 28489,
         "to": 29004,
-        "reason": "Issue #778: the registration paragraph in docs/skills.md's Adding-a-skill section denominates the new standing check \u2014 deliberate growth of the skills doc by the build that adds the law, re-derived at landing on the merged tree",
+        "reason": "Issue #778: the registration paragraph in docs/skills.md's Adding-a-skill section names the new standing check \u2014 deliberate growth of the skills doc by the build that adds the law, re-derived at landing on the merged tree",
         "issue": "#778"
       },
       {
@@ -1042,7 +1096,7 @@
       {
         "from": 36258,
         "to": 36736,
-        "reason": "the run-landing-check skill's version-3 finish order and its docs denomination",
+        "reason": "the run-landing-check skill's version-3 finish order and its docs naming",
         "issue": "#819"
       },
       {
@@ -1066,14 +1120,14 @@
       {
         "from": 39333,
         "to": 44288,
-        "reason": "issue #1003: the typed-members denomination in docs/skills.md \u2014 the per-type denominations (artefact, placement, accounting) and the anatomy split of the configuration forms",
+        "reason": "issue #1003: the typed-members naming in docs/skills.md \u2014 the per-type statements (artefact, placement, accounting) and the anatomy split of the configuration forms",
         "issue": "#1003"
       }
     ]
   },
  {
     "path": "docs/status.md",
-    "bytes": 139771,
+    "bytes": 139668,
     "raises": [
       {
         "from": 63392,
@@ -1180,7 +1234,7 @@
       {
         "from": 104298,
         "to": 105538,
-        "reason": "docs/status.md grows by the friction section's #775 denominations: the fire-line contract and the both-routes receipt-silence rule the build adds",
+        "reason": "docs/status.md grows by the friction section's #775 statements: the fire-line contract and the both-routes receipt-silence rule the build adds",
         "issue": "#775"
       },
       {
@@ -1264,14 +1318,14 @@
       {
         "from": 136981,
         "to": 139771,
-        "reason": "issue #1049: the dated-entry append denominated in docs/status.md, composed on the tree merged with gate-check",
+        "reason": "issue #1049: the dated-entry append stated in docs/status.md, composed on the tree merged with gate-check",
         "issue": "#1049"
       }
     ]
   },
  {
     "path": "docs/sweep.md",
-    "bytes": 13429,
+    "bytes": 13421,
     "raises": [
       {
         "from": null,
@@ -1283,7 +1337,7 @@
   },
  {
     "path": "docs/watch.md",
-    "bytes": 21997,
+    "bytes": 21987,
     "raises": [
       {
         "from": null,
@@ -1349,7 +1403,7 @@
   },
  {
     "component": "doors",
-    "bytes": 49991,
+    "bytes": 49946,
     "raises": [
       {
         "from": null,
@@ -1367,7 +1421,7 @@
   },
  {
     "component": "guides",
-    "bytes": 696216,
+    "bytes": 711319,
     "raises": [
       {
         "from": null,
@@ -1444,7 +1498,7 @@
       {
         "from": 646415,
         "to": 646723,
-        "reason": "Viewer lines source denomination (issue #951): extraction denominates its source text \u2014 the source-form rule in the derivation module, its tests, and the vocabulary documentation's correction",
+        "reason": "Viewer lines source naming (issue #951): extraction names its source text \u2014 the source-form rule in the derivation module, its tests, and the vocabulary documentation's correction",
         "issue": "#951"
       },
       {
@@ -1534,7 +1588,7 @@
       {
         "from": 671006,
         "to": 675961,
-        "reason": "issue #1003: the typed-members denomination in docs/skills.md \u2014 the per-type denominations (artefact, placement, accounting) and the anatomy split of the configuration forms",
+        "reason": "issue #1003: the typed-members naming in docs/skills.md \u2014 the per-type statements (artefact, placement, accounting) and the anatomy split of the configuration forms",
         "issue": "#1003"
       },
       {
@@ -1546,7 +1600,7 @@
       {
         "from": 678882,
         "to": 680016,
-        "reason": "Issue #1005: the gdtoolkit pair's denomination paragraph in docs/godot.md (the godot-qa kit section), re-banked on the tree merged with current main",
+        "reason": "Issue #1005: the gdtoolkit pair's naming paragraph in docs/godot.md (the godot-qa kit section), re-banked on the tree merged with current main",
         "issue": "#1005"
       },
       {
@@ -1564,7 +1618,7 @@
       {
         "from": 686458,
         "to": 687133,
-        "reason": "Issue #1045: docs/signal.md denominates the sustained-condition primitive beside the derived signals it generalizes",
+        "reason": "Issue #1045: docs/signal.md names the sustained-condition primitive beside the derived signals it generalizes",
         "issue": "#1045"
       },
       {
@@ -1582,7 +1636,7 @@
       {
         "from": 692443,
         "to": 695233,
-        "reason": "issue #1049: the dated-entry append denominated in docs/status.md, composed on the tree merged with gate-check",
+        "reason": "issue #1049: the dated-entry append stated in docs/status.md, composed on the tree merged with gate-check",
         "issue": "#1049"
       },
       {
@@ -1590,12 +1644,66 @@
         "to": 696216,
         "reason": "the board-reconcile passage in docs/signal.md (issue #1140), composed over current main",
         "issue": "#1140"
+      },
+      {
+        "from": 696216,
+        "to": 696397,
+        "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
+        "issue": "#1124"
+      },
+      {
+        "from": 696397,
+        "to": 698182,
+        "reason": "the read-only classification passage in the posture section: the three classes, where the record stands, the dispatch gate, and the completeness read (issue #1123)",
+        "issue": "#1123"
+      },
+      {
+        "from": 698182,
+        "to": 699901,
+        "reason": "the GUIP phase step (issue #1079): the phase stated form in the signal manual \u2014 the field, the stated and derived reads, the distance and motion the board reads from it",
+        "issue": "#1079"
+      },
+      {
+        "from": 699901,
+        "to": 701451,
+        "reason": "docs/signal.md gains the door/job stated form (issue #1080): the journal carries no door for a worker, the board draws no groupings rather than inventing them, and the supply that cures it is named",
+        "issue": "#1080"
+      },
+      {
+        "from": 701451,
+        "to": 702227,
+        "reason": "The door supply (issue #1157): docs/signal.md's door passage stands in its standing form \u2014 the field's statement, the reader derivation, and the deployment carry named.",
+        "issue": "#1157"
+      },
+      {
+        "from": 702227,
+        "to": 704429,
+        "reason": "Issue #1081: docs/signal.md gains the current-work view and movement figures stated form \u2014 the panel's place among the panels, the open set it lists, the counted kinds and the window rule the figures read",
+        "issue": "#1081"
+      },
+      {
+        "from": 704429,
+        "to": 707731,
+        "reason": "the livestream-mode denomination: the direction event, its routes, and the switch's honest form, stated in docs/signal.md",
+        "issue": "#1082"
+      },
+      {
+        "from": 707731,
+        "to": 709259,
+        "reason": "docs/signal.md growth is the door/job grouping build's denomination: the composition (door first, phase within), the standing-door read, the fit's law for the band labels, and the live limit, stated where the door field's own denomination stands (issue #1162)",
+        "issue": "#1162"
+      },
+      {
+        "from": 709259,
+        "to": 711319,
+        "reason": "docs/signal.md grows by the staffing runner's standing-form denomination (GR #1164): the runner's placement, journal mirror, delivery, and refusal discipline stand recorded beside the derived-signals passage",
+        "issue": "#1164"
       }
     ]
   },
  {
     "component": "manuals",
-    "bytes": 108873,
+    "bytes": 108872,
     "raises": [
       {
         "from": null,

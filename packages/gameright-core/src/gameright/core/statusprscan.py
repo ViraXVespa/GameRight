@@ -3,7 +3,7 @@ read's own text, scanned for the phrases GitHub's
 auto-close parser would act on at merge.
 
 Twice on the pack programme a landing closed the
-programme issue it denominated as standing open
+programme issue it stated as standing open
 (PR #762, PR #781): each body carried a closing
 keyword beside the issue's number inside a negation
 ("does not close #663"), and GitHub's parser reads
@@ -11,7 +11,7 @@ the keyword, not the sentence around it — the
 negated phrase triggers exactly as the affirmative
 does. Both were reopened same-act with the cause
 named, and the diagnosis and the convention stand
-on issue #663's face: non-closure is denominated
+on issue #663's face: non-closure is stated
 without a closing keyword adjacent to any issue
 number — the standalone ``Refs #NNN`` line carries
 the reference, and the prose states that the
@@ -27,14 +27,14 @@ block — a deliberate close is legitimate and
 common, and the verdict's reader decides whether a
 named close is the intended one.
 
-The grammar is the parser's own, denominated
+The grammar is the parser's own, stated
 narrowly: a closing keyword (close, closes, closed,
 fix, fixes, fixed, resolve, resolves, resolved)
 beside a ``#N`` reference, in either order, with
 nothing but whitespace between the two — that
 adjacency is what the parser acts on. A keyword and
 a reference separated by more than whitespace stand
-beyond the denominated adjacency and do not flag;
+beyond the stated adjacency and do not flag;
 a chain ("closes #1, #2") flags at its first
 reference, the adjacency the parser's grammar
 names. Word boundaries guard both sides, so a
@@ -42,7 +42,7 @@ keyword standing inside a longer word is no
 keyword.
 
 Where the read carries no body (and no comments),
-the scan denominates itself unrun rather than
+the scan states itself unrun rather than
 passing silently: an unread text is not certified
 free of closing phrases.
 """
@@ -81,7 +81,7 @@ def scan_payload(payload: object) -> dict:
     the body, and the comments where the read
     carries them. ``ran`` stands False when the
     read carries no text at all — the scan then
-    denominates itself unrun, never clean."""
+    states itself unrun, never clean."""
     hits: list[dict] = []
     texts = 0
     if isinstance(payload, dict):
@@ -108,7 +108,7 @@ def scan_payload(payload: object) -> dict:
 def scan_section(scan: dict) -> tuple[list[str], dict]:
     """(lines, fields) for the verdict's body-scan
     section. The scan never moves the verdict's
-    status: flagged is a denomination the reader
+    status: flagged is a stated form the reader
     judges, not a colour the command derives."""
     fields: dict = {
         "body_scan_hits": [

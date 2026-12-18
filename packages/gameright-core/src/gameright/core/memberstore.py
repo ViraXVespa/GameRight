@@ -4,7 +4,7 @@ artefact stores, and their registration accounting
 
 A pack's members are not only skills. A member carries a
 type — skill, hook, agent or mcp — and a type stands in
-the grammar only with its denomination written (docs/
+the grammar only with its stated form written (docs/
 skills.md, *Typed members*): a declared artefact, a
 declared placement per profile, and registration
 accounting like a skill member's. This module is the
@@ -34,12 +34,12 @@ body — in its own data directory:
   ``Args:`` for stdio, ``Url:`` for http. The header is
   the whole declaration; an mcp artefact carries no body.
 
-A header line the type's denomination does not name
+A header line the type's stated form does not name
 refuses, as does a header line the type requires and the
-file omits: what is not denominated does not enter, at
+file omits: what is not stated does not enter, at
 the level of a single line as at the level of a type.
 
-The accounting denominates every bundled artefact into
+The accounting states every bundled artefact into
 exactly one class, derived from the tree's own
 declarations, as a skill member's accounting does:
 **pack member** (a bundled pack's membership lines name
@@ -61,7 +61,7 @@ HOOK_EVENTS = ("session-start", "before-push")
 MCP_TRANSPORTS = ("stdio", "http")
 
 # Each typed store: its data directory, its name key, and
-# the header lines its denomination names. The transport
+# the header lines its stated form names. The transport
 # lines of an mcp artefact are validated against the
 # declared transport, not merely admitted.
 _STORES = {
@@ -125,9 +125,9 @@ def parse_artefact(text: str, stem: str, member_type: str) -> Artefact:
     if member_type not in _STORES:
         raise _fail(
             stem,
-            f"{member_type!r} is not a denominated member type — "
+            f"{member_type!r} is not a stated member type — "
             f"the types are {', '.join(MEMBER_TYPES)}, and a type "
-            "enters only with its denomination written",
+            "enters only with its stated form written",
         )
     _dirname, name_key, allowed = _STORES[member_type]
     lines = text.splitlines()
@@ -142,9 +142,9 @@ def parse_artefact(text: str, stem: str, member_type: str) -> Artefact:
             raise _fail(
                 stem,
                 f"the header line {lines[index].strip()!r} is not "
-                f"one a {member_type} artefact's denomination "
+                f"one a {member_type} artefact's stated form "
                 f"names — a {member_type} header carries "
-                f"{', '.join(allowed)}; what is not denominated "
+                f"{', '.join(allowed)}; what is not stated "
                 "does not enter",
             )
         if key in header:
@@ -184,7 +184,7 @@ def parse_artefact(text: str, stem: str, member_type: str) -> Artefact:
             raise _fail(
                 stem,
                 f"Event names {header['Event']!r}, which is not a "
-                f"denominated hook event — the events are "
+                f"stated hook event — the events are "
                 f"{', '.join(HOOK_EVENTS)}",
             )
         if not body.strip():
@@ -192,7 +192,7 @@ def parse_artefact(text: str, stem: str, member_type: str) -> Artefact:
                 stem,
                 "the hook carries no command — a hook's body is "
                 "the command it runs, verbatim; an event with no "
-                "command does nothing and denominates nothing",
+                "command does nothing and states nothing",
             )
         fields["event"] = header["Event"]
     elif member_type == "agent":
@@ -209,7 +209,7 @@ def parse_artefact(text: str, stem: str, member_type: str) -> Artefact:
             raise _fail(
                 stem,
                 f"Transport names {transport!r}, which is not a "
-                f"denominated transport — the transports are "
+                f"stated transport — the transports are "
                 f"{', '.join(MCP_TRANSPORTS)}",
             )
         fields["transport"] = transport
@@ -218,7 +218,7 @@ def parse_artefact(text: str, stem: str, member_type: str) -> Artefact:
                 stem,
                 "an mcp artefact carries no body — its header is "
                 "the whole declaration; the lines after it "
-                "denominate nothing and do not stand",
+                "state nothing and do not stand",
             )
         if transport == "stdio":
             if not header.get("Command"):

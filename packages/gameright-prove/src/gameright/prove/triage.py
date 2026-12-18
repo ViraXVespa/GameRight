@@ -6,7 +6,7 @@ umbrella the way the failure arrived, read each failing
 check's own lines, name every failure's species over the
 closed four — real defect, baseline banking, stale
 generated surface, registry divergence — and take only the
-remedy that species names. The shape audit denominated the
+remedy that species names. The shape audit stated the
 skill mechanical: speciation over a closed taxonomy, the
 classification reading the failing checks' own lines
 against fixed tells, the tie-breakers stated, not
@@ -18,22 +18,22 @@ reported indeterminate, its lines carried verbatim.
 The stated tie-breakers, in the order they are applied:
 
 - A size check (file-cap, docs-size, script-cap) whose
-  ratchet lines stand is baseline banking, denominated by
+  ratchet lines stand is baseline banking, stated by
   its rows. A stray (script-cap) is a placement error,
   never baselined, and speciates as a real defect in any
   company; a size failure with no ratchet engaged is the
   change set's own over-cap debt — a real defect, since
   there is no baseline standing to bank against.
 - A catalogs stale line is a stale generated surface —
-  unless the tree's generated catalog denominates commands
+  unless the tree's generated catalog states commands
   the running build's registry does not carry. Then the
   running build lags the tree's registry and the species
   is registry divergence: the tree build's verdict judges,
   and the surfaces are never regenerated with the lagging
   build, which would stamp them with the smaller registry.
-  A doc reference naming a command the catalog denominates
+  A doc reference naming a command the catalog states
   but the running registry lacks speciates the same way;
-  one no registry denominates is a real defect.
+  one no registry states is a real defect.
 - Every other failing check, and every failed or
   unrunnable case, is a real defect.
 
@@ -83,7 +83,7 @@ _BAD_REF_PROBLEM = re.compile(
 
 def surface_commands(root: Path) -> set[tuple[str, str]] | None:
     """The command set the tree's generated catalog
-    denominates, or None when no catalog stands to read."""
+    states, or None when no catalog stands to read."""
     path = root / "generated" / "catalog.md"
     if not path.is_file():
         return None
@@ -129,7 +129,7 @@ def _problems(lines: list[str]) -> list[str]:
 
 
 def _classify_size(name: str, lines: list[str]):
-    """A size check's entries, denominated by its rows."""
+    """A size check's entries, stated by its rows."""
     entries = []
     strays = [ln for ln in lines if ln.startswith("STRAY\t")]
     if strays:
@@ -187,7 +187,7 @@ def _classify_size(name: str, lines: list[str]):
 def _classify_catalogs(lines, surface, running):
     """Catalogs' two problem shapes, each speciated by its
     own lines: the stale files (a stale surface, or the
-    running build's lag when the catalog denominates
+    running build's lag when the catalog states
     commands it does not carry) and the bad references."""
     entries = []
     problems = _problems(lines)
@@ -209,7 +209,7 @@ def _classify_catalogs(lines, surface, running):
             ids = ", ".join(f"gameright {g} {n}" for g, n in extras)
             entries.append((
                 DIVERGENCE, rows,
-                f"the generated catalog denominates "
+                f"the generated catalog states "
                 f"{len(extras)} command(s) this build does not "
                 f"carry ({ids}) — this build lags the tree's "
                 "registry, so its catalogs verdict cannot judge "
@@ -234,7 +234,7 @@ def _classify_catalogs(lines, surface, running):
     if diverged:
         entries.append((
             DIVERGENCE, diverged,
-            "docs name commands the tree's catalog denominates "
+            "docs name commands the tree's catalog states "
             "and this build does not carry",
         ))
     if defects:

@@ -3,7 +3,7 @@
 A declaration file is two writings in one document: the toolset's
 own provider stanzas, authored, and below a per-provider marker
 the machine-kept span the enumeration act owns — that provider's
-denominated tools and refusals as TOML tables. Rewriting a
+stated tools and refusals as TOML tables. Rewriting a
 provider replaces exactly its span (or appends it when the file
 carries none) and leaves every other byte — the authored stanzas,
 another provider's span — as it stood. The span is regenerated

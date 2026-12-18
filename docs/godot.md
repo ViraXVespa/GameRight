@@ -209,7 +209,7 @@ bridges to:
   in: gdtoolkit is the ecosystem's established kit, so it
   enters as a declared external program instead (issue #1005),
   and `gameright prove format` and `gameright prove style`
-  stand over it, denominated the way dupes and unused are:
+  stand over it, stated the way dupes and unused are:
   thin, read-only checks whose findings are the result.
   `prove format` runs gdformat's `--check` reading over the
   tree's scripts — a file it would reformat files as a

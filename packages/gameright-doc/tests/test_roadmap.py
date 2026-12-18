@@ -2612,7 +2612,7 @@ class DerivationSurfaceTests(TreeCase):
     def test_check_offline_note_names_no_cause(self):
         # #563, re-grounded by #733: with the board unreadable
         # the two causes cannot be told apart, so the
-        # regeneration note stays plain and denominates its
+        # regeneration note stays plain and states its
         # basis — source-state, UNMEASURED against the board.
         with mock.patch.object(roadmap_mod, "_gh_on_path", lambda: False):
             self.roadmap("render", repo="Owner/Repo")
@@ -2818,7 +2818,7 @@ class RenderStoredSyncTests(TreeCase):
 
 
 # ---------------------------------------------------------------------------
-# #757: a denominated state ahead of a single open issue — the
+# #757: a stated state ahead of a single open issue — the
 # `ahead:` mark names the evidence a cited item's stored status
 # rests on when it stands ahead of the state its issues derive;
 # derivation honors it as the item's state and names it apart
@@ -2854,7 +2854,7 @@ items:
     title: Caught piece
     milestone: M1
     issue: 24
-    ahead: denominated while the work was in flight
+    ahead: stated while the work was in flight
     status: in-progress
 """
 
@@ -2877,7 +2877,7 @@ items:
 def ahead_gh():
     """The board for AHEAD_SOURCE: #21, #22 and #23 open,
     #24 closed. programme-piece's issue derives planned
-    against its denominated in-progress; twin-piece is the
+    against its stated in-progress; twin-piece is the
     same shape with no mark; done-piece claims done over an
     open issue; caught-piece's board has caught up with it."""
     return FakeGh(
@@ -2910,7 +2910,7 @@ class DerivedUnitTests(unittest.TestCase):
         # Done is the board's word alone, mark or no mark.
         self.assertFalse(mark("done", "planned"))
         self.assertFalse(mark("done", "in-progress"))
-        # A mark with no text denominates nothing.
+        # A mark with no text states nothing.
         self.assertFalse(mark("in-progress", "planned", text="  "))
 
     def test_citation_problems_cover_the_ahead_shapes(self):
@@ -2927,7 +2927,7 @@ class DerivedUnitTests(unittest.TestCase):
         problems = roadmap_mod.citation_problems(rm)
         joined = "\n".join(problems)
         self.assertIn(
-            "item empty is marked `ahead:` with no denomination",
+            "item empty is marked `ahead:` with no stated evidence",
             joined,
         )
         self.assertIn(
@@ -2957,7 +2957,7 @@ class DerivedStateTests(TreeCase):
         found = self.run_action("list", ahead_gh())
         self.assertEqual(found.status, "PASS")
         text = "\n".join(found.lines)
-        # The denominated item carries its stored state; its
+        # The stated item carries its stored state; its
         # unmarked twin derives planned from the same board.
         self.assertIn(
             "open: programme-piece — Programme piece "
@@ -2977,7 +2977,7 @@ class DerivedStateTests(TreeCase):
             "differ from the source's stored status "
             "(twin-piece, done-piece, caught-piece); 1 item(s) "
             "stand ahead of the board's derivation on their "
-            "`ahead:` denomination (programme-piece)",
+            "`ahead:` stated evidence (programme-piece)",
             text,
         )
         # A read never writes: the source stands as stored.
@@ -2992,21 +2992,21 @@ class DerivedStateTests(TreeCase):
         self.assertEqual(rendered.status, "PASS")
         joined = "\n".join(rendered.lines)
         self.assertIn(
-            "this render carries 1 denominated state(s) "
+            "this render carries 1 stated state(s) "
             "standing ahead of the board",
             joined,
         )
         self.assertIn(
             "- item programme-piece: stored 'in-progress' "
             "stands ahead of the board's derived 'planned' on "
-            "its denomination: two of the three batches stand "
+            "its stated evidence: two of the three batches stand "
             "landed; the issue closes when the last batch lands",
             joined,
         )
         doc = (self.root / "ROADMAP.md").read_text(encoding="utf-8")
         remains = doc.split("## What remains", 1)[1]
         self.assertIn("**Programme piece**", remains)
-        # The live judge: PASS, the denomination printed, the
+        # The live judge: PASS, the stated evidence printed, the
         # item counted as started (not done, not planned).
         found = self.run_action(
             "check", FakeGh(
@@ -3016,12 +3016,12 @@ class DerivedStateTests(TreeCase):
         )
         self.assertEqual(found.status, "PASS")
         self.assertEqual(found.fields["problems"], 0)
-        self.assertEqual(found.fields["denominated"], 1)
+        self.assertEqual(found.fields["derived"], 1)
         self.assertEqual(found.fields["done"], 0)
         joined = "\n".join(found.lines)
         self.assertIn(
-            "1 denominated state(s) stand ahead of the board "
-            "on their denomination (standing, named, not a "
+            "1 stated state(s) stand ahead of the board "
+            "on their stated evidence (standing, named, not a "
             "defect):",
             joined,
         )
@@ -3062,7 +3062,7 @@ class DerivedStateTests(TreeCase):
             "- item caught-piece: status in-progress -> done",
             joined,
         )
-        # ...the denominated item is not among them, and its
+        # ...the stated item is not among them, and its
         # mark and stored status both stand afterwards.
         self.assertNotIn("- item programme-piece: status", joined)
         self.assertEqual(self.stored("programme-piece").status,

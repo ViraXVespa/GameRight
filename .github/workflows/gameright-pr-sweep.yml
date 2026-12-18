@@ -3,6 +3,22 @@
 # thereafter — edit freely. `gameright setup ci --check` reports
 # the drift from a fresh generation; `--force` regenerates it.
 #
+# The wake (issue #1128): the schedule below is a
+# best-effort floor, not the chartered wake. Measured
+# over the harness's own repo, the platform delivered
+# only a small fraction of every scheduled workflow's
+# ticks — the PR sweep, the claims sweep and the watch
+# reconcile alike, a run every ~5–7 hours regardless of
+# the stated cadence — so a sweep that must speak
+# hourly is woken by an external dispatch on the same
+# cadence, a caller no commit message can reach
+# either. A delivered schedule tick is only extra
+# speech: the sweep's marker discipline makes a second
+# run read the first's state, never repeat it. A tree
+# with no external dispatcher gets the floor alone,
+# and states its own watch over the sweep's
+# last-run age, so the silence is itself visible.
+#
 # A pull request that cannot verify itself names itself
 # (issue #838): a suppression directive in a head commit's
 # message suppresses every workflow run for the push, and the

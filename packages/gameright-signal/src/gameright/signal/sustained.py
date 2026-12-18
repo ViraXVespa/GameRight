@@ -1,19 +1,19 @@
 """The sustained-condition primitive (issue #1045): fire
 once per episode when a condition read from records has held
-continuously for a denominated duration, carrying the deciding
+continuously for a stated duration, carrying the deciding
 read's evidence.
 
 The shape this generalizes stood twice in the house before it
 was named: a lane busy only with verification while productive
 work waited, held for five minutes, fires once; a full clear
 sustained across two polls at least ten minutes apart fires
-once. The pool-staffing signal (issue #1056) denominated the
+once. The pool-staffing signal (issue #1056) stated the
 terms in its own module and stated them for this primitive to
 adopt; this module is that adoption — the terms now stand
 here, and the staffing evaluation delegates its episode
 arithmetic to this module rather than carrying a second copy.
 
-The denomination — the primitive denominates no condition,
+The stated form — the primitive states no condition,
 duration, or receiver of its own:
 
 - A **condition** is a consumer's declaration: a name, a
@@ -103,7 +103,7 @@ def parse_conditions(record) -> list[Condition]:
         if not kind or "." not in kind:
             raise ValueError(f"condition {name!r} names no kind (the firing's event type, in dotted form)")
         if "hold_seconds" not in entry:
-            raise ValueError(f"condition {name!r} denominates no hold (hold_seconds)")
+            raise ValueError(f"condition {name!r} states no hold (hold_seconds)")
         hold = entry["hold_seconds"]
         if not isinstance(hold, (int, float)) or isinstance(hold, bool) or hold < 0:
             raise ValueError(f"condition {name!r} carries a hold that is not a non-negative number of seconds")
@@ -126,7 +126,7 @@ class Sample:
 @dataclass
 class Firing:
     """A firing's payload, whole: the condition's
-    denomination, the episode's start, the firing time, the
+    stated form, the episode's start, the firing time, the
     hold, and the deciding sample's evidence."""
 
     condition: str

@@ -197,7 +197,7 @@ class CliDispatchTests(unittest.TestCase):
     def test_staffing_refusals_via_cli(self):
         # The staffing signal's offline-provable surface (its live
         # comparison is the module suite's ground): with no pools
-        # record denominated it refuses plainly, and a pools record
+        # record stated it refuses plainly, and a pools record
         # that does not parse is refused with its defect named.
         logs = self.tmp_path / "_logs"
         root = self.tmp_path / "deployment"

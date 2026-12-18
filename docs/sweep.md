@@ -118,7 +118,7 @@ hex run (ceiling 4.0) can never clear, so commit SHAs
 and checksums standing in prose are not leads.
 
 The class is fenced from the prose corpus, on every side
-the denomination names:
+the stated form names:
 
 - **Named and off by default.** It runs only where the
   corpus carries its class line (`class	credential-shaped`).
@@ -129,7 +129,7 @@ the denomination names:
   untouched and stays literal. No corpus entry leaks
   into the class's shapes, and none of its shapes enters
   the corpus.
-- **Its own denomination.** A match files as a
+- **Its own stated form.** A match files as a
   *credential-shaped lead* — printed as its own list,
   logged with `class: credential-shaped`, the shape's
   name, and `action: reported` — never merged into the
@@ -186,7 +186,7 @@ occurrence across the named surfaces is reported with
 its surface and line; a clean set is a PASS, any
 standing occurrence a FAIL.
 
-Two standing rules, both denominated on the checks'
+Two standing rules, both stated on the checks'
 face. An unfetchable surface — a missing file, a failed
 fetch, bytes that are not UTF-8 text — is a named state
 in the report, never a silent skip and never a crash:
@@ -241,7 +241,7 @@ only), which `--no-fetch` stands down; the removal act
 itself is the actuator's (issue #1048), gated on this
 table.
 
-Two evidence denominations, stated plainly. The process
+Two evidence stated forms, stated plainly. The process
 table is read from `/proc` where it stands (this process
 and its ancestors never count as references); on a
 platform with no readable table, `--process-table FILE`

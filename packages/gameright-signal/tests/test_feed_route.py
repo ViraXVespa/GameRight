@@ -159,7 +159,7 @@ class FeedRouteTests(unittest.TestCase):
         self.assertEqual(body["viewers"], 1)
 
     def test_feed_viewers_are_distinct_forwarded_identities(self):
-        # The denomination (#951): an identity is the first
+        # The stated form (#951): an identity is the first
         # X-Forwarded-For entry when a proxy set one. Two
         # identities count two; one identity polling again
         # counts once; an unforwarded read is the peer's own
@@ -175,7 +175,7 @@ class FeedRouteTests(unittest.TestCase):
 
 
 class ViewerWindowTests(unittest.TestCase):
-    """The window's behavior, denominated on #951: a poller
+    """The window's behavior, stated on #951: a poller
     inside the window counts, outside it lapses, one identity
     polling repeatedly counts one, and a fresh read renews the
     identity's standing."""

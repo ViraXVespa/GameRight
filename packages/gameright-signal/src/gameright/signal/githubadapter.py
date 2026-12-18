@@ -62,7 +62,7 @@ path consumes ``sources.py``'s records (``IssueRecord``,
 protocol, so the fixture board drives the adapter exactly as the
 live source does. ``PRRecord`` carries the rollup as a word, not a
 count, so a checks count rides on an event only where the record
-denominates it — the zero case above; other CI events carry the
+states it — the zero case above; other CI events carry the
 rollup word as ``refs["checks_state"]``. The records carry no
 html_url, so poll-path refs name the issue/PR number without a
 URL; webhook refs keep the payload's. The module's live source
@@ -538,7 +538,7 @@ def _pr_poll_events(
             conflict_refs = {**refs, "checks_state": checks_word}
             if checks_word == "none":
                 # Zero CI runs on the head: the count the record
-                # denominates exactly (§5 #6).
+                # states exactly (§5 #6).
                 conflict_refs["checks"] = 0
                 summary = f"{repo}#{n} PR conflicted with 0 CI runs — conflict, not a CI failure"
             else:

@@ -48,7 +48,7 @@ One append-only record lives beside the skills corpus:
      "route", "gameright_version", "instrument", "date",
      "provenance", "notes"}
 
-Denomination discipline (the design's, enforced here where a
+Stated-form discipline (the design's, enforced here where a
 recorder can enforce it):
 
   - Every row names its configuration state. A row under a
@@ -63,7 +63,7 @@ recorder can enforce it):
     never invents or fetches them, and an unmeasured figure
     records as null (the record.py doctrine).
 
-The conjunction denomination is `compare`: per dimension —
+The conjunction read is `compare`: per dimension —
 total tokens, input tokens, steps, graded quality, stops — the
 with-pack figures against the control's and against the sum of
 the singles' figures on the same fixture and configuration,
@@ -225,7 +225,7 @@ def _modifications(args) -> dict:
     if args.configuration != UNMODIFIED and not mods:
         _die("a modifying configuration must record the per-skill "
              "modifications the product's load produced — the row "
-             "denominates its configuration from the load record, "
+             "states its configuration from the load record, "
              "not from a fixture's say-so")
     return mods
 
@@ -327,7 +327,7 @@ def cmd_drain(args, results: Path) -> int:
         _die("a single skill's drain row names its config state: "
              "'none' (the base text is the surface measured)")
     if args.subject_kind == "pack" and args.configuration == "none":
-        _die("a pack drain row denominates its configuration — "
+        _die("a pack drain row states its configuration — "
              "'unmodified' or the modifying configuration's name")
     mods = _modifications(args) if args.subject_kind == "pack" else {}
     if args.subject_kind == "skill" and args.modifications:
@@ -421,7 +421,7 @@ DIMENSIONS = (
 
 def compare_rows(rows: list[dict], pack: str, fixture: str,
                  configuration: str, members: list[str]) -> str:
-    """The conjunction denomination for one pack cell, as text."""
+    """The conjunction read for one pack cell, as text."""
     def cell(arm: str, member: str | None = None) -> list[dict]:
         return [
             r for r in rows
@@ -515,12 +515,12 @@ def render_summary(rows: list[dict]) -> str:
         "claims wait for released-version measurements (the "
         "#110/#188 bar). Medians are over completed runs at n>=3; "
         "below that the runs are listed, not summarised. The "
-        "conjunction denomination (pack against the sum of its "
+        "conjunction read (pack against the sum of its "
         "singles, per dimension) is `packrecord.py compare` over "
         "these rows.",
         "",
         "Scope: the pack fixtures are synthetic single-purpose "
-        "trees built around denominated caps, graded from disk "
+        "trees built around stated caps, graded from disk "
         "against planted ground truth; these figures measure "
         "performance on trees like the fixtures, not on a real "
         "adopter's repo. Standing annotation: the 2026-12-17 "
@@ -656,7 +656,7 @@ def main(argv: list[str] | None = None) -> int:
     drain.set_defaults(fn=cmd_drain)
 
     compare = sub.add_parser(
-        "compare", help="Print one pack cell's conjunction denomination.")
+        "compare", help="Print one pack cell's conjunction read.")
     compare.add_argument("--pack", required=True)
     compare.add_argument("--fixture", required=True)
     compare.add_argument("--configuration", required=True)

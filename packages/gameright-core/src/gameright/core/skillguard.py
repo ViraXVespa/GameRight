@@ -99,7 +99,7 @@ def check_text_refused_routes(text: str, name: str) -> None:
 
     Any line of ``text`` naming ``get_status`` must refuse
     it; a mention standing as a read, an option, or a step
-    fails. ``name`` is the text's denomination in the refusal
+    fails. ``name`` is the text's stated form in the refusal
     (a skill's file name, or an assembled text's load).
     """
     for line in text.splitlines():

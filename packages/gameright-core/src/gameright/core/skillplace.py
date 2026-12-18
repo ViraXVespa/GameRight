@@ -39,7 +39,7 @@ own convention:
 
 A placed ``SKILL.md`` carries the standard's frontmatter
 — ``name``, and ``description`` composed from the source
-skill's own two denominated lines: its Summary (what it
+skill's own two stated lines: its Summary (what it
 does) followed by its Applies when (when it applies), the
 trigger text the harness matches. Below it, a provenance
 comment names the bundled skill, its version, the form
@@ -51,7 +51,7 @@ own header block does not ride into the placement; it is
 the library's furniture, not the agent's.
 
 Variants: one folder holds one ``SKILL.md`` per skill
-name, so a placement denominates exactly one route's
+name, so a placement states exactly one route's
 forms — the profile's own route, the placement fact's
 ``route`` override where one is named, or the base forms
 for a profile with neither. The form placed for a route

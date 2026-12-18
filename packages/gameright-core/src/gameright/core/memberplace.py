@@ -12,7 +12,7 @@ each profile that declares a placement for a type (the
 ``hooks`` / ``agents`` / ``mcp`` facts in
 ``gameright.core.routedecl``), it renders every bundled
 artefact of that type into the profile's declared
-directory, in the folder form each type's denomination
+directory, in the folder form each type's stated form
 names (docs/skills.md, *Typed members*):
 
 - a **hook** renders as one JSON record per hook,
@@ -29,7 +29,7 @@ names (docs/skills.md, *Typed members*):
   OpenCode's agent folders document as their own;
 - an **mcp server** renders as one JSON record per
   server, ``<dir>/<name>.json`` — exactly the server
-  entry an MCP configuration denominates: ``command`` and
+  entry an MCP configuration states: ``command`` and
   ``args`` for a stdio server, ``url`` for an http server,
   with its provenance sentence.
 

@@ -34,7 +34,7 @@ def _subprocess_runner(argv: list[str]) -> str:
 #: How long after a merge a PR's record still earns the per-PR
 #: enrichment read (its closing refs are the ones the router
 #: reads when resolving the closures that merge caused). Seven
-#: days denominates the reconciliation fallback's plausible
+#: days states the reconciliation fallback's plausible
 #: catch window: a desk act runs oftener than that, or the
 #: movement is older than the window the fallback exists for.
 MERGED_ENRICH_WINDOW_SECONDS = 7 * 24 * 3600

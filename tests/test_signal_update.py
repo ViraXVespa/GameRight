@@ -6,7 +6,7 @@ The proof the issue names:
 - an update completes under the script with the
   journal's count and chain verified at both ends, in
   the endpoint's own terms, the steps in their
-  denominated order;
+  stated order;
 - a run against a deliberately broken install stops
   at the failing check and changes nothing past it —
   no restart is ever sent;

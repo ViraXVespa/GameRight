@@ -50,10 +50,10 @@ A tree with no block has no profile: every reader behaves
 exactly as it did before profiles existed.
 
 The block also carries the tree's **posture** (issue
-#944): two keys beside the profile, denominated in the
+#944): two keys beside the profile, stated in the
 same record because they are the same species of fact —
 the usage scenario a setup serves, along the axes the
-profile does not denominate.
+profile does not state.
 
 - ``source_control``: ``github`` (the default — board
   surfaces read and write GitHub as they always have),
@@ -248,7 +248,7 @@ def recorded_scenario(root: Path) -> tuple[str | None, str | None]:
 
 # ---------------------------------------------------------------------------
 # the posture keys (issue #944): source_control and read_only, recorded
-# in the same block — the axes the profile does not denominate.
+# in the same block — the axes the profile does not state.
 # ---------------------------------------------------------------------------
 
 SOURCE_CONTROL_STATES: tuple[str, ...] = ("github", "local-git", "none")
@@ -259,7 +259,7 @@ DEFAULT_SOURCE_CONTROL = "github"
 class Posture:
     """A tree's recorded posture: its source-control state
     and its read-only state, at their defaults when the
-    block denominates neither."""
+    block states neither."""
 
     source_control: str = DEFAULT_SOURCE_CONTROL
     read_only: bool = False
@@ -280,7 +280,7 @@ def _block_body(text: str) -> str | None:
 def parse_posture(text: str) -> tuple[Posture, str | None]:
     """(posture, problem) for a SETUP_NOTES text: the
     block's posture keys, validated. No block — or a block
-    denominating neither key — is the default posture and
+    stating neither key — is the default posture and
     no problem. A key naming a value outside its states is
     a problem in plain words, never a silent default."""
     body = _block_body(text)
@@ -305,7 +305,7 @@ def parse_posture(text: str) -> tuple[Posture, str | None]:
 def recorded_posture(root: Path) -> tuple[Posture, str | None]:
     """(posture, problem) for a tree: the posture its
     SETUP_NOTES block records, at the defaults when the
-    block denominates neither key (or no block stands)."""
+    block states neither key (or no block stands)."""
     notes = root / NOTES_REL
     if not notes.is_file():
         return DEFAULT_POSTURE, None

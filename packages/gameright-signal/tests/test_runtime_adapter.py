@@ -2,7 +2,7 @@
 seam, the emission-log intake, and the observed cross-check —
 including the two derivations the spine's interim adapter did
 not carry (the observed finish and the vanished worker), which
-the adapter of record in ``runtimeadapter.py`` denominates.
+the adapter of record in ``runtimeadapter.py`` states.
 
 This file landed with the adapter under #1018, from PR #967's
 preserved branch, conformed to the spine as it now stands (the
@@ -37,7 +37,7 @@ def vanish(source, worker_id):
 
 # -- the reported seam -------------------------------------------------
 
-def test_reported_derivers_carry_the_denominated_keys():
+def test_reported_derivers_carry_the_stated_keys():
     adapter = RuntimeAdapter()
     started = adapter.report_started(rec(), now=110.0)
     assert started.type == "worker.started" and started.provenance == "reported"
@@ -256,7 +256,7 @@ def test_emission_malformed_and_underived_acts_are_counted_never_events(tmp_path
     adapter.poll(now=100.0)
     with path.open("a") as fh:
         fh.write("{not json\n")
-        fh.write(emission(rec(), act="heartbeat"))  # well-formed, underived by denomination
+        fh.write(emission(rec(), act="heartbeat"))  # well-formed, underived by stated form
         fh.write(emission(rec(state="finished", finished_at=None), act="finished"))  # no identity
     assert adapter.poll(now=110.0) == []
     assert adapter.intake_errors == 2

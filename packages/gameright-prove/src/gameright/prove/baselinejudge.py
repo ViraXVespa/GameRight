@@ -4,7 +4,7 @@ The bundled re-save-baseline skill carried its operation as
 prose: a fixed mapping (three size checks to their three
 baseline files), a deterministic classification (recorded size
 vs standing size), and a named save protocol. The shape audit
-denominated it mechanical, in the class of the type case
+stated it mechanical, in the class of the type case
 attach-and-verify-mcp (issue #717): deterministic comparisons
 carried as agent prose. This module is the classification half
 of the mechanization — baselinereport.py carries the report

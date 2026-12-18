@@ -1,5 +1,5 @@
 """The pool-staffing signal (issue #1056): the deterministic
-comparison, proven in both directions against a denominated
+comparison, proven in both directions against a stated
 state — the journal fold and the fixture board are the systems
 of record here, never the signal's own log.
 
@@ -194,7 +194,7 @@ class BuildableSetTests(unittest.TestCase):
         ))
         self.assertTrue(issue_claimed(issue))
 
-    def test_a_head_an_open_worker_denominates_is_staffed(self):
+    def test_a_head_an_open_worker_states_is_staffed(self):
         gh = board()
         workers = [started("w1", T0, ref=f"{R}#101")]
         members = open_members(workers, POOLS[0])

@@ -8,7 +8,7 @@ by hand, after the document was written: a cost
 ledger's file count of 768 that a re-read under its
 stated method corrected to 1,515 — the error a
 partial-worktree read, invisible until the count was
-re-run with its method denominated — and a candidate
+re-run with its method stated — and a candidate
 name's .com reported clear on a DNS-delegation read,
 where an RDAP read showed the domain registered: the
 delegation read and the registration read answer
@@ -18,11 +18,11 @@ before the document is presented. It is the Critic
 desk's fact-check battery in reusable harness form;
 the desk's local instance stays local.
 
-**The claims are handed to the check, denominated.**
+**The claims are handed to the check, stated.**
 The run takes a claims file (`--claims PATH`), one
 claim per line, each in its class's stated form;
 blank lines and `#` comments are skipped, and a line
-in no denominated form is a **malformed claim**,
+in no stated form is a **malformed claim**,
 named with its line — never guessed into a claim.
 Free-text extraction from the document's prose is not
 the check's act: a document's checkable claims are
@@ -88,7 +88,7 @@ no-vacuous-pass rule). The run passes only on
 ``verified``.
 
 The check judges no argument and repairs nothing:
-its output is a per-claim denomination, not a
+its output is a per-claim stated form, not a
 verdict on the document. It is standalone, like
 figures-check: its inputs are the files it is
 handed — no config is loaded, no board is read, no
@@ -170,9 +170,9 @@ def fetch(url: str) -> Read:
 
 def parse_claims(text: str) -> tuple[list[dict], list[dict]]:
     """(claims, malformed) from a claims file's text:
-    one denominated claim per line, each a dict with
+    one stated claim per line, each a dict with
     its class, its fields, and its line number; a
-    line in no denominated form is malformed, named
+    line in no stated form is malformed, named
     with its line — never guessed into a claim."""
     claims: list[dict] = []
     malformed: list[dict] = []
@@ -585,7 +585,7 @@ def section_lines(section: dict) -> list[str]:
     for item in section["malformed"]:
         lines.append(
             f"malformed claim (line {item['line']}): {item['text']} — "
-            "a line in no denominated form is named, never guessed into a claim"
+            "a line in no stated form is named, never guessed into a claim"
         )
     return lines
 
@@ -664,7 +664,7 @@ def source_check(ctx) -> tuple[str, dict]:
             [
                 "name the claims: --claims PATH, the "
                 "document's checkable claims in their "
-                "denominated forms, one per line. A check "
+                "stated forms, one per line. A check "
                 "over no claims would say nothing, so "
                 "the check did not run."
             ],

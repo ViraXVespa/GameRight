@@ -249,7 +249,7 @@ def affected(
         if not modules:
             # An empty selection is not a measurement (issue
             # #1011): no test ran, so no test outcome stands
-            # behind this verdict. Its state is denominated —
+            # behind this verdict. Its state is stated —
             # INFO on the RESULT line, state=unmeasured in the
             # fields — distinct from the PASS a measured run
             # earns and from a FAIL, so a reader can tell

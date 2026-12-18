@@ -319,6 +319,30 @@ CLAIMS_SWEEP_CONFIG_REL = ".github/claims-sweep.yml"
 ISSUE_SORT_WORKFLOW_REL = ".github/workflows/gameright-issue-sort.yml"
 ISSUE_SORT_CONFIG_REL = ".github/issue-sort.yml"
 
+# The workflow files the CI generator manages — the set a
+# posture stand-down names as left standing when files of
+# the family already stand in a tree (issue #1124).
+CI_WORKFLOW_RELS = (
+    WORKFLOW_REL,
+    AUTORENDER_WORKFLOW_REL,
+    SWEEP_WORKFLOW_REL,
+    CLAIMS_SWEEP_WORKFLOW_REL,
+    ISSUE_SORT_WORKFLOW_REL,
+)
+
+# The CI setup's stand-down stated form (issue #944): the
+# plain-words statement of what the local-git and none
+# postures disable, held in one place so the ``setup ci``
+# handler and the starter's generation phase (issue #1124)
+# speak the same sentence.
+CI_STAND_DOWN_DISABLES = (
+    "the generated GitHub Actions workflows — this tree's "
+    "board does not live on GitHub, so there is no GitHub "
+    "CI to set up; the headless commands the workflows "
+    "would run still run by hand (docs/setup.md names the "
+    "CI-host axis)"
+)
+
 CHANGELOG_REL = "CHANGELOG.md"
 UNRELEASED_REL = "changelog/unreleased"
 ROADMAP_REL = "design/roadmap.yaml"
@@ -334,7 +358,7 @@ PROVE_RULES_REL = "design/prove_rules.yaml"
 STATUS_CONFIG_REL = "design/status.yaml"
 
 # The prove size baselines (issue #873): the paths the prove
-# package denominates for its three baseline checks,
+# package states for its three baseline checks,
 # restated here because core stands below prove in the
 # stack — the same reason read_baseline_bases re-reads the
 # ruleset by subset parse. A tree carrying any one of them
@@ -864,8 +888,8 @@ def regenerate_workflows(root: Path) -> Found:
         if problem not in problems:
             problems.append(problem)
     # The tree's recorded platform (issue #946): the runner
-    # denomination follows it, and a platform with no
-    # denominated runner form refuses generation here, in
+    # form follows it, and a platform with no
+    # stated runner form refuses generation here, in
     # the same plain words, before anything is written.
     platform = platformfact.recorded_platform(root)
     try:
@@ -1348,7 +1372,7 @@ def discover_default_branch(root: Path) -> str:
     (``refs/remotes/origin/HEAD``), then the standing
     ``origin/main`` ref, then the checkout's own branch,
     and ``main`` where nothing stands to read. The name is
-    denominated in each generated file's header beside the
+    stated in each generated file's header beside the
     trigger that carries it, and every generation
     re-discovers it, so a renamed default branch is a
     regeneration away, never a silent drift.
@@ -1391,9 +1415,9 @@ def build_ci(
     With ``first_recording`` — the starter's block-keeping act
     recorded the tree's platform in this same run (issue #946) —
     a differing file that matches the render under the
-    previously-effective, unrecorded denomination is this
+    previously-effective, unrecorded stated form is this
     generator's own earlier form: it is rewritten under the
-    recorded denomination and named, instead of refusing the
+    recorded stated form and named, instead of refusing the
     run as hand-maintained.
     """
     if not root.is_dir():
@@ -1416,8 +1440,8 @@ def build_ci(
         if problem not in problems:
             problems.append(problem)
     # The tree's recorded platform (issue #946): the runner
-    # denomination follows it, and a platform with no
-    # denominated runner form refuses generation here, in
+    # form follows it, and a platform with no
+    # stated runner form refuses generation here, in
     # the same plain words, before anything is written.
     platform = platformfact.recorded_platform(root)
     try:
@@ -1537,7 +1561,7 @@ def build_ci(
         and "workflows" not in surfaces
     ):
         # Generating the pair establishes the landing
-        # machinery the workflows surface denominates
+        # machinery the workflows surface states
         # (issue #738): the checks workflow this run writes
         # is born carrying the surface, so the generation
         # agrees with the drift read from the tree's first
@@ -1572,7 +1596,7 @@ def build_ci(
     # (rel, fresh text, existing text) for each file this run manages.
     # The construction is a closure over the run's other inputs so
     # the differs classification below can render the same surfaces
-    # under the previously-effective denomination (issue #946).
+    # under the previously-effective stated form (issue #946).
     def _managed(render_platform: str | None) -> list[tuple[str, str, str | None]]:
         prov = (
             provisioning
@@ -1639,11 +1663,11 @@ def build_ci(
     if differing and first_recording and platform is not None and not force:
         # The run that records the platform for the first time
         # (the starter's block-keeping act, issue #946) changes
-        # the denomination the standing files were generated
+        # the stated form the standing files were generated
         # under: they were this generator's own form under the
-        # previously-effective, unrecorded denomination. A file
+        # previously-effective, unrecorded stated form. A file
         # matching that render is the generator's own earlier
-        # form — it is rewritten under the recorded denomination
+        # form — it is rewritten under the recorded stated form
         # below and named in the lines — while a file matching
         # neither render is hand-maintained and still refuses.
         previous = {rel: text for rel, text, _e in _managed(None)}
@@ -1834,11 +1858,11 @@ def build_ci(
             lines.append("The previous file was overwritten (--force).")
     for rel in rewritten:
         lines.append(
-            f"{rel}: re-denominated — the standing file was this "
+            f"{rel}: re-stated — the standing file was this "
             "generator's own form under the previously-effective, "
-            "unrecorded denomination, and this run records the "
+            "unrecorded stated form, and this run records the "
             f"tree's platform ({platform}) for the first time, so "
-            "the file is rewritten under the recorded denomination."
+            "the file is rewritten under the recorded stated form."
         )
     if auto_render and not renderable:
         lines.append(
@@ -2143,8 +2167,13 @@ def render_sweep_workflow(
     what the sweep judges stands in the command and the
     tree's settings (.github/pr-sweep.yml, read from the
     checked-out tree at run time), so the file only fixes
-    the triggers (an hourly schedule and manual dispatch:
-    triggers no commit message can suppress), the least
+    the triggers (an hourly schedule standing as a
+    best-effort floor, and manual dispatch — the chartered
+    wake is an external dispatch on the same cadence,
+    issue #1128: the platform's schedule delivery is a
+    fraction of the stated cadence, measured over the
+    harness's own repo, and both triggers are ones no
+    commit message can suppress), the least
     permissions the acts need, the install in the tree's
     form, and the invocation. The install is the checks
     jobs' own (issue #392): the latest published gameright
@@ -2158,6 +2187,22 @@ def render_sweep_workflow(
         "# PR-verification sweep's workflow. Generated once, owned",
         "# thereafter — edit freely. `gameright setup ci --check` reports",
         "# the drift from a fresh generation; `--force` regenerates it.",
+        "#",
+        "# The wake (issue #1128): the schedule below is a",
+        "# best-effort floor, not the chartered wake. Measured",
+        "# over the harness's own repo, the platform delivered",
+        "# only a small fraction of every scheduled workflow's",
+        "# ticks — the PR sweep, the claims sweep and the watch",
+        "# reconcile alike, a run every ~5–7 hours regardless of",
+        "# the stated cadence — so a sweep that must speak",
+        "# hourly is woken by an external dispatch on the same",
+        "# cadence, a caller no commit message can reach",
+        "# either. A delivered schedule tick is only extra",
+        "# speech: the sweep's marker discipline makes a second",
+        "# run read the first's state, never repeat it. A tree",
+        "# with no external dispatcher gets the floor alone,",
+        "# and states its own watch over the sweep's",
+        "# last-run age, so the silence is itself visible.",
         "#",
         "# A pull request that cannot verify itself names itself",
         "# (issue #838): a suppression directive in a head commit's",
@@ -2230,9 +2275,16 @@ def render_claims_sweep_workflow(
     the commands judge stands in the commands and the
     tree's settings (.github/claims-sweep.yml, read
     from the checked-out tree at run time), so the
-    file only fixes the triggers, the least
-    permissions the acts need, the install in the
-    tree's form, and the invocations. The install is
+    file only fixes the triggers (the hourly schedule
+    standing as a best-effort floor, and manual
+    dispatch — the chartered wake is an external
+    dispatch on the same cadence, issue #1147: the
+    platform's schedule delivery is a fraction of the
+    stated cadence, measured over the harness's own
+    repo, and both triggers are ones no commit
+    message can suppress), the least permissions the
+    acts need, the install in the tree's form, and
+    the invocations. The install is
     the checks jobs' own (issue #392): the latest
     published gameright at run time in the published
     form, the checkout itself in the home form (issue
@@ -2247,6 +2299,23 @@ def render_claims_sweep_workflow(
         "# claims sweep's workflow. Generated once, owned thereafter —",
         "# edit freely. `gameright setup ci --check` reports the drift",
         "# from a fresh generation; `--force` regenerates it.",
+        "#",
+        "# The wake (issue #1147): the schedule below is a",
+        "# best-effort floor, not the chartered wake. Measured",
+        "# over the harness's own repo, the platform delivered",
+        "# only a small fraction of every scheduled workflow's",
+        "# ticks — the PR sweep, the claims sweep and the watch",
+        "# reconcile alike, a run every ~5–7 hours regardless of",
+        "# the stated cadence — so a sweep that must speak",
+        "# hourly is woken by an external dispatch on the same",
+        "# cadence, a caller no commit message can reach",
+        "# either. A delivered schedule tick is only extra",
+        "# speech: the sweep's own state discipline makes a",
+        "# second run read the first's state, never repeat it.",
+        "# A tree with no external dispatcher gets the floor",
+        "# alone, and states its own watch over the",
+        "# sweep's last-run age, so the silence is itself",
+        "# visible.",
         "#",
         "# The claims ledger reads the board; this workflow is the",
         "# board-side half that reconciles it (issue #837): the",
@@ -2533,7 +2602,7 @@ def _deliver_via_pr(
     the standing cure branch, and a pull request from that
     branch into ``branch`` is made to stand through gh: created
     when none is open for the head, updated by the push when
-    one is. A failure at either step is a denominated FAIL
+    one is. A failure at either step is a stated FAIL
     (issue #1012): the cure branch never stands silently
     without its pull request.
     """
@@ -3066,12 +3135,7 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
 def ci(ctx) -> tuple[str, dict]:
     """Handler for ``gameright setup ci``."""
     down = github_stand_down(
-        _root(ctx), "The CI setup",
-        "the generated GitHub Actions workflows — this tree's "
-        "board does not live on GitHub, so there is no GitHub "
-        "CI to set up; the headless commands the workflows "
-        "would run still run by hand (docs/setup.md names the "
-        "CI-host axis)",
+        _root(ctx), "The CI setup", CI_STAND_DOWN_DISABLES,
     )
     if down is not None:
         ctx.out.extend(down.lines)

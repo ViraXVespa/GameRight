@@ -121,7 +121,7 @@ class AuditBoardTests(unittest.TestCase):
 
     def test_another_wait_label_flags_spent_link(self):
         board = [issue(302, labels=("blocked", "awaiting-verdict"),
-                       body="A rename, fully denominated.",
+                       body="A rename, fully stated.",
                        blocked_by=(BlockerRef(299, "closed"),))]
         plan = reconcile_board(board, NOW)
         self.assertEqual([f.form for f in plan.flags], [FLAG_SPENT_LINK])
@@ -157,7 +157,7 @@ class AuditBoardTests(unittest.TestCase):
         # The staged specimen: close the blocker, and the
         # dependent's stale label reconciles on the next run.
         board = [issue(400, labels=("blocked",),
-                       body="A rename, fully denominated.",
+                       body="A rename, fully stated.",
                        blocked_by=(BlockerRef(399, "open"),))]
         first = reconcile_board(board, NOW)
         self.assertEqual(first.reconcile, [])
@@ -167,7 +167,7 @@ class AuditBoardTests(unittest.TestCase):
 
     def test_a_wait_declared_about_another_issue_is_not_a_bar(self):
         board = [
-            issue(500, labels=("blocked",), body="A rename, fully denominated.",
+            issue(500, labels=("blocked",), body="A rename, fully stated.",
                   comments=("#501 is blocked by #499.",),
                   blocked_by=(BlockerRef(499, "closed"),)),
             issue(501, labels=("priority:low",), blocked_by=()),

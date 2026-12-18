@@ -1567,7 +1567,7 @@ class AnchoredNextTests(unittest.TestCase):
         # A tree with no remote stands alone (#783): no base pool
         # exists anywhere else, so its own pool is the whole chain
         # and the local read is not a partial one — the scope line
-        # denominates that, and the RESULT carries base_ref=none.
+        # states that, and the RESULT carries base_ref=none.
         with tempfile.TemporaryDirectory() as tmp:
             root = make_repo(Path(tmp), {"0.1.1-first.md": ENTRY_PATCH_QUIET})
             code, out = self._next(root)
@@ -1658,7 +1658,7 @@ class DefaultAnchorNextTests(unittest.TestCase):
     """Issue #783: an unanchored ``next`` anchors to the base the
     change check judges against — discovered from the tree's
     remote (``origin/HEAD``, else ``origin/main``) and read
-    through the same batched base read — instead of denominating
+    through the same batched base read — instead of stating
     a version from this tree's pool alone. The witness: Grok's
     session read 0.3.0 off a stale local pool while the pending
     chain at the base stood at 0.17.50, and the check was
@@ -1781,7 +1781,7 @@ class DefaultAnchorNextTests(unittest.TestCase):
             self.assertNotIn("Traceback", out)
             self.assertNotIn("next version:", out)
             self.assertIn("no base ref could be discovered", out)
-            self.assertIn("Refusing to denominate a version", out)
+            self.assertIn("Refusing to state a version", out)
             self.assertIn("--base-ref <ref>", out)
             self.assertIn("RESULT FAIL", out)
 
@@ -1974,7 +1974,7 @@ class GitBatchReadTests(unittest.TestCase):
             self.assertIsNotNone(texts["changelog/unreleased"])
 
     def test_base_entry_that_is_not_utf8_reads_as_unproducible(self):
-        # File content is UTF-8 by the module's denomination; a
+        # File content is UTF-8 by the module's stated form; a
         # base blob that does not decode is a text git cannot
         # produce — None on the batch's contract, so the entry
         # stands out of the pool and the gather completes:

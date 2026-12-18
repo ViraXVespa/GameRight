@@ -44,13 +44,13 @@ act and never written by anyone else on the worker's behalf. The envelope
 holds the words verbatim and refuses a line over the limit
 rather than trimming it. Where no line was authored, the served
 item may carry one **extracted** from the source text the event
-denominates — a heading or bold lead the source wrote, or the
+states — a heading or bold lead the source wrote, or the
 human-written title its opening movement carries, in each case
 its first sentence cut at a clause boundary — and the served
 item names the line's provenance (`line_source`: `authored` or
 `extracted`) beside it, so a fallback line is never dressed up
 as an authored one. The adapters' manufactured labels (a
-comment-by line, a claim record, a CI rollup) denominate no
+comment-by line, a claim record, a CI rollup) state no
 source text and yield no line: extraction preserves the
 source's own words, and a label was never written for a viewer.
 No model stands anywhere in that path; a source that cannot
@@ -60,9 +60,232 @@ An event may likewise carry a worker's **work label** (the
 `label` field): the worker's own words for the work in its
 hands, riding its `worker.started` emission (the script
 reader derives it from the worker's own task brief). The
-board denominates a worker's name from the label where one
+board states a worker's name from the label where one
 stands — the raw session identifier in the `worker` field is
 for joins in the feed, never for a viewer's eye.
+
+An event may likewise carry a worker's **GUIP phase** (the
+`phase` field, #1079): the step of the work loop the worker
+stands in — `gather`, `understand`, `implement`, or `prove`
+— stated by the worker itself on its lifecycle emissions
+(`gameright signal emit started --phase ...`): its started
+states the step it takes the work up in, its finished the
+step the work ended in. The field is optional and additive —
+an emission without one is complete as it stands, a phase
+outside the four steps is refused in plain words at every
+door, and nothing infers a phase from silence: the phase is
+the worker's own signal, or it is not in the journal at all.
+
+The board reads a standing worker's phase in two kinds,
+named apart wherever the read stands (its flyout names
+which): a **stated** phase is the worker's own, from its
+standing lifecycle; a **derived** phase is the board's
+coarse read of a worker that stated none, computed from
+what the journal can see — a PR standing in review for the
+work reads `prove`; the worker's own movement on its work
+past its start reads `implement`; a worker that has only
+started reads `gather`. The derivation never names
+`understand`: that step is the worker's alone to state,
+and a board that derived it would be claiming a step it
+cannot see. On the board a worker's distance from its desk
+reads its phase — Gather nearest the desk, then Understand,
+then Implement, Prove farthest, banded down the desk's own
+column — and the working motion breathes in a per-phase
+character (the breathe quickens and deepens as the loop
+advances: Gather slowest and shallowest, Prove quickest
+and deepest), thinning to the one standing motion under a
+deep fit, in the fit's own order.
+
+A worker's **door** — the dispatch batch its work belongs
+to, the deconfliction line it was dispatched along — rides
+its lifecycle emissions as the `door` field (#1157), in the
+`phase` field's form. For a long while the journal carried
+no door at all (#1080): no event field, no reference, and
+no brief line stated the batch a worker was
+dispatched in, and the one dispatch fact the record did
+carry — the issue — groups nothing (across the live
+journal at that read, exactly one issue had ever carried
+more than one worker, and it carried them in sequence,
+never standing together), so the board drew no door/job
+groupings rather than inventing them. The supply that
+cured it is the dispatcher's own statement: a door name is
+the batch's own name as the dispatching desk states it, in
+plain words — at most 120 characters, a single line, no
+control or format characters — and a name outside that
+grammar is refused in plain words at every entry. The
+dispatch/finish wrapper takes it on both acts
+(`gameright signal emit started --door ...`): the desk
+names the batch it is dispatching, the way it names the
+issue. The script reader derives it at the spawn join
+where the worker's brief states one — a `Door:` line
+in the brief's opening block, the block that carries its
+task line — under the same safety screen as the label and
+issue-reference derivations: a brief stating no door
+yields no field, and nothing infers one. The field is
+optional and additive — an emission without one is
+complete as it stands, and a door-less event canonicalizes
+exactly as before. One standing is named plainly. The
+live deployment's carry rides its package upgrade in the
+release flow (#1139), the gate the phase field's carry
+rides: the desks' emit form writes the door into the
+emissions record now, and the deployment's readers pass it
+into the journal once the envelope they run holds the
+field.
+
+The board draws the groupings the supply names (#1162,
+the step #1080's landing record denominated): a desk's
+workers stand banded by their standing door in the desk's
+own column — a labelled sub-band per door standing in
+that desk, its workers under their line, the door's name
+in plain words as the dispatching desk stated it. A
+worker's standing door is the door stated on its open
+lifecycle, in the phase field's own form — the newest
+statement standing, a door on a closed lifecycle history,
+and a settling worker ungrouped for its one settle render,
+a placement, not a claim. Where a worker stands in more
+than one batch at once, the band it stands under is the
+batch its newest open lifecycle names — the same
+newest-statement rule the phase read uses. There is no
+derived door: the board groups by the dispatcher's
+statement or not at all, and a worker carrying no door
+stands ungrouped in its desk's column, each under its own
+number tag — for every worker dispatched before its desk
+named a batch, the absence is the record's, stated, not
+papered over.
+
+The composition is denominated: door is the dispatch
+structure, phase is the work's step, so the grouping is
+by door first and the phase distance composes within the
+door's band. A door's place in its desk derives from its
+earliest standing worker's standing order — start, then
+id — its name breaking a tie, never from arrival; within
+the door, the column stands in the loop's order, Gather
+nearest the desk and Prove farthest, the slots ordering
+within a phase; and the ungrouped stand after the named
+doors. Grouping is per desk: two desks may carry doors of
+the same name, and each desk's band is its own. The
+banding stands inside the fit's law — the tree scales
+whole, no scroll at any density, a place deriving from
+identity, never arrival — and the band's label stands in
+layout room of its own at the band's head. At the
+legibility floor the labels thin in the fit's standing
+order, with the desk face lines at 0.62, the prose-like
+extras; the banding itself is a place, not text, and
+stands at every scale, as do the names, the number tags,
+and the PR/CI discs the floor protects. A grouped
+worker's flyout names its door in plain words. Until the
+deployment's carry lands in the release flow, the live
+journal carries no doors and the live columns stand
+ungrouped, as they did before the supply: the groupings
+stand proven on specimens, and draw live when the journal
+carries doors.
+
+The board's **current-work view** (#1081, the Author's
+direction: "There's no way to view what's currently being
+worked on. That should fit in those panels as well")
+stands with the board's panels, first among them —
+directly under the tree, above Waiting and Landed in the
+last hour: the panels read in the page's tense order, the
+present before what waits and what has landed. The panel
+lists each **open** worker's work in its plain line — the
+worker's own viewer line where one stands; where none
+stands, the reference its record carries, standing plainly
+as the reference it is; where neither stands, the face's
+plain fallback — and each entry names its worker's desk
+and its phase, the phase the board reads for it in the
+two kinds stated for the phase. The open set is
+the whole list: a finished worker dissolved into the work
+it did and stands nowhere in the view, as nowhere on the
+board. Entries stand in the board's identity order —
+desks in their table's order, workers by start then id —
+and the list caps where the Waiting list caps, the rest
+counted on its face.
+
+The board's **movement figures** (#1081, the same
+direction: "issues per hour/prs per hour. Things like
+that.") stand in the bottom strip as their own row of
+monitors: rates the journal states from its own events,
+and from nothing else. The counted kinds stand
+stated — an issue opened, a PR opened, a PR merged
+(a landing), a worker started, a worker finished — and a
+figure the journal cannot state from its own events is
+not shown. The window is stated, never silently
+chosen: the figures read the **last hour**; when the hour
+holds no counted movement at all, the row reads the
+**last day** together — the served feed's own tail — so
+the row always speaks of one window, and every figure's
+label names its window in plain words. A rate over the
+day is the day's count divided by its hours, stated to
+one decimal where it is not whole. An empty journal
+states no figures at all: the board says the journal is
+empty, and a row of zeroes would read a stillness into
+silence. Neither the view nor the figures adds an
+emission or a field — both are reads of the journal as it
+stands.
+
+The board's **livestream mode** (#1082, the Author's ask:
+off by default, her switch alone; while on, the page
+carries her direction as events, never raw chat text)
+stands on a journal event of its own: the **direction
+event**, `principal.directed`. The deployment's declared
+principal — the Author — directs a desk or a worker at a
+piece of work, and the event states who she directed
+(a desk in `sub_contact`; a worker in `worker`, where the
+direction was aimed at one), at what (the work's
+reference in `refs`), and a summary of the direction in
+the event's `line`. The summary is **authored by the
+desk that received the direction, at the act of
+receiving**, in the viewer line's own discipline — at
+most 15 words of plain language — and it is never raw
+chat text and never extracted from chat text by a model:
+a direction no desk has stated in summary form is not in
+the journal at all. The form is enforced in the envelope
+at every door: a direction event naming no directed
+party, carrying no work reference, or carrying no
+authored summary is refused in plain words rather than
+recorded half-stated. A desk records a direction through
+the publish route (`gameright signal publish
+principal.directed --desk ... --issue-ref ... --line
+"..."`, to an endpoint or straight into a journal) or
+through its deployment's emit form, whose directed act
+the deployment's poller carries into the journal under
+the desk's own name. One standing is named plainly: the
+live deployment's readers run the published package, so
+a direction record's journal carry rides the
+deployment's package upgrade in the release flow
+(#1139), the gate the phase and door carries ride — the
+record itself stands in the deployment's emissions file
+from the act of recording.
+
+**Recording is not gated by the mode.** A direction is
+recorded when it is received, whether or not any page is
+watching: the journal is the house's record, and its
+completeness does not depend on a viewing state. The
+mode gates only the page's carrying, and its switch is
+denominated for exactly what it is: a viewing control in
+the bottom strip's dock, standing off on every load,
+which nothing but the Author's own hand on that control
+turns on — no event, no default, and no other surface
+does. A static page's switch is a viewing state, not
+access control, and the denomination claims no more for
+it: the journal and its feed stand as they already
+stand. While the mode stands on, the page carries
+direction events **live**: an event stands in the moves
+only where its moment is at or after the moment the
+switch was thrown in that viewing, so direction recorded
+while the mode stood off is never retro-shown — the mode
+is a livestream, not an archive. A fresh direction
+travels to its recipient on the tree as it arrives, the
+way a worker's update travels to its worker. In the
+moves a direction event stands in its own colour and
+mark, its authored summary as its line, its meta naming
+who was directed and at what. With the mode off the page
+carries no direction events and shows no placeholder
+for them: off means absent. Direction events are not
+movement of any item — they fold into no item's state,
+no desk, and no worker on the board; they stand beside
+the movement, as the principal's word, or they do not
+stand at all.
 
 ## The pieces
 
@@ -109,13 +332,47 @@ for joins in the feed, never for a viewer's eye.
   fires when a pool's open worker set stands below its
   standing order while buildable work stands unstaffed. Their
   episode arithmetic is one **sustained-condition primitive**:
-  a condition denominated with a hold fires once per episode,
+  a condition stated with a hold fires once per episode,
   at the first read where the condition has stood continuously
   for the hold, carrying that read's evidence, and then
   latches until the condition clears. The primitive owns only
   the timing and latching; the watching stays the caller's,
   and a firing is a payload the caller answers — it actuates
   nothing.
+- **The staffing runner** (issue #1164) is the pool-staffing
+  signal's standing cadence in the house deployment: a
+  supervised runner beside the deployment's other pollers, one
+  evaluation every five minutes. It stands on the VM side of
+  the deployment, because the board reads are native there —
+  the evaluation reads the boards through the VM's
+  authenticated `gh` — and the journal is reached through the
+  deployment's own routes: the served read (`GET /tail`) for
+  the fold, the publish route (`POST /events`) for a firing's
+  append. Two consequences stand denominated: the runner keeps
+  a mirror of the journal beside itself, appended from the
+  served read under a durable cursor, and a firing's envelope
+  ingress is the publishing agent the endpoint stamps from its
+  token — the firing's staffing identity stands in its type,
+  source key, and refs, as the module builds them. The pools
+  record stands beside the runner in the command's `--pools`
+  form, written from the principal's standing orders; a desk
+  whose work gains no board staging in its own name carries no
+  pool — the record refuses to guess, in the module's own
+  discipline. The latch record stands beside the mirror. A
+  firing's journal event appends through the publish route
+  and its router signals append to the deployment's inbox of
+  record over the deployment's file route, both written to
+  the runner's durable outbox before either is delivered and
+  each verified by reading it back; the onward carry from the
+  inbox to the desks is the router's actuator layer, not the
+  runner's. A cycle that cannot read its record, its journal,
+  or a board refuses and names the defect in the runner's log
+  and status file, and the latch advances only on a completed
+  evaluation. The shipped command against a deployment
+  directory remains the form for a deployment whose journal
+  and boards stand local to it; the house runner takes the
+  served form until the deployment's packages and the journal
+  host's own board access stand in the local form's terms.
 - **The board-state reconciler** (`signal board-reconcile`)
   maintains the boards' triage state itself, so it does not
   decay between audits: run on a cadence or woken on an
@@ -128,7 +385,7 @@ for joins in the feed, never for a viewer's eye.
   **flag set** is the judgment residue, posted on the face for
   the desk's cure: a `blocked` label with no link and no bar
   named, a spent link whose face's stated bar has moved on,
-  and a filing carrying no triage state past a denominated
+  and a filing carrying no triage state past a stated
   grace window (24 hours by default). Computing and applying
   are separate acts; without `--apply` the run only reports,
   and a flag is never re-posted while the state it was

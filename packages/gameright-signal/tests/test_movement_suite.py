@@ -518,7 +518,7 @@ class MovementSuiteTests(unittest.TestCase):
 class WorkerLabelEmissionTests(unittest.TestCase):
     """The work label rides the worker's started emission (#951):
     the record's own words for its work, carried on the movement
-    it already sends — the board denominates the worker's name
+    it already sends — the board states the worker's name
     from it, and the raw session identifier never has to stand
     as one."""
 

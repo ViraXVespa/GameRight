@@ -207,12 +207,12 @@ def render_summary(run_rows: list[dict], coverage_rows: list[dict]) -> str:
     lines += [
         "",
         "Custody, stated once where the two sections meet: an "
-        "operation denominated unmeasured in Coverage has no "
+        "operation stated unmeasured in Coverage has no "
         "fixture and ground truth in custody, whatever runs stand "
         "under its name in Runs below. Those runs are programme "
         "history — they measured what they measured when they "
         "ran — and no current grade stands against a custody "
-        "ground truth for the operation. Coverage denominates "
+        "ground truth for the operation. Coverage states "
         "custody, not history.",
         "",
         "## Runs",

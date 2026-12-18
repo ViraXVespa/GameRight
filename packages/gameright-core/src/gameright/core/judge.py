@@ -33,6 +33,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import url2pathname
 
+from . import readonly
 from .found import Found, RootRefusal
 from .registry import GROUP_PROVIDERS
 
@@ -222,7 +223,7 @@ def verdict_fields(judge: Judge) -> dict:
 
 
 def dispatch(command, handler, ctx) -> tuple[str, dict]:
-    """Invoke one command's handler under the judging-installs gate.
+    """Invoke one command's handler under the dispatch gates.
 
     The shared handler-invocation layer: the CLI and the MCP server
     both call the handler through here, so a verdict is gated and
@@ -233,7 +234,19 @@ def dispatch(command, handler, ctx) -> tuple[str, dict]:
     answers the same way. Ungated commands pass through untouched,
     and a handler that gates itself (the doc roadmap ``check``) is
     never stamped twice — the gate binds only the prove group.
+
+    Ahead of it stands the read-only posture's gate
+    (``readonly.gate``, issue #1123): on a tree whose scenario
+    block records ``read_only: true``, an acting call takes its
+    stated read form (the gate forces the form's arguments
+    and says so) or stands down by name, before any handler
+    runs — so no acting surface writes on a read-only tree by
+    accident of never having been asked, by either door.
     """
+    posture = readonly.gate(command, ctx)
+    if posture is not None:
+        ctx.out.extend(posture.lines)
+        return posture.status, posture.fields
     gated = is_verdict_command(command)
     identity = None
     if gated:

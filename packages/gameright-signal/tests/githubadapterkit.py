@@ -1,5 +1,5 @@
 """Shared fixtures for the GitHub adapter suites: the payload
-and record builders, the denominated CONFIG, the reading
+and record builders, the stated CONFIG, the reading
 clock. Split out at the file cap — the adapter's three test
 suites (webhook intake, poll differ, live source) share one
 fixture vocabulary, as the module's three joints share one.

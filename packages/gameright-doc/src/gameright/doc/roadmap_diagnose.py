@@ -8,7 +8,7 @@ board-blind one, CI's), each rendered surface's freshness
 named on its judge's own basis with the cause that separates
 the two reads, the stored-vs-derived divergence with its
 sync remedy, and the landing regeneration named as the
-freshness remedy no change owes. The shape audit denominated
+freshness remedy no change owes. The shape audit stated
 the skill mechanical, so the reading stands here as
 machinery. This module composes the report from the check's
 own outputs — its problem lines, lifted verbatim, and the
@@ -17,11 +17,11 @@ cause is never invented here — it arrives with the freshness
 read, keyed to the comparisons the check itself made.
 
 Since #757 the report carries a second disagreement class
-beside the divergence: the denominated states — items whose
+beside the divergence: the stated states — items whose
 stored status stands ahead of the board's derivation on
-their `ahead:` denomination. They are composed as their own
+their `ahead:` stated evidence. They are composed as their own
 section, named distinctly from the board-moved divergence,
-and they are never a verdict input: a denominated state is
+and they are never a verdict input: a stated state is
 standing by design, and no remedy in this report moves it.
 """
 
@@ -123,9 +123,9 @@ def _summary(
         )
     if derived:
         parts.append(
-            f"denominated divergence — "
+            f"stated divergence — "
             f"{len(derived)} item(s) stand ahead of the "
-            "board on their denomination (standing, named, "
+            "board on their stated evidence (standing, named, "
             "not a defect)"
         )
     if blind_pending:
@@ -169,10 +169,10 @@ def compose(
     regeneration's office — the diagnosis reports it per
     judge, on each judge's own basis, so the pair of reads
     shows exactly what the landing will refresh and what
-    only the stored statuses lag on. A denominated state
+    only the stored statuses lag on. A stated state
     (#757) is not a verdict input either: it stands in its
     own section below, named distinctly from the divergence
-    — the divergence is a lag with a remedy, the denominated
+    — the divergence is a lag with a remedy, the stated
     state is a standing lead resting on named evidence."""
     problems = derived_problems
     blind_pending = _pending(blind_freshness)
@@ -216,14 +216,14 @@ def compose(
         ]
     if derived:
         lines.append(
-            f"denominated divergence — {len(derived)} "
+            f"stated divergence — {len(derived)} "
             "item(s) stand ahead of the board on their "
-            "denomination (standing, named, not a defect):"
+            "stated evidence (standing, named, not a defect):"
         )
         lines += [
             f"- item {iid}: stored '{old}' stands ahead of "
             f"the board's derived '{new}' on its "
-            f"denomination: {text}"
+            f"stated evidence: {text}"
             for iid, old, new, text in derived
         ]
     # The cause a behind surface carries is the derived
@@ -295,7 +295,7 @@ def compose(
     fields = {
         "problems": len(problems),
         "divergence": len(divergence),
-        "denominated": len(derived),
+        "derived": len(derived),
         "regen": len(blind_pending),
     }
     return lines, status, fields

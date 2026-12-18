@@ -174,12 +174,12 @@ are revocable per agent without disturbing any other ingress.
 re-measured with the adapters' real event shapes (envelopes of
 471–728 canonical bytes, derived by the GitHub deriver, the queue
 differ, and the runtime adapter) at plateaus of 5,000 / 30,000 /
-100,000 events (300/day denominated), on the house VM (harness:
+100,000 events (300/day stated), on the house VM (harness:
 `tests/measure_s13_settlement.py`; full record on #969 and the
 settlement record on #952):
 - **The store confirms.** SQLite's append stays flat in the
   journal's size (p95 50.1 ms at 5,000 events, 88.9 ms at 100,000 —
-  inside the denominated 10x band); tail-100 reads stand at
+  inside the stated 10x band); tail-100 reads stand at
   3–7 ms at every plateau; the chain verifies at every plateau;
   and the journal survived its writer being killed mid-append at
   94,057 events with its chain intact and nothing lost. The
@@ -192,7 +192,7 @@ settlement record on #952):
 - **JSONL's rejection confirms, harder.** Its append re-reads
   and re-parses the whole file per append: block p50 rose from
   44.7 ms (events 0-5,000) to 135.2 ms (events 5,000-9,500) and
-  was still climbing when the denominated 900 s wall cap stopped
+  was still climbing when the stated 900 s wall cap stopped
   the run at 9,500 appends, short of its 30,000 target. Its
   reads at small scale are genuinely good; the append curve is
   the store question, and it decides.
@@ -213,7 +213,7 @@ settlement record on #952):
   write transaction, and both stores carry the interleave
   witness.
 - **The authentication confirms as built and as attacked.**
-  Every denominated attack case landed on its expected outcome:
+  Every stated attack case landed on its expected outcome:
   no token, a wrong token, a revoked token (revocation takes
   effect on endpoint reload — the endpoint loads its token
   store once at startup), an ingress-spoof attempt (the stored
@@ -230,10 +230,10 @@ settlement record on #952):
   serve time, CORS-open to the Pages origin, read from the same
   journal the endpoint writes — publish-to-visible latency over
   50 trials stood at p50 0.194 s / p95 0.383 s against a
-  denominated 10 s bar, and a 24 h serve window (301 events,
+  stated 10 s bar, and a 24 h serve window (301 events,
   ~188 KB at house rate) built in ~190 ms by the tail-window
   read at a year's volume. The serving route has since landed
-  in the denominated shape (GR #986, PR #987): the publish
+  in the stated shape (GR #986, PR #987): the publish
   endpoint serves a public `GET /feed` answering the #962
   contract — the feed envelope with `served_at` stamped at
   serve time and the last 24 hours of events in occurred_at
@@ -319,7 +319,7 @@ never reported as productive use). Terminal events name the next
 job the feeder will dispatch, so a finished signal carries its
 successor with it.
 
-The denominations the build had to make stand in the module
+The stated forms the build had to make stand in the module
 docstring, flagged on #952: baseline-then-diff (the first whole
 read primes silently); the catch-up chain for movement inside a
 poll gap; an unreadable queue is UNKNOWN, never idle, and a

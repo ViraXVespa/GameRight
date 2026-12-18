@@ -176,10 +176,10 @@ starter --engine <engine>` — and records it in
 `SETUP_NOTES.md` as data (a machine-kept block between
 the `gameright-engine` markers, the platform fact's
 form), where the surfaces whose behaviour differs by
-engine read it back. The denominated values are `godot`
+engine read it back. The stated values are `godot`
 (the tree is a Godot project), `other` (an engine that
 is not Godot — declaration only; no tree content
-denominates it) and `none` (the tree serves no engine).
+states it) and `none` (the tree serves no engine).
 The fact carries no module set and changes no defaults:
 it is the tree's declaration of which engine it serves,
 so a surface that branches on the engine can say which
@@ -189,7 +189,7 @@ none does. A Godot surface refusing a tree that declares
 another engine names the declaration as its reason. A
 tree with no engine block behaves exactly as it did
 before the record existed, and an engine block naming
-no denominated value is refused in plain words, on the
+no stated value is refused in plain words, on the
 scenario block's discipline.
 ### The posture: source control and read-only
 
@@ -219,6 +219,44 @@ naming `--source-control` or `--read-only`:
   takes its read form where one stands (a sweep's dry
   run, the packet's dry run) or stands down by name.
 
+The read-only classification stands whole (issue
+#1123): every command in the registry stands in one
+of three classes under the posture. **Reads** are
+unaffected — the class is mechanical, exactly the
+set the MCP front door's classification rules a
+read, read from that table and never restated.
+**Acts with a read form** run their read form, and
+the run says so on its face: a writer's `--dry-run`,
+a baseline saver's check without the save, a
+checker's `--check` — the form the surface itself
+states. **Acts with no read form** stand down
+by name, in the posture's standing words. The
+acting classes are stated per command in
+`gameright.core.readonly`, beside the MCP
+classification they must agree with — and the
+agreement is a standing check, not a hope: a call
+the MCP classification rules writing never runs
+untouched under the posture, and the specimen grid
+proves it per argument-decided command. The wiring
+is a gate at dispatch — the one layer both the CLI
+and the MCP server pass through — which forces a
+read form's arguments and re-judges the call (a
+call the form cannot bring to a read stands down
+instead), so no acting surface writes on a
+read-only tree by accident of never having been
+asked. Surfaces wired in their handlers before the
+classification stood (the claims family, the
+packet, the roadmap, the sweeps) keep their own
+words; the gate defers to them. The starter is the
+posture's change act: its classify and check forms
+read, a run naming a posture state records the
+change and proceeds, and any other lay-down on a
+read-only tree stands down. A completeness read
+pins the classification against the registry: a new
+acting command unclassified under the posture is a
+named failure, the way the MCP classification's own
+pin guards it.
+
 The posture's state is readable from the surfaces
 themselves: `status gauges-check` names it on its face,
 the packet carries it in its `posture` field and names
@@ -245,7 +283,7 @@ existing tree that carries none. A standing block is
 the tree's declared fact, changed by editing it; a
 tree with no block behaves exactly as it did before
 the record existed, every reader taking the platform
-as undenominated.
+as unstated.
 
 What reads the fact is everything that constructs
 something platform-shaped:
@@ -264,7 +302,7 @@ something platform-shaped:
 - **Generated CI.** The workflows' runner follows the
   recorded platform: `windows` generates
   `windows-latest` with the jobs' `run:` steps
-  denominated in bash (the shell the generated scripts
+  stated in bash (the shell the generated scripts
   are written in); `linux`, and a tree recording
   nothing, generate the `ubuntu-latest` form they
   always generated. The provisioning follows: on
@@ -273,7 +311,7 @@ something platform-shaped:
   declared programs stand on the runner. A tree
   recording any other platform is refused at
   generation, in plain words — no runner form is
-  denominated for it yet.
+  stated for it yet.
 - **Line endings.** The files the setup writes carry
   `\n` endings on every platform; the write form names
   them rather than leaving them to the platform's text
@@ -281,11 +319,11 @@ something platform-shaped:
 
 ## The scenario census: every posture, dispositioned
 
-The scenario profile denominates one axis of usage —
+The scenario profile states one axis of usage —
 coordination, above. The census (issue #945) took
 every other axis a real user can differ on and gave
 each a disposition on the record: **adopt** (the
-posture is a denominated scenario, its shape stated),
+posture is a stated scenario, its shape stated),
 **exclude deliberately** (out of scope, as a decision
 with its reason), or **stand down by name** (the
 system detects the posture and says plainly what does
@@ -305,34 +343,37 @@ it stands, and names its evidence.
   git-purpose surfaces stand down by name too. A
   non-GitHub host that speaks the GitHub API is served
   inside the `github` state: the API surfaces read
-  their host from `GITHUB_API_URL`. Two builds the
-  disposition names stand filed: the starter's
-  generation phase still renders CI workflow files on
-  a `local-git` tree (#1124), and that is the
-  posture's one known leak.
+  their host from `GITHUB_API_URL`. The starter's
+  generation phase takes the posture's behaviour too
+  (#1124): under `local-git` and `none` it renders no
+  CI workflow files and names the stand-down in the
+  run's output, in the same words `setup ci` speaks;
+  workflow files already standing from an earlier
+  `github` run are left standing by name — named in
+  the output, never compared or removed.
 - **Windows-native — adopt.** The posture is the
   platform fact (#946): the platform is detected,
   recorded, and read by every platform-shaped
   construction — program names, command-line grammar,
   the generated CI's runner form, line endings. The
   boundary stands named inside the adoption: `macos`
-  is a denominated platform name whose constructions
+  is a stated platform name whose constructions
   follow the POSIX forms, and no macOS runner form is
-  denominated — a tree recording a platform with no
+  stated — a tree recording a platform with no
   runner form is refused at generation in plain
   words. The coverage sweep's two Windows cures were
   the adoption's own tail, and both have landed: the
   block writers' write form (#1093) and the prove
   fallback's venv layout under the Windows runner
   form (#1092).
-- **Offline — adopt the denomination, not new
+- **Offline — adopt the stated form, not new
   machinery.** The per-surface degradation already
   existed and was mostly honest — a published figure
   degrades to `unknown`, never a fabricated zero; an
   install's expected-version chain ends at "no
   source"; a board gauge reads unmeasured. What the
   census added (#948) is the posture itself: one
-  reachability probe per process denominates it, and
+  reachability probe per process states it, and
   a surface that degrades for reachability names the
   posture as the shared cause, in shared words, then
   states its own consequence. A read that fails for
@@ -362,7 +403,7 @@ it stands, and names its evidence.
   the full acting-surface classification over the
   whole registry — every acting surface wired to its
   read form or its stand-down — is filed as its own
-  build (#1123), denominated on #944's landing
+  build (#1123), stated on #944's landing
   record and carried out there, not here.
 - **Other engines — adopt the fact; exclude the
   toolsets deliberately.** The engine is a declared
@@ -372,21 +413,21 @@ it stands, and names its evidence.
   a Godot surface refusing a tree that declares
   another engine names the declaration as its reason,
   and the portable path — the design-doc core, the
-  non-Godot route, the docs — is denominated whole.
+  non-Godot route, the docs — is stated whole.
   Unity, Unreal, or other-engine toolsets are
   excluded as a decision: they would be new product
   scope, not a posture, and the engine fact is where
-  such scope would denominate itself if it ever
+  such scope would state itself if it ever
   lands.
 
 The census also found axes the filing did not list.
-Each stands denominated in its own home, recorded
+Each stands stated in its own home, recorded
 here so the set is complete in one place:
 
 - **Platform** — the running and recorded platform
   (#946), the platform fact above.
 - **The agent axis** — which agent harness serves the
-  tree: denominated by the route profiles, with the
+  tree: stated by the route profiles, with the
   bundled skills laid down natively where each
   harness loads them (#947). The census's sharpening
   stands as its evidence: what good are skills if an
@@ -402,7 +443,7 @@ here so the set is complete in one place:
 
 The axes compose: a tree carries one profile, one
 posture pair, one platform fact, one engine fact, and
-a profile per route, each denominated independently
+a profile per route, each stated independently
 in the homes above — no axis's disposition borrows
 another's. The builds the adopted postures still
 need stand filed and named in their dispositions;
@@ -494,7 +535,7 @@ it is the setup gate this page opened with.
 
 The generation also reads the form the tree declares for
 itself (issue #806), so a regeneration carries the tree's
-denominated decisions instead of reverting them.
+stated decisions instead of reverting them.
 
 A tree coupled to the harness — its `coupling.toml` names a
 gameright partner it *consumes* (a partner entry carrying
@@ -581,7 +622,7 @@ generation stands on those declarations, so it reports a
 broken one rather than defaulting past it. Before this
 form existed, a coupled consumer's regeneration at landing
 could not stand at all: the generated file carried none of
-its denominated shapes, so committing the render would
+its stated shapes, so committing the render would
 have reverted them, and the consumer's landing carry
 judged the standing workflow's *correspondence* to the
 generation instead. With the form generated, the pair is

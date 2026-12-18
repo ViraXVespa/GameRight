@@ -16,15 +16,15 @@ an export. These tests pin the promises the page now makes:
   own served_at, and its stale banner fires at one minute — the
   lag the Author named as not helpful;
 - the envelope is the contract: ENVELOPE_FIELDS in the
-  generator denominates the §3.6 fields the endpoint serves and
+  generator states the §3.6 fields the endpoint serves and
   the page folds;
-- the fold is in the page: desks by their denominated colours,
+- the fold is in the page: desks by their stated colours,
   workers in shades of their desk's colour, the depth levels
   (Orchestrator / +Desks / +Workers), the monitors, the Author's
   empty state, waiting as its own section apart from moving,
   live resolution from GitHub at render with its source named,
   and times computed in the Author's timezone;
-- the tree is the page's main area (the Author's denomination,
+- the tree is the page's main area (the Author's stated form,
   2026-12-17): the root, the desks, and their workers laid out
   by the parentage the journal carries, the root's and the
   desks' names standing at their squares and a worker's text
@@ -40,7 +40,7 @@ an export. These tests pin the promises the page now makes:
   at once, recomputed at every render, so the tree never
   scrolls in either direction, and past the fit's
   legibility floor the tree's prose-like detail thins in
-  a denominated order rather than anything scrolling or a
+  a stated order rather than anything scrolling or a
   place moving (the fit is proven by a script, not an
   eyeball — tests/test_signaling_fit.py renders the page
   at 360x740 against a live-shaped set and asserts the
@@ -66,6 +66,45 @@ an export. These tests pin the promises the page now makes:
   opacity only (her choppiness cure, the same day): the shape
   stands still and no per-frame layout or paint of the node
   is asked for;
+- a worker's GUIP phase stands on the page (her direction,
+  #1079): the four steps stated in the loop's order, a
+  stated phase folded from the lifecycle movements that
+  carry one, a derived phase read coarsely from the standing
+  work where none was stated — and the derivation never
+  names Understand, the step only the worker can state.
+  The phase reads as distance down the desk's column
+  (Gather nearest, Prove farthest, banded in the layout's
+  slot walk) and as the working breathe's per-phase
+  character, which the fit thins past its band like the
+  other prose-like detail; the flyout names the phase and
+  the kind of read it is;
+- the current-work view and the movement figures stand on
+  the page (#1081, the Author's direction: "There's no way
+  to view what's currently being worked on... issues per
+  hour/prs per hour. Things like that."): a panel with the
+  panels, first among them, listing each open worker's
+  work in its plain line — the worker's own viewer line,
+  else the reference its record carries, else the face's
+  plain fallback — each entry naming its desk and phase,
+  the open set only; and the movement figures in the
+  bottom strip, rates the journal states from its own
+  events over a stated window (the last hour, or the
+  last day for the whole row when the hour holds no
+  counted movement), every figure labelled with its
+  window, and an empty journal stating no figures;
+- the door/job groupings stand on the page (#1162, the
+  step #1080's landing record denominated once the supply
+  #1157 stood): a desk's workers banded by their standing
+  door — the dispatch batch its desk stated on the
+  lifecycle emissions, folded in the phase field's own
+  form (the newest statement on an open lifecycle stands;
+  there is no derived door) — a labelled sub-band per
+  door in the desk's own column, door first and phase
+  distance within the door's band, a worker carrying no
+  door ungrouped after the named doors; the band's label
+  thins with the desk face lines in the fit's order while
+  the banding stands at every scale, and the flyout names
+  a grouped worker's door;
 - orientation is the columns form (her clarification,
   2026-12-17: "Workers... Vertically stacked... Multiple
   columns."): the desks spread in a row under the root and
@@ -115,7 +154,7 @@ an export. These tests pin the promises the page now makes:
   index), and the monitors stand as colour-differentiated
   widgets in a strip along the bottom with the legend's
   chips riding with it; the freshness lines compress to
-  one quiet line, and the denomination prose stands on the
+  one quiet line, and the stated form prose stands on the
   issue and the plan rather than the page;
 - the tree's hierarchy is d3-hierarchy's, vendored and pinned
   in-tree and inlined by the generator (no CDN); the places
@@ -123,7 +162,7 @@ an export. These tests pin the promises the page now makes:
   columns out and the page's pitch walk stacks each column
   — and the shapes, the motion, the fold, and the panels
   stay the page's own;
-- a worker's face denominates in human terms (#951): desk,
+- a worker's face states in human terms (#951): desk,
   work label, viewer line, current activity — the raw session
   identifier never stands as a name, and no fold vocabulary
   (emission, item, fold) renders on the surface;
@@ -192,6 +231,8 @@ class SignalingShellTests(unittest.TestCase):
                 "line",
                 "line_source",
                 "label",
+                "phase",
+                "door",
             ),
         )
 
@@ -252,7 +293,7 @@ class SignalingPageTests(unittest.TestCase):
 
     def test_page_names_its_unnamed_endpoint_honestly(self):
         page = self._page()
-        self.assertIn("not denominated yet", page)
+        self.assertIn("not named yet", page)
         self.assertIn("Not connected to the live journal yet", page)
 
     def test_page_resolves_state_live_and_names_its_source(self):
@@ -344,7 +385,7 @@ class SignalingPageTests(unittest.TestCase):
         # widget from the envelope's viewers field — the
         # endpoint's count of pollers inside the last minute —
         # and only when the field stands, so an endpoint that
-        # does not denominate it shows no fabricated audience.
+        # does not state it shows no fabricated audience.
         page = self._page()
         self.assertIn("feed.viewers", page)
         self.assertIn('widget("Viewers", feed.viewers', page)
@@ -371,7 +412,7 @@ class SignalingPageTests(unittest.TestCase):
         self.assertNotIn("e.refs[0]", page)
 
     def test_desk_state_folds_all_three_movement_kinds(self):
-        # #951's denomination: a desk's in-hand state folds from
+        # #951's stated form: a desk's in-hand state folds from
         # the lifecycles its workers emit, the queue jobs it owns
         # (desk-stamped, or resolved through the job's issue),
         # and its repos' GitHub movement, resolved through the
@@ -385,7 +426,7 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("ownItems", page)
 
     def test_the_tree_is_the_main_area_with_a_panel(self):
-        # The Author's denomination (2026-12-17): the tree
+        # The Author's stated form (2026-12-17): the tree
         # replaces the card view as the main area; every node
         # wears its name in first paint (her correction of the
         # same day — the first tree wore none, and shrank past
@@ -454,6 +495,103 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("halo.style.animationDelay", page)
         self.assertNotIn("workbreathe", page)
 
+    def test_the_guip_phase_step_stands_on_the_page(self):
+        # Her direction (#1079, 2026-12-17): "we should have
+        # them signal their GUIP state and we can give them
+        # different working animations." The page states
+        # the four steps in the loop's own order, the fold
+        # carries a stated phase from the lifecycle movements
+        # that carry one (a movement stating none displaces
+        # nothing), and a standing worker's phase reads as
+        # one of two kinds — stated or derived — named apart
+        # wherever the read stands.
+        page = self._page()
+        self.assertIn(
+            'const PHASES = ["gather", "understand", "implement", "prove"]',
+            page)
+        self.assertIn("function workerPhase(w, items)", page)
+        self.assertIn('source: "stated"', page)
+        self.assertIn('source: "derived"', page)
+        self.assertIn("w.statedPhase = lc.phase", page)
+        self.assertIn("PHASES.indexOf(e.phase) >= 0 ? e.phase", page)
+        self.assertIn('"Phase: " + PHASE_WORDS[ph.phase]', page)
+        self.assertIn('" — stated by the worker"', page)
+        self.assertIn('" — the page\'s read of its standing work"', page)
+
+    def test_the_derivation_never_names_understand(self):
+        # The derivation's limit (#1079): Understand is the
+        # worker's alone to state — a board that derived it
+        # would be claiming a step it cannot see. The derived
+        # returns inside workerPhase name prove, implement,
+        # and gather only.
+        page = self._page()
+        start = page.index("function workerPhase(w, items)")
+        end = page.index("\n}\n", start)
+        body = page[start:end]
+        self.assertNotIn('"understand"', body)
+        self.assertIn('phase: "prove", source: "derived"', body)
+        self.assertIn('phase: "implement", source: "derived"', body)
+        self.assertIn('phase: "gather", source: "derived"', body)
+
+    def test_phase_reads_as_distance_and_per_phase_motion(self):
+        # Distance and motion (#1079): a worker's distance
+        # down its desk's column reads its phase — the
+        # layout's slot walk stands its entries banded by
+        # phase, the slots ordering within a band — and the
+        # working breathe carries a per-phase character,
+        # quickening and deepening down the loop, which the
+        # fit's thinning takes past its band like the other
+        # prose-like detail while the motion itself stands.
+        page = self._page()
+        self.assertIn("entries.sort((a, b) => a.band - b.band);", page)
+        self.assertIn("bandOfNode", page)
+        self.assertIn(".tnode.working.phase-gather .workhalo", page)
+        self.assertIn(".tnode.working.phase-understand .workhalo", page)
+        self.assertIn(".tnode.working.phase-prove .workhalo", page)
+        self.assertIn("@keyframes workpulse-gather", page)
+        self.assertIn("@keyframes workpulse-understand", page)
+        self.assertIn("@keyframes workpulse-prove", page)
+        self.assertIn("phaseMotion: s >= 0.45", page)
+        self.assertIn('setAttribute("data-phase", n.phase)', page)
+        self.assertIn('setAttribute("data-phase-source", n.phaseSource || "")', page)
+
+    def test_the_door_groupings_stand_on_the_page(self):
+        # The grouping build (#1162), the step #1080's
+        # landing record denominated once the supply stood
+        # (#1157): a worker's standing door folds from the
+        # lifecycle movements that carry one, in the phase
+        # field's own form — the newest statement on an open
+        # lifecycle stands, a movement stating none displaces
+        # nothing — and there is no derived door: the read
+        # returns the dispatcher's statement or nothing.
+        page = self._page()
+        self.assertIn("function workerDoor(w)", page)
+        self.assertIn("w.statedDoor = lc.door", page)
+        self.assertIn("e.door ? String(e.door)", page)
+        self.assertIn("return w.open ? (w.statedDoor || \"\") : \"\"",
+                      page)
+        self.assertIn('setAttribute("data-door", n.door)', page)
+        self.assertIn('"Door: " + door', page)
+        self.assertIn('" — stated by the dispatching desk"', page)
+
+    def test_the_grouping_composes_door_first_then_phase(self):
+        # The composition (#1162, denominated in
+        # docs/signal.md): door is the dispatch structure,
+        # phase is the work's step — the layout's band is
+        # the door's rank dealt over the phase band, so a
+        # door's whole band stands together and the phases
+        # order inside it; the band's first standing worker
+        # carries its label in layout room of its own, and
+        # the labels thin with the desk face lines in the
+        # fit's order while the banding stands.
+        page = self._page()
+        self.assertIn("(nd.doorRank || 0) * 8 +", page)
+        self.assertIn("en.node.doorHead = true", page)
+        self.assertIn("if (c.doorHead) drop += DOOR_LABEL_DROP;", page)
+        self.assertIn('"tlabel doorlabel"', page)
+        self.assertIn("doorLabels: s >= 0.62", page)
+        self.assertIn("fitDetail.doorLabels", page)
+
     def test_positions_derive_from_identity_not_arrival(self):
         # Her finding (#951, 2026-12-17): nodes swapped
         # positions seemingly at random between refreshes —
@@ -489,7 +627,7 @@ class SignalingPageTests(unittest.TestCase):
             page)
 
     def test_workers_stand_only_while_their_work_is_in_hand(self):
-        # The corrected count denomination (#951): a worker is
+        # The corrected count stated form (#951): a worker is
         # on the page only while a started lifecycle stands
         # unmatched by its finished, or its queue job stands
         # open; a finish first observed shows the settled core
@@ -573,9 +711,11 @@ class SignalingPageTests(unittest.TestCase):
         # followed): the stale banner directly under the
         # header, before all content; then the moves — the
         # signals themselves, in words; then the tree; then
+        # the panels in the page's tense order — the
+        # current-work view first (the present), then
         # Waiting above Landed in the last hour; the strip
         # along the bottom. The title stack is one small
-        # line, and the denomination prose stands on the
+        # line, and the stated form prose stands on the
         # issue and the plan, not on the page.
         page = self._page()
         self.assertIn('class="titleline"', page)
@@ -589,12 +729,41 @@ class SignalingPageTests(unittest.TestCase):
         self.assertLess(page.index('id="moves-wrap"'),
                         page.index('id="tree"'))
         self.assertLess(page.index('id="tree"'),
+                        page.index('id="working-wrap"'))
+        self.assertLess(page.index('id="working-wrap"'),
                         page.index('id="waiting-wrap"'))
         self.assertLess(page.index('id="waiting-wrap"'),
                         page.index('id="landed-wrap"'))
         self.assertLess(page.index('id="landed-wrap"'),
                         page.index('id="strip"'))
         self.assertIn("Latest, in plain words", page)
+
+    def test_the_controls_stand_in_the_bottom_strip(self):
+        # The door/job step (#1080): the controls are the
+        # bottom strip's chrome. The Author's spec — everything
+        # on the page except the main panel fits inside the
+        # bottom UI controls — and the re-derived order (#951)
+        # stated the depth buttons and the animations
+        # toggle as that strip's chrome, their move riding
+        # this step. They stand in the dock under the monitors;
+        # the header keeps the title and the feed line only.
+        # Nothing the controls do changes — only their place.
+        page = self._page()
+        head = page.split('<header class="sig-head">', 1)[1].split(
+            "</header>", 1)[0]
+        self.assertIn('class="titleline"', head)
+        self.assertIn('id="feedline"', head)
+        self.assertNotIn("controlbar", head)
+        self.assertNotIn("depthbar", head)
+        self.assertNotIn('id="animtoggle"', head)
+        dock = page.split('<div class="stripdock">', 1)[1].split(
+            "<script>", 1)[0]
+        self.assertIn('id="strip"', dock)
+        self.assertIn('class="controlbar"', dock)
+        self.assertLess(dock.index('id="strip"'),
+                        dock.index('class="controlbar"'))
+        self.assertIn('class="depthbar"', dock)
+        self.assertIn('id="animtoggle"', dock)
 
     def test_the_layout_library_stands_and_the_tree_fits(self):
         # The layout is d3-hierarchy's tidy tree (#951):
@@ -611,7 +780,7 @@ class SignalingPageTests(unittest.TestCase):
         # holds nothing to scroll, in either direction, at
         # any density; the fit is a view transform over the
         # layout, never a re-layout, and past its legibility
-        # floor what thins is denominated in the page
+        # floor what thins is stated in the page
         # (detailFor), never a place. The rendering grammar,
         # the fold, and the flyouts stay the page's own.
         page = self._page()
@@ -656,6 +825,69 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn('id="waiting-wrap" hidden', page)
         self.assertIn("waitingOpen = !waitingOpen", page)
 
+    def test_the_current_work_panel_stands_with_the_panels(self):
+        # Her direction (#1081, 2026-12-17 16:09 CST):
+        # "There's no way to view what's currently being
+        # worked on. That should fit in those panels as
+        # well..." The panel stands with the panels — first
+        # among them, directly under the tree — and lists
+        # the open set only: each open worker's work in its
+        # plain line, down the face's own fallback chain
+        # (the worker's viewer line; where none stands, the
+        # reference its record carries; where neither, the
+        # plain fallback), each entry naming its worker's
+        # desk and phase, capped where the Waiting list
+        # caps, the rest counted on its face.
+        page = self._page()
+        self.assertIn('id="working-wrap" hidden', page)
+        self.assertIn("<h2>Working now</h2>", page)
+        self.assertIn('id="working"', page)
+        self.assertIn("function workLineFor", page)
+        self.assertIn("face.line || face.ref || face.name", page)
+        self.assertIn('" · " + PHASE_WORDS[ph.phase]', page)
+        self.assertIn("d.workers.filter(w => w.open)", page)
+        self.assertIn(
+            "workingWrap.hidden = openWorkers.length === 0", page)
+        self.assertIn("openWorkers.slice(0, 12)", page)
+        self.assertIn(
+            '" more at work — the earliest started are shown"', page)
+
+    def test_the_movement_figures_read_the_journal_only(self):
+        # Her direction (#1081): "issues per hour/prs per
+        # hour. Things like that." The figures stand in the
+        # bottom strip as their own row of monitors, and
+        # they are rates the journal states from its own
+        # events — the counted kinds stated in the
+        # page, the window stated (the last hour; the
+        # last day for the whole row when the hour holds no
+        # counted movement), every figure's label naming
+        # its window, and an empty journal stating no
+        # figures at all.
+        page = self._page()
+        self.assertIn('id="figstrip"', page)
+        self.assertIn("function movementFigures", page)
+        self.assertIn("movementFigures(events, now)", page)
+        self.assertIn("FIG_HOUR_MS = 60 * 60 * 1000", page)
+        self.assertIn("FIG_DAY_MS = 24 * FIG_HOUR_MS", page)
+        for label in ("Issues per hour", "PRs per hour",
+                      "Landings per hour", "Started per hour",
+                      "Finished per hour"):
+            self.assertIn('label: "' + label + '"', page)
+        for kind in ('"issue opened"', '"pr opened"',
+                     '"pr merged"', '"worker started"',
+                     '"worker finished"'):
+            self.assertIn(kind, page)
+        self.assertIn('" · last hour"', page)
+        self.assertIn('" · last day"', page)
+        self.assertIn("if (!events.length) return [];", page)
+        self.assertIn("figstrip.hidden = figures.length === 0", page)
+        dock = page.split('<div class="stripdock">', 1)[1].split(
+            "<script>", 1)[0]
+        self.assertLess(dock.index('id="strip"'),
+                        dock.index('id="figstrip"'))
+        self.assertLess(dock.index('id="figstrip"'),
+                        dock.index('class="controlbar"'))
+
     def test_orientation_is_columns(self):
         # Her clarification (#951, 2026-12-17: "Workers...
         # Vertically stacked... Multiple columns."): the
@@ -699,7 +931,7 @@ class SignalingPageTests(unittest.TestCase):
         # the worker receives an update, and it is shown as it
         # travels to its recipient, entering from its source
         # along the path between the nodes' places. The
-        # denomination stands in the page: the travel's
+        # stated form stands in the page: the travel's
         # duration, the hold, the fade, a second update
         # replacing the text and restarting the hold, and the
         # stilled form (no travel; the text appears at the
@@ -848,6 +1080,86 @@ class SignalingPageTests(unittest.TestCase):
         # running job matches no state word and no class.
         page = self._page()
         self.assertIn('n.indexOf("gpu ") === 0', page)
+
+    def test_livestream_mode_stands_off_by_default_and_hers_alone(self):
+        # Her ask (#1082, 2026-12-17 12:10 CST): livestream
+        # mode is off by default, her switch alone. The switch
+        # stands in the bottom strip's dock beside the
+        # animations toggle — the controls' standing home —
+        # off in the page as generated and off in its state on
+        # every load; nothing but the control's own handler
+        # turns it on, and throwing it stamps the moment the
+        # page carries direction live from. The denomination
+        # stands on the page for exactly what the switch is:
+        # a viewing state, never an access control.
+        page = self._page()
+        dock = page.split('<div class="stripdock">', 1)[1].split(
+            "<script>", 1)[0]
+        self.assertIn('id="livetoggle"', dock)
+        self.assertIn(
+            '<button type="button" id="livetoggle" class="animbtn" '
+            'aria-pressed="false">Livestream: off</button>', page)
+        self.assertIn("let liveOn = false;", page)
+        self.assertIn("let liveSince = 0;", page)
+        self.assertIn('document.getElementById("livetoggle")', page)
+        self.assertIn(
+            "liveSince = liveOn ? Date.now() : 0;", page)
+        self.assertIn("a viewing control, denominated as exactly that", page)
+        self.assertIn("never the journal's record", page)
+
+    def test_direction_events_fold_into_nothing(self):
+        # A direction event (#1082) is the principal's word,
+        # not movement of any item: the fold skips it whole —
+        # it moves no item's state, names no desk into
+        # standing, and holds no worker in hand. Its line
+        # displaces no item's viewer line either: the moves
+        # read it from the events themselves, under the mode.
+        page = self._page()
+        self.assertIn(
+            'if (normType(e.type) === "principal directed") continue;',
+            page)
+        self.assertIn("it folds into no item's", page)
+
+    def test_the_moves_carry_direction_only_live_and_marked(self):
+        # While the mode stands on, the page carries her
+        # direction in the moves (#1082): a direction event
+        # stands only where its moment is at or after the
+        # switch was thrown in this viewing — direction
+        # recorded while the mode stood off is never
+        # retro-shown — each on its own identity (the line
+        # dedup that reads repeated work once does not fold
+        # two directions into one), in its own colour and
+        # mark, its authored summary as its line, its meta
+        # naming who was directed and at what. Off, none
+        # stand and no placeholder stands for them.
+        page = self._page()
+        self.assertIn(
+            "if (!liveOn || tsMs(e.occurred_at) < liveSince) continue;",
+            page)
+        self.assertIn('"direction:" + (e.event_id || e.occurred_at)', page)
+        self.assertIn('li.className = "direction";', page)
+        self.assertIn('"dirtag", "Author\'s direction"', page)
+        self.assertIn("function directionMeta(e, now)", page)
+        self.assertIn('"The Author directed " + who', page)
+        self.assertIn(".lines li.direction { border-left-color: var(--live); }",
+                      page)
+        self.assertIn("--live: #e88bb0;", page)
+
+    def test_a_direction_travels_only_under_the_mode(self):
+        # A fresh direction (#1082) travels to its recipient
+        # on the tree as it arrives — from the root, in the
+        # direction's own mark, its meta naming the Author as
+        # its source — under the same live gate the moves
+        # carry it under. With the mode off it does not
+        # travel: off means absent, everywhere on the page.
+        page = self._page()
+        self.assertIn(
+            "if (directed && (!liveOn || tsMs(e.occurred_at) < liveSince))",
+            page)
+        self.assertIn('t.classList.add("direction")', page)
+        self.assertIn('directed ? "The Author"', page)
+        self.assertIn(".traveler.direction { border-left-color: var(--live); }",
+                      page)
 
 
 if __name__ == "__main__":

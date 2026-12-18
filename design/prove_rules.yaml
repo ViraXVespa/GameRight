@@ -11,16 +11,16 @@
 #                    set (issue #747): it runs on every change
 #                    set, its trigger no longer deciding;
 #                    gd-load still also needs the umbrella's
-#                    --gates switch. This tree denominates no
+#                    --gates switch. This tree states no
 #                    always set, deliberately: every check's
 #                    trigger covers the surface it judges for
 #                    this tree, and the generated workflow's
 #                    plain jobs run beside the umbrella
 #                    unconditionally, so no check needs
-#                    standing up by denomination. The empty set
+#                    standing up by declaration. The empty set
 #                    is a choice, not a wait — until the
 #                    home-form landing (issue #902) a
-#                    denomination here also had to wait on the
+#                    declaration here also had to wait on the
 #                    judge, the published build's reader
 #                    refusing a setting it does not know; the
 #                    checkout judge has known this setting

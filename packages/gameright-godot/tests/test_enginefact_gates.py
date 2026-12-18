@@ -6,7 +6,7 @@ SETUP_NOTES.md is refused with the declaration named as
 the reason; a tree declaring godot with no project.godot
 standing is refused naming the disagreement; a tree with
 no engine fact is refused in the standing words, exactly;
-and a block naming no denominated engine refuses in the
+and a block naming no stated engine refuses in the
 record's own plain words.
 """
 import sys
@@ -71,7 +71,7 @@ class NotAProjectTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         found = gd_load(root)
         text = "\n".join(found.lines)
-        self.assertIn("not a denominated engine", text)
+        self.assertIn("not a stated engine", text)
 
 
 if __name__ == "__main__":

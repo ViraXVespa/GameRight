@@ -1,5 +1,5 @@
 """The landing-procedure runner (issue #1039): the
-denominated happy path as a script that signals on
+stated happy path as a script that signals on
 failure.
 
 The proof the issue names:

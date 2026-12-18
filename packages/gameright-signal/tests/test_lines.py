@@ -150,9 +150,9 @@ class ClauseCutTests(unittest.TestCase):
 class ReaderShapedEventTests(unittest.TestCase):
     """Reader-derived workers author nothing: their relayed events
     carry a tool description or a lifecycle label for a summary,
-    neither of which denominates a source text — so their items
+    neither of which states a source text — so their items
     take no extracted line from the relay, ever. A line reaches
-    their items only from a denominated source on the item (its
+    their items only from a stated source on the item (its
     opening title) or from an authored line. Nothing wakes to
     write one for them."""
 
@@ -179,11 +179,11 @@ class ReaderShapedEventTests(unittest.TestCase):
 
 
 class SourceTextTests(unittest.TestCase):
-    """Which summaries denominate a source text (the correction
+    """Which summaries state a source text (the correction
     on #951): the source's own words ride in a summary only as a
     heading, a bold lead, or a human-written title in the
-    adapters' denominated tail forms. Manufactured labels —
-    however short — denominate nothing."""
+    adapters' stated tail forms. Manufactured labels —
+    however short — state nothing."""
 
     def test_issue_opened_title_is_a_source(self):
         ev = event(summary="ViraXVespa/GameRight#951 opened: The board needs a voice viewers can follow")

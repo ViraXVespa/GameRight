@@ -5,7 +5,7 @@ declared facts (QueueConfig), the purpose-class derivation
 (classify_job), and the clock rule (epoch_of).
 
 Split from queue_adapter.py at its own joints: read model,
-live source (queue_source.py), differ (queue_adapter.py). The adapter's denominations \u2014 baseline-
+live source (queue_source.py), differ (queue_adapter.py). The adapter's stated forms \u2014 baseline-
 then-diff, the catch-up chain, the integrity freeze, the class
 derivation, started-at evidence, clocks \u2014 stand in
 queue_adapter.py's docstring, whole.
@@ -241,7 +241,7 @@ class QueueConfig:
 def classify_job(job: JobRecord, config: QueueConfig | None = None) -> str:
     """A job's purpose class: productive / verification / unclassified.
 
-    The derivation denominated in the adapter's docstring
+    The derivation stated in the adapter's docstring
     (queue_adapter.py): an explicit ``job_class`` field on the
     record wins; a run matching one of the deployment's declared
     verification markers (config.verification_markers — a job

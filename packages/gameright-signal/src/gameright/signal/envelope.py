@@ -23,7 +23,7 @@ ride along so clock skew is visible, never silent (§4.5: elapsed
 times are computed from timestamps, never narrated).
 
 An event may also carry a **viewer line** (``line``, the Author's
-denomination on #951, 2026-12-17): at most 15 words of plain
+stated form on #951, 2026-12-17): at most 15 words of plain
 language for an outside viewer, written by the worker doing the
 work at the moment of movement, as a field on the emission it
 already sends. The envelope holds the authored words verbatim and
@@ -36,16 +36,81 @@ here is the only line the journal ever stores.
 
 An event may likewise carry a worker's **work label**
 (``label``): the worker's own words for the work in its hands,
-riding its started movement. The board denominates a worker's
+riding its started movement. The board states a worker's
 name from the label where one stands — the raw session
 identifier an event's ``worker`` field carries is for joins in
 the feed, never for a viewer's eye.
+
+An event may likewise carry a worker's **GUIP phase**
+(``phase``, issue #1079, the Author's direction of 2026-12-17:
+"we should have them signal their GUIP state"): the step of
+the house's work loop — Gather, Understand, Implement, Prove —
+the worker stands in, stated by the worker itself on its
+lifecycle movements (its started states the step it takes the
+work up in; its finished, the step the work ended in). The
+field is optional and additive: an emission that carries none
+is complete as it stands, and nothing anywhere infers a phase
+from silence — the board's coarse read of a standing worker
+that stated none is a derivation the board states as its
+own (docs/signal.md), never a value written back into the
+journal under the worker's name. A phase outside the four
+steps is refused here, in plain words, rather than carried
+into the record under a name the loop does not state.
+
+An event may likewise carry a worker's **door** (``door``,
+issue #1157): the dispatch batch its work belongs to — the
+deconfliction line it was dispatched along (the Author's
+direction on #951, 2026-12-17: the work is dispatched by
+door/job so it doesn't collide). A door name is the batch's
+own name as the dispatching desk states it, in plain words:
+at most ``DOOR_CHAR_LIMIT`` characters, a single line — no
+control or format characters — and nothing else is a door.
+The field is optional and additive, in the phase field's
+form: stated by the dispatcher on the worker's lifecycle
+emissions (the dispatch/finish wrapper's ``--door``, on both
+acts), derived by the script reader at the spawn join where
+the worker's brief states one, and never inferred —
+a worker dispatched before the supply stood, or in a batch
+its desk did not name, carries no door, and the absence is
+the record's, stated, not papered over. A door outside the
+grammar is refused here, in plain words, rather than carried
+into the record under a name the dispatch does not hold.
+
+One event type is denominated whole here, because its form
+is the contract several doors share: the **direction event**
+(``principal.directed``, issue #1082, the Author's ask of
+2026-12-17: livestream mode — "off by default, her switch
+alone; while on, the page carries her direction as events,
+never raw chat text"). The deployment's declared principal
+— the Author — directs a desk or a worker at a piece of
+work, and the desk that received the direction records it
+at the act of receiving. The event states who she directed
+(a desk, in ``sub_contact``; a worker, in ``worker``, where
+the direction was aimed at one), at what (the work's
+reference, in ``refs``), and a summary of the direction in
+the ``line`` field — under the viewer line's own discipline:
+at most ``LINE_WORD_LIMIT`` words of plain language,
+**authored by the receiving desk at the act of receiving**,
+the way a worker authors its line. The summary is never
+raw chat text and never extracted from chat text by a
+model: a direction no desk has stated in summary form is
+not in the journal at all. The form is enforced here, in
+plain words, at every door the envelope guards: a direction
+event naming no directed party, carrying no work
+reference, or carrying no authored summary is refused
+rather than recorded half-stated. Recording is not gated
+by the board's livestream switch — the journal is the
+house's record, and a direction is recorded when it is
+received whether or not any page is watching; the switch
+gates only the page's carrying (docs/signal.md states the
+mode's whole denomination).
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import unicodedata
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -54,7 +119,12 @@ SCHEMA_VERSION = 1
 
 PROVENANCES = ("reported", "observed", "derived")
 
-#: The viewer line's limit, in words (the Author's denomination
+#: The GUIP steps a worker's phase may name (issue #1079), in
+#: the loop's own order: the order the board's distance bands
+#: read (Gather nearest its desk, Prove farthest).
+PHASES = ("gather", "understand", "implement", "prove")
+
+#: The viewer line's limit, in words (the Author's stated form
 #: on #951): a line is narration for an audience, short enough to
 #: read at a glance on the board's face.
 LINE_WORD_LIMIT = 15
@@ -63,6 +133,81 @@ LINE_WORD_LIMIT = 15
 def line_word_count(text: str) -> int:
     """A line's length in words: whitespace-separated tokens."""
     return len(text.split())
+
+
+#: A door name's limit, in characters (issue #1157): the cap
+#: the label derivation's screen family carries — a batch's
+#: name is a name, short enough to stand on the board's face.
+DOOR_CHAR_LIMIT = 120
+
+
+def door_refusal(door: str) -> str:
+    """Why this door stands outside the grammar, in plain
+    words, or "" where it stands inside it (issue #1157): a
+    door name is the dispatch batch's own name as its desk
+    states it — at most DOOR_CHAR_LIMIT characters, a single
+    line of plain words, no control or format characters.
+    The envelope raises this refusal and the wrappers name
+    it, so the grammar stands in one place."""
+    if len(door) > DOOR_CHAR_LIMIT:
+        return (
+            f"a worker's door is at most {DOOR_CHAR_LIMIT} characters: "
+            f"this one carries {len(door)} — the door is the dispatch "
+            "batch's own name, stated in plain words, and a name over "
+            "the cap is refused, never trimmed"
+        )
+    if any(unicodedata.category(ch) in ("Cf", "Cc") for ch in door):
+        return (
+            "a worker's door is a single line of plain words: this one "
+            "carries characters that are not — state the batch's name "
+            "in plain words, or state none"
+        )
+    return ""
+
+#: The direction event's type (issue #1082): the deployment's
+#: declared principal directing a desk or a worker at a piece
+#: of work, recorded by the desk that received the direction.
+#: The principal's other first-class type is the GitHub
+#: adapter's ``principal.commented``; this one is the desks'
+#: own record, and no adapter derives it.
+DIRECTED_TYPE = "principal.directed"
+
+
+def direction_refusal(*, sub_contact: str, worker: str, refs: dict,
+                      line: str) -> str:
+    """Why this direction event stands outside the form, in
+    plain words, or "" where it stands inside it (issue
+    #1082): a direction event states who the Author directed
+    (a desk in ``sub_contact``, or a worker in ``worker``),
+    at what (the work's reference in ``refs`` — an
+    ``issue_ref``, or an issue or PR number), and its
+    summary in the ``line`` field, authored by the receiving
+    desk in the viewer line's discipline. The envelope
+    raises this refusal and the publish doors name it, so
+    the form stands in one place. (The line's word limit is
+    the standing check every event passes, not this one's.)"""
+    if not sub_contact and not worker:
+        return (
+            "a direction event names who the Author directed — a desk "
+            "(--desk) or a worker (--worker); this one names neither, "
+            "and a direction at no one is not a direction"
+        )
+    if not (refs.get("issue_ref") or refs.get("issue") or refs.get("pr")):
+        return (
+            "a direction event names the work it was aimed at — an "
+            "issue reference (--issue-ref GameRight#1082, or --issue / "
+            "--pr with --repo); this one carries no reference, and a "
+            "direction at nothing is not a direction"
+        )
+    if not line.strip():
+        return (
+            "a direction event carries its summary in the receiving "
+            "desk's own words (--line, at most 15 words of plain "
+            "language) — never raw chat text; this one carries none, "
+            "and an unsummarised direction is not recorded"
+        )
+    return ""
+
 
 #: The deployment's display timezone: signals render their times
 #: in it, always with the zone named (§4.5 provenance). A
@@ -117,10 +262,24 @@ class Event:
     #: The worker's work label (#951): the worker's own words
     #: for the work in its hands, carried on its started
     #: movement (the script reader derives it from the worker's
-    #: own task brief). The board denominates a worker's name
+    #: own task brief). The board states a worker's name
     #: from it where it stands; the raw session identifier is
     #: for joins in the feed, never for a viewer's eye.
     label: str = ""
+    #: The worker's GUIP phase (#1079): the step of the work
+    #: loop the worker states it stands in, one of PHASES,
+    #: carried on its lifecycle movements. Stated by the worker
+    #: alone; an event that carries none states nothing, and
+    #: no reader upgrades a silence into a claim.
+    phase: str = ""
+    #: The worker's door (#1157): the dispatch batch its work
+    #: belongs to, the batch's own name as the dispatching
+    #: desk states it, carried on its lifecycle movements.
+    #: Stated by the dispatcher, or derived by the script
+    #: reader where the worker's brief states one; an
+    #: event that carries none states nothing, and no reader
+    #: infers a batch a desk did not name.
+    door: str = ""
     schema: int = SCHEMA_VERSION
     event_id: str = ""
 
@@ -129,6 +288,23 @@ class Event:
             raise ValueError(f"provenance must be one of {PROVENANCES}: {self.provenance!r}")
         if self.schema != SCHEMA_VERSION:
             raise UnknownSchema(f"event schema {self.schema}, this build reads {SCHEMA_VERSION}")
+        if self.phase and self.phase not in PHASES:
+            raise ValueError(
+                f"a worker's phase is one of {PHASES}: {self.phase!r} — "
+                "the loop states four steps, and a phase outside "
+                "them is refused rather than carried under a name the "
+                "record does not hold"
+            )
+        if self.door:
+            refusal = door_refusal(self.door)
+            if refusal:
+                raise ValueError(refusal)
+        if self.type == DIRECTED_TYPE:
+            refusal = direction_refusal(
+                sub_contact=self.sub_contact, worker=self.worker,
+                refs=self.refs, line=self.line)
+            if refusal:
+                raise ValueError(refusal)
         if self.line.strip() and line_word_count(self.line) > LINE_WORD_LIMIT:
             raise ValueError(
                 f"a viewer line is at most {LINE_WORD_LIMIT} words: "
@@ -164,6 +340,10 @@ class Event:
             data.pop("line", None)
         if not self.label:
             data.pop("label", None)
+        if not self.phase:
+            data.pop("phase", None)
+        if not self.door:
+            data.pop("door", None)
         return json.dumps(data, sort_keys=True, separators=(",", ":"))
 
     def to_dict(self) -> dict:

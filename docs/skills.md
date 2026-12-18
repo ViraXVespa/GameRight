@@ -94,11 +94,11 @@ conjunction a job actually runs is a declared product fact,
 not an accident of which texts an agent happened to read.
 
 ```sh
-gameright doc skills --pack landing                    # the pack's members, each with its load denomination
+gameright doc skills --pack landing                    # the pack's members, each with its load form
 gameright doc skills verify-and-merge --pack landing   # that member's assembled text, whole
 ```
 
-The list denominates every member's load: its base version,
+The list states every member's load: its base version,
 the form served, and the configuration applied — or
 "unmodified". Printing a member gives its **assembled
 text**: the resolved form's text with the configuration
@@ -110,7 +110,7 @@ diff of assembled against base reads as the configuration's
 own record, and the assembled text is a surface that can be
 read whole (the prompt-coherence sweep reads configurations
 exactly this way). The command's result carries the same
-load record as fields, so a measurement row denominates the
+load record as fields, so a measurement row states the
 configuration it ran under from the product, not from a
 fixture's say-so.
 
@@ -159,12 +159,12 @@ load would apply a configuration in part.
 
 A pack's members are not only skills. A member carries a
 **type** — skill, hook, agent or mcp — and a type stands in
-the grammar only with its denomination written: a declared
+the grammar only with its stated form written: a declared
 artefact, a declared placement per profile, and
 registration accounting like a skill member's. A type with
-no denomination written here does not enter: a pack that
-declares a member of an undenominated type refuses, naming
-the denominated types. Membership stays a design act
+no stated form written here does not enter: a pack that
+declares a member of an unstated type refuses, naming
+the stated types. Membership stays a design act
 recorded on the pack's file: the header's `Members:` line
 names the skill members, and three further lines name the
 typed members — `Hooks:`, `Agents:`, `Mcp:` — each
@@ -175,13 +175,13 @@ named under two types refuses.
 The three typed stores stand beside the skills store in
 the package data, each artefact in the skills' plain-header
 discipline — a title, then `Key: value` lines, then the
-body. A header line the type's denomination does not name
-refuses: what is not denominated does not enter, at the
+body. A header line the type's stated form does not name
+refuses: what is not stated does not enter, at the
 level of a single line as at the level of a type.
 
 **A hook member** (`data/hooks/<name>.md`) declares an
 event-bound action: header `Hook:`, `Version:`, `Event:`,
-`Summary:` — the event is one of the denominated events
+`Summary:` — the event is one of the stated events
 (`session-start`, `before-push`) — and the body is the
 command the hook runs, verbatim. A hook has no steps and
 no matcher in this grammar: an event and a command are
@@ -221,7 +221,7 @@ standing after the header refuses. Its placement: a
 profile that declares an `mcp` placement receives one
 JSON record per bundled server under that directory,
 `<name>.json`, carrying exactly the server entry an MCP
-configuration denominates — the command and its args, or
+configuration states — the command and its args, or
 the url. Its accounting stands as a hook's does.
 
 The bundled artefacts stand as the forms' worked examples:
@@ -240,7 +240,7 @@ placement and whole-member **Disable** are type-general:
 a block for any member may carry the single directive
 `Disable: all`, which takes the whole member out of
 service under this pack — the member stands in the pack's
-list denominated as disabled by the pack's configuration,
+list stated as disabled by the pack's configuration,
 and printing it under the pack refuses, naming the
 configuration. `Disable: all` stands alone in its block: a
 member out of service whole is not also re-formed in part.
@@ -260,7 +260,7 @@ operation boundaries — that decompose into the singles'
 fixtures on the same ground truth, so a pack's figures
 stand against the sum of its singles' figures per dimension
 (tokens, steps, graded quality, stops), never as one
-blended score. Every pack row denominates its
+blended score. Every pack row states its
 configuration from the load record above — the pack, its
 version, and per member the modifications applied or
 "unmodified" — so a configured run and an unmodified run
@@ -271,8 +271,8 @@ measure runs on the fixed probe set it carries. A pack
 certification pass counts under the same discipline as any
 acceptance batch: its ground truths stand reference-run
 before it runs, and the pass certifies only if at least
-90% of its denominated attempts stand measured — the rule
-and its denomination stand in benchmarks/README.md
+90% of its stated attempts stand measured — the rule
+and its stated form stand in benchmarks/README.md
 (*Certification passes: the measured-share rule*).
 
 ## The flow's step languages
@@ -301,7 +301,7 @@ derived from the task's own naming, one look-context
 packet per target, missing sources named on the packet's
 face. The flow corpus's rows stand as history: they
 measured pipelines carrying the version-1 text, and the
-version is the denomination that keeps the two texts from
+version is the stated form that keeps the two texts from
 pooling.
 
 Another states a contract rather than a procedure:
@@ -351,7 +351,7 @@ batch dispatches after its first sweeps.
 ## Verifying and merging a pull request
 
 **verify-and-merge** stood as the canonical PR-verification
-procedure until the shape audit denominated it mechanical
+procedure until the shape audit stated it mechanical
 and issue #729 mechanized its payload: the verdict
 derivation now stands in `gameright status pr-verify`,
 which judges the connector's two saved reads — the
@@ -391,7 +391,7 @@ text was a cause→remedy table over causes the check
 itself names — tool-shaped work carried as prose — so it
 was mechanized and the prose retired (issue #726). Its
 benchmark measurement stands in the corpus as history,
-denominated as measuring a mechanical check performed by
+stated as measuring a mechanical check performed by
 prose.
 
 ## Writing a changelog entry
@@ -479,7 +479,7 @@ only the skill text ran the gate on a fixture tree
 carrying a real declaration and a planted registry
 defect, and the runs stand in the corpus below beside
 their no-skill controls — measured against the
-version-1 text; the version is the denomination that
+version-1 text; the version is the stated form that
 keeps the two texts from pooling. Version 3 adds the
 caller's order in a landing finish (issue #819): the
 gate runs before the finish's own remedies and again
@@ -644,7 +644,7 @@ on its Version 5 text, after its sweeps priced the
 swept text; the corpus below carries its rows. The
 reduction to Version 6 followed under the shape
 audit's mechanization programme (issue #730): the
-measurement stands as history, denominated as
+measurement stands as history, stated as
 measuring the prose procedure whose closing run is
 now the command's. Version 7 followed under issue
 #782: the skill's installs carry the upgrade
@@ -664,7 +664,7 @@ serves the bundle, rulings included, ranked at the
 point of work the caller names — but the selection is
 a judgement about a reader's need that a fixed
 composition keeps getting almost-right: which paths
-and surfaces denominate the point of work, what rides
+and surfaces state the point of work, what rides
 verbatim (the task's spec, the governing rulings in
 the bundle's own order), what the bundle serves fresh
 rather than the brief restating from memory, and what
@@ -734,11 +734,11 @@ the corpus's question like every other skill's.
 
 **run-a-census** carries the census act (issue #753):
 enumerating every member of a class — a surface, a
-skill set, a derived file family — and denominating
+skill set, a derived file family — and stating
 each against the operation it governs, with one item
 filed per verified finding. The enumeration can be
 mechanized per class, and is, per census, by hand;
-the denomination is the judgement the skill carries:
+the stated form is the judgement the skill carries:
 what counts as a member is read off the record that
 governs the class, every member is read whole rather
 than sampled or summarized, a member doing what its
@@ -747,7 +747,7 @@ finding however wrong it looks, and an absence is
 proved by an instrument that can see the ground —
 never inferred from a check that cannot. Every
 finding is verified against the live source before
-it files, because a wrong denomination files noise
+it files, because a wrong stated form files noise
 onto the board and every later census pays to
 re-derive it. The filing shape is Atlas ADE's gap
 list, thanked in [credits.md](credits.md): found
@@ -770,8 +770,8 @@ any run counts, ground truth planted in the fixture
 and graded from disk rather than from the agent's word,
 and reference-run by a hand other than its author's
 before it counts — an end state no independent execution
-has reproduced is a denomination, not a ground truth —
-the operation denominated into sub-items each carrying
+has reproduced is a stated form, not a ground truth —
+the operation stated into sub-items each carrying
 its exact-answer form, a control arm kept honest — a
 control that can read the skill text is not a control —
 the row's fields widened before the first run, drain
@@ -780,7 +780,7 @@ its row, with no re-run taken to improve a figure.
 And a batch certifies nothing unless the share of its
 attempts that stand measured — completed or failed on
 the work, stopped attempts not counted — meets the
-measured-share bar the benchmark protocol denominates
+measured-share bar the benchmark protocol states
 (90%; benchmarks/README.md, *Certification passes: the
 measured-share rule*): a batch whose attempts mostly
 stopped measured the environment, not the operation.
@@ -809,7 +809,7 @@ skill's text was a speciation protocol over tells the
 checks themselves print — tool-shaped work carried as
 prose — so it was mechanized and the prose retired
 (issue #728). Its benchmark measurement stands in the
-corpus as history, denominated as measuring a mechanical
+corpus as history, stated as measuring a mechanical
 protocol performed by prose.
 
 ## Attaching and verifying the MCP server — retired
@@ -820,13 +820,13 @@ attached server's version against the tree's, the
 surface word, the served catalogue against the tree's
 generated one, one read-class dispatch probe — carried
 as agent prose, at token prices, every time: a pinning
-dependent skill, in the Author's denomination, and her
+dependent skill, in the Author's stated form, and her
 verdict retired it ("a skill that costs more than its
 existence justifies"). The verification survives as
 machinery: **`gameright doc mcp-verify`** performs the
 comparisons itself and prints the lag verdict (see
 [core.md](core.md)). Its measurement in the skills
-corpus stands as history, denominated as measuring a
+corpus stands as history, stated as measuring a
 mechanical check performed by prose.
 
 ## Where skills live
@@ -907,7 +907,7 @@ package contents, and the format tests fail a file whose
 header is malformed or whose size breaks the budgets.
 The skill must also *register*: the registration check
 (`test_skillregistry`, issue #778) enumerates the store and
-denominates every skill into exactly one accounting class —
+states every skill into exactly one accounting class —
 a pack member, a corpus-measured skill, or a deliberate
 standalone named in this doc — and resolves every standing
 version pin in the suites against the store. A skill in no

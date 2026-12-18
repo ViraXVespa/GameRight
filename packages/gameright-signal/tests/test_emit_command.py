@@ -2,7 +2,7 @@
 ``gameright signal emit`` appends one emission record, in the
 runtime adapter's contract shape, to a deployment's emissions
 file — and the adapter's intake derives the movement from what
-the command wrote. The line discipline is the denomination's:
+the command wrote. The line discipline is the stated form's:
 a line is required, refused over the limit, never trimmed.
 Driven through the real CLI surface, as the group's other
 commands are.
@@ -71,6 +71,80 @@ class EmitCommandTests(unittest.TestCase):
         self.assertEqual(events[0].label, "Runtime source build")
         self.assertEqual(events[0].refs["parent"], "w-parent")
         self.assertEqual(events[1].refs["proof_ref"], "PR #1")
+
+    def test_a_stated_phase_rides_the_emission_end_to_end(self):
+        # The #1079 specimen: a phase stated at the wrapper
+        # stands in the contract record the wrapper writes,
+        # and the adapter's intake derives a lifecycle event
+        # carrying it — the worker's own signal, end to end.
+        adapter = RuntimeAdapter(emissions_path=str(self.emissions))
+        adapter.poll(now=100.0)  # baseline: the file does not stand yet
+        code, out = self.emit(
+            "started", "--worker", "w-3", "--issue", "GameRight#1079",
+            "--desk", "GameRight desk", "--line", "Signalling the GUIP phase",
+            "--phase", "gather", "--started-at", "110",
+            "--file", str(self.emissions))
+        self.assertEqual(code, 0, out)
+        code, out = self.emit(
+            "finished", "--worker", "w-3", "--issue", "GameRight#1079",
+            "--desk", "GameRight desk", "--line", "The phase step landed",
+            "--phase", "prove", "--proof", "PR #2",
+            "--started-at", "110", "--finished-at", "200",
+            "--file", str(self.emissions))
+        self.assertEqual(code, 0, out)
+
+        first = json.loads(self.emissions.read_text(encoding="utf-8").splitlines()[0])
+        self.assertEqual(first["worker"]["phase"], "gather")
+
+        events = adapter.poll(now=210.0)
+        self.assertEqual([e.type for e in events], ["worker.started", "worker.finished"])
+        self.assertEqual(events[0].phase, "gather")
+        self.assertEqual(events[1].phase, "prove")
+
+    def test_a_stated_door_rides_the_emission_end_to_end(self):
+        # The #1157 specimen: a door stated at the wrapper by
+        # the dispatching desk stands in the contract record
+        # the wrapper writes, and the adapter's intake derives
+        # a lifecycle event carrying it — on both acts.
+        adapter = RuntimeAdapter(emissions_path=str(self.emissions))
+        adapter.poll(now=100.0)  # baseline: the file does not stand yet
+        code, out = self.emit(
+            "started", "--worker", "w-4", "--issue", "GameRight#1157",
+            "--desk", "GameRight desk", "--line", "Supplying the door field",
+            "--door", "the rename chain", "--started-at", "110",
+            "--file", str(self.emissions))
+        self.assertEqual(code, 0, out)
+        code, out = self.emit(
+            "finished", "--worker", "w-4", "--issue", "GameRight#1157",
+            "--desk", "GameRight desk", "--line", "The door supply landed",
+            "--door", "the rename chain", "--proof", "PR #3",
+            "--started-at", "110", "--finished-at", "200",
+            "--file", str(self.emissions))
+        self.assertEqual(code, 0, out)
+
+        first = json.loads(self.emissions.read_text(encoding="utf-8").splitlines()[0])
+        self.assertEqual(first["worker"]["door"], "the rename chain")
+
+        events = adapter.poll(now=210.0)
+        self.assertEqual([e.type for e in events], ["worker.started", "worker.finished"])
+        self.assertEqual(events[0].door, "the rename chain")
+        self.assertEqual(events[1].door, "the rename chain")
+
+    def test_emit_refuses_a_door_outside_the_grammar_and_writes_nothing(self):
+        code, out = self.emit(
+            "started", "--worker", "w-1", "--line", "A line stands here",
+            "--door", "d" * 121, "--file", str(self.emissions))
+        self.assertNotEqual(code, 0)
+        self.assertIn("120 characters", out)
+        self.assertFalse(self.emissions.exists())
+
+    def test_emit_refuses_a_phase_the_loop_does_not_state(self):
+        code, out = self.emit(
+            "started", "--worker", "w-1", "--line", "A line stands here",
+            "--phase", "polish", "--file", str(self.emissions))
+        self.assertNotEqual(code, 0)
+        self.assertIn("polish", out)
+        self.assertFalse(self.emissions.exists())
 
     def test_emit_under_a_deployment_names_its_emissions_file(self):
         deployment = self.tmp_path / "deployment"

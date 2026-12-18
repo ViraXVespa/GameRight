@@ -1,6 +1,6 @@
 """Viewer lines: derivation and extraction (issue #951).
 
-The Author's denomination (2026-12-17): every item on the board
+The Author's stated form (2026-12-17): every item on the board
 may carry a **viewer line** — at most 15 words of plain language
 for an outside viewer, something people can watch. The line has
 exactly two sources, and the item carries which one on its face:
@@ -19,7 +19,7 @@ exactly two sources, and the item carries which one on its face:
 **No model anywhere in this path** — the rule is the measured
 one (the 2026-12-17 extractive test over 300 real comments
 across the three repos: 284 fit clean under this rule; the
-remaining 16 needed a hard word cap, and under this denomination
+remaining 16 needed a hard word cap, and under this stated form
 they carry **no line** rather than a broken one — a source whose
 first clause alone runs over the limit, or that offers no clause
 boundary inside it, yields nothing).
@@ -29,20 +29,20 @@ journal is served (the publish endpoint's read routes), so the
 stored journal is never rewritten and every reader sees the same
 line and the same provenance on the item.
 
-The extraction source is denominated narrowly (the correction
+The extraction source is stated narrowly (the correction
 recorded on #951 after the first build's live feed measured the
 wider reading): a summary is not itself a source text — most
 summaries are the adapters' manufactured labels *for* a source,
 and passing a label through as a line dresses machine text as
-narration. A summary denominates a source text only where the
+narration. A summary states a source text only where the
 source's own words ride in it, in ``source_text``'s shapes: a
 markdown heading it carries, a bold lead it opens with, or a
-human-written title in the adapters' denominated tail forms.
+human-written title in the adapters' stated tail forms.
 Everything else — comment-by labels, claim records, CI rollups,
 tenant sentences, lifecycle labels, relayed tool descriptions —
-denominates no source text, and the item carries no extracted
+states no source text, and the item carries no extracted
 line. Reader-derived workers send no emissions and author no
-lines: their items take a line only from a denominated source
+lines: their items take a line only from a stated source
 on the item (its opening title, in practice) or from an
 authored line — a relayed tool description never becomes one.
 """
@@ -73,7 +73,7 @@ MIN_CUT_WORDS = 3
 
 
 def _candidate(text: str) -> str:
-    """The source's own lead, in the denomination's order: the
+    """The source's own lead, in the stated form's order: the
     first markdown heading it carries, else the bold lead it
     opens with, else its first sentence."""
     for raw in text.splitlines():
@@ -122,7 +122,7 @@ def _fit(candidate: str) -> str | None:
 
 def extract_line(text: str) -> str | None:
     """A viewer line extracted from a source text, or None where
-    the source denominates none: no text, no lead, or no clean
+    the source states none: no text, no lead, or no clean
     cut inside the limit."""
     if not text or not text.strip():
         return None
@@ -148,15 +148,15 @@ _HEAD_FORM = re.compile(r"^(?:Issue|PR) #\d+ ")
 
 
 def source_text(summary: str) -> str | None:
-    """The source text a summary denominates, or None. The
+    """The source text a summary states, or None. The
     shapes, in order: the summary itself, when it carries a
     markdown heading or opens with a bold lead (the source's
     own lead rides in it whole); the em-dash tail of the
     headed form ("Issue #952 claimed — <the work>" — the same
-    form the page's title rule denominates); the colon tail of
+    form the page's title rule states); the colon tail of
     a title-carrying head ("GPU job finished: <title>",
     "<repo>#<n> PR merged: <title>"). Any other summary is a
-    manufactured label and denominates nothing."""
+    manufactured label and states nothing."""
     if not summary or not summary.strip():
         return None
     stripped = summary.strip()
@@ -175,11 +175,11 @@ def source_text(summary: str) -> str | None:
 
 def derive_line(event: Event) -> tuple[str, str] | None:
     """The item's viewer line and its provenance, or None where
-    the event denominates no line. An authored line stands
+    the event states no line. An authored line stands
     verbatim and its provenance never upgrades or downgrades:
     where one exists, extraction is not consulted. Extraction
     runs only on the source text the event's summary
-    denominates — never on the summary as a whole."""
+    states — never on the summary as a whole."""
     if event.line and event.line.strip():
         return event.line, "authored"
     text = source_text(event.summary or "")

@@ -167,7 +167,7 @@ def _changelog_section(root: Path) -> dict:
             section["problems"].append(
                 f"CHANGELOG.md cannot be read as UTF-8 text ({exc})"
             )
-    # The derived figure denominates the label the next entry
+    # The derived figure states the label the next entry
     # must carry, so it reads the chain the way `next` and the
     # change check read it (#783): anchored to the discovered
     # base ref's pool, through the same batched base read, when

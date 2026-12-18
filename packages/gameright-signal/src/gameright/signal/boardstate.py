@@ -20,10 +20,10 @@ The board read, per open issue: its labels, its face (body and
 comments), its created-at, and its native blocked-by links with
 each blocker's state, read through GitHub's issue-dependencies
 API. Native links on this board are same-repo; a blocker is
-denominated by its number in the issue's own repo. The read is
+stated by its number in the issue's own repo. The read is
 the staffing signal's board in the same terms — the wait labels
 are ``conventions.WAIT_LABELS``, and a wait is carried the way
-the lost-waits census (census.py) denominates it — so this
+the lost-waits census (census.py) states it — so this
 reconciler's notion of buildable and the staffing signal's
 agree by construction.
 
@@ -31,7 +31,7 @@ agree by construction.
 when its text — waits declared about *other* issues blanked
 first — carries a wait declaration in the board's own forms.
 The blanking is the elsewhere discipline the census
-denominates, in this module's narrower form: only a wait
+states, in this module's narrower form: only a wait
 declared with another issue as its subject ("#501 is blocked
 by #499") is blanked. The canonical object form — "blocked by
 #N" — is the issue's own bar and is never blanked.
@@ -58,7 +58,7 @@ names no bar beyond those blockers themselves: its bar has
 discharged and nothing else stands. The act removes the
 `blocked` label and records itself on the face.
 
-**The flag set** — judgment cases, denominated by form:
+**The flag set** — judgment cases, stated by form:
 
 - ``blocked-unnamed``: `blocked`, links read and empty, no bar
   named on the face (the #1135-at-filing form).
@@ -70,11 +70,11 @@ discharged and nothing else stands. The act removes the
   window carrying no triage state — no label of any kind and
   no native link.
 
-The grace window is denominated at 24 hours
+The grace window is stated at 24 hours
 (``DEFAULT_GRACE_SECONDS``): a filing is staged in the filing
 act or within the working day under the desk's intake
 discipline; a full day with no state is decay, not an
-in-flight filing. A caller may denominate its own window.
+in-flight filing. A caller may state its own window.
 
 A blocked issue whose links could not be read is **not
 judged**: it is counted among the skipped readings, never
@@ -83,7 +83,7 @@ any blocker still open stands. A blocked issue with no links
 whose face names its bar stands — a carried wait in the
 board's own terms (the #941 form after the desk's cure).
 
-**Compute and apply are separate, denominated acts.** This
+**Compute and apply are separate, stated acts.** This
 module computes; the command (commands.py) reports the plan by
 default and applies it only under ``--apply``: the reconcile
 set's label removals and act records, and the flags posted on
@@ -107,7 +107,7 @@ from dataclasses import dataclass, field
 
 from .conventions import WAIT_LABELS, parse_fields
 
-#: The grace window's denomination (this module's docstring).
+#: The grace window's stated form (this module's docstring).
 DEFAULT_GRACE_SECONDS = 24 * 3600.0
 
 FLAG_BLOCKED_UNNAMED = "blocked-unnamed"
@@ -116,7 +116,7 @@ FLAG_UNTRIAGED_FILING = "untriaged-filing"
 
 #: A wait declared with another issue as its subject — the
 #: elsewhere form the bar reading blanks (this module's
-#: docstring denominates the boundary).
+#: docstring states the boundary).
 _ELSEWHERE_RE = re.compile(
     r"(?i)#(\d+)\b[^.\n]{0,80}?\b(blocked\s+by|waiting\s+(?:on|for)|waits\s+on|held\s+for|gated\s+by)\b")
 
@@ -196,11 +196,11 @@ class BoardPlan:
 
 
 def named_bars(issue: BoardIssue, known: set[int]) -> tuple[set[int], bool]:
-    """The bars the issue's face names, in the denomination of
+    """The bars the issue's face names, in the stated form of
     this module's docstring: the set of issue numbers declared
     as its bars, and whether a non-issue bar stands. Waits the
     face declares about other issues are blanked first (the
-    elsewhere discipline this module denominates)."""
+    elsewhere discipline this module states)."""
     text = issue.face_text()
     chars = list(text)
     for match in _ELSEWHERE_RE.finditer(text):

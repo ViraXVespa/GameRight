@@ -507,8 +507,8 @@ def render_site(
 # point, so #962 rebuilt the rendering around the fold: the
 # journal folds per item, per worker, per desk, and the page
 # renders current state only — never the stream. The tree build
-# (2026-12-17, the Author's denomination on #951) then replaced
-# the card view with the tree the reference she sent denominates:
+# (2026-12-17, the Author's stated direction on #951) then replaced
+# the card view with the tree the reference she sent specifies:
 # The Orchestrator at the root, desks as coloured squares under it,
 # workers as triangles in shades of their desk's colour, laid
 # out by the parentage the journal carries — no parent beyond
@@ -530,8 +530,8 @@ def render_site(
 # unacceptable."): a fit transform scales the tree whole into
 # the tree's area at once, so the tree never scrolls in
 # either direction; past the fit's legibility floor the
-# tree's prose-like detail thins in a denominated order
-# (layoutTree's denomination) rather than the tree ever
+# tree's prose-like detail thins in a stated order
+# (layoutTree's stated order) rather than the tree ever
 # scrolling or a place ever moving. A worker
 # stands only while its work is in hand, its state from its
 # own lifecycle alone; a desk stands only while it has work
@@ -541,12 +541,91 @@ def render_site(
 # repo, number, short title. The verifier stands removed
 # from the legend until verification movement earns its slot
 # back: the journal carries no verification movement to
-# denominate one. Depth levels Orchestrator / +Desks /
+# name one from. Depth levels Orchestrator / +Desks /
 # +Workers govern how much of the tree stands. The working
 # state animates (her direction, 2026-12-17, superseding the
 # earlier animations-off note for this surface): a worker in
 # hand breathes for the whole time its work is in hand, and
 # the settings control still offers the same tree, static.
+# The GUIP step (#1079, her direction of the same day —
+# "we should have them signal their GUIP state and we can
+# give them different working animations") then landed on
+# that form: a worker's distance down its desk's column
+# reads its phase (Gather nearest the desk, Prove farthest,
+# banded in the layout's slot walk), its breathe quickens
+# and deepens as the loop advances, and its flyout names
+# the phase and the kind of read it is — the worker's own
+# statement where its lifecycle carries one, the page's
+# coarse derivation where none stands, the derivation
+# never naming Understand (docs/signal.md states the
+# field and the derivation both).
+#
+# The current-work view and the movement figures (#1081,
+# the Author's direction of 2026-12-17 16:09 CST: "There's
+# no way to view what's currently being worked on. That
+# should fit in those panels as well... Along with other
+# things like issues per hour/prs per hour. Things like
+# that.") stand on that form: a panel with the panels,
+# first among them — directly under the tree, above
+# Waiting — listing each open worker's work in its plain
+# line (the worker's own viewer line; where none stands,
+# the reference its record carries; where neither, the
+# face's plain fallback), each entry naming its worker's
+# desk and phase, open set only: a finished worker
+# dissolved into its work and stands nowhere here, as
+# everywhere on this page. And the movement figures stand
+# in the bottom strip as their own row of monitors: rates
+# the journal states from its own events and nothing else
+# — issues opened, PRs opened, PRs merged (landings),
+# workers started, workers finished — over a stated
+# window (movementFigures): the last hour, or, when the
+# hour holds no counted movement at all, the last day for
+# the whole row together, every figure's label naming its
+# window; an empty journal states no figures at all.
+#
+# The door/job groupings (#1162, the step #1080's landing
+# record denominated and the supply #1157 stood up) draw
+# on that form: a desk's workers stand banded by their
+# standing door — the dispatch batch its desk stated on
+# its lifecycle emissions (the envelope's `door` field) —
+# a labelled sub-band per door in the desk's own column,
+# its workers under their line, the door's name in plain
+# words as the dispatching desk stated it. The composition
+# is denominated in docs/signal.md: door first (a door's
+# place derives from its earliest standing worker's
+# standing order, its name breaking a tie), phase distance
+# within the door's band, the slots ordering within a
+# phase; a worker carrying no door stands ungrouped in
+# its column, the absence the record's, never filled. The
+# band's label stands in layout room of its own at the
+# band's head and thins with the desk face lines in the
+# fit's order; the banding itself never thins. A grouped
+# worker's flyout names its door. Live workers carry
+# doors only after the deployment's package upgrade in
+# the release flow (#1139) — until then the live columns
+# stand ungrouped, as they do today, and the groupings
+# stand proven on specimens.
+# Livestream mode (#1082, the Author's ask of 2026-12-17
+# 12:10 CST: off by default, her switch alone; while on,
+# the page carries her direction as events, never raw
+# chat text) stands on that form: a switch in the bottom
+# strip's dock beside the animations toggle, off on every
+# load, which nothing but her hand on that control turns
+# on — a viewing state of her own page, denominated as
+# exactly that and as no kind of access control (docs/
+# signal.md states the mode's whole denomination). The
+# journal's direction events (principal.directed: who she
+# directed, at what, and the receiving desk's authored
+# summary as the line) are not movement of any item — the
+# fold skips them whole — and the page carries them only
+# while the mode stands on, live: an event stands in the
+# moves, in its own colour and mark, only where its
+# moment is at or after the moment the switch was thrown
+# in this viewing, so direction recorded while the mode
+# stood off is never retro-shown; a fresh one travels to
+# its recipient on the tree as it arrives. With the mode
+# off the page carries none and shows no placeholder for
+# them: off means absent.
 #
 # The page consumes journal events in the plan §3.6 envelope and
 # nothing else; the envelope is the contract between this page and
@@ -567,7 +646,7 @@ def render_site(
 # or a worker-start event in the journal), and anything else reads
 # "elapsed unknown" rather than a fabricated number.
 #
-# Viewer lines (issue #951, the Author's denomination and her
+# Viewer lines (issue #951, the Author's direction and her
 # rendering term, 2026-12-17): an item may carry a line of at
 # most 15 words in plain language for an outside viewer —
 # authored by the worker doing the work on its own emission, or
@@ -577,16 +656,21 @@ def render_site(
 # inline on the item's standing line, visible at first paint —
 # "the idea is that it's something people can watch" — never
 # only behind a tap. The in-hand line itself keeps its own
-# denomination (repo, number, short title — nothing else); the
+# stated form (repo, number, short title — nothing else); the
 # viewer line stands as its own sentence beside it.
 
 # The §3.6 envelope the journal's endpoint serves and the page
 # folds. The generator no longer reads a journal — the tuple
-# stands here as the contract's denomination in the codebase,
+# stands here as the contract's stated form in the codebase,
 # and the demo's tests pin the page's feed shape against it.
 # `line` is the envelope's own field (the authored viewer line);
 # `line_source` is the derivation's, served beside the envelope
-# on each item (issue #951).
+# on each item (issue #951). `phase` is the envelope's own
+# field too (issue #1079): the worker's stated GUIP step,
+# served on the lifecycle movements that carry one and absent
+# where none was stated. `door` likewise (issue #1157): the
+# dispatch batch the worker belongs to, stated by its desk,
+# served where one stands and absent where none does.
 ENVELOPE_FIELDS = (
     "event_id",
     "type",
@@ -603,6 +687,8 @@ ENVELOPE_FIELDS = (
     "line",
     "line_source",
     "label",
+    "phase",
+    "door",
 )
 
 
@@ -611,7 +697,7 @@ SIGNALING_CSS = """\
   --ink: #ece9e0; --muted: #9aa1ad; --paper: #101216; --card: #1a1d24;
   --card2: #22262f; --line: #333947;
   --move: #43b581; --wait: #e0a52e; --blocked: #e0524d; --idle: #7a8191;
-  --merged: #8f7ff5;
+  --merged: #8f7ff5; --live: #e88bb0;
 }
 * { box-sizing: border-box; }
 body {
@@ -622,7 +708,11 @@ body {
 .sig-head, .sig-main, .sig-moves { max-width: 620px; margin: 0 auto; padding: 0 14px; }
 .sig-head { padding-top: 10px; }
 .titleline { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
-.controlbar { display: flex; gap: 6px; margin: 0 0 6px; }
+/* The controls are the bottom strip's chrome (#1080): the
+   depth bar and the animations toggle stand in the dock,
+   under the monitors — the header keeps the title and the
+   feed line, and nothing else earns the top. */
+.controlbar { display: flex; gap: 6px; margin: 6px 0 0; }
 .depthbar { display: flex; gap: 6px; flex: 1; }
 .depthbar button, .animbtn {
   flex: 1; background: var(--card); color: var(--muted);
@@ -638,6 +728,8 @@ body {
   background: var(--paper); border-top: 1px solid var(--line);
 }
 .strip { display: flex; gap: 6px; }
+.strip[hidden] { display: none; }
+#figstrip { margin-top: 6px; }
 .widget {
   flex: 1 1 0; min-width: 0; background: var(--card);
   border: 1px solid var(--line); border-top: 3px solid var(--wc, var(--line));
@@ -679,6 +771,7 @@ h2 {
 .tlabel.tag { text-anchor: start; font-size: 10.5px; fill: var(--muted); }
 .tlabel.deskname { font-size: 13px; font-weight: 600; }
 .tlabel.deskitem { text-anchor: middle; font-size: 10.5px; fill: var(--muted); }
+.tlabel.doorlabel { font-size: 11px; font-weight: 600; letter-spacing: .04em; fill: var(--ink); opacity: .85; }
 .cimark circle.markdot { stroke: var(--paper); stroke-width: 1.5; }
 .cimark.ci-green circle.markdot { fill: var(--move); }
 .cimark.ci-red circle.markdot { fill: var(--blocked); }
@@ -699,6 +792,12 @@ h2 {
 .tnode.blocked .shape { stroke: var(--blocked); stroke-width: 2; }
 .tnode.working .workhalo { animation: workpulse 2.4s ease-in-out infinite; will-change: opacity; }
 @keyframes workpulse { 0%, 100% { opacity: .08; } 50% { opacity: .6; } }
+.tnode.working.phase-gather .workhalo { animation-name: workpulse-gather; animation-duration: 5.4s; }
+.tnode.working.phase-understand .workhalo { animation-name: workpulse-understand; animation-duration: 4.2s; }
+.tnode.working.phase-prove .workhalo { animation-name: workpulse-prove; animation-duration: 1.5s; }
+@keyframes workpulse-gather { 0%, 100% { opacity: .08; } 50% { opacity: .3; } }
+@keyframes workpulse-understand { 0%, 100% { opacity: .08; } 50% { opacity: .42; } }
+@keyframes workpulse-prove { 0%, 100% { opacity: .08; } 50% { opacity: .75; } }
 .tnode.pop { animation: popfade .45s ease-out; }
 @keyframes popfade { 0% { opacity: 0; } 100% { opacity: 1; } }
 .travel-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -712,6 +811,7 @@ h2 {
   will-change: transform, opacity;
 }
 .traveler .trav-meta { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.traveler.direction { border-left-color: var(--live); }
 .prline { display: block; font-size: 13px; margin: 3px 0; }
 .prline .ci-green { color: var(--move); }
 .prline .ci-red { color: var(--blocked); }
@@ -763,6 +863,9 @@ ul.lines { list-style: none; margin: 0; padding: 0; }
 .lines li.wait { border-left-color: var(--wait); }
 .lines li.blocked { border-left-color: var(--blocked); }
 .lines li.landed { border-left-color: var(--merged); }
+.lines li.direction { border-left-color: var(--live); }
+.dirtag { display: block; font-size: 11px; font-weight: 700;
+  letter-spacing: .05em; text-transform: uppercase; color: var(--live); }
 .repo { font-size: 11px; font-weight: 700; letter-spacing: .04em;
   text-transform: uppercase; color: var(--muted); margin-right: 6px; }
 .when { font-size: 12px; color: var(--muted); white-space: nowrap; }
@@ -780,14 +883,6 @@ a { color: #7aa5e8; }
 SIGNALING_BODY = """\
 <header class="sig-head">
 <p class="titleline">Who&rsquo;s doing what, right now.</p>
-<div class="controlbar">
-<div class="depthbar" role="group" aria-label="Depth">
-<button type="button" data-depth="1">Orchestrator</button>
-<button type="button" data-depth="2">+ Desks</button>
-<button type="button" data-depth="3" class="on">+ Workers</button>
-</div>
-<button type="button" id="animtoggle" class="animbtn on" aria-pressed="true">Animations: on</button>
-</div>
 <p id="feedline" class="feedline">reading the journal…</p>
 </header>
 <div id="stale" class="stale" hidden></div>
@@ -803,6 +898,11 @@ SIGNALING_BODY = """\
 agent(s) to begin!</p>
 <p id="nodesks" class="none" hidden>No desk has logged a signal in the
 journal yet.</p>
+</section>
+<section id="working-wrap" hidden>
+<h2>Working now</h2>
+<ul id="working" class="lines"></ul>
+<p id="working-more" class="none" hidden></p>
 </section>
 <section id="waiting-wrap" hidden>
 <h2>Waiting</h2>
@@ -823,11 +923,21 @@ journal yet.</p>
 <span><span class="sw wrkr"></span>Worker</span>
 </div>
 <div class="strip" id="strip" role="group" aria-label="Monitors"></div>
+<div class="strip" id="figstrip" role="group" aria-label="Movement figures" hidden></div>
+<div class="controlbar">
+<div class="depthbar" role="group" aria-label="Depth">
+<button type="button" data-depth="1">Orchestrator</button>
+<button type="button" data-depth="2">+ Desks</button>
+<button type="button" data-depth="3" class="on">+ Workers</button>
+</div>
+<button type="button" id="animtoggle" class="animbtn on" aria-pressed="true">Animations: on</button>
+<button type="button" id="livetoggle" class="animbtn" aria-pressed="false">Livestream: off</button>
+</div>
 </div>
 <!--D3-HIERARCHY-->
 <script>
 "use strict";
-// The fold is the demo's denomination of the signal catalogue
+// The fold is the demo's stated form of the signal catalogue
 // (plan §5) over the §3.6 envelope: the journal folds per item,
 // per worker, per desk, and the page renders the fold — never the
 // stream. Type strings arrive in either spelling the house uses
@@ -851,7 +961,7 @@ const TERMINAL = new Set(["pr merged", "pr closed", "worker finished",
   "job finished", "job failed", "issue closed"]);
 // Comment-class events are traffic, not state (#951 D2): they
 // move no item into hand, hold none there, and form no line.
-// An item's standing state is denominated by its latest
+// An item's standing state is stated by its latest
 // work-state event — everything that is not a comment.
 const COMMENTS = new Set(["comment created", "author commented",
   "principal commented"]);
@@ -882,7 +992,7 @@ const OWNER = "ViraXVespa";
 // serving endpoint at view time — never an export. The endpoint
 // URL is the §13 settlement's to name (the read contract stands
 // on #952's face); this constant is the one line that changes
-// when the settlement lands. Empty means not denominated yet,
+// when the settlement lands. Empty means not named yet,
 // and the page renders that state honestly rather than falling
 // back to a lagging feed.
 const JOURNAL_URL = "https://vincentv-laptop.tail34b98c.ts.net/feed";
@@ -897,6 +1007,8 @@ const POSITION_WORDS = {
 };
 const STALE_MS = 60 * 1000;
 const LANDED_MS = 60 * 60 * 1000;
+const FIG_HOUR_MS = 60 * 60 * 1000;
+const FIG_DAY_MS = 24 * FIG_HOUR_MS;
 const TZ = "America/Chicago";
 const fmtTime = new Intl.DateTimeFormat("en-US", { timeZone: TZ,
   hour: "2-digit", minute: "2-digit", hour12: false });
@@ -917,7 +1029,7 @@ function tsMs(v) {
   return Number.isNaN(ms) ? 0 : ms;
 }
 
-// Desk colours: the house's desks, denominated. Similar colours
+// Desk colours: the house's desks, named. Similar colours
 // are separated around the wheel; a desk the table does not know
 // takes a spare hue by hash, so a new desk appears coloured, not
 // broken. Workers wear shades of their desk's colour.
@@ -946,6 +1058,23 @@ function deskStyle(name) {
     s: 45, l: 48, shape: "square", ord: DESK_TABLE.length };
 }
 const SHADE_STEPS = [58, 42, 68, 32, 50, 74];
+
+// The GUIP phases (issue #1079, the Author's direction of
+// 2026-12-17: "we should have them signal their GUIP state
+// and we can give them different working animations"): the
+// steps of the house's work loop, in the loop's own order —
+// the order the distance bands read. A worker's phase is
+// its own signal where its lifecycle states one (the
+// envelope's `phase` field, docs/signal.md); where none
+// stands stated, the board derives a coarse read from what
+// the journal can see (workerPhase) and names the read as
+// its own — the two kinds are never dressed as each other,
+// and the derivation never names "understand": that step is
+// the worker's alone to state.
+const PHASES = ["gather", "understand", "implement", "prove"];
+const PHASE_BAND = { gather: 0, understand: 1, implement: 2, prove: 3 };
+const PHASE_WORDS = { gather: "Gather", understand: "Understand",
+  implement: "Implement", prove: "Prove" };
 
 function normType(t) {
   const n = String(t || "").toLowerCase().replace(/[._]+/g, " ").trim();
@@ -991,9 +1120,9 @@ function el(tag, cls, text) {
   return node;
 }
 // Which desk owns which repo's work, in the envelope's desk
-// denominations — the same names the desks' own emissions and
+// names — the same names the desks' own emissions and
 // the queue's stamps carry in sub_contact. GitHub movement
-// names a repo, not a desk; this table is the denomination
+// names a repo, not a desk; this table is the naming
 // that resolves it (#951: the third movement kind).
 const REPO_DESKS = {
   "DepthDriver": "DepthDriver HQ",
@@ -1008,7 +1137,7 @@ function repoDesk(repo) {
   return REPO_DESKS[shortRepo(repo)] || null;
 }
 // The desk an event's movement belongs to, or null where
-// nothing denominates one: the event's own sub_contact first,
+// nothing names one: the event's own sub_contact first,
 // then the repo its refs or its repo field names. A worker's
 // name is never a desk — a seat the movement cannot place
 // stands unattributed, not promoted into a desk of its own.
@@ -1099,6 +1228,15 @@ function liveChip(key) {
 let lastFeed = null;
 let depthLevel = 3;
 let animOn = true;
+// Livestream mode (#1082, the Author's ask: off by
+// default, her switch alone): a viewing state of this
+// page alone, off on every load, which nothing but her
+// hand on the dock's control turns on. liveSince is the
+// moment the switch was thrown in this viewing — the
+// page carries direction events live from that moment,
+// and direction recorded before it is never retro-shown.
+let liveOn = false;
+let liveSince = 0;
 let selectedId = null;
 let prevNodeIds = null;
 let prevOpenKeys = null;
@@ -1129,7 +1267,8 @@ function fold(events) {
     if (!workers.has(key)) {
       const w = { key, desk: deskName, name: workerName, items: [],
         direct: [], last: null, shade: 0, lifecycles: new Map(),
-        open: false, openItem: null };
+        open: false, openItem: null, statedPhase: "",
+        statedDoor: "" };
       workers.set(key, w);
       deskOf(deskName).workers.push(w);
     }
@@ -1175,6 +1314,12 @@ function fold(events) {
         }
       }
     }
+    // A direction event (#1082) is the principal's word,
+    // not movement of any item: it folds into no item's
+    // state, no desk, and no worker. The moves carry it
+    // under livestream mode, read from the events
+    // themselves; the fold skips it whole.
+    if (normType(e.type) === "principal directed") continue;
     const ref = itemRef(e);
     const desk = deskFor(e, ref);
     let item = null;
@@ -1198,7 +1343,7 @@ function fold(events) {
         else if (pn === "pr closed") item.prState = "closed";
       }
       // The item's viewer line (#951): the newest movement that
-      // carries one denominates it, with that movement's
+      // carries one states it, with that movement's
       // provenance — an authored line from the worker's own
       // emission, or the derivation's extraction. Events arrive
       // in the order they happened, so a later lined movement
@@ -1218,8 +1363,8 @@ function fold(events) {
         item.worker = e.worker;
       }
       // A held item's desk follows its holder: an event that
-      // carries a worker denominates the desk with it, and
-      // workerless movement (a comment on the issue) denominates
+      // carries a worker names the desk with it, and
+      // workerless movement (a comment on the issue) names
       // only an item nobody holds — it does not re-home the
       // worker standing on it.
       if (desk && (e.worker || !item.worker)) item.desk = desk;
@@ -1237,9 +1382,24 @@ function fold(events) {
         const lk = ref ? ref.key : "";
         const prev = w.lifecycles.get(lk);
         if (!prev || tsMs(e.occurred_at) >= prev.at) {
+          // A lifecycle movement may state the worker's GUIP
+          // phase (#1079): the newest statement on the
+          // lifecycle stands; a movement that states none
+          // displaces nothing — silence is not a phase.
+          // A movement may likewise state the worker's door
+          // (#1157): the dispatch batch its desk dispatched
+          // it in, under the same rule — the newest statement
+          // on the lifecycle stands, and silence is not a
+          // door. The envelope refuses a name outside the
+          // door grammar at every entry, so the fold carries
+          // what stands, as it does the phase.
           w.lifecycles.set(lk, { last: n, at: tsMs(e.occurred_at),
             startedAt: n === "worker started" ? tsMs(e.occurred_at)
-              : (prev ? prev.startedAt : null) });
+              : (prev ? prev.startedAt : null),
+            phase: PHASES.indexOf(e.phase) >= 0 ? e.phase
+              : (prev ? prev.phase : ""),
+            door: e.door ? String(e.door)
+              : (prev ? prev.door : "") });
         }
       }
     }
@@ -1260,10 +1420,28 @@ function fold(events) {
   // counted, listed, or drawn: it dissolved into the work it
   // did, which the items carry.
   for (const w of workers.values()) {
-    let openItem = null, openAt = -1;
+    let openItem = null, openAt = -1, phaseAt = -1, doorAt = -1;
     for (const [lk, lc] of w.lifecycles) {
       if (lc.last !== "worker started") continue;
       w.open = true;
+      // The worker's stated phase (#1079): the newest phase
+      // statement standing on an open lifecycle. A phase on a
+      // closed lifecycle is history, not a standing signal.
+      if (lc.phase && lc.at >= phaseAt) {
+        phaseAt = lc.at;
+        w.statedPhase = lc.phase;
+      }
+      // The worker's standing door (#1162), in the phase's
+      // own form: the newest door statement standing on an
+      // open lifecycle. A door on a closed lifecycle is
+      // history, and a worker standing in more than one
+      // batch at once stands under the batch its newest
+      // open lifecycle names — the newest-statement rule
+      // the phase read uses (docs/signal.md).
+      if (lc.door && lc.at >= doorAt) {
+        doorAt = lc.at;
+        w.statedDoor = lc.door;
+      }
       const it = items.get(lk) || null;
       if (it && tsMs(it.latest.occurred_at) >= openAt) {
         openAt = tsMs(it.latest.occurred_at); openItem = it;
@@ -1365,6 +1543,56 @@ function workerPrs(w, items) {
   return out.slice(0, 3);
 }
 
+// A standing worker's phase, and which kind of read it is
+// (#1079; the stated form stands in docs/signal.md):
+// - stated: the worker's own phase statement on its open
+//   lifecycle — the signal the Author directed, carried
+//   verbatim, never second-guessed by the board;
+// - derived: the board's coarse read of a worker that
+//   stated none, from what the journal can see — a PR
+//   standing in review for the work reads prove; the
+//   worker's own movement on its work past its start reads
+//   implement; a worker that has only started reads gather.
+// The derivation never names understand — that step is the
+// worker's alone to state, and a read that claimed it would
+// be the house claiming a step it cannot see. A worker that
+// is not standing (its work settled) carries no phase: the
+// read returns null and the column places it by the middle
+// band for its one settle render, a placement, not a claim.
+function workerPhase(w, items) {
+  if (w.statedPhase) return { phase: w.statedPhase, source: "stated" };
+  if (!w.open) return null;
+  for (const pr of workerPrs(w, items)) {
+    if (pr.prState !== "merged" && pr.prState !== "closed") {
+      return { phase: "prove", source: "derived" };
+    }
+  }
+  const cur = workerCurrent(w);
+  const start = workerStart(w);
+  if (cur && start !== null) {
+    for (const e of cur.events) {
+      if (e.worker === w.name && tsMs(e.occurred_at) > start &&
+          normType(e.type) !== "worker started") {
+        return { phase: "implement", source: "derived" };
+      }
+    }
+  }
+  return { phase: "gather", source: "derived" };
+}
+
+// A standing worker's door (#1162): the dispatch batch its
+// desk stated on its open lifecycle, carried verbatim —
+// the dispatcher's own statement, never derived and never
+// inferred: a worker whose desk named no batch carries
+// none, and stands ungrouped in its desk's column. A
+// worker that is not standing (its work settled) carries
+// no door either: the read returns "" and the column
+// stands it ungrouped for its one settle render — a
+// placement, not a claim, as with the phase's middle band.
+function workerDoor(w) {
+  return w.open ? (w.statedDoor || "") : "";
+}
+
 // An item's standing state: its latest work-state event's
 // type and class — never a comment's (#951 D2).
 function stateType(item) {
@@ -1380,7 +1608,7 @@ function shortTitle(s) {
 }
 
 // A worker's current item is the one its open lifecycle
-// denominates — the item of its unmatched started, or its open
+// names — the item of its unmatched started, or its open
 // queue job. Nothing else attaches: traffic on an item's refs
 // is not the worker's movement (#951 D1, the board-notification
 // revival).
@@ -1394,7 +1622,7 @@ function workerState(w) {
   // A queue worker's state is its job's own lifecycle; a
   // desk-emitted worker's state is "working" while its started
   // stands unmatched. An item's later traffic — comments above
-  // all — denominates neither (#951 D1).
+  // all — states neither (#951 D1).
   if (cur && cur.kind === "job") {
     const cls = stateClass(cur) || "move";
     return { cls: cls === "terminal" ? "move" : cls,
@@ -1425,7 +1653,7 @@ function workerStart(w) {
 }
 
 // The issue reference a worker's own record carries (#951):
-// the item its open lifecycle denominates, else the newest
+// the item its open lifecycle names, else the newest
 // reference its own movements carry — a desk-emitted lifecycle
 // names its issue in refs, and that is the record's own word
 // for the work. Nothing is mined from summaries to make one,
@@ -1452,7 +1680,7 @@ function workerRef(w) {
 // because the desk's colour already carries which repo. A
 // worker whose record carries no reference returns "" here
 // and keeps the face's plain fallback for its tag (the
-// face cure's denomination: its own label, else the work's
+// face cure's stated form: its own label, else the work's
 // title, else the plain word) — the tag never invents a
 // number the record does not carry.
 function workerTag(w) {
@@ -1460,7 +1688,7 @@ function workerTag(w) {
   return m ? "#" + m[1] : "";
 }
 
-// A worker's face, denominated in human terms (#951): the
+// A worker's face, stated in human terms (#951): the
 // desk, the work label, the viewer line, and the current
 // activity. The name is the worker's own label where its
 // started movement carries one; else the title of the work in
@@ -1502,6 +1730,57 @@ function widget(label, value, hue, action) {
   m.appendChild(el("span", null, label));
   return m;
 }
+
+// The movement figures (#1081): rates the journal states
+// from its own events — the counted kinds stand stated
+// here (an issue opened, a PR opened, a PR merged — a
+// landing — a worker started, a worker finished), and
+// nothing but the journal's events feeds them: a figure the
+// journal cannot state from its own record is not shown.
+// The window is stated, never silently chosen: the
+// figures read the last hour; when the hour holds no
+// counted movement at all, the row reads the last day
+// together — the feed's own tail — so the row always speaks
+// of one window, and every figure's label names its window.
+// A rate over the day is the day's count divided by its
+// hours, stated to one decimal where it is not whole. An
+// empty journal states no figures: the feedline already
+// says the journal is empty, and a row of zeroes would read
+// a stillness into silence.
+const FIG_KINDS = [
+  { types: ["issue opened"], label: "Issues per hour", hue: "#e0a52e" },
+  { types: ["pr opened"], label: "PRs per hour", hue: "#4aa3e0" },
+  { types: ["pr merged"], label: "Landings per hour", hue: "#8f7ff5" },
+  { types: ["worker started"], label: "Started per hour", hue: "#43b581" },
+  { types: ["worker finished"], label: "Finished per hour", hue: "#e88bb0" }
+];
+function figRate(count, hours) {
+  if (hours === 1) return String(count);
+  const r = count / hours;
+  if (Number.isInteger(r)) return String(r);
+  const s = r.toFixed(1);
+  return s.endsWith(".0") ? s.slice(0, -2) : s;
+}
+function movementFigures(events, now) {
+  if (!events.length) return [];
+  const counted = FIG_KINDS.map(k => ({ kind: k, hour: 0, day: 0 }));
+  for (const e of events) {
+    const n = normType(e.type);
+    const age = now - tsMs(e.occurred_at);
+    for (const c of counted) {
+      if (c.kind.types.indexOf(n) < 0) continue;
+      if (age <= FIG_HOUR_MS) c.hour += 1;
+      if (age <= FIG_DAY_MS) c.day += 1;
+    }
+  }
+  const hourTotal = counted.reduce((s, c) => s + c.hour, 0);
+  const day = hourTotal === 0;
+  return counted.map(c => ({
+    label: c.kind.label + (day ? " · last day" : " · last hour"),
+    value: figRate(day ? c.day : c.hour, day ? 24 : 1),
+    hue: c.kind.hue
+  }));
+}
 let waitingOpen = false;
 function setDepth(n, scroll) {
   document.querySelectorAll(".depthbar button").forEach(b =>
@@ -1523,7 +1802,7 @@ function setDepth(n, scroll) {
 // heading). A line the journal's derivation extracted stands
 // in that section only if it is plain: no git sha standing as
 // a word, no bare issue number at its head, and none of the
-// house's machinery terms — the stated list below, denominated
+// house's machinery terms — the stated list below, drawn
 // from the specimen lines the finding carried (the feeder and
 // its staging, the chain's bookkeeping, the full-discover
 // batches, the claims cap, the successor record, the byte-
@@ -1556,6 +1835,26 @@ function lineKey(text) {
     .replace(/\\s+/g, " ").trim();
 }
 
+// A direction event's meta line (#1082): who the Author
+// directed and at what, in the record's own names — the
+// directed desk by its board label; the work by its
+// reference. A directed worker stands in the record by
+// its session identifier, which is for joins in the feed,
+// never for a viewer's eye: where a worker was directed,
+// the meta names its desk and the work it was directed
+// at, and the worker itself is the node the direction
+// travels to on the tree.
+function directionMeta(e, now) {
+  const who = e.sub_contact ? deskStyle(e.sub_contact).label
+    : (e.worker ? "a worker" : "");
+  const ref = itemRef(e);
+  const what = ref && ref.number
+    ? shortRepo(ref.repo) + "#" + ref.number
+    : ((e.refs || {}).issue_ref || "");
+  return "The Author directed " + who +
+    (what ? " at " + what : "") + " · " + ago(e.occurred_at, now);
+}
+
 function render(feed) {
   lastFeed = feed;
   const now = Date.now();
@@ -1584,7 +1883,7 @@ function render(feed) {
   const folded = fold(events);
   const { items, desks } = folded;
   lastItems = items;
-  // Counters — the monitors. The workers count denominates
+  // Counters — the monitors. The workers count names
   // seats with work in hand — the open set — because they are
   // the only workers on the page: a finished worker dissolved
   // into the work it did and stands nowhere here (#951, as
@@ -1650,13 +1949,25 @@ function render(feed) {
     })];
   // Viewers — the feed's own count of pollers inside the last
   // minute (the envelope's viewers field, #951). Rendered only
-  // when the endpoint denominates it: a page reading an older
+  // when the endpoint states it: a page reading an older
   // envelope shows no fabricated audience.
   if (typeof feed.viewers === "number") {
     stripRow.push(widget("Viewers", feed.viewers, "#e88bb0"));
   }
   stripRow.push(widget("GPU", gpuWord, gpuHue));
   document.getElementById("strip").replaceChildren(...stripRow);
+  // The movement figures stand as their own row of monitors
+  // in the strip (#1081): rates the journal states from its
+  // own events, in the strip's widget form, each figure
+  // labelled in plain words with its window (the
+  // window is stated at movementFigures). An empty
+  // journal states no figures — the row stands hidden
+  // rather than zeroed.
+  const figstrip = document.getElementById("figstrip");
+  const figures = movementFigures(events, now);
+  figstrip.hidden = figures.length === 0;
+  figstrip.replaceChildren(...figures.map(f =>
+    widget(f.label, f.value, f.hue)));
   // The moves render before the tree: the section stands at
   // the top of the page (the re-derived order, #951 — the
   // signals themselves, in words, directly under the header;
@@ -1677,10 +1988,25 @@ function render(feed) {
   // qualifies rather than padding to its count. Authored
   // lines stand as authored: the bar governs the extraction
   // fallback, never the worker's own words.
+  // Direction events (#1082) join the section only under
+  // livestream mode, live — the denomination stands at
+  // directionMeta: each stands on its own identity, in
+  // its own colour and mark, its authored summary as its
+  // line; with the mode off none stand and no placeholder
+  // stands for them.
   const seenLines = new Set();
   const lined = [];
   for (const e of events.slice().reverse()) {
     if (!e.line) continue;
+    if (normType(e.type) === "principal directed") {
+      if (!liveOn || tsMs(e.occurred_at) < liveSince) continue;
+      const dk = "direction:" + (e.event_id || e.occurred_at);
+      if (seenLines.has(dk)) continue;
+      seenLines.add(dk);
+      lined.push(e);
+      if (lined.length >= 10) break;
+      continue;
+    }
     if (e.line_source !== "authored" && !plainEnough(e.line)) {
       continue;
     }
@@ -1694,6 +2020,13 @@ function render(feed) {
   movesWrap.hidden = lined.length === 0;
   document.getElementById("moves").replaceChildren(...lined.map(e => {
     const li = el("li");
+    if (normType(e.type) === "principal directed") {
+      li.className = "direction";
+      li.appendChild(el("span", "dirtag", "Author's direction"));
+      li.appendChild(el("span", "vline", e.line));
+      li.appendChild(el("span", "meta", directionMeta(e, now)));
+      return li;
+    }
     li.appendChild(el("span", "vline", e.line));
     const meta = el("span", "meta",
       (e.sub_contact || "") + (e.sub_contact ? " · " : "") +
@@ -1711,6 +2044,37 @@ function render(feed) {
     !(standingDesks === 0 && !gpu.tenant &&
       gpu.staged.length === 0);
   document.getElementById("nodesks").hidden = desks.size > 0;
+  // Working now — the current-work view (#1081): each open
+  // worker's work in its plain line, standing first among
+  // the panels — the present tense, above what waits and
+  // what landed. The open set only: a finished worker
+  // dissolved into the work it did and stands nowhere here.
+  // Entries stand in the page's identity order — desks in
+  // their table's order, workers by start then id — so a
+  // refresh cannot deal the list out in a new order. The
+  // list caps where the Waiting list caps, and the rest
+  // are counted on its face.
+  const openWorkers = [];
+  const orderedDesks = [...desks.values()].sort((a, b) =>
+    a.style.ord - b.style.ord ||
+    (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  for (const d of orderedDesks) {
+    for (const w of d.workers.filter(w => w.open)
+        .sort(startThenId)) {
+      openWorkers.push({ w, d });
+    }
+  }
+  const workingWrap = document.getElementById("working-wrap");
+  workingWrap.hidden = openWorkers.length === 0;
+  document.getElementById("working").replaceChildren(
+    ...openWorkers.slice(0, 12).map(({ w, d }) =>
+      workLineFor(w, d, items)));
+  const wkMore = document.getElementById("working-more");
+  wkMore.hidden = openWorkers.length <= 12;
+  if (openWorkers.length > 12) {
+    wkMore.textContent = "+ " + (openWorkers.length - 12) +
+      " more at work — the earliest started are shown";
+  }
   // Waiting — positions no worker's card carries.
   const waitingItems = [...items.values()].filter(i => {
     if (i.worker && i.desk) return false;
@@ -1750,7 +2114,7 @@ function render(feed) {
 }
 
 // ------------------------------------------------------------------
-// The tree (#951). Parentage as denominated: the root is the
+// The tree (#951). Parentage as stated: the root is the
 // Orchestrator (the role, not a product name — the Author's
 // ruling, 2026-12-17: "That should be Orchestrator or something
 // not Muse specific."); desks hang under it; a desk's
@@ -1818,13 +2182,16 @@ function mainDeskOf(desks) {
   }
   return null;
 }
-// A worker's standing order within its desk (#951, the
+// A worker's standing order within its phase band (#951, the
 // Author's finding of 2026-12-17: nodes swapped positions
 // seemingly at random between refreshes): its start, then
 // its id — a place derived from the worker's identity, never
 // from when its latest movement happened to land, so a
-// refresh cannot deal the tree out in a new order. The desks
-// stand in their table's order for the same reason.
+// refresh cannot deal the tree out in a new order. The bands
+// themselves stand in the loop's order above this one
+// (#1079: buildTree's visibleWorkers, layoutTree's slot
+// walk). The desks stand in their table's order for the
+// same reason.
 function workerSortStart(w) {
   let start = null;
   for (const lc of w.lifecycles.values()) {
@@ -1841,7 +2208,7 @@ function startThenId(a, b) {
   return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
 }
 // A desk's open-work accounting: its open workers' states plus
-// its own unheld items' standing states — comments denominate
+// its own unheld items' standing states — comments state
 // neither (#951 D1/D2).
 function deskOpenState(d, ownItems) {
   let mv = 0, wt = 0, bk = 0;
@@ -1877,7 +2244,7 @@ function itemOpen(item) {
 // it — the workers' rule (a finished worker dissolves into
 // the work it did), extended to the desks themselves. The
 // repo-to-desk attribution is not in question: repos and
-// desks are separated by denomination (REPO_DESKS, the desk
+// desks are separated by the naming table (REPO_DESKS, the desk
 // table) and that stands; only the presence rule changes.
 function deskStands(d, ownItems) {
   if (d.workers.some(w => w.open)) return true;
@@ -1907,12 +2274,52 @@ function buildTree(folded, deskItems, settlingKeys) {
   byId.set(root.id, root);
   function visibleWorkers(d) {
     if (depthLevel < 3) return [];
-    return d.workers
+    // A worker's place in its desk's column reads its door
+    // first, then its phase (#1162, composing #1079): the
+    // door bands stand in the order the desk dispatched
+    // them — a door's place derives from its earliest
+    // standing worker's standing order (start, then id),
+    // its name breaking a tie — the phase bands stand in
+    // the loop's order within a door (Gather nearest the
+    // desk, Prove farthest), the standing order holds
+    // within a phase, and workers carrying no door stand
+    // ungrouped after the named doors. A place still
+    // derives from identity, never from arrival. The
+    // layout's slot walk reads the same bands (layoutTree).
+    const phases = new Map();
+    const bandOf = w => {
+      const p = phases.get(w.key);
+      return p ? PHASE_BAND[p.phase] : PHASE_BAND.implement;
+    };
+    const standing = d.workers
       .filter(w => w.open || settlingKeys.has(w.key))
-      .sort((a, b) => startThenId(a, b))
+      .map(w => { phases.set(w.key, workerPhase(w, folded.items)); return w; });
+    const doorFirstStart = new Map();
+    for (const w of standing) {
+      const door = workerDoor(w);
+      if (!door) continue;
+      const s = workerSortStart(w);
+      if (!doorFirstStart.has(door) || s < doorFirstStart.get(door)) {
+        doorFirstStart.set(door, s);
+      }
+    }
+    const doorOrder = [...doorFirstStart.keys()].sort((a, b) => {
+      const sa = doorFirstStart.get(a), sb = doorFirstStart.get(b);
+      if (sa !== sb) return sa - sb;
+      return a < b ? -1 : a > b ? 1 : 0;
+    });
+    const doorRank = new Map(doorOrder.map((door, i) => [door, i]));
+    const rankOf = w => {
+      const door = workerDoor(w);
+      return door ? doorRank.get(door) : doorOrder.length;
+    };
+    return standing
+      .sort((a, b) => (rankOf(a) - rankOf(b)) ||
+        (bandOf(a) - bandOf(b)) || startThenId(a, b))
       .map(w => {
         const face = workerFace(w);
         const tag = workerTag(w);
+        const ph = phases.get(w.key);
         const n = { id: "worker:" + w.key, kind: "worker",
           label: face.label || face.ref || face.name,
           labelKind: face.label ? "label"
@@ -1920,6 +2327,10 @@ function buildTree(folded, deskItems, settlingKeys) {
             : face.name === "Worker" ? "plain" : "label",
           tag, tagText: tag || face.name,
           prs: workerPrs(w, folded.items),
+          phase: ph ? ph.phase : "",
+          phaseSource: ph ? ph.source : "",
+          door: workerDoor(w),
+          doorRank: rankOf(w),
           w, desk: d,
           settling: settlingKeys.has(w.key) && !w.open,
           children: [] };
@@ -2030,6 +2441,13 @@ const SLOT_W = 104, TOP_PAD = 30,
 const ROOT_DROP = 92, DESK_DROP = 100, ROW_PITCH = 46,
   GPU_DROP = 88, GPU_TENANT_DROP = 66, GPU_ROW_PITCH = 62,
   COL_PAD = 10;
+// A door band's label stands in layout room of its own at
+// the band's head (#1162): the drop into a band's first
+// standing worker grows by this much, and the label stands
+// in the room it makes. The room is layout, not drawing —
+// it stands at every scale, and only the label's text
+// thins in the fit's order (detailFor).
+const DOOR_LABEL_DROP = 18;
 // The layout is d3-hierarchy's tidy tree — the established
 // library, vendored and pinned in-tree (tools/vendor/
 // d3-hierarchy-3.0.1.min.js, inlined by the generator; no CDN,
@@ -2100,12 +2518,28 @@ function layoutTree(root) {
   // slot under its parent or the next at the end; a leaver's
   // slot stands empty in its desk's column — the column keeps
   // its depth — rather than dealing every worker after it a
-  // new place. The chain is fed the slots in their order: an
-  // empty slot below a desk's highest occupied one enters the
-  // chain as a placeholder link, drawn as nothing, so each
-  // standing worker lands at its slot's place in the column.
-  // Memory of a worker the tree no longer carries is pruned,
-  // so its slot frees for a later joiner.
+  // new place. Memory of a worker the tree no longer carries
+  // is pruned, so its slot frees for a later joiner.
+  //
+  // The chain is fed the slots banded by door, then phase
+  // (#1162, composing #1079): a worker's distance from its
+  // desk reads its door first — the dispatch structure's
+  // bands, in the order the desk dispatched them — and its
+  // GUIP phase within the door's band, so the column stands
+  // in the loop's order inside each door — Gather nearest
+  // the desk, Prove farthest — the slots order the workers
+  // within a phase, and workers carrying no door stand
+  // ungrouped after the named doors. That composition is
+  // where their stability now lives: a worker's place moves
+  // when its door or its phase does, and that movement
+  // means the line or the step it crossed; within a band
+  // nothing re-deals. An empty slot stands in the band
+  // of the standing worker above it (or below it, where none
+  // stands above), so a gap widens its own band's stretch
+  // and no other. The first standing worker of a named
+  // door's band carries the band's label (doorHead): the
+  // label stands in layout room of its own at the band's
+  // head (chainDrop), drawn by that worker's group.
   const presentIds = new Set();
   (function collect(n) {
     if (n.kind === "worker") presentIds.add(n.id);
@@ -2132,11 +2566,53 @@ function layoutTree(root) {
       const bySlot = new Map(
         workers.map(w => [slotMemory.get(w.id), w]));
       const maxSlot = Math.max(...bySlot.keys());
-      const seq = [];
+      // The band is composite (#1162): the door's rank
+      // within its desk, dealt in eights over the phase
+      // band, so a door's whole band stands together and
+      // the phases order inside it; the ungrouped rank
+      // (buildTree's count of the named doors) stands the
+      // door-less after them.
+      const bandOfNode = nd => (nd.doorRank || 0) * 8 +
+        (PHASE_BAND[nd.phase] !== undefined
+          ? PHASE_BAND[nd.phase] : PHASE_BAND.implement);
+      const entries = [];
       for (let s = 0; s <= maxSlot; s++) {
-        seq.push(bySlot.get(s) ||
-          { placeholder: true, kind: "slot", children: [] });
+        const nd = bySlot.get(s);
+        entries.push({ slot: s, node: nd || null,
+          band: nd ? bandOfNode(nd) : null });
       }
+      // An empty slot's band is its neighbours': the nearest
+      // standing worker above it, else the nearest below.
+      for (let i = 0; i < entries.length; i++) {
+        if (entries[i].band !== null) continue;
+        let band = null;
+        for (let j = i - 1; j >= 0 && band === null; j--) {
+          band = entries[j].band;
+        }
+        for (let j = i + 1; j < entries.length && band === null; j++) {
+          band = entries[j].band;
+        }
+        entries[i].band = band === null ? PHASE_BAND.implement : band;
+      }
+      // The band sort is stable: within a band the entries
+      // stand in slot order, exactly as the slots state.
+      entries.sort((a, b) => a.band - b.band);
+      // The band's label rides its first standing worker
+      // (#1162): the first node of each named door's band
+      // is marked its head, and chainDrop gives the place
+      // the label's room. An emptied band — slots standing,
+      // no worker — draws no label: the label names
+      // standing work, and the gap is the column's, as an
+      // empty slot is.
+      let prevDoor = null;
+      for (const en of entries) {
+        if (!en.node) continue;
+        const door = en.node.door || "";
+        if (door && door !== prevDoor) en.node.doorHead = true;
+        prevDoor = door;
+      }
+      const seq = entries.map(en => en.node ||
+        { placeholder: true, kind: "slot", children: [] });
       let placed = false;
       const next = [];
       for (const c of n.children) {
@@ -2230,7 +2706,7 @@ function layoutTree(root) {
     })(laid);
   })();
   // The pitch walk: each node's y is its parent's plus the
-  // drop the pair denominates. Links are collected along the
+  // drop the pair states. Links are collected along the
   // chain in the same walk — each standing node links from
   // its nearest standing ancestor, a placeholder never a
   // link's end, so the column's line runs unbroken from its
@@ -2271,24 +2747,47 @@ function layoutTree(root) {
 }
 // The drop between a node and the next in its chain, by the
 // pair's kinds: what stands between the two places — a
-// desk's name and face lines, a wrapped label — denominates
+// desk's name and face lines, a wrapped label — sets
 // the room, and a plain worker's pitch is the tightest.
 function chainDrop(p, c) {
-  if (p.kind === "root") return ROOT_DROP;
-  if (p.kind === "desk") return DESK_DROP;
-  if (p.kind === "gpu") return GPU_DROP;
-  if (p.kind === "gpu-tenant" || p.kind === "gpu-held" ||
-      p.kind === "gpu-rest") return GPU_TENANT_DROP;
-  if (p.kind === "gpu-staged") return GPU_ROW_PITCH;
-  return ROW_PITCH;
+  let drop;
+  if (p.kind === "root") drop = ROOT_DROP;
+  else if (p.kind === "desk") drop = DESK_DROP;
+  else if (p.kind === "gpu") drop = GPU_DROP;
+  else if (p.kind === "gpu-tenant" || p.kind === "gpu-held" ||
+      p.kind === "gpu-rest") drop = GPU_TENANT_DROP;
+  else if (p.kind === "gpu-staged") drop = GPU_ROW_PITCH;
+  else drop = ROW_PITCH;
+  if (c.doorHead) drop += DOOR_LABEL_DROP;
+  return drop;
 }
 // How far a node's drawing reaches left and right of its
 // place, and below it — the layout's extent is computed from
 // these, per kind, from the same forms nodeGroup draws.
+// A door band's label (#1162): the door's name, wrapped to
+// the column's measure — the same lines nodeGroup draws at
+// the band's head, so the extents below and the drawing
+// read one form. A band head's label is centred over its
+// column like a desk's name, and its half-width counts in
+// the node's extent like a desk's does (deskHalf), so the
+// columns separate for it and the fit never clips it.
+const DOOR_LABEL_CHARS = 20;
+function doorLabelLines(n) {
+  return n.doorHead && n.door
+    ? wrapLabel(n.door, DOOR_LABEL_CHARS) : [];
+}
+function doorLabelHalf(n) {
+  let half = 0;
+  for (const ln of doorLabelLines(n)) {
+    half = Math.max(half, ln.length * 3.1);
+  }
+  return half;
+}
 function leftExt(n) {
   if (n.kind === "desk") return deskHalf(n);
   if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
       n.kind === "gpu-rest" || n.kind === "gpu-held") return 62;
+  if (n.kind === "worker") return Math.max(21, doorLabelHalf(n));
   return 21;
 }
 function rightExt(n) {
@@ -2297,7 +2796,8 @@ function rightExt(n) {
     return 23 + (n.label ? n.label.length * 7.4 : 0);
   }
   if (n.kind === "worker") {
-    return 19 + Math.min((n.tagText || "").length, 22) * 5.8;
+    return Math.max(19 + Math.min((n.tagText || "").length, 22) * 5.8,
+      doorLabelHalf(n));
   }
   if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
       n.kind === "gpu-rest" || n.kind === "gpu-held") return 62;
@@ -2333,16 +2833,17 @@ function bottomExt(n) {
 // strip), measured from the page's own elements, floored at
 // FIT_AREA_MIN — below the floor the area does not grow into
 // a scroll; the tree shrinks further instead. That is the
-// trade the fit denominates, and its legibility floor is
+// trade the fit states, and its legibility floor is
 // FIT_FLOOR: the scale at which the smallest standing marks
 // (the tag's text, the indicator disc) reach the edge of
 // readable. Past it the fit still holds — the whole tree
 // on the screen outranks any single mark — and what thins
-// is denominated in detailFor's order, never a node's place:
+// is stated in detailFor's order, never a node's place:
 // degradation draws less, it never re-lays out.
 const FIT_AREA_MIN = 240, FIT_FLOOR = 0.3;
 let treeFit = { s: 1, tx: 0, ty: 0 };
-let fitDetail = { deskItems: true, gpuSecondLine: true, tagChars: 22 };
+let fitDetail = { deskItems: true, gpuSecondLine: true, tagChars: 22,
+  phaseMotion: true, doorLabels: true };
 function treeArea() {
   const box = document.getElementById("tree");
   const head = document.querySelector(".sig-head");
@@ -2363,10 +2864,16 @@ function computeFit(w, h, aw, ah) {
   return { s, tx: (aw - w * s) / 2, ty: (ah - h * s) / 2 };
 }
 // What thins as the fit deepens, in order (the floor's
-// denomination): first the prose-like extras — a desk's face
+// stated order): first the prose-like extras — a desk's face
 // lines and the GPU labels' second line, the longest text on
-// the tree, at 0.62 — then the fallback name tags' length
-// at 0.45. A desk's and the root's names, the workers'
+// the tree, at 0.62 — and with them the door bands' labels
+// (#1162), text of the same kind standing over the columns;
+// the banding itself is a place, not text, and never thins.
+// Then the fallback name tags' length at 0.45, and with them
+// the working motion's per-phase character (#1079): past
+// 0.45 every working halo breathes the one standing motion,
+// the phase's own rate and depth being prose-like detail of
+// the same kind. A desk's and the root's names, the workers'
 // number tags, and the PR/CI discs stand at every scale:
 // they are the tree's identity and state, the glanceable
 // core, and are never the trade. All of it stands whole in
@@ -2375,7 +2882,9 @@ function detailFor(s) {
   return {
     deskItems: s >= 0.62,
     gpuSecondLine: s >= 0.62,
-    tagChars: s >= 0.45 ? 22 : 10
+    doorLabels: s >= 0.62,
+    tagChars: s >= 0.45 ? 22 : 10,
+    phaseMotion: s >= 0.45
   };
 }
 function edgeId(id) {
@@ -2397,7 +2906,7 @@ function edgeColour(n) {
 // expansion at all."): the state stands on the node itself,
 // at a glance — a small disc on the triangle's lower-right
 // shoulder, beside the tag, readable with no tap, hover, or
-// expansion. The denomination:
+// expansion. The stated form:
 // - no PR tied to the work: a hollow grey ring — no PR yet,
 //   as its own plain mark, never a blank to interpret;
 // - a PR standing merged: a green disc with a white tick;
@@ -2410,7 +2919,7 @@ function edgeColour(n) {
 //   white exclamation — the red names itself by glyph as
 //   well as colour, so it reads at a glance, colour-blind
 //   or not.
-// The disc denominates the worker's head PR — the newest
+// The disc names the worker's head PR — the newest
 // the journal ties to the work, the same PR that rides the
 // pop-up's meta line. The detail (the failing checks named,
 // the PR list, the line) stands one tap away in the flyout;
@@ -2451,17 +2960,38 @@ function nodeGroup(n) {
   // time the work is in hand, calm at a glance among many.
   // Starts pop into it and finishes settle out of it; the
   // blips are transitions now, not the only motion on the
-  // page. The phase step she directed for later differentiates
-  // this one named state. Its phase derives from the worker's
-  // own identity, so no two neighbours breathe in lockstep
-  // and a refresh restarts nothing.
+  // page. Its phase derives from the worker's own identity,
+  // so no two neighbours breathe in lockstep and a refresh
+  // restarts nothing.
+  //
+  // The phase step (#1079, her direction of the same day)
+  // differentiates the one named state: the breathe quickens
+  // and deepens as the loop advances — Gather slowest and
+  // shallowest, then Understand, Implement at the standing
+  // rate, Prove quickest and deepest — the rates and peaks
+  // stated in the stylesheet beside the standing
+  // workpulse. The character is detail of the fit's kind:
+  // under a deep fit (detailFor's phaseMotion) every working
+  // halo breathes the one standing motion again. The node
+  // carries its phase and the read's kind as data attributes
+  // — the same facts its flyout names in plain words — and
+  // its door likewise (#1162), where its desk stated one.
   const working = n.kind === "worker" && n.w.open &&
     st.cls === "move";
+  const phaseCls = working && n.phase && fitDetail.phaseMotion
+    ? " phase-" + n.phase : "";
   const g = svgEl("g", {
     "class": "tnode" + (st.cls === "blocked" ? " blocked" : "") +
-      (working ? " working" : ""),
+      (working ? " working" : "") + phaseCls,
     "data-node": n.id, tabindex: "0", role: "button",
     "aria-label": n.label + " — " + st.word });
+  if (n.kind === "worker" && n.phase) {
+    g.setAttribute("data-phase", n.phase);
+    g.setAttribute("data-phase-source", n.phaseSource || "");
+  }
+  if (n.kind === "worker" && n.door) {
+    g.setAttribute("data-door", n.door);
+  }
   const title = svgEl("title", {});
   title.textContent = n.label;
   g.appendChild(title);
@@ -2527,6 +3057,23 @@ function nodeGroup(n) {
   }
   g.appendChild(shape);
   if (n.kind === "worker") {
+    // A door band's label (#1162): the band's first standing
+    // worker carries its door's name over the column, in
+    // the room chainDrop made at the band's head — the
+    // dispatch structure's line drawn visible, the name in
+    // plain words as the dispatching desk stated it. The
+    // label is text, and thins with the desk face lines in
+    // the fit's order (detailFor's doorLabels); the banding
+    // it names is a place, and stands at every scale.
+    if (fitDetail.doorLabels) {
+      const lines = doorLabelLines(n);
+      lines.forEach((ln, i) => {
+        const t = svgEl("text", { "class": "tlabel doorlabel",
+          x: n.x, y: n.y - 24 - (lines.length - 1 - i) * 13 });
+        t.textContent = ln;
+        g.appendChild(t);
+      });
+    }
     // A worker's standing tag (#951, the Author's direction
     // of 2026-12-17): the little "#NNNN" beside the node —
     // the issue number only, the desk's colour carrying the
@@ -2689,7 +3236,7 @@ function renderTree(folded, deskItems, events, now) {
 // its source (the worker's desk; the Orchestrator for a
 // desk's own movement) along the direct path between the two
 // nodes' places, so the routing is visible as movement: who
-// sent what to whom. The denomination: the travel takes
+// sent what to whom. The stated form: the travel takes
 // POPUP_TRAVEL_MS on the compositor's properties (transform
 // and opacity only — no per-frame layout), the text then
 // stands at the worker for POPUP_HOLD_MS, and fades over
@@ -2707,7 +3254,7 @@ function renderTree(folded, deskItems, events, now) {
 // The pop-up's text supply joins the deployment-local
 // activity file at exactly this function: that file (an
 // agent-mediated poll of the runtime's activity records,
-// denominated on #951) carries per-agent title and status
+// recorded on #951) carries per-agent title and status
 // keyed by agent id, and where it names a worker, its title
 // and status take the place of the supply above — the join
 // is popupTextFor, and no other code changes.
@@ -2726,12 +3273,12 @@ function popupTextFor(e, node, folded) {
     // repeating the issue #"): the text is the update's own
     // content — the worker's authored line, else its work
     // label, else its current activity in the journal's own
-    // words (the activity supply denominated at this join),
+    // words (the activity supply named at this join),
     // else the movement's own summary. The bare reference is
     // never the text: the reference is the standing tag's
     // job now. A movement whose richest content IS the
     // reference alone has nothing to say here yet and shows
-    // nothing — the gap stands denominated on #951 (the
+    // nothing — the gap stands recorded on #951 (the
     // deployment-local activity file's per-agent title and
     // status, joined at this function, is what fills it),
     // rather than the number being papered over as a message.
@@ -2773,10 +3320,23 @@ function showTravelers(events, byId, folded) {
   layer.style.height = treeBoxH + "px";
   wrap.appendChild(layer);
   for (const e of fresh.slice(-6)) {
+    // A direction event (#1082) travels only under
+    // livestream mode, live — the same gate the moves
+    // carry it under. With the mode off, or for a moment
+    // before the switch was thrown, it does not travel:
+    // off means absent, everywhere on the page.
+    const directed = normType(e.type) === "principal directed";
+    if (directed && (!liveOn || tsMs(e.occurred_at) < liveSince)) {
+      continue;
+    }
     const desk = deskFor(e, itemRef(e));
     let target = null;
     if (e.worker && desk) {
       target = byId.get("worker:" + desk + "|" + e.worker) || null;
+    }
+    if (!target && directed && desk &&
+        deskStyle(desk).label === "Orchestrator") {
+      target = byId.get("root") || null;
     }
     if (!target && normType(e.type).indexOf("pr ") === 0) {
       const key = itemKey(e);
@@ -2791,20 +3351,26 @@ function showTravelers(events, byId, folded) {
       target = byId.get("desk:" + desk) || null;
     }
     if (!target) continue;
-    const source = target.kind === "worker"
+    // A direction travels from the root: the Author stands
+    // above the desks, and her word arrives from there,
+    // not from the recipient's own desk.
+    const source = directed ? byId.get("root")
+      : (target.kind === "worker"
       ? (byId.get("desk:" + target.desk.name) || byId.get("root"))
-      : byId.get("root");
+      : byId.get("root"));
     if (!source) continue;
     const { text, meta } = popupTextFor(e, target, folded);
     if (!text) continue;
     const old = travelerByTarget.get(target.id);
     if (old) old.remove();
     const t = el("div", "traveler");
+    if (directed) t.classList.add("direction");
     t.appendChild(document.createTextNode(text));
     const targetName = target.kind === "worker"
       ? workerFace(target.w).name : target.label;
-    const metaLine = (source.kind === "root" ? "Orchestrator"
-      : source.label) + " → " + targetName +
+    const metaLine = (directed ? "The Author"
+      : (source.kind === "root" ? "Orchestrator"
+      : source.label)) + " → " + targetName +
       (meta ? " · " + meta : "");
     t.appendChild(el("span", "trav-meta", metaLine));
     const place = (x, y) =>
@@ -2928,7 +3494,7 @@ function gpuPanelBody(n, now) {
   // what class, what stands staged behind the tenant, and —
   // at rest — what the journal itself says about the rest.
   // The journal carries no wait identity for a rest: that is
-  // a denominated supply gap, recorded on #951, and the panel
+  // a named supply gap, recorded on #951, and the panel
   // says so rather than inventing a name for the wait.
   if (g.tenant) {
     box.appendChild(el("p", "counts",
@@ -3028,7 +3594,7 @@ function workerPanelBody(n, now) {
   const box = el("div");
   const w = n.w;
   const face = workerFace(w);
-  // The card denominates in human terms (#951): the desk, the
+  // The card speaks in human terms (#951): the desk, the
   // viewer line, the current activity, and the work in hand —
   // in plain words throughout. An absence stands as a plain
   // state or as the activity that exists; the house's own
@@ -3040,6 +3606,31 @@ function workerPanelBody(n, now) {
       ? (start ? " · at work for " + span(start, now) : "")
       : " · finished" + (w.last
         ? " — last movement " + ago(w.last, now) : ""))));
+  // The worker's GUIP phase (#1079), named with the kind of
+  // read it is: the worker's own statement, or the page's
+  // coarse read of its standing work — the two are never
+  // dressed as each other, here or anywhere on the page.
+  if (w.open) {
+    const ph = workerPhase(w, lastItems);
+    if (ph) {
+      box.appendChild(el("p", "counts",
+        "Phase: " + PHASE_WORDS[ph.phase] +
+        (ph.source === "stated"
+          ? " — stated by the worker"
+          : " — the page's read of its standing work")));
+    }
+  }
+  // The worker's door (#1162), where its desk stated one:
+  // the batch it was dispatched in, in plain words — the
+  // dispatching desk's own statement, as the stated phase
+  // is the worker's. A worker whose desk named no batch
+  // has no line here: the absence is the record's, stated
+  // by there being nothing to state.
+  const door = workerDoor(w);
+  if (door) {
+    box.appendChild(el("p", "counts",
+      "Door: " + door + " — stated by the dispatching desk"));
+  }
   if (face.line) box.appendChild(el("span", "vline", face.line));
   if (face.activity) {
     box.appendChild(el("p", "activity", "Now: " + face.activity));
@@ -3107,6 +3698,29 @@ function viewerLineEl(item) {
   if (!item.line) return null;
   return el("span", "vline", item.line);
 }
+// A current-work line (#1081): one open worker's work in
+// its plain line — the worker's own viewer line where one
+// stands; where none stands, the reference its record
+// carries, standing plainly as the reference it is; where
+// neither stands, the face's plain fallback. The entry
+// wears its desk's colour at its edge, and its meta names
+// its desk and its phase — the phase the page reads for
+// the worker (workerPhase: the worker's own statement, or
+// the board's coarse derivation; the kind of read stands
+// named in the worker's flyout, as on the tree).
+function workLineFor(w, d, items) {
+  const face = workerFace(w);
+  const li = el("li", "working");
+  li.style.borderLeftColor = "hsl(" + d.style.h + ", " +
+    d.style.s + "%, " + w.shade + "%)";
+  const text = face.line || face.ref || face.name;
+  li.appendChild(el("span", face.line ? "vline" : "sum", text));
+  const ph = workerPhase(w, items);
+  li.appendChild(el("span", "meta",
+    d.style.label + (ph ? " · " + PHASE_WORDS[ph.phase] : "")));
+  return li;
+}
+
 function lineFor(item, now, cls, words) {
   const basis = item.workLatest || item.latest;
   const li = el("li", cls || "");
@@ -3300,6 +3914,14 @@ function resolveLive(items, folded) {
   }
 }
 
+// The controls stand in the bottom strip's dock (#1080, the
+// door/job step): the Author's spec puts everything except
+// the main panel inside the bottom UI controls, and the
+// re-derived order (#951) stated the depth buttons and
+// the animations toggle as that strip's chrome. They stand
+// under the monitors in the dock; the header keeps the title
+// and the feed line only. Nothing the controls do changes —
+// only their place.
 document.querySelectorAll(".depthbar button").forEach(btn => {
   btn.addEventListener("click", () =>
     setDepth(parseInt(btn.dataset.depth, 10), false));
@@ -3320,14 +3942,35 @@ animBtn.addEventListener("click", () => {
   animBtn.setAttribute("aria-pressed", String(animOn));
 });
 
+// The livestream switch (#1082, the Author's ask: off by
+// default, her switch alone): a viewing state of this
+// page alone — nothing but her hand on this control turns
+// it on, no event, default, or other surface does, and
+// it stands off again on every load. Throwing it stamps
+// the moment (liveSince): the page carries the journal's
+// direction events live from that moment — in the moves,
+// and travelling to their recipients — and direction
+// recorded before it is never retro-shown. The switch is
+// a viewing control, denominated as exactly that: it
+// gates this page's carrying, never the journal's record.
+const liveBtn = document.getElementById("livetoggle");
+liveBtn.addEventListener("click", () => {
+  liveOn = !liveOn;
+  liveSince = liveOn ? Date.now() : 0;
+  liveBtn.textContent = "Livestream: " + (liveOn ? "on" : "off");
+  liveBtn.classList.toggle("on", liveOn);
+  liveBtn.setAttribute("aria-pressed", String(liveOn));
+  if (lastFeed) render(lastFeed);
+});
+
 function load() {
   if (!JOURNAL_URL) {
-    // The endpoint is not denominated yet: the page says so,
+    // The endpoint is not named yet: the page says so,
     // plainly, and renders the empty house — it does not fall
     // back to an export to look alive.
     render({ envelope: "signaling-journal/1", served_at: null, events: [] });
     document.getElementById("feedline").textContent =
-      "The live journal endpoint is not denominated yet — the §13 " +
+      "The live journal endpoint is not named yet — the §13 " +
       "settlement names it, and this page lights up when it stands.";
     const stale = document.getElementById("stale");
     stale.hidden = false;
@@ -3339,7 +3982,7 @@ function load() {
     .then(resp => { if (!resp.ok) throw new Error(resp.status); return resp.json(); })
     .then(data => {
       if (!data || !Array.isArray(data.events) || !data.served_at) {
-        throw new Error("the journal's answer is not the denominated feed shape");
+        throw new Error("the journal's answer is not in the feed shape the contract states");
       }
       render(data);
     })

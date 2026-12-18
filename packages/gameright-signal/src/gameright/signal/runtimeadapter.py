@@ -13,7 +13,7 @@ finished, died. Two intake paths, deliberately redundant (§2):
   worker writes the event. The derivers below
   (``report_started`` / ``report_finished``) are that seam; the
   emission-log intake is its file form, reading the append file
-  ``sources.py`` denominates ("worker emissions through the
+  ``sources.py`` states ("worker emissions through the
   file the dispatch/finish wrappers append to"). The shipped
   producer of that file is ``gameright signal emit``.
 - **Observed.** A poll over the runtime's own list (a
@@ -49,13 +49,13 @@ The record's own fields ride the events whole: the worker's
 viewer line and work label (#951) on the derivers that carry
 them, and the record's ``parent`` in every lifecycle event's
 refs — the parent field on the runtime emission form the
-tree's denomination on #951 assigns to issue #1018's cure, so
+tree's stated form on #951 assigns to issue #1018's cure, so
 the delegation tree reads from the journal at its true depth.
 
 Replaces: main's memory of who is running what. Leaves alone:
 how desks brief and steer their workers.
 
-Denominations this adapter makes where the plan leaves the shape
+Stated forms this adapter makes where the plan leaves the shape
 to the build (flagged on issue #966, carried whole at #1018):
 
 * **Baseline, then diff.** The first poll on each path establishes
@@ -85,7 +85,7 @@ to the build (flagged on issue #966, carried whole at #1018):
   is carried by the source record's ``last_heartbeat`` and by the
   missed derivation when it stops. The emission log's acts are
   the two wrapper acts; a well-formed line of any other act is
-  ignored by denomination (``intake_ignored``), a malformed line
+  ignored by stated form (``intake_ignored``), a malformed line
   is an error (``intake_errors``) — both counts stand on the
   adapter, neither is ever an event.
 * **Poll order.** One poll's events return in source order:
@@ -179,6 +179,8 @@ class RuntimeAdapter:
             summary=f"Worker {worker.worker_id} started ({worker.issue_ref})",
             line=worker.line,
             label=worker.label,
+            phase=worker.phase,
+            door=worker.door,
         )
         self._derived.add(event.dedupe_key)
         return event
@@ -193,6 +195,8 @@ class RuntimeAdapter:
             refs={"issue_ref": worker.issue_ref, "proof_ref": proof_ref, "parent": worker.parent},
             summary=f"Worker {worker.worker_id} finished",
             line=worker.line,
+            phase=worker.phase,
+            door=worker.door,
         )
         self._derived.add(event.dedupe_key)
         self._finish_derived.add(worker.worker_id)
@@ -261,6 +265,8 @@ class RuntimeAdapter:
             summary=f"Worker {worker.worker_id} started (observed)",
             line=worker.line,
             label=worker.label,
+            phase=worker.phase,
+            door=worker.door,
         )
         self._derived.add(event.dedupe_key)
         return event
@@ -275,6 +281,8 @@ class RuntimeAdapter:
             refs={"issue_ref": worker.issue_ref, "proof_ref": "", "parent": worker.parent},
             summary=f"Worker {worker.worker_id} finished (observed)",
             line=worker.line,
+            phase=worker.phase,
+            door=worker.door,
         )
         self._derived.add(event.dedupe_key)
         return event
