@@ -35,9 +35,17 @@ an export. These tests pin the promises the page now makes:
   source to the worker with the message's own content — never
   the bare issue reference — and stands in the worker's
   flyout on a tap, the flyout anchored at the node so no
-  scroll is needed to see it; the tree takes room rather
-  than scale — it grows rightward and downward at scale 1
-  and the page scrolls to it, nothing shrinks to fit; a
+  scroll is needed to see it; the tree fits the viewport
+  whole — a fit transform scales it into the tree's area
+  at once, recomputed at every render, so the tree never
+  scrolls in either direction, and past the fit's
+  legibility floor the tree's prose-like detail thins in
+  a denominated order rather than anything scrolling or a
+  place moving (the fit is proven by a script, not an
+  eyeball — tests/test_signaling_fit.py renders the page
+  at 360x740 against a live-shaped set and asserts the
+  tree region's scroll size never exceeds the viewport);
+  a
   worker stands only while its work is in hand — its state
   from its own lifecycle alone, comment traffic forming no
   lines, and in-hand lines naming the work (repo, number,
@@ -58,13 +66,15 @@ an export. These tests pin the promises the page now makes:
   opacity only (her choppiness cure, the same day): the shape
   stands still and no per-frame layout or paint of the node
   is asked for;
-- orientation is horizontal (her direction, 2026-12-17:
-  "Why are all of the desks vertically stacked instead of
-  horizontally oriented?"): the desks spread in a row under
-  the root and each desk's workers fan out in a row beneath
-  their desk, laid out by d3-hierarchy's tidy tree, which
-  crosses no links by construction — superseding the wrap
-  and the one-column form before it;
+- orientation is the columns form (her clarification,
+  2026-12-17: "Workers... Vertically stacked... Multiple
+  columns."): the desks spread in a row under the root and
+  each desk's workers stack down its own column, laid out
+  by d3-hierarchy's tidy tree fed the columns as chains,
+  which crosses no links by construction — superseding
+  the horizontal fan and, before it, the spine's single
+  column (her original complaint was never the vertical
+  stacking; it was every worker in one column);
 - a worker carries its associated PRs and their CI (her
   direction, 2026-12-17): the PRs the journal's GitHub
   movement ties to the worker's work in hand, each with its
@@ -95,19 +105,24 @@ an export. These tests pin the promises the page now makes:
   item's standing line, visible at first paint — the Author's
   rendering term: it is something people can watch, never a
   detail hidden behind a tap;
-- the tree leads (the Author's design read, #951): first
-  paint is the tree under one small title line, the monitors
-  stand as colour-differentiated widgets in a strip along the
-  bottom with the legend's chips riding with it, the freshness
-  lines compress to one quiet line, the denomination prose
-  stands on the issue and the plan rather than the page, and
-  below the strip stands the recent movement in viewer lines,
-  or nothing;
+- the page's order is the re-derived order (the Author's
+  questions, 2026-12-17: "So... Why aren't the signal
+  things up at the top?" — and the desk's re-derivation
+  that followed): the stale banner directly under the
+  header, then the moves — the signals themselves, in
+  words — then the tree, then Waiting above Landed in the
+  last hour (what is not moving outranks the hour's proof
+  index), and the monitors stand as colour-differentiated
+  widgets in a strip along the bottom with the legend's
+  chips riding with it; the freshness lines compress to
+  one quiet line, and the denomination prose stands on the
+  issue and the plan rather than the page;
 - the tree's hierarchy is d3-hierarchy's, vendored and pinned
   in-tree and inlined by the generator (no CDN); the places
-  are the page's wrap policy (a tidy tree's one row per level
-  is the shrink the Author caught), and the shapes, the
-  motion, the fold, and the panels stay the page's own;
+  are the page's own — the library's spread deals the
+  columns out and the page's pitch walk stacks each column
+  — and the shapes, the motion, the fold, and the panels
+  stay the page's own;
 - a worker's face denominates in human terms (#951): desk,
   work label, viewer line, current activity — the raw session
   identifier never stands as a name, and no fold vocabulary
@@ -551,46 +566,67 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("travel-layer", page)
         self.assertIn('g.classList.add("pop")', page)
 
-    def test_the_tree_leads_and_the_prose_wall_is_gone(self):
-        # The Author's design read (#951, 2026-12-17): first
-        # paint is the tree; the title stack is one small line;
-        # the denomination prose stands on the issue and the
-        # plan, not on the page. Order in the page: the title
-        # line, the tree, the strip along the bottom, and below
-        # the strip the recent movement in viewer lines.
+    def test_the_page_order_is_the_rederived_order(self):
+        # The re-derived order (#951, the Author's questions
+        # of 2026-12-17 — "So... Why aren't the signal things
+        # up at the top?" — and the re-derivation that
+        # followed): the stale banner directly under the
+        # header, before all content; then the moves — the
+        # signals themselves, in words; then the tree; then
+        # Waiting above Landed in the last hour; the strip
+        # along the bottom. The title stack is one small
+        # line, and the denomination prose stands on the
+        # issue and the plan, not on the page.
         page = self._page()
         self.assertIn('class="titleline"', page)
         self.assertNotIn("<h1>", page)
         self.assertNotIn("sig-foot", page)
         self.assertNotIn('id="pulse"', page)
         self.assertLess(page.index('class="titleline"'),
+                        page.index('id="stale"'))
+        self.assertLess(page.index('id="stale"'),
+                        page.index('id="moves-wrap"'))
+        self.assertLess(page.index('id="moves-wrap"'),
                         page.index('id="tree"'))
         self.assertLess(page.index('id="tree"'),
+                        page.index('id="waiting-wrap"'))
+        self.assertLess(page.index('id="waiting-wrap"'),
+                        page.index('id="landed-wrap"'))
+        self.assertLess(page.index('id="landed-wrap"'),
                         page.index('id="strip"'))
-        self.assertLess(page.index('id="strip"'),
-                        page.index('id="moves"'))
         self.assertIn("Latest, in plain words", page)
 
-    def test_the_layout_library_stands_and_the_tree_takes_room(self):
+    def test_the_layout_library_stands_and_the_tree_fits(self):
         # The layout is d3-hierarchy's tidy tree (#951):
         # vendored and pinned in-tree, inlined by the
         # generator — the page loads nothing from anywhere.
-        # The tidy tree gives the horizontal form: the desks
-        # in a row, the workers fanned beneath their desk, no
-        # links crossed by construction. The room policy is
-        # the Author's (2026-12-17): the tree never scales —
-        # it grows rightward and downward at scale 1, the svg
-        # stands at the layout's own size, and the tree box
-        # scrolls to it. The rendering grammar, the fold, and
-        # the flyouts stay the page's own.
+        # The tidy tree gives the columns form: the desks in
+        # a row, each desk's workers stacked down its own
+        # column, no links crossed by construction. The room
+        # policy is the fit (the Author's finding of
+        # 2026-12-17: "You had to scroll to see this but
+        # somehow didn't figure out that's unacceptable."):
+        # the whole tree is scaled into the
+        # tree's area by the fit transform and the tree box
+        # holds nothing to scroll, in either direction, at
+        # any density; the fit is a view transform over the
+        # layout, never a re-layout, and past its legibility
+        # floor what thins is denominated in the page
+        # (detailFor), never a place. The rendering grammar,
+        # the fold, and the flyouts stay the page's own.
         page = self._page()
         self.assertIn("d3js.org/d3-hierarchy", page)
         self.assertIn("d3.hierarchy(", page)
         self.assertIn("d3.tree()", page)
-        self.assertIn("nodeSize([SLOT_W, LEVEL_H])", page)
+        self.assertIn("nodeSize([SLOT_W, ROW_PITCH])", page)
         self.assertIn("function layoutTree", page)
+        self.assertIn("function computeFit", page)
+        self.assertIn("FIT_FLOOR = 0.3", page)
+        self.assertIn('id="treefit"', page)
+        self.assertIn(".treefit {", page)
         self.assertIn(".tree { margin: 6px 0 2px; position: relative;"
-                      " overflow-x: auto; }", page)
+                      " overflow: hidden;", page)
+        self.assertNotIn("overflow-x: auto; }\n.tree svg", page)
         self.assertNotIn(
             ".tree svg { display: block; width: 100%; height: auto; }",
             page)
@@ -620,21 +656,42 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn('id="waiting-wrap" hidden', page)
         self.assertIn("waitingOpen = !waitingOpen", page)
 
-    def test_orientation_is_horizontal(self):
-        # Her direction (#951, 2026-12-17: "Why are all of the
-        # desks vertically stacked instead of horizontally
-        # oriented? Why are the workers all vertically stacked
-        # in one column?"): the desks spread in a row under
-        # the root and each desk's workers fan out in a row
-        # beneath their desk — the tidy tree's form, its
-        # places computed by the library, not by hand. The
-        # column form this supersedes stacked every desk on a
-        # spine and every worker in one column beside it.
+    def test_orientation_is_columns(self):
+        # Her clarification (#951, 2026-12-17: "Workers...
+        # Vertically stacked... Multiple columns."): the
+        # desks spread in a row under the root and each
+        # desk's workers stack vertically down that desk's
+        # own column — the tidy tree fed the columns as
+        # chains (toLayout), its spread computed by the
+        # library and the stack's pitch by the page
+        # (chainDrop). The forms this supersedes: the
+        # horizontal fan (workers in a row beneath each
+        # desk) and, before it, the spine — every worker in
+        # one column regardless of desk, which was her
+        # original complaint.
         page = self._page()
-        self.assertIn("d3.tree().nodeSize([SLOT_W, LEVEL_H])", page)
-        self.assertIn("instead of horizontally oriented", page)
+        self.assertIn("d3.tree().nodeSize([SLOT_W, ROW_PITCH])", page)
+        self.assertIn("Multiple columns", page)
+        self.assertIn("function toLayout", page)
+        self.assertIn("function chainDrop", page)
+        self.assertNotIn("fan out", page)
+        self.assertNotIn("LEVEL_H", page)
         self.assertNotIn("columnX", page)
         self.assertNotIn("firstRowY + s * ROW_H", page)
+
+    def test_the_flyout_anchors_under_the_fit(self):
+        # The flyout's anchor under the fit (#951): the
+        # node's screen place is computed from its layout
+        # place under the current fit — the tree box's rect,
+        # the fit's translation, the place scaled by the
+        # fit's scale — so the panel opens at the node as
+        # drawn, at any depth of fit, still clamped inside
+        # the viewport.
+        page = self._page()
+        self.assertIn("function anchorPanel", page)
+        self.assertIn("getBoundingClientRect()", page)
+        self.assertIn("f.tx + n.x * f.s", page)
+        self.assertIn("f.ty + n.y * f.s", page)
 
     def test_text_pops_up_and_travels_on_update(self):
         # Her directions (#951, 2026-12-17): a worker's text
