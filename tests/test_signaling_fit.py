@@ -60,6 +60,20 @@ rendered facts:
   the moves in its own mark, its meta naming who was
   directed and at what — and the fit still holds with the
   mode on (issue #1082).
+- the derived phase reads the worker's own movement: a
+  silent worker with its own movements past its start
+  stands implement, one that has only started stands
+  gather, and one whose issue carries a standing PR
+  stands prove — all derived, none stated, none
+  Understand (issue #1178);
+- a worker's tag is the bare #NNNN or stands empty: a
+  labelled worker's tag is its number alone, and a
+  worker whose record carries no reference shows the
+  gap as a gap, never a title fragment in the tag's
+  place; and one feeder entry standing on two of the
+  queue's surfaces folds into one job — one tenant, no
+  staged twin, one entry in the current-work list
+  (issue #1179).
 
 The suite runs wherever a browser stands — this machine
 included. Where none stands it skips, with the reason on
@@ -192,6 +206,78 @@ def phase_shaped_feed() -> dict:
                 now - 1800, phase="gather"),
     ]
     events.sort(key=lambda e: e["occurred_at"])
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
+def supply_shaped_feed() -> dict:
+    """The supply specimens (#1178, #1179): one desk, five
+    standing workers, none stating a phase. w-moved has its
+    own movements past its start (an activity event under
+    its own name, carrying a tool ref — never its item's
+    ref), so the derived read stands it implement; w-fresh
+    has only started, and reads gather; w-proving's issue
+    carries a standing PR whose title names it, and reads
+    prove. w-labelled carries a brief label and a reference
+    both — its tag is the number alone. w-noref's record
+    carries no reference at all, only a label in prose —
+    its tag stands empty, the gap shown as a gap."""
+    now = int(time.time())
+    events = [
+        _worker("GameRight", "w-moved", "GameRight#1178",
+                now - 3000),
+        {"type": "worker activity", "occurred_at": now - 2000,
+         "sub_contact": "GameRight", "worker": "w-moved",
+         "refs": {"tool": "exec", "tool_status": "completed"},
+         "summary": "Completed: the movement the derivation reads"},
+        _worker("GameRight", "w-proving", "GameRight#1181",
+                now - 2800),
+        {"type": "pr opened", "occurred_at": now - 1500,
+         "repo": "ViraXVespa/GameRight", "refs": {"pr": 1199},
+         "summary": "ViraXVespa/GameRight#1199 PR opened: "
+                    "Land the cure (#1181)"},
+        _worker("GameRight", "w-fresh", "GameRight#1179",
+                now - 900),
+    ]
+    labelled = _worker("GameRight", "w-labelled",
+                       "GameRight#1180", now - 2400)
+    labelled["label"] = "Build the thing with the long label"
+    events.append(labelled)
+    noref = {"type": "worker started", "occurred_at": now - 2100,
+             "sub_contact": "GameRight", "worker": "w-noref",
+             "refs": {"issue_ref": ""},
+             "label": "Fix WhatDwellsBelow #375"}
+    events.append(noref)
+    events.sort(key=lambda e: e["occurred_at"])
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
+def feeder_pair_feed() -> dict:
+    """The feeder-pair specimen (#1179): one piece of GPU
+    work standing in the journal on two surfaces — the
+    feeder's own movement keys it by its entry id under the
+    submitting seat's name, and the queue poller's catch-up
+    keys the same work by the running job's id under the
+    feeder's name, both movements carrying the same
+    feeder_entry. One work: one job, one tenant, one
+    standing entry in the current-work list."""
+    now = int(time.time())
+    title = "DD #2340 corpus v2 re-standing: the machine pass"
+    base = {"issue": "DepthDriver#2340", "job_title": title,
+            "job_class": "productive",
+            "feeder_entry": "entry-2340-r6"}
+    events = [
+        {"type": "gpu.job_queued", "occurred_at": now - 1200,
+         "sub_contact": "DepthDriver HQ", "worker": "hq-seat",
+         "refs": {**base, "job_id": "entry-2340-r6",
+                  "queue_surface": "feeder"}},
+        {"type": "gpu.job_queued", "occurred_at": now - 1100,
+         "sub_contact": "DepthDriver HQ", "worker": "gpu-feeder",
+         "refs": {**base, "job_id": "job-2340-r6",
+                  "catch_up": True, "queue_surface": "running"}},
+        {"type": "gpu.job_started", "occurred_at": now - 1000,
+         "sub_contact": "DepthDriver HQ", "worker": "gpu-feeder",
+         "refs": {**base, "job_id": "job-2340-r6"}},
+    ]
     return {"events": events, "served_at": now, "viewers": 1}
 
 
@@ -558,6 +644,118 @@ class SignalingFitTests(unittest.TestCase):
             self.assertIn(
                 "Phase: Gather — the page's read of its standing work",
                 text)
+        finally:
+            page.close()
+
+    def test_the_derived_phase_reads_the_workers_own_movement(self):
+        holder = {"feed": supply_shaped_feed()}
+        page = self._open(holder)
+        try:
+            facts = page.evaluate("""() => {
+              const out = {};
+              for (const id of ["w-moved", "w-fresh", "w-proving"]) {
+                const g = document.querySelector(
+                  '[data-node="worker:GameRight|' + id + '"]');
+                out[id] = {
+                  phase: g.getAttribute("data-phase"),
+                  source: g.getAttribute("data-phase-source")
+                };
+              }
+              return out;
+            }""")
+            # The derivation's evidence is the worker's own
+            # record (#1178): a worker whose own movements
+            # stand past its start reads implement — though
+            # its movements never carry its item's ref — a
+            # worker that has only started reads gather, and
+            # a standing PR naming the work reads prove. All
+            # three are the page's derived read, none stated,
+            # and none is Understand.
+            self.assertEqual(facts["w-moved"],
+                             {"phase": "implement",
+                              "source": "derived"})
+            self.assertEqual(facts["w-fresh"],
+                             {"phase": "gather",
+                              "source": "derived"})
+            self.assertEqual(facts["w-proving"],
+                             {"phase": "prove",
+                              "source": "derived"})
+        finally:
+            page.close()
+
+    def test_worker_tags_are_the_number_or_a_gap(self):
+        holder = {"feed": supply_shaped_feed()}
+        page = self._open(holder)
+        try:
+            facts = page.evaluate("""() => {
+              const out = {};
+              for (const id of ["w-moved", "w-labelled",
+                                "w-noref"]) {
+                const g = document.querySelector(
+                  '[data-node="worker:GameRight|' + id + '"]');
+                const tag = g.querySelector('.tag');
+                out[id] = tag ? tag.textContent : null;
+              }
+              return out;
+            }""")
+            # The tag's place carries the bare #NNNN or
+            # nothing (#1179): a labelled worker's tag is
+            # its number alone — the label stands in its
+            # flyout, not beside the node — and a worker
+            # whose record carries no reference stands with
+            # an empty tag, the gap shown as a gap, never a
+            # title fragment in the tag's place.
+            self.assertEqual(facts["w-moved"], "#1178")
+            self.assertEqual(facts["w-labelled"], "#1180")
+            self.assertEqual(facts["w-noref"], "")
+        finally:
+            page.close()
+
+    def test_a_feeder_pair_stands_once(self):
+        holder = {"feed": feeder_pair_feed()}
+        page = self._open(holder)
+        try:
+            facts = page.evaluate("""() => {
+              const title = "DD #2340 corpus v2 re-standing";
+              const rows = [...document.querySelectorAll(
+                '#working li')].map(li => li.textContent);
+              const titled = [...document.querySelectorAll(
+                '#tree [data-node]')].filter(n =>
+                  n.textContent.includes(title));
+              return {
+                rows,
+                refRows: rows.filter(r =>
+                  r.includes("DepthDriver #2340")),
+                titleRows: rows.filter(r => r.includes(title)),
+                titled: titled.map(n =>
+                  n.getAttribute('data-node')),
+                tenants: document.querySelectorAll(
+                  '[data-node^="gpu:gpu-tenant"]').length,
+                staged: document.querySelectorAll(
+                  '[data-node^="gpu:gpu-staged"]').length,
+                jobWorker: !!document.querySelector(
+                  '[data-node="worker:DepthDriver HQ|gpu-feeder"]'),
+                seatWorker: !!document.querySelector(
+                  '[data-node="worker:DepthDriver HQ|hq-seat"]')
+              };
+            }""")
+            # One feeder entry is one work (#1179): the
+            # feeder's read and the poller's catch-up fold
+            # into a single job — the lane's tenant, with no
+            # staged twin of itself behind it — and the
+            # current-work list carries the work once, in
+            # its standing form (the reference its record
+            # carries), under the one worker the merged
+            # record names; the work's full title stands
+            # only on the tenant's node.
+            self.assertEqual(len(facts["rows"]), 1)
+            self.assertEqual(len(facts["refRows"]), 1)
+            self.assertEqual(facts["titleRows"], [])
+            self.assertEqual(facts["tenants"], 1)
+            self.assertEqual(facts["staged"], 0)
+            self.assertEqual(len(facts["titled"]), 1)
+            self.assertTrue(facts["jobWorker"])
+            self.assertFalse(facts["seatWorker"])
         finally:
             page.close()
 
