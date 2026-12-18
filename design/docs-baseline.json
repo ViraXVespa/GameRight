@@ -1,5 +1,5 @@
 [
- {
+  {
     "path": "CHANGELOG.md",
     "bytes": 846406,
     "raises": [
@@ -47,7 +47,7 @@
       }
     ]
   },
- {
+  {
     "path": "README.md",
     "bytes": 16361,
     "raises": [
@@ -119,9 +119,9 @@
       }
     ]
   },
- {
+  {
     "path": "ROADMAP.md",
-    "bytes": 35668,
+    "bytes": 35526,
     "raises": [
       {
         "from": null,
@@ -263,7 +263,7 @@
       }
     ]
   },
- {
+  {
     "path": "docs/core.md",
     "bytes": 33745,
     "raises": [
@@ -407,7 +407,7 @@
       }
     ]
   },
- {
+  {
     "path": "docs/credits.md",
     "bytes": 14960,
     "raises": [
@@ -419,7 +419,7 @@
       }
     ]
   },
- {
+  {
     "path": "docs/flow.md",
     "bytes": 21864,
     "raises": [
@@ -455,59 +455,59 @@
       }
     ]
   },
- {
-  "path": "docs/game-setup.md",
-  "bytes": 15446,
-  "raises": [
-   {
-    "from": null,
-    "to": 13703,
-    "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
-    "issue": "#543"
-   },
-   {
-    "from": 13703,
-    "to": 14030,
-    "reason": "Issue #539 merged with main's #544/#545 growth; re-judging the merged tree",
-    "issue": "#539"
-   },
-   {
-    "from": 14030,
-    "to": 14230,
-    "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
-    "issue": "#569"
-   },
-   {
-    "from": 14230,
-    "to": 14311,
-    "reason": "Issue #579: the closing set's move to docs/closing-checks.md retargets the pointers in core.md and game-setup.md; the growth is the fix's own pointer text, and adopting.md's shrink is banked in the same save",
-    "issue": "#579"
-   },
-   {
-    "from": 14304,
-    "to": 14370,
-    "reason": "Issue #579: the second fresh walk's hunt fixes \u2014 game-setup.md's step 6 splits the lookup expectations (xref no-hits vs context packet) instead of lumping them; the growth is the fix's own words",
-    "issue": "#579"
-   },
-   {
-    "from": 14370,
-    "to": 14433,
-    "reason": "Issue #579: the third fresh walk's hunt fixes \u2014 game-setup.md's step 6 names the proof record's scope (the recorded steps, and the three that stand outside it); the growth is the fix's own words",
-    "issue": "#579"
-   },
-   {
-    "from": 14433,
-    "to": 15446,
-    "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
-    "issue": "#586"
-   }
-  ]
- },
- {
-  "path": "docs/godot-ship.md",
-  "bytes": 13323
- },
- {
+  {
+    "path": "docs/game-setup.md",
+    "bytes": 15446,
+    "raises": [
+      {
+        "from": null,
+        "to": 13703,
+        "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
+        "issue": "#543"
+      },
+      {
+        "from": 13703,
+        "to": 14030,
+        "reason": "Issue #539 merged with main's #544/#545 growth; re-judging the merged tree",
+        "issue": "#539"
+      },
+      {
+        "from": 14030,
+        "to": 14230,
+        "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
+        "issue": "#569"
+      },
+      {
+        "from": 14230,
+        "to": 14311,
+        "reason": "Issue #579: the closing set's move to docs/closing-checks.md retargets the pointers in core.md and game-setup.md; the growth is the fix's own pointer text, and adopting.md's shrink is banked in the same save",
+        "issue": "#579"
+      },
+      {
+        "from": 14304,
+        "to": 14370,
+        "reason": "Issue #579: the second fresh walk's hunt fixes \u2014 game-setup.md's step 6 splits the lookup expectations (xref no-hits vs context packet) instead of lumping them; the growth is the fix's own words",
+        "issue": "#579"
+      },
+      {
+        "from": 14370,
+        "to": 14433,
+        "reason": "Issue #579: the third fresh walk's hunt fixes \u2014 game-setup.md's step 6 names the proof record's scope (the recorded steps, and the three that stand outside it); the growth is the fix's own words",
+        "issue": "#579"
+      },
+      {
+        "from": 14433,
+        "to": 15446,
+        "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
+        "issue": "#586"
+      }
+    ]
+  },
+  {
+    "path": "docs/godot-ship.md",
+    "bytes": 13323
+  },
+  {
     "path": "docs/godot-shot.md",
     "bytes": 14514,
     "raises": [
@@ -519,7 +519,7 @@
       }
     ]
   },
- {
+  {
     "path": "docs/godot.md",
     "bytes": 12655,
     "raises": [
@@ -531,19 +531,19 @@
       }
     ]
   },
- {
-  "path": "docs/media.md",
-  "bytes": 25448,
-  "raises": [
-   {
-    "from": 24048,
-    "to": 25448,
-    "reason": "docs/media.md documents the new media capture-review-media command",
-    "issue": "#641"
-   }
-  ]
- },
- {
+  {
+    "path": "docs/media.md",
+    "bytes": 25448,
+    "raises": [
+      {
+        "from": 24048,
+        "to": 25448,
+        "reason": "docs/media.md documents the new media capture-review-media command",
+        "issue": "#641"
+      }
+    ]
+  },
+  {
     "path": "docs/prove.md",
     "bytes": 60801,
     "raises": [
@@ -699,7 +699,7 @@
       }
     ]
   },
- {
+  {
     "path": "docs/roadmaps.md",
     "bytes": 29009,
     "raises": [
@@ -735,7 +735,7 @@
       }
     ]
   },
- {
+  {
     "path": "docs/routes.md",
     "bytes": 12994,
     "raises": [
@@ -747,7 +747,7 @@
       }
     ]
   },
- {
+  {
     "path": "docs/setup.md",
     "bytes": 37470,
     "raises": [
@@ -903,9 +903,9 @@
       }
     ]
   },
- {
+  {
     "path": "docs/signal.md",
-    "bytes": 33694,
+    "bytes": 37780,
     "raises": [
       {
         "from": null,
@@ -972,10 +972,22 @@
         "to": 33694,
         "reason": "the guides grow by the grouping axis's denomination in docs/signal.md: the reconciler's grouping flag forms and their place in the triggers census",
         "issue": "#1181"
+      },
+      {
+        "from": 33694,
+        "to": 37482,
+        "reason": "the triggers census written whole in docs/signal.md (GR #1173)",
+        "issue": "#1173"
+      },
+      {
+        "from": 37482,
+        "to": 37780,
+        "reason": "the triggers view's fit denomination completed in docs/signal.md: the panel's bounded lower region (GR #1173)",
+        "issue": "#1173"
       }
     ]
   },
- {
+  {
     "path": "docs/skills.md",
     "bytes": 44170,
     "raises": [
@@ -1191,7 +1203,7 @@
       }
     ]
   },
- {
+  {
     "path": "docs/status.md",
     "bytes": 139668,
     "raises": [
@@ -1389,7 +1401,7 @@
       }
     ]
   },
- {
+  {
     "path": "docs/sweep.md",
     "bytes": 13421,
     "raises": [
@@ -1401,7 +1413,7 @@
       }
     ]
   },
- {
+  {
     "path": "docs/watch.md",
     "bytes": 22065,
     "raises": [
@@ -1473,9 +1485,9 @@
       }
     ]
   },
- {
+  {
     "component": "doors",
-    "bytes": 62475,
+    "bytes": 62333,
     "raises": [
       {
         "from": null,
@@ -1497,9 +1509,9 @@
       }
     ]
   },
- {
+  {
     "component": "guides",
-    "bytes": 723981,
+    "bytes": 728067,
     "raises": [
       {
         "from": null,
@@ -1824,10 +1836,28 @@
         "to": 723981,
         "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text. Re-banked on the composed tree after the #1181 and #1207-figures landings.",
         "issue": "#1192"
+      },
+      {
+        "from": 723516,
+        "to": 727304,
+        "reason": "the triggers census written whole in docs/signal.md (GR #1173)",
+        "issue": "#1173"
+      },
+      {
+        "from": 727304,
+        "to": 727602,
+        "reason": "the triggers view's fit denomination completed in docs/signal.md: the panel's bounded lower region (GR #1173)",
+        "issue": "#1173"
+      },
+      {
+        "from": 727602,
+        "to": 728067,
+        "reason": "Issue #1192 (the releaser names the version) composed at landing with #1173's landed growth: the guides total on the merged tree is main's banked 727602 plus #1192's own 465 of changelog-scheme text in docs/core.md, measured on the composed tree",
+        "issue": "#1192"
       }
     ]
   },
- {
+  {
     "component": "manuals",
     "bytes": 109002,
     "raises": [
