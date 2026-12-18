@@ -254,7 +254,8 @@ implementation as an option."
 **The denomination is the journal reference itself.** Wherever a
 deployment names its journal — `deployment.json`'s `journal`
 entry, or `--journal` — a filesystem path names the file stores
-(SQLite by suffix, JSONL otherwise) and a `postgres://` DSN
+(SQLite by suffix, JSONL otherwise) and a Postgres DSN — a
+`postgres://` URI, or a keyword conninfo (`host=… dbname=…`) —
 names the Postgres store (`gameright.signal.journal_postgres`).
 Setup denominates it directly:
 

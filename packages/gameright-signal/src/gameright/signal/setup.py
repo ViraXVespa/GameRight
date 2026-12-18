@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import secrets
 import time
 from pathlib import Path
@@ -37,7 +38,7 @@ from urllib.parse import urlsplit, urlunsplit
 from gameright.core.found import Found
 
 from .envelope import configure_display_tz, make_event
-from .journal import open_journal
+from .journal import journal_backend_for, open_journal
 from .tokens import TokenStore
 
 #: The environment variable a deployment may name its Postgres
@@ -46,10 +47,21 @@ from .tokens import TokenStore
 DSN_ENV = "GAMERIGHT_JOURNAL_DSN"
 
 
+_CONNINFO_PASSWORD = re.compile(r"(?i)(password\s*=\s*)('[^']*'|\"[^\"]*\"|\S+)")
+
+
 def mask_dsn(dsn: str) -> str:
     """A DSN with its password removed, for display: the host and
-    database a reader needs, never the credential."""
-    parts = urlsplit(dsn)
+    database a reader needs, never the credential. Both of the
+    DSN's forms are masked — the URI form drops its userinfo
+    password; a keyword conninfo's ``password=`` value (quoted or
+    bare) is redacted where it stands."""
+    text = str(dsn)
+    if journal_backend_for(text) == "postgres" and not text.startswith(
+        ("postgres://", "postgresql://")
+    ):
+        return _CONNINFO_PASSWORD.sub(r"\1***", text)
+    parts = urlsplit(text)
     netloc = parts.hostname or ""
     if parts.username:
         netloc = f"{parts.username}@{netloc}"

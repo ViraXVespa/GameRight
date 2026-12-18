@@ -24,7 +24,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal.envelope import make_event  # noqa: E402
-from gameright.signal.journal import SqliteJournal, open_journal  # noqa: E402
+from gameright.signal.journal import SqliteJournal, journal_backend_for, open_journal  # noqa: E402
 from gameright.signal.journal_postgres import PostgresJournal  # noqa: E402
 from gameright.signal.setup import mask_dsn, run_setup  # noqa: E402
 
@@ -200,13 +200,49 @@ class PostgresJournalTests(unittest.TestCase):
         assert first.verify().ok
 
     def test_open_journal_dispatches_on_the_denomination(self):
+        # self.dsn is a keyword conninfo (make_conninfo's form);
+        # the maintenance DSN is the URI form. Both denominate
+        # the Postgres store.
         journal = open_journal(self.dsn)
         self._journals.append(journal)
         assert isinstance(journal, PostgresJournal)
+        uri_journal = open_journal(self._maint_dsn)
+        self._journals.append(uri_journal)
+        assert isinstance(uri_journal, PostgresJournal)
         with tempfile.TemporaryDirectory() as tmp:
             lite = open_journal(Path(tmp) / "journal.db")
             assert isinstance(lite, SqliteJournal)
             lite.close()
+
+
+class JournalDenominationTests(unittest.TestCase):
+    """The denomination verdict and the DSN mask — no server:
+    both DSN forms name Postgres, paths name their stores, and
+    no form of the mask passes a password through. (The conninfo
+    verdict is the cure for the misroute the server class's
+    dispatch specimen caught: a keyword conninfo used to fall
+    through to the JSONL store.)"""
+
+    def test_backend_verdicts(self):
+        cases = {
+            "postgres://u@h:5432/db": "postgres",
+            "postgresql://u@h/db": "postgres",
+            "host=h dbname=d user=u": "postgres",
+            "dbname=d password=x": "postgres",
+            "journal.db": "sqlite",
+            "journal.sqlite3": "sqlite",
+            "journal.jsonl": "jsonl",
+            "some/dir/journal": "jsonl",
+        }
+        for ref, want in cases.items():
+            assert journal_backend_for(ref) == want, ref
+
+    def test_mask_dsn_conninfo_form(self):
+        masked = mask_dsn("host=db.local port=5432 dbname=journal password=s3cret")
+        assert "s3cret" not in masked
+        assert "db.local" in masked and "journal" in masked
+        quoted = mask_dsn("dbname=journal password='a b c'")
+        assert "a b c" not in quoted and "journal" in quoted
 
 
 class SetupDenominationTests(unittest.TestCase):
