@@ -6579,7 +6579,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 16056,
+    "bytes": 16202,
     "raises": [
       {
         "from": null,
@@ -6598,6 +6598,12 @@
         "to": 16056,
         "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
         "issue": "#1140"
+      },
+      {
+        "from": 16056,
+        "to": 16202,
+        "reason": "issue #1091: the Postgres journal backend \u2014 journal_postgres and its specimens land, journal.py gains the DSN dispatch, setup denominates the backend choice, the setup command's plumbing and args grow commands.py and definitions.py",
+        "issue": "#1091"
       }
     ]
   },
@@ -6633,13 +6639,19 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/journal.py",
-    "bytes": 10226,
+    "bytes": 10645,
     "raises": [
       {
         "from": null,
         "to": 10226,
         "reason": "The serving route lands (GR #986): publish.py gains the public feed route and its contract docstring, journal.py gains the tail-window read and the #983 chain cure \u2014 the module's own growth, declared in its landing change.",
         "issue": "#986"
+      },
+      {
+        "from": 10226,
+        "to": 10645,
+        "reason": "issue #1091: the Postgres journal backend \u2014 journal_postgres and its specimens land, journal.py gains the DSN dispatch, setup denominates the backend choice, the setup command's plumbing and args grow commands.py and definitions.py",
+        "issue": "#1091"
       }
     ]
   },
@@ -6736,6 +6748,18 @@
         "to": 16730,
         "reason": "Issue #1018: the runtime adapter of record, the live session-file source, and the adapter's proof file land as their own modules \u2014 the growth is the build itself, as the queue and GitHub adapters of record stand in this baseline",
         "issue": "#1018"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/setup.py",
+    "bytes": 12591,
+    "raises": [
+      {
+        "from": null,
+        "to": 12591,
+        "reason": "issue #1091: the Postgres journal backend \u2014 journal_postgres and its specimens land, journal.py gains the DSN dispatch, setup denominates the backend choice, the setup command's plumbing and args grow commands.py and definitions.py",
+        "issue": "#1091"
       }
     ]
   },
@@ -7461,7 +7485,7 @@
   },
  {
     "component": "signal",
-    "bytes": 601885,
+    "bytes": 623817,
     "raises": [
       {
         "from": null,
@@ -7534,6 +7558,12 @@
         "to": 601885,
         "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
         "issue": "#1140"
+      },
+      {
+        "from": 601885,
+        "to": 623817,
+        "reason": "issue #1091: the Postgres journal backend \u2014 journal_postgres and its specimens land, journal.py gains the DSN dispatch, setup denominates the backend choice, the setup command's plumbing and args grow commands.py and definitions.py",
+        "issue": "#1091"
       }
     ]
   }
