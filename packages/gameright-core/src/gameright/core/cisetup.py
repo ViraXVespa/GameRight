@@ -319,6 +319,30 @@ CLAIMS_SWEEP_CONFIG_REL = ".github/claims-sweep.yml"
 ISSUE_SORT_WORKFLOW_REL = ".github/workflows/gameright-issue-sort.yml"
 ISSUE_SORT_CONFIG_REL = ".github/issue-sort.yml"
 
+# The workflow files the CI generator manages — the set a
+# posture stand-down names as left standing when files of
+# the family already stand in a tree (issue #1124).
+CI_WORKFLOW_RELS = (
+    WORKFLOW_REL,
+    AUTORENDER_WORKFLOW_REL,
+    SWEEP_WORKFLOW_REL,
+    CLAIMS_SWEEP_WORKFLOW_REL,
+    ISSUE_SORT_WORKFLOW_REL,
+)
+
+# The CI setup's stand-down denomination (issue #944): the
+# plain-words statement of what the local-git and none
+# postures disable, held in one place so the ``setup ci``
+# handler and the starter's generation phase (issue #1124)
+# speak the same sentence.
+CI_STAND_DOWN_DISABLES = (
+    "the generated GitHub Actions workflows — this tree's "
+    "board does not live on GitHub, so there is no GitHub "
+    "CI to set up; the headless commands the workflows "
+    "would run still run by hand (docs/setup.md names the "
+    "CI-host axis)"
+)
+
 CHANGELOG_REL = "CHANGELOG.md"
 UNRELEASED_REL = "changelog/unreleased"
 ROADMAP_REL = "design/roadmap.yaml"
@@ -3066,12 +3090,7 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
 def ci(ctx) -> tuple[str, dict]:
     """Handler for ``gameright setup ci``."""
     down = github_stand_down(
-        _root(ctx), "The CI setup",
-        "the generated GitHub Actions workflows — this tree's "
-        "board does not live on GitHub, so there is no GitHub "
-        "CI to set up; the headless commands the workflows "
-        "would run still run by hand (docs/setup.md names the "
-        "CI-host axis)",
+        _root(ctx), "The CI setup", CI_STAND_DOWN_DISABLES,
     )
     if down is not None:
         ctx.out.extend(down.lines)

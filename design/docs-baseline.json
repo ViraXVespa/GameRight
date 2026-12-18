@@ -719,7 +719,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 34694,
+    "bytes": 34875,
     "raises": [
       {
         "from": null,
@@ -852,6 +852,12 @@
         "to": 34694,
         "reason": "the census record's currency cure (issue #945): the Windows tail line now names both cures landed (#1093, #1092) where it named #1092 open \u2014 re-banked on the combined tree at the in-PR merge of current main",
         "issue": "#945"
+      },
+      {
+        "from": 34694,
+        "to": 34875,
+        "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
+        "issue": "#1124"
       }
     ]
   },
@@ -1367,7 +1373,7 @@
   },
  {
     "component": "guides",
-    "bytes": 696216,
+    "bytes": 696397,
     "raises": [
       {
         "from": null,
@@ -1590,6 +1596,12 @@
         "to": 696216,
         "reason": "the board-reconcile passage in docs/signal.md (issue #1140), composed over current main",
         "issue": "#1140"
+      },
+      {
+        "from": 696216,
+        "to": 696397,
+        "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
+        "issue": "#1124"
       }
     ]
   },
