@@ -318,6 +318,11 @@
       "package": "gameright-prove",
       "docs": "docs/prove.md"
     },
+    "prove format": {
+      "produces": "A findings list from gdformat's --check reading over the tree's scripts: each file it would reformat, and each file it cannot parse with the parser's complaint — read-only, nothing is reformatted. gdformat is a declared external program of the godot toolset; without gdtoolkit the check names the declared, not-installed state instead of checking.",
+      "package": "gameright-godot",
+      "docs": "docs/godot.md"
+    },
     "prove gd-load": {
       "produces": "Loads the project's scripts inside the real Godot project and reports any parse or compile error by file — PASS when every script loads.",
       "package": "gameright-godot",
@@ -344,6 +349,11 @@
     },
     "prove smoke": {
       "produces": "Runs the project's smoke phases and reports per-phase verdicts; --mode picks headless (bot/CI) or display (PC) runs.",
+      "package": "gameright-godot",
+      "docs": "docs/godot.md"
+    },
+    "prove style": {
+      "produces": "gdlint's findings over the tree's scripts, each row carrying the file, the line, the rule that fired and the program's words, judged under the tree's own gdlintrc where one stands — read-only. gdlint is a declared external program of the godot toolset; without gdtoolkit the check names the declared, not-installed state instead of checking.",
       "package": "gameright-godot",
       "docs": "docs/godot.md"
     },

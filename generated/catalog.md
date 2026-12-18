@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 180 commands · sha256: c700ac4e4b6da7b0e61c3879e2fa81d564f7a2d130d595cacadcf99e81449300
+Producer: gameright 0.3.4 · registry: 182 commands · sha256: d35cdff6e0fc44f68099098f99c0969da4829dd38cbe2fdab7de6e90c1cd25eb
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -316,6 +316,16 @@ Arguments:
 
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 
+### `gameright prove format`
+
+Format check (gdtoolkit): every .gd in the tree against gdformat's --check reading, findings reported under the output contract — read-only, nothing is reformatted, and there is no fixing form. gdformat is a declared external program of the godot toolset (see prove deps); without it the check reports the declared-not-installed state instead of checking.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+- `--limit` (option, int, default 24) — Max finding rows printed; the counts always cover all (default 24).
+- `--timeout` (option, int, default 120) — Seconds allowed for the gdformat run (default 120).
+
 ### `gameright prove gd-load`
 
 Load scripts inside the real Godot project (autoloads present): a parse or compile error fails.
@@ -410,6 +420,16 @@ Arguments:
 - `--mode` (option, str, default headless) — headless: no display (bot/CI). display: real renderer (PC; xvfb-run when no display is live).
 - `--timeout` (option, int, default 120) — Seconds allowed per phase (default 120).
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
+
+### `gameright prove style`
+
+Style lint (gdtoolkit): gdlint's findings over every .gd in the tree, each row carrying the file, line, rule and the program's words — read-only. gdlint is a declared external program of the godot toolset (see prove deps); without it the check reports the declared-not-installed state instead of checking.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+- `--limit` (option, int, default 24) — Max finding rows printed; the counts always cover all (default 24).
+- `--timeout` (option, int, default 120) — Seconds allowed for the gdlint run (default 120).
 
 ### `gameright prove triage`
 

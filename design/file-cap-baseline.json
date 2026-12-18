@@ -984,7 +984,7 @@
       {
         "from": 120769,
         "to": 122207,
-        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification: the new statussource module and its suite, the command's registration in definitions, its MCP classification in mcp, and the hand-moved core command count in test_cli",
+        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification and its standing-list carriage, composed on the tree merged with current main (the #1005 landing's records stand; this change's raises append)",
         "issue": "#1042"
       }
     ]
@@ -1195,7 +1195,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 41226,
+    "bytes": 41281,
     "raises": [
       {
         "from": 31698,
@@ -1523,8 +1523,14 @@
       },
       {
         "from": 40960,
-        "to": 41226,
-        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification: the new statussource module and its suite, the command's registration in definitions, its MCP classification in mcp, and the hand-moved core command count in test_cli",
+        "to": 41015,
+        "reason": "Issue #1005: the gdtoolkit pair \u2014 prove format / prove style builders, registrations, specimens, and the MCP classification rows, re-banked on the tree merged with current main",
+        "issue": "#1005"
+      },
+      {
+        "from": 41015,
+        "to": 41281,
+        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification and its standing-list carriage, composed on the tree merged with current main (the #1005 landing's records stand; this change's raises append)",
         "issue": "#1042"
       }
     ]
@@ -2482,7 +2488,7 @@
       {
         "from": null,
         "to": 24497,
-        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification: the new statussource module and its suite, the command's registration in definitions, its MCP classification in mcp, and the hand-moved core command count in test_cli",
+        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification and its standing-list carriage, composed on the tree merged with current main (the #1005 landing's records stand; this change's raises append)",
         "issue": "#1042"
       }
     ]
@@ -3206,7 +3212,7 @@
       {
         "from": 18402,
         "to": 18501,
-        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification: the new statussource module and its suite, the command's registration in definitions, its MCP classification in mcp, and the hand-moved core command count in test_cli",
+        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification and its standing-list carriage, composed on the tree merged with current main (the #1005 landing's records stand; this change's raises append)",
         "issue": "#1042"
       }
     ]
@@ -3464,7 +3470,7 @@
       {
         "from": 14289,
         "to": 14335,
-        "reason": "Issue #1042: status source-check carried through the standing lists \u2014 the package guards and federation lists naming the new command, its showcase framing and the regenerated catalog and site surfaces, and the source-check suite's dispatch specimen",
+        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification and its standing-list carriage, composed on the tree merged with current main (the #1005 landing's records stand; this change's raises append)",
         "issue": "#1042"
       }
     ]
@@ -4415,14 +4421,8 @@
     "raises": [
       {
         "from": null,
-        "to": 16969,
-        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification: the new statussource module and its suite, the command's registration in definitions, its MCP classification in mcp, and the hand-moved core command count in test_cli",
-        "issue": "#1042"
-      },
-      {
-        "from": 16969,
         "to": 17983,
-        "reason": "Issue #1042: status source-check carried through the standing lists \u2014 the package guards and federation lists naming the new command, its showcase framing and the regenerated catalog and site surfaces, and the source-check suite's dispatch specimen",
+        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification and its standing-list carriage, composed on the tree merged with current main (the #1005 landing's records stand; this change's raises append)",
         "issue": "#1042"
       }
     ]
@@ -5001,7 +5001,7 @@
   },
  {
     "path": "packages/gameright-godot/src/gameright/godot/definitions/prove.py",
-    "bytes": 12124,
+    "bytes": 13815,
     "raises": [
       {
         "from": 10216,
@@ -5020,6 +5020,12 @@
         "to": 12124,
         "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
         "issue": "#873"
+      },
+      {
+        "from": 12124,
+        "to": 13815,
+        "reason": "Issue #1005: the gdtoolkit pair \u2014 prove format / prove style builders, registrations, specimens, and the MCP classification rows, re-banked on the tree merged with current main",
+        "issue": "#1005"
       }
     ]
   },
@@ -5065,7 +5071,7 @@
   },
  {
     "path": "packages/gameright-godot/src/gameright/godot/prove.py",
-    "bytes": 37893,
+    "bytes": 49765,
     "raises": [
       {
         "from": 28027,
@@ -5096,6 +5102,12 @@
         "to": 37893,
         "reason": "issue #924's cure: size-baseline entries are judged and banked against measured sizes; the growth is the fix and its witnesses",
         "issue": "#924"
+      },
+      {
+        "from": 37893,
+        "to": 49765,
+        "reason": "Issue #1005: the gdtoolkit pair \u2014 prove format / prove style builders, registrations, specimens, and the MCP classification rows, re-banked on the tree merged with current main",
+        "issue": "#1005"
       }
     ]
   },
@@ -5155,7 +5167,7 @@
   },
  {
     "path": "packages/gameright-godot/tests/test_prove.py",
-    "bytes": 29159,
+    "bytes": 37775,
     "raises": [
       {
         "from": 25058,
@@ -5174,6 +5186,12 @@
         "to": 29159,
         "reason": "the #946 witness loop's W4 godot forms: the ship fake in the platform's executable form, plants denominated, the refusal expectation resolved, the case-variant witness denominated",
         "issue": "#946"
+      },
+      {
+        "from": 29159,
+        "to": 37775,
+        "reason": "Issue #1005: the gdtoolkit pair \u2014 prove format / prove style builders, registrations, specimens, and the MCP classification rows, re-banked on the tree merged with current main",
+        "issue": "#1005"
       }
     ]
   },
@@ -6619,7 +6637,7 @@
   },
  {
     "component": "core",
-    "bytes": 4677717,
+    "bytes": 4677772,
     "raises": [
       {
         "from": null,
@@ -6851,14 +6869,14 @@
       },
       {
         "from": 4633388,
-        "to": 4676657,
-        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification: the new statussource module and its suite, the command's registration in definitions, its MCP classification in mcp, and the hand-moved core command count in test_cli",
-        "issue": "#1042"
+        "to": 4633443,
+        "reason": "Issue #1005: the gdtoolkit pair \u2014 prove format / prove style builders, registrations, specimens, and the MCP classification rows, re-banked on the tree merged with current main",
+        "issue": "#1005"
       },
       {
-        "from": 4676657,
-        "to": 4677717,
-        "reason": "Issue #1042: status source-check carried through the standing lists \u2014 the package guards and federation lists naming the new command, its showcase framing and the regenerated catalog and site surfaces, and the source-check suite's dispatch specimen",
+        "from": 4633443,
+        "to": 4677772,
+        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification and its standing-list carriage, composed on the tree merged with current main (the #1005 landing's records stand; this change's raises append)",
         "issue": "#1042"
       }
     ]
@@ -6895,7 +6913,7 @@
   },
  {
     "component": "godot",
-    "bytes": 614317,
+    "bytes": 636496,
     "raises": [
       {
         "from": null,
@@ -6932,6 +6950,12 @@
         "to": 614317,
         "reason": "the #946 witness loop's W4 godot templates plant: the fixture denominates the templates install by platform",
         "issue": "#946"
+      },
+      {
+        "from": 614317,
+        "to": 636496,
+        "reason": "Issue #1005: the gdtoolkit pair \u2014 prove format / prove style builders, registrations, specimens, and the MCP classification rows, re-banked on the tree merged with current main",
+        "issue": "#1005"
       }
     ]
   },

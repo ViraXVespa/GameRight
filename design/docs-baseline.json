@@ -490,6 +490,18 @@
     ]
   },
  {
+    "path": "docs/godot.md",
+    "bytes": 12660,
+    "raises": [
+      {
+        "from": null,
+        "to": 12660,
+        "reason": "Issue #1005: the gdtoolkit pair's denomination paragraph in docs/godot.md (the godot-qa kit section), re-banked on the tree merged with current main",
+        "issue": "#1005"
+      }
+    ]
+  },
+ {
   "path": "docs/media.md",
   "bytes": 25448,
   "raises": [
@@ -1234,7 +1246,7 @@
       {
         "from": 127606,
         "to": 131384,
-        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification's section in docs/status.md: the claim classes, the denominated forms, and the outcome states",
+        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification's section in docs/status.md, composed on the tree merged with current main",
         "issue": "#1042"
       }
     ]
@@ -1325,7 +1337,7 @@
   },
  {
     "component": "guides",
-    "bytes": 682660,
+    "bytes": 683794,
     "raises": [
       {
         "from": null,
@@ -1503,8 +1515,14 @@
       },
       {
         "from": 678882,
-        "to": 682660,
-        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification's section in docs/status.md: the claim classes, the denominated forms, and the outcome states",
+        "to": 680016,
+        "reason": "Issue #1005: the gdtoolkit pair's denomination paragraph in docs/godot.md (the godot-qa kit section), re-banked on the tree merged with current main",
+        "issue": "#1005"
+      },
+      {
+        "from": 680016,
+        "to": 683794,
+        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification's section in docs/status.md, composed on the tree merged with current main",
         "issue": "#1042"
       }
     ]
