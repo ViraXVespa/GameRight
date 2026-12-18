@@ -254,10 +254,27 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
                         "bytes": dest.stat().st_size,
                         "note": f"trigger card: {name}"})
 
-                page.click('.monitor[data-monitor="workers"]')
-                wait(page, "document.getElementById("
-                           "'monitorpanel').classList"
-                           ".contains('expanded')")
+                # A monitor's tap selects it; the tap on
+                # the selected monitor expands it. The
+                # panel stood opened on Desks, so Workers
+                # takes two taps — click until the state
+                # stands, at most twice.
+                for _ in range(2):
+                    page.click(
+                        '.monitor[data-monitor="workers"]')
+                    try:
+                        wait(page,
+                             "document.getElementById("
+                             "'monitorpanel').classList"
+                             ".contains('expanded')", 3000)
+                        break
+                    except Exception:
+                        continue
+                else:
+                    raise ShootError(
+                        "the panel would not expand on the "
+                        "Workers monitor, so the expanded "
+                        "view cannot be taken.")
                 page.wait_for_timeout(settle_ms)
                 take(page, "panel-expanded")
                 context.close()
