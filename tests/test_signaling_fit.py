@@ -46,6 +46,14 @@ rendered facts:
   counts where the hour moved, the last day's rates where
   it did not, and no figures at all over an empty journal
   (issue #1081);
+- the door bands group a desk's workers by their standing
+  door — composing with the phase bands (door first, phase
+  distance within the door's band), a door-less worker
+  ungrouped after the named doors, each desk's doors its
+  own — under a label standing at the band's head, and the
+  flyout names a grouped worker's door; under a deep fit
+  the labels thin in the fit's order while the banding and
+  every place stand (issue #1162).
 - livestream mode stands off by default, and a direction
   recorded before the switch is thrown is never
   retro-shown; a direction recorded after it stands in
@@ -81,7 +89,8 @@ CORS = {"access-control-allow-origin": "*"}
 
 
 def _worker(desk: str, wid: str, ref: str, at: int,
-            line: str | None = None, phase: str | None = None) -> dict:
+            line: str | None = None, phase: str | None = None,
+            door: str | None = None) -> dict:
     e = {"type": "worker started", "occurred_at": at,
          "sub_contact": desk, "worker": wid, "refs": {"issue_ref": ref}}
     if line:
@@ -89,7 +98,80 @@ def _worker(desk: str, wid: str, ref: str, at: int,
         e["line_source"] = "authored"
     if phase:
         e["phase"] = phase
+    if door:
+        e["door"] = door
     return e
+
+
+def door_shaped_feed() -> dict:
+    """The grouping specimen (#1162): one desk whose workers
+    stand in two doors and out of any door. "the rename
+    chain" holds a gather worker who started first and a
+    prove worker who started last; "the signal family"
+    holds one prove worker between them; and a gather
+    worker carries no door at all. Door first, the column
+    stands: the chain's gather, the chain's prove, the
+    family's prove, then the door-less gather — start order
+    alone would stand them in arrival order, and phase
+    alone would stand both gathers above both proves. One
+    desk, so the fit stands shallow and the labels stand."""
+    now = int(time.time())
+    events = [
+        _worker("GameRight", "w-chain-b", "GameRight#1051",
+                now - 3000, phase="gather", door="the rename chain"),
+        _worker("GameRight", "w-signal-a", "GameRight#951",
+                now - 2400, phase="prove", door="the signal family"),
+        _worker("GameRight", "w-chain-a", "GameRight#1055",
+                now - 1800, phase="prove", door="the rename chain"),
+        _worker("GameRight", "w-loose", "GameRight#1162",
+                now - 1200, phase="gather"),
+    ]
+    events.sort(key=lambda e: e["occurred_at"])
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
+def door_two_desk_feed() -> dict:
+    """The per-desk specimen (#1162): two desks carrying a
+    door of the same name. Grouping is per desk — the
+    DepthDriver worker stands in its own column under its
+    own desk's band, never gathered into GameRight's — and
+    the banding, a place, stands at any scale, so this set
+    asserts places and doors, not labels."""
+    now = int(time.time())
+    events = [
+        _worker("GameRight", "w-chain-b", "GameRight#1051",
+                now - 3000, phase="gather", door="the rename chain"),
+        _worker("GameRight", "w-signal-a", "GameRight#951",
+                now - 2400, phase="prove", door="the signal family"),
+        _worker("DepthDriver HQ", "w-dd-chain", "DepthDriver#2340",
+                now - 2000, phase="implement", door="the rename chain"),
+        _worker("GameRight", "w-chain-a", "GameRight#1055",
+                now - 1800, phase="prove", door="the rename chain"),
+        _worker("GameRight", "w-loose", "GameRight#1162",
+                now - 1200, phase="gather"),
+    ]
+    events.sort(key=lambda e: e["occurred_at"])
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
+def door_tall_feed() -> dict:
+    """The floor specimen (#1162): one desk, twenty workers
+    in two doors of ten — a column tall enough that the fit
+    deepens past the labels' band (0.62), where the door
+    labels thin in the fit's order and the banding, the
+    doors on the nodes, and every place stand."""
+    now = int(time.time())
+    events: list[dict] = []
+    for i in range(10):
+        events.append(_worker(
+            "GameRight", f"w-winter{i + 1}", f"GameRight#{4101 + i}",
+            now - 5000 + i * 60, door="the winter batch"))
+    for i in range(10):
+        events.append(_worker(
+            "GameRight", f"w-spring{i + 1}", f"GameRight#{4201 + i}",
+            now - 4000 + i * 60, door="the spring batch"))
+    events.sort(key=lambda e: e["occurred_at"])
+    return {"events": events, "served_at": now, "viewers": 1}
 
 
 def phase_shaped_feed() -> dict:
@@ -476,6 +558,162 @@ class SignalingFitTests(unittest.TestCase):
             self.assertIn(
                 "Phase: Gather — the page's read of its standing work",
                 text)
+        finally:
+            page.close()
+
+    def test_door_bands_group_the_column_door_first(self):
+        holder = {"feed": door_shaped_feed()}
+        page = self._open(holder)
+        try:
+            facts = page.evaluate("""() => {
+              const facts = { scale: treeFit.s, workers: {}, labels: [] };
+              for (const id of ["GameRight|w-chain-b",
+                                "GameRight|w-chain-a",
+                                "GameRight|w-signal-a",
+                                "GameRight|w-loose"]) {
+                const g = document.querySelector(
+                  '[data-node="worker:' + id + '"]');
+                const r = g.querySelector('.shape')
+                  .getBoundingClientRect();
+                facts.workers[id] = {
+                  top: r.top, cx: r.left + r.width / 2,
+                  door: g.getAttribute("data-door"),
+                  phase: g.getAttribute("data-phase")
+                };
+              }
+              for (const t of document.querySelectorAll(
+                  '#tree .doorlabel')) {
+                const r = t.getBoundingClientRect();
+                facts.labels.push({
+                  text: t.textContent,
+                  cx: r.left + r.width / 2,
+                  bottom: r.bottom
+                });
+              }
+              return facts;
+            }""")
+            w = facts["workers"]
+            # The fit stands shallow here, so the labels stand.
+            self.assertGreaterEqual(facts["scale"], 0.62)
+            # Door first: the chain's two workers stand
+            # together at the column's head — its gather
+            # above its prove, the phase composing inside
+            # the door's band — then the family's worker,
+            # then the door-less worker, though it started
+            # last and reads gather: no door, no band.
+            self.assertLess(w["GameRight|w-chain-b"]["top"],
+                            w["GameRight|w-chain-a"]["top"])
+            self.assertLess(w["GameRight|w-chain-a"]["top"],
+                            w["GameRight|w-signal-a"]["top"])
+            self.assertLess(w["GameRight|w-signal-a"]["top"],
+                            w["GameRight|w-loose"]["top"])
+            self.assertEqual(w["GameRight|w-chain-a"]["door"],
+                             "the rename chain")
+            self.assertEqual(w["GameRight|w-chain-a"]["phase"], "prove")
+            self.assertEqual(w["GameRight|w-signal-a"]["door"],
+                             "the signal family")
+            self.assertIsNone(w["GameRight|w-loose"]["door"])
+            # One label per door, each centred over the
+            # column and standing above its band's first
+            # worker; the door-less worker heads no band and
+            # no label stands over it.
+            labels = facts["labels"]
+            self.assertEqual(
+                sorted(lb["text"] for lb in labels),
+                ["the rename chain", "the signal family"])
+            heads = {"the rename chain": w["GameRight|w-chain-b"],
+                     "the signal family": w["GameRight|w-signal-a"]}
+            for lb in labels:
+                head = heads[lb["text"]]
+                self.assertLess(abs(lb["cx"] - head["cx"]), 3)
+                self.assertLess(lb["bottom"], head["top"] + 2)
+        finally:
+            page.close()
+
+    def test_grouping_is_per_desk(self):
+        holder = {"feed": door_two_desk_feed()}
+        page = self._open(holder)
+        try:
+            facts = page.evaluate("""() => {
+              const facts = { workers: {} };
+              for (const id of ["GameRight|w-chain-b",
+                                "GameRight|w-chain-a",
+                                "GameRight|w-signal-a",
+                                "DepthDriver HQ|w-dd-chain"]) {
+                const g = document.querySelector(
+                  '[data-node="worker:' + id + '"]');
+                const r = g.querySelector('.shape')
+                  .getBoundingClientRect();
+                facts.workers[id] = {
+                  top: r.top, cx: r.left + r.width / 2,
+                  door: g.getAttribute("data-door")
+                };
+              }
+              return facts;
+            }""")
+            w = facts["workers"]
+            # The same door name bands in both desks, and
+            # gathers nobody across: the DepthDriver worker
+            # carries the chain's name and stands in its own
+            # desk's column, its centre a column away from
+            # GameRight's workers, while GameRight's column
+            # keeps its door-first order around it.
+            self.assertEqual(w["DepthDriver HQ|w-dd-chain"]["door"],
+                             "the rename chain")
+            self.assertGreater(
+                abs(w["DepthDriver HQ|w-dd-chain"]["cx"] -
+                    w["GameRight|w-chain-b"]["cx"]), 30)
+            self.assertLess(w["GameRight|w-chain-b"]["top"],
+                            w["GameRight|w-chain-a"]["top"])
+            self.assertLess(w["GameRight|w-chain-a"]["top"],
+                            w["GameRight|w-signal-a"]["top"])
+        finally:
+            page.close()
+
+    def test_the_flyout_names_the_door(self):
+        holder = {"feed": door_shaped_feed()}
+        page = self._open(holder)
+        try:
+            text = page.evaluate("""() => {
+              const g = document.querySelector(
+                '[data-node="worker:GameRight|w-chain-a"]');
+              g.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+              return document.getElementById('nodepanel').textContent;
+            }""")
+            self.assertIn(
+                "Door: the rename chain — stated by the dispatching desk",
+                text)
+            text = page.evaluate("""() => {
+              const g = document.querySelector(
+                '[data-node="worker:GameRight|w-loose"]');
+              g.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+              return document.getElementById('nodepanel').textContent;
+            }""")
+            self.assertNotIn("Door:", text)
+        finally:
+            page.close()
+
+    def test_door_labels_thin_at_the_floor(self):
+        holder = {"feed": door_tall_feed()}
+        page = self._open(holder)
+        try:
+            facts = self._fit_facts(page)
+            extra = page.evaluate("""() => ({
+              scale: treeFit.s,
+              labels: document.querySelectorAll('#tree .doorlabel').length,
+              doored: document.querySelectorAll('#tree [data-door]').length
+            })""")
+            # The fit has deepened past the labels' band: the
+            # labels have thinned in the fit's order — and
+            # nothing else has moved: the banding stands on
+            # the nodes, the tree still does not scroll, and
+            # every node stands inside the region.
+            self.assertLess(extra["scale"], 0.62)
+            self.assertEqual(extra["labels"], 0)
+            self.assertEqual(extra["doored"], 20)
+            self.assertLessEqual(facts["scrollW"], facts["clientW"])
+            self.assertLessEqual(facts["scrollH"], facts["clientH"])
+            self.assertEqual(facts["outside"], 0)
         finally:
             page.close()
 

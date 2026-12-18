@@ -124,20 +124,61 @@ issue-reference derivations: a brief stating no door
 yields no field, and nothing infers one. The field is
 optional and additive — an emission without one is
 complete as it stands, and a door-less event canonicalizes
-exactly as before. Two standings are named plainly. The
+exactly as before. One standing is named plainly. The
 live deployment's carry rides its package upgrade in the
 release flow (#1139), the gate the phase field's carry
 rides: the desks' emit form writes the door into the
 emissions record now, and the deployment's readers pass it
 into the journal once the envelope they run holds the
-field. And the board's grouping build — a desk's workers
-banded by their standing door, inside the fit's law —
-stages against this supply as its own step, named
-on #1080's landing record; until it lands, and for every
-worker dispatched before its desk named a batch, a desk's
-workers stand ungrouped in its column, each under its own
-number tag: the absence is the record's, stated, not
+field.
+
+The board draws the groupings the supply names (#1162,
+the step #1080's landing record denominated): a desk's
+workers stand banded by their standing door in the desk's
+own column — a labelled sub-band per door standing in
+that desk, its workers under their line, the door's name
+in plain words as the dispatching desk stated it. A
+worker's standing door is the door stated on its open
+lifecycle, in the phase field's own form — the newest
+statement standing, a door on a closed lifecycle history,
+and a settling worker ungrouped for its one settle render,
+a placement, not a claim. Where a worker stands in more
+than one batch at once, the band it stands under is the
+batch its newest open lifecycle names — the same
+newest-statement rule the phase read uses. There is no
+derived door: the board groups by the dispatcher's
+statement or not at all, and a worker carrying no door
+stands ungrouped in its desk's column, each under its own
+number tag — for every worker dispatched before its desk
+named a batch, the absence is the record's, stated, not
 papered over.
+
+The composition is denominated: door is the dispatch
+structure, phase is the work's step, so the grouping is
+by door first and the phase distance composes within the
+door's band. A door's place in its desk derives from its
+earliest standing worker's standing order — start, then
+id — its name breaking a tie, never from arrival; within
+the door, the column stands in the loop's order, Gather
+nearest the desk and Prove farthest, the slots ordering
+within a phase; and the ungrouped stand after the named
+doors. Grouping is per desk: two desks may carry doors of
+the same name, and each desk's band is its own. The
+banding stands inside the fit's law — the tree scales
+whole, no scroll at any density, a place deriving from
+identity, never arrival — and the band's label stands in
+layout room of its own at the band's head. At the
+legibility floor the labels thin in the fit's standing
+order, with the desk face lines at 0.62, the prose-like
+extras; the banding itself is a place, not text, and
+stands at every scale, as do the names, the number tags,
+and the PR/CI discs the floor protects. A grouped
+worker's flyout names its door in plain words. Until the
+deployment's carry lands in the release flow, the live
+journal carries no doors and the live columns stand
+ungrouped, as they did before the supply: the groupings
+stand proven on specimens, and draw live when the journal
+carries doors.
 
 The board's **current-work view** (#1081, the Author's
 direction: "There's no way to view what's currently being

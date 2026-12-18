@@ -583,6 +583,28 @@ def render_site(
 # the whole row together, every figure's label naming its
 # window; an empty journal states no figures at all.
 #
+# The door/job groupings (#1162, the step #1080's landing
+# record denominated and the supply #1157 stood up) draw
+# on that form: a desk's workers stand banded by their
+# standing door — the dispatch batch its desk stated on
+# its lifecycle emissions (the envelope's `door` field) —
+# a labelled sub-band per door in the desk's own column,
+# its workers under their line, the door's name in plain
+# words as the dispatching desk stated it. The composition
+# is denominated in docs/signal.md: door first (a door's
+# place derives from its earliest standing worker's
+# standing order, its name breaking a tie), phase distance
+# within the door's band, the slots ordering within a
+# phase; a worker carrying no door stands ungrouped in
+# its column, the absence the record's, never filled. The
+# band's label stands in layout room of its own at the
+# band's head and thins with the desk face lines in the
+# fit's order; the banding itself never thins. A grouped
+# worker's flyout names its door. Live workers carry
+# doors only after the deployment's package upgrade in
+# the release flow (#1139) — until then the live columns
+# stand ungrouped, as they do today, and the groupings
+# stand proven on specimens.
 # Livestream mode (#1082, the Author's ask of 2026-12-17
 # 12:10 CST: off by default, her switch alone; while on,
 # the page carries her direction as events, never raw
@@ -749,6 +771,7 @@ h2 {
 .tlabel.tag { text-anchor: start; font-size: 10.5px; fill: var(--muted); }
 .tlabel.deskname { font-size: 13px; font-weight: 600; }
 .tlabel.deskitem { text-anchor: middle; font-size: 10.5px; fill: var(--muted); }
+.tlabel.doorlabel { font-size: 11px; font-weight: 600; letter-spacing: .04em; fill: var(--ink); opacity: .85; }
 .cimark circle.markdot { stroke: var(--paper); stroke-width: 1.5; }
 .cimark.ci-green circle.markdot { fill: var(--move); }
 .cimark.ci-red circle.markdot { fill: var(--blocked); }
@@ -1244,7 +1267,8 @@ function fold(events) {
     if (!workers.has(key)) {
       const w = { key, desk: deskName, name: workerName, items: [],
         direct: [], last: null, shade: 0, lifecycles: new Map(),
-        open: false, openItem: null, statedPhase: "" };
+        open: false, openItem: null, statedPhase: "",
+        statedDoor: "" };
       workers.set(key, w);
       deskOf(deskName).workers.push(w);
     }
@@ -1362,11 +1386,20 @@ function fold(events) {
           // phase (#1079): the newest statement on the
           // lifecycle stands; a movement that states none
           // displaces nothing — silence is not a phase.
+          // A movement may likewise state the worker's door
+          // (#1157): the dispatch batch its desk dispatched
+          // it in, under the same rule — the newest statement
+          // on the lifecycle stands, and silence is not a
+          // door. The envelope refuses a name outside the
+          // door grammar at every entry, so the fold carries
+          // what stands, as it does the phase.
           w.lifecycles.set(lk, { last: n, at: tsMs(e.occurred_at),
             startedAt: n === "worker started" ? tsMs(e.occurred_at)
               : (prev ? prev.startedAt : null),
             phase: PHASES.indexOf(e.phase) >= 0 ? e.phase
-              : (prev ? prev.phase : "") });
+              : (prev ? prev.phase : ""),
+            door: e.door ? String(e.door)
+              : (prev ? prev.door : "") });
         }
       }
     }
@@ -1387,7 +1420,7 @@ function fold(events) {
   // counted, listed, or drawn: it dissolved into the work it
   // did, which the items carry.
   for (const w of workers.values()) {
-    let openItem = null, openAt = -1, phaseAt = -1;
+    let openItem = null, openAt = -1, phaseAt = -1, doorAt = -1;
     for (const [lk, lc] of w.lifecycles) {
       if (lc.last !== "worker started") continue;
       w.open = true;
@@ -1397,6 +1430,17 @@ function fold(events) {
       if (lc.phase && lc.at >= phaseAt) {
         phaseAt = lc.at;
         w.statedPhase = lc.phase;
+      }
+      // The worker's standing door (#1162), in the phase's
+      // own form: the newest door statement standing on an
+      // open lifecycle. A door on a closed lifecycle is
+      // history, and a worker standing in more than one
+      // batch at once stands under the batch its newest
+      // open lifecycle names — the newest-statement rule
+      // the phase read uses (docs/signal.md).
+      if (lc.door && lc.at >= doorAt) {
+        doorAt = lc.at;
+        w.statedDoor = lc.door;
       }
       const it = items.get(lk) || null;
       if (it && tsMs(it.latest.occurred_at) >= openAt) {
@@ -1534,6 +1578,19 @@ function workerPhase(w, items) {
     }
   }
   return { phase: "gather", source: "derived" };
+}
+
+// A standing worker's door (#1162): the dispatch batch its
+// desk stated on its open lifecycle, carried verbatim —
+// the dispatcher's own statement, never derived and never
+// inferred: a worker whose desk named no batch carries
+// none, and stands ungrouped in its desk's column. A
+// worker that is not standing (its work settled) carries
+// no door either: the read returns "" and the column
+// stands it ungrouped for its one settle render — a
+// placement, not a claim, as with the phase's middle band.
+function workerDoor(w) {
+  return w.open ? (w.statedDoor || "") : "";
 }
 
 // An item's standing state: its latest work-state event's
@@ -2217,21 +2274,48 @@ function buildTree(folded, deskItems, settlingKeys) {
   byId.set(root.id, root);
   function visibleWorkers(d) {
     if (depthLevel < 3) return [];
-    // A worker's place in its desk's column reads its phase
-    // (#1079): the bands stand in the loop's order — Gather
-    // nearest the desk, Prove farthest — and within a band
-    // the standing order (start, then id) holds, so a place
-    // still derives from identity, never from arrival. The
+    // A worker's place in its desk's column reads its door
+    // first, then its phase (#1162, composing #1079): the
+    // door bands stand in the order the desk dispatched
+    // them — a door's place derives from its earliest
+    // standing worker's standing order (start, then id),
+    // its name breaking a tie — the phase bands stand in
+    // the loop's order within a door (Gather nearest the
+    // desk, Prove farthest), the standing order holds
+    // within a phase, and workers carrying no door stand
+    // ungrouped after the named doors. A place still
+    // derives from identity, never from arrival. The
     // layout's slot walk reads the same bands (layoutTree).
     const phases = new Map();
     const bandOf = w => {
       const p = phases.get(w.key);
       return p ? PHASE_BAND[p.phase] : PHASE_BAND.implement;
     };
-    return d.workers
+    const standing = d.workers
       .filter(w => w.open || settlingKeys.has(w.key))
-      .map(w => { phases.set(w.key, workerPhase(w, folded.items)); return w; })
-      .sort((a, b) => (bandOf(a) - bandOf(b)) || startThenId(a, b))
+      .map(w => { phases.set(w.key, workerPhase(w, folded.items)); return w; });
+    const doorFirstStart = new Map();
+    for (const w of standing) {
+      const door = workerDoor(w);
+      if (!door) continue;
+      const s = workerSortStart(w);
+      if (!doorFirstStart.has(door) || s < doorFirstStart.get(door)) {
+        doorFirstStart.set(door, s);
+      }
+    }
+    const doorOrder = [...doorFirstStart.keys()].sort((a, b) => {
+      const sa = doorFirstStart.get(a), sb = doorFirstStart.get(b);
+      if (sa !== sb) return sa - sb;
+      return a < b ? -1 : a > b ? 1 : 0;
+    });
+    const doorRank = new Map(doorOrder.map((door, i) => [door, i]));
+    const rankOf = w => {
+      const door = workerDoor(w);
+      return door ? doorRank.get(door) : doorOrder.length;
+    };
+    return standing
+      .sort((a, b) => (rankOf(a) - rankOf(b)) ||
+        (bandOf(a) - bandOf(b)) || startThenId(a, b))
       .map(w => {
         const face = workerFace(w);
         const tag = workerTag(w);
@@ -2245,6 +2329,8 @@ function buildTree(folded, deskItems, settlingKeys) {
           prs: workerPrs(w, folded.items),
           phase: ph ? ph.phase : "",
           phaseSource: ph ? ph.source : "",
+          door: workerDoor(w),
+          doorRank: rankOf(w),
           w, desk: d,
           settling: settlingKeys.has(w.key) && !w.open,
           children: [] };
@@ -2355,6 +2441,13 @@ const SLOT_W = 104, TOP_PAD = 30,
 const ROOT_DROP = 92, DESK_DROP = 100, ROW_PITCH = 46,
   GPU_DROP = 88, GPU_TENANT_DROP = 66, GPU_ROW_PITCH = 62,
   COL_PAD = 10;
+// A door band's label stands in layout room of its own at
+// the band's head (#1162): the drop into a band's first
+// standing worker grows by this much, and the label stands
+// in the room it makes. The room is layout, not drawing —
+// it stands at every scale, and only the label's text
+// thins in the fit's order (detailFor).
+const DOOR_LABEL_DROP = 18;
 // The layout is d3-hierarchy's tidy tree — the established
 // library, vendored and pinned in-tree (tools/vendor/
 // d3-hierarchy-3.0.1.min.js, inlined by the generator; no CDN,
@@ -2428,17 +2521,25 @@ function layoutTree(root) {
   // new place. Memory of a worker the tree no longer carries
   // is pruned, so its slot frees for a later joiner.
   //
-  // The chain is fed the slots banded by phase (#1079): a
-  // worker's distance from its desk reads its GUIP phase, so
-  // the column stands in the loop's order — Gather nearest
-  // the desk, Prove farthest — and the slots order the
-  // workers within each band, which is where their stability
-  // now lives: a worker's place moves when its phase does,
-  // and that movement means the step it crossed; within a
-  // band nothing re-deals. An empty slot stands in the band
+  // The chain is fed the slots banded by door, then phase
+  // (#1162, composing #1079): a worker's distance from its
+  // desk reads its door first — the dispatch structure's
+  // bands, in the order the desk dispatched them — and its
+  // GUIP phase within the door's band, so the column stands
+  // in the loop's order inside each door — Gather nearest
+  // the desk, Prove farthest — the slots order the workers
+  // within a phase, and workers carrying no door stand
+  // ungrouped after the named doors. That composition is
+  // where their stability now lives: a worker's place moves
+  // when its door or its phase does, and that movement
+  // means the line or the step it crossed; within a band
+  // nothing re-deals. An empty slot stands in the band
   // of the standing worker above it (or below it, where none
   // stands above), so a gap widens its own band's stretch
-  // and no other.
+  // and no other. The first standing worker of a named
+  // door's band carries the band's label (doorHead): the
+  // label stands in layout room of its own at the band's
+  // head (chainDrop), drawn by that worker's group.
   const presentIds = new Set();
   (function collect(n) {
     if (n.kind === "worker") presentIds.add(n.id);
@@ -2465,8 +2566,15 @@ function layoutTree(root) {
       const bySlot = new Map(
         workers.map(w => [slotMemory.get(w.id), w]));
       const maxSlot = Math.max(...bySlot.keys());
-      const bandOfNode = nd => PHASE_BAND[nd.phase] !== undefined
-        ? PHASE_BAND[nd.phase] : PHASE_BAND.implement;
+      // The band is composite (#1162): the door's rank
+      // within its desk, dealt in eights over the phase
+      // band, so a door's whole band stands together and
+      // the phases order inside it; the ungrouped rank
+      // (buildTree's count of the named doors) stands the
+      // door-less after them.
+      const bandOfNode = nd => (nd.doorRank || 0) * 8 +
+        (PHASE_BAND[nd.phase] !== undefined
+          ? PHASE_BAND[nd.phase] : PHASE_BAND.implement);
       const entries = [];
       for (let s = 0; s <= maxSlot; s++) {
         const nd = bySlot.get(s);
@@ -2489,6 +2597,20 @@ function layoutTree(root) {
       // The band sort is stable: within a band the entries
       // stand in slot order, exactly as the slots state.
       entries.sort((a, b) => a.band - b.band);
+      // The band's label rides its first standing worker
+      // (#1162): the first node of each named door's band
+      // is marked its head, and chainDrop gives the place
+      // the label's room. An emptied band — slots standing,
+      // no worker — draws no label: the label names
+      // standing work, and the gap is the column's, as an
+      // empty slot is.
+      let prevDoor = null;
+      for (const en of entries) {
+        if (!en.node) continue;
+        const door = en.node.door || "";
+        if (door && door !== prevDoor) en.node.doorHead = true;
+        prevDoor = door;
+      }
       const seq = entries.map(en => en.node ||
         { placeholder: true, kind: "slot", children: [] });
       let placed = false;
@@ -2628,21 +2750,44 @@ function layoutTree(root) {
 // desk's name and face lines, a wrapped label — sets
 // the room, and a plain worker's pitch is the tightest.
 function chainDrop(p, c) {
-  if (p.kind === "root") return ROOT_DROP;
-  if (p.kind === "desk") return DESK_DROP;
-  if (p.kind === "gpu") return GPU_DROP;
-  if (p.kind === "gpu-tenant" || p.kind === "gpu-held" ||
-      p.kind === "gpu-rest") return GPU_TENANT_DROP;
-  if (p.kind === "gpu-staged") return GPU_ROW_PITCH;
-  return ROW_PITCH;
+  let drop;
+  if (p.kind === "root") drop = ROOT_DROP;
+  else if (p.kind === "desk") drop = DESK_DROP;
+  else if (p.kind === "gpu") drop = GPU_DROP;
+  else if (p.kind === "gpu-tenant" || p.kind === "gpu-held" ||
+      p.kind === "gpu-rest") drop = GPU_TENANT_DROP;
+  else if (p.kind === "gpu-staged") drop = GPU_ROW_PITCH;
+  else drop = ROW_PITCH;
+  if (c.doorHead) drop += DOOR_LABEL_DROP;
+  return drop;
 }
 // How far a node's drawing reaches left and right of its
 // place, and below it — the layout's extent is computed from
 // these, per kind, from the same forms nodeGroup draws.
+// A door band's label (#1162): the door's name, wrapped to
+// the column's measure — the same lines nodeGroup draws at
+// the band's head, so the extents below and the drawing
+// read one form. A band head's label is centred over its
+// column like a desk's name, and its half-width counts in
+// the node's extent like a desk's does (deskHalf), so the
+// columns separate for it and the fit never clips it.
+const DOOR_LABEL_CHARS = 20;
+function doorLabelLines(n) {
+  return n.doorHead && n.door
+    ? wrapLabel(n.door, DOOR_LABEL_CHARS) : [];
+}
+function doorLabelHalf(n) {
+  let half = 0;
+  for (const ln of doorLabelLines(n)) {
+    half = Math.max(half, ln.length * 3.1);
+  }
+  return half;
+}
 function leftExt(n) {
   if (n.kind === "desk") return deskHalf(n);
   if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
       n.kind === "gpu-rest" || n.kind === "gpu-held") return 62;
+  if (n.kind === "worker") return Math.max(21, doorLabelHalf(n));
   return 21;
 }
 function rightExt(n) {
@@ -2651,7 +2796,8 @@ function rightExt(n) {
     return 23 + (n.label ? n.label.length * 7.4 : 0);
   }
   if (n.kind === "worker") {
-    return 19 + Math.min((n.tagText || "").length, 22) * 5.8;
+    return Math.max(19 + Math.min((n.tagText || "").length, 22) * 5.8,
+      doorLabelHalf(n));
   }
   if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
       n.kind === "gpu-rest" || n.kind === "gpu-held") return 62;
@@ -2697,7 +2843,7 @@ function bottomExt(n) {
 const FIT_AREA_MIN = 240, FIT_FLOOR = 0.3;
 let treeFit = { s: 1, tx: 0, ty: 0 };
 let fitDetail = { deskItems: true, gpuSecondLine: true, tagChars: 22,
-  phaseMotion: true };
+  phaseMotion: true, doorLabels: true };
 function treeArea() {
   const box = document.getElementById("tree");
   const head = document.querySelector(".sig-head");
@@ -2720,19 +2866,23 @@ function computeFit(w, h, aw, ah) {
 // What thins as the fit deepens, in order (the floor's
 // stated order): first the prose-like extras — a desk's face
 // lines and the GPU labels' second line, the longest text on
-// the tree, at 0.62 — then the fallback name tags' length
-// at 0.45, and with them the working motion's per-phase
-// character (#1079): past 0.45 every working halo breathes
-// the one standing motion, the phase's own rate and depth
-// being prose-like detail of the same kind. A desk's and
-// the root's names, the workers' number tags, and the PR/CI
-// discs stand at every scale: they are the tree's identity
-// and state, the glanceable core, and are never the trade.
-// All of it stands whole in the flyout at any scale.
+// the tree, at 0.62 — and with them the door bands' labels
+// (#1162), text of the same kind standing over the columns;
+// the banding itself is a place, not text, and never thins.
+// Then the fallback name tags' length at 0.45, and with them
+// the working motion's per-phase character (#1079): past
+// 0.45 every working halo breathes the one standing motion,
+// the phase's own rate and depth being prose-like detail of
+// the same kind. A desk's and the root's names, the workers'
+// number tags, and the PR/CI discs stand at every scale:
+// they are the tree's identity and state, the glanceable
+// core, and are never the trade. All of it stands whole in
+// the flyout at any scale.
 function detailFor(s) {
   return {
     deskItems: s >= 0.62,
     gpuSecondLine: s >= 0.62,
+    doorLabels: s >= 0.62,
     tagChars: s >= 0.45 ? 22 : 10,
     phaseMotion: s >= 0.45
   };
@@ -2824,7 +2974,8 @@ function nodeGroup(n) {
   // under a deep fit (detailFor's phaseMotion) every working
   // halo breathes the one standing motion again. The node
   // carries its phase and the read's kind as data attributes
-  // — the same facts its flyout names in plain words.
+  // — the same facts its flyout names in plain words — and
+  // its door likewise (#1162), where its desk stated one.
   const working = n.kind === "worker" && n.w.open &&
     st.cls === "move";
   const phaseCls = working && n.phase && fitDetail.phaseMotion
@@ -2837,6 +2988,9 @@ function nodeGroup(n) {
   if (n.kind === "worker" && n.phase) {
     g.setAttribute("data-phase", n.phase);
     g.setAttribute("data-phase-source", n.phaseSource || "");
+  }
+  if (n.kind === "worker" && n.door) {
+    g.setAttribute("data-door", n.door);
   }
   const title = svgEl("title", {});
   title.textContent = n.label;
@@ -2903,6 +3057,23 @@ function nodeGroup(n) {
   }
   g.appendChild(shape);
   if (n.kind === "worker") {
+    // A door band's label (#1162): the band's first standing
+    // worker carries its door's name over the column, in
+    // the room chainDrop made at the band's head — the
+    // dispatch structure's line drawn visible, the name in
+    // plain words as the dispatching desk stated it. The
+    // label is text, and thins with the desk face lines in
+    // the fit's order (detailFor's doorLabels); the banding
+    // it names is a place, and stands at every scale.
+    if (fitDetail.doorLabels) {
+      const lines = doorLabelLines(n);
+      lines.forEach((ln, i) => {
+        const t = svgEl("text", { "class": "tlabel doorlabel",
+          x: n.x, y: n.y - 24 - (lines.length - 1 - i) * 13 });
+        t.textContent = ln;
+        g.appendChild(t);
+      });
+    }
     // A worker's standing tag (#951, the Author's direction
     // of 2026-12-17): the little "#NNNN" beside the node —
     // the issue number only, the desk's colour carrying the
@@ -3448,6 +3619,17 @@ function workerPanelBody(n, now) {
           ? " — stated by the worker"
           : " — the page's read of its standing work")));
     }
+  }
+  // The worker's door (#1162), where its desk stated one:
+  // the batch it was dispatched in, in plain words — the
+  // dispatching desk's own statement, as the stated phase
+  // is the worker's. A worker whose desk named no batch
+  // has no line here: the absence is the record's, stated
+  // by there being nothing to state.
+  const door = workerDoor(w);
+  if (door) {
+    box.appendChild(el("p", "counts",
+      "Door: " + door + " — stated by the dispatching desk"));
   }
   if (face.line) box.appendChild(el("span", "vline", face.line));
   if (face.activity) {
