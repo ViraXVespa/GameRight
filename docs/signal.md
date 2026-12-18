@@ -44,13 +44,13 @@ act and never written by anyone else on the worker's behalf. The envelope
 holds the words verbatim and refuses a line over the limit
 rather than trimming it. Where no line was authored, the served
 item may carry one **extracted** from the source text the event
-denominates — a heading or bold lead the source wrote, or the
+states — a heading or bold lead the source wrote, or the
 human-written title its opening movement carries, in each case
 its first sentence cut at a clause boundary — and the served
 item names the line's provenance (`line_source`: `authored` or
 `extracted`) beside it, so a fallback line is never dressed up
 as an authored one. The adapters' manufactured labels (a
-comment-by line, a claim record, a CI rollup) denominate no
+comment-by line, a claim record, a CI rollup) state no
 source text and yield no line: extraction preserves the
 source's own words, and a label was never written for a viewer.
 No model stands anywhere in that path; a source that cannot
@@ -60,7 +60,7 @@ An event may likewise carry a worker's **work label** (the
 `label` field): the worker's own words for the work in its
 hands, riding its `worker.started` emission (the script
 reader derives it from the worker's own task brief). The
-board denominates a worker's name from the label where one
+board states a worker's name from the label where one
 stands — the raw session identifier in the `worker` field is
 for joins in the feed, never for a viewer's eye.
 
@@ -141,7 +141,7 @@ deep fit, in the fit's own order.
   fires when a pool's open worker set stands below its
   standing order while buildable work stands unstaffed. Their
   episode arithmetic is one **sustained-condition primitive**:
-  a condition denominated with a hold fires once per episode,
+  a condition stated with a hold fires once per episode,
   at the first read where the condition has stood continuously
   for the hold, carrying that read's evidence, and then
   latches until the condition clears. The primitive owns only
@@ -160,7 +160,7 @@ deep fit, in the fit's own order.
   **flag set** is the judgment residue, posted on the face for
   the desk's cure: a `blocked` label with no link and no bar
   named, a spent link whose face's stated bar has moved on,
-  and a filing carrying no triage state past a denominated
+  and a filing carrying no triage state past a stated
   grace window (24 hours by default). Computing and applying
   are separate acts; without `--apply` the run only reports,
   and a flag is never re-posted while the state it was

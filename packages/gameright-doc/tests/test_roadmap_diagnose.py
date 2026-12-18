@@ -1,7 +1,7 @@
 """`gameright doc roadmap diagnose` (issue #726): the
 staleness protocol the retired read-roadmap-staleness skill
 carried as prose, performed as machinery — the check under
-both judges, each surface's freshness denominated on the
+both judges, each surface's freshness stated on the
 sitting judge's own basis, its cause named, its remedy, and
 the stored-vs-derived divergence with its sync remedy.
 Since #733 a surface behind its source is a regeneration
@@ -303,7 +303,7 @@ class DiagnoseTests(DiagnoseCase):
 # #757: the disagreement report names two classes distinctly —
 # the board-moved divergence (a lag, the sync bridge its
 # remedy, the diagnosis's one freshness-side failure) and the
-# denominated divergence (a standing lead on named evidence,
+# stated divergence (a standing lead on named evidence,
 # never a verdict input).
 AHEAD_SOURCE = """\
 milestones:
@@ -343,7 +343,7 @@ items:
 
 def ahead_gh():
     """AHEAD_SOURCE's board: both issues open — the
-    denominated item stands ahead on its mark, the unmarked
+    stated item stands ahead on its mark, the unmarked
     twin diverges the board-moved way."""
     return FakeGh(
         labelled={"milestone:M1": []},
@@ -386,19 +386,19 @@ class DerivedDiagnoseTests(DiagnoseCase):
             "derived 'planned'",
             joined,
         )
-        # The denominated item stands in its own section,
+        # The stated item stands in its own section,
         # with its evidence printed — and never in the
         # divergence's.
         self.assertIn(
-            "denominated divergence — 1 item(s) stand ahead "
-            "of the board on their denomination (standing, "
+            "stated divergence — 1 item(s) stand ahead "
+            "of the board on their stated evidence (standing, "
             "named, not a defect):",
             joined,
         )
         self.assertIn(
             "- item programme-piece: stored 'in-progress' "
             "stands ahead of the board's derived 'planned' "
-            "on its denomination: two of the three batches "
+            "on its stated evidence: two of the three batches "
             "stand landed; the issue closes when the last "
             "batch lands",
             joined,
@@ -418,14 +418,14 @@ class DerivedDiagnoseTests(DiagnoseCase):
         self.assertEqual(found.fields["derived"], 1)
         joined = "\n".join(found.lines)
         self.assertIn(
-            "diagnosis: denominated divergence — 1 item(s) "
-            "stand ahead of the board on their denomination "
+            "diagnosis: stated divergence — 1 item(s) "
+            "stand ahead of the board on their stated evidence "
             "(standing, named, not a defect)",
             joined,
         )
         self.assertNotIn("the board has moved past", joined)
         # No remedy this command performs is owed for a
-        # denominated state: --fix applies nothing and the
+        # stated state: --fix applies nothing and the
         # stored status stands.
         fixed = self.run_board("diagnose", fix=True)
         self.assertEqual(fixed.status, "PASS")

@@ -437,7 +437,7 @@ they are written and judged where they are read. This
 repo's own tree declares no components yet: the published
 judge predates the tier and cannot read a baseline carrying
 its records, so adoption waits for the release that carries
-the build — the sequencing the denominated roadmap states
+the build — the sequencing the stated roadmap states
 (issue #757) set for surfaces like this one.
 
 The whole re-save operation also stands as one command
@@ -554,7 +554,7 @@ check, or an empty entry, keeps its default. Each entry takes:
   the change set carries, the trigger — built-in or `when` —
   no longer deciding. `enabled: false` still stands it down,
   and gd-load still needs the umbrella's `--gates` switch on
-  top: `always` is a selection denomination, not the
+  top: `always` is a selection stated form, not the
   operator's say-so for a runtime gate. The run's face names
   the always-run checks it selected.
 - `when: [patterns]` — replaces the check's built-in trigger with
@@ -671,7 +671,7 @@ adopting tree runs the umbrella under a declared ruleset
 from its first day.
 
 Beside the classes, every verdict line carries its owning
-door where the tree's routes denominate one (issue #1008):
+door where the tree's routes state one (issue #1008):
 `check load-graph: FAIL (claim, drift, door: prove)`,
 `check file-cap: PASS (door: prove)`. The door is the one
 the row→door join in `design/routes.yaml` names — a door's
@@ -684,7 +684,7 @@ in the ruleset, and it is independent of the classes: it
 rides PASS and INFO lines as well as FAIL, ruleset or no
 ruleset. A verdict whose row the join does not govern — no
 routes file, no join declared, a doorless or undecided row —
-carries no door: the owner is the tree's denomination, and
+carries no door: the owner is the tree's stated form, and
 an unstamped line says the tree has not made it, never a
 guessed door. A report (the triage report, a desk) routes a
 verdict from the line itself, without joining check →
@@ -753,10 +753,10 @@ gameright prove affected-tests [--root <tree>] [--base <ref> | --files <a,b,...>
 
 ## Caption correspondence: `gameright prove caption-correspondence`
 
-Exhaustive rendered-vs-denominated text equality over a built
+Exhaustive rendered-vs-stated text equality over a built
 artefact (issue #640). Where the checks above judge a tree,
 this one judges a *built surface*: every card the artefact's
-denominations name must be presented, exactly once, with
+card texts name must be presented, exactly once, with
 equal text — over the whole population, never a sample. The
 gap it closes is the sampled correspondence read: a defect
 whose shape is runs (86 blank cards in a row) is invisible to
@@ -765,7 +765,7 @@ pass late (234 of 384 presented cards blank at one stop of
 the theoviralogy Session 8 pair-15 screening).
 
 ```
-gameright prove caption-correspondence --artefact <file-or-dir> --denominations <file.json> [--card-attr data-card] [--population]
+gameright prove caption-correspondence --artefact <file-or-dir> --card-texts <file.json> [--card-attr data-card] [--population]
 ```
 
 - The artefact is one HTML file, or a directory whose
@@ -775,17 +775,17 @@ gameright prove caption-correspondence --artefact <file-or-dir> --denominations 
   rendered text — its subtree's text, script and style
   subtrees excluded, block boundaries read as word
   boundaries — is what the card presents.
-- The denominations file is JSON: a list of
+- The card-texts file is JSON: a list of
   `{"card": <id>, "text": <text>}` entries, the artefact's
-  own record of what each card is denominated to say.
+  own record of what each card is stated to say.
 - Equality is judged on the whitespace-collapsed form of
   both sides (rendering collapses whitespace; nothing else
   is normalized — case and punctuation are the text).
 - Every mismatch is reported with its card identity, in five
-  shapes: `blank` (denominated text non-empty, presented
+  shapes: `blank` (stated text non-empty, presented
   text empty), `mismatch` (both texts shown), `unpresented`
-  (denominated, never presented), `undenominated` (presented
-  with no denomination — judged only under `--population`,
+  (stated, never presented), `unstated` (presented
+  with no stated text — judged only under `--population`,
   which joins the presented cards to the population) and
   `duplicate` (an identity standing more than once on either
   side). Any mismatch fails the gate.
@@ -823,7 +823,7 @@ gameright prove triage --range origin/main...HEAD --root ~/path/to/game-repo
   change set's fix; no banking, regeneration, or ruleset
   edit answers it.
 - **Baseline banking** — a size check (file-cap,
-  docs-size, script-cap) whose ratchet moved, denominated
+  docs-size, script-cap) whose ratchet moved, stated
   by its rows: stale entries bank on a plain re-save
   through the owning check's own `--save-baseline`; new
   and grown debt is unbaselined — pay it down, or bank it
@@ -836,7 +836,7 @@ gameright prove triage --range origin/main...HEAD --root ~/path/to/game-repo
   hand edit and never a hand merge; on a branch, on the
   merged tree.
 - **Registry divergence** — the tree's generated catalog
-  denominates commands the running build's registry does
+  states commands the running build's registry does
   not carry: the running build lags the tree's registry,
   so its catalogs verdict cannot judge the change set.
   The remedy is the tree build's reproduction — its

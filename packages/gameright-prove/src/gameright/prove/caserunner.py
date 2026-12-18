@@ -13,7 +13,7 @@ a case covers selects the case beside its route) — and
 the always class, a case whose route carries the bare
 `*` pattern: it fires on every change set, the empty one
 included, because a pattern matching everything a change
-set could carry is a denomination, not a coincidence of
+set could carry is a stated form, not a coincidence of
 paths. Run order is
 declaration order with `exclusive` cases serialized last
 (the demo's Godot rule, generalized); per-case execution

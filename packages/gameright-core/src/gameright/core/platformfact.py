@@ -9,8 +9,8 @@ where the installed console script is ``gameright.exe`` —
 declared command lines were split by POSIX grammar only,
 and the generated CI named a Linux runner unconditionally.
 The Author's ruling (#945's census, #946): full Windows
-platform support, with the platform a denominated property
-of the product. This module is the denomination's one home:
+platform support, with the platform a stated property
+of the product. This module is the stated form's one home:
 every platform-shaped construction in the product reads
 its platform from here, so the spellings cannot drift.
 
@@ -27,7 +27,7 @@ same question:
   tree, kept in ``SETUP_NOTES.md`` as a machine-kept block
   between the ``gameright-platform`` markers, beside the
   scenario block (scenarioprofile.py is the form's home).
-  Generation-time denominations read it — the generated
+  Generation-time stated forms read it — the generated
   CI's runner above all: a tree declares the platform its
   CI serves, which is a fact about the tree, not about
   the machine that happens to generate the workflow. The
@@ -42,13 +42,13 @@ same question:
   the record existed (the CI generator's standing default
   is the Linux runner form).
 
-The denominated names are ``windows``, ``linux`` and
+The stated names are ``windows``, ``linux`` and
 ``macos``. Detection maps ``sys.platform`` onto them
 (``win32`` → windows, ``darwin`` → macos, a ``linux``
 prefix → linux); any other platform keeps its
 ``sys.platform`` value as its name — recorded verbatim,
 posix in its constructions, and refused in plain words by
-a consumer that must denominate it and has no form for it
+a consumer that must state it and has no form for it
 (the CI generator is the one such consumer).
 """
 from __future__ import annotations
@@ -67,17 +67,17 @@ WINDOWS = "windows"
 LINUX = "linux"
 MACOS = "macos"
 
-#: The platforms the product denominates. Detection can
+#: The platforms the product states. Detection can
 #: produce other names (an unmapped sys.platform stands
-#: verbatim); consumers that denominate per platform
+#: verbatim); consumers that state per platform
 #: refuse those in plain words rather than guessing.
 NAMED_PLATFORMS = (WINDOWS, LINUX, MACOS)
 
 
 def detect_platform() -> str:
-    """The running platform's denominated name, detected
+    """The running platform's stated name, detected
     live: ``windows``, ``linux`` or ``macos`` for the
-    platforms the product denominates, the raw
+    platforms the product states, the raw
     ``sys.platform`` value for any other."""
     raw = sys.platform
     if raw == "win32":
@@ -120,7 +120,7 @@ def parse_platform(text: str) -> str | None:
     None when the file carries no platform block. The raw
     value comes back as recorded: the block is a detected
     fact, not an authored vocabulary, so no value is
-    refused here — a consumer that must denominate the
+    refused here — a consumer that must state the
     platform refuses in its own words."""
     if MARK_START not in text or MARK_END not in text:
         return None
@@ -137,7 +137,7 @@ def render_block(name: str, recorded: str) -> str:
         "Kept by the tool, between these markers; the rest",
         "of this file is the project's. The platform this",
         "setup serves, as data: the generated CI's runner",
-        "denomination reads it (a tree declares the",
+        "stated form reads it (a tree declares the",
         "platform its CI serves; no block declares the",
         "generator's standing default). The starter",
         "recorded the platform it detected, at lay-down",
@@ -196,10 +196,10 @@ def recorded_platform(root: Path) -> str | None:
 
 
 class RunnerForm(NamedTuple):
-    """A platform's generated-CI runner denomination: the
+    """A platform's generated-CI runner form: the
     ``runs-on`` value its jobs stand on, and the shell its
-    ``run:`` steps are denominated in (None where the
-    runner's own default is the denominated shell — the
+    ``run:`` steps are stated in (None where the
+    runner's own default is the stated shell — the
     Linux form, whose generated scripts are bash and whose
     runner's default shell is bash)."""
 
@@ -208,7 +208,7 @@ class RunnerForm(NamedTuple):
 
 
 def runner_form(platform: str | None) -> RunnerForm:
-    """The CI runner denomination of a platform — the
+    """The CI runner form of a platform — the
     recorded one, or the running tree's when none is named
     (a tree with no platform block generates the Linux
     form, exactly as it did before the fact existed).
@@ -217,20 +217,20 @@ def runner_form(platform: str | None) -> RunnerForm:
     generation is a function of the tree, never of the
     machine that happens to generate it, so the running
     platform is never consulted here. Two forms stand
-    denominated: **linux** (and no recorded platform —
+    stated: **linux** (and no recorded platform —
     a tree with no block generates exactly what it
     generated before the fact existed) generates
     ``ubuntu-latest`` with the runner's default shell;
     **windows** generates ``windows-latest`` with its
-    jobs' ``run:`` steps denominated in bash — the
+    jobs' ``run:`` steps stated in bash — the
     generated scripts are bash on every platform, and
     the Windows runner carries bash (Git Bash), while
     its own default shell is not bash, so the
-    denomination is stated on the job rather than left
+    form is stated on the job rather than left
     to the default. Any other recorded platform has no
-    denominated runner form, and generation refuses it
+    stated runner form, and generation refuses it
     in plain words rather than generating a form nobody
-    denominated.
+    stated.
     """
     if platform is None or platform == LINUX:
         return RunnerForm("ubuntu-latest", None)
@@ -238,10 +238,10 @@ def runner_form(platform: str | None) -> RunnerForm:
         return RunnerForm("windows-latest", "bash")
     raise ValueError(
         f"the tree records the {platform} platform, and the CI "
-        "generator denominates a runner form for the linux "
+        "generator states a runner form for the linux "
         "and windows platforms only — a tree on another "
         "platform generates no CI until its platform's "
-        "runner form is denominated in "
+        "runner form is stated in "
         "gameright.core.platformfact (issue #946); record "
         "linux or windows in the platform block if this "
         "tree's CI is meant to run there"
@@ -251,7 +251,7 @@ def runner_form(platform: str | None) -> RunnerForm:
 def venv_program_dir(platform: str | None) -> str:
     """The directory a venv lays its programs under, for a
     recorded platform — the layout half of the runner
-    denomination (issue #1092). A venv created on Windows
+    stated form (issue #1092). A venv created on Windows
     lays its programs under ``Scripts`` (``Scripts\\python.exe``,
     ``Scripts\\gameright.exe``); a venv created on Linux —
     and a tree recording no platform, which generates the
@@ -259,8 +259,8 @@ def venv_program_dir(platform: str | None) -> str:
     same recorded platform :func:`runner_form` reads, so a
     generated script's venv invocation is a function of
     the tree, never of the machine that happens to
-    generate it. A platform with no denominated runner
-    form has no denominated venv layout either, and this
+    generate it. A platform with no stated runner
+    form has no stated venv layout either, and this
     refuses it in plain words rather than assuming one."""
     if platform is None or platform == LINUX:
         return "bin"
@@ -268,10 +268,10 @@ def venv_program_dir(platform: str | None) -> str:
         return "Scripts"
     raise ValueError(
         f"the tree records the {platform} platform, and the CI "
-        "generator denominates a venv layout for the linux "
+        "generator states a venv layout for the linux "
         "and windows platforms only — a tree on another "
         "platform generates no CI until its platform's "
-        "runner form is denominated in "
+        "runner form is stated in "
         "gameright.core.platformfact (issue #946); record "
         "linux or windows in the platform block if this "
         "tree's CI is meant to run there"
@@ -287,12 +287,12 @@ def split_command(command: str, platform: str | None = None) -> list[str]:
     and substrates' commands, the reviewer command), so a
     command is split the same way wherever it is read.
 
-    The grammars, each denominated:
+    The grammars, each stated:
 
     - **POSIX** (every non-Windows platform): ``shlex``
       in its POSIX mode — a quoted stretch is one
       argument, a backslash escapes the next character
-      anywhere. The #925 cure denominated this grammar;
+      anywhere. The #925 cure stated this grammar;
       it stands unchanged.
     - **Windows**: the argv grammar a Windows process
       receives — the CommandLineToArgvW / MSVC convention.
@@ -318,7 +318,7 @@ def split_command(command: str, platform: str | None = None) -> list[str]:
 
 def _split_windows(command: str) -> list[str]:
     """The Windows argv grammar (CommandLineToArgvW), as
-    denominated in split_command's record. No stdlib
+    stated in split_command's record. No stdlib
     splitter implements it (shlex is POSIX-only), so it
     stands here, small and whole."""
     args: list[str] = []

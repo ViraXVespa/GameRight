@@ -19,7 +19,7 @@ hourly. This command is the desk-side analogue of
 itself: the tool drafts, the desk writes.
 
 The coded form (the reads in statusdraftread, the
-denomination and the skeleton's text in
+stated form and the skeleton's text in
 statusdrafttext): the window's merges are enumerated
 from the board, each merge's final check state is
 read from the check-runs read for its head sha — the

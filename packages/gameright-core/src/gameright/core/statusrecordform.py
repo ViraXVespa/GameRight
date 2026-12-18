@@ -1,10 +1,10 @@
 """The record-append tool's format half (issue
 #1049): the configuration a record file's format is
-denominated in, the rendering of its templates, and
-the denominated byte form its files are read and
+stated in, the rendering of its templates, and
+the stated byte form its files are read and
 written in — LF line endings, stated on every write,
 a standing CRLF file refused rather than rewritten.
-The append mechanics and the denomination they
+The append mechanics and the stated form they
 stand under live in ``statusrecord.py``.
 """
 from __future__ import annotations
@@ -47,7 +47,7 @@ def _template(fmt: dict, key: str, default: str) -> str:
 
 
 def load_format(config_path: str) -> dict:
-    """The run's format: the config's denominations over the defaults."""
+    """The run's format: the config's stated forms over the defaults."""
     fmt: dict = {}
     if config_path:
         path = Path(config_path)
@@ -59,7 +59,7 @@ def load_format(config_path: str) -> dict:
         if unknown:
             raise Refusal(
                 "bad-config",
-                "the format config names keys the tool does not denominate: "
+                "the format config names keys the tool does not state: "
                 + ", ".join(unknown),
             )
         if "index_file" in fmt and "index_heading" in fmt:
@@ -127,7 +127,7 @@ def read_lines(path: Path) -> list[str] | None:
 
 
 def write_lines(path: Path, lines: list[str]) -> None:
-    """The denominated write form: LF endings, one final newline."""
+    """The stated write form: LF endings, one final newline."""
     try:
         path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     except OSError as exc:

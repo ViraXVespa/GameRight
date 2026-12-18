@@ -199,7 +199,7 @@ class BundledSkillsTests(unittest.TestCase):
     def test_run_a_census_carries_the_census_discipline(self):
         # Issue #753: the census act stands as a bundled
         # skill — the class defined from its record, every
-        # member read whole and denominated against the
+        # member read whole and stated against the
         # operation it governs, findings verified against
         # the live source before they file, absences proved
         # rather than inferred, one filing per finding.

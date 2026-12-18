@@ -339,7 +339,7 @@ class GitHubDeliveryTests(unittest.TestCase):
         self.assertNotIn("pr create", self.calls_text())
         self.assertEqual(self.cure_subject(tree), COMMIT_MESSAGE)
 
-    def test_a_failed_pr_create_fails_denominated(self):
+    def test_a_failed_pr_create_fails_stated(self):
         tree = self.github_tree()
         found = self.run_gh(tree, FAKE_GH_PR_CREATE="fail")
         self.assertEqual(found.status, "FAIL", found.lines)

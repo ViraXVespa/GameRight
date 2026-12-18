@@ -201,7 +201,7 @@ def prove_diff(
 
     The run discipline (issue #747, the borrowable core of
     Atlas ADE's test stage) stands over the whole
-    selection: a ruleset entry's `always` denomination
+    selection: a ruleset entry's `always` stated form
     puts its check in the tree's always-run set, beside
     the cases whose route is the always class; the code
     map reaches the cases covering the areas the change
@@ -361,13 +361,13 @@ def prove_diff(
     # entry disables its check outright, or replaces the built-in
     # trigger above with `when` path patterns matched against the
     # changed paths (fnmatch, * spans folders — the demo's rule).
-    # An entry's `always` denomination (issue #747) stands the
+    # An entry's `always` stated form (issue #747) stands the
     # check in the tree's always-run set: it runs on every change
     # set, the trigger — built-in or `when` — no longer deciding.
     # gd-load keeps its --gates switch on top of either trigger:
     # the flag is the operator's say-so for a runtime gate, not a
     # path condition, so a ruleset cannot switch it on by itself
-    # — nor can `always`, which is a selection denomination, not
+    # — nor can `always`, which is a selection stated form, not
     # the operator's say-so.
     def _selected(name: str, builtin: bool) -> bool:
         if rules is None:
@@ -615,7 +615,7 @@ def prove_diff(
         if always_names:
             lines.append(
                 f"always-run: {', '.join(always_names)} — the tree's "
-                "ruleset denominates these checks to run on every "
+                "ruleset states these checks to run on every "
                 "change set"
             )
     # The verdict lines carry their owning door (issue
@@ -624,7 +624,7 @@ def prove_diff(
     # check's implementing system and each case's covers, so a
     # report routes a verdict from the verdict's own fields.
     # A system or area the join does not govern stamps
-    # nothing — the owner is the tree's denomination, never
+    # nothing — the owner is the tree's stated form, never
     # a guess made here.
     join = routes_join(root)
     doors_by_check = check_doors(join)

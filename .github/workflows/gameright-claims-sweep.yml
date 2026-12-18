@@ -16,7 +16,7 @@
 # speech: the sweep's own state discipline makes a
 # second run read the first's state, never repeat it.
 # A tree with no external dispatcher gets the floor
-# alone, and denominates its own watch over the
+# alone, and states its own watch over the
 # sweep's last-run age, so the silence is itself
 # visible.
 #

@@ -16,15 +16,15 @@ an export. These tests pin the promises the page now makes:
   own served_at, and its stale banner fires at one minute — the
   lag the Author named as not helpful;
 - the envelope is the contract: ENVELOPE_FIELDS in the
-  generator denominates the §3.6 fields the endpoint serves and
+  generator states the §3.6 fields the endpoint serves and
   the page folds;
-- the fold is in the page: desks by their denominated colours,
+- the fold is in the page: desks by their stated colours,
   workers in shades of their desk's colour, the depth levels
   (Orchestrator / +Desks / +Workers), the monitors, the Author's
   empty state, waiting as its own section apart from moving,
   live resolution from GitHub at render with its source named,
   and times computed in the Author's timezone;
-- the tree is the page's main area (the Author's denomination,
+- the tree is the page's main area (the Author's stated form,
   2026-12-17): the root, the desks, and their workers laid out
   by the parentage the journal carries, the root's and the
   desks' names standing at their squares and a worker's text
@@ -40,7 +40,7 @@ an export. These tests pin the promises the page now makes:
   at once, recomputed at every render, so the tree never
   scrolls in either direction, and past the fit's
   legibility floor the tree's prose-like detail thins in
-  a denominated order rather than anything scrolling or a
+  a stated order rather than anything scrolling or a
   place moving (the fit is proven by a script, not an
   eyeball — tests/test_signaling_fit.py renders the page
   at 360x740 against a live-shaped set and asserts the
@@ -67,7 +67,7 @@ an export. These tests pin the promises the page now makes:
   stands still and no per-frame layout or paint of the node
   is asked for;
 - a worker's GUIP phase stands on the page (her direction,
-  #1079): the four steps denominated in the loop's order, a
+  #1079): the four steps stated in the loop's order, a
   stated phase folded from the lifecycle movements that
   carry one, a derived phase read coarsely from the standing
   work where none was stated — and the derivation never
@@ -127,7 +127,7 @@ an export. These tests pin the promises the page now makes:
   index), and the monitors stand as colour-differentiated
   widgets in a strip along the bottom with the legend's
   chips riding with it; the freshness lines compress to
-  one quiet line, and the denomination prose stands on the
+  one quiet line, and the stated form prose stands on the
   issue and the plan rather than the page;
 - the tree's hierarchy is d3-hierarchy's, vendored and pinned
   in-tree and inlined by the generator (no CDN); the places
@@ -135,7 +135,7 @@ an export. These tests pin the promises the page now makes:
   columns out and the page's pitch walk stacks each column
   — and the shapes, the motion, the fold, and the panels
   stay the page's own;
-- a worker's face denominates in human terms (#951): desk,
+- a worker's face states in human terms (#951): desk,
   work label, viewer line, current activity — the raw session
   identifier never stands as a name, and no fold vocabulary
   (emission, item, fold) renders on the surface;
@@ -357,7 +357,7 @@ class SignalingPageTests(unittest.TestCase):
         # widget from the envelope's viewers field — the
         # endpoint's count of pollers inside the last minute —
         # and only when the field stands, so an endpoint that
-        # does not denominate it shows no fabricated audience.
+        # does not state it shows no fabricated audience.
         page = self._page()
         self.assertIn("feed.viewers", page)
         self.assertIn('widget("Viewers", feed.viewers', page)
@@ -384,7 +384,7 @@ class SignalingPageTests(unittest.TestCase):
         self.assertNotIn("e.refs[0]", page)
 
     def test_desk_state_folds_all_three_movement_kinds(self):
-        # #951's denomination: a desk's in-hand state folds from
+        # #951's stated form: a desk's in-hand state folds from
         # the lifecycles its workers emit, the queue jobs it owns
         # (desk-stamped, or resolved through the job's issue),
         # and its repos' GitHub movement, resolved through the
@@ -398,7 +398,7 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("ownItems", page)
 
     def test_the_tree_is_the_main_area_with_a_panel(self):
-        # The Author's denomination (2026-12-17): the tree
+        # The Author's stated form (2026-12-17): the tree
         # replaces the card view as the main area; every node
         # wears its name in first paint (her correction of the
         # same day — the first tree wore none, and shrank past
@@ -470,7 +470,7 @@ class SignalingPageTests(unittest.TestCase):
     def test_the_guip_phase_step_stands_on_the_page(self):
         # Her direction (#1079, 2026-12-17): "we should have
         # them signal their GUIP state and we can give them
-        # different working animations." The page denominates
+        # different working animations." The page states
         # the four steps in the loop's own order, the fold
         # carries a stated phase from the lifecycle movements
         # that carry one (a movement stating none displaces
@@ -562,7 +562,7 @@ class SignalingPageTests(unittest.TestCase):
             page)
 
     def test_workers_stand_only_while_their_work_is_in_hand(self):
-        # The corrected count denomination (#951): a worker is
+        # The corrected count stated form (#951): a worker is
         # on the page only while a started lifecycle stands
         # unmatched by its finished, or its queue job stands
         # open; a finish first observed shows the settled core
@@ -648,7 +648,7 @@ class SignalingPageTests(unittest.TestCase):
         # signals themselves, in words; then the tree; then
         # Waiting above Landed in the last hour; the strip
         # along the bottom. The title stack is one small
-        # line, and the denomination prose stands on the
+        # line, and the stated form prose stands on the
         # issue and the plan, not on the page.
         page = self._page()
         self.assertIn('class="titleline"', page)
@@ -684,7 +684,7 @@ class SignalingPageTests(unittest.TestCase):
         # holds nothing to scroll, in either direction, at
         # any density; the fit is a view transform over the
         # layout, never a re-layout, and past its legibility
-        # floor what thins is denominated in the page
+        # floor what thins is stated in the page
         # (detailFor), never a place. The rendering grammar,
         # the fold, and the flyouts stay the page's own.
         page = self._page()
@@ -772,7 +772,7 @@ class SignalingPageTests(unittest.TestCase):
         # the worker receives an update, and it is shown as it
         # travels to its recipient, entering from its source
         # along the path between the nodes' places. The
-        # denomination stands in the page: the travel's
+        # stated form stands in the page: the travel's
         # duration, the hold, the fade, a second update
         # replacing the text and restarting the hold, and the
         # stilled form (no travel; the text appears at the

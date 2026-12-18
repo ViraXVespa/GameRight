@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 188 commands · sha256: ce81338b61a21c162372ee40e11812f8db3b06674b6a0bd6a839c19d8bece299
+Producer: gameright 0.3.4 · registry: 188 commands · sha256: 610fff21c68cee240fd1d334e67586c92589b5dca60c464e896f6d7f654d3e1e
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -190,14 +190,14 @@ Arguments:
 
 ### `gameright prove caption-correspondence`
 
-Exhaustive rendered-vs-denominated text equality over a built artefact (issue #640): every card the denominations file names must be presented exactly once in the artefact (an HTML file, or a directory whose .html files are all read) with equal text — a card is an element carrying the card attribute (--card-attr, default data-card), its rendered text its subtree's text — and every mismatch is reported with its card identity (blank, mismatch, unpresented, duplicate). With --population the artefact's presented cards join the population, so a presented card with no denomination is a mismatch too: the shipping-gate mode a build pipeline runs before a review pass. Equality is judged on the whitespace-collapsed form of both sides; a run examining no cards is INFO, never a vacuous pass.
+Exhaustive rendered-vs-stated text equality over a built artefact (issue #640): every card the stated forms file names must be presented exactly once in the artefact (an HTML file, or a directory whose .html files are all read) with equal text — a card is an element carrying the card attribute (--card-attr, default data-card), its rendered text its subtree's text — and every mismatch is reported with its card identity (blank, mismatch, unpresented, duplicate). With --population the artefact's presented cards join the population, so a presented card with no stated form is a mismatch too: the shipping-gate mode a build pipeline runs before a review pass. Equality is judged on the whitespace-collapsed form of both sides; a run examining no cards is INFO, never a vacuous pass.
 
 Arguments:
 
 - `--artefact` (option, str, required) — The built artefact: one HTML file, or a directory whose .html files are all read.
-- `--card-texts` (option, str, required) — JSON file: a list of {"card": <id>, "text": <text>} entries — the artefact's own record of what each card is denominated to say.
+- `--card-texts` (option, str, required) — JSON file: a list of {"card": <id>, "text": <text>} entries — the artefact's own record of what each card is stated to say.
 - `--card-attr` (option, str, default data-card) — The attribute carrying a card's identity in the artefact (default data-card).
-- `--population` (flag) — Judge the whole population: presented cards with no denomination are mismatches too.
+- `--population` (flag) — Judge the whole population: presented cards with no stated form are mismatches too.
 
 ### `gameright prove cases`
 
@@ -433,7 +433,7 @@ Arguments:
 
 ### `gameright prove triage`
 
-Speciate a red prove umbrella (issue #728): run the umbrella the way the failure arrived, read each failing check's own lines, and name every failure's species over the closed four — real defect (the check names something the change set itself broke; a failed case likewise), baseline banking (a size check's ratchet moved: stale entries bank on a plain re-save through the owning check's --save-baseline, new and grown debt is unbaselined and banks only as a deliberate raise with --allow-raise/--raise-issue recorded), a stale generated surface (regenerate with the owning command, never hand-edit), or registry divergence (the tree's generated catalog denominates commands this build's registry does not carry, so this build lags the tree's registry and its verdict cannot judge the change set — the tree build's verdict judges). A failure no tell names is reported indeterminate with its lines carried and no remedy invented. Triage performs no remedy: it names the species and the remedy each prescribes, and the close-out is a whole-umbrella re-run.
+Speciate a red prove umbrella (issue #728): run the umbrella the way the failure arrived, read each failing check's own lines, and name every failure's species over the closed four — real defect (the check names something the change set itself broke; a failed case likewise), baseline banking (a size check's ratchet moved: stale entries bank on a plain re-save through the owning check's --save-baseline, new and grown debt is unbaselined and banks only as a deliberate raise with --allow-raise/--raise-issue recorded), a stale generated surface (regenerate with the owning command, never hand-edit), or registry divergence (the tree's generated catalog states commands this build's registry does not carry, so this build lags the tree's registry and its verdict cannot judge the change set — the tree build's verdict judges). A failure no tell names is reported indeterminate with its lines carried and no remedy invented. Triage performs no remedy: it names the species and the remedy each prescribes, and the close-out is a whole-umbrella re-run.
 
 Arguments:
 
@@ -1178,7 +1178,7 @@ Arguments:
 
 ### `gameright doc mcp-providers`
 
-Declared MCP providers (issue #998): the MCP servers toolsets declare as command providers in their bundled data/mcp-providers.toml. list (the default) prints every declaration with its denominated tools and recorded refusals; enumerate speaks the MCP handshake to each declared server and writes what it declares into the declaration file's machine-kept tail — the re-declaration act; check re-reads each server's live tool list against the record and names every difference (drift, an unreachable provider, a provider never enumerated). A server no toolset declares is refused by name on every act: undeclared servers are not enumerated, checked, or served.
+Declared MCP providers (issue #998): the MCP servers toolsets declare as command providers in their bundled data/mcp-providers.toml. list (the default) prints every declaration with its stated tools and recorded refusals; enumerate speaks the MCP handshake to each declared server and writes what it declares into the declaration file's machine-kept tail — the re-declaration act; check re-reads each server's live tool list against the record and names every difference (drift, an unreachable provider, a provider never enumerated). A server no toolset declares is refused by name on every act: undeclared servers are not enumerated, checked, or served.
 
 Arguments:
 
@@ -1251,7 +1251,7 @@ The design/roadmap.yaml single source of truth: init, pillar, milestone, add, se
 
 Arguments:
 
-- `action` (positional, str) — What to do: scaffold the source (init; --mode picks the roadmap's shape), add a group (pillar/milestone) or item (add; no group flag lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render; a render that publishes derived states diverging from the stored statuses names each one, and --sync-stored brings the stored statuses along in the same render), validate the source (check; a rendered surface behind the source is named as a regeneration note denominated on the sitting judge's own basis, never a failure — the landing regeneration refreshes it), diagnose the surfaces' state (diagnose; the check run under both judges — the board-reading one and the board-blind one — with each surface's freshness and cause named on each judge's basis, and the stored-vs-derived divergence listed as the one failure a render cannot settle; --fix applies the remedies the command performs and re-runs both judges), reconcile the roadmap with the repo's GitHub issues, read-only (issues; its drift lines include the native milestone field's agreement), pull GitHub state into the source (sync; --dry-run shows what would change and writes nothing), assemble one code-map row's door-batch packet (batch; --row names the row), or adopt the roadmap's groups as the repo's native GitHub milestones (milestones; creates the milestones the roadmap names, renames stale claimants to the derived titles, and assigns each open issue to the milestone its roadmap tie names — the one action that writes to GitHub; --dry-run shows the acts and writes nothing).
+- `action` (positional, str) — What to do: scaffold the source (init; --mode picks the roadmap's shape), add a group (pillar/milestone) or item (add; no group flag lands in the holding pen), record progress (set), read it back (list/show), regenerate the README block, ROADMAP.md and badge (render; a render that publishes derived states diverging from the stored statuses names each one, and --sync-stored brings the stored statuses along in the same render), validate the source (check; a rendered surface behind the source is named as a regeneration note stated on the sitting judge's own basis, never a failure — the landing regeneration refreshes it), diagnose the surfaces' state (diagnose; the check run under both judges — the board-reading one and the board-blind one — with each surface's freshness and cause named on each judge's basis, and the stored-vs-derived divergence listed as the one failure a render cannot settle; --fix applies the remedies the command performs and re-runs both judges), reconcile the roadmap with the repo's GitHub issues, read-only (issues; its drift lines include the native milestone field's agreement), pull GitHub state into the source (sync; --dry-run shows what would change and writes nothing), assemble one code-map row's door-batch packet (batch; --row names the row), or adopt the roadmap's groups as the repo's native GitHub milestones (milestones; creates the milestones the roadmap names, renames stale claimants to the derived titles, and assigns each open issue to the milestone its roadmap tie names — the one action that writes to GitHub; --dry-run shows the acts and writes nothing).
 - `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--mode` (option, str) — Init only: the roadmap's shape — milestones (sequential groups) or pillars (parallel groups).
 - `--id` (option, str) — Group id (pillar/milestone), new item id (add), or the item/group id to show or set (show/set).
@@ -1261,7 +1261,7 @@ Arguments:
 - `--status` (option, str) — New item status (set).
 - `--issue` (option, str) — The GitHub issue(s) the item tracks — one number or a comma-separated list (add/set; empty clears it on set). A cited item's state derives from its issues at generation time.
 - `--manual` (option, str) — Mark the item as kept by hand, with the reason (add/set; empty clears it on set). An item citing no issue must carry this mark — check fails an item with neither, since its state would have no source of truth.
-- `--ahead` (option, str) — Denominate a cited item's stored status as standing ahead of the state its issues derive, with the evidence it rests on (add/set; empty clears it on set). While the stored status stands ahead (and is not done — done is the board's word alone), derivation honors it as the item's state and names the denomination on its output; check fails an ahead mark with no text, and one on an item citing no issue.
+- `--ahead` (option, str) — State a cited item's stored status as standing ahead of the state its issues derive, with the evidence it rests on (add/set; empty clears it on set). While the stored status stands ahead (and is not done — done is the board's word alone), derivation honors it as the item's state and names the stated form on its output; check fails an ahead mark with no text, and one on an item citing no issue.
 - `--repo` (option, str) — The GitHub repo as owner/name for board reads — derivation in list/show/render/check, plus issues, sync and milestones (default: inferred from the tree's git origin).
 - `--triage` (option, str) — List only: group every item by one triage axis instead of by milestone/pillar — a label family read off its cited issues (the label layer's declared families, roadmap_labels.FAMILIES), row, the derived system row from the tree's code-map, or door, the derived door from the tree's routes file (a doc-shaped item's own door, or the door the declared row→door join gives its row). Gated items name their gate (the item's `needs:` field); lines name each item's row and door kinds (measured or predicted), its join doors, and its resource markers (the cited issues' `needs:` labels — a different object from the item's `needs:` field); disputed families list separately.
 - `--row` (option, str) — Batch only: the code-map system row (its name or slug) whose door-batch packet to assemble — the row, the door card of the door(s) the declared join in design/routes.yaml gives it, and the row's queue from the derivation. A row with no join decision refuses in plain words: a batch is never silently doorless.
@@ -1359,7 +1359,7 @@ Read the installed GameRight distributions back and judge them against the expec
 Arguments:
 
 - `--root` (option, str) — Tree the expected version may be read from when it is a GameRight checkout (default: the project tree the working directory is in).
-- `--expect` (option, str) — The version the route denominates as expected; wins over the checkout's version and the published line.
+- `--expect` (option, str) — The version the route states as expected; wins over the checkout's version and the published line.
 
 ### `gameright setup merge-driver`
 
@@ -1566,15 +1566,15 @@ Arguments:
 
 ### `gameright status gate-check`
 
-The dispatch-time consultation of the approval-gates registry (issue #1043): read the registry (--registry, the gates: path, or gates.md) fresh and judge one act, stated in denominated scope terms (--term, repeatable; --act names it for the record), against it. A standing gate whose Scope field's terms meet the act's blocks, named with its release condition; a gate whose coverage the terms cannot settle stands in the residue, named for a person's call (INFO, state=residue — neither blocked nor cleared); a released gate over the act's ground is named as a fact. An act stating no terms is refused, and an unread registry is unverified, never a clearance. The check releases nothing, edits nothing, and dispatches nothing. Reads only.
+The dispatch-time consultation of the approval-gates registry (issue #1043): read the registry (--registry, the gates: path, or gates.md) fresh and judge one act, stated in stated scope terms (--term, repeatable; --act names it for the record), against it. A standing gate whose Scope field's terms meet the act's blocks, named with its release condition; a gate whose coverage the terms cannot settle stands in the residue, named for a person's call (INFO, state=residue — neither blocked nor cleared); a released gate over the act's ground is named as a fact. An act stating no terms is refused, and an unread registry is unverified, never a clearance. The check releases nothing, edits nothing, and dispatches nothing. Reads only.
 
 Arguments:
 
 - `--root` (option, str) — The watching tree: holds design/status.yaml (default: the project tree the working directory is in). Unused when --registry names the registry directly.
 - `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its gates: path wins over the top-level one. Unused when --registry names the registry directly.
 - `--registry` (option, str) — The approval-gates registry to consult, named directly: overrides the configured gates: path and the gates.md default, and the config is not loaded at all.
-- `--act` (option, str) — The act about to be dispatched, named in one line for the record (its scope is stated by --term; this line denominates nothing).
-- `--term` (option, str, repeatable) — One denominated scope term of the act (repeatable): matched exactly — case-folded, whitespace squeezed — against each gate's Scope field terms. At least one term is required; an act stating no terms cannot be checked.
+- `--act` (option, str) — The act about to be dispatched, named in one line for the record (its scope is stated by --term; this line states nothing).
+- `--term` (option, str, repeatable) — One stated scope term of the act (repeatable): matched exactly — case-folded, whitespace squeezed — against each gate's Scope field terms. At least one term is required; an act stating no terms cannot be checked.
 
 ### `gameright status gates-check`
 
@@ -1690,7 +1690,7 @@ Arguments:
 - `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its landing: path wins over the top-level one. Unused when --config names the declaration directly.
 - `--config` (option, str) — The landing declaration to read, named directly: overrides the configured landing: path and the design/landing.yaml default, and the status config is not loaded at all.
 - `--path` (option, str, repeatable) — A file the work touches, tree-relative: the rulings section serves the standing rulings governing the named paths and surfaces, ranked most specific first. Repeatable. With neither --path nor --surface, it serves the whole tree's governing set.
-- `--surface` (option, str, repeatable) — A surface the work touches, as the rulings record denominates it: issue:<n>, command:<words> or skill:<name>. Repeatable; joins --path in scoping the rulings section.
+- `--surface` (option, str, repeatable) — A surface the work touches, as the rulings record states it: issue:<n>, command:<words> or skill:<name>. Repeatable; joins --path in scoping the rulings section.
 - `--json` (flag) — Print the bundle as JSON instead of the prose rendering — the machine form a packet assembly embeds.
 
 ### `gameright status packet`
@@ -1762,7 +1762,7 @@ Arguments:
 
 ### `gameright status record-append`
 
-Append a dated entry to an agent record file and maintain its index (issue #1049): the entry (--title under the calendar date of --at, an ISO 8601 instant) is filed as a block in the file's standing format and its line written or refreshed in the index — a separate file (INDEX.md beside the record by default) or a section of the record itself, the format denominated by --config (a TOML file: heading and index_line templates, one index placement), never by code. Append-only and safe to re-run: an entry is its date and title, a standing block is never rewritten, a standing index line is refreshed in place, and a target whose standing form the format cannot match is refused in plain words, its bytes untouched.
+Append a dated entry to an agent record file and maintain its index (issue #1049): the entry (--title under the calendar date of --at, an ISO 8601 instant) is filed as a block in the file's standing format and its line written or refreshed in the index — a separate file (INDEX.md beside the record by default) or a section of the record itself, the format stated by --config (a TOML file: heading and index_line templates, one index placement), never by code. Append-only and safe to re-run: an entry is its date and title, a standing block is never rewritten, a standing index line is refreshed in place, and a target whose standing form the format cannot match is refused in plain words, its bytes untouched.
 
 Arguments:
 
@@ -1771,7 +1771,7 @@ Arguments:
 - `--entry` (option, str) — The entry's text, filed exactly as handed (taken line-wise, edge blank lines trimmed). Name it once: this or --entry-file.
 - `--entry-file` (option, str) — A file holding the entry's text; the other form of --entry.
 - `--at` (option, str) — The entry's timestamp, an ISO 8601 instant; its calendar date, read in its own offset, dates the entry (default: the current UTC instant).
-- `--config` (option, str) — The record file's format config (TOML): heading and index_line templates naming {date} and {title} (either also {timestamp}), and at most one of index_file / index_heading. No config stands on the denominated defaults.
+- `--config` (option, str) — The record file's format config (TOML): heading and index_line templates naming {date} and {title} (either also {timestamp}), and at most one of index_file / index_heading. No config stands on the stated defaults.
 
 ### `gameright status report`
 
@@ -1821,11 +1821,11 @@ Arguments:
 
 ### `gameright status source-check`
 
-Verify a decision document's checkable factual claims against their live sources: the claims (--claims PATH), one per line in their denominated forms — a PyPI package's existence and version (and the family under its stem), a domain's registration state read by RDAP, a GitHub handle's existence, a count re-run under the method the claim itself states, a quotation read at its source — each reported verified, refuted (with the deciding read), or unverifiable (with its reason). Reads only.
+Verify a decision document's checkable factual claims against their live sources: the claims (--claims PATH), one per line in their stated forms — a PyPI package's existence and version (and the family under its stem), a domain's registration state read by RDAP, a GitHub handle's existence, a count re-run under the method the claim itself states, a quotation read at its source — each reported verified, refuted (with the deciding read), or unverifiable (with its reason). Reads only.
 
 Arguments:
 
-- `--claims` (option, str) — The document's checkable claims, one per line in their denominated forms ('pypi: package = <name>, version = <v>', 'domain: name = <domain>, state = registered', 'count: value = <n>, roots = <path> ...', 'quote: source = <path>, text = <span>', and the rest of the classes docs/status.md denominates). A line in no denominated form is a malformed claim, named with its line.
+- `--claims` (option, str) — The document's checkable claims, one per line in their stated forms ('pypi: package = <name>, version = <v>', 'domain: name = <domain>, state = registered', 'count: value = <n>, roots = <path> ...', 'quote: source = <path>, text = <span>', and the rest of the classes docs/status.md states). A line in no stated form is a malformed claim, named with its line.
 - `--document` (option, str) — The decision document the claims were drawn from: named in the run's provenance, not itself read for claims.
 
 ### `gameright status verify-check`
@@ -1900,7 +1900,7 @@ Arguments:
 
 ### `gameright flow review`
 
-Seat the review of a run's built diff under the opposite-route rule (issue #746): the reviewer is chosen from the profiles the tree declares under boot.profiles in design/routes.yaml by route distance from the builder (--builder, a declared profile) — the farthest seat wins, the seat and its reason are denominated on the run's record, and a roster naming no profile but the builder seats the builder under the named same-engine disposition, never a silent fallback. The review runs under the assignment-and-deposit contract the steps run under: the first invocation seats the reviewer and records the assignment (the verdict at flow-runs/<id>/review.md); the completing invocation (--verdict FILE) deposits the review, read under the verdict grammar — APPROVE on the first line, or a patch. Writes the run record.
+Seat the review of a run's built diff under the opposite-route rule (issue #746): the reviewer is chosen from the profiles the tree declares under boot.profiles in design/routes.yaml by route distance from the builder (--builder, a declared profile) — the farthest seat wins, the seat and its reason are stated on the run's record, and a roster naming no profile but the builder seats the builder under the named same-engine disposition, never a silent fallback. The review runs under the assignment-and-deposit contract the steps run under: the first invocation seats the reviewer and records the assignment (the verdict at flow-runs/<id>/review.md); the completing invocation (--verdict FILE) deposits the review, read under the verdict grammar — APPROVE on the first line, or a patch. Writes the run record.
 
 Arguments:
 
@@ -1966,11 +1966,11 @@ Arguments:
 
 ### `gameright watch queue`
 
-The landing queue (issue #745): denominate the order the repo's registered PRs land in, from saved reads — one check-runs read per PR in --reads DIR (named pr-<N>-check-runs.json, an optional saved PR read beside it as pr-<N>-read.json, the Actions form's names) and the base branch's own check-runs read at --main-read FILE. Ready landings (settled green, mergeable clean) are taken one at a time in registration order: exactly one is named next, and every standing behind it is provisional, re-read after that landing lands, because a landing moves the base the later standings were earned against. A PR that is not ready is named with its standing and its remedy and blocks nothing. A red is attributed before it is taxed: a failing run that also fails on the base branch's settled head is red on main too, and is carried to the repo's one standing residuals item in the watch state instead of being taxed to the PR that met it; a carried run clears from the item when a later settled read of the base branch no longer fails it — the fix landed forward. The reads are judged through the same verdict core as the reconciler, so the settled events they fire are the watcher's own. The queue merges and pushes nothing: it denominates the order and the attribution. Writes the watch state (--state) and the sink (--sink).
+The landing queue (issue #745): state the order the repo's registered PRs land in, from saved reads — one check-runs read per PR in --reads DIR (named pr-<N>-check-runs.json, an optional saved PR read beside it as pr-<N>-read.json, the Actions form's names) and the base branch's own check-runs read at --main-read FILE. Ready landings (settled green, mergeable clean) are taken one at a time in registration order: exactly one is named next, and every standing behind it is provisional, re-read after that landing lands, because a landing moves the base the later standings were earned against. A PR that is not ready is named with its standing and its remedy and blocks nothing. A red is attributed before it is taxed: a failing run that also fails on the base branch's settled head is red on main too, and is carried to the repo's one standing residuals item in the watch state instead of being taxed to the PR that met it; a carried run clears from the item when a later settled read of the base branch no longer fails it — the fix landed forward. The reads are judged through the same verdict core as the reconciler, so the settled events they fire are the watcher's own. The queue merges and pushes nothing: it states the order and the attribution. Writes the watch state (--state) and the sink (--sink).
 
 Arguments:
 
-- `--repo` (option, str) — The repo whose landing queue to denominate, as OWNER/REPO.
+- `--repo` (option, str) — The repo whose landing queue to state, as OWNER/REPO.
 - `--reads` (option, str) — A directory holding one saved check-runs read per registered PR (pr-<N>-check-runs.json) and, where the desk saved one, its PR read (pr-<N>-read.json). A PR with no read in the directory stands unknown, named as such.
 - `--main-read` (option, str) — A file holding the base branch's check-runs read (the get_check_runs shape) at its current head: its settled standing attributes the PRs' reds and folds into the residuals item. Without it, the last settled main standing on record is used and named as such.
 - `--destination` (option, str) — Where the residuals transitions go (default: the earliest registered destination for the repo).
@@ -2113,7 +2113,7 @@ Arguments:
 
 ### `gameright sweep surface`
 
-Sweep one repo's public surfaces for a banned text class named by a pattern corpus (--patterns FILE: one literal pattern per line, each tagged by class — `grant` for an invocation of the class, `record` for a ruling record or provenance recital). Enumerates every hit across issue and PR bodies and issue comments through the GitHub API, classifies each hit by shape, and excises the one mechanical shape — a grant hit standing alone, its whole paragraph or heading section the banned material and nothing else — verifying the plan byte-for-byte outside the excised spans before it writes and the written body byte-for-byte by read-back after; any verification failure is a hard stop and nothing further is applied. Woven clauses and every record hit are edited not at all: they stand in the printed judgement queue for a hand to judge. A corpus may also carry a class line (`class<TAB>credential-shaped`) enabling the shipped credential-shaped class (issue #999): named and off by default, enabled only by that authored line in the corpus, carrying its own pattern matcher fenced from the corpus's literals — its matches on the same surfaces file as credential-shaped leads for review under the class's own denomination, never excised and never merged into the corpus's findings, each lead naming the item, the shape and the line with the match masked to its head and length. Edits are silent — the tool posts nothing about a removal. With --history, committed files are enumerated too, at the tip and through history, by grepping a local clone (--clone DIR) — never code search, which is blind to committed files; history hits are reported, never excised (rewriting history is its own act). --dry-run plans and verifies every excision and writes nothing; --log FILE appends the per-item log (item, class, action, verified) as JSON lines.
+Sweep one repo's public surfaces for a banned text class named by a pattern corpus (--patterns FILE: one literal pattern per line, each tagged by class — `grant` for an invocation of the class, `record` for a ruling record or provenance recital). Enumerates every hit across issue and PR bodies and issue comments through the GitHub API, classifies each hit by shape, and excises the one mechanical shape — a grant hit standing alone, its whole paragraph or heading section the banned material and nothing else — verifying the plan byte-for-byte outside the excised spans before it writes and the written body byte-for-byte by read-back after; any verification failure is a hard stop and nothing further is applied. Woven clauses and every record hit are edited not at all: they stand in the printed judgement queue for a hand to judge. A corpus may also carry a class line (`class<TAB>credential-shaped`) enabling the shipped credential-shaped class (issue #999): named and off by default, enabled only by that authored line in the corpus, carrying its own pattern matcher fenced from the corpus's literals — its matches on the same surfaces file as credential-shaped leads for review under the class's own stated form, never excised and never merged into the corpus's findings, each lead naming the item, the shape and the line with the match masked to its head and length. Edits are silent — the tool posts nothing about a removal. With --history, committed files are enumerated too, at the tip and through history, by grepping a local clone (--clone DIR) — never code search, which is blind to committed files; history hits are reported, never excised (rewriting history is its own act). --dry-run plans and verifies every excision and writes nothing; --log FILE appends the per-item log (item, class, action, verified) as JSON lines.
 
 Arguments:
 
@@ -2162,6 +2162,7 @@ Arguments:
 - `--desk` (option, str) — The emitting desk's board name (the envelope's sub_contact).
 - `--line` (option, str) — The worker's own viewer line: plain language, at most 15 words, required — refused without one, never trimmed.
 - `--label` (option, str) — The worker's work label, its own words for the work in its hands (started only).
+- `--phase` (option, str) — The worker's GUIP phase, stated by the worker itself: gather | understand | implement | prove (issue #1079).
 - `--parent` (option, str) — The worker that spawned this one, where the record knows it.
 - `--proof` (option, str) — The finish's proof reference (finished only).
 - `--started-at` (option, float) — The start's epoch moment (finished: the start it closes; default: now).

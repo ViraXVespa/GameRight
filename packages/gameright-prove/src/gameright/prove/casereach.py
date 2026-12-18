@@ -4,13 +4,13 @@ tree's code map over the change set (issue #747).
 The run discipline this family borrows from Atlas ADE's
 test stage, rebuilt over GameRight's own derivations (the
 issue names the borrowable core: the discipline, not ADE's
-hand-kept header graph): an always-run set denominated per
+hand-kept header graph): an always-run set stated per
 tree, a reached set derived from the code map over the
 diff, one identical rerun of a failure with a pass on
 rerun recorded as flaky, and reds that are red on the
 base too carried rather than taxed. The always-run half
 lives in the ruleset (``ruleset``: a check's `always`
-denomination; a case's `when: ["*"]` route is its always
+stated form; a case's `when: ["*"]` route is its always
 class) and the rerun / carried half in the runner
 (``caserunner``); this module is the reached half.
 

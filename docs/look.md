@@ -126,7 +126,7 @@ day before summarizes to ~3 KB.
 Every command's stdout is bounded by the contract; what does not
 fit is no longer lost. A body that exceeds the budget is stored
 whole in the output store (`_logs/output-store`), and the caller
-is served the body's head, its denominated verdict lines — the
+is served the body's head, its stated verdict lines — the
 lines carrying the producing command's own verdict vocabulary,
 the contract's PASS / FAIL / INFO statuses, never an error-word
 regex — and its tail. The omission note names the handle:

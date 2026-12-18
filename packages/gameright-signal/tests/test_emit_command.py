@@ -2,7 +2,7 @@
 ``gameright signal emit`` appends one emission record, in the
 runtime adapter's contract shape, to a deployment's emissions
 file — and the adapter's intake derives the movement from what
-the command wrote. The line discipline is the denomination's:
+the command wrote. The line discipline is the stated form's:
 a line is required, refused over the limit, never trimmed.
 Driven through the real CLI surface, as the group's other
 commands are.
@@ -101,7 +101,7 @@ class EmitCommandTests(unittest.TestCase):
         self.assertEqual(events[0].phase, "gather")
         self.assertEqual(events[1].phase, "prove")
 
-    def test_emit_refuses_a_phase_the_loop_does_not_denominate(self):
+    def test_emit_refuses_a_phase_the_loop_does_not_state(self):
         code, out = self.emit(
             "started", "--worker", "w-1", "--line", "A line stands here",
             "--phase", "polish", "--file", str(self.emissions))

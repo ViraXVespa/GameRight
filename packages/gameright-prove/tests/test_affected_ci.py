@@ -84,8 +84,8 @@ def job_steps(text: str) -> dict[str, list[str]]:
 
 class EmitCiPlatformTests(unittest.TestCase):
     """Issue #946: the emitted surface's runner
-    denomination follows the platform handed in — the
-    windows form denominates every job, the default
+    stated form follows the platform handed in — the
+    windows form states every job, the default
     stands in the Linux form it always carried."""
 
     def setUp(self):

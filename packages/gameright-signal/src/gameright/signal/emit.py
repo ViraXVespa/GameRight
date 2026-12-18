@@ -16,7 +16,7 @@ derives the event; the journal's dedupe on the derived key is
 the backstop if a record is ever appended twice.
 
 The worker's own viewer line is part of the act, as the
-deployment form denominated it under #951: required on both
+deployment form stated it under #951: required on both
 acts, at most the envelope's limit, refused over it and never
 trimmed — an emission without its line is incomplete, and the
 refusal names what is missing or the count it carries.
@@ -68,7 +68,7 @@ def run_emit(args) -> Found:
             lines=[f"refused: a worker's phase is one of "
                    f"{', '.join(PHASES)}; this one names {phase!r}. State "
                    "the step the work stands in, or state none."],
-            status="FAIL", fields={"ok": False, "reason": "phase not denominated", "phase": phase})
+            status="FAIL", fields={"ok": False, "reason": "phase not stated", "phase": phase})
     words = line_word_count(line)
     if words > LINE_WORD_LIMIT:
         return Found(

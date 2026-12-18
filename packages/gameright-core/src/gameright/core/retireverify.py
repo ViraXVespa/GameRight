@@ -24,7 +24,7 @@ and the first row that fires names the disposition's reason.
 No fact is hidden by precedence: the evidence prints whole,
 whatever the verdict.
 
-The kernel/policy split, denominated: the house instance
+The kernel/policy split, stated: the house instance
 this kernel is drawn from let stale venv and temp dirs read
 dead on their kind. The kernel records kind as evidence
 (venv marker, file count, nested git) and holds every

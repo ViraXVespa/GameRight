@@ -205,14 +205,14 @@ def _resolve_handler(command: Command):
 def _set_stdio_utf8() -> None:
     """The product's text is UTF-8 — its reports carry the
     characters its own docs and catalogues carry (an arrow,
-    an em dash) — so the console streams are denominated
+    an em dash) — so the console streams are stated
     UTF-8 at the entry, whatever the platform's default
     code page says. On a cp1252 host the status group's
     about died mid-print on its own text (issue #946, the
     W3 wheel smoke): the stream could not encode what the
     registry lawfully says. A stream that cannot be
     reconfigured (a captured stand-in) is left as it
-    stands; a stream already denominated UTF-8 is
+    stands; a stream already stated UTF-8 is
     untouched."""
     for std in (sys.stdout, sys.stderr):
         reconfigure = getattr(std, "reconfigure", None)

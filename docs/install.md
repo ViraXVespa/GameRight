@@ -59,7 +59,7 @@ the word is load-bearing: a plain `pip install` of the
 metapackage against an environment that already carries an
 older GameRight reports the requirement already satisfied and
 changes nothing — the install silently no-ops, and every
-later version denomination is read off the old install. (The
+later version's stated form is read off the old install. (The
 from-a-checkout forms below name local paths instead, and
 pip reinstalls a direct reference outright, so they carry
 no `--upgrade`.)

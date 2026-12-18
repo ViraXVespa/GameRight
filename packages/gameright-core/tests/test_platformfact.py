@@ -1,6 +1,6 @@
 """Platform facts (issue #946): the platform as data.
 
-The pins: detection denominates the running platform
+The pins: detection states the running platform
 (win32 → windows, darwin → macos, a linux prefix → linux,
 anything else verbatim); the sibling resolution names
 ``gameright.exe`` on Windows and ``gameright`` elsewhere,
@@ -12,7 +12,7 @@ records no platform; a fresh starter lay-down's notes
 carry the block with the detected platform; and the
 command split follows the platform's grammar — POSIX
 shlex off Windows (backslashes are escapes, the #925
-denomination), the Windows argv grammar on it (backslash
+stated form), the Windows argv grammar on it (backslash
 paths survive intact, quotes group, an unclosed quote
 raises under either grammar).
 """
@@ -153,7 +153,7 @@ class VenvProgramDirTests(unittest.TestCase):
     recorded platform as the runner form — Scripts on
     Windows, bin on Linux and for a tree recording no
     platform, and a plain-words refusal for a platform
-    with no denominated form."""
+    with no stated form."""
 
     def test_linux_and_no_platform_take_bin(self):
         for platform in (None, "linux"):

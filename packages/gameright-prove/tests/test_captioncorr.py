@@ -47,66 +47,66 @@ class CaptionCorrTests(unittest.TestCase):
         self.page = write(self.root, "page.html", PAGE)
 
     def card_texts(self, entries) -> Path:
-        return write(self.root, "denom.json", json.dumps(entries))
+        return write(self.root, "texts.json", json.dumps(entries))
 
     def test_full_correspondence_passes(self):
-        denom = self.card_texts([
+        texts = self.card_texts([
             {"card": "a", "text": "Heading Body text over lines."},
             {"card": "b", "text": "Inline bold word."},
             {"card": "c", "text": ""},
         ])
-        found = caption_correspondence(self.page, denom)
+        found = caption_correspondence(self.page, texts)
         self.assertEqual(found.status, "PASS")
         self.assertEqual(found.fields["mismatches"], 0)
         self.assertEqual(found.fields["cards"], 3)
 
     def test_blank_card_fails_and_is_named(self):
-        denom = self.card_texts([
+        texts = self.card_texts([
             {"card": "a", "text": "Heading Body text over lines."},
             {"card": "c", "text": "The caption that should stand here"},
         ])
-        found = caption_correspondence(self.page, denom)
+        found = caption_correspondence(self.page, texts)
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["blank"], 1)
         self.assertTrue(any("card c: presented blank" in line
                             for line in found.lines))
 
     def test_mismatch_shows_both_texts(self):
-        denom = self.card_texts([{"card": "b", "text": "Other words."}])
-        found = caption_correspondence(self.page, denom)
+        texts = self.card_texts([{"card": "b", "text": "Other words."}])
+        found = caption_correspondence(self.page, texts)
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["mismatch"], 1)
-        self.assertTrue(any('denominated "Other words."' in line
+        self.assertTrue(any('stated "Other words."' in line
                             and 'rendered "Inline bold word."' in line
                             for line in found.lines))
 
     def test_unpresented_card_fails(self):
-        denom = self.card_texts([{"card": "ghost", "text": "Boo."}])
-        found = caption_correspondence(self.page, denom)
+        texts = self.card_texts([{"card": "ghost", "text": "Boo."}])
+        found = caption_correspondence(self.page, texts)
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["unpresented"], 1)
 
     def test_unstated_only_in_population_mode(self):
-        denom = self.card_texts([
+        texts = self.card_texts([
             {"card": "a", "text": "Heading Body text over lines."},
             {"card": "b", "text": "Inline bold word."},
             {"card": "c", "text": ""},
         ])
-        plain = caption_correspondence(self.page, denom)
+        plain = caption_correspondence(self.page, texts)
         self.assertEqual(plain.status, "PASS")
         write(self.root, "page.html", PAGE.replace(
             "</body>", '<div data-card="stray">Unlisted</div></body>'))
-        gated = caption_correspondence(self.page, denom, population=True)
+        gated = caption_correspondence(self.page, texts, population=True)
         self.assertEqual(gated.status, "FAIL")
         self.assertEqual(gated.fields["unstated"], 1)
         self.assertEqual(gated.fields["cards"], 4)
 
     def test_duplicate_identity_fails(self):
-        denom = self.card_texts([
+        texts = self.card_texts([
             {"card": "a", "text": "Heading Body text over lines."},
             {"card": "a", "text": "Heading Body text over lines."},
         ])
-        found = caption_correspondence(self.page, denom)
+        found = caption_correspondence(self.page, texts)
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["duplicate"], 1)
 
@@ -114,11 +114,11 @@ class CaptionCorrTests(unittest.TestCase):
         page = write(self.root, "nested.html",
                      '<div data-card="outer">Before '
                      '<span data-card="inner">middle</span> after</div>')
-        denom = self.card_texts([
+        texts = self.card_texts([
             {"card": "outer", "text": "Before middle after"},
             {"card": "inner", "text": "middle"},
         ])
-        found = caption_correspondence(page, denom)
+        found = caption_correspondence(page, texts)
         self.assertEqual(found.status, "PASS")
 
     def test_directory_artefact_reads_every_html_file(self):
@@ -126,29 +126,29 @@ class CaptionCorrTests(unittest.TestCase):
               '<p data-card="x">First</p>')
         write(self.root, "site/two.html",
               '<p data-card="y">Second</p>')
-        denom = self.card_texts([
+        texts = self.card_texts([
             {"card": "x", "text": "First"}, {"card": "y", "text": "Second"}])
-        found = caption_correspondence(self.root / "site", denom)
+        found = caption_correspondence(self.root / "site", texts)
         self.assertEqual(found.status, "PASS")
         self.assertEqual(found.fields["presented"], 2)
 
     def test_card_attr_override(self):
         page = write(self.root, "custom.html",
                      '<article data-beat="n1">Named otherwise</article>')
-        denom = self.card_texts([{"card": "n1", "text": "Named otherwise"}])
-        found = caption_correspondence(page, denom, card_attr="data-beat")
+        texts = self.card_texts([{"card": "n1", "text": "Named otherwise"}])
+        found = caption_correspondence(page, texts, card_attr="data-beat")
         self.assertEqual(found.status, "PASS")
 
     def test_no_cards_is_info_never_a_vacuous_pass(self):
         page = write(self.root, "bare.html", "<html><body>No cards</body></html>")
-        denom = self.card_texts([])
-        found = caption_correspondence(page, denom)
+        texts = self.card_texts([])
+        found = caption_correspondence(page, texts)
         self.assertEqual(found.status, "INFO")
         self.assertEqual(found.fields["cards"], 0)
 
     def test_unreadable_inputs_refuse_in_plain_words(self):
-        denom = self.card_texts([{"card": "a", "text": "x"}])
-        missing = caption_correspondence(self.root / "nope.html", denom)
+        texts = self.card_texts([{"card": "a", "text": "x"}])
+        missing = caption_correspondence(self.root / "nope.html", texts)
         self.assertEqual(missing.status, "FAIL")
         self.assertEqual(missing.fields["error"], "artefact-unreadable")
         bad = write(self.root, "bad.json", '{"card": "a"}')
@@ -171,14 +171,14 @@ class DispatchTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             page = write(root, "page.html", PAGE)
-            denom = write(root, "denom.json", json.dumps([
+            texts = write(root, "texts.json", json.dumps([
                 {"card": "a", "text": "Heading Body text over lines."},
                 {"card": "b", "text": "Inline bold word."},
                 {"card": "c", "text": ""},
             ]))
             code, lines = self.run_cli(
                 ["prove", "caption-correspondence", "--artefact", str(page),
-                 "--card-texts", str(denom)])
+                 "--card-texts", str(texts)])
             self.assertEqual(code, 0)
             self.assertTrue(lines[-1].startswith("RESULT PASS"))
             failing = write(root, "fail.json", json.dumps(

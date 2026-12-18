@@ -1,11 +1,11 @@
 """The pack recorder's contract (benchmarks/runner/packrecord.py).
 
-The pack programme's rows denominate their configuration from
+The pack programme's rows state their configuration from
 the product's load record, name the member a singles-arm row
 measures, and carry the widened schema's graded truth,
 steering, stops and interaction classes. These tests pin the
 accept/refuse matrix of `add` and `drain`, the conjunction
-denomination `compare` prints (medians at n>=3, the sum over
+stated form `compare` prints (medians at n>=3, the sum over
 the pack's members, a missing member named rather than a
 relation stated), the render, and the fixed probe set v1 —
 its ground truth derived from its own CSV. The recorder is

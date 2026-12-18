@@ -93,7 +93,7 @@ to the build:
   queue_model.py and the sources in queue_source.py; both were
   split from this file at its own joints, and this module
   re-exports their names so the surface the spine and the tests
-  consume is unchanged. The denominations above stand here,
+  consume is unchanged. The stated forms above stand here,
   whole, as the adapter's record.
 """
 

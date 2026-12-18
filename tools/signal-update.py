@@ -3,7 +3,7 @@
 stop, pull, reinstall, restart, verify — as one act.
 
 Updating the signal endpoint on the gpu-host is a
-denominated procedure a seat executes by hand each
+stated procedure a seat executes by hand each
 time: verify the journal, stop the endpoint before
 reinstalling into its venv (the standing lesson —
 Windows holds the running build's files), pull the
@@ -37,7 +37,7 @@ the house form) and printed as it stands:
   pull           the deployment checkout fetched and
                  reset to origin/main (a deployment
                  copy, not a working checkout — the
-                 reset is its denominated form), its
+                 reset is its stated form), its
                  new head read back.
   reinstall      core+signal reinstalled into the
                  deployment venv with the endpoint

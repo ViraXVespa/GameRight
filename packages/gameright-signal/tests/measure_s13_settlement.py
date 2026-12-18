@@ -7,7 +7,7 @@ Run directly (not a test):
 
     python tests/measure_s13_settlement.py [scratch-dir]
 
-The denomination this harness executes stands on GR #969's face,
+The stated form this harness executes stands on GR #969's face,
 posted before any number was taken. In outline:
 
 - **Shapes are real.** Events are derived by the adapters of record
@@ -17,19 +17,19 @@ posted before any number was taken. In outline:
   derivations — same shapes, distinct identities — because a year
   of real movement does not exist yet to append.
 - **Leg 1** appends to plateaus of 5,000 / 30,000 / 100,000 events
-  (300/day denominated) in the settled store, and 5,000 / 30,000 in
+  (300/day stated) in the settled store, and 5,000 / 30,000 in
   the rejected alternative, measuring append curves, tail, replay,
   verify, and windowed reads at each plateau; then concurrent
   ingress at the store level (two processes; distinct events, then
   the same events from both).
 - **Leg 2** serves the committed publish endpoint and runs the
-  attack cases denominated on #969, each against its expected
+  attack cases stated on #969, each against its expected
   outcome, with the journal's count as evidence.
 - **Leg 3** probes the built endpoint for the demo page's live-read
   contract (#962 -> #952), then measures a prototype serving read
   bound to that contract against the same journal file the endpoint
   writes: publish->visible latency over 50 trials, and feed-build
-  cost per denominated window at the plateaus.
+  cost per stated window at the plateaus.
 
 Everything lands in a scratch directory; the printed report and
 ``results.json`` there are the measurement's record.
@@ -69,7 +69,7 @@ from gameright.signal.sources import WorkerRecord  # noqa: E402
 import test_githubadapter as tgh  # noqa: E402
 import test_queue_adapter as tqa  # noqa: E402
 
-RATE_S = 288.0  # 300 events/day, denominated on #969
+RATE_S = 288.0  # 300 events/day, stated on #969
 T0 = 1_765_000_000.0
 SCRATCH = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(tempfile.mkdtemp(prefix="s13-"))
 SCRATCH.mkdir(parents=True, exist_ok=True)
@@ -163,7 +163,7 @@ def shape_report(pool: list[Event]) -> dict:
 
 def volume_stream(pool: list[Event], total: int):
     """Re-keyed derivations of the pool: same shapes, distinct
-    identities, occurred_at on the denominated 300/day timeline."""
+    identities, occurred_at on the stated 300/day timeline."""
     i = 0
     cycle = 0
     while i < total:
@@ -191,7 +191,7 @@ def plateau_ops(journal, count: int) -> dict:
     start = time.perf_counter()
     verdict = journal.verify()
     verify_ms = (time.perf_counter() - start) * 1000
-    window_start = T0 + (count - 300) * RATE_S  # trailing ~24h at the denominated rate
+    window_start = T0 + (count - 300) * RATE_S  # trailing ~24h at the stated rate
     start = time.perf_counter()
     windowed = [ev for _, ev in full.events if ev.occurred_at >= window_start]
     window_filter_ms = (time.perf_counter() - start) * 1000

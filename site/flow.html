@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.4 · registry: 188 commands · sha256: ce81338b61a21c162372ee40e11812f8db3b06674b6a0bd6a839c19d8bece299 -->
+<!-- producer: gameright 0.3.4 · registry: 188 commands · sha256: 610fff21c68cee240fd1d334e67586c92589b5dca60c464e896f6d7f654d3e1e -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -66,7 +66,7 @@
 </article>
 <article class="card" id="cmd-flow-review" data-command="flow review">
 <h3><code>gameright flow review</code></h3>
-<p>Seat the review of a run&#x27;s built diff under the opposite-route rule (issue #746): the reviewer is chosen from the profiles the tree declares under boot.profiles in design/routes.yaml by route distance from the builder (--builder, a declared profile) — the farthest seat wins, the seat and its reason are denominated on the run&#x27;s record, and a roster naming no profile but the builder seats the builder under the named same-engine disposition, never a silent fallback. The review runs under the assignment-and-deposit contract the steps run under: the first invocation seats the reviewer and records the assignment (the verdict at flow-runs/&lt;id&gt;/review.md); the completing invocation (--verdict FILE) deposits the review, read under the verdict grammar — APPROVE on the first line, or a patch. Writes the run record.</p>
+<p>Seat the review of a run&#x27;s built diff under the opposite-route rule (issue #746): the reviewer is chosen from the profiles the tree declares under boot.profiles in design/routes.yaml by route distance from the builder (--builder, a declared profile) — the farthest seat wins, the seat and its reason are stated on the run&#x27;s record, and a roster naming no profile but the builder seats the builder under the named same-engine disposition, never a silent fallback. The review runs under the assignment-and-deposit contract the steps run under: the first invocation seats the reviewer and records the assignment (the verdict at flow-runs/&lt;id&gt;/review.md); the completing invocation (--verdict FILE) deposits the review, read under the verdict grammar — APPROVE on the first line, or a patch. Writes the run record.</p>
 <p class="label">What it produces</p>
 <p>The review of a run&#x27;s built diff, seated under the opposite-route rule: the reviewer is chosen from the profiles the tree declares under boot.profiles in design/routes.yaml by route distance from the builder — the farthest seat wins, and the seat and its reason stand stated on the run&#x27;s record; a roster naming no profile but the builder seats the builder under the named same-engine disposition, never a silent fallback. The review runs under the assignment-and-deposit contract the steps run under: the first invocation seats the reviewer and records the assignment (the verdict at flow-runs/&lt;id&gt;/review.md), and the completing invocation (--verdict) deposits the review, read under the verdict grammar — APPROVE on the first line, or a patch. A review never starts a run. It seats or deposits a review and writes the record, so MCP refuses it.</p>
 <p class="label">Who it is for</p>

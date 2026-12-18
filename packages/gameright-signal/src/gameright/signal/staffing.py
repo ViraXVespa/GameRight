@@ -12,8 +12,8 @@ exactly this shape (the smoke-fallback signal); worker staffing
 had none, so the emptying waited for the Author to see it on the
 page. This build is that signal, in the signal family's form.
 
-The denomination — everything below is read from records; the
-module denominates no pool, order, or board of its own:
+The stated form — everything below is read from records; the
+module states no pool, order, or board of its own:
 
 - **Pools** come from the record: a list of pool declarations,
   each naming the pool, its owning desk, its boards (repos), its
@@ -44,7 +44,7 @@ module denominates no pool, order, or board of its own:
   ``claimed`` label standing, or a live §3 claim in the
   comments — a comment opening ``/claim`` carrying its
   ``Agent:`` line, not ended by a later ``/release`` from the
-  same agent. A head an open worker already denominates (its
+  same agent. A head an open worker already states (its
   started event's issue ref) is staffed, not buildable-standing-
   unstaffed, and is not named.
 
@@ -55,7 +55,7 @@ maximal run of evaluations in which the condition stands
 continuously, the signal fires once per episode when the
 condition has held for the pool's hold, and the episode then
 latches until an evaluation finds the condition not standing.
-What stands here is this signal's own denomination of them:
+What stands here is this signal's own stated form of them:
 
 - The **condition** stands for a pool when its open set is
   below its order AND at least one buildable head stands
@@ -92,7 +92,7 @@ from .router import ORCHESTRATOR, Signal
 from .sources import IssueRecord
 from .sustained import Condition, Firing, Sample, observe
 
-#: The hold's default, in seconds (the denomination stands in
+#: The hold's default, in seconds (the stated form stands in
 #: this module's docstring; a pool's record may override it).
 DEFAULT_HOLD_SECONDS = 600.0
 
@@ -155,7 +155,7 @@ def parse_pools(record) -> list[Pool]:
         if not isinstance(order, int) or isinstance(order, bool) or order < 1:
             raise ValueError(f"pool {name!r} carries no standing order (a positive integer)")
         if member not in _START_TYPES:
-            raise ValueError(f"pool {name!r} declares member {member!r} — worker or gpu are the denominated kinds")
+            raise ValueError(f"pool {name!r} declares member {member!r} — worker or gpu are the stated kinds")
         hold = entry.get("hold_seconds", DEFAULT_HOLD_SECONDS)
         if not isinstance(hold, (int, float)) or isinstance(hold, bool) or hold < 0:
             raise ValueError(f"pool {name!r} carries a hold that is not a non-negative number of seconds")
@@ -235,7 +235,7 @@ def issue_claimed(issue: IssueRecord) -> bool:
 
 def buildable_heads(github, pool: Pool, staffed: set[tuple[str, int]]) -> list[IssueRecord]:
     """The pool's buildable heads standing unstaffed, in board
-    order: open, no wait label, unclaimed, and not denominated
+    order: open, no wait label, unclaimed, and not stated
     by an open worker's ref."""
     heads: list[IssueRecord] = []
     for repo in pool.repos:
@@ -277,7 +277,7 @@ def _fire(pool: Pool, firing: Firing) -> tuple[Event, list[Signal]]:
     """This signal's firing form, built from the primitive's
     firing payload: the journal event and the router's signals
     carry the deciding evaluation's evidence, with the
-    episode's start the primitive denominates."""
+    episode's start the primitive states."""
     heads = firing.evidence["heads"]
     named = ", ".join(heads[:3]) + (f", +{len(heads) - 3} more" if len(heads) > 3 else "")
     summary = (
@@ -324,7 +324,7 @@ def evaluate(pools: list[Pool], events: list[Event], github,
         reading = PoolReading(pool=pool, open_count=len(members), heads=heads)
         reading.condition = reading.open_count < pool.order and bool(heads)
         # The episode arithmetic is the sustained-condition
-        # primitive's (sustained.py): this evaluation denominates
+        # primitive's (sustained.py): this evaluation states
         # the pool's condition and hands it one sample per
         # evaluation, the sample's evidence being this reading's
         # own facts.

@@ -35,10 +35,10 @@ The suite runs wherever a browser stands — this machine
 included. Where none stands it skips, with the reason on
 its face, never silently passing: board CI carries no
 browser today, so on the board this file stands as the
-denomination and the string suite (test_signaling_demo.py)
+stated form and the string suite (test_signaling_demo.py)
 carries the fit's form; the assertion itself runs on the
-seat's machine at every landing. That gap is denominated
-on #951 with the fit's other denominations.
+seat's machine at every landing. That gap is stated
+on #951 with the fit's other stated forms.
 """
 from __future__ import annotations
 

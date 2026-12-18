@@ -102,7 +102,7 @@ class RunShapeTests(unittest.TestCase):
 
     def test_empty_selection_run_is_unmeasured_not_pass(self):
         # Issue #1011: a change selecting no tests produces
-        # the denominated unmeasured state — never the PASS
+        # the stated unmeasured state — never the PASS
         # a measured run earns, and not a FAIL either.
         found = self.select(["docs/guide.md"], run=True)
         self.assertEqual(found.status, "INFO")

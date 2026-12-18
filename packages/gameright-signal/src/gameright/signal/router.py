@@ -317,7 +317,7 @@ class Router:
                    {"pr": number, "repo": repo}, event.type, event.occurred_at, now)
 
     def _on_ci_red(self, event: Event, now: float) -> None:
-        # The face's denomination: CI transitions are two event
+        # The face's stated form: CI transitions are two event
         # types, ci.red and ci.green — never one ci.transition.
         repo = event.repo
         number = int(event.refs.get("pr", 0) or 0)
@@ -352,7 +352,7 @@ class Router:
         if checks == 0:
             # §5 #6: a conflicted PR with zero CI runs is named for
             # what it is — the conflict, not a CI failure. The event
-            # carries the count (the face's denomination).
+            # carries the count (the face's stated form).
             naming = " Zero CI runs on this PR — the standing diagnosis is the conflict itself, not a CI failure."
         self._emit("pr.red", "desk",
                    f"PR {repo}#{number} conflicted.{naming} ({format_ts(now)})",

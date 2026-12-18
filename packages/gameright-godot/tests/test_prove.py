@@ -917,7 +917,7 @@ class GdtoolkitSurfaceTests(unittest.TestCase):
         self.assertIn("RESULT PASS", text)
 
     def test_no_fixing_form_exists(self):
-        # The denomination refuses a fixing form by name: neither
+        # The stated form refuses a fixing form by name: neither
         # command carries an argument that could rewrite the tree.
         from gameright.core.registry import load_registry
 

@@ -1618,7 +1618,7 @@
       {
         "from": 698182,
         "to": 699901,
-        "reason": "the GUIP phase step (issue #1079): the phase denomination in the signal manual \u2014 the field, the stated and derived reads, the distance and motion the board reads from it",
+        "reason": "the GUIP phase step (issue #1079): the phase stated form in the signal manual \u2014 the field, the stated and derived reads, the distance and motion the board reads from it",
         "issue": "#1079"
       }
     ]

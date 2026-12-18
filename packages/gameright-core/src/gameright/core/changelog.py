@@ -70,7 +70,7 @@ Four actions:
   through the same batched base read the check uses, so the two
   commands cannot disagree on a tree where both can read. A
   tree with a remote but no discoverable base ref refuses in
-  plain words, naming the failure, instead of denominating a
+  plain words, naming the failure, instead of stating a
   version from this tree's partial pool; a tree with no remote
   stands alone, and its own pool is the whole chain there is to
   read. Every derivation names its scope at the point of use:
@@ -406,7 +406,7 @@ def _discover_base_ref(root: Path) -> tuple[str | None, bool, str | None]:
             "could be discovered for it: neither origin/HEAD nor "
             "origin/main resolves, so the pending chain standing "
             "at the base cannot be read from here. Refusing to "
-            "denominate a version from this tree's pool alone — "
+            "state a version from this tree's pool alone — "
             "it is a partial read of that chain. Fetch the base "
             "branch, or name the base with --base-ref <ref>."
         )
@@ -1214,7 +1214,7 @@ def _git_show(root: Path, ref: str, rel: str) -> str | None:
 
 def _decode_git_bytes(raw: bytes) -> str | None:
     """Decode one git read's raw bytes as file content, under
-    this module's own denomination: changelog content is UTF-8
+    this module's own stated form: changelog content is UTF-8
     (the local read's law — a non-UTF-8 file is a hand-authoring
     accident, refused plainly there), with stored CRLF/CR line
     endings read as LF (universal newlines). A blob that does

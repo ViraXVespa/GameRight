@@ -7,7 +7,7 @@
 # and the hook's fired set: entries pending and not yet fired on
 # wake the desk with their headings, and the scrape the wake
 # carries runs for exactly those entries. The wake condition is
-# the check's own RESULT denomination (fire>0), never the mere
+# the check's own RESULT stated form (fire>0), never the mere
 # presence of entry-shaped lines (issue #775). The fired set is
 # recorded on real runs only — a dry run consumes no detection.
 # The 4-hourly scrape cadence remains as backstop: it reads the
@@ -47,7 +47,7 @@ result_line="$(printf '%s\n' "$out" | grep '^RESULT ' || true)"
 
 log "friction-append-check" "{\"result\":\"$result_line\"}"
 
-# The wake condition is the check's own denomination:
+# The wake condition is the check's own stated form:
 # the RESULT line's fire count. The entry lines are
 # the wake's payload, never its trigger — a read whose
 # own verdict is fire=0 (or whose verdict never stood)

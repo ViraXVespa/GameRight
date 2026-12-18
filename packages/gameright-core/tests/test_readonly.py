@@ -454,7 +454,7 @@ class WitnessTests(unittest.TestCase):
 
 
 class StarterTests(unittest.TestCase):
-    """The starter's denomination: a lay-down stands down on a
+    """The starter's stated form: a lay-down stands down on a
     read-only tree; its classify form reads; a run naming a
     posture state is the change act and proceeds."""
 

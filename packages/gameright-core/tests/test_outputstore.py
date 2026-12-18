@@ -107,7 +107,7 @@ class VerdictLineTests(unittest.TestCase):
             "a PASSING grade is not one either",
             "check diff-stale: PASS",
             "RESULT INFO tools=3",
-            "prose about failing tests, lower case, is not denominated",
+            "prose about failing tests, lower case, is not stated",
         ]
         self.assertEqual(
             outputstore.verdict_lines(lines),

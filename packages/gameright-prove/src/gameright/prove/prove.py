@@ -83,7 +83,7 @@ tree, with no Godot runtime:
                 the run's aggregate; --case runs one named case
                 alone (issue #545, slices S2/S4). The run
                 discipline (issue #747) stands over the
-                selection: an always-run set denominated per
+                selection: an always-run set stated per
                 tree (a ruleset entry's `always`; a case
                 route carrying the bare `*`), the reached set
                 derived from the tree's code map over the
@@ -93,7 +93,7 @@ tree, with no Godot runtime:
                 set's base carried rather than taxed. Beside the
                 classes, every verdict line the umbrella prints —
                 a check's, a case's — carries its owning door
-                where the tree's routes denominate one: the join
+                where the tree's routes state one: the join
                 over the system the check lives in, or over the
                 areas a case covers (issue #1008), so a report
                 routes a verdict from the verdict's own fields
@@ -130,7 +130,7 @@ mode), ``filecap``, ``loadgraph``, ``contracts``, ``catalogs``,
 ``diffprove`` (the diff-driven selection engine),
 ``diffsemantics`` (the diff-semantic detectors),
 ``captioncorr`` / ``captionparse`` (caption-correspondence,
-the rendered-vs-denominated equality check over a built
+the rendered-vs-stated equality check over a built
 artefact and its rendered-text extraction half, issue #640),
 ``messagescan`` (message-scan, the armed-string judgement over
 commit messages, issue #839),

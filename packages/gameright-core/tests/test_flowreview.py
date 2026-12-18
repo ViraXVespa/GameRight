@@ -5,7 +5,7 @@ break by declaration order, a seat differing only in engine
 is the opposite-engine disposition, and a roster naming no
 profile but the builder seats the builder under the named
 same-engine disposition rather than a silent fallback. The
-seat and its reason stand denominated on the flow record;
+seat and its reason stand stated on the flow record;
 the review completes under ADE's verdict grammar — APPROVE
 on the first line, or a patch — and a deposit speaking
 neither records a failed review. The surfaces: the handler,

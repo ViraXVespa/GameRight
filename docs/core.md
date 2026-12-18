@@ -21,7 +21,7 @@ What core carries:
   the exit-code convention. Behind the bounded surface stands
   the **output store**: a body that exceeds the budget is kept
   whole under `_logs/output-store`, the caller is served the
-  head, the denominated verdict lines and the tail, and
+  head, the stated verdict lines and the tail, and
   `gameright look output` (see [look.md](look.md)) pages the
   whole by its handle.
 - The **external-deps machinery** behind `gameright prove deps`
@@ -247,11 +247,11 @@ command = "weather-mcp --serve"   # stdio: the command line, named whole
 group = "look"               # the phase group its tools serve in
 ```
 
-The declaration names the provider; the **enumeration** denominates
+The declaration names the provider; the **enumeration** states
 its tools. `gameright doc mcp-providers enumerate` speaks the MCP
 handshake (initialize, `tools/list`) to each declared server and
 writes what it declares into the declaration file's machine-kept
-tail: per tool, the denominated command name (the remote name
+tail: per tool, the stated command name (the remote name
 normalized — `weather/get` becomes `weather-get`), its description,
 its access class (the server's own `readOnlyHint` annotation earns
 read; anything else is write, the safe side), a fingerprint of its
@@ -260,11 +260,11 @@ integers, numbers, booleans (flags) and arrays of scalars map onto
 the registry's argument kinds, with the schema's required set and
 string enums carried. A tool whose schema does not map (an object
 argument, a nested array) is recorded as **refused**, with its
-reason, beside the tools that denominated — accounted, never
+reason, beside the tools that stated — accounted, never
 half-served. Enumeration is a re-declaration act: the record is
 what the surface serves until the next one, never a live sync.
 
-`load_registry` folds the denominated tools in after every
+`load_registry` folds the stated tools in after every
 provider has registered, as ordinary commands behind one proxy
 handler in core. A call routes to the declared server (one session
 per call) and returns its text under the output contract — the
@@ -278,7 +278,7 @@ declaration — each refuses in its named state (the last two are
 **drift**), and a drifted call is never dispatched.
 `gameright doc mcp-providers check` names the whole drift at once;
 `list` (the default act) prints the declarations and their
-denominations. A provider name no installed toolset declares
+stated forms. A provider name no installed toolset declares
 refuses in plain words on every act: undeclared servers are not
 enumerated, checked, or served — federation by registration,
 extended to MCP servers that register; aggregation of servers
@@ -298,8 +298,8 @@ measurement. Skills also load in conjunction, as **packs**
 members and may carry a configuration — a route selection,
 steps disabled, steps replaced — that the load applies to
 each member, serving the member's assembled text with the
-load denominated; `gameright doc skills --pack <name>`
-lists a pack's members with their denominations, and
+load stated; `gameright doc skills --pack <name>`
+lists a pack's members with their stated forms, and
 `gameright doc skills <name> --pack <name>` prints the
 assembled text. The mechanism — where skills live, the format,
 how to add one — is [skills.md](skills.md).
@@ -347,7 +347,7 @@ log and step summary, before its check runs:
 The workflow fires on pull requests, on pushes to the default
 branch, and on manual dispatch — one trigger discipline
 (issue #1010). The push trigger names the tree's default
-branch, discovered when the file is generated and denominated
+branch, discovered when the file is generated and stated
 in its header, so a direct push to the default branch runs the
 checks — the untested-landing hole (issue #334) stays closed —
 while a push to any other branch draws no run at all: a pull

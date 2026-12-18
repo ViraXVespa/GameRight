@@ -5,7 +5,7 @@ handed as a program path. POSIX launches the script itself
 (its shebang line); Windows cannot launch a .py — the run
 dies with WinError 193, "not a valid Win32 application" —
 but it does launch a .cmd shim. So the form a launcher is
-handed is denominated by the platform: the script itself
+handed is stated by the platform: the script itself
 where the platform executes scripts, and beside the
 script a shim that forwards to it under the suite's own
 interpreter where it does not.

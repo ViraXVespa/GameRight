@@ -92,7 +92,7 @@ class DispatchTests(unittest.TestCase):
         # UTF-8 — the status group's about carries an arrow
         # its own docs use — and on a host whose console code
         # page is cp1252 the run died mid-print on that
-        # character. The entry denominates its streams; this
+        # character. The entry states its streams; this
         # witness forces the hostile code page on any host.
         env = {
             **os.environ,
