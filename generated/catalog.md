@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 181 commands · sha256: 5041f499d571601f91f07cd73d6b670d556efac31fee313e912ef9628695fd01
+Producer: gameright 0.3.4 · registry: 182 commands · sha256: 82b633fb432ea51f98f7e726756177354328da2ae469b317ab1674f8c4b48f3e
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1563,6 +1563,18 @@ Arguments:
 - `--record-fired` (flag) — Record this run's fire set into the fired-set file. The hook's real runs pass it; a dry run never does, so a dry run consumes no detection.
 - `--record` (option, str, repeatable) — A disposition to record in the consumed set: HEADING — NOTE, the heading verbatim from the pool. Repeatable. With --run, the run is the consume act and no pending read prints.
 - `--run` (option, str) — The consume act's run label: the state file's new section heading (e.g. "2026-12-15 scrape (append trigger)"). Required with --record.
+
+### `gameright status gate-check`
+
+The dispatch-time consultation of the approval-gates registry (issue #1043): read the registry (--registry, the gates: path, or gates.md) fresh and judge one act, stated in denominated scope terms (--term, repeatable; --act names it for the record), against it. A standing gate whose Scope field's terms meet the act's blocks, named with its release condition; a gate whose coverage the terms cannot settle stands in the residue, named for a person's call (INFO, state=residue — neither blocked nor cleared); a released gate over the act's ground is named as a fact. An act stating no terms is refused, and an unread registry is unverified, never a clearance. The check releases nothing, edits nothing, and dispatches nothing. Reads only.
+
+Arguments:
+
+- `--root` (option, str) — The watching tree: holds design/status.yaml (default: the project tree the working directory is in). Unused when --registry names the registry directly.
+- `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its gates: path wins over the top-level one. Unused when --registry names the registry directly.
+- `--registry` (option, str) — The approval-gates registry to consult, named directly: overrides the configured gates: path and the gates.md default, and the config is not loaded at all.
+- `--act` (option, str) — The act about to be dispatched, named in one line for the record (its scope is stated by --term; this line denominates nothing).
+- `--term` (option, str, repeatable) — One denominated scope term of the act (repeatable): matched exactly — case-folded, whitespace squeezed — against each gate's Scope field terms. At least one term is required; an act stating no terms cannot be checked.
 
 ### `gameright status gates-check`
 
