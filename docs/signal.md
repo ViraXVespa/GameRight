@@ -336,6 +336,25 @@ panel never takes the scene the page exists to show;
 the fit holds in the panel's open state as in its
 shut one.
 
+The triggers also stand **in the graph itself** (#1233,
+the Author's form, 2026-12-18: "Like... More points in
+the graph."): a branch of the scene's graph in the GPU
+lane's own form — a head point off the root, and one
+point per censused trigger chained down the branch's
+column — integrated into the main area as points of
+the one scene, present without opening the panel. A
+point's state is the view's own fold read in the
+scene's language: firing filled in the working green,
+latched filled in the branch's hue, quiet a hollow
+ring in the branch's hue, stale a hollow amber ring,
+refused and failed filled in the defect red, never
+fired a hollow grey ring; its name stands beneath it,
+and a tap opens its flyout with the card's facts. The
+head stands at the desks' depth, the points at the
+workers', as the lane's do. The panel's view stands
+as the detail view; the graph's points are the same
+triggers standing in the scene she opens to.
+
 A trigger's firing is a journal event of type
 `trigger.fired`, provenance `reported`, its ingress
 server-stamped as standing: `refs` carry `trigger`

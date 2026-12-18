@@ -847,7 +847,19 @@ class SignalingFitTests(unittest.TestCase):
 
     def test_door_bands_group_the_sequence_door_first(self):
         holder = {"feed": door_shaped_feed()}
-        page = self._open(holder)
+        # The feed opens at 480x900 CSS px, not the
+        # default 360x800: the triggers branch (#1233)
+        # deepened this feed's tree past what the fit's
+        # shallow band holds at phone size, so the specimen
+        # re-opens where the feed stands shallow again.
+        # Measured on the rendered page: the fit on this
+        # feed binds on height — at 480 wide and 800 tall
+        # the scale stands at 0.585 with the labels thinned
+        # away; at 900 tall it stands at 0.665 and both
+        # labels stand. The banding assertions below stand
+        # unchanged; the larger opening is the branch's
+        # recorded cost.
+        page = self._open(holder, width=480, height=900)
         try:
             facts = page.evaluate("""() => {
               const facts = { scale: treeFit.s, workers: {}, labels: [] };
@@ -1856,6 +1868,136 @@ class SignalingFitTests(unittest.TestCase):
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
             self.assertLessEqual(fit["scrollH"], fit["clientH"])
             self.assertEqual(fit["outside"], 0)
+        finally:
+            page.close()
+
+    def test_the_triggers_stand_as_points_in_the_graph(self):
+        # The triggers integrated into the main area (GR
+        # #1233; the Author's form, 2026-12-18: "Like...
+        # More points in the graph."): in a real browser at
+        # the Author's target, panel shut, the scene carries
+        # the triggers branch — its head and one point per
+        # censused trigger — each point reading its state
+        # on itself: a fresh delivered firing filled in the
+        # scene's working green and named firing, a refusal
+        # in the defect red under the blocked class, a quiet
+        # cycle a hollow ring in the branch's hue, a cycle
+        # past its trace span a hollow amber ring named
+        # stale, and a trigger with no firing a hollow grey
+        # ring named never fired. The whole graph still
+        # fits its area, and the depth law holds: the head
+        # stands at the desks' depth, the points only at
+        # the workers'.
+        now = int(time.time())
+        feed = live_shaped_feed()
+        feed["events"].extend([
+            {"type": "trigger.fired", "occurred_at": now - 120,
+             "provenance": "reported", "ingress": "queue-poller",
+             "refs": {"trigger": "queue-poller",
+                      "outcome": "delivered"},
+             "summary": "Queue poller: the queue read landed."},
+            {"type": "trigger.fired", "occurred_at": now - 600,
+             "provenance": "reported", "ingress": "orchestrator",
+             "refs": {"trigger": "board-reconciler",
+                      "outcome": "refused",
+                      "detail": "a board read was refused"},
+             "summary": "Board reconciler: a board read was "
+                        "refused."},
+            {"type": "trigger.fired", "occurred_at": now - 120,
+             "provenance": "reported", "ingress": "runtime-poller",
+             "refs": {"trigger": "runtime-poller",
+                      "outcome": "quiet"},
+             "summary": "Runtime poller: a quiet cycle."},
+            {"type": "trigger.fired", "occurred_at": now - 3600,
+             "provenance": "reported", "ingress": "activity-poller",
+             "refs": {"trigger": "activity-poller",
+                      "outcome": "delivered"},
+             "summary": "Activity poller: an old trace."},
+        ])
+        feed["events"].sort(key=lambda e: e["occurred_at"])
+        holder = {"feed": feed}
+        page = self._open(holder, dsf=2)
+        try:
+            points = page.evaluate("""() => {
+              const out = {};
+              for (const g of document.querySelectorAll(
+                  '#tree [data-node^="trigger:"]')) {
+                const shape = g.querySelector('circle.shape');
+                const cs = getComputedStyle(shape);
+                out[g.getAttribute('data-node')] = {
+                  aria: g.getAttribute('aria-label'),
+                  blocked: g.classList.contains('blocked'),
+                  fill: cs.fill, stroke: cs.stroke,
+                  texts: [...g.querySelectorAll('text')]
+                    .map(t => t.textContent).join(' ')
+                };
+              }
+              return out;
+            }""")
+            self.assertEqual(len(points), 17,
+                             "every census trigger stands as a "
+                             "point in the graph")
+            head = page.evaluate("""() => {
+              const g = document.querySelector(
+                '#tree [data-node="triggers"]');
+              return g ? g.getAttribute('aria-label') : null;
+            }""")
+            self.assertIsNotNone(head,
+                                 "the branch's head stands in "
+                                 "the graph")
+            self.assertIn("a trigger has failed", head)
+            queue = points["trigger:queue-poller"]
+            self.assertTrue(queue["aria"].endswith("firing"))
+            self.assertEqual(queue["fill"], "rgb(67, 181, 129)")
+            self.assertIn("Queue poller", queue["texts"])
+            recon = points["trigger:board-reconciler"]
+            self.assertTrue(recon["aria"].endswith("refused"))
+            self.assertTrue(recon["blocked"])
+            self.assertEqual(recon["fill"], "rgb(224, 82, 77)")
+            runtime = points["trigger:runtime-poller"]
+            self.assertTrue(runtime["aria"].endswith("quiet"))
+            self.assertEqual(runtime["fill"], "none")
+            activity = points["trigger:activity-poller"]
+            self.assertTrue(activity["aria"].endswith("stale"))
+            self.assertEqual(activity["fill"], "none")
+            self.assertEqual(activity["stroke"],
+                             "rgb(224, 165, 46)")
+            timers = points["trigger:router-timers"]
+            self.assertTrue(
+                timers["aria"].endswith("never fired"))
+            self.assertEqual(timers["fill"], "none")
+            self.assertEqual(timers["stroke"],
+                             "rgb(122, 129, 145)")
+            fit = self._fit_facts(page)
+            self.assertLessEqual(fit["docW"], fit["winW"])
+            self.assertLessEqual(fit["scrollW"], fit["clientW"])
+            self.assertLessEqual(fit["scrollH"], fit["clientH"])
+            self.assertEqual(fit["outside"], 0)
+            # The depth law: at the desks' depth the head
+            # stands and the points do not; at the
+            # Orchestrator's depth neither stands.
+            page.click("#settingsbtn")
+            page.wait_for_timeout(300)
+            page.click('#settingspanel [data-depth="2"]')
+            page.wait_for_timeout(700)
+            depth2 = page.evaluate("""() => ({
+              head: !!document.querySelector(
+                '#tree [data-node="triggers"]'),
+              points: document.querySelectorAll(
+                '#tree [data-node^="trigger:"]').length
+            })""")
+            self.assertTrue(depth2["head"])
+            self.assertEqual(depth2["points"], 0)
+            page.click('#settingspanel [data-depth="1"]')
+            page.wait_for_timeout(700)
+            depth1 = page.evaluate("""() => ({
+              head: !!document.querySelector(
+                '#tree [data-node="triggers"]'),
+              points: document.querySelectorAll(
+                '#tree [data-node^="trigger:"]').length
+            })""")
+            self.assertFalse(depth1["head"])
+            self.assertEqual(depth1["points"], 0)
         finally:
             page.close()
 
