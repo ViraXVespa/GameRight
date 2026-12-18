@@ -6963,7 +6963,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 22335,
+    "bytes": 27134,
     "raises": [
       {
         "from": null,
@@ -7006,6 +7006,12 @@
         "to": 22335,
         "reason": "the triggers view's supply: the webhook intake's own receipts in publish.py and their specimens (GR #1173)",
         "issue": "#1173"
+      },
+      {
+        "from": 22335,
+        "to": 27134,
+        "reason": "Batch A: the feed's staged forms and the page's derivations (issues #1223, #1222)",
+        "issue": "#1223"
       }
     ]
   },
@@ -7179,13 +7185,19 @@
   },
  {
     "path": "packages/gameright-signal/tests/test_feed_route.py",
-    "bytes": 10922,
+    "bytes": 14906,
     "raises": [
       {
         "from": null,
         "to": 10928,
         "reason": "Viewer lines (issue #951): the signal envelope's authored line field, the derivation module and its tests, the served item fields, and the vocabulary's documentation",
         "issue": "#951"
+      },
+      {
+        "from": 10922,
+        "to": 14906,
+        "reason": "Batch A: the feed's staged forms and the page's derivations (issues #1223, #1222)",
+        "issue": "#1223"
       }
     ]
   },
@@ -7959,7 +7971,7 @@
   },
  {
     "component": "signal",
-    "bytes": 715391,
+    "bytes": 724174,
     "raises": [
       {
         "from": null,
@@ -8080,6 +8092,12 @@
         "to": 715391,
         "reason": "the endpoint specimen's cure: test_setup_publish.py carries the refusal's receipt in its assertions (GR #1173)",
         "issue": "#1173"
+      },
+      {
+        "from": 715391,
+        "to": 724174,
+        "reason": "Batch A: the feed's staged forms and the page's derivations (issues #1223, #1222)",
+        "issue": "#1223"
       }
     ]
   }
