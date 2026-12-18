@@ -193,7 +193,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 137474,
+    "bytes": 137229,
     "raises": [
       {
         "from": 36981,
@@ -3263,7 +3263,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup_autorender.py",
-    "bytes": 15242,
+    "bytes": 15300,
     "raises": [
       {
         "from": null,
@@ -3300,6 +3300,12 @@
         "to": 15242,
         "reason": "The autorender generator declares workflows: write and names it in the generated header; the pin test grows with the assertion.",
         "issue": "#1185"
+      },
+      {
+        "from": 15242,
+        "to": 15300,
+        "reason": "Issue #1193: the autorender permissions pin re-denominated — the guard asserts the block's true contents and the invalid key's absence; the generator and component shrink as the invalid declaration comes out",
+        "issue": "#1193"
       }
     ]
   },
@@ -7143,7 +7149,7 @@
   },
  {
     "component": "core",
-    "bytes": 4853672,
+    "bytes": 4853485,
     "raises": [
       {
         "from": null,
