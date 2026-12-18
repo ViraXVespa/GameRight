@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 188 commands · sha256: ce81338b61a21c162372ee40e11812f8db3b06674b6a0bd6a839c19d8bece299
+Producer: gameright 0.3.4 · registry: 188 commands · sha256: 4f4e5e8aad2a16319178a1364930d6ad48f540506e9b27422e94c6617399368f
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2162,6 +2162,8 @@ Arguments:
 - `--desk` (option, str) — The emitting desk's board name (the envelope's sub_contact).
 - `--line` (option, str) — The worker's own viewer line: plain language, at most 15 words, required — refused without one, never trimmed.
 - `--label` (option, str) — The worker's work label, its own words for the work in its hands (started only).
+- `--phase` (option, str) — The worker's GUIP phase, stated by the worker itself: gather | understand | implement | prove (issue #1079).
+- `--door` (option, str) — The worker's door: the dispatch batch the work belongs to, the batch's own name stated by the dispatching desk in plain words (issue #1157).
 - `--parent` (option, str) — The worker that spawned this one, where the record knows it.
 - `--proof` (option, str) — The finish's proof reference (finished only).
 - `--started-at` (option, float) — The start's epoch moment (finished: the start it closes; default: now).

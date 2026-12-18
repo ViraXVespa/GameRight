@@ -97,32 +97,47 @@ and deepest), thinning to the one standing motion under a
 deep fit, in the fit's own order.
 
 A worker's **door** — the dispatch batch its work belongs
-to, the deconfliction line it was dispatched along — is
-**not in the journal**, and the board does not draw the
-door/job groupings, because there is nothing in the record
-to draw them from (#1080). What the record carries for a
-worker is its desk, the issue its dispatch anchored on
-(`refs.issue_ref` — its job), its label, its phase, and the
-agent that spawned it; no event field, no reference, and no
-brief line in the dispatch form denominates the batch a
-worker was dispatched in, and grouping by the one dispatch
-fact the record does carry — the issue — groups nothing:
-across the live journal at the read that denominated this,
-exactly one issue had ever carried more than one worker,
-and it carried them in sequence, never standing together.
-A grouping drawn from that would be a display invention,
-and the Author's direction is the opposite: the groupings
-are the dispatch structure's own lines, or they are not
-drawn. The cure is a supply, denominated here so the
-grouping build can stage against it when it stands: the
-dispatching desk states the door on the worker's lifecycle
-emissions — an optional `door` field, in the `phase`
-field's form, stated by the dispatcher and never inferred
-— carried by the dispatch wrapper and derived by the
-script reader at the spawn join where the brief denominates
-one. Until that supply stands, a desk's workers stand
-ungrouped in its column, each under its own number tag:
-the absence is the record's, stated, not papered over.
+to, the deconfliction line it was dispatched along — rides
+its lifecycle emissions as the `door` field (#1157), in the
+`phase` field's form. For a long while the journal carried
+no door at all (#1080): no event field, no reference, and
+no brief line denominated the batch a worker was
+dispatched in, and the one dispatch fact the record did
+carry — the issue — groups nothing (across the live
+journal at that read, exactly one issue had ever carried
+more than one worker, and it carried them in sequence,
+never standing together), so the board drew no door/job
+groupings rather than inventing them. The supply that
+cured it is the dispatcher's own statement: a door name is
+the batch's own name as the dispatching desk states it, in
+plain words — at most 120 characters, a single line, no
+control or format characters — and a name outside that
+grammar is refused in plain words at every entry. The
+dispatch/finish wrapper takes it on both acts
+(`gameright signal emit started --door ...`): the desk
+names the batch it is dispatching, the way it names the
+issue. The script reader derives it at the spawn join
+where the worker's brief denominates one — a `Door:` line
+in the brief's opening block, the block that carries its
+task line — under the same safety screen as the label and
+issue-reference derivations: a brief denominating no door
+yields no field, and nothing infers one. The field is
+optional and additive — an emission without one is
+complete as it stands, and a door-less event canonicalizes
+exactly as before. Two standings are named plainly. The
+live deployment's carry rides its package upgrade in the
+release flow (#1139), the gate the phase field's carry
+rides: the desks' emit form writes the door into the
+emissions record now, and the deployment's readers pass it
+into the journal once the envelope they run holds the
+field. And the board's grouping build — a desk's workers
+banded by their standing door, inside the fit's law —
+stages against this supply as its own step, denominated
+on #1080's landing record; until it lands, and for every
+worker dispatched before its desk named a batch, a desk's
+workers stand ungrouped in its column, each under its own
+number tag: the absence is the record's, stated, not
+papered over.
 
 ## The pieces
 
