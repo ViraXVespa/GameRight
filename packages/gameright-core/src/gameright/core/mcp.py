@@ -356,6 +356,7 @@ ACCESS: dict[str, object] = {
     "status dispatch": "read",
     "status dispatch-check": "read",
     "status gates-check": "read",
+    "status gate-check": "read",
     "status figures-check": "read",
     "status lag-check": "read",
     "status landing-check": "write",  # executes declared commands; dispatch refuses it outright

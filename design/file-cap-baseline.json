@@ -601,7 +601,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 120769,
+    "bytes": 123144,
     "raises": [
       {
         "from": 35011,
@@ -980,6 +980,12 @@
         "to": 120769,
         "reason": "Issue #998: the doc mcp-providers command definition \u2014 the declared MCP providers' list, enumerate and check acts; the figure composed on the merged tree over #999's raise",
         "issue": "#998"
+      },
+      {
+        "from": 120769,
+        "to": 123144,
+        "reason": "Issue #1043: the dispatch-time approval-gate check \u2014 the new statusgatecheck module and its suite, the Scope field in the registry parser, and the command's registration",
+        "issue": "#1043"
       }
     ]
   },
@@ -1189,7 +1195,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 41015,
+    "bytes": 41048,
     "raises": [
       {
         "from": 31698,
@@ -1520,6 +1526,12 @@
         "to": 41015,
         "reason": "Issue #1005: the gdtoolkit pair \u2014 prove format / prove style builders, registrations, specimens, and the MCP classification rows, re-banked on the tree merged with current main",
         "issue": "#1005"
+      },
+      {
+        "from": 41015,
+        "to": 41048,
+        "reason": "Issue #1043: the dispatch-time approval-gate check \u2014 the new statusgatecheck module and its suite, the Scope field in the registry parser, and the command's registration",
+        "issue": "#1043"
       }
     ]
   },
@@ -2086,8 +2098,28 @@
     ]
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/statusgatecheck.py",
+    "bytes": 20316,
+    "raises": [
+      {
+        "from": null,
+        "to": 20316,
+        "reason": "Issue #1043: the dispatch-time approval-gate check \u2014 the new statusgatecheck module and its suite, the Scope field in the registry parser, and the command's registration",
+        "issue": "#1043"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/statusgates.py",
-    "bytes": 19976
+    "bytes": 20116,
+    "raises": [
+      {
+        "from": 19976,
+        "to": 20116,
+        "reason": "Issue #1043: the dispatch-time approval-gate check \u2014 the new statusgatecheck module and its suite, the Scope field in the registry parser, and the command's registration",
+        "issue": "#1043"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusgauges.py",
@@ -4070,6 +4102,18 @@
         "to": 13325,
         "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_statusgatecheck.py",
+    "bytes": 11121,
+    "raises": [
+      {
+        "from": null,
+        "to": 11121,
+        "reason": "Issue #1043: the dispatch-time approval-gate check \u2014 the new statusgatecheck module and its suite, the Scope field in the registry parser, and the command's registration",
+        "issue": "#1043"
       }
     ]
   },
@@ -6589,7 +6633,7 @@
   },
  {
     "component": "core",
-    "bytes": 4633443,
+    "bytes": 4667428,
     "raises": [
       {
         "from": null,
@@ -6824,6 +6868,12 @@
         "to": 4633443,
         "reason": "Issue #1005: the gdtoolkit pair \u2014 prove format / prove style builders, registrations, specimens, and the MCP classification rows, re-banked on the tree merged with current main",
         "issue": "#1005"
+      },
+      {
+        "from": 4633443,
+        "to": 4667428,
+        "reason": "Issue #1043: the dispatch-time approval-gate check \u2014 the new statusgatecheck module and its suite, the Scope field in the registry parser, and the command's registration",
+        "issue": "#1043"
       }
     ]
   },

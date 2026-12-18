@@ -139,8 +139,8 @@ def parse_registry(text: str) -> list[dict]:
     entry: its id, its title, the fields it carries
     (``held_work`` / ``gate`` / ``state`` — the field's
     text, or None when the entry does not carry it —
-    plus the optional ``releases_on`` and ``override``
-    fields), the state word its State line opens with
+    plus the optional ``releases_on``, ``override`` and
+    ``scope`` fields), the state word its State line opens with
     (upper-cased, or "" when it opens with none),
     whether its State line cites a releasing event,
     whether an override it carries cites the Author's
@@ -161,6 +161,7 @@ def parse_registry(text: str) -> list[dict]:
                 "state": None,
                 "releases_on": None,
                 "override": None,
+                "scope": None,
             }
             entries.append(current)
             last_key = None
@@ -201,6 +202,9 @@ def parse_registry(text: str) -> list[dict]:
         elif label == "Override":
             current["override"] = rest
             last_key = "override"
+        elif label == "Scope":
+            current["scope"] = rest
+            last_key = "scope"
         else:
             last_key = None
     seen: set[str] = set()
