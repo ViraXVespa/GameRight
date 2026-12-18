@@ -241,7 +241,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 30572,
+    "bytes": 30720,
     "raises": [
       {
         "from": 15484,
@@ -362,6 +362,12 @@
         "to": 30572,
         "reason": "issue #1010: docs/core.md's setup ci section states the one trigger discipline in place of the #334 job-guard form",
         "issue": "#1010"
+      },
+      {
+        "from": 30572,
+        "to": 30720,
+        "reason": "issue #1012: the autorender passages in docs/core.md and docs/setup.md state the protection-aware delivery form in place of the plain push",
+        "issue": "#1012"
       }
     ]
   },
@@ -689,7 +695,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 27783,
+    "bytes": 28051,
     "raises": [
       {
         "from": null,
@@ -798,6 +804,12 @@
         "to": 27783,
         "reason": "the platform fact stated in the setup guide and the non-godot path's machine expectations, issue #946's fourth act",
         "issue": "#946"
+      },
+      {
+        "from": 27783,
+        "to": 28051,
+        "reason": "issue #1012: the autorender passages in docs/core.md and docs/setup.md state the protection-aware delivery form in place of the plain push",
+        "issue": "#1012"
       }
     ]
   },
@@ -1265,7 +1277,7 @@
   },
  {
     "component": "guides",
-    "bytes": 653457,
+    "bytes": 653873,
     "raises": [
       {
         "from": null,
@@ -1374,6 +1386,12 @@
         "to": 653457,
         "reason": "issue #1010: docs/core.md's setup ci section states the one trigger discipline in place of the #334 job-guard form",
         "issue": "#1010"
+      },
+      {
+        "from": 653457,
+        "to": 653873,
+        "reason": "issue #1012: the autorender passages in docs/core.md and docs/setup.md state the protection-aware delivery form in place of the plain push",
+        "issue": "#1012"
       }
     ]
   },
