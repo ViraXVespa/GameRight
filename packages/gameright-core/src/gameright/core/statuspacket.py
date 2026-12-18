@@ -1420,17 +1420,32 @@ def about_lines() -> list[str]:
     bytes as it lands), and the pins that copied
     the budget's numbers move with it, named in
     their own comments.
+    The line and bytes ``source-check``'s entry
+    costs (issue #1042) are paid the same way, the
+    folds standing spent: the entry stands in
+    compressed form (the manual carries the check's
+    full account), and the remainder comes from the
+    contract's budget itself —
+    ``DEFAULT_MAX_LINES`` rises 39 to 40 and
+    ``DEFAULT_MAX_BYTES`` 13312 to 14336 in
+    gameright.core.contract, by the entry's measured
+    weight (one line, 528 bytes of entry text, the
+    about standing at 40 lines / 11765 bytes as
+    the composition with landing-receipt's identical
+    raise, landed the same night, stands), and the
+    pins that copied the budget's numbers move with
+    it, named in their own comments.
     The line ``gate-check``'s entry costs (issue
     #1043) is paid the same way, the folds standing
     spent: the entry stands in compressed form (the
     manual carries the check's full account), and
     the remainder comes from the contract's budget
-    itself — ``DEFAULT_MAX_LINES`` rises 39 to 40
+    itself — ``DEFAULT_MAX_LINES`` rises 40 to 41
     in gameright.core.contract, by the entry's
     measured weight (one line, the about standing
-    at 40 lines / 12009 bytes as it lands on the
-    combined tree; the byte budget stands at
-    13312, the entry's bytes inside it), and the
+    at 41 lines / MEASURED bytes as it lands on
+    the combined tree; the byte budget stands at
+    14336, the entry's bytes inside it), and the
     pins that copied the budget's numbers move
     with it, named in their own comments.
     The budget is spent deliberately, never silently."""

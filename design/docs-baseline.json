@@ -1073,7 +1073,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 133203,
+    "bytes": 134048,
     "raises": [
       {
         "from": 63392,
@@ -1251,9 +1251,9 @@
       },
       {
         "from": 130270,
-        "to": 133203,
-        "reason": "Issue #1043: gate-check composed on the combined tree at the #1041 merge \u2014 the status doc's section re-derived against current main",
-        "issue": "#1043"
+        "to": 134048,
+        "reason": "Issue #1042: status source-check's docs/status.md section, composed on the tree merged with current main",
+        "issue": "#1042"
       }
     ]
   },
@@ -1343,7 +1343,7 @@
   },
  {
     "component": "guides",
-    "bytes": 685613,
+    "bytes": 686458,
     "raises": [
       {
         "from": null,
@@ -1533,9 +1533,9 @@
       },
       {
         "from": 682680,
-        "to": 685613,
-        "reason": "Issue #1043: gate-check composed on the combined tree at the #1041 merge \u2014 the status doc's section re-derived against current main",
-        "issue": "#1043"
+        "to": 686458,
+        "reason": "Issue #1042: status source-check's docs/status.md section, composed on the tree merged with current main",
+        "issue": "#1042"
       }
     ]
   },
