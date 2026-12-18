@@ -11,6 +11,19 @@ One small HTTP service, standard library only:
   Authenticated by the delivery's HMAC-SHA256 signature against the
   deployment's webhook secret; the payload maps through the GitHub
   adapter's webhook mapping and every derived event is appended.
+  The intake also journals its own firings (GR #1173, the triggers
+  census): a delivery the intake refuses — a signature that does
+  not verify, a payload that does not parse — and a delivery that
+  maps to no event leave a ``trigger.fired`` receipt in the
+  journal, so a refusal is a visible state on the board and not a
+  silence. A delivered delivery's payload events are its firing's
+  evidence and earn no receipt. Refused receipts latch per reason
+  for an hour (the journal's own dedupe enforces the same latch
+  across restarts, through the receipt's hour-bucketed source
+  key): an unverified caller can flood the endpoint, but it
+  cannot flood the journal — the flood reads as one standing
+  refusal, and the count of suppressed refusals rides the next
+  receipt's detail.
 - ``GET /tail?from=N`` — the journal, readable by token: the
   router's pull and any deployment tooling's read. The response
   carries ``latest`` (the journal's head seq) so a reader polls
@@ -65,7 +78,7 @@ import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from .envelope import Event
+from .envelope import Event, make_event
 from .githubadapter import AdapterConfig
 from .github_webhook import events_from_webhook
 from .journal import open_journal
@@ -99,6 +112,77 @@ FEED_ENVELOPE = "signaling-journal/1"
 FEED_WINDOW_SECONDS = 24 * 60 * 60
 FEED_ORIGIN = "https://viraxvespa.github.io"
 VIEWER_WINDOW_SECONDS = 60.0
+
+#: The trigger-firing event type (GR #1173): a trigger in the
+#: signaling chain reports its own firing under this type — its
+#: identity in ``refs["trigger"]``, its outcome in
+#: ``refs["outcome"]`` (delivered | quiet | latched | refused |
+#: failed), a short plain statement in ``refs["detail"]`` where
+#: one adds anything, and a plain-language summary naming the
+#: act. The census of triggers and this form stand in
+#: docs/signal.md; the board's triggers view folds these events
+#: beside each trigger's payload events.
+TRIGGER_FIRED = "trigger.fired"
+
+#: How long a refused webhook receipt latches per reason (GR
+#: #1173): inside the hour, further refusals of the same reason
+#: are counted, not journaled; the count rides the next
+#: receipt's detail.
+WEBHOOK_REFUSAL_LATCH_SECONDS = 3600.0
+
+
+class RefusalLatch:
+    """Per-reason latching for refused webhook receipts.
+
+    A refusal reason earns one journaled receipt per latch
+    window; refusals inside the window increment a counter the
+    next receipt carries. The latch lives in process memory —
+    a restart re-earns one receipt per reason, which the
+    receipt's hour-bucketed source key makes a duplicate the
+    journal itself refuses, so the latch holds across restarts
+    in effect.
+    """
+
+    def __init__(self, window: float = WEBHOOK_REFUSAL_LATCH_SECONDS):
+        self._window = float(window)
+        self._seen: dict[str, list] = {}
+        self._lock = threading.Lock()
+
+    def earn(self, reason: str, now: float) -> int | None:
+        """Register a refusal of ``reason`` at ``now``. Returns
+        the count of refusals suppressed since the last earned
+        receipt when this one earns a receipt, or None when it
+        stands inside the standing receipt's window."""
+        with self._lock:
+            entry = self._seen.get(reason)
+            if entry is not None and now - entry[0] < self._window:
+                entry[1] += 1
+                return None
+            suppressed = entry[1] if entry is not None else 0
+            self._seen[reason] = [now, 0]
+            return suppressed
+
+
+def webhook_receipt(*, outcome: str, detail: str, summary: str,
+                    source_key: str, repo: str = "",
+                    now: float) -> Event:
+    """One ``trigger.fired`` receipt for the webhook intake
+    (GR #1173): the intake reporting its own firing, in the
+    census's denominated form."""
+    return make_event(
+        TRIGGER_FIRED,
+        occurred_at=now,
+        observed_at=now,
+        provenance="reported",
+        source_key=source_key,
+        source_record={"trigger": "webhook", "outcome": outcome,
+                       "detail": detail, "repo": repo},
+        ingress="github-webhook",
+        repo=repo,
+        refs={"trigger": "webhook", "outcome": outcome,
+              "detail": detail},
+        summary=summary,
+    )
 
 
 class ViewerWindow:
@@ -141,6 +225,7 @@ class ViewerWindow:
 def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: AdapterConfig | None = None):
     config = config or AdapterConfig()
     viewers = ViewerWindow()
+    refusals = RefusalLatch()
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -236,16 +321,86 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     webhook_secret.encode("utf-8"), raw, hashlib.sha256
                 ).hexdigest()
                 if not hmac.compare_digest(signature, expected):
+                    # The refusal itself is journaled (GR #1173),
+                    # latched per reason: an unverified delivery
+                    # carries no trusted repo, so the receipt
+                    # names none. The receipt is best-effort at
+                    # the refusal point — the refusal's response
+                    # stands whether or not it lands.
+                    now = time.time()
+                    suppressed = refusals.earn("signature", now)
+                    if suppressed is not None:
+                        detail = ("a delivery's signature did not "
+                                  "verify; the delivery was refused "
+                                  "and nothing it carried was read")
+                        if suppressed:
+                            detail += (f"; {suppressed} more refused "
+                                       "inside the latch's hour")
+                        try:
+                            journal.append(webhook_receipt(
+                                outcome="refused", detail=detail,
+                                summary=("GitHub webhook: a delivery "
+                                         "was refused — its signature "
+                                         "did not verify."),
+                                source_key=("trigger:webhook:refused:"
+                                            f"signature:{int(now // 3600)}"),
+                                now=now))
+                        except Exception:
+                            pass
                     self._send(401, {"error": "webhook signature does not verify"})
                     return
                 try:
                     payload = json.loads(raw or b"{}")
                 except ValueError as exc:
+                    now = time.time()
+                    suppressed = refusals.earn("unparseable", now)
+                    if suppressed is not None:
+                        detail = ("a delivery's payload did not "
+                                  "parse; the delivery was refused")
+                        if suppressed:
+                            detail += (f"; {suppressed} more refused "
+                                       "inside the latch's hour")
+                        try:
+                            journal.append(webhook_receipt(
+                                outcome="refused", detail=detail,
+                                summary=("GitHub webhook: a delivery "
+                                         "was refused — its payload "
+                                         "did not parse."),
+                                source_key=("trigger:webhook:refused:"
+                                            f"unparseable:{int(now // 3600)}"),
+                                now=now))
+                        except Exception:
+                            pass
                     self._send(400, {"error": f"unparseable payload: {exc}"})
                     return
                 event_name = self.headers.get("X-GitHub-Event", "")
                 events = events_from_webhook(config, event_name, payload, observed_at=time.time())
                 results = [journal.append(event) for event in events]
+                if not events:
+                    # A verified delivery that carries no movement
+                    # the journal records still leaves its trace
+                    # (GR #1173): the delivery fired, and the
+                    # board reads the firing, not a silence.
+                    now = time.time()
+                    repo = (payload.get("repository") or {}).get(
+                        "full_name", "")
+                    delivery = self.headers.get("X-GitHub-Delivery", "")
+                    key = delivery or f"{now:.3f}"
+                    try:
+                        journal.append(webhook_receipt(
+                            outcome="quiet",
+                            detail=(f"a {event_name or 'unnamed'} "
+                                    "delivery carried no movement "
+                                    "the journal records"),
+                            summary=(f"GitHub webhook: a "
+                                     f"{event_name or 'unnamed'} "
+                                     f"delivery from {repo or 'an unnamed repo'} "
+                                     "carried no movement the "
+                                     "journal records."),
+                            source_key=f"trigger:webhook:{repo}:{key}",
+                            repo=repo, now=now))
+                    except Exception:
+                        pass
                 self._send(200, {"appended": sum(1 for r in results if r.inserted),
                                   "duplicates": sum(1 for r in results if not r.inserted),
                                   "seqs": [r.seq for r in results]})

@@ -112,7 +112,10 @@ class SetupPublishTests(unittest.TestCase):
             with urllib.request.urlopen(preflight, timeout=10) as response:
                 assert response.status == 204
                 assert response.headers.get("Access-Control-Allow-Origin") == "*"
-            # Webhook: a bad signature is refused; a good one derives events.
+            # Webhook: a bad signature is refused, and the
+            # refusal itself is journaled (#1173: a refusal is
+            # a visible state, not a silence); a good one
+            # derives events.
             payload = json.dumps({
                 "action": "opened", "repository": {"full_name": R},
                 "issue": {"number": 5, "title": "from the webhook", "updated_at": "2026-12-17T12:00:00Z"},
@@ -125,6 +128,13 @@ class SetupPublishTests(unittest.TestCase):
                 raise AssertionError("a bad signature was accepted")
             except urllib.error.HTTPError as exc:
                 assert exc.code == 401
+            request = urllib.request.Request(base + "/tail", headers={"Authorization": f"Bearer {token}"})
+            with urllib.request.urlopen(request, timeout=10) as response:
+                tail = json.loads(response.read().decode("utf-8"))
+            receipt = tail["events"][-1]["event"]
+            assert receipt["type"] == "trigger.fired"
+            assert receipt["refs"]["trigger"] == "webhook"
+            assert receipt["refs"]["outcome"] == "refused"
             signature = "sha256=" + hmac.new(
                 config["webhook_secret"].encode("utf-8"), payload, hashlib.sha256).hexdigest()
             good = urllib.request.Request(base + "/webhooks/github", data=payload, method="POST",
@@ -144,7 +154,9 @@ class SetupPublishTests(unittest.TestCase):
             })
             assert minimal["inserted"] is True
             with urllib.request.urlopen(base + "/health", timeout=10) as response:
-                assert json.loads(response.read().decode("utf-8"))["events"] == 4
+                # Two reported events, the refusal's receipt,
+                # the webhook's derived event, the raw proof.
+                assert json.loads(response.read().decode("utf-8"))["events"] == 5
             no_key = urllib.request.Request(
                 base + "/events", data=json.dumps({"type": "raw.proof"}).encode("utf-8"),
                 method="POST",
