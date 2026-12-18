@@ -1,19 +1,17 @@
 """The Postgres journal store (GR #1091), over a real server:
-the journal contract's standing specimens against the optional
-backend, plus the two proofs only this backend can give — a
-NOTIFY arriving at a LISTENing consumer on append, and the chain
-reading identically over the same history under both backends.
-
-The suite in unittest form. The class stands only where
-``GAMERIGHT_TEST_POSTGRES_DSN`` names a reachable server the run
-may create a scratch database on; everywhere else it skips with
-the reason named. Board CI carries no Postgres today — that gap
-is denominated on #1091; the standing witness is the proof run
-against the deployment host's own PostgreSQL, recorded there.
+the contract's specimens against the optional backend, plus the
+two proofs only it can give — a NOTIFY arriving at a LISTENing
+consumer on append, and the chain reading identically over the
+same history under both backends. The server class stands only
+where ``GAMERIGHT_TEST_POSTGRES_DSN`` names a reachable server
+the run may create a scratch database on; elsewhere it skips
+with the reason named (board CI carries no Postgres today —
+that gap is denominated on #1091).
 """
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 import tempfile
@@ -28,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from gameright.signal.envelope import make_event  # noqa: E402
 from gameright.signal.journal import SqliteJournal, open_journal  # noqa: E402
 from gameright.signal.journal_postgres import PostgresJournal  # noqa: E402
+from gameright.signal.setup import mask_dsn, run_setup  # noqa: E402
 
 DSN_ENV = "GAMERIGHT_TEST_POSTGRES_DSN"
 
@@ -52,8 +51,8 @@ class PostgresJournalTests(unittest.TestCase):
         dsn = os.environ.get(DSN_ENV)
         if not dsn:
             raise unittest.SkipTest(
-                f"{DSN_ENV} is not set — no Postgres server stands for this "
-                "proof (board CI carries none; see #1091 for the standing witness)"
+                f"{DSN_ENV} is not set — no Postgres server stands for this proof "
+                "(board CI carries none; see #1091 for the standing witness)"
             )
         try:
             import psycopg
@@ -65,11 +64,8 @@ class PostgresJournalTests(unittest.TestCase):
         except Exception as exc:
             raise unittest.SkipTest(f"the named Postgres server does not answer: {exc}")
         cls._scratch = f"gr_sig_test_{uuid.uuid4().hex[:12]}"
-        maint.execute(
-            psycopg.sql.SQL("CREATE DATABASE {}").format(
-                psycopg.sql.Identifier(cls._scratch)
-            )
-        )
+        create = psycopg.sql.SQL("CREATE DATABASE {}")
+        maint.execute(create.format(psycopg.sql.Identifier(cls._scratch)))
         maint.close()
         cls._maint_dsn = dsn
         cls.dsn = conninfo.make_conninfo(dsn, dbname=cls._scratch)
@@ -83,11 +79,8 @@ class PostgresJournalTests(unittest.TestCase):
             "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = %s",
             (cls._scratch,),
         )
-        maint.execute(
-            psycopg.sql.SQL("DROP DATABASE IF EXISTS {}").format(
-                psycopg.sql.Identifier(cls._scratch)
-            )
-        )
+        drop = psycopg.sql.SQL("DROP DATABASE IF EXISTS {}")
+        maint.execute(drop.format(psycopg.sql.Identifier(cls._scratch)))
         maint.close()
 
     def setUp(self):
@@ -138,37 +131,32 @@ class PostgresJournalTests(unittest.TestCase):
     def test_no_update_or_delete_surface(self):
         journal = self._fresh()
         for name in ("update", "delete", "remove", "edit", "truncate"):
-            assert not hasattr(journal, name), f"journal grew a {name} method — it is append-only"
+            assert not hasattr(journal, name), f"journal grew a {name} method"
 
     def test_chain_matches_sqlite_over_the_same_history(self):
         journal = self._fresh()
         with tempfile.TemporaryDirectory() as tmp:
-            sqlite_journal = SqliteJournal(Path(tmp) / "journal.db")
+            lite = SqliteJournal(Path(tmp) / "journal.db")
             for i in range(6):
                 journal.append(event(i))
-                sqlite_journal.append(event(i))
-            assert journal.verify().ok and sqlite_journal.verify().ok
-            pg_chains = [
-                row[0]
-                for row in journal._db.execute("SELECT chain FROM events ORDER BY seq")
-            ]
-            lite_chains = [
-                row[0]
-                for row in sqlite_journal._db.execute("SELECT chain FROM events ORDER BY seq")
-            ]
+                lite.append(event(i))
+            assert journal.verify().ok and lite.verify().ok
+            sql = "SELECT chain FROM events ORDER BY seq"
+            pg_chains = [row[0] for row in journal._db.execute(sql)]
+            lite_chains = [row[0] for row in lite._db.execute(sql)]
             assert pg_chains == lite_chains
-            sqlite_journal.close()
+            lite.close()
 
     def test_notify_arrives_on_append_and_not_on_duplicate(self):
         listener = self._fresh()
         writer = PostgresJournal(self.dsn)
         self._journals.append(writer)
-        notices: list = []
 
         def listen(collect: list, timeout: float):
             for notice in listener.subscribe(timeout=timeout):
                 collect.append(notice)
 
+        notices: list = []
         thread = threading.Thread(target=listen, args=(notices, 5), daemon=True)
         thread.start()
         time.sleep(0.5)  # the LISTEN stands before the append
@@ -177,21 +165,18 @@ class PostgresJournalTests(unittest.TestCase):
         thread.join(timeout=10)
         assert len(notices) == 1
         assert notices[0].seq == result.seq
-        assert notices[0].event_id == ev.event_id and notices[0].type == ev.type
+        assert (notices[0].event_id, notices[0].type) == (ev.event_id, ev.type)
 
-        dup_notices: list = []
-        thread = threading.Thread(target=listen, args=(dup_notices, 2), daemon=True)
+        dup: list = []
+        thread = threading.Thread(target=listen, args=(dup, 2), daemon=True)
         thread.start()
         time.sleep(0.5)
         assert not writer.append(ev).inserted  # a duplicate inserts nothing
         thread.join(timeout=8)
-        assert dup_notices == []  # and notifies nothing
+        assert dup == []  # and notifies nothing
 
     def test_concurrent_instances_no_event_lost(self):
-        # Two journal instances (two processes' shape) appending at
-        # once: the advisory lock serializes them, every event is
-        # journaled once, the sequences are a clean 1..2N, and the
-        # chain still verifies — the #983 concern, in Postgres form.
+        # Two instances appending at once — #983, in Postgres form.
         first = self._fresh()
         second = PostgresJournal(self.dsn)
         self._journals.append(second)
@@ -222,6 +207,47 @@ class PostgresJournalTests(unittest.TestCase):
             lite = open_journal(Path(tmp) / "journal.db")
             assert isinstance(lite, SqliteJournal)
             lite.close()
+
+
+class SetupDenominationTests(unittest.TestCase):
+    """The backend denomination at setup — no server needed: the
+    refusals are the denomination working."""
+
+    def test_mask_dsn_hides_the_password(self):
+        masked = mask_dsn("postgres://agent:secret@dbhost:5432/journal?sslmode=require")
+        assert "secret" not in masked and "sslmode" not in masked
+        assert masked == "postgres://agent@dbhost:5432/journal"
+
+    def test_setup_default_is_sqlite_and_stands(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            found = run_setup(tmp, ["ViraXVespa/GameRight"], ["orchestrator"])
+            assert found.status == "PASS"
+            assert found.fields["journal_backend"] == "sqlite"
+            config = json.loads((Path(tmp) / "deployment.json").read_text(encoding="utf-8"))
+            assert config["journal"] == str(Path(tmp) / "journal.db")
+
+    def test_setup_refuses_bad_denominations_before_writing(self):
+        cases = [
+            {"journal_backend": "postgres", "journal_dsn": ""},  # no DSN named
+            {"journal_backend": "mysql", "journal_dsn": "x"},  # no such backend
+        ]
+        for kwargs in cases:
+            with self.subTest(**kwargs), tempfile.TemporaryDirectory() as tmp:
+                found = run_setup(tmp, [], [], **kwargs)
+                assert found.status == "FAIL"
+                assert not (Path(tmp) / "deployment.json").exists()
+
+    def test_setup_refuses_an_unreachable_postgres_before_writing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            found = run_setup(
+                tmp, [], [],
+                journal_backend="postgres",
+                journal_dsn="postgres://postgres@127.0.0.1:1/postgres?connect_timeout=2",
+            )
+            assert found.status == "FAIL"
+            assert found.fields["reason"] == "postgres journal did not open"
+            assert not (Path(tmp) / "deployment.json").exists()
+            assert "127.0.0.1" in "\n".join(found.lines)
 
 
 if __name__ == "__main__":

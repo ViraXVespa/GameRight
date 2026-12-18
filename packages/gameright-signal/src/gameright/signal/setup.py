@@ -167,6 +167,18 @@ def run_setup(
         return Found(lines=lines, status="FAIL", fields={"ok": False, "reason": "postgres backend without a DSN"})
     journal_ref: str = dsn if backend == "postgres" else str(journal_path)
 
+    # A Postgres deployment proves its journal opens before
+    # anything is laid down: an unreachable server is a named
+    # refusal with nothing written, never a half-laid deployment
+    # the deployment-exists guard would then make sticky.
+    journal = None
+    if backend == "postgres":
+        try:
+            journal = open_journal(journal_ref)
+        except Exception as exc:
+            lines.append(f"The Postgres journal did not open at {mask_dsn(dsn)}: {exc}")
+            return Found(lines=lines, status="FAIL", fields={"ok": False, "reason": "postgres journal did not open"})
+
     tokens = TokenStore(tokens_path)
     issued: dict[str, str] = {}
     for agent in agents or ["orchestrator"]:
@@ -197,7 +209,8 @@ def run_setup(
     }
     config_path.write_text(json.dumps(config, indent=2, sort_keys=True), encoding="utf-8")
 
-    journal = open_journal(journal_ref)
+    if journal is None:
+        journal = open_journal(journal_ref)
     event = make_event(
         "deployment.started", occurred_at=time.time(), observed_at=time.time(),
         provenance="reported", source_key=f"deployment:{base.name}:started",
