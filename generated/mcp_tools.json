@@ -1,8 +1,8 @@
 {
   "producer": {
     "gameright": "0.3.4",
-    "commands": 170,
-    "registry_sha256": "93b7d0b606b4b6c04aa1ab93c07886bf63c4b04b0e81f64219f4eae246ce2734"
+    "commands": 171,
+    "registry_sha256": "97f412ee3fc4167d10093be6fec57573db966d61597b7c3fb10c69e7f9d5b16c"
   },
   "tools": [
     {
@@ -382,7 +382,7 @@
     },
     {
       "name": "gameright_sweep",
-      "description": "Sweep a repo's public surfaces for a banned text class: enumerate the hits, excise the blocks that stand alone, queue the rest for judgement.\n\nOne root for the sweep commands: call it with `op` set to a command name and that command's arguments beside it. `gameright_server` op `orient` serves any op's full input schema.\n\nOperations:\n- about \u2014 Describe the sweep phase group and list its commands.\n- surface \u2014 Sweep one repo's public surfaces for a banned text class named by a pattern corpus (--patterns FILE: one literal pattern per line, each tagged by class \u2014 `grant` for an invocation of the class, `record` for a ruling record or provenance recital). Enumerates every hit across issue and PR bodies and issue comments through the GitHub API, classifies each hit by shape, and excises the one mechanical shape \u2014 a grant hit standing alone, its whole paragraph or heading section the banned material and nothing else \u2014 verifying the plan byte-for-byte outside the excised spans before it writes and the written body byte-for-byte by read-back after; any verification failure is a hard stop and nothing further is applied. Woven clauses and every record hit are edited not at all: they stand in the printed judgement queue for a hand to judge. Edits are silent \u2014 the tool posts nothing about a removal. With --history, committed files are enumerated too, at the tip and through history, by grepping a local clone (--clone DIR) \u2014 never code search, which is blind to committed files; history hits are reported, never excised (rewriting history is its own act). --dry-run plans and verifies every excision and writes nothing; --log FILE appends the per-item log (item, class, action, verified) as JSON lines.",
+      "description": "Sweep a repo's public surfaces for a banned text class: enumerate the hits, excise the blocks that stand alone, queue the rest for judgement.\n\nOne root for the sweep commands: call it with `op` set to a command name and that command's arguments beside it. `gameright_server` op `orient` serves any op's full input schema.\n\nOperations:\n- about \u2014 Describe the sweep phase group and list its commands.\n- retire-verify \u2014 Verify worktrees and working directories for retirement (issue #1047): for each named directory, gather the full evidence set \u2014 git state (clean/dirty, branch, HEAD), whether its commits stand in the repo's main (--main, default main), unpushed commits, open PRs on its branch (through gh), live-process references, and consumer references across the config surfaces --consumer-root names \u2014 and render a disposition from the fixed table: safe-to-remove, holds-unmerged-work, or disqualified, with the reason. A directory whose state cannot be read is a hold, never a guess. The verifier only verifies: it removes nothing (the actuator is issue #1048). Origin refs are fetched (metadata only) unless --no-fetch; the process table is read from /proc where it stands, or from --process-table (pid<TAB>cwd<TAB>command line rows) \u2014 where no table can be read, every directory holds.\n- surface \u2014 Sweep one repo's public surfaces for a banned text class named by a pattern corpus (--patterns FILE: one literal pattern per line, each tagged by class \u2014 `grant` for an invocation of the class, `record` for a ruling record or provenance recital). Enumerates every hit across issue and PR bodies and issue comments through the GitHub API, classifies each hit by shape, and excises the one mechanical shape \u2014 a grant hit standing alone, its whole paragraph or heading section the banned material and nothing else \u2014 verifying the plan byte-for-byte outside the excised spans before it writes and the written body byte-for-byte by read-back after; any verification failure is a hard stop and nothing further is applied. Woven clauses and every record hit are edited not at all: they stand in the printed judgement queue for a hand to judge. Edits are silent \u2014 the tool posts nothing about a removal. With --history, committed files are enumerated too, at the tip and through history, by grepping a local clone (--clone DIR) \u2014 never code search, which is blind to committed files; history hits are reported, never excised (rewriting history is its own act). --dry-run plans and verifies every excision and writes nothing; --log FILE appends the per-item log (item, class, action, verified) as JSON lines.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -390,6 +390,7 @@
             "type": "string",
             "enum": [
               "about",
+              "retire-verify",
               "surface"
             ],
             "description": "the command to run"

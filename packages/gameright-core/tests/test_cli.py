@@ -250,7 +250,7 @@ class PartialInstallTests(unittest.TestCase):
             self.assertNotIn("not installed", self.group_line(lines, group))
         # The core-only command count, hand-moved as the surface
         # grows: 63 since the claims-sweep pair (issue #837), the merge driver (issue #840) and the board-organization actors (issue #841) landed.
-        self.assertEqual(lines[-1], "RESULT INFO commands=63")
+        self.assertEqual(lines[-1], "RESULT INFO commands=64")
 
     def test_core_only_missing_group_bare(self):
         code, lines = self.run_with([], ["look"])

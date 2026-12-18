@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 170 commands · sha256: 93b7d0b606b4b6c04aa1ab93c07886bf63c4b04b0e81f64219f4eae246ce2734
+Producer: gameright 0.3.4 · registry: 171 commands · sha256: 97f412ee3fc4167d10093be6fec57573db966d61597b7c3fb10c69e7f9d5b16c
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1953,6 +1953,18 @@ Describe the sweep phase group and list its commands.
 
 Arguments: none.
 
+### `gameright sweep retire-verify`
+
+Verify worktrees and working directories for retirement (issue #1047): for each named directory, gather the full evidence set — git state (clean/dirty, branch, HEAD), whether its commits stand in the repo's main (--main, default main), unpushed commits, open PRs on its branch (through gh), live-process references, and consumer references across the config surfaces --consumer-root names — and render a disposition from the fixed table: safe-to-remove, holds-unmerged-work, or disqualified, with the reason. A directory whose state cannot be read is a hold, never a guess. The verifier only verifies: it removes nothing (the actuator is issue #1048). Origin refs are fetched (metadata only) unless --no-fetch; the process table is read from /proc where it stands, or from --process-table (pid<TAB>cwd<TAB>command line rows) — where no table can be read, every directory holds.
+
+Arguments:
+
+- `paths` (positional, str) — The directories to verify, comma-separated.
+- `--main` (option, str) — The main branch name the merged read judges against (default: main).
+- `--no-fetch` (flag) — Judge against the refs as they stand; fetch nothing.
+- `--consumer-root` (option, str) — Directories whose files are consumer surfaces, comma-separated: config files naming a candidate's path, or records naming it, count as consumer references against it.
+- `--process-table` (option, str) — A process table file (pid<TAB>cwd<TAB>command line, one row per process) to judge live-process references from, for platforms with no readable process table.
+
 ### `gameright sweep surface`
 
 Sweep one repo's public surfaces for a banned text class named by a pattern corpus (--patterns FILE: one literal pattern per line, each tagged by class — `grant` for an invocation of the class, `record` for a ruling record or provenance recital). Enumerates every hit across issue and PR bodies and issue comments through the GitHub API, classifies each hit by shape, and excises the one mechanical shape — a grant hit standing alone, its whole paragraph or heading section the banned material and nothing else — verifying the plan byte-for-byte outside the excised spans before it writes and the written body byte-for-byte by read-back after; any verification failure is a hard stop and nothing further is applied. Woven clauses and every record hit are edited not at all: they stand in the printed judgement queue for a hand to judge. Edits are silent — the tool posts nothing about a removal. With --history, committed files are enumerated too, at the tip and through history, by grepping a local clone (--clone DIR) — never code search, which is blind to committed files; history hits are reported, never excised (rewriting history is its own act). --dry-run plans and verifies every excision and writes nothing; --log FILE appends the per-item log (item, class, action, verified) as JSON lines.
@@ -2014,6 +2026,7 @@ Arguments:
 
 - `type` (positional, str) — Event type, e.g. worker.started.
 - `--summary` (option, str) — One-line summary of the movement.
+- `--line` (option, str) — The worker's own viewer line: plain language for an outside viewer, at most 15 words, written by the worker doing the work at the moment of movement (issue #951). Over the limit the line is refused, never trimmed.
 - `--repo` (option, str) — Repo the movement belongs to, owner/name.
 - `--issue` (option, int) — Issue number the movement references.
 - `--pr` (option, int) — PR number the movement references.
