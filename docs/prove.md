@@ -602,10 +602,22 @@ check, or an empty entry, keeps its default. Each entry takes:
   the umbrella and the CI jobs `gameright setup ci` generates
   judge a change against the check's baseline as it stands at
   the ref, the working baseline file read only as claims: an
-  upward claim applies where its raise records chain from the
-  ref's value to the claimed value, new and grown debt against
-  the ref's baseline fails, and stale is reported, never taxed,
-  because the baselines re-derive at landing. This tree
+  upward claim applies where its raise records cover the move,
+  new and grown debt against the ref's baseline fails, and
+  stale is reported, never taxed, because the baselines
+  re-derive at landing. The claim judgement is scoped to the
+  change's own moves (issue #1243): the ref moves while a
+  change stands open, so a claim's records cover where they
+  chain continuously from any waypoint of the entry's own
+  recorded history — the ref's value, the merge base's, or
+  any from/to the standing records name — to the claimed
+  value, and the append-only leg judges the claim against
+  the records that stood at the merge base of the change and
+  the ref, so a sibling landing's banked raise neither breaks
+  an honest claim's chain nor taxes it for records it never
+  saw; a record that stood at the merge base and is missing
+  from the claim remains the pardon problem, and where no
+  merge base can be read the strict rule stands. This tree
   declares `change-base: origin/main` for all three checks
   (issue #912), so no branch banks a baseline here: a change's
   growth stands as a claim under its issue, and the landing
