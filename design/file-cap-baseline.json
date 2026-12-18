@@ -7215,7 +7215,7 @@
   },
  {
     "component": "core",
-    "bytes": 4873167,
+    "bytes": 4895564,
     "raises": [
       {
         "from": null,
@@ -7534,6 +7534,12 @@
         "to": 4873167,
         "reason": "GR #1185: the autorender push-set split (workflow files held out of the run's push), the named GH013 refusal class, the seat-route denomination, and their specimens",
         "issue": "#1185"
+      },
+      {
+        "from": 4873167,
+        "to": 4895564,
+        "reason": "The changelog pair (issues #1216 and #1212): the entries declaration and its reader, the release scope's held partition, and their specimens and gather witnesses — the component total carries the five per-file raises banked in this same act.",
+        "issue": "#1216"
       }
     ]
   },
