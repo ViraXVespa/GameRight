@@ -5,7 +5,8 @@ The prove group is split across two providers: the generic half
 umbrella, and the group's ``about``) is registered by the
 ``gameright-prove`` package through its own ``gameright.commands``
 entry point, while this module registers the Godot half
-(script-cap, the runtime gates, dupes, unused, extract) from the
+(script-cap, the runtime gates, dupes, unused, extract, and the
+gdtoolkit pair format / style) from the
 Godot toolset, through this package's entry point (named ``prove-godot``
 to leave ``prove`` to gameright-prove). The ``deps`` command is
 core's own definition. Nothing here is imported by core."""
@@ -172,6 +173,32 @@ def register(registry: Registry) -> None:
             args=(
                 prove_root,
                 Arg("limit", type="int", default=24, help="Max finding rows printed; the counts always cover all (default 24)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="format",
+            group="prove",
+            help="Format check (gdtoolkit): every .gd in the tree against gdformat's --check reading, findings reported under the output contract — read-only, nothing is reformatted, and there is no fixing form. gdformat is a declared external program of the godot toolset (see prove deps); without it the check reports the declared-not-installed state instead of checking.",
+            handler="gameright.godot.prove:format_cmd",
+            args=(
+                prove_root,
+                Arg("limit", type="int", default=24, help="Max finding rows printed; the counts always cover all (default 24)."),
+                Arg("timeout", type="int", default=120, help="Seconds allowed for the gdformat run (default 120)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="style",
+            group="prove",
+            help="Style lint (gdtoolkit): gdlint's findings over every .gd in the tree, each row carrying the file, line, rule and the program's words — read-only. gdlint is a declared external program of the godot toolset (see prove deps); without it the check reports the declared-not-installed state instead of checking.",
+            handler="gameright.godot.prove:style_cmd",
+            args=(
+                prove_root,
+                Arg("limit", type="int", default=24, help="Max finding rows printed; the counts always cover all (default 24)."),
+                Arg("timeout", type="int", default=120, help="Seconds allowed for the gdlint run (default 120)."),
             ),
         )
     )

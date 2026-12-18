@@ -4857,7 +4857,7 @@
   },
  {
     "path": "packages/gameright-godot/src/gameright/godot/definitions/prove.py",
-    "bytes": 12124,
+    "bytes": 13815,
     "raises": [
       {
         "from": 10216,
@@ -4876,6 +4876,12 @@
         "to": 12124,
         "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
         "issue": "#873"
+      },
+      {
+        "from": 12124,
+        "to": 13815,
+        "reason": "Issue #1005: the gdtoolkit pair \u2014 prove format / prove style check builders and their runners in godot/prove.py, the two command registrations in definitions/prove.py, and their specimens in test_prove.py",
+        "issue": "#1005"
       }
     ]
   },
@@ -4921,7 +4927,7 @@
   },
  {
     "path": "packages/gameright-godot/src/gameright/godot/prove.py",
-    "bytes": 37893,
+    "bytes": 49765,
     "raises": [
       {
         "from": 28027,
@@ -4952,6 +4958,12 @@
         "to": 37893,
         "reason": "issue #924's cure: size-baseline entries are judged and banked against measured sizes; the growth is the fix and its witnesses",
         "issue": "#924"
+      },
+      {
+        "from": 37893,
+        "to": 49765,
+        "reason": "Issue #1005: the gdtoolkit pair \u2014 prove format / prove style check builders and their runners in godot/prove.py, the two command registrations in definitions/prove.py, and their specimens in test_prove.py",
+        "issue": "#1005"
       }
     ]
   },
@@ -5011,7 +5023,7 @@
   },
  {
     "path": "packages/gameright-godot/tests/test_prove.py",
-    "bytes": 29159,
+    "bytes": 37775,
     "raises": [
       {
         "from": 25058,
@@ -5030,6 +5042,12 @@
         "to": 29159,
         "reason": "the #946 witness loop's W4 godot forms: the ship fake in the platform's executable form, plants denominated, the refusal expectation resolved, the case-variant witness denominated",
         "issue": "#946"
+      },
+      {
+        "from": 29159,
+        "to": 37775,
+        "reason": "Issue #1005: the gdtoolkit pair \u2014 prove format / prove style check builders and their runners in godot/prove.py, the two command registrations in definitions/prove.py, and their specimens in test_prove.py",
+        "issue": "#1005"
       }
     ]
   },
@@ -6721,7 +6739,7 @@
   },
  {
     "component": "godot",
-    "bytes": 614317,
+    "bytes": 636496,
     "raises": [
       {
         "from": null,
@@ -6758,6 +6776,12 @@
         "to": 614317,
         "reason": "the #946 witness loop's W4 godot templates plant: the fixture denominates the templates install by platform",
         "issue": "#946"
+      },
+      {
+        "from": 614317,
+        "to": 636496,
+        "reason": "Issue #1005: the gdtoolkit pair \u2014 prove format / prove style check builders and their runners in godot/prove.py, the two command registrations in definitions/prove.py, and their specimens in test_prove.py",
+        "issue": "#1005"
       }
     ]
   },

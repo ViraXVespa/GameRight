@@ -484,6 +484,18 @@
     ]
   },
  {
+    "path": "docs/godot.md",
+    "bytes": 12660,
+    "raises": [
+      {
+        "from": null,
+        "to": 12660,
+        "reason": "Issue #1005: the gdtoolkit pair's denomination paragraph in docs/godot.md (the godot-qa kit section)",
+        "issue": "#1005"
+      }
+    ]
+  },
+ {
   "path": "docs/media.md",
   "bytes": 25448,
   "raises": [
@@ -1307,7 +1319,7 @@
   },
  {
     "component": "guides",
-    "bytes": 671006,
+    "bytes": 672140,
     "raises": [
       {
         "from": null,
@@ -1470,6 +1482,12 @@
         "to": 671006,
         "reason": "Issue #999: the sweep doc gains the credential-shaped class section and the corpus class-line paragraph",
         "issue": "#999"
+      },
+      {
+        "from": 671006,
+        "to": 672140,
+        "reason": "Issue #1005: the gdtoolkit pair's denomination paragraph in docs/godot.md (the godot-qa kit section)",
+        "issue": "#1005"
       }
     ]
   },
