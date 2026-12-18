@@ -899,7 +899,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 32751,
+    "bytes": 33694,
     "raises": [
       {
         "from": null,
@@ -960,6 +960,12 @@
         "to": 32751,
         "reason": "docs/signal.md gains the triage-flag emission denomination (issue #1183); the guides component total moves with it",
         "issue": "#1183"
+      },
+      {
+        "from": 32751,
+        "to": 33694,
+        "reason": "the guides grow by the grouping axis's denomination in docs/signal.md: the reconciler's grouping flag forms and their place in the triggers census",
+        "issue": "#1181"
       }
     ]
   },
@@ -1487,7 +1493,7 @@
   },
  {
     "component": "guides",
-    "bytes": 722573,
+    "bytes": 723516,
     "raises": [
       {
         "from": null,
@@ -1800,6 +1806,12 @@
         "to": 722573,
         "reason": "Issue #1194: docs/watch.md's Actions-form paragraph states the install's true form \u2014 the latest published build resolved at run time, cache-checked, its version recorded \u2014 in place of the stale source-pin sentence it carried.",
         "issue": "#1194"
+      },
+      {
+        "from": 722573,
+        "to": 723516,
+        "reason": "the guides grow by the grouping axis's denomination in docs/signal.md: the reconciler's grouping flag forms and their place in the triggers census",
+        "issue": "#1181"
       }
     ]
   },
