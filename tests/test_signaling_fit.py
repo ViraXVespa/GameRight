@@ -353,6 +353,50 @@ def feeder_pair_feed() -> dict:
     return {"events": events, "served_at": now, "viewers": 1}
 
 
+def lane_gap_feed() -> dict:
+    """The lane's no-issue case (#1241): a tenant whose
+    queue record states no issue, and a staged job whose
+    record states one. The tenant's tag stands empty — the
+    gap shown as a gap — and the flyout states the case in
+    words; the staged point carries its number like the
+    rest of the graph."""
+    now = int(time.time())
+    events = [
+        {"type": "gpu.job_started", "occurred_at": now - 900,
+         "refs": {"job_id": "job-unlinked",
+                  "job_title": "An unlinked GPU piece",
+                  "job_class": "productive"}},
+        {"type": "gpu.job_queued", "occurred_at": now - 800,
+         "refs": {"job_id": "job-linked",
+                  "job_title": "A linked GPU piece",
+                  "job_class": "productive",
+                  "issue": "DepthDriver#2355"}},
+    ]
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
+def restating_feed() -> dict:
+    """The card's one-saying specimen (#1242): one worker
+    whose current activity restates its viewer line word
+    for word, and one whose activity says something the
+    line does not. The first card shows the text once; the
+    second keeps its "Now:" line."""
+    now = int(time.time())
+    events = [
+        _worker("GameRight", "w-echo", "GameRight#1242", now - 600,
+                line="Tuning the bar run"),
+        {"type": "worker activity", "occurred_at": now - 300,
+         "sub_contact": "GameRight", "worker": "w-echo",
+         "summary": "Tuning the bar run"},
+        _worker("GameRight", "w-distinct", "GameRight#1241",
+                now - 600, line="Tuning the bar run"),
+        {"type": "worker activity", "occurred_at": now - 300,
+         "sub_contact": "GameRight", "worker": "w-distinct",
+         "summary": "Edited the cure in"},
+    ]
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
 def directed_feed() -> dict:
     """One standing worker, and one direction already in
     the journal (#1082): the Author directed the GameRight
@@ -1017,6 +1061,140 @@ class SignalingFitTests(unittest.TestCase):
             self.assertEqual(len(facts["titled"]), 1)
             self.assertTrue(facts["jobWorker"])
             self.assertFalse(facts["seatWorker"])
+        finally:
+            page.close()
+
+    def test_lane_points_carry_issue_labels_like_the_rest(self):
+        holder = {"feed": live_shaped_feed()}
+        page = self._open(holder)
+        try:
+            facts = page.evaluate("""() => {
+              const tag = sel => {
+                const g = document.querySelector(sel);
+                const t = g && g.querySelector('.tag');
+                return t ? t.textContent : null;
+              };
+              return {
+                tenant: tag('[data-node="gpu:gpu-tenant:job-tenant"]'),
+                staged: [1, 2, 3].map(i =>
+                  tag('[data-node="gpu:gpu-staged:job-staged-' +
+                    i + '"]'))
+              };
+            }""")
+            # The lane's points carry the compact issue label
+            # the workers wear (#1241): the number the job's
+            # own record states, beside the point — the
+            # tenant's #2340 and each staged job's number,
+            # read the same way as the workers' tags.
+            self.assertEqual(facts["tenant"], "#2340")
+            self.assertEqual(facts["staged"],
+                             ["#2350", "#2351", "#2352"])
+        finally:
+            page.close()
+
+    def test_a_lane_point_with_no_issue_on_its_record_states_the_case(self):
+        holder = {"feed": lane_gap_feed()}
+        page = self._open(holder)
+        try:
+            facts = page.evaluate("""() => {
+              const tag = sel => {
+                const g = document.querySelector(sel);
+                const t = g && g.querySelector('.tag');
+                return t ? t.textContent : null;
+              };
+              const g = document.querySelector(
+                '[data-node="gpu:gpu-tenant:job-unlinked"]');
+              g.dispatchEvent(new MouseEvent('click',
+                {bubbles: true}));
+              return {
+                tenant: tag(
+                  '[data-node="gpu:gpu-tenant:job-unlinked"]'),
+                staged: tag('[data-node="gpu:gpu-staged:job-linked"]'),
+                card: document.getElementById('nodepanel').textContent
+              };
+            }""")
+            # No number is invented for a job whose record
+            # states none (#1241): its tag stands empty, and
+            # the flyout states the case in words — while the
+            # staged job behind it carries its number and is
+            # named by it in the same card.
+            self.assertEqual(facts["tenant"], "")
+            self.assertEqual(facts["staged"], "#2355")
+            self.assertIn("its record names no issue for this work",
+                          facts["card"])
+            self.assertIn("DepthDriver#2355", facts["card"])
+        finally:
+            page.close()
+
+    def test_the_card_is_light_and_its_state_stays_inside_it(self):
+        holder = {"feed": live_shaped_feed()}
+        page = self._open(holder)
+        try:
+            facts = page.evaluate("""() => {
+              const panel = document.getElementById('nodepanel');
+              const read = sel => {
+                const g = document.querySelector(sel);
+                g.dispatchEvent(new MouseEvent('click',
+                  {bubbles: true}));
+                const pr = panel.getBoundingClientRect();
+                const sr = panel.querySelector('.state')
+                  .getBoundingClientRect();
+                return {
+                  width: pr.width,
+                  role: !!panel.querySelector('.npanel-role'),
+                  stateInside: sr.left >= pr.left - 1 &&
+                    sr.right <= pr.right + 1 &&
+                    sr.top >= pr.top - 1 &&
+                    sr.bottom <= pr.bottom + 1
+                };
+              };
+              return {
+                worker: read(
+                  '[data-node="worker:DepthDriver HQ|dd-w14"]'),
+                tenant: read('[data-node="gpu:gpu-tenant:job-tenant"]')
+              };
+            }""")
+            # The lightened card (#1242): the page's light
+            # measures in place of the slab's, no role word
+            # standing in the head, and the state word inside
+            # the card on every card — never clipped at its
+            # edge, as the finding's capture showed it
+            # ("QUEUED FOR TH…" past the card's edge).
+            for card in (facts["worker"], facts["tenant"]):
+                self.assertLessEqual(card["width"], 272)
+                self.assertFalse(card["role"])
+                self.assertTrue(card["stateInside"])
+        finally:
+            page.close()
+
+    def test_the_card_says_a_restated_line_once(self):
+        holder = {"feed": restating_feed()}
+        page = self._open(holder)
+        try:
+            facts = page.evaluate("""() => {
+              const panel = document.getElementById('nodepanel');
+              const tap = sel => {
+                const g = document.querySelector(sel);
+                g.dispatchEvent(new MouseEvent('click',
+                  {bubbles: true}));
+                return panel.textContent;
+              };
+              return {
+                echo: tap('[data-node="worker:GameRight|w-echo"]'),
+                distinct: tap(
+                  '[data-node="worker:GameRight|w-distinct"]')
+              };
+            }""")
+            # One saying of the same text (#1242): a worker
+            # whose current activity restates its line sees
+            # the text once on its card, with no "Now:" line
+            # repeating it; a worker whose activity says
+            # something the line does not keeps its "Now:".
+            self.assertEqual(
+                facts["echo"].count("Tuning the bar run"), 1)
+            self.assertNotIn("Now:", facts["echo"])
+            self.assertIn("Now: Edited the cure in",
+                          facts["distinct"])
         finally:
             page.close()
 

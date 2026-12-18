@@ -1146,24 +1146,34 @@ button.widget { cursor: pointer; }
 .prline .ci-red { color: var(--blocked); }
 .prline .ci-running { color: var(--wait); }
 .noanim *, .noanim *::before, .noanim *::after { animation: none !important; transition: none !important; }
+/* The flyout card, lightened (#1242; the Author's finding
+   of 2026-12-18: "The info cards are waaay too heavy."):
+   the card takes the page's light card measures — the
+   travelling line's card above is the form: its width,
+   padding, 3px coloured edge, and shadow — in place of
+   the slab's 320px and heavy shadow, and its type steps
+   down with it, so the scene stays visible around the
+   card. The head wraps: the name flexes and breaks inside
+   the card and the state word wraps within it, never
+   clipped at the card's edge. */
 .npanel {
   position: fixed; z-index: 60; left: 8px; top: 8px;
-  width: min(320px, calc(100vw - 16px));
+  width: min(272px, calc(100vw - 16px));
   max-height: calc(100vh - 16px); overflow-y: auto;
   background: var(--card); border: 1px solid var(--line);
-  border-left: 5px solid hsl(var(--dh, 0), var(--ds, 0%), var(--dl, 50%));
-  border-radius: 8px; margin: 0; padding: 10px 12px;
-  box-shadow: 0 10px 34px rgba(0, 0, 0, .5);
+  border-left: 3px solid hsl(var(--dh, 0), var(--ds, 0%), var(--dl, 50%));
+  border-radius: 8px; margin: 0; padding: 8px 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
 }
-.npanel-head { display: flex; align-items: center; gap: 9px; }
-.npanel-name { font-weight: 700; font-size: 17px; }
-.npanel-role { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.npanel-head { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.npanel-name { font-weight: 700; font-size: 15px; min-width: 0;
+  overflow-wrap: break-word; }
 .npanel-close { margin-left: auto; background: none; border: 0; color: var(--muted);
   font-size: 18px; cursor: pointer; padding: 0 2px; }
-.npanel .counts { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
-.npanel .activity { font-size: 14px; margin: 4px 0 0; }
+.npanel .counts { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
+.npanel .activity { font-size: 13px; margin: 4px 0 0; }
 .npanel ul { list-style: none; margin: 6px 0 0; padding: 0; }
-.npanel li { font-size: 14px; margin: 0 0 5px; }
+.npanel li { font-size: 13px; margin: 0 0 5px; }
 .npanel .meta { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
 .fig { flex: 0 0 auto; width: 15px; height: 15px; background: hsl(var(--dh), var(--ds), var(--dl)); }
 .fig.square { border-radius: 3px; }
@@ -1186,7 +1196,7 @@ button.widget { cursor: pointer; }
 .chip.live-merged { color: var(--merged); border-color: var(--merged); }
 .repo { font-size: 11px; font-weight: 700; letter-spacing: .04em;
   text-transform: uppercase; color: var(--muted); margin-right: 6px; }
-.vline { display: block; font-size: 14px; font-style: italic; color: var(--ink); margin: 2px 0; }
+.vline { display: block; font-size: 13px; font-style: italic; color: var(--ink); margin: 2px 0; }
 .meta { font-size: 12px; color: var(--muted); }
 .meta a { color: #7aa5e8; }
 a { color: #7aa5e8; }
@@ -2157,6 +2167,34 @@ function workerRef(w) {
 function workerTag(w) {
   const m = /#(\d+)$/.exec(workerRef(w) || "");
   return m ? "#" + m[1] : "";
+}
+
+// A GPU job's standing tag (#1241; the Author's finding of
+// 2026-12-18: "GPU queue doesn't have issie labels like
+// the rest."): the issue number the job's own record
+// carries, in the workers' form — the queue record states
+// its issue as a declared field ("DepthDriver#2340"), the
+// queue adapter emits it in the event's refs, and the fold
+// keeps it on the job. The number only, no repo prefix:
+// the lane's own hue carries which repo, as a desk's
+// colour carries its workers'. A job whose record states
+// no issue returns "" here and its tag stands empty — the
+// gap shown as a gap, never a number taken from the job's
+// title, which is its name, not a reference (#1179) — and
+// its flyout states the case in words (gpuPanelBody).
+function gpuTag(j) {
+  const m = /#(\d+)$/.exec((j && j.issue) || "");
+  return m ? "#" + m[1] : "";
+}
+
+// Whether one text restates another (#1242): the same
+// text, or one standing inside the other, whitespace
+// aside. The flyout's "Now:" line reads against the
+// worker's line by this measure — a restatement is shown
+// once, a difference stands in full.
+function restatesLine(a, b) {
+  const x = String(a || "").trim(), y = String(b || "").trim();
+  return !!x && !!y && (x === y || x.includes(y) || y.includes(x));
 }
 
 // A worker's face, stated in human terms (#951): the
@@ -3355,6 +3393,7 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       const addGpu = (kind, label, job) => {
         const n = { id: "gpu:" + kind + (job ? ":" + job.id : ""),
           kind, label, style: gst, gpu: g, job: job || null,
+          tagText: job ? gpuTag(job) : "",
           desk: null, children: [] };
         byId.set(n.id, n);
         gn.children.push(n);
@@ -4310,6 +4349,22 @@ function nodeGroup(n) {
   } else if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
       n.kind === "gpu-rest" || n.kind === "gpu-held" ||
       n.kind === "trigger") {
+    // A lane point's standing tag (#1241): the issue
+    // number its job's record carries, beside the point
+    // where the workers' tags stand — the same place, the
+    // same form, the same thinning at a deep fit — while
+    // the job's name keeps its place beneath the point, as
+    // the lane's points carry theirs. A job whose record
+    // states no issue stands with an empty tag: the gap
+    // shown as a gap, as the workers' gaps stand.
+    if (n.kind === "gpu-tenant" || n.kind === "gpu-staged") {
+      const tag = svgEl("text", { "class": "tlabel tag",
+        x: n.x + 17, y: n.y + 3.5 });
+      tag.textContent = n.tagText.length > fitDetail.tagChars
+        ? n.tagText.slice(0, fitDetail.tagChars - 1) + "…"
+        : n.tagText;
+      g.appendChild(tag);
+    }
     wrapLabel(shortTitle(n.label), LABEL_CHARS + 4)
       .slice(0, fitDetail.gpuSecondLine ? 2 : 1)
       .forEach((ln, i) => {
@@ -4721,11 +4776,11 @@ function showPanel(n, now) {
   }
   head.appendChild(fig);
   head.appendChild(el("span", "npanel-name", n.label));
-  head.appendChild(el("span", "npanel-role",
-    n.kind === "root" ? "planner"
-      : n.kind === "desk" ? "desk"
-      : n.kind === "triggers" ? "triggers"
-      : n.kind === "trigger" ? "trigger" : "worker"));
+  // No role word in the head (#1242): the figure and the
+  // name already say what the point is; the word stood as
+  // furniture on every card, and its place in the row is
+  // part of what pushed the state word past the card's
+  // edge on the finding's capture.
   head.appendChild(el("span", "state " + st.cls, st.word));
   const close = el("button", "npanel-close", "×");
   close.type = "button";
@@ -4810,7 +4865,11 @@ function gpuPanelBody(n, now) {
       gpuClassWord(g.tenant) + " work" +
       (g.tenant.startedAt
         ? ", on it for " + span(g.tenant.startedAt / 1000, now) : "") +
-      (g.tenant.issue ? " · " + g.tenant.issue : "")));
+      // The job's issue where its record states one; the
+      // case stated where it does not (#1241) — the same
+      // statement the staged list makes below.
+      (g.tenant.issue ? " · " + g.tenant.issue
+        : " · its record names no issue for this work")));
   } else if (g.held) {
     box.appendChild(el("p", "counts",
       "No tenant, and work stands staged in the feeder, " +
@@ -4836,7 +4895,8 @@ function gpuPanelBody(n, now) {
       const li = el("li");
       li.appendChild(document.createTextNode(
         "Staged: " + j.title + " — " + gpuClassWord(j) +
-        (j.issue ? " · " + j.issue : "")));
+        (j.issue ? " · " + j.issue
+          : " · its record names no issue for this work")));
       list.appendChild(li);
     }
     box.appendChild(list);
@@ -4961,7 +5021,14 @@ function workerPanelBody(n, now) {
       "Door: " + door + " — stated by the dispatching desk"));
   }
   if (face.line) box.appendChild(el("span", "vline", face.line));
-  if (face.activity) {
+  // One saying of the same text (#1242): where the current
+  // activity restates the worker's line — the same text, or
+  // one standing inside the other — the card shows it once,
+  // as the line; the "Now:" line stands when it says
+  // something the line does not. (On the finding's capture
+  // the card carried its text twice in full: the line, and
+  // the activity restating it.)
+  if (face.activity && !restatesLine(face.activity, face.line)) {
     box.appendChild(el("p", "activity", "Now: " + face.activity));
   }
   // The worker's screen text (#1169), where it stands fresh:
