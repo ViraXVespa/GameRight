@@ -847,14 +847,19 @@ class SignalingFitTests(unittest.TestCase):
 
     def test_door_bands_group_the_sequence_door_first(self):
         holder = {"feed": door_shaped_feed()}
-        # The feed opens at 480 CSS px wide, not the
-        # default 360: the triggers branch (#1233) deepened
-        # this feed's tree past what the fit's shallow band
-        # holds at phone width, so the specimen re-opens
-        # where the feed stands shallow again. The banding
-        # assertions below stand unchanged; the wider
-        # opening is the branch's recorded cost.
-        page = self._open(holder, width=480)
+        # The feed opens at 480x900 CSS px, not the
+        # default 360x800: the triggers branch (#1233)
+        # deepened this feed's tree past what the fit's
+        # shallow band holds at phone size, so the specimen
+        # re-opens where the feed stands shallow again.
+        # Measured on the rendered page: the fit on this
+        # feed binds on height — at 480 wide and 800 tall
+        # the scale stands at 0.585 with the labels thinned
+        # away; at 900 tall it stands at 0.665 and both
+        # labels stand. The banding assertions below stand
+        # unchanged; the larger opening is the branch's
+        # recorded cost.
+        page = self._open(holder, width=480, height=900)
         try:
             facts = page.evaluate("""() => {
               const facts = { scale: treeFit.s, workers: {}, labels: [] };
