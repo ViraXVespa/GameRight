@@ -749,13 +749,19 @@
   },
  {
     "path": "docs/routes.md",
-    "bytes": 12994,
+    "bytes": 13104,
     "raises": [
       {
         "from": null,
         "to": 12994,
         "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the posture landings (#948, #949, #950, #962): docs/routes.md crosses the guide tier on the merged tree: the skills fact, the placed-skills generation bullet, and the drift read's placement paragraph join the human-operator section the same programme landed",
         "issue": "#947"
+      },
+      {
+        "from": 12994,
+        "to": 13104,
+        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
+        "issue": "#1232"
       }
     ]
   },
@@ -1535,7 +1541,7 @@
   },
  {
     "component": "guides",
-    "bytes": 731002,
+    "bytes": 732403,
     "raises": [
       {
         "from": null,
@@ -1893,7 +1899,13 @@
       },
       {
         "from": 730033,
-        "to": 731002,
+        "to": 731434,
+        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
+        "issue": "#1232"
+      },
+      {
+        "from": 731434,
+        "to": 732403,
         "reason": "GR #1238: docs/signal.md names the standing capture command in its pieces",
         "issue": "#1238"
       }
@@ -1901,7 +1913,7 @@
   },
  {
     "component": "manuals",
-    "bytes": 109002,
+    "bytes": 110293,
     "raises": [
       {
         "from": null,
@@ -1920,6 +1932,12 @@
         "to": 109002,
         "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text. Re-banked on the composed tree after the #1173, #1181 and #1207-figures landings.",
         "issue": "#1192"
+      },
+      {
+        "from": 109002,
+        "to": 110293,
+        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
+        "issue": "#1232"
       }
     ]
   }
