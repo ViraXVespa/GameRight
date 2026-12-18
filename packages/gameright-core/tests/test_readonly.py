@@ -95,7 +95,7 @@ def gate_call(root: Path, command_id: str, arguments: dict):
     return readonly.gate(command, ctx), args, out
 
 
-# Denominated specimen arguments for every argument-decided
+# Stated specimen arguments for every argument-decided
 # (predicate) command the gate governs: a writing form and a
 # reading form, read against mcp.command_writes' own predicates.
 GATE_SPECIMENS: dict[str, tuple[dict, dict]] = {
@@ -454,7 +454,7 @@ class WitnessTests(unittest.TestCase):
 
 
 class StarterTests(unittest.TestCase):
-    """The starter's denomination: a lay-down stands down on a
+    """The starter's stated form: a lay-down stands down on a
     read-only tree; its classify form reads; a run naming a
     posture state is the change act and proceeds."""
 

@@ -3,7 +3,7 @@ grammar (issue #713).
 
 A pack is a named bundle of skills a job loads together —
 its membership is a design act, recorded on the pack's
-file. #663's programme denominates a pack's configuration
+file. #663's programme states a pack's configuration
 as a measured variable, but until this build the product
 had no machinery that applies a configuration: no overlay,
 no variant selection, no parameter binding. This module is
@@ -54,7 +54,7 @@ one member; a block for a skill the pack does not list.
 
 Typed members (issue #1003): a member carries a type —
 skill, hook, agent or mcp — and a type stands in the
-grammar only with its denomination written (docs/
+grammar only with its stated form written (docs/
 skills.md, *Typed members*). The header's ``Members:``
 line names the skill members; three further lines name
 the typed members — ``Hooks:``, ``Agents:``, ``Mcp:`` —
@@ -547,7 +547,7 @@ def check_typed_members(packs: list[Pack], artefacts: list) -> None:
 
 
 def config_words(config: MemberConfig | None) -> list[str]:
-    """A configuration's modifications, in words, denomination order."""
+    """A configuration's modifications, in words, stated form order."""
     if config is None or not config.modifies:
         return []
     if config.whole_disabled:

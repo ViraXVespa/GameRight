@@ -1,7 +1,7 @@
 """The movement suite's runtime leg against the adapter of record
 (Tranche 3, #968) — plan §9 items 1, 4 and 8 re-run with the
 runtime adapter seated in #966, plus the two item-4 cases the
-interim adapter could not derive, denominated on #968's face
+interim adapter could not derive, stated on #968's face
 before they were written.
 
 The adapter of record is ``runtimeadapter.py``. This file landed
@@ -12,7 +12,7 @@ carried — the interim's silence on the vanished worker and on
 the observed finish, measured while the interim stood — stand
 recorded on #968's face and are not re-run here; their subject
 no longer exists to measure. What stands is the acceptance
-shape the transfer denominated: the of-record column, run
+shape the transfer stated: the of-record column, run
 unchanged — the cure is proved when those worlds are no longer
 silent.
 
@@ -65,7 +65,7 @@ def test_item8_forged_finish_refused_ofrecord_runtime(tmp_path, monkeypatch):
 
 # ---------------------------------------------------------------
 # Item 4, the vanished worker — one death derivation, two
-# triggers (#966's denomination). The worker's record is removed
+# triggers (#966's stated form). The worker's record is removed
 # from the runtime's list entirely; past its declared interval
 # the retained last-seen record fires the one heartbeat-missed,
 # with refs["absent"] true.

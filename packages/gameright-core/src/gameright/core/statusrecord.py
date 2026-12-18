@@ -12,7 +12,7 @@ one, how it is tagged, what it conflicts with) stays
 with the agent — the tool files what it is handed,
 exactly as handed, and reports what it appended.
 
-**The denomination.** An entry is its ``--title``
+**The stated form.** An entry is its ``--title``
 under the calendar date of its ``--at`` timestamp
 (an ISO 8601 instant; the date is read in the
 timestamp's own offset, as written; no ``--at``

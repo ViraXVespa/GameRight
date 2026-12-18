@@ -5,7 +5,7 @@ The verify-and-merge skill carried this loop as agent
 prose (issue #614): one named probe, a verdict derived
 by fixed rules, a merge made or refused on that read,
 and the landing verified from the record. The shape
-audit (2026-12-15) denominated the skill mechanical —
+audit (2026-12-15) stated the skill mechanical —
 deterministic comparisons, a fixed enumeration, a
 named probe: tool-shaped work carried as prose, the
 agent the careful executor of a deterministic read
@@ -79,7 +79,7 @@ The derivation is the skill's fixed rules, unchanged:
   reads the keyword — is flagged on the verdict as
   a named section, before merge; the scan flags and
   never blocks, and where the read carries no body
-  it denominates itself unrun;
+  it states itself unrun;
 - after the merge, the same command judges the
   landing from fresh reads: a PR read standing
   closed with a merge instant is the PR merged; an

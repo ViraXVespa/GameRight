@@ -5,7 +5,7 @@ they are taxed.
 The watcher of the #654 family already reconciles:
 a settled-green PR that main has moved under is
 repaired by the system, and flags fire only for
-valid issues. What it never denominated is the
+valid issues. What it never stated is the
 order landings are taken in, and whose a red is.
 Desks landing several ready PRs took them in
 whatever order they were noticed, and a red that
@@ -21,7 +21,7 @@ a reset of the shared trunk is a force-push and is
 not ours to perform:
 
 - **The queue.** Landings that stand ready are
-  taken one at a time in a denominated order — the
+  taken one at a time in a stated order — the
   order their watches stand registered. Exactly one
   landing is named next; every other ready standing
   is provisional, re-read after the landing ahead
@@ -53,11 +53,11 @@ not ours to perform:
   verdict means the same thing whichever door
   judged it. The settled events a read fires are
   the watcher's own, deduped as everywhere; the
-  queue adds its denominations beside them.
+  queue adds its stated forms beside them.
 
 The core below is pure over the state and the
 reads; the handler is the thin door. Nothing here
-merges, pushes or lands: the queue denominates
+merges, pushes or lands: the queue states
 the order and the attribution, and the desk (or
 the reconcile act, for the held case) does the
 landing."""
@@ -273,7 +273,7 @@ def pr_standing(state: dict, entry: dict, payload: dict | None, pr_read: dict | 
     red (settled red; own and carried name its
     attribution when a settled main fact stands),
     unverified (settled green, mergeable unread —
-    green a desk cannot yet denominate mergeable),
+    green a desk cannot yet state mergeable),
     unknown (no read stands, or the read cannot
     name the PR's standing head)."""
     repo, pr = entry["repo"], int(entry["pr"])
@@ -335,7 +335,7 @@ def pr_standing(state: dict, entry: dict, payload: dict | None, pr_read: dict | 
 
 
 def queue_order(standings: list[dict]) -> dict:
-    """The denominated order over one repo's
+    """The stated order over one repo's
     standings, in registration order (the order the
     standings stand in the list): the ready landings
     in that order, exactly one named next, the rest
@@ -373,7 +373,7 @@ def queue(ctx) -> tuple[str, dict]:
     per registered PR, named pr-<N>-check-runs.json,
     an optional saved PR read beside it as
     pr-<N>-read.json — the Actions form's names) and
-    the base branch's read (--main-read), denominate
+    the base branch's read (--main-read), state
     the landing order over the repo's registered
     PRs, attribute their reds against the base
     branch's settled standing, and carry red-on-main
@@ -532,7 +532,7 @@ def _standing_line(row: dict, order: dict) -> str:
     if standing == "unverified":
         return (
             f"#{pr}: unverified — settled green, but its mergeable state stands "
-            "unread, so it cannot be denominated ready."
+            "unread, so it cannot be stated ready."
         )
     problem = f" ({row['problem']})" if row["problem"] else ""
-    return f"#{pr}: unknown — no standing can be denominated{problem}."
+    return f"#{pr}: unknown — no standing can be stated{problem}."

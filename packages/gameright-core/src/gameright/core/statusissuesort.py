@@ -12,7 +12,7 @@ could not APPLY organization: the fixing rows-check
 names ("fixing on sight stays the desks' act") had no
 actor, and no sorter/router performed the verified
 organization — assigning, labelling, routing issues
-to their denominated homes. DepthDriver's local
+to their stated homes. DepthDriver's local
 ``tools/issue_sort.py`` and ``tools/route.py`` are
 the placeholders this module replaces, in coupled
 form: three commands an adopter wires into its own
@@ -169,7 +169,7 @@ def parse_config(text: str) -> dict:
     Honoured flat keys are `default_desk` and
     `desks` (a comma-separated vocabulary); a
     template row's value is a row slug (spaces are
-    not slugs — the coupled form denominates rows
+    not slugs — the coupled form states rows
     by the slugs the board's code-map declares).
     A declared default outside the declared desk
     vocabulary, or a template value that is not a

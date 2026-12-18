@@ -337,8 +337,8 @@ class LayDownTests(unittest.TestCase):
         # The adopter's edit is surgical — prose appended to
         # the standing files, the machine-kept blocks left
         # standing: a wholesale replacement that dropped the
-        # blocks would be a re-denomination of the tree, a
-        # different act than the edit this test denominates
+        # blocks would be a re-stated form of the tree, a
+        # different act than the edit this test states
         # (issue #946's W1 witness).
         edited_notes = (
             notes.read_text(encoding="utf-8") + "\nEdited by the adopter.\n"

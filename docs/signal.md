@@ -44,13 +44,13 @@ act and never written by anyone else on the worker's behalf. The envelope
 holds the words verbatim and refuses a line over the limit
 rather than trimming it. Where no line was authored, the served
 item may carry one **extracted** from the source text the event
-denominates — a heading or bold lead the source wrote, or the
+states — a heading or bold lead the source wrote, or the
 human-written title its opening movement carries, in each case
 its first sentence cut at a clause boundary — and the served
 item names the line's provenance (`line_source`: `authored` or
 `extracted`) beside it, so a fallback line is never dressed up
 as an authored one. The adapters' manufactured labels (a
-comment-by line, a claim record, a CI rollup) denominate no
+comment-by line, a claim record, a CI rollup) state no
 source text and yield no line: extraction preserves the
 source's own words, and a label was never written for a viewer.
 No model stands anywhere in that path; a source that cannot
@@ -60,7 +60,7 @@ An event may likewise carry a worker's **work label** (the
 `label` field): the worker's own words for the work in its
 hands, riding its `worker.started` emission (the script
 reader derives it from the worker's own task brief). The
-board denominates a worker's name from the label where one
+board states a worker's name from the label where one
 stands — the raw session identifier in the `worker` field is
 for joins in the feed, never for a viewer's eye.
 
@@ -101,7 +101,7 @@ to, the deconfliction line it was dispatched along — rides
 its lifecycle emissions as the `door` field (#1157), in the
 `phase` field's form. For a long while the journal carried
 no door at all (#1080): no event field, no reference, and
-no brief line denominated the batch a worker was
+no brief line stated the batch a worker was
 dispatched in, and the one dispatch fact the record did
 carry — the issue — groups nothing (across the live
 journal at that read, exactly one issue had ever carried
@@ -117,10 +117,10 @@ dispatch/finish wrapper takes it on both acts
 (`gameright signal emit started --door ...`): the desk
 names the batch it is dispatching, the way it names the
 issue. The script reader derives it at the spawn join
-where the worker's brief denominates one — a `Door:` line
+where the worker's brief states one — a `Door:` line
 in the brief's opening block, the block that carries its
 task line — under the same safety screen as the label and
-issue-reference derivations: a brief denominating no door
+issue-reference derivations: a brief stating no door
 yields no field, and nothing infers one. The field is
 optional and additive — an emission without one is
 complete as it stands, and a door-less event canonicalizes
@@ -132,7 +132,7 @@ emissions record now, and the deployment's readers pass it
 into the journal once the envelope they run holds the
 field. And the board's grouping build — a desk's workers
 banded by their standing door, inside the fit's law —
-stages against this supply as its own step, denominated
+stages against this supply as its own step, named
 on #1080's landing record; until it lands, and for every
 worker dispatched before its desk named a batch, a desk's
 workers stand ungrouped in its column, each under its own
@@ -152,7 +152,7 @@ stands, the reference its record carries, standing plainly
 as the reference it is; where neither stands, the face's
 plain fallback — and each entry names its worker's desk
 and its phase, the phase the board reads for it in the
-two kinds the phase denomination states. The open set is
+two kinds stated for the phase. The open set is
 the whole list: a finished worker dissolved into the work
 it did and stands nowhere in the view, as nowhere on the
 board. Entries stand in the board's identity order —
@@ -165,10 +165,10 @@ direction: "issues per hour/prs per hour. Things like
 that.") stand in the bottom strip as their own row of
 monitors: rates the journal states from its own events,
 and from nothing else. The counted kinds stand
-denominated — an issue opened, a PR opened, a PR merged
+stated — an issue opened, a PR opened, a PR merged
 (a landing), a worker started, a worker finished — and a
 figure the journal cannot state from its own events is
-not shown. The window is denominated, never silently
+not shown. The window is stated, never silently
 chosen: the figures read the **last hour**; when the hour
 holds no counted movement at all, the row reads the
 **last day** together — the served feed's own tail — so
@@ -291,7 +291,7 @@ stand at all.
   fires when a pool's open worker set stands below its
   standing order while buildable work stands unstaffed. Their
   episode arithmetic is one **sustained-condition primitive**:
-  a condition denominated with a hold fires once per episode,
+  a condition stated with a hold fires once per episode,
   at the first read where the condition has stood continuously
   for the hold, carrying that read's evidence, and then
   latches until the condition clears. The primitive owns only
@@ -310,7 +310,7 @@ stand at all.
   **flag set** is the judgment residue, posted on the face for
   the desk's cure: a `blocked` label with no link and no bar
   named, a spent link whose face's stated bar has moved on,
-  and a filing carrying no triage state past a denominated
+  and a filing carrying no triage state past a stated
   grace window (24 hours by default). Computing and applying
   are separate acts; without `--apply` the run only reports,
   and a flag is never re-posted while the state it was

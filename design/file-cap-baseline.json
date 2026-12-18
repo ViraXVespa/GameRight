@@ -408,7 +408,7 @@
       {
         "from": 135610,
         "to": 136945,
-        "reason": "issue #1147: the claims sweep's generated workflow denominates its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
+        "reason": "issue #1147: the claims sweep's generated workflow states its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
         "issue": "#1147"
       }
     ]
@@ -1254,7 +1254,7 @@
       {
         "from": 10357,
         "to": 10952,
-        "reason": "the read-only classification: readonly.py denominates the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
+        "reason": "the read-only classification: readonly.py states the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
         "issue": "#1123"
       }
     ]
@@ -1632,7 +1632,7 @@
       {
         "from": 41901,
         "to": 41960,
-        "reason": "the read-only classification: readonly.py denominates the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
+        "reason": "the read-only classification: readonly.py states the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
         "issue": "#1123"
       }
     ]
@@ -1716,7 +1716,7 @@
       {
         "from": null,
         "to": 20617,
-        "reason": "the read-only classification: readonly.py denominates the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
+        "reason": "the read-only classification: readonly.py states the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
         "issue": "#1123"
       }
     ]
@@ -2094,7 +2094,7 @@
       {
         "from": 158188,
         "to": 159251,
-        "reason": "the read-only classification: readonly.py denominates the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
+        "reason": "the read-only classification: readonly.py states the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
         "issue": "#1123"
       }
     ]
@@ -4018,7 +4018,7 @@
       {
         "from": null,
         "to": 19150,
-        "reason": "the read-only classification: readonly.py denominates the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
+        "reason": "the read-only classification: readonly.py states the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
         "issue": "#1123"
       }
     ]
@@ -5018,7 +5018,7 @@
       {
         "from": 217935,
         "to": 218492,
-        "reason": "the read-only classification: readonly.py denominates the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
+        "reason": "the read-only classification: readonly.py states the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
         "issue": "#1123"
       }
     ]
@@ -7334,13 +7334,13 @@
       {
         "from": 4802938,
         "to": 4844422,
-        "reason": "the read-only classification: readonly.py denominates the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
+        "reason": "the read-only classification: readonly.py states the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
         "issue": "#1123"
       },
       {
         "from": 4844422,
         "to": 4845757,
-        "reason": "issue #1147: the claims sweep's generated workflow denominates its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
+        "reason": "issue #1147: the claims sweep's generated workflow states its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
         "issue": "#1147"
       }
     ]
@@ -7376,7 +7376,7 @@
       {
         "from": 863635,
         "to": 864192,
-        "reason": "the read-only classification: readonly.py denominates the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
+        "reason": "the read-only classification: readonly.py states the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
         "issue": "#1123"
       }
     ]

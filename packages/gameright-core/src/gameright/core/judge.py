@@ -238,7 +238,7 @@ def dispatch(command, handler, ctx) -> tuple[str, dict]:
     Ahead of it stands the read-only posture's gate
     (``readonly.gate``, issue #1123): on a tree whose scenario
     block records ``read_only: true``, an acting call takes its
-    denominated read form (the gate forces the form's arguments
+    stated read form (the gate forces the form's arguments
     and says so) or stands down by name, before any handler
     runs — so no acting surface writes on a read-only tree by
     accident of never having been asked, by either door.

@@ -134,7 +134,7 @@ class DetectionTests(unittest.TestCase):
 
     def test_root_package_names_the_partner_itself(self):
         # Issue #849: a declaration whose first package is
-        # the partner's root (".") denominates the partner's
+        # the partner's root (".") states the partner's
         # own distribution — the one its root install
         # carries — never the path's ".".
         with make_tree(ROOT_FIRST_FILES) as root:

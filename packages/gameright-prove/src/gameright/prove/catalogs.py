@@ -4,7 +4,7 @@ Split out of ``prove.py`` along the check boundaries (issue
 #307); semantics unchanged.
 
 Since issue #732 the generated surfaces' freshness is
-denominated, not failed: the surfaces are derived content,
+stated, not failed: the surfaces are derived content,
 so their freshness is the landing regeneration's office
 (the auto-render, the reconcile act — regeneration at
 landing, from the landed tree's own code), and a stale
@@ -76,7 +76,7 @@ def _regen_note(name: str) -> str:
 
 def catalogs_check(root: Path, registry: Registry | None = None) -> Found:
     """Its docs' ``gameright`` command references name real commands;
-    the generated surfaces' freshness is denominated as a
+    the generated surfaces' freshness is stated as a
     regeneration note, never a failure (#732). A CHANGELOG.md is scanned
     only down to its first release heading — the assembled history
     below it legitimately names retired commands."""

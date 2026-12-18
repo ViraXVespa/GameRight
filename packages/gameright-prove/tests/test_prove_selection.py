@@ -1,5 +1,5 @@
 """Prove selection discipline tests (issue #747): the
-always-run set denominated per tree, the reached set
+always-run set stated per tree, the reached set
 derived from the code map, one identical rerun of a
 failure with a pass recorded as flaky on the row, and
 reds that stand at the base carried rather than taxed.
@@ -240,8 +240,8 @@ class AlwaysRunCheckTests(unittest.TestCase):
 
     def test_always_does_not_switch_on_the_runtime_gate(self):
         # gd-load keeps the umbrella's --gates switch on top
-        # of every denomination: always is a selection
-        # denomination, not the operator's say-so.
+        # of every stated form: always is a selection
+        # stated form, not the operator's say-so.
         root = rules_tree(ALWAYS_RULES)
         found = prove_diff(root)
         self.assertNotIn("check gd-load", "\n".join(found.lines))

@@ -4,7 +4,7 @@ HTML. A *card* is an element carrying the card attribute; its
 rendered text is its subtree's text — script and style
 subtrees excluded, block boundaries read as word boundaries,
 whitespace collapsed — as rendering presents it. The judgement
-half (denominations, equality, the verdict) is ``captioncorr``.
+half (stated forms, equality, the verdict) is ``captioncorr``.
 """
 from __future__ import annotations
 

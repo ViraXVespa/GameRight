@@ -158,7 +158,7 @@ def _package_dist(entry: object, partner_name: str) -> str:
     trees are named for their distributions — except the
     root entry (``.``): the package at the partner's root is
     the partner itself, and its distribution carries the
-    partner's declared name. The root entry denominated by
+    partner's declared name. The root entry stated by
     its path alone would name ``.`` — a distribution no
     install carries, so a version report standing on it
     names nothing (issue #849).

@@ -47,18 +47,18 @@ reason. (This is issue #260: a roadmap whose state is kept by
 hand in the source freezes while work lands — the renders
 agree with the source, and both disagree with reality.)
 
-One denominated exception runs the other way (issue #757): a
+One stated exception runs the other way (issue #757): a
 cited item whose work runs *ahead* of its issues — a
 programme mid-flight whose single issue closes only at the
 end — carries `ahead:` with the evidence its stored status
 rests on. While the stored status stands ahead of the
 derived state, derivation honors it as the item's state and
-every surface names the denomination; the diagnosis carries
+every surface names the stated form; the diagnosis carries
 it as its own class, standing and named, apart from the
 board-moved divergence. `done` stays the board's word
-alone — no denomination makes an item done over an open
+alone — no stated form makes an item done over an open
 cited issue — and once the board catches up, the item
-derives as usual and the mark denominates nothing.
+derives as usual and the mark states nothing.
 
 **The label layer** (issue #465) rides on the same read. The
 taxonomy labels a cited item's issues carry — the agreement
@@ -332,7 +332,7 @@ inside a change to keep CI green — run `render` in a change
 only when you want the refreshed surfaces reviewed as part
 of it.
 
-One subtlety the notes name for you: a note is denominated
+One subtlety the notes name for you: a note is stated
 on the sitting judge's own basis. CI's `check` cannot read
 the board (no signed-in `gh` there), so it judges the
 surfaces against the source's **stored** statuses; a local

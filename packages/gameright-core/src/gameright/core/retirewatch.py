@@ -9,7 +9,7 @@ which is the route on platforms with no readable table),
 and consumer references by grep over the surfaces the
 caller names.
 
-The consumer denominations are the house instance's,
+The consumer stated forms are the house instance's,
 proven in the Cutter desk's library cleanup: config files
 must name the directory path-shaped (a bare word in code
 prose is not a consumer), records (.md) match by word
@@ -132,7 +132,7 @@ def consumer_refs(
             # trees the file rule below already excludes
             # wholesale (third-party and venv content is
             # never a house consumer) are not descended into
-            # either — the same denomination, paid once.
+            # either — the same stated form, paid once.
             dirs[:] = [d for d in dirs
                        if d not in ("site-packages", "venv",
                                     ".venv", "__pycache__")]

@@ -1,7 +1,7 @@
 """Specimens for the checks that could not say no (issue #1013).
 
 Three checks wore green in states that were not measurements.
-Each cure denominates its states — crash, evasion, and
+Each cure states its states — crash, evasion, and
 not-applicable are named states, never the green of a pass —
 and each specimen here drives the check's own shipped form
 into its specimen state and reads the state it reports:

@@ -48,7 +48,7 @@ path it came from:
   cell takes the column out), a ``table <n> sum of
   <header>`` figure. Tables are numbered in file order;
   a figure's provenance is the header row's line.
-- **Denominated verdict lines** (markdown, outside
+- **Stated verdict lines** (markdown, outside
   tables): a line whose whole content is a label and a
   count — ``Label: 19``, bulleted or with the label in
   bold, the label opening with a letter and carrying no
@@ -58,7 +58,7 @@ path it came from:
   checked against itself: components that do not sum to
   the headline are a **self-disagreement**, flagged on
   the line they stand on. A parenthesized tail that is
-  not a sum of numbers is not a denominated form, and
+  not a sum of numbers is not a stated form, and
   the line yields no figure.
 
 **The claimed figures.** ``--claims PATH`` names the
@@ -134,7 +134,7 @@ _SEPARATOR_CELL_RE = re.compile(r":?-{3,}:?")
 
 
 def _number(text: str) -> int | float:
-    """A denominated number's value: commas are thousand
+    """A stated number's value: commas are thousand
     separators, a decimal point makes it a float, and an
     integral float reads back as an int — the figure the
     record carries, in its own terms."""
@@ -233,7 +233,7 @@ def extract_json(text: str) -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
-# the markdown read — tables and denominated verdict lines.
+# the markdown read — tables and stated verdict lines.
 # Pure over the source's text.
 # ---------------------------------------------------------------------------
 
@@ -261,7 +261,7 @@ def _is_separator(line: str) -> bool:
 def extract_markdown(text: str) -> tuple[list[dict], list[dict]]:
     """(figures, self-disagreements) in one markdown
     source's text: each pipe table's row count and
-    numeric column sums, and each denominated verdict
+    numeric column sums, and each stated verdict
     line's count — a headline whose parenthesized
     components do not sum to it standing as a
     self-disagreement beside the figures."""
@@ -335,7 +335,7 @@ def extract_markdown(text: str) -> tuple[list[dict], list[dict]]:
             parts = [part.strip() for part in tail.split("+")]
             if not all(_NUMBER_RE.fullmatch(part) for part in parts):
                 # A parenthesized tail that is not a sum
-                # of numbers is not a denominated form:
+                # of numbers is not a stated form:
                 # the line yields no figure.
                 continue
             components = [_number(part) for part in parts]

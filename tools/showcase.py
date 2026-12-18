@@ -577,7 +577,7 @@ def render_site(
 # in the bottom strip as their own row of monitors: rates
 # the journal states from its own events and nothing else
 # — issues opened, PRs opened, PRs merged (landings),
-# workers started, workers finished — over a denominated
+# workers started, workers finished — over a stated
 # window (movementFigures): the last hour, or, when the
 # hour holds no counted movement at all, the last day for
 # the whole row together, every figure's label naming its
@@ -1675,12 +1675,12 @@ function widget(label, value, hue, action) {
 }
 
 // The movement figures (#1081): rates the journal states
-// from its own events — the counted kinds stand denominated
+// from its own events — the counted kinds stand stated
 // here (an issue opened, a PR opened, a PR merged — a
 // landing — a worker started, a worker finished), and
 // nothing but the journal's events feeds them: a figure the
 // journal cannot state from its own record is not shown.
-// The window is denominated, never silently chosen: the
+// The window is stated, never silently chosen: the
 // figures read the last hour; when the hour holds no
 // counted movement at all, the row reads the last day
 // together — the feed's own tail — so the row always speaks
@@ -1903,7 +1903,7 @@ function render(feed) {
   // in the strip (#1081): rates the journal states from its
   // own events, in the strip's widget form, each figure
   // labelled in plain words with its window (the
-  // denomination stands at movementFigures). An empty
+  // window is stated at movementFigures). An empty
   // journal states no figures — the row stands hidden
   // rather than zeroed.
   const figstrip = document.getElementById("figstrip");
@@ -3735,7 +3735,7 @@ function resolveLive(items, folded) {
 // The controls stand in the bottom strip's dock (#1080, the
 // door/job step): the Author's spec puts everything except
 // the main panel inside the bottom UI controls, and the
-// re-derived order (#951) denominated the depth buttons and
+// re-derived order (#951) stated the depth buttons and
 // the animations toggle as that strip's chrome. They stand
 // under the monitors in the dock; the header keeps the title
 // and the feed line only. Nothing the controls do changes —

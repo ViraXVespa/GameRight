@@ -1,6 +1,6 @@
 """Rulings (issue #743): the decision record's shape
 and lifecycle (standing / proposed / retired-with-why
-/ superseded-by, each record denominated with its
+/ superseded-by, each record stated with its
 author, date and source), its scoping by path and by
 surface, the briefing's ranking (most specific first,
 newest within a tie — the one straight borrow from

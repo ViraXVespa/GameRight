@@ -2,7 +2,7 @@
 
 A shipped pattern class for the surfaces the surface
 sweep already covers — issue and PR bodies and issue
-comments — denominated on issue #999's face in the
+comments — stated on issue #999's face in the
 fenced opt-in form:
 
 - The class is **named and off by default**. It runs
@@ -17,7 +17,7 @@ fenced opt-in form:
   module's shapes, and none of its shapes enter the
   corpus. The two matchers share no pattern.
 - Its findings file **under the class's own
-  denomination** — credential-*shaped*: a shape match
+  stated form** — credential-*shaped*: a shape match
   is a lead for review, never a verdict that a secret
   stands there, and never an excision. A lead names the
   item, the shape and the line, and shows only a masked

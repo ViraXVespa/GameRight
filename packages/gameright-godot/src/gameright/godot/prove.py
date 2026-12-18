@@ -983,10 +983,10 @@ def unused_cmd(ctx) -> tuple[str, dict]:
 # --------------------------------------------------------------------------
 #
 # The hygiene kit's other half enters through the deps machinery,
-# not around it (issue #1005's denomination): gdformat and gdlint
+# not around it (issue #1005's stated form): gdformat and gdlint
 # are declared external programs of this toolset (its data/deps.toml),
 # resolved through the deps machinery's own finder, and the two
-# checks below are thin read-only surfaces over them, denominated
+# checks below are thin read-only surfaces over them, stated
 # the way dupes and unused are — findings are the result. There is
 # deliberately no fixing form: reformatting a tree is the author's
 # act, run through gdformat itself, never a registry command's

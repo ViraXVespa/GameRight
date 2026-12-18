@@ -100,7 +100,7 @@ def read_linked(repo: str, number: int) -> tuple[list[dict] | None, str]:
 
 def read_checks(repo: str, sha: str) -> tuple[dict | None, str]:
     """(counts, problem) for one head sha: the check-runs
-    read for the sha, denominated by statusdrafttext.
+    read for the sha, stated by statusdrafttext.
     The legacy combined status is never consulted — a
     merged PR's final check state is its head's check
     runs, or it is not stated."""

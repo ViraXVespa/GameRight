@@ -294,12 +294,12 @@ def _flatten(chunks: list[list[str]]) -> list[str]:
 
 
 def _runner_lines(platform: str | None = None) -> list[str]:
-    """A job's runner denomination lines (issue #946): the
+    """A job's runner-form lines (issue #946): the
     ``runs-on`` of the tree's recorded platform
-    (platformfact.runner_denomination — the Linux form for
+    (platformfact.runner_form — the Linux form for
     a tree recording linux or nothing, byte-for-byte the
-    line every job carried before the denomination), plus,
-    where the denomination names a shell, the job-level
+    line every job carried before the stated form), plus,
+    where the stated form names a shell, the job-level
     ``defaults`` stating it for the job's ``run:`` steps.
     Every generated job's header opens with exactly these
     lines, whichever builder writes the job."""
@@ -329,7 +329,7 @@ def _job_setup_steps(
     ``full_history`` is the coupled form's diff-driven jobs:
     their checks read git history itself, so the checkout
     keeps it whole. ``platform`` is the tree's recorded
-    platform (issue #946): the runner denomination follows
+    platform (issue #946): the runner form follows
     it, and a tree recording none generates the Linux form.
     """
     return [

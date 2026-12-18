@@ -42,7 +42,7 @@ rendered facts:
   worker nowhere — each entry naming its desk and phase
   (issue #1081);
 - the movement figures state the journal's own rates
-  exactly, over the denominated window: the last hour's
+  exactly, over the stated window: the last hour's
   counts where the hour moved, the last day's rates where
   it did not, and no figures at all over an empty journal
   (issue #1081);
@@ -57,10 +57,10 @@ The suite runs wherever a browser stands — this machine
 included. Where none stands it skips, with the reason on
 its face, never silently passing: board CI carries no
 browser today, so on the board this file stands as the
-denomination and the string suite (test_signaling_demo.py)
+stated form and the string suite (test_signaling_demo.py)
 carries the fit's form; the assertion itself runs on the
-seat's machine at every landing. That gap is denominated
-on #951 with the fit's other denominations.
+seat's machine at every landing. That gap is stated
+on #951 with the fit's other stated forms.
 """
 from __future__ import annotations
 

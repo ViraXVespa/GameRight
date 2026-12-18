@@ -261,7 +261,7 @@ class AnchoredChangelogSectionTests(unittest.TestCase):
     the way ``next`` and the change check read it — anchored
     to the discovered base ref's pool — so the label it tells
     an arriving agent to name an entry against cannot disagree
-    with the denomination ``next`` prints on the same tree.
+    with the stated form ``next`` prints on the same tree.
     A remote with no discoverable base makes the section
     unreadable rather than served from the partial pool."""
 

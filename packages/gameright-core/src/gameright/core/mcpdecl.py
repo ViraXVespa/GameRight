@@ -1,21 +1,21 @@
 """Declared MCP providers: the declaration, the record, the fold.
 
-The denomination (issue #998): an MCP server enters GameRight's
+The stated form (issue #998): an MCP server enters GameRight's
 surface only as a *declaration*. A toolset bundles
 ``data/mcp-providers.toml`` in its package (the deps.toml form,
 issue #96), naming each provider's transport and endpoint and the
 phase group its tools serve. The enumeration act (``gameright doc
 mcp-providers enumerate``) speaks the MCP handshake to a declared
 server and writes what it declares into the file's machine-kept
-tail: per tool, the denominated command name, its access class, a
+tail: per tool, the stated command name, its access class, a
 fingerprint of its input schema, and its arguments derived from
 that schema (the derivation lives in ``gameright.core.mcpderive``;
 discovery of the files in ``gameright.core.mcpdeclfind``).
 :func:`fold_into` — called by ``load_registry`` after every
-provider has registered — enters those denominated tools into the
+provider has registered — enters those stated tools into the
 registry as ordinary commands behind the one proxy handler
 (``gameright.core.mcpproxy``). The registry never contacts a
-server: the surface is exactly what the record denominates, a
+server: the surface is exactly what the record states, a
 re-enumeration is a re-declaration act rather than a live sync,
 and a server no toolset declares is not served at all.
 """
@@ -36,9 +36,9 @@ CORE_OWNER = "gameright-core"
 
 @dataclass(frozen=True)
 class Tool:
-    """One denominated tool: the record the enumeration act wrote."""
+    """One stated tool: the record the enumeration act wrote."""
 
-    name: str  # the denominated command name
+    name: str  # the stated command name
     remote_name: str  # the name the server calls it
     description: str
     access: str  # "read" | "write"
@@ -48,7 +48,7 @@ class Tool:
 
 @dataclass(frozen=True)
 class Refused:
-    """A tool the enumeration would not denominate, with its reason."""
+    """A tool the enumeration would not state, with its reason."""
 
     remote_name: str
     reason: str
@@ -75,7 +75,7 @@ class Provider:
 
 @dataclass(frozen=True)
 class Route:
-    """Where a denominated command routes: its provider and tool."""
+    """Where a stated command routes: its provider and tool."""
 
     provider: Provider
     tool: Tool
@@ -160,7 +160,7 @@ def _provider_from_record(
 
 
 def parse_declaration(text: str, owner: str, path: Path) -> list[Provider]:
-    """The providers one declaration file denominates.
+    """The providers one declaration file states.
 
     Parse and shape errors raise ValueError in plain words: a
     declaration that cannot be read is a broken install, and its
@@ -184,13 +184,13 @@ def parse_declaration(text: str, owner: str, path: Path) -> list[Provider]:
     )
 
 
-# ---- the fold: denominated tools enter the registry -------------
+# ---- the fold: stated tools enter the registry -------------
 
 _routes: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
 
 
 def routes_for(registry: Registry) -> dict[str, Route]:
-    """The registry's denominated routes, {command id: Route} —
+    """The registry's stated routes, {command id: Route} —
     held beside the registry the way the MCP server holds its
     per-registry parser: a registry is fully folded before it is
     served, so the table cannot go stale in a session."""
@@ -204,8 +204,8 @@ def routes_for(registry: Registry) -> dict[str, Route]:
 def fold_into(
     registry: Registry, sources: list[tuple[str, Path]] | None = None
 ) -> list[Provider]:
-    """Register every denominated tool as a command, behind the
-    one proxy handler, and record its route. A denominated name
+    """Register every stated tool as a command, behind the
+    one proxy handler, and record its route. A stated name
     colliding with a standing command is a hard error naming the
     provider, like any duplicate registration."""
     from . import mcpdeclfind

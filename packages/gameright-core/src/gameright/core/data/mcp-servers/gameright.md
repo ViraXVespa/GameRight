@@ -4,4 +4,4 @@ Version: 1
 Transport: stdio
 Command: gameright
 Args: doc, mcp
-Summary: The command registry itself, served over stdio — every denominated command as a tool.
+Summary: The command registry itself, served over stdio — every stated command as a tool.

@@ -17,7 +17,7 @@ One small HTTP service, standard library only:
   incrementally from its cursor.
 - ``GET /feed`` — **the demo surface's live read** (the Author's
   requirement on #952, 2026-12-17; the route the §13 settlement
-  denominated on #969). Public, no credential — a static page
+  stated on #969). Public, no credential — a static page
   cannot hold one, and the journal carries only public-record
   movement (the §3.6 envelope carries no tokens and no private
   data). The response is the read contract the demo shell builds
@@ -31,15 +31,15 @@ One small HTTP service, standard library only:
   at movement time), never an export cadence. CORS on this route
   names the demo's origin. Each served event is an **item** of
   the board and carries its viewer line where derivation
-  denominates one (``lines.py``): ``line`` with ``line_source``
+  states one (``lines.py``): ``line`` with ``line_source``
   (``authored`` | ``extracted``), derived at serve time from the
   stored event — the journal itself is never rewritten to hold
   a derivation. The envelope also carries
   ``viewers``: the count of distinct viewer identities that
   have read the feed inside the trailing viewer window (60
-  seconds), this read included — the denomination recorded on
+  seconds), this read included — the stated form recorded on
   #951 (2026-12-17). A static page holds no standing
-  connections to count, so the number denominates *pollers of
+  connections to count, so the number states *pollers of
   the feed inside a minute*: an identity is the source address
   the transport forwards (the first ``X-Forwarded-For`` entry
   when the request arrived through a proxy that sets it —
@@ -102,8 +102,8 @@ VIEWER_WINDOW_SECONDS = 60.0
 
 
 class ViewerWindow:
-    """Who is watching the feed, denominated as pollers inside a
-    window (the #951 denomination in the module docstring).
+    """Who is watching the feed, stated as pollers inside a
+    window (the #951 stated form in the module docstring).
 
     Each feed read notes its viewer identity with the read's
     moment; the count is the distinct identities whose last
@@ -155,7 +155,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
             # Browser fetches arrive from other origins (see the
             # module docstring): CORS opens the transport. The feed
             # route names the demo's origin, as the settlement
-            # denominated; the token routes stay open.
+            # stated; the token routes stay open.
             self.send_header("Access-Control-Allow-Origin", cors_origin)
             self.end_headers()
             self.wfile.write(body)
@@ -180,7 +180,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
             # (the Funnel does, measured on #951), else the peer
             # address — which behind a same-host proxy is the
             # proxy's own loopback, and every unforwarded reader
-            # shares it. That collapse is the denomination's
+            # shares it. That collapse is the stated form's
             # named limit, not a defect to paper over.
             forwarded = self.headers.get("X-Forwarded-For", "")
             if forwarded.strip():

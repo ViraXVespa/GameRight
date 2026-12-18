@@ -890,9 +890,9 @@ class BuildTests(unittest.TestCase):
     def test_first_recording_rewrites_the_generators_own_form(self):
         # Issue #946: a tree's CI generated while no platform
         # stood recorded is this generator's own form under the
-        # unrecorded denomination. The run that records the
+        # unrecorded stated form. The run that records the
         # platform for the first time rewrites it under the
-        # recorded denomination and names the re-denomination;
+        # recorded stated form and names the re-stated form;
         # without the first-recording fact the same standing
         # file refuses as differing, as any differing file does.
         from datetime import date
@@ -915,7 +915,7 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertIn("windows-latest", written)
         self.assertTrue(
-            any("re-denominated" in line for line in found.lines), found.lines
+            any("re-stated" in line for line in found.lines), found.lines
         )
 
     def test_force_overwrites_and_says_so(self):
@@ -1049,7 +1049,7 @@ class WorkflowsSurfaceTests(unittest.TestCase):
     def test_the_pair_generation_is_self_consistent_from_birth(self):
         # A `setup ci --auto-render` generation writes the
         # checks workflow carrying the workflows surface the
-        # pair's own presence denominates, so the drift
+        # pair's own presence states, so the drift
         # check passes on the pair from its first landing —
         # the generator's own output owes no settle commit.
         with make_tree(FULL_TREE_FILES) as root:

@@ -39,7 +39,7 @@ fragment merged into the router file's starter section),
 and ``skills`` (its skills placement, issue #947: the
 directory the starter lays the bundled skills down under
 for this profile's agent, in the placement form it names).
-Three further facts denominate the typed pack members'
+Three further facts state the typed pack members'
 placements (issue #1003): ``hooks``, ``agents`` and
 ``mcp`` — each the directory the starter lays that type's
 bundled artefacts down under for this profile, in the

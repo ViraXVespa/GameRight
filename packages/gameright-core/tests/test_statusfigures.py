@@ -1,7 +1,7 @@
 """The figures check (issue #1046): the extraction
 (the JSON walk — entry counts, per-entry record counts,
 totals over entries; the markdown read — table rows and
-column sums, denominated verdict lines, headline
+column sums, stated verdict lines, headline
 components checked against the headline), the claims
 read and its verdicts (agree, disagreed with its named
 classes, unverified over an unread or figureless

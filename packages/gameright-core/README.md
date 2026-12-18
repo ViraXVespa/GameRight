@@ -24,7 +24,7 @@ ships the `gameright` command (and its `gr` alias).
 - `gameright.core.outputstore` — the output store behind the
   contract's short-output surface: a body that exceeds the budget
   is stored whole under `_logs/output-store`, the caller is served
-  the head, the denominated verdict lines and the tail, and
+  the head, the stated verdict lines and the tail, and
   `gameright look output` pages or searches the whole by its
   handle. A cache — deletable, never the source of a fact — with
   retention by count and total size.
@@ -50,13 +50,13 @@ ships the `gameright` command (and its `gr` alias).
 - `gameright.core.mcpdecl` (+ `mcpdeclfind`, `mcpderive`,
   `mcpdeclwrite`) — declared MCP providers (issue #998): a toolset
   bundles `data/mcp-providers.toml` naming an MCP server as one of
-  its command providers; the enumeration act denominates the
+  its command providers; the enumeration act states the
   server's tools into the file's machine-kept tail, and
   `load_registry` folds them into the registry as commands.
 - `gameright.core.mcpclient` — the wire half of that machinery:
   one MCP session with a declared server, over stdio or streamable
   HTTP, refusing in plain words when the server cannot be read.
-- `gameright.core.mcpproxy` — the one handler every denominated
+- `gameright.core.mcpproxy` — the one handler every stated
   MCP tool routes through: the call is judged against the server's
   live tool list (drift refuses, named) and returns under the
   output contract.

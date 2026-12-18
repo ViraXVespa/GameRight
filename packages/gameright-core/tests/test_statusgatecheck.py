@@ -127,7 +127,7 @@ class ScopeParseTests(unittest.TestCase):
             ["print", "poster"],
         )
 
-    def test_no_scope_field_denominates_none(self):
+    def test_no_scope_field_states_none(self):
         entries = statusgates.parse_registry(UNSCOPED)
         self.assertIsNone(entries[0]["scope"])
         self.assertIsNone(statusgatecheck.scope_terms(entries[0]))
@@ -177,7 +177,7 @@ class VerdictTests(unittest.TestCase):
         self.assertEqual(found.status, "INFO")
         self.assertEqual(verdict["state"], "residue")
         self.assertEqual(found.fields["residue"], 1)
-        self.assertIn("denominates no scope", "\n".join(found.lines))
+        self.assertIn("states no scope", "\n".join(found.lines))
 
     def test_a_cited_override_over_a_covering_gate_is_residue(self):
         found, verdict = self.run_over(OVERRIDDEN, ["print"])

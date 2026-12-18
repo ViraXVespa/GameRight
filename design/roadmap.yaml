@@ -323,7 +323,7 @@ items:
       measured against the no-skill path, rows appended to the corpus with the
       harness version named. The final four operations measure under the
       widened schema — n=3 per arm, graded outcomes, per-skill drain
-      denominated on the fixed probe set; the eleven measured earlier stand
+      stated on the fixed probe set; the eleven measured earlier stand
       under their n=1 schema, named as such. Quotable only at the benchmark
       publication bar (released version, medians at n≥3, tokens split
       input/output, instrument named).
@@ -334,7 +334,7 @@ items:
     status: done
     group: skills
     want: >-
-      The shape audit denominated verify-and-merge mechanical — one named
+      The shape audit stated verify-and-merge mechanical — one named
       probe and a verdict derived by fixed rules, carried as agent prose.
       Mechanize it in the type case's disposition shape (#717): gameright
       status pr-verify derives the merge verdict (and, over a merged PR
@@ -560,14 +560,14 @@ items:
       per-member configuration — route selection, step disable, step replace —
       that the load applies: the assembled text differs from the member's
       resolved form exactly where the configuration says, the load's record
-      denominates pack and version, base version, form and modifications per
+      states pack and version, base version, form and modifications per
       skill, and an inapplicable modification refuses in plain words with
       nothing applied. Threshold and parameter binding are refused as forms in
       v1: a skill declares no named parameters for a configuration to bind.
       The mechanism is the product surface the skill-packs item's
-      configuration rows denominate against.
+      configuration rows are stated against.
   - id: skill-packs
-    title: "Skill packs: skills measured in conjunction, configurations denominated"
+    title: "Skill packs: skills measured in conjunction, configurations stated"
     pillar: P4
     issue: 663
     status: done
@@ -579,9 +579,9 @@ items:
       pack's singles, per dimension, under the coverage series' widened
       schema. Seven interaction failure classes are recorded with class
       whether or not they changed the outcome, plus an eighth, configuration
-      interference. Drain is denominated on the fixed probe set per dimension:
+      interference. Drain is stated on the fixed probe set per dimension:
       extra context carried, graded quality delta, bleed incidents by class.
-      Pack rows denominate their configuration, including every member-skill
+      Pack rows state their configuration, including every member-skill
       modification it applies; the configuration rows run against the
       pack-configuration mechanism. Fixtures build after the singles corpus
       completes.
@@ -604,7 +604,7 @@ items:
     issue: 782
     status: done
     want: >-
-      The documented install route denominates an upgrade, not a no-op: every
+      The documented install route states an upgrade, not a no-op: every
       prescribed name install carries pip install --upgrade, and the route's
       own machinery reads the install back — gameright setup install-check
       judges the installed distributions against the expected version and
@@ -620,7 +620,7 @@ items:
       Derived content carries no decisions, so it pays no adjudication (the
       direction on #731): the roadmap check stops failing a change for a
       rendered surface behind its source — freshness becomes a regeneration
-      note denominated on the sitting judge's own basis (derived live / stored
+      note stated on the sitting judge's own basis (derived live / stored
       blind), with the #563 causes named — and still fails authored defects,
       including the surfaces the landing regeneration itself would refuse.
       Diagnose keeps the stored-vs-derived divergence as its one failure:
@@ -660,7 +660,7 @@ items:
       keyword beside an issue reference — the phrases GitHub's auto-close
       parser acts on, negated or not — and flags any hit on the verdict as a
       named section before merge, naming the matched text and the issue it
-      would close; the scan flags and never blocks, and denominates itself
+      would close; the scan flags and never blocks, and states itself
       unrun over a read that carries no body.
   - id: roadmap-milestone-field
     title: "Roadmap milestones: the native GitHub Milestone field, adopted by tooling"

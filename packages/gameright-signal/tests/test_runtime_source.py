@@ -1,7 +1,7 @@
 """The live file-backed runtime source (issue #1018): the
 runtime's session files read into WorkerRecords — folders
-denominating workers, spawn outputs joining parentage, forked
-context excluded by the invariant stamp, finishes denominated
+stating workers, spawn outputs joining parentage, forked
+context excluded by the invariant stamp, finishes stated
 from the parents' handoffs, labels derived at the join under
 the reader's rule. The fixture transcripts are written in the
 runtime's own file shape, as the deployment reader reads them.
@@ -124,7 +124,7 @@ def test_workers_join_parentage_labels_and_finishes(tmp_path):
     assert child.sub_contact == "GameRight desk"
     assert child.started_at == T0 + 10
     assert child.last_heartbeat == T0 + 120  # the forked item never counts
-    assert child.state == "finished"  # the parent's handoff denominates it
+    assert child.state == "finished"  # the parent's handoff states it
     assert child.finished_at == T0 + 1700
     assert child.label == "Build the runtime source"  # clause cut at the comma
 

@@ -32,7 +32,7 @@ Replaces: the queue reads inside the heartbeat and management
 check. Leaves alone: the queue itself, the one-job-at-a-time rule,
 and the prohibition on touching the shared checkout.
 
-Denominations this adapter makes where the plan leaves the shape
+Stated forms this adapter makes where the plan leaves the shape
 to the build:
 
 * **Baseline, then diff.** The first successful poll establishes
@@ -93,7 +93,7 @@ to the build:
   queue_model.py and the sources in queue_source.py; both were
   split from this file at its own joints, and this module
   re-exports their names so the surface the spine and the tests
-  consume is unchanged. The denominations above stand here,
+  consume is unchanged. The stated forms above stand here,
   whole, as the adapter's record.
 """
 

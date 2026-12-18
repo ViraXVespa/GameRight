@@ -4,7 +4,7 @@ PR-verification sweep (issue #838).
 The sweep is the in-repo, Actions-native successor to
 DepthDriver's local ``tools/pr_sweep.py`` — one of the
 ten placeholders the homebrew census (2026-12-16)
-denominated: the function is harness-domain, so it
+stated: the function is harness-domain, so it
 ships here in coupled form, the command plus the
 generated workflow that runs it (``setup ci`` emits
 ``.github/workflows/gameright-pr-sweep.yml`` for a tree
@@ -37,11 +37,11 @@ changes the carrier, not the judgement:
   than the cure window is named cure-ready — a
   comment puts the head's last movement time on its
   face and the cure label marks the branch for a cure
-  worker. The sweep denominates and dispatches
+  worker. The sweep states and dispatches
   nothing itself; dispatching the cure is the desks'
   act. The naming lifts when the head moves or the
   stall otherwise clears. The settled-red trigger is
-  issue #1009's denomination: a red head in motion is
+  issue #1009's stated form: a red head in motion is
   the merge gate's business, but a red head standing
   unmoved past the cure window is a stall — the merge
   gate is passive and speaks only at a merge attempt,
@@ -345,7 +345,7 @@ class PrSweep:
                 + "\n".join(reasons) +
                 f"\n\nThe `{self.cure_label}` label names this branch for a "
                 f"cure worker under the standing claim machinery — the owner's "
-                f"activity does not hold it. The sweep denominates and "
+                f"activity does not hold it. The sweep states and "
                 f"dispatches nothing itself; dispatching the cure is the "
                 f"desks' act. Push a head that clears the stall and the "
                 f"sweep lifts this naming on its next pass. The design is "

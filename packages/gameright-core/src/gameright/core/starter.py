@@ -68,7 +68,7 @@ into a target tree:
   no scenario on a tree that records none lays down
   exactly the plain shape — the profile is never assumed;
 - the engine the run names (``--engine``, issue #949):
-  one of the denominated engines (``godot``, ``other``,
+  one of the stated engines (``godot``, ``other``,
   ``none``), recorded in ``SETUP_NOTES.md`` as data — a
   machine-kept block between the ``gameright-engine``
   markers (enginefact.py), beside the scenario block, in
@@ -2753,7 +2753,7 @@ def build_starter(root, *, topic: str = "first-topic",
         return fail("scenario-unreadable", scenario_problem)
     # The engine fact (issue #949): a pure declaration —
     # the run's --engine when named, else the fact the
-    # tree already records. A block naming no denominated
+    # tree already records. A block naming no stated
     # engine refuses plainly, before anything is written,
     # on the scenario record's discipline: the record is
     # the tools' data, and no run reads past it. Nothing
@@ -3156,7 +3156,7 @@ def build_starter(root, *, topic: str = "first-topic",
     # Set by the platform record's act below when this run
     # records the tree's platform for the first time; the CI
     # act reads it to classify the standing workflows against
-    # the previously-effective denomination (issue #946).
+    # the previously-effective stated form (issue #946).
     platform_first_recording = False
 
     # The scenario record (issue #556): a run that names a
@@ -3238,7 +3238,7 @@ def build_starter(root, *, topic: str = "first-topic",
                 "in SETUP_NOTES.md (the gameright-platform "
                 "block) — the platform this setup serves, "
                 "detected by the starter; the generated CI's "
-                "runner denomination reads it back from there."
+                "runner form reads it back from there."
             )
 
     # The engine record (issue #949): the same discipline
@@ -3389,7 +3389,7 @@ def build_starter(root, *, topic: str = "first-topic",
     # github-posture run rendered them) are left standing —
     # named, never compared or removed: the posture governs
     # what this run renders, and #944's discipline reaches
-    # no further (the denomination stands on issue #1124).
+    # no further (the stated form stands on issue #1124).
     ci_down = github_stand_down(
         root_path, "The CI setup", cisetup.CI_STAND_DOWN_DISABLES,
     )

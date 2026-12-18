@@ -36,7 +36,7 @@ an engine install of any kind.
 
 The platform itself is an expectation this path states
 plainly: the toolsets run on **Windows, Linux and macOS**,
-and Windows is a denominated platform, not an afterthought —
+and Windows is a stated platform, not an afterthought —
 the console script resolves by its Windows name, declared
 command lines split by the Windows argv grammar, and a tree
 records its platform as a declared fact its generated CI

@@ -1,5 +1,5 @@
 """Receipts draft (issue #677): the check-runs
-denomination, the board reads, the draft's assembly,
+stated form, the board reads, the draft's assembly,
 the skeleton's by-construction passage of
 receipts-check's parse, and the refusals.
 GitHub reads are fixture output injected by patching

@@ -3387,7 +3387,7 @@ def build_packet(
             finish_by_repo[repo] = finish
             if isinstance(section.get("window"), dict):
                 # The reused section's window is this run's
-                # (the reuse's own denomination), and its
+                # (the reuse's own stated form), and its
                 # close is this run's finish — the watermark
                 # and the window must agree, or the span
                 # between them is covered by neither window

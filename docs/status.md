@@ -1237,7 +1237,7 @@ the board states for it, the branch standing or
 deleted, and the final head's check counts. The
 counts come from the check-runs read for the head sha
 — the payload of the connector's `get_check_runs`,
-denominated per check name over the runs standing at
+stated per check name over the runs standing at
 that name's latest start (every run in the newest
 cluster, so duplicate names across workflow families
 at one start second are each read), counted success /
@@ -1337,16 +1337,16 @@ the act about to be dispatched? `gate-check` is that
 consultation (issue #1043) — the same registry, read
 fresh through the same parser, judged against one act.
 
-The act is stated in denominated scope terms
+The act is stated in stated scope terms
 (`--term`, repeatable; `--act` names it for the
-record), and a gate denominates its scope the same
+record), and a gate states its scope the same
 way, with an optional `**Scope:**` field on its entry:
 a comma-separated list of terms. Terms normalize
 identically on both sides — case-folded, whitespace
 squeezed — and matching is exact equality over the
 normalized terms: no substring, no stemming. A gate
 that means wider coverage states more terms. An act
-stating no terms is refused: coverage denominated
+stating no terms is refused: coverage stated
 from nothing would be a vacuous clearance.
 
 The verdict's states are four. **blocked** — a
@@ -1355,7 +1355,7 @@ meet the act's covers it: the run fails, naming each
 covering gate with its release condition (its
 `**Releases on:**` field where carried, else its
 `**Gate:**` text). **clear** — no standing gate
-covers the act on the denominated terms and no
+covers the act on the stated terms and no
 residue stands: the dispatch proceeds. **residue** —
 no gate covers the act deterministically, but a
 candidate stands whose coverage the terms cannot
@@ -1365,7 +1365,7 @@ clearance. **unverified** — the registry could not
 be read, or parsed to no entries at all: never a
 pass.
 
-The residue is denominated, not hidden: matching a
+The residue is stated, not hidden: matching a
 novel act to a gate's prose is judgment, and the
 check names where it sits instead of automating it
 away. A standing gate is a residue candidate when it
@@ -1376,7 +1376,7 @@ person's call against the override's text), when its
 state cannot be consulted (a word outside the
 vocabulary, or an entry out of shape), or when it
 reads RELEASED over the act's ground but cites no
-releasing event. A gate whose denominated scope
+releasing event. A gate whose stated scope
 shares no term with the act is settled out, whatever
 its state; a RELEASED gate with its citation
 standing whose scope covers the act is named as a
@@ -1427,7 +1427,7 @@ field's total over the entries carrying it
 (`entries[].receipts`: the sum of the per-entry
 receipt counts). A markdown table yields its data-row
 count and the sum of each column whose data cells all
-parse as numbers. A denominated verdict line — a line
+parse as numbers. A stated verdict line — a line
 whose whole content is `Label: 19`, bulleted or with
 the label in bold — yields its labelled count; a
 headline carrying its components (`Label: 20 (12 +
@@ -1473,7 +1473,7 @@ spend each claim's own read, never a neighbouring
 one (issue #1042).
 
 The run is handed its claims directly — `--claims
-PATH`, one claim per line in its class's denominated
+PATH`, one claim per line in its class's stated
 form, and no config is loaded:
 
 ```
@@ -1482,11 +1482,11 @@ gameright status source-check --claims decision-claims.txt --document decision.m
 
 Free-text extraction from the document's prose is
 not the check's act: the checkable claims are
-presented in the denominated forms, exactly as
+presented in the stated forms, exactly as
 figures-check's claims are handed to it. `--document`
 names the decision document the claims were drawn
 from; it stands in the run's provenance and is not
-itself read for claims. A line in no denominated
+itself read for claims. A line in no stated
 form is a **malformed claim**, named with its line —
 never guessed into a claim. The classes, and the
 live read that decides each:
@@ -1537,7 +1537,7 @@ be read, or one carrying no claims at all, is
 unverifiable — the check does not certify an empty
 universe. The run passes only on `verified`. The
 check judges no argument and repairs nothing: its
-output is a per-claim denomination, not a verdict
+output is a per-claim stated form, not a verdict
 on the document. Like figures-check it is
 standalone and read-only: the live sources are
 re-read fresh on every run — one read per source,
@@ -2394,7 +2394,7 @@ empty bundle never passes vacuously.
 - **The rulings governing the point of work**, from
   the tree's decision record at
   `design/rulings.jsonl` (issue #743): one JSON
-  record per ruling, each denominated with its text,
+  record per ruling, each stated with its text,
   its author, the date it was recorded and the
   source it was recorded at, standing in a lifecycle
   — standing, proposed, retired (with its why kept),
@@ -2496,7 +2496,7 @@ now share (issue #639), in three parts:
   where the record line did exactly that and the
   hook woke on the sentence while the check read
   fire=0). The hook's wake condition is the check's
-  own RESULT denomination (fire>0); the entry lines
+  own RESULT stated form (fire>0); the entry lines
   are the wake's payload, never its trigger.
 
 The hook itself ships in the tree at
@@ -2513,7 +2513,7 @@ trigger.
 The scrape's reporting carries the same discipline
 on both routes: a run that consumed entries appends
 exactly one note to the desk's receipts pool,
-denominating what it consumed and filed; a run that
+stating what it consumed and filed; a run that
 consumed nothing and filed nothing appends nothing
 — silence is a lawful scrape output, and a
 paragraph whose whole content is that nothing
@@ -2523,7 +2523,7 @@ receipts batches with copies of the zero-entry
 paragraph). The rule stands in both routes'
 instructions — the hook definition's prompt and
 the backstop cadence's body — beside this
-denomination.
+stated form.
 
 The run's states: `sound` (both files read, the pool
 in its shape), `defective` (the pool carries no
@@ -2693,7 +2693,7 @@ gameright-prove package, beside `bot-status`.
 The verify-and-merge loop used to run as agent prose:
 one named probe, a verdict derived by fixed rules, a
 merge made or refused on that read. The shape audit
-denominated the procedure mechanical — the agent was
+stated the procedure mechanical — the agent was
 the careful executor of a deterministic read protocol
 at token prices — and issue #729 mechanized it, in the
 disposition shape of the attach-and-verify type case
@@ -2765,7 +2765,7 @@ cure is named over an unattributed read.
 The verdict also carries a body scan (issue #787)
 over the PR read's own text — the body, and the
 comments where the read carries them. Twice on the
-pack programme a body denominating an issue's
+pack programme a body stating an issue's
 non-closure in prose closed that issue on merge:
 GitHub's auto-close parser reads a closing keyword
 beside an issue reference and cannot read the
@@ -2783,7 +2783,7 @@ remedy — the standalone Refs line carries the
 reference, and the prose states that the programme
 continues with no closing keyword beside any issue
 number. Where the read carries no body, the scan
-denominates itself unrun rather than passing
+states itself unrun rather than passing
 silently. The scan never moves the verdict's state.
 
 After the merge — which stays a `gh` act, the
@@ -2835,7 +2835,7 @@ the canonical `get_check_runs` shape, paged
 whole); one read per issue the PR's record links;
 and the head branch's standing on its home repo.
 
-The issues a PR links are denominated as the ones
+The issues a PR links are stated as the ones
 its own record names, in the two forms the record
 carries: a closing keyword beside a reference —
 the phrases GitHub's parser acts on, read by the
@@ -2896,7 +2896,7 @@ same entry appends nothing and says so. The block
 is the heading rendered from the format's `heading`
 template, a blank line, and the entry text exactly
 as handed (taken line-wise, its edge blank lines
-trimmed, written in the denominated LF form).
+trimmed, written in the stated LF form).
 Blocks are separated by exactly one blank line; a
 block stands when its heading line stands in the
 file, and a standing block is never rewritten, even
@@ -2941,7 +2941,7 @@ sweep (issue #838) walks a repo's open PRs itself and
 acts on the ones that cannot verify themselves. It is
 the in-repo successor to DepthDriver's local
 `tools/pr_sweep.py` — one of the placeholders the
-homebrew census denominated — shipped in coupled
+homebrew census stated — shipped in coupled
 form: the command, plus the generated workflow that
 runs it (a tree carrying the sweep's settings file,
 `.github/pr-sweep.yml`, earns
@@ -2976,7 +2976,7 @@ non-draft head that has not moved within the cure
 window is named **cure-ready** — its head's last
 movement time on its face, the cure label on the PR —
 for a cure worker under the standing claim machinery;
-the sweep denominates and dispatches nothing itself,
+the sweep states and dispatches nothing itself,
 and the naming lifts when the head moves or the
 stall clears.
 

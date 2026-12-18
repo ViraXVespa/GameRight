@@ -1,6 +1,6 @@
 """The row→door join, read for the verdict lines (issue #1008).
 
-design/routes.yaml denominates the join: a door's ``systems:``
+design/routes.yaml states the join: a door's ``systems:``
 list names the code-map systems its doc governs — the join
 the roadmap's door axis builds and its check judges, in the
 doc toolset. The prove umbrella reads
@@ -14,7 +14,7 @@ the areas it covers. A report then routes a verdict from the
 verdict's own fields, instead of a reader joining check →
 package → door by hand.
 
-The join is the tree's denomination, never this package's
+The join is the tree's stated form, never this package's
 guess: a system no door's ``systems:`` names — no join
 declared, a doorless row, an undecided row — earns no stamp,
 exactly as the roadmap's renders name no door they cannot
@@ -62,7 +62,7 @@ def routes_join(root: Path) -> dict[str, tuple[str, ...]]:
 
 def check_doors(join: dict[str, tuple[str, ...]]) -> dict[str, tuple[str, ...]]:
     """Check name → its owning door(s), for the checks the
-    join denominates: the check's system (CHECK_SYSTEMS)
+    join states: the check's system (CHECK_SYSTEMS)
     joined through the tree's routes. A check whose system
     the join does not govern is absent — no stamp, no guess."""
     out: dict[str, tuple[str, ...]] = {}

@@ -207,7 +207,7 @@ class SqliteJournal:
         pages widening from the head until the page's oldest event
         passes the window's start (or the page covers the journal),
         then filtered to the window. Cost tracks the window's size,
-        not the journal's — the denominated form on #969."""
+        not the journal's — the stated form on #969."""
         n = page
         while True:
             result = self.tail(n)

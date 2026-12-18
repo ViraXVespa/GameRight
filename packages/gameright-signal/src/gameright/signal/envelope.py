@@ -23,7 +23,7 @@ ride along so clock skew is visible, never silent (§4.5: elapsed
 times are computed from timestamps, never narrated).
 
 An event may also carry a **viewer line** (``line``, the Author's
-denomination on #951, 2026-12-17): at most 15 words of plain
+stated form on #951, 2026-12-17): at most 15 words of plain
 language for an outside viewer, written by the worker doing the
 work at the moment of movement, as a field on the emission it
 already sends. The envelope holds the authored words verbatim and
@@ -36,7 +36,7 @@ here is the only line the journal ever stores.
 
 An event may likewise carry a worker's **work label**
 (``label``): the worker's own words for the work in its hands,
-riding its started movement. The board denominates a worker's
+riding its started movement. The board states a worker's
 name from the label where one stands — the raw session
 identifier an event's ``worker`` field carries is for joins in
 the feed, never for a viewer's eye.
@@ -51,11 +51,11 @@ work up in; its finished, the step the work ended in). The
 field is optional and additive: an emission that carries none
 is complete as it stands, and nothing anywhere infers a phase
 from silence — the board's coarse read of a standing worker
-that stated none is a derivation the board denominates as its
+that stated none is a derivation the board states as its
 own (docs/signal.md), never a value written back into the
 journal under the worker's name. A phase outside the four
 steps is refused here, in plain words, rather than carried
-into the record under a name the loop does not denominate.
+into the record under a name the loop does not state.
 
 An event may likewise carry a worker's **door** (``door``,
 issue #1157): the dispatch batch its work belongs to — the
@@ -69,7 +69,7 @@ The field is optional and additive, in the phase field's
 form: stated by the dispatcher on the worker's lifecycle
 emissions (the dispatch/finish wrapper's ``--door``, on both
 acts), derived by the script reader at the spawn join where
-the worker's brief denominates one, and never inferred —
+the worker's brief states one, and never inferred —
 a worker dispatched before the supply stood, or in a batch
 its desk did not name, carries no door, and the absence is
 the record's, stated, not papered over. A door outside the
@@ -124,7 +124,7 @@ PROVENANCES = ("reported", "observed", "derived")
 #: read (Gather nearest its desk, Prove farthest).
 PHASES = ("gather", "understand", "implement", "prove")
 
-#: The viewer line's limit, in words (the Author's denomination
+#: The viewer line's limit, in words (the Author's stated form
 #: on #951): a line is narration for an audience, short enough to
 #: read at a glance on the board's face.
 LINE_WORD_LIMIT = 15
@@ -262,7 +262,7 @@ class Event:
     #: The worker's work label (#951): the worker's own words
     #: for the work in its hands, carried on its started
     #: movement (the script reader derives it from the worker's
-    #: own task brief). The board denominates a worker's name
+    #: own task brief). The board states a worker's name
     #: from it where it stands; the raw session identifier is
     #: for joins in the feed, never for a viewer's eye.
     label: str = ""
@@ -276,7 +276,7 @@ class Event:
     #: belongs to, the batch's own name as the dispatching
     #: desk states it, carried on its lifecycle movements.
     #: Stated by the dispatcher, or derived by the script
-    #: reader where the worker's brief denominates one; an
+    #: reader where the worker's brief states one; an
     #: event that carries none states nothing, and no reader
     #: infers a batch a desk did not name.
     door: str = ""
@@ -291,7 +291,7 @@ class Event:
         if self.phase and self.phase not in PHASES:
             raise ValueError(
                 f"a worker's phase is one of {PHASES}: {self.phase!r} — "
-                "the loop denominates four steps, and a phase outside "
+                "the loop states four steps, and a phase outside "
                 "them is refused rather than carried under a name the "
                 "record does not hold"
             )

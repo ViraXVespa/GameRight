@@ -360,7 +360,7 @@ def _step_entry(
 
 def _attempt_of(entry: dict) -> int:
     """An entry's attempt number: entries written before
-    attempts were denominated carry no field and read as
+    attempts were stated carry no field and read as
     attempt 1."""
     try:
         return int(entry.get("attempt") or 1)
@@ -404,7 +404,7 @@ def _set_entry(record: dict, entry: dict) -> None:
 def _attempt_artefact_name(name: str, attempt: int) -> str:
     """An attempt's artefact file name: attempt 1 keeps
     the contracted plain name (every standing record reads
-    unchanged); a later attempt's artefact is denominated
+    unchanged); a later attempt's artefact is stated
     by its attempt — ``diff.2.patch``, ``verdicts.2.md`` —
     so no attempt overwrites a closed attempt's artefact."""
     if attempt <= 1:

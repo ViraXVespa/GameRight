@@ -4,12 +4,12 @@ declared fact of the tree.
 The pins: the starter records a named engine in
 SETUP_NOTES.md's gameright-engine block, in the scenario
 block's form, and reports it as a field; an unknown engine
-refuses in plain words naming the denominated ones, before
+refuses in plain words naming the stated ones, before
 anything is written; a run that names no engine on a tree
 that records none writes no block and assumes none; a
 recorded engine stands across later runs that name none,
 and naming another rewrites only the block; a block naming
-no denominated engine refuses plainly at the starter and at
+no stated engine refuses plainly at the starter and at
 every tree_engine read; tree_engine takes the recorded fact
 when one stands and the tree-content detection (a
 project.godot at the root) when none does; and the Godot
@@ -85,7 +85,7 @@ class BlockTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         value, problem = enginefact.recorded_engine(root)
         self.assertIsNone(value)
-        self.assertIn("not a denominated engine", problem)
+        self.assertIn("not a stated engine", problem)
         self.assertIn("godot", problem)
 
 
@@ -147,7 +147,7 @@ class StarterTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         found = build_starter(root, engine="unity")
         self.assertEqual(found.status, "FAIL")
-        self.assertIn("not a denominated engine", "\n".join(found.lines))
+        self.assertIn("not a stated engine", "\n".join(found.lines))
         self.assertFalse((root / "SETUP_NOTES.md").exists())
 
     @requires_full_surface

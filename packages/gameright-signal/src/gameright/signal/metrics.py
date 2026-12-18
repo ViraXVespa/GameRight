@@ -2,7 +2,7 @@
 instrumentation the efficiency benchmark will read, shipped with
 the core rather than bolted on at benchmark time.
 
-Four measures, denominated in the core's own forms:
+Four measures, stated in the core's own forms:
 
 - **Movement latency** — per event: intake latency
   (``observed_at − occurred_at``, how long movement took to reach

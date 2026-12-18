@@ -221,8 +221,8 @@ def board_reconcile_cmd(ctx) -> tuple[str, dict]:
     """One run of the board-state reconciler (issue #1140): read
     the named repos' boards, compute the reconcile set and the
     flag set, and report them. Under --apply the reconcile set
-    is acted and the flags posted — the separate, denominated
-    act boardstate.py denominates."""
+    is acted and the flags posted — the separate, stated
+    act boardstate.py states."""
     repos = _split(getattr(ctx.args, "repos", ""))
     if not repos:
         return _emit(ctx, Found(lines=["name the repos to reconcile (--repos owner/repo,...)"],
@@ -293,7 +293,7 @@ def handover_cmd(ctx) -> tuple[str, dict]:
 def staffing_cmd(ctx) -> tuple[str, dict]:
     """One evaluation of the pool-staffing signal (issue #1056):
     the deterministic comparison, run by whatever cadence the
-    deployment denominates. A firing appends its journal event
+    deployment states. A firing appends its journal event
     and emits its signals to the deployment's inbox; the episode
     state persists beside the journal (or where --state names)."""
     journal, config = _journal_for(ctx)

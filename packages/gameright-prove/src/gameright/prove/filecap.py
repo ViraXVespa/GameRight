@@ -360,7 +360,7 @@ def file_cap(
     # caps judged — a file in several components counts toward
     # each, as components are independent totals. A sliced run
     # totals nothing: its walk covers a slice of the types, so
-    # its totals would denominate a part as if it were the
+    # its totals would state a part as if it were the
     # subsystem.
     component_totals: dict[str, int] = {}
     if components and not sliced:

@@ -8,18 +8,18 @@ files and returns the runtime's workers in ``sources.py``
 records, so the runtime adapter's observed poll cross-checks
 the reported path against the runtime's own writing, with no
 store connection and no agent in the read path. The house
-deployment's worker reader (denominated on #951) is this
-source's specimen; the denominations below are its, carried
+deployment's worker reader (stated on #951) is this
+source's specimen; the stated forms below are its, carried
 into product form.
 
-- **Folders denominate workers.** A worker is a session joined
+- **Folders state workers.** A worker is a session joined
   to a spawner by a spawn record: a parent's transcript carries
   its own ``subagent.spawn`` outputs as JSON carrying the
   child's ``agent_id``, whole — the same id that names the
   child's folder, its session, and its journal ``worker``
   field. Parentage is therefore file-native at any depth, and
   the record's ``parent`` is the spawning session's id.
-- **A session's own items denominate its lifecycle.** A
+- **A session's own items state its lifecycle.** A
   transcript opens with items inherited from its parent,
   re-stamped (``created_at`` becomes the forking session's
   birth) while ``row_created_at`` stays invariant. An item is
@@ -28,7 +28,7 @@ into product form.
   mis-join; a forked call can never stand as the child's
   heartbeat. The last own item's moment is the record's
   ``last_heartbeat``.
-- **Finishes denominate from the parents' handoffs.** The
+- **Finishes state from the parents' handoffs.** The
   runtime writes a completion handoff into the parent's
   transcript at the child's true finish; the source extracts
   the header's three fields (worker id, status word,
@@ -40,7 +40,7 @@ into product form.
   adapter's heartbeat-missed derivation over the standing
   ``last_heartbeat`` — the one derivation path for death
   (§5 #4), not a second one here.
-- **Per-file cursors denominate the frontier.** Each file is
+- **Per-file cursors state the frontier.** Each file is
   read incrementally: the cursor is (byte offset, high-water
   seq), only complete lines are consumed, and ``frontier()``
   exposes where every file's read stands. A fresh process
@@ -59,20 +59,20 @@ into product form.
   line carrying anything credential-shaped yields NO label,
   and a cut label over the screen's 120-character cap yields
   none either. A name is refused, never trimmed; no label is
-  denominated where the brief yields no clean first line.
+  stated where the brief yields no clean first line.
 - **The desk is the deployment's declared mapping.** Which
   desk a worker belongs to is read from its lineage root
   through the ``sub_contacts`` map the deployment declares
   (root agent id → desk name), as the queue adapter's
   sub-contact map is. A lineage the map does not name carries
-  no sub_contact. Transcripts denominate no issue ref, and
+  no sub_contact. Transcripts state no issue ref, and
   the record carries none.
 
-What this source does not denominate: the ``worker.activity``
+What this source does not state: the ``worker.activity``
 event form. The transcripts carry the calls, and the deployment
 reader relays them as activity today; that stream is an event
 vocabulary of its own whose product adoption is a separate
-denomination (recorded on #1018), not a lifecycle record's
+stated form (recorded on #1018), not a lifecycle record's
 side effect.
 """
 
@@ -88,7 +88,7 @@ from .sources import WorkerRecord
 
 #: A forked item is the session's own iff its invariant stamp
 #: stands at or after the session's birth, inside this epsilon
-#: (the reader build's denominated grain, #951).
+#: (the reader build's stated grain, #951).
 OWN_EPSILON = 2.0
 
 #: The handoff header's status words, normalized onto the
@@ -137,7 +137,7 @@ def _parse_handoff(text: str) -> dict | None:
             "completed_at": completed}
 
 
-# --- the work label (the reader's denomination, #951) ------------------------
+# --- the work label (the reader's stated form, #951) ------------------------
 
 _HEADING_LINE = re.compile(r"^#{1,6}\s+(.*\S)\s*$")
 _DISPATCH_PREFIX = re.compile(r"^(?:TASK:\s*|\[Subagent Task\]\s*:?\s*)")
@@ -156,7 +156,7 @@ _KEY_PREFIX = re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{8,}"
 
 def _brief_text_of(call_item: dict) -> str:
     """The spawn call's own task text: the text item of its
-    ``items`` where one stands (the spawn form denominates
+    ``items`` where one stands (the spawn form states
     items over message), else its ``message``."""
     args = call_item.get("arguments")
     if isinstance(args, str):
@@ -220,7 +220,7 @@ def _clause_cut(line: str) -> str:
 
 def derive_label(brief: str) -> str:
     """A worker's work label from its own task brief, or ""
-    where the brief denominates none: no brief, no clean first
+    where the brief states none: no brief, no clean first
     line, a first line carrying anything credential-shaped
     (the screen trips on the whole line, never just the cut),
     or a cut label over the screen's cap."""
@@ -251,7 +251,7 @@ def derive_label(brief: str) -> str:
 class _Session:
     """One transcript's accumulated read: the header's birth,
     the last own item's moment, the joins and the finish the
-    files denominate. Raw arguments never persist here — a
+    files state. Raw arguments never persist here — a
     pending spawn call keeps only its brief's text, and only
     until its output joins or the frontier passes it."""
 
@@ -391,7 +391,7 @@ class SessionFilesSource:
             rows = self._read_new(session)
             if rows:
                 self._apply(session, rows)
-        # Handoffs read in any transcript denominate their
+        # Handoffs read in any transcript state their
         # worker's finish, wherever the worker's own file stands.
         for worker_id, finish in self._handoffs.items():
             session = self._sessions.get(worker_id)

@@ -124,7 +124,7 @@ class CatalogGenerationTests(unittest.TestCase):
 
 class WriteFormTests(unittest.TestCase):
     """Issue #946: the generated surfaces' write form is
-    denominated — every file write_all writes goes
+    stated — every file write_all writes goes
     through write_text with newline="\\n", so the
     surfaces carry \\n endings on every platform rather
     than the platform text mode's translation."""

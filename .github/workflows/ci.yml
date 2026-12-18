@@ -394,7 +394,7 @@ jobs:
           # sits in the aggregation only — the suites' own code and
           # test output are untouched, and no warning is suppressed
           # at its source: a warning still fires; it is counted here
-          # and denominated once in the step's summary instead of
+          # and stated once in the step's summary instead of
           # repeated. A warning block is the warning line (which the
           # test progress dots may be glued to), the source excerpt
           # line under it, and — for a ResourceWarning printed
@@ -481,7 +481,7 @@ jobs:
           import sys
           from pathlib import Path
 
-          # The denominated end of the warnings dedupe (issue #698):
+          # The stated end of the warnings dedupe (issue #698):
           # every distinct warning the suites emitted, printed once,
           # with the count of its emissions across all suites.
           counts = {}

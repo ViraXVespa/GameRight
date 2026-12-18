@@ -255,8 +255,8 @@ class WindowsProvisioningTests(unittest.TestCase):
 class PlatformGenerationTests(unittest.TestCase):
     """Issue #946: generation follows the tree's recorded
     platform — a windows tree's workflow stands its jobs
-    on the windows runner with the bash denomination, and
-    a platform with no denominated runner form refuses
+    on the windows runner with the bash stated form, and
+    a platform with no stated runner form refuses
     generation in plain words, writing nothing."""
 
     def test_a_windows_tree_generates_the_windows_form(self):

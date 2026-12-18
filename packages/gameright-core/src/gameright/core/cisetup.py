@@ -330,7 +330,7 @@ CI_WORKFLOW_RELS = (
     ISSUE_SORT_WORKFLOW_REL,
 )
 
-# The CI setup's stand-down denomination (issue #944): the
+# The CI setup's stand-down stated form (issue #944): the
 # plain-words statement of what the local-git and none
 # postures disable, held in one place so the ``setup ci``
 # handler and the starter's generation phase (issue #1124)
@@ -358,7 +358,7 @@ PROVE_RULES_REL = "design/prove_rules.yaml"
 STATUS_CONFIG_REL = "design/status.yaml"
 
 # The prove size baselines (issue #873): the paths the prove
-# package denominates for its three baseline checks,
+# package states for its three baseline checks,
 # restated here because core stands below prove in the
 # stack — the same reason read_baseline_bases re-reads the
 # ruleset by subset parse. A tree carrying any one of them
@@ -888,8 +888,8 @@ def regenerate_workflows(root: Path) -> Found:
         if problem not in problems:
             problems.append(problem)
     # The tree's recorded platform (issue #946): the runner
-    # denomination follows it, and a platform with no
-    # denominated runner form refuses generation here, in
+    # form follows it, and a platform with no
+    # stated runner form refuses generation here, in
     # the same plain words, before anything is written.
     platform = platformfact.recorded_platform(root)
     try:
@@ -1372,7 +1372,7 @@ def discover_default_branch(root: Path) -> str:
     (``refs/remotes/origin/HEAD``), then the standing
     ``origin/main`` ref, then the checkout's own branch,
     and ``main`` where nothing stands to read. The name is
-    denominated in each generated file's header beside the
+    stated in each generated file's header beside the
     trigger that carries it, and every generation
     re-discovers it, so a renamed default branch is a
     regeneration away, never a silent drift.
@@ -1415,9 +1415,9 @@ def build_ci(
     With ``first_recording`` — the starter's block-keeping act
     recorded the tree's platform in this same run (issue #946) —
     a differing file that matches the render under the
-    previously-effective, unrecorded denomination is this
+    previously-effective, unrecorded stated form is this
     generator's own earlier form: it is rewritten under the
-    recorded denomination and named, instead of refusing the
+    recorded stated form and named, instead of refusing the
     run as hand-maintained.
     """
     if not root.is_dir():
@@ -1440,8 +1440,8 @@ def build_ci(
         if problem not in problems:
             problems.append(problem)
     # The tree's recorded platform (issue #946): the runner
-    # denomination follows it, and a platform with no
-    # denominated runner form refuses generation here, in
+    # form follows it, and a platform with no
+    # stated runner form refuses generation here, in
     # the same plain words, before anything is written.
     platform = platformfact.recorded_platform(root)
     try:
@@ -1561,7 +1561,7 @@ def build_ci(
         and "workflows" not in surfaces
     ):
         # Generating the pair establishes the landing
-        # machinery the workflows surface denominates
+        # machinery the workflows surface states
         # (issue #738): the checks workflow this run writes
         # is born carrying the surface, so the generation
         # agrees with the drift read from the tree's first
@@ -1596,7 +1596,7 @@ def build_ci(
     # (rel, fresh text, existing text) for each file this run manages.
     # The construction is a closure over the run's other inputs so
     # the differs classification below can render the same surfaces
-    # under the previously-effective denomination (issue #946).
+    # under the previously-effective stated form (issue #946).
     def _managed(render_platform: str | None) -> list[tuple[str, str, str | None]]:
         prov = (
             provisioning
@@ -1663,11 +1663,11 @@ def build_ci(
     if differing and first_recording and platform is not None and not force:
         # The run that records the platform for the first time
         # (the starter's block-keeping act, issue #946) changes
-        # the denomination the standing files were generated
+        # the stated form the standing files were generated
         # under: they were this generator's own form under the
-        # previously-effective, unrecorded denomination. A file
+        # previously-effective, unrecorded stated form. A file
         # matching that render is the generator's own earlier
-        # form — it is rewritten under the recorded denomination
+        # form — it is rewritten under the recorded stated form
         # below and named in the lines — while a file matching
         # neither render is hand-maintained and still refuses.
         previous = {rel: text for rel, text, _e in _managed(None)}
@@ -1858,11 +1858,11 @@ def build_ci(
             lines.append("The previous file was overwritten (--force).")
     for rel in rewritten:
         lines.append(
-            f"{rel}: re-denominated — the standing file was this "
+            f"{rel}: re-stated — the standing file was this "
             "generator's own form under the previously-effective, "
-            "unrecorded denomination, and this run records the "
+            "unrecorded stated form, and this run records the "
             f"tree's platform ({platform}) for the first time, so "
-            "the file is rewritten under the recorded denomination."
+            "the file is rewritten under the recorded stated form."
         )
     if auto_render and not renderable:
         lines.append(
@@ -2201,7 +2201,7 @@ def render_sweep_workflow(
         "# speech: the sweep's marker discipline makes a second",
         "# run read the first's state, never repeat it. A tree",
         "# with no external dispatcher gets the floor alone,",
-        "# and denominates its own watch over the sweep's",
+        "# and states its own watch over the sweep's",
         "# last-run age, so the silence is itself visible.",
         "#",
         "# A pull request that cannot verify itself names itself",
@@ -2313,7 +2313,7 @@ def render_claims_sweep_workflow(
         "# speech: the sweep's own state discipline makes a",
         "# second run read the first's state, never repeat it.",
         "# A tree with no external dispatcher gets the floor",
-        "# alone, and denominates its own watch over the",
+        "# alone, and states its own watch over the",
         "# sweep's last-run age, so the silence is itself",
         "# visible.",
         "#",
@@ -2602,7 +2602,7 @@ def _deliver_via_pr(
     the standing cure branch, and a pull request from that
     branch into ``branch`` is made to stand through gh: created
     when none is open for the head, updated by the push when
-    one is. A failure at either step is a denominated FAIL
+    one is. A failure at either step is a stated FAIL
     (issue #1012): the cure branch never stands silently
     without its pull request.
     """
