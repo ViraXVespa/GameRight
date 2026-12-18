@@ -868,6 +868,18 @@
     ]
   },
  {
+    "path": "docs/signal.md",
+    "bytes": 12141,
+    "raises": [
+      {
+        "from": null,
+        "to": 12141,
+        "reason": "docs/signal.md gains the door/job denomination (issue #1080): the journal carries no door for a worker, the board draws no groupings rather than inventing them, and the supply that cures it is named",
+        "issue": "#1080"
+      }
+    ]
+  },
+ {
     "path": "docs/skills.md",
     "bytes": 44288,
     "raises": [
@@ -1379,7 +1391,7 @@
   },
  {
     "component": "guides",
-    "bytes": 699901,
+    "bytes": 701451,
     "raises": [
       {
         "from": null,
@@ -1620,6 +1632,12 @@
         "to": 699901,
         "reason": "the GUIP phase step (issue #1079): the phase denomination in the signal manual \u2014 the field, the stated and derived reads, the distance and motion the board reads from it",
         "issue": "#1079"
+      },
+      {
+        "from": 699901,
+        "to": 701451,
+        "reason": "docs/signal.md gains the door/job denomination (issue #1080): the journal carries no door for a worker, the board draws no groupings rather than inventing them, and the supply that cures it is named",
+        "issue": "#1080"
       }
     ]
   },
