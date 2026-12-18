@@ -295,7 +295,11 @@ ACCESS: dict[str, object] = {
     # writes nothing either. The figures-check run reads
     # the record files it is handed — the sources and,
     # when named, the claims file — and writes nothing
-    # either. The rows-check run reads
+    # either. The source-check run reads the claims
+    # file it is handed and the live sources the
+    # claims name — PyPI, RDAP, the GitHub account
+    # read, the count's roots, the quotation's source
+    # — and writes nothing either. The rows-check run reads
     # the boards and their code-maps, and writes
     # nothing either. The dispatch run renders one
     # entry's brief to the caller's output and writes
@@ -355,6 +359,7 @@ ACCESS: dict[str, object] = {
     "status dispatch-check": "read",
     "status gates-check": "read",
     "status figures-check": "read",
+    "status source-check": "read",
     "status lag-check": "read",
     "status landing-check": "write",  # executes declared commands; dispatch refuses it outright
     "status signal": "read",

@@ -601,7 +601,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 120769,
+    "bytes": 122207,
     "raises": [
       {
         "from": 35011,
@@ -980,6 +980,12 @@
         "to": 120769,
         "reason": "Issue #998: the doc mcp-providers command definition \u2014 the declared MCP providers' list, enumerate and check acts; the figure composed on the merged tree over #999's raise",
         "issue": "#998"
+      },
+      {
+        "from": 120769,
+        "to": 122207,
+        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification: the new statussource module and its suite, the command's registration in definitions, its MCP classification in mcp, and the hand-moved core command count in test_cli",
+        "issue": "#1042"
       }
     ]
   },
@@ -1189,7 +1195,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 40960,
+    "bytes": 41226,
     "raises": [
       {
         "from": 31698,
@@ -1514,6 +1520,12 @@
         "to": 40960,
         "reason": "Issue #998: the MCP server's route-aware posture for denominated MCP tools (the recorded access class governs beside the ACCESS table) and the doc mcp-providers classification",
         "issue": "#998"
+      },
+      {
+        "from": 40960,
+        "to": 41226,
+        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification: the new statussource module and its suite, the command's registration in definitions, its MCP classification in mcp, and the hand-moved core command count in test_cli",
+        "issue": "#1042"
       }
     ]
   },
@@ -2464,6 +2476,18 @@
     "bytes": 13251
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/statussource.py",
+    "bytes": 24497,
+    "raises": [
+      {
+        "from": null,
+        "to": 24497,
+        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification: the new statussource module and its suite, the command's registration in definitions, its MCP classification in mcp, and the hand-moved core command count in test_cli",
+        "issue": "#1042"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/statusverify.py",
     "bytes": 26214
   },
@@ -3105,7 +3129,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 18402,
+    "bytes": 18501,
     "raises": [
       {
         "from": 13633,
@@ -3178,6 +3202,12 @@
         "to": 18402,
         "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
         "issue": "#1048"
+      },
+      {
+        "from": 18402,
+        "to": 18501,
+        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification: the new statussource module and its suite, the command's registration in definitions, its MCP classification in mcp, and the hand-moved core command count in test_cli",
+        "issue": "#1042"
       }
     ]
   },
@@ -4372,6 +4402,18 @@
  {
     "path": "packages/gameright-core/tests/test_statussignal.py",
     "bytes": 12857
+  },
+ {
+    "path": "packages/gameright-core/tests/test_statussource.py",
+    "bytes": 16969,
+    "raises": [
+      {
+        "from": null,
+        "to": 16969,
+        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification: the new statussource module and its suite, the command's registration in definitions, its MCP classification in mcp, and the hand-moved core command count in test_cli",
+        "issue": "#1042"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/tests/test_statusverify.py",
@@ -6565,7 +6607,7 @@
   },
  {
     "component": "core",
-    "bytes": 4633388,
+    "bytes": 4676657,
     "raises": [
       {
         "from": null,
@@ -6794,6 +6836,12 @@
         "to": 4633388,
         "reason": "Issue #998 in-PR cure: discovery passes a spec-less stub toolset by (mcpdeclfind's anchor walk catches the unanchorable module) and its specimen joins test_mcpproviders \u2014 the board's prove-suite read named the crash the local suites could not reach; composed on the merged tree",
         "issue": "#998"
+      },
+      {
+        "from": 4633388,
+        "to": 4676657,
+        "reason": "Issue #1042: status source-check \u2014 the live-source claim verification: the new statussource module and its suite, the command's registration in definitions, its MCP classification in mcp, and the hand-moved core command count in test_cli",
+        "issue": "#1042"
       }
     ]
   },
