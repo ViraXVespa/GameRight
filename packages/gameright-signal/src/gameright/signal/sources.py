@@ -123,6 +123,13 @@ class WorkerRecord:
     # in its hands, carried on its started emission. The board
     # denominates the worker's name from it where it stands.
     label: str = ""
+    # The worker that spawned this one, where the record knows
+    # it (#1018): the parent field on the runtime emission form
+    # the tree's denomination on #951 assigns to this cure, and
+    # the session-file source's spawn join. Carried into the
+    # events' refs by the runtime adapter's derivers, so the
+    # delegation tree reads from the journal at its true depth.
+    parent: str = ""
 
     def record_dict(self) -> dict:
         return asdict(self)
