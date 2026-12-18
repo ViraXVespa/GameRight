@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.4 · registry: 171 commands · sha256: 9e9882d48e3cda7746522f734b062738122438460985e57473216eb2986b1007 -->
+<!-- producer: gameright 0.3.4 · registry: 172 commands · sha256: 17fd8d774bf0b02aaf628857630af03851e126c4c569a1218aec1d4ef67bd72d -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -68,11 +68,25 @@ h2 {
   margin-right: 5px; vertical-align: middle; }
 .npanel .activity { font-size: 14px; margin: 4px 0 0; }
 .sig-moves { padding-bottom: 28px; }
-.tree { margin: 6px 0 2px; position: relative; }
-.tree svg { display: block; width: 100%; height: auto; }
+.tree { margin: 6px 0 2px; position: relative; overflow-x: auto; }
+.tree svg { display: block; }
 .tlabel { fill: var(--ink); font-size: 11.5px; text-anchor: middle; pointer-events: none; }
 .tlabel.side { text-anchor: start; font-size: 13px; font-weight: 600; }
 .tlabel.ref, .tlabel.plain { fill: var(--muted); }
+.tlabel.tag { text-anchor: start; font-size: 10.5px; fill: var(--muted); }
+.tlabel.deskitem { text-anchor: start; font-size: 10.5px; fill: var(--muted); }
+.cimark circle.markdot { stroke: var(--paper); stroke-width: 1.5; }
+.cimark.ci-green circle.markdot { fill: var(--move); }
+.cimark.ci-red circle.markdot { fill: var(--blocked); }
+.cimark.ci-running circle.markdot { fill: var(--wait); }
+.cimark.ci-none circle.markdot { fill: none; stroke: var(--idle); }
+.cimark .glyph { stroke: #fff; stroke-width: 1.6; fill: none;
+  stroke-linecap: round; stroke-linejoin: round; display: none; }
+.cimark.ci-green .g-tick { display: block; }
+.cimark.ci-red .g-bang { display: block; }
+.cimark.ci-running .g-bars { display: block; }
+.cimark .bangdot { fill: #fff; display: none; }
+.cimark.ci-red .bangdot { display: block; }
 .tedge { fill: none; stroke-width: 1.5; opacity: .65; }
 .tnode { cursor: pointer; }
 .tnode:focus { outline: none; }
@@ -100,9 +114,13 @@ h2 {
 .prline .ci-running { color: var(--wait); }
 .noanim *, .noanim *::before, .noanim *::after { animation: none !important; transition: none !important; }
 .npanel {
+  position: fixed; z-index: 60; left: 8px; top: 8px;
+  width: min(320px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px); overflow-y: auto;
   background: var(--card); border: 1px solid var(--line);
   border-left: 5px solid hsl(var(--dh, 0), var(--ds, 0%), var(--dl, 50%));
-  border-radius: 8px; margin: 10px 0 4px; padding: 10px 12px;
+  border-radius: 8px; margin: 0; padding: 10px 12px;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, .5);
 }
 .npanel-head { display: flex; align-items: center; gap: 9px; }
 .npanel-name { font-weight: 700; font-size: 17px; }
@@ -487,7 +505,9 @@ let settleShown = new Set();
 let seenEventIds = null;
 let nodeById = new Map();
 let lastItems = new Map();
-let treeWidth = 0;
+let ciCache = new Map();
+let treeBoxW = 0;
+let treeBoxH = 0;
 let slotMemory = new Map();
 
 function fold(events) {
@@ -825,6 +845,20 @@ function workerRef(w) {
   return "";
 }
 
+// A worker's standing tag (#951, the Author's direction of
+// 2026-12-17): the issue number its own record carries, in
+// the little "#NNNN" form — the number only, no repo prefix,
+// because the desk's colour already carries which repo. A
+// worker whose record carries no reference returns "" here
+// and keeps the face's plain fallback for its tag (the
+// face cure's denomination: its own label, else the work's
+// title, else the plain word) — the tag never invents a
+// number the record does not carry.
+function workerTag(w) {
+  const m = /#(\d+)$/.exec(workerRef(w) || "");
+  return m ? "#" + m[1] : "";
+}
+
 // A worker's face, denominated in human terms (#951): the
 // desk, the work label, the viewer line, and the current
 // activity. The name is the worker's own label where its
@@ -983,8 +1017,26 @@ function render(feed) {
   } else if (gpu.held) {
     gpuWord = "Held"; gpuHue = "#e0a52e";
   }
+  // Desk-level in-hand work: items a desk owns that no worker
+  // holds — a PR in review on the desk's repo, an issue its
+  // movement opened. They stand in the desk's panel, so a desk
+  // whose work arrives as GitHub movement does not read idle
+  // while it works (#951: the third movement kind). Built
+  // before the strip: the Desks monitor counts standing
+  // desks (deskStands), not desks the window merely touched.
+  const deskItems = new Map();
+  for (const i of items.values()) {
+    if (i.desk && !i.worker) {
+      if (!deskItems.has(i.desk)) deskItems.set(i.desk, []);
+      deskItems.get(i.desk).push(i);
+    }
+  }
+  let standingDesks = 0;
+  for (const d of desks.values()) {
+    if (deskStands(d, deskItems.get(d.name))) standingDesks += 1;
+  }
   const stripRow = [
-    widget("Desks", desks.size, "#8f7ff5", () => setDepth(2, true)),
+    widget("Desks", standingDesks, "#8f7ff5", () => setDepth(2, true)),
     widget("Workers", workerTotal, "#43b581", () => setDepth(3, true)),
     widget("Moving", movingCount, "#4aa3e0", () => setDepth(3, true)),
     widget("Waiting", waitingCount, "#e0a52e", () => {
@@ -1004,22 +1056,15 @@ function render(feed) {
   }
   stripRow.push(widget("GPU", gpuWord, gpuHue));
   document.getElementById("strip").replaceChildren(...stripRow);
-  // Desk-level in-hand work: items a desk owns that no worker
-  // holds — a PR in review on the desk's repo, an issue its
-  // movement opened. They stand in the desk's panel, so a desk
-  // whose work arrives as GitHub movement does not read idle
-  // while it works (#951: the third movement kind).
-  const deskItems = new Map();
-  for (const i of items.values()) {
-    if (i.desk && !i.worker) {
-      if (!deskItems.has(i.desk)) deskItems.set(i.desk, []);
-      deskItems.get(i.desk).push(i);
-    }
-  }
   // The tree — the page's main area now.
   renderTree(folded, deskItems, events, now);
+  // The empty state follows presence, as the tree does: the
+  // house reads empty when no desk stands with work in hand
+  // and the channel carries nothing — settled history alone
+  // does not people the page (it stands under Landed).
   document.getElementById("empty").hidden =
-    !(desks.size === 0 && items.size === 0);
+    !(standingDesks === 0 && !gpu.tenant &&
+      gpu.staged.length === 0);
   document.getElementById("nodesks").hidden = desks.size > 0;
   // Waiting — positions no worker's card carries.
   const waitingItems = [...items.values()].filter(i => {
@@ -1107,18 +1152,31 @@ function render(feed) {
 // stands only while its work is in hand (the open set); a
 // finish first observed in a render shows the node settled —
 // the reference's white core — and from the next render the
-// worker is gone — it dissolves into the work it did. The
-// root's and the desks' names stand at their squares. A
-// worker's text does NOT stand (the Author's direction of
-// 2026-12-17, superseding the first-paint label form): it
+// worker is gone — it dissolves into the work it did. A desk
+// node stands only while the desk has work in hand (deskStands)
+// — the same rule, one level up: settled movement folds away
+// and the desk with it, and a desk standing on desk-level work
+// alone shows that work on its face. The root's and the desks'
+// names stand at their squares. A worker carries two standing
+// marks and no more: its little "#NNNN" tag (workerTag — the
+// number only, the desk's colour carrying the repo; the plain
+// fallback where no reference stands) and its PR/CI indicator
+// (ciMark — the state at a glance, no expansion). A worker's
+// text beyond the tag does NOT stand (the Author's direction
+// of 2026-12-17, superseding the first-paint label form): it
 // pops up when an update arrives, travelling from its source
-// to the worker (showTravelers), and it stands in the
-// worker's panel on a tap — the worker's own label where its
-// record carries one, else the issue reference its record
-// carries, plainly a reference and never dressed as a label,
-// else the plain fallback. Orientation is the column form
-// (layoutTree): a desk's workers hang in one ordered column
-// beneath their desk, so connectors cross nothing. A node's
+// to the worker (showTravelers) with the message's own content
+// (popupTextFor), and it stands in the worker's flyout on a
+// tap — the worker's own label where its record carries one,
+// else the issue reference its record carries, plainly a
+// reference and never dressed as a label, else the plain
+// fallback. The panel is a flyout anchored at the tapped node
+// (anchorPanel), never a scroll away. Orientation is the
+// horizontal form (layoutTree): the desks spread in a row
+// under the root and the workers fan out beneath their desk,
+// laid out by d3-hierarchy's tidy tree, which crosses no
+// links by construction; the tree grows rightward and
+// downward at scale 1 and the page scrolls to it. A node's
 // place derives from its identity (startThenId, the desks'
 // table order, slotMemory), never from arrival or
 // recomputation, so a refresh cannot deal the tree out in a
@@ -1191,6 +1249,42 @@ function deskOpenState(d, ownItems) {
   }
   return { mv, wt, bk, open: mv + wt + bk };
 }
+// An item stands open while its standing state is work in
+// hand — moving, waiting, or blocked. A settled item (a
+// merged or closed PR, a closed issue, a finished job) is
+// history: it stands under Landed, and holds nothing up.
+function itemOpen(item) {
+  const c = stateClass(item);
+  return c === "move" || c === "wait" || c === "blocked";
+}
+// Desk presence follows work in hand (#951, the Author's
+// question of 2026-12-17: "why is the WDB desk there when it
+// isn't doing work?"): a desk stands in the tree only while
+// it has work in hand — an open worker, or desk-level items
+// still open (an unmerged PR, an open issue its movement
+// opened). Settled movement folds away, and the desk with
+// it — the workers' rule (a finished worker dissolves into
+// the work it did), extended to the desks themselves. The
+// repo-to-desk attribution is not in question: repos and
+// desks are separated by denomination (REPO_DESKS, the desk
+// table) and that stands; only the presence rule changes.
+function deskStands(d, ownItems) {
+  if (d.workers.some(w => w.open)) return true;
+  return (ownItems || []).some(itemOpen);
+}
+// An item's short form for a desk's face: the number and the
+// short title — the repo rides the desk's colour, as with
+// the workers' tags. A queue job's short form is its title,
+// the name its own record carries.
+function itemShortForm(item) {
+  let s;
+  if (item.kind === "job") s = String(item.title || "");
+  else {
+    s = "#" + item.number +
+      (item.title ? " " + shortTitle(item.title) : "");
+  }
+  return s.length > 36 ? s.slice(0, 35) + "…" : s;
+}
 function buildTree(folded, deskItems, settlingKeys) {
   const { desks } = folded;
   const byId = new Map();
@@ -1198,7 +1292,7 @@ function buildTree(folded, deskItems, settlingKeys) {
   const root = { id: "root", kind: "root", label: "Orchestrator",
     desk: mainDesk,
     deskItems: mainDesk ? (deskItems.get(mainDesk.name) || []) : [],
-    children: [] };
+    openItems: [], children: [] };
   byId.set(root.id, root);
   function visibleWorkers(d) {
     if (depthLevel < 3) return [];
@@ -1207,11 +1301,14 @@ function buildTree(folded, deskItems, settlingKeys) {
       .sort((a, b) => startThenId(a, b))
       .map(w => {
         const face = workerFace(w);
+        const tag = workerTag(w);
         const n = { id: "worker:" + w.key, kind: "worker",
           label: face.label || face.ref || face.name,
           labelKind: face.label ? "label"
             : face.ref ? "ref"
             : face.name === "Worker" ? "plain" : "label",
+          tag, tagText: tag || face.name,
+          prs: workerPrs(w, folded.items),
           w, desk: d,
           settling: settlingKeys.has(w.key) && !w.open,
           children: [] };
@@ -1219,23 +1316,30 @@ function buildTree(folded, deskItems, settlingKeys) {
         return n;
       });
   }
-  const deskNodes = [...desks.values()]
-    .filter(d => d !== mainDesk)
-    .sort((a, b) => (a.style.ord - b.style.ord) ||
-      (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
-    .map(d => {
+  if (depthLevel >= 2) {
+    const ordered = [...desks.values()]
+      .filter(d => d !== mainDesk)
+      .sort((a, b) => (a.style.ord - b.style.ord) ||
+        (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    for (const d of ordered) {
+      const ownItems = deskItems.get(d.name) || [];
+      const vw = visibleWorkers(d);
+      // Presence (deskStands): a desk whose movement is all
+      // settled does not stand. A settling worker — a finish
+      // first observed in this render — keeps its desk for
+      // that one render, as the worker itself stands.
+      if (!deskStands(d, ownItems) && !vw.length) continue;
       const n = { id: "desk:" + d.name, kind: "desk",
         label: d.style.label, desk: d,
-        deskItems: deskItems.get(d.name) || [], children: [] };
+        deskItems: ownItems,
+        openItems: ownItems.filter(itemOpen),
+        children: vw };
       byId.set(n.id, n);
-      return n;
-    });
-  if (depthLevel >= 2) {
-    for (const n of deskNodes) {
-      n.children = visibleWorkers(n.desk);
       root.children.push(n);
     }
     if (mainDesk) {
+      root.openItems = (deskItems.get(mainDesk.name) || [])
+        .filter(itemOpen);
       for (const n of visibleWorkers(mainDesk)) root.children.push(n);
     }
   }
@@ -1304,26 +1408,37 @@ function nodeState(n) {
   if (os.wt) return { cls: "wait", word: "waiting", os };
   return { cls: "idle", word: "nothing in hand", os };
 }
-const SLOT_W = 104, ROW_H = 66, TOP_PAD = 30, SPINE_X = 34,
+const SLOT_W = 104, LEVEL_H = 100, TOP_PAD = 30,
   SIDE_PAD = 16, LABEL_CHARS = 16;
-// The hierarchy is d3-hierarchy's — the established library,
-// vendored and pinned in-tree (tools/vendor/
+// The layout is d3-hierarchy's tidy tree — the established
+// library, vendored and pinned in-tree (tools/vendor/
 // d3-hierarchy-3.0.1.min.js, inlined by the generator; no CDN,
-// the page stays one self-contained file) builds the tree the
-// places are assigned over, and everything drawn from a place
-// — the shapes, the labels, the pop-ins, the connector
-// pulses, the settled cores — is the page's own grammar, as
-// is everything the place is computed from (the fold, the
-// depth levels, the honest states). The places themselves
-// are the page's wrap policy, and the reason is the Author's
-// finding of 2026-12-17 (#951): a tidy tree gives every level
-// one row, so at twenty-one workers the row ran past a
-// thousand units wide and the page scaled the whole tree
-// down until nothing on it could be read. The policy here
-// never scales: the root and the desks stand on a spine at
-// the left, each desk's workers wrap into rows of the width
-// the page actually stands at, and the tree grows downward —
-// the page's own direction — as far as the fan-out needs.
+// the page stays one self-contained file). Everything drawn
+// from a place — the shapes, the labels, the pop-ins, the
+// settled cores — is the page's own grammar, as is everything
+// the place is computed from (the fold, the depth levels, the
+// honest states).
+//
+// Orientation is horizontal (#951, the Author's direction of
+// 2026-12-17: "Why are all of the desks vertically stacked
+// instead of horizontally oriented?"): the desks spread in a
+// row under the Orchestrator, and each desk's workers fan out
+// in a row beneath their desk — the tidy tree's own form,
+// which crosses no links by construction: every subtree
+// stands in its own band of the row, and a parent's connector
+// drops to children inside that band alone. This supersedes
+// two earlier forms, each answering a reading of hers: the
+// wrap (a tidy tree scaled down until nothing could be read)
+// and the column (desks on a spine, workers in one column —
+// uncrossed, but stacked when she asked for spread).
+//
+// The room policy re-derives for width: the tree never
+// scales. It grows rightward as the fan-out widens and
+// downward by its depth, at scale 1, and the page scrolls to
+// it — the svg stands at the layout's own size, and the tree
+// box pans across it. A level's height (LEVEL_H) carries the
+// node, its tag, and a desk's face lines; a leaf's width
+// (SLOT_W) carries the node and its tag.
 function wrapLabel(text, per) {
   const words = String(text || "").split(/\s+/).filter(Boolean)
     .map(w => w.length > per ? w.slice(0, per - 1) + "…" : w);
@@ -1346,26 +1461,18 @@ function wrapLabel(text, per) {
   }
   return lines.length ? lines : [""];
 }
-function layoutTree(root, width) {
-  const W = Math.max(280, width || 332);
-  const hierarchy = d3.hierarchy(root, n => n.children);
-  hierarchy.each(h => { h.data.depth = h.depth; });
-  // Orientation (#951, the Author's finding of 2026-12-17:
-  // "the graph lost its orientation"): a desk's workers hang
-  // in ONE ordered column beneath their desk — the column the
-  // page reserves beside the spine — in their standing order,
-  // so a desk's connectors leave one source for targets in
-  // reading order and cross nothing. The wrap's room stands
-  // in the other direction: the tree grows downward, at
-  // scale, as far as the column needs.
-  const columnX = Math.max(SPINE_X + 150, Math.min(W - 92, 292));
+function layoutTree(root) {
   // Slots stand (#951): a worker keeps the slot it first took
   // for the life of the page. A joiner takes the lowest free
-  // slot in its desk or the next at the end; a leaver's slot
-  // stands empty — the section keeps its height — rather than
-  // dealing every worker after it a new place. Memory of a
-  // worker the tree no longer carries is pruned, so its slot
-  // frees for a later joiner.
+  // slot under its parent or the next at the end; a leaver's
+  // slot stands empty in its desk's band — the band keeps its
+  // width — rather than dealing every worker after it a new
+  // place. The tidy tree is fed the slots as its leaves: an
+  // empty slot below a desk's highest occupied one enters the
+  // hierarchy as a placeholder leaf, drawn as nothing, so
+  // each standing worker lands at its slot's place in the
+  // row. Memory of a worker the tree no longer carries is
+  // pruned, so its slot frees for a later joiner.
   const presentIds = new Set();
   (function collect(n) {
     if (n.kind === "worker") presentIds.add(n.id);
@@ -1374,51 +1481,70 @@ function layoutTree(root, width) {
   for (const k of [...slotMemory.keys()]) {
     if (!presentIds.has(k)) slotMemory.delete(k);
   }
-  function placeWorkers(workers, firstRowY) {
-    const used = new Set();
-    for (const n of workers) {
-      if (slotMemory.has(n.id)) used.add(slotMemory.get(n.id));
-    }
-    let maxSlot = -1;
-    for (const n of workers) {
-      if (!slotMemory.has(n.id)) {
-        let s = 0;
-        while (used.has(s)) s++;
-        slotMemory.set(n.id, s);
-        used.add(s);
+  (function slotify(n) {
+    const workers = n.children.filter(c => c.kind === "worker");
+    if (workers.length) {
+      const used = new Set();
+      for (const w of workers) {
+        if (slotMemory.has(w.id)) used.add(slotMemory.get(w.id));
       }
-      const s = slotMemory.get(n.id);
-      if (s > maxSlot) maxSlot = s;
-      n.x = columnX;
-      n.y = firstRowY + s * ROW_H;
+      for (const w of workers) {
+        if (!slotMemory.has(w.id)) {
+          let s = 0;
+          while (used.has(s)) s++;
+          slotMemory.set(w.id, s);
+          used.add(s);
+        }
+      }
+      const bySlot = new Map(
+        workers.map(w => [slotMemory.get(w.id), w]));
+      const maxSlot = Math.max(...bySlot.keys());
+      const seq = [];
+      for (let s = 0; s <= maxSlot; s++) {
+        seq.push(bySlot.get(s) ||
+          { placeholder: true, kind: "slot", children: [] });
+      }
+      let placed = false;
+      const next = [];
+      for (const c of n.children) {
+        if (c.kind === "worker") {
+          if (!placed) { next.push(...seq); placed = true; }
+        } else next.push(c);
+      }
+      n.children = next;
     }
-    return firstRowY + (maxSlot + 1) * ROW_H - 12;
-  }
-  function placeColumn(nodes, firstRowY) {
-    nodes.forEach((n, i) => {
-      n.x = columnX;
-      n.y = firstRowY + i * ROW_H;
-    });
-    return nodes.length
-      ? firstRowY + nodes.length * ROW_H - 12 : firstRowY;
-  }
-  root.x = SPINE_X;
-  root.y = TOP_PAD;
-  let y = TOP_PAD + 74;
-  const own = root.children.filter(c => c.kind === "worker");
-  if (own.length) y = placeWorkers(own, y + 4);
-  for (const child of root.children) {
-    if (child.kind === "worker") continue;
-    child.x = SPINE_X;
-    child.y = y + 14;
-    y = child.y + 30;
-    if (child.children.length) {
-      y = child.kind === "gpu"
-        ? placeColumn(child.children, y + 24)
-        : placeWorkers(child.children, y + 24);
+    for (const c of n.children) {
+      if (!c.placeholder) slotify(c);
     }
-  }
-  return { width: W, height: y + 18 };
+  })(root);
+  const hierarchy = d3.hierarchy(root, n => n.children);
+  hierarchy.each(h => { h.data.depth = h.depth; });
+  const laid = d3.tree().nodeSize([SLOT_W, LEVEL_H])(hierarchy);
+  let minX = Infinity, maxX = -Infinity, maxDepth = 0;
+  laid.each(h => {
+    if (h.x < minX) minX = h.x;
+    if (h.x > maxX) maxX = h.x;
+    if (h.depth > maxDepth) maxDepth = h.depth;
+  });
+  // Places land on the page's own nodes: x normalised so the
+  // leftmost place stands at the side pad, y by depth under
+  // the top pad. The width carries the widest side label's
+  // extent as well as the widest place, so a desk's name at
+  // the row's right edge is not clipped by the scroll.
+  let labelExtent = 0;
+  laid.each(h => {
+    const n = h.data;
+    n.x = h.x - minX + SIDE_PAD;
+    n.y = TOP_PAD + h.y;
+    if ((n.kind === "desk" || n.kind === "root") && n.label) {
+      labelExtent = Math.max(labelExtent,
+        n.x + 23 + n.label.length * 7.4);
+    }
+  });
+  const width = Math.max(maxX - minX + SIDE_PAD * 2,
+    labelExtent + 10);
+  const height = TOP_PAD + maxDepth * LEVEL_H + 48;
+  return { width, height };
 }
 function edgeId(id) {
   return "edge-" + id.replace(/[^a-zA-Z0-9]+/g, "-");
@@ -1433,6 +1559,57 @@ function edgeColour(n) {
     return "hsl(" + s.h + ", " + s.s + "%, " + s.l + "%)";
   }
   return "hsl(" + s.h + ", " + s.s + "%, " + n.w.shade + "%)";
+}
+// A worker's PR/CI indicator (#951, the Author's direction
+// of 2026-12-17: "The PR and CI indicators shouldn't need
+// expansion at all."): the state stands on the node itself,
+// at a glance — a small disc on the triangle's lower-right
+// shoulder, beside the tag, readable with no tap, hover, or
+// expansion. The denomination:
+// - no PR tied to the work: a hollow grey ring — no PR yet,
+//   as its own plain mark, never a blank to interpret;
+// - a PR standing merged: a green disc with a white tick;
+// - a PR in review: an amber disc with white pause bars —
+//   CI still running is its standing read until the live
+//   read replaces it: the mark is born at the journal's
+//   state and the live CI read (resolveLive, pr-verify's
+//   semantics) repaints it through its data-ci-mark-for key;
+// - CI red, or a PR closed unmerged: a red disc with a
+//   white exclamation — the red names itself by glyph as
+//   well as colour, so it reads at a glance, colour-blind
+//   or not.
+// The disc denominates the worker's head PR — the newest
+// the journal ties to the work, the same PR that rides the
+// pop-up's meta line. The detail (the failing checks named,
+// the PR list, the line) stands one tap away in the flyout;
+// the state never is. A failed live read leaves the mark at
+// its journal state; nothing is invented.
+function prMarkClass(pr) {
+  if (!pr) return "ci-none";
+  if (pr.prState === "merged") return "ci-green";
+  if (pr.prState === "closed") return "ci-red";
+  return "ci-running";
+}
+function ciMark(n) {
+  const pr = (n.prs || [])[0] || null;
+  const g = svgEl("g", { "class": "cimark " + prMarkClass(pr),
+    transform: "translate(" + (n.x + 12) + " " + (n.y + 12) + ")" });
+  if (pr && pr.prState !== "merged" && pr.prState !== "closed") {
+    g.setAttribute("data-ci-mark-for",
+      pr.repo + "#" + pr.number);
+  }
+  g.appendChild(svgEl("circle", { "class": "markdot", r: 7.5 }));
+  const tick = svgEl("path", { "class": "glyph g-tick",
+    d: "M -3.2 .2 L -1.1 2.3 L 3.4 -2.3" });
+  g.appendChild(tick);
+  const bars = svgEl("path", { "class": "glyph g-bars",
+    d: "M -2 -2.6 V 2.6 M 2 -2.6 V 2.6" });
+  g.appendChild(bars);
+  const bangLine = svgEl("path", { "class": "glyph g-bang",
+    d: "M 0 -3.1 V .7" });
+  g.appendChild(bangLine);
+  g.appendChild(svgEl("circle", { "class": "bangdot", cy: 2.7, r: 1.05 }));
+  return g;
 }
 function nodeGroup(n) {
   const st = nodeState(n);
@@ -1518,11 +1695,21 @@ function nodeGroup(n) {
   }
   g.appendChild(shape);
   if (n.kind === "worker") {
-    // A worker's text does not stand (#951, the Author's
-    // direction of 2026-12-17): it pops up when an update
-    // arrives, travelling to the worker (showTravelers), and
-    // it stands in the worker's panel on a tap. The node
-    // itself is shape and motion only.
+    // A worker's standing tag (#951, the Author's direction
+    // of 2026-12-17): the little "#NNNN" beside the node —
+    // the issue number only, the desk's colour carrying the
+    // repo. Where the record carries no reference, the tag
+    // keeps the face's plain fallback (workerTag). The
+    // worker's text beyond the tag does not stand: it pops
+    // up when an update arrives, travelling to the worker
+    // (showTravelers), and it stands in the worker's flyout
+    // on a tap.
+    const tag = svgEl("text", { "class": "tlabel tag",
+      x: n.x + 17, y: n.y + 3.5 });
+    tag.textContent = n.tagText.length > 22
+      ? n.tagText.slice(0, 21) + "…" : n.tagText;
+    g.appendChild(tag);
+    g.appendChild(ciMark(n));
   } else if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
       n.kind === "gpu-rest" || n.kind === "gpu-held") {
     wrapLabel(shortTitle(n.label), LABEL_CHARS + 4)
@@ -1537,6 +1724,25 @@ function nodeGroup(n) {
       x: n.x + 23, y: n.y + 4 });
     t.textContent = n.label;
     g.appendChild(t);
+    // A desk standing on desk-level work alone shows that
+    // work on its face (#951): its open items in their own
+    // short form under its name — so a desk working through
+    // PRs does not read bare in the tree while its panel
+    // carries the detail. Two lines stand, and a count of
+    // the rest.
+    const open = n.openItems || [];
+    open.slice(0, 2).forEach((item, i) => {
+      const lt = svgEl("text", { "class": "tlabel deskitem",
+        x: n.x + 23, y: n.y + 20 + i * 13 });
+      lt.textContent = itemShortForm(item);
+      g.appendChild(lt);
+    });
+    if (open.length > 2) {
+      const lt = svgEl("text", { "class": "tlabel deskitem",
+        x: n.x + 23, y: n.y + 20 + 2 * 13 });
+      lt.textContent = "+ " + (open.length - 2) + " more in hand";
+      g.appendChild(lt);
+    }
   }
   if (n.kind === "worker" && !n.w.open) {
     // Settled: the reference's white core — the finish's mark,
@@ -1566,24 +1772,30 @@ function renderTree(folded, deskItems, events, now) {
   for (const k of openKeys) settleShown.delete(k);
   const { root, byId } = buildTree(folded, deskItems, settlingKeys);
   nodeById = byId;
-  treeWidth = document.getElementById("tree").clientWidth || 0;
-  const { width, height } = layoutTree(root, treeWidth);
+  const { width, height } = layoutTree(root);
+  treeBoxW = width;
+  treeBoxH = height;
   const svg = svgEl("svg", { viewBox: "0 0 " + width + " " + height,
-    role: "img",
+    width, height, role: "img",
     "aria-label": "The house as a tree: the Orchestrator, its desks, and their workers" });
+  svg.addEventListener("click", (ev) => {
+    if (ev.target === svg) closePanel();
+  });
   (function edges(n) {
     for (const c of n.children) {
+      if (c.placeholder) continue;
       svg.appendChild(svgEl("path", { "class": "tedge",
         id: edgeId(c.id), stroke: edgeColour(c),
         d: "M " + n.x + " " + (n.y + 16) +
-          " C " + n.x + " " + (n.y + 54) +
-          ", " + c.x + " " + (c.y - 54) +
+          " C " + n.x + " " + (n.y + 46) +
+          ", " + c.x + " " + (c.y - 46) +
           ", " + c.x + " " + (c.y - 15) }));
       edges(c);
     }
   })(root);
   const nodeIds = new Set();
   (function draw(n) {
+    if (n.placeholder) return;
     nodeIds.add(n.id);
     svg.appendChild(nodeGroup(n));
     for (const c of n.children) draw(c);
@@ -1628,10 +1840,12 @@ function renderTree(folded, deskItems, events, now) {
 // With animations stilled, no travel happens: the text
 // appears at the worker for the hold and fades. The first
 // render travels nothing — standing state is not an update.
-// The text is the worker's denominated text under the
-// standing supply (its line, else its label, else its
-// reference plainly, else the movement's own summary), with
-// its associated PR named where the journal ties one to it.
+// The text is the message's own content under the standing
+// supply (popupTextFor: the authored line, else the work
+// label, else the current activity, else the movement's own
+// summary — never the bare reference, which is the standing
+// tag's job), with its associated PR named where the journal
+// ties one to it.
 // The pop-up's text supply joins the deployment-local
 // activity file at exactly this function: that file (an
 // agent-mediated poll of the runtime's activity records,
@@ -1648,13 +1862,34 @@ function popupTextFor(e, node, folded) {
   if (node.kind === "worker") {
     const face = workerFace(node.w);
     name = face.name;
-    if (!text) text = face.line || face.label || face.ref || "";
+    // The pop-up carries the message (#951, the Author's
+    // direction of 2026-12-17: pop-ups should "say something
+    // relevant about the message being sent instead of just
+    // repeating the issue #"): the text is the update's own
+    // content — the worker's authored line, else its work
+    // label, else its current activity in the journal's own
+    // words (the activity supply denominated at this join),
+    // else the movement's own summary. The bare reference is
+    // never the text: the reference is the standing tag's
+    // job now. A movement whose richest content IS the
+    // reference alone has nothing to say here yet and shows
+    // nothing — the gap stands denominated on #951 (the
+    // deployment-local activity file's per-agent title and
+    // status, joined at this function, is what fills it),
+    // rather than the number being papered over as a message.
+    if (!text) {
+      text = face.line || face.label || face.activity || "";
+    }
+    if (text && face.ref && text === face.ref) text = "";
     const prs = workerPrs(node.w, folded.items);
     if (prs.length) {
-      return { text: text || name,
+      return { text: text ||
+          (name && name !== "Worker" ? name : ""),
         meta: "PR #" + prs[0].number + " — " +
           (prs[0].prState || "in review") };
     }
+    if (!text) text = e.summary || "";
+    return { text, meta: "" };
   }
   if (!text) text = e.summary || name;
   return { text, meta: "" };
@@ -1671,6 +1906,12 @@ function showTravelers(events, byId, folded) {
   if (!fresh.length) return;
   const box = document.getElementById("tree");
   const layer = el("div", "travel-layer");
+  // The layer spans the tree's whole laid-out extent, not
+  // the visible box: the tree scrolls under it, and a text
+  // travelling to a worker off the first screen still flies
+  // the full path in the tree's own coordinates.
+  layer.style.width = treeBoxW + "px";
+  layer.style.height = treeBoxH + "px";
   box.appendChild(layer);
   for (const e of fresh.slice(-6)) {
     const desk = deskFor(e, itemRef(e));
@@ -1701,8 +1942,10 @@ function showTravelers(events, byId, folded) {
     if (old) old.remove();
     const t = el("div", "traveler");
     t.appendChild(document.createTextNode(text));
+    const targetName = target.kind === "worker"
+      ? workerFace(target.w).name : target.label;
     const metaLine = (source.kind === "root" ? "Orchestrator"
-      : source.label) + " → " + target.label +
+      : source.label) + " → " + targetName +
       (meta ? " · " + meta : "");
     t.appendChild(el("span", "trav-meta", metaLine));
     const place = (x, y) =>
@@ -1726,19 +1969,50 @@ function showTravelers(events, byId, folded) {
     }, hold + POPUP_FADE_MS);
   }
 }
+// The flyout (#951, the Author's direction of 2026-12-17:
+// "When tapping a node, can the info open in a flyout/popout
+// window so the user doesn't have to scroll to see it?"): a
+// tap opens the node's panel as a popout anchored at the
+// node itself — the panel's content (its line, its PRs with
+// CI, its state) rendered at the tap, in a fixed window
+// clamped inside the screen at phone width, dismissible by
+// its close button, a second tap on the node, a tap on the
+// tree's background, or Escape. The page never scrolls to
+// show it. Scrolling the tree closes it rather than leaving
+// it floating over the wrong place; a re-render re-anchors
+// it to its node's new place. The bottom panels and monitors
+// stand as they are — the flyout is the node's own surface,
+// not their replacement.
+function closePanel() {
+  selectedId = null;
+  document.getElementById("nodepanel").hidden = true;
+}
+function anchorPanel(n) {
+  const panel = document.getElementById("nodepanel");
+  const g = document.querySelector(
+    '[data-node="' + n.id + '"]');
+  if (!g) return;
+  const r = g.getBoundingClientRect();
+  const pw = panel.offsetWidth, ph = panel.offsetHeight;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  let left = r.right + 10;
+  if (left + pw > vw - 8) left = r.left - pw - 10;
+  if (left < 8) left = Math.max(8, vw - pw - 8);
+  let top = r.top - 6;
+  if (top + ph > vh - 8) top = vh - ph - 8;
+  if (top < 8) top = 8;
+  panel.style.left = left + "px";
+  panel.style.top = top + "px";
+}
 function togglePanel(id) {
   const panel = document.getElementById("nodepanel");
   if (selectedId === id && !panel.hidden) {
-    selectedId = null;
-    panel.hidden = true;
+    closePanel();
     return;
   }
   selectedId = id;
   const n = nodeById.get(id);
-  if (n) {
-    showPanel(n, Date.now());
-    panel.scrollIntoView({ block: "nearest" });
-  }
+  if (n) showPanel(n, Date.now());
 }
 function showPanel(n, now) {
   const panel = document.getElementById("nodepanel");
@@ -1769,16 +2043,14 @@ function showPanel(n, now) {
   const close = el("button", "npanel-close", "×");
   close.type = "button";
   close.setAttribute("aria-label", "Close panel");
-  close.addEventListener("click", () => {
-    selectedId = null;
-    panel.hidden = true;
-  });
+  close.addEventListener("click", closePanel);
   head.appendChild(close);
   panel.replaceChildren(head);
   panel.appendChild(n.kind === "worker"
     ? workerPanelBody(n, now)
     : n.kind.indexOf("gpu") === 0
       ? gpuPanelBody(n, now) : deskPanelBody(n, now));
+  anchorPanel(n);
 }
 function gpuPanelBody(n, now) {
   const box = el("div");
@@ -1929,7 +2201,15 @@ function workerPanelBody(n, now) {
       } else if (pr.prState === "closed") {
         line.appendChild(el("span", "ci-red", "closed unmerged"));
       } else {
-        const ci = el("span", "ci-running", "CI reading…");
+        // Seeded from the last live read where one stands
+        // (ciCache): a flyout opened after the read resolved
+        // shows the verdict it already carries, not a
+        // perpetual "reading…" the node's own mark
+        // contradicts.
+        const cached = ciCache.get(pr.repo + "#" + pr.number);
+        const ci = cached
+          ? el("span", cached.cls, cached.word)
+          : el("span", "ci-running", "CI reading…");
         ci.dataset.ciFor = pr.repo + "#" + pr.number;
         line.appendChild(ci);
       }
@@ -2128,11 +2408,24 @@ function resolveLive(items, folded) {
       .then(resp => { if (!resp.ok) throw new Error(resp.status); return resp.json(); })
       .then(data => {
         const v = ciVerdict(data.check_runs || []);
+        ciCache.set(key, v);
         document.querySelectorAll('[data-ci-for="' + key + '"]')
           .forEach(n => {
             n.textContent = v.word;
             n.className = v.cls;
           });
+        // The same verdict repaints the worker's standing
+        // indicator on its node (#951): the mark was born at
+        // the journal's state, and the live read — pr-verify's
+        // semantics, through ciVerdict — is what colours it.
+        // A verdict with no class (no checks read) leaves the
+        // mark at its journal state.
+        if (v.cls) {
+          document.querySelectorAll(
+            '[data-ci-mark-for="' + key + '"]')
+            .forEach(n => n.setAttribute(
+              "class", "cimark " + v.cls));
+        }
       })
       .catch(() => { /* the CI line stands at its journal state */ });
   }
@@ -2189,20 +2482,29 @@ function load() {
       stale.textContent = "Journal unreadable. Treat every line below as unverified.";
     });
 }
+// The flyout's dismissals (#951): scrolling the tree closes
+// it — it is anchored at the tap, and a scrolled tree would
+// leave it floating over the wrong place — and Escape
+// closes it from the keyboard.
+document.getElementById("tree").addEventListener("scroll", () => {
+  if (selectedId) closePanel();
+});
+window.addEventListener("scroll", () => {
+  if (selectedId) closePanel();
+}, { passive: true });
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape" && selectedId) closePanel();
+});
+
 load();
 setInterval(load, 10000);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) load();
 });
-// The tree wraps at the width the page stands at: a change
-// of width (a turned phone) re-lays it from the last feed
-// rather than leaving the old wrap standing.
-window.addEventListener("resize", () => {
-  const w = document.getElementById("tree").clientWidth || 0;
-  if (lastFeed && w && Math.abs(w - treeWidth) > 24) {
-    render(lastFeed);
-  }
-});
+// The horizontal layout does not wrap at the page's width —
+// the tree grows rightward at scale 1 and the page scrolls
+// to it — so a change of width (a turned phone) re-lays
+// nothing: the same places stand, and only the scroll moves.
 </script>
 
 </body>
