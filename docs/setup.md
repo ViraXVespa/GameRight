@@ -219,6 +219,44 @@ naming `--source-control` or `--read-only`:
   takes its read form where one stands (a sweep's dry
   run, the packet's dry run) or stands down by name.
 
+The read-only classification stands whole (issue
+#1123): every command in the registry stands in one
+of three classes under the posture. **Reads** are
+unaffected — the class is mechanical, exactly the
+set the MCP front door's classification rules a
+read, read from that table and never restated.
+**Acts with a read form** run their read form, and
+the run says so on its face: a writer's `--dry-run`,
+a baseline saver's check without the save, a
+checker's `--check` — the form the surface itself
+denominates. **Acts with no read form** stand down
+by name, in the posture's standing words. The
+acting classes are denominated per command in
+`gameright.core.readonly`, beside the MCP
+classification they must agree with — and the
+agreement is a standing check, not a hope: a call
+the MCP classification rules writing never runs
+untouched under the posture, and the specimen grid
+proves it per argument-decided command. The wiring
+is a gate at dispatch — the one layer both the CLI
+and the MCP server pass through — which forces a
+read form's arguments and re-judges the call (a
+call the form cannot bring to a read stands down
+instead), so no acting surface writes on a
+read-only tree by accident of never having been
+asked. Surfaces wired in their handlers before the
+classification stood (the claims family, the
+packet, the roadmap, the sweeps) keep their own
+words; the gate defers to them. The starter is the
+posture's change act: its classify and check forms
+read, a run naming a posture state records the
+change and proceeds, and any other lay-down on a
+read-only tree stands down. A completeness read
+pins the classification against the registry: a new
+acting command unclassified under the posture is a
+named failure, the way the MCP classification's own
+pin guards it.
+
 The posture's state is readable from the surfaces
 themselves: `status gauges-check` names it on its face,
 the packet carries it in its `posture` field and names

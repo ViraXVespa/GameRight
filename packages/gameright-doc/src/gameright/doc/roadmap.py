@@ -5324,7 +5324,10 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
     # actions stand down by name under the read-only
     # posture — their read forms (list, show, check,
     # diagnose) proceed, on the stored fallback the
-    # derivation names.
+    # derivation names. Diagnose is a read form only
+    # without --fix: the fix form applies its remedies
+    # (the render, the sync-stored render), so it stands
+    # down with the acting actions (issue #1123).
     if action in ("issues", "sync", "milestones"):
         down = github_stand_down(
             root, f"The roadmap {action} action",
@@ -5342,6 +5345,15 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
     ):
         down = read_only_stand_down(
             root, f"The roadmap {action} action", "its writes",
+        )
+        if down is not None:
+            return Found(
+                lines=down.lines, status=down.status,
+                fields={**down.fields, "action": action, "changed": 0},
+            )
+    if action == "diagnose" and bool(opts.get("fix")):
+        down = read_only_stand_down(
+            root, "The roadmap diagnose action", "its fix's writes",
         )
         if down is not None:
             return Found(

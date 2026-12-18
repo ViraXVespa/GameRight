@@ -189,7 +189,15 @@ from . import (
     skillplace,
 )
 from .agentroutes import PRESETS, RouteError
-from .found import Found, _missing_root, _rel, _root, _tree_root_from, read_routes
+from .found import (
+    Found,
+    _missing_root,
+    _rel,
+    _root,
+    _tree_root_from,
+    read_only_stand_down,
+    read_routes,
+)
 from .registry import load_registry
 from .routedecl import Profile, Route, declared_routes
 from .skillplace import PlacementError
@@ -3616,6 +3624,26 @@ def starter(ctx):
         ctx.out.extend(found.lines)
         return found.status, dict(found.fields)
     root, created = _starter_root(ctx)
+    if not getattr(ctx.args, "classify", False):
+        # The read-only posture (issues #944, #1123): a lay-down
+        # on a read-only tree stands down by name — except a run
+        # naming a posture state, which is the posture's own
+        # change act (the block is recorded and changed by a
+        # starter run naming one, docs/setup.md) and proceeds
+        # through build_starter, which reads the recorded
+        # posture itself. The --check drift read above and the
+        # --classify worksheet are reads and never reach here.
+        naming_posture = (
+            getattr(ctx.args, "source_control", None) is not None
+            or getattr(ctx.args, "read_only", None) is not None
+        )
+        if not naming_posture:
+            down = read_only_stand_down(
+                root, "The starter", "its lay-down of the starter tree"
+            )
+            if down is not None:
+                ctx.out.extend(down.lines)
+                return down.status, dict(down.fields)
     if getattr(ctx.args, "classify", False):
         found = classify_tree(root)
     else:
