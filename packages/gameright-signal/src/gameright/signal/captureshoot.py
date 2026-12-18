@@ -25,9 +25,10 @@ import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+from gameright.signal import capturefetch
 import json
 import re
-import urllib.request
 
 _SLUG = re.compile(r"[^a-z0-9]+")
 _JOURNAL = re.compile(rb'JOURNAL_URL\s*=\s*"([^"]+)"')
@@ -52,40 +53,6 @@ def playwright_ready() -> bool:
 class ShootError(Exception):
     """The engine cannot capture: the caller's refusal
     text."""
-
-
-def _fetch(url: str) -> bytes:
-    """One GET through the standard library, which
-    honours the host's proxy configuration. A proxied
-    read can drop mid-body (the feed is ten megabytes
-    through a funnel, and a drop can land kilobytes
-    short of whole); a dropped read resumes from the
-    bytes already held, by range, six attempts in all,
-    before the failure is the caller's."""
-    import http.client
-
-    held = b""
-    last: Exception | None = None
-    for _ in range(6):
-        try:
-            headers = {"User-Agent":
-                       "gameright-signal capture-review"}
-            if held:
-                headers["Range"] = f"bytes={len(held)}-"
-            req = urllib.request.Request(url, headers=headers)
-            with urllib.request.urlopen(
-                    req, timeout=90) as resp:
-                body = resp.read()
-            if held and resp.status == 200:
-                held = b""  # the range went unhonoured
-            return held + body
-        except http.client.IncompleteRead as exc:
-            held += exc.partial or b""
-            last = exc
-        except Exception as exc:  # a dropped read retries
-            last = exc
-    raise last if last is not None else RuntimeError(
-        "fetch failed without an error")
 
 
 def shoot(url: str, serve_root: Path | None, staging: Path,
@@ -114,7 +81,7 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
             url = (f"http://127.0.0.1:"
                    f"{server.server_address[1]}/signaling/")
         try:
-            html = _fetch(url)
+            html = capturefetch.fetch(url)
         except Exception as exc:
             raise ShootError(
                 f"the page at {url} could not be fetched "
@@ -125,7 +92,7 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
         feed, served_at = b"", None
         if journal_url:
             try:
-                feed = _fetch(journal_url)
+                feed = capturefetch.fetch(journal_url)
                 served_at = json.loads(feed).get("served_at")
             except Exception as exc:
                 raise ShootError(
@@ -239,171 +206,9 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
                 page.wait_for_timeout(settle_ms)
                 take(page, "panel-standing")
 
-                names = page.evaluate(
-                    "[...document.querySelectorAll("
-                    "'#triggerslot .trigger')].map(s => "
-                    "s.querySelector('.tname').textContent)")
-                if not names:
-                    raise ShootError(
-                        "the panel's triggers section "
-                        "holds no card, so the trigger "
-                        "views cannot be taken.")
-                # The page re-renders its sections on its
-                # poll, snapshot or not, and a re-render
-                # detaches the node under a capture in
-                # flight — so a card's capture re-resolves
-                # and retries, three attempts in all; the
-                # census order, not the node, is the
-                # capture's identity.
-                for i, name in enumerate(names):
-                    view = (f"trigger-{i + 1:02d}-"
-                            f"{slugify(name)}")
-                    dest = staging / f"{view}.png"
-                    tall = False
-                    for attempt in range(3):
-                        try:
-                            page.evaluate(
-                                "i => document."
-                                "querySelectorAll("
-                                "'#triggerslot .trigger')[i]"
-                                ".scrollIntoView("
-                                "{block: 'center'})", i)
-                            page.wait_for_timeout(200)
-                            # A re-render can also move
-                            # the census under the index —
-                            # the capture stands only when
-                            # the card at the index carries
-                            # the census name for it.
-                            actual = page.evaluate(
-                                "i => { const c = document"
-                                ".querySelectorAll("
-                                "'#triggerslot .trigger')"
-                                "[i]; return c ? c."
-                                "querySelector('.tname')"
-                                ".textContent : ''; }", i)
-                            if actual != name:
-                                raise ShootError(
-                                    "the card at the "
-                                    "census index is not "
-                                    f"{name}.")
-                            # The element screenshot
-                            # mis-frames the deeper
-                            # cards — its clip and the
-                            # panel's scroll disagree.
-                            # A card's capture is its
-                            # own rectangle cut where
-                            # the panel's window cuts
-                            # it: shoot the viewport
-                            # and crop to the card's
-                            # rectangle intersected
-                            # with the window's. A card
-                            # taller than the window —
-                            # two stand in the census —
-                            # is taken in two slices,
-                            # its head, then scrolled
-                            # to its tail.
-                            from PIL import Image
-
-                            def slice_at(mode):
-                                page.evaluate(
-                                    "(a) => { const c = "
-                                    "document.query"
-                                    "SelectorAll("
-                                    "'#triggerslot "
-                                    ".trigger')[a[0]]; "
-                                    "const w = c.closest"
-                                    "('.panelscroll'); "
-                                    "const cr = c."
-                                    "getBoundingClient"
-                                    "Rect(); const wr = "
-                                    "w.getBoundingClient"
-                                    "Rect(); w.scrollTop"
-                                    " += a[1] === 'head' ?"
-                                    " cr.top - wr.top : "
-                                    "cr.bottom - wr."
-                                    "bottom; }",
-                                    [i, mode])
-                                page.wait_for_timeout(200)
-                                rect = page.evaluate(
-                                    "i => { const c = "
-                                    "document.query"
-                                    "SelectorAll("
-                                    "'#triggerslot "
-                                    ".trigger')[i]; "
-                                    "const r = c."
-                                    "getBoundingClient"
-                                    "Rect(); const w = "
-                                    "c.closest("
-                                    "'.panelscroll')"
-                                    ".getBoundingClient"
-                                    "Rect(); return "
-                                    "[Math.max(r.left, "
-                                    "w.left), Math.max("
-                                    "r.top, w.top), "
-                                    "Math.min(r.right, "
-                                    "w.right), Math.min"
-                                    "(r.bottom, w.bottom)"
-                                    ", r.height, w."
-                                    "height, (() => { "
-                                    "let cb = 0; c.query"
-                                    "SelectorAll('*')"
-                                    ".forEach(d => { cb "
-                                    "= Math.max(cb, d."
-                                    "getBoundingClient"
-                                    "Rect().bottom); });"
-                                    " return cb > w."
-                                    "bottom + 1 ? 1 : 0;"
-                                    " })()]; }", i)
-                                whole = (staging /
-                                         ".card.png")
-                                page.screenshot(
-                                    path=str(whole))
-                                with Image.open(
-                                        whole) as img:
-                                    box = tuple(
-                                        int(round(
-                                            v * dsf))
-                                        for v in
-                                        rect[:4])
-                                    img.crop(box).save(
-                                        dest if mode ==
-                                        "head" else
-                                        staging /
-                                        f"{view}-end.png")
-                                whole.unlink()
-                                # The tail slice stands
-                                # only when the card's
-                                # content — not its
-                                # grid-stretched box —
-                                # runs past the window.
-                                return bool(rect[6])
-
-                            tall = slice_at("head")
-                            if tall:
-                                slice_at("tail")
-                            break
-                        except Exception:
-                            if attempt == 2:
-                                raise ShootError(
-                                    "a trigger card's "
-                                    "capture would not "
-                                    "stand through the "
-                                    "page's re-renders: "
-                                    f"{name}.")
-                            page.wait_for_timeout(300)
-                    rows.append({
-                        "view": view, "file": dest.name,
-                        "bytes": dest.stat().st_size,
-                        "note": f"trigger card: {name}"})
-                    if tall:
-                        tail = staging / f"{view}-end.png"
-                        rows.append({
-                            "view": f"{view}-end",
-                            "file": tail.name,
-                            "bytes": tail.stat().st_size,
-                            "note": f"trigger card: {name} "
-                                    "(tail)"})
-
+                from gameright.signal import capturecards
+                capturecards.capture_cards(
+                    page, staging, dsf, rows, wait)
                 # A monitor's tap selects it; the tap on
                 # the selected monitor expands it. The
                 # panel stood opened on Desks, so Workers
@@ -435,8 +240,3 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
             server.shutdown()
             server.server_close()
     return {"rows": rows, "feed_served_at": served_at}
-
-
-def slugify(name: str) -> str:
-    """A trigger card's filing slug from its name."""
-    return _SLUG.sub("-", name.lower()).strip("-")

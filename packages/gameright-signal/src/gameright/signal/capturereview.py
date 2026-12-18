@@ -5,8 +5,7 @@ photographs the page's views as one set.
 The gap (issue #1238): the page's review captures were
 produced by headless-browser code hand-written by each
 seat per occasion and discarded after the run, though
-a capture is a determined operation. The
-Author's question stands on the issue's face.
+a capture is a determined operation.
 
 The joints the issue left open, decided here:
 
@@ -16,9 +15,9 @@ The joints the issue left open, decided here:
   per set, staged and swapped in only when complete,
   every capture stamped in its PNG metadata, a
   ``manifest.json``, a sha stamp verified against the
-  tree that bears it. What it cannot do is this
-  page: it photographs a build tree's pages full-page
-  at fixed widths with no hand on the page, and this
+  tree that bears it. What it cannot do is this page:
+  it photographs a build tree's pages full-page at
+  fixed widths with no hand on the page, and this
   page's review set is a set of *states* at one target.
 - **The flaky step.** The generic engine waits on
   network idle inside a settle budget; this page's
@@ -26,9 +25,8 @@ The joints the issue left open, decided here:
   step timed out on it three times in one run (the
   signaling plan's §6 record). This command stands as
   the route for the page's review sets; its engine
-  (``captureshoot``) fetches the page and its feed
-  itself and waits on the page's own standing
-  signals, never on network idle.
+  fetches the page and its feed itself and waits on
+  the page's own standing signals, never on idle.
 - **The target.** The Author's screen target, 720x1600
   device px: a 360x800 viewport at DPR 2.
   ``--target`` names another device size and ``--dpr``
@@ -72,7 +70,8 @@ _HEX = frozenset("0123456789abcdef")
 _FOLDER = re.compile(r"[^A-Za-z0-9._-]+")
 SETTLE_MS = 700
 ShootError = captureshoot.ShootError
-slugify = captureshoot.slugify
+from gameright.signal import capturecards
+slugify = capturecards.slugify
 
 
 def _fail(text: str) -> Found:

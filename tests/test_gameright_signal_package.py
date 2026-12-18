@@ -29,7 +29,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "packages" / "gameright-signal"
 CORE = ROOT / "packages" / "gameright-core"
 MODULES = (
-    "__init__", "adapters", "capturereview", "captureshoot",
+    "__init__", "adapters", "capturecards", "capturefetch",
+    "capturereview", "captureshoot",
     "census", "commands", "conventions",
     "definitions", "envelope", "finish", "github_live",
     "github_webhook", "githubadapter", "journal", "journal_jsonl",
