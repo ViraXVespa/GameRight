@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.4 · registry: 171 commands · sha256: 9e9882d48e3cda7746522f734b062738122438460985e57473216eb2986b1007 -->
+<!-- producer: gameright 0.3.4 · registry: 173 commands · sha256: f08b71817b99094a0383315ec82c33035a67003e2ab9610e70db62abe6aa0746 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -177,7 +177,7 @@ RESULT INFO group=status</pre>
 </article>
 <article class="card" id="cmd-status-figures-check" data-command="status figures-check">
 <h3><code>gameright status figures-check</code></h3>
-<p>Verify a filing&#x27;s claimed counts against the record files they claim about: extract the counts the sources (--source PATH, repeatable) actually contain — a JSON registry&#x27;s entries, per-entry record counts and totals, a markdown table&#x27;s rows and column sums, a verdict line&#x27;s labelled count, a headline checked against its own components — each printed with its file and line or key path, and the claimed figures (--claims PATH) printed beside them with disagreements flagged. An unread or figureless source is unverified. Reads only.</p>
+<p>Verify a filing&#x27;s claimed counts against the record files they claim about: the counts the sources (--source PATH, repeatable) actually contain — a registry&#x27;s entries and totals, a table&#x27;s rows and column sums, a verdict line&#x27;s labelled count — each with its file and line, the claimed figures (--claims PATH) beside them, disagreements flagged. An unread or figureless source is unverified. Reads only.</p>
 <p class="label">What it produces</p>
 <p>The figures a filing&#x27;s own sources actually contain, extracted fresh at signal time and each printed with the file and line it came from: a JSON registry&#x27;s counts (its entries, every numeric leaf by key path, per-entry counts and totals over entries), a markdown tally table&#x27;s data-row count and numeric column sums, and a denominated verdict line&#x27;s stated number — a headline whose parenthesized components disagree with the headline itself is flagged as self-disagreement. Where a claims file supplies the figures a filing states, claimed and extracted stand side by side: a claim the source does not hold is flagged, a claim naming several figures is ambiguous, a claim outside the grammar is malformed. A source that cannot be read, cannot be parsed, or holds no figure is unverified, never an empty pass. The check writes nothing and moves no watermark.</p>
 <p class="label">Who it is for</p>

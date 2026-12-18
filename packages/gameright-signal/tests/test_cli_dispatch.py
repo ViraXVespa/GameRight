@@ -130,3 +130,27 @@ class CliDispatchTests(unittest.TestCase):
         # path is the fixture suites' ground, not this offline run's).
         code, out = _run(["signal", "census"], logs)
         assert code != 0 and "name the repos" in out
+
+    def test_staffing_refusals_via_cli(self):
+        # The staffing signal's offline-provable surface (its live
+        # comparison is the module suite's ground): with no pools
+        # record denominated it refuses plainly, and a pools record
+        # that does not parse is refused with its defect named.
+        logs = self.tmp_path / "_logs"
+        root = self.tmp_path / "deployment"
+        code, out = _run(
+            ["signal", "setup", "--root", str(root), "--repos", R,
+             "--agents", "orchestrator"],
+            logs,
+        )
+        assert code == 0 and "RESULT PASS" in out
+
+        code, out = _run(["signal", "staffing", "--deployment", str(root)], logs)
+        assert code != 0 and "no pools record" in out
+
+        bad = self.tmp_path / "pools.json"
+        bad.write_text('[{"name": "P", "desk": "D", "repos": [], "order": 1}]',
+                       encoding="utf-8")
+        code, out = _run(
+            ["signal", "staffing", "--deployment", str(root), "--pools", str(bad)], logs)
+        assert code != 0 and "does not parse" in out and "names no boards" in out

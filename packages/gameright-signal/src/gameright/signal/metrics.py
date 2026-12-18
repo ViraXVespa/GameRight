@@ -54,6 +54,7 @@ EXPECTED = {
     "gate.changed": "gate.changed",
     "flag.raised": "flag",
     "issue.closed": "proofless",
+    "staffing.understaffed": "staffing.understaffed",
 }
 
 
