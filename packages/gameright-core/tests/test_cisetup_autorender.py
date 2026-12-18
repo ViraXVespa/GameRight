@@ -77,6 +77,38 @@ class AutoRenderRenderTests(unittest.TestCase):
         self.assertIn("autorender/landing-cure", text)
         self.assertIn("restored by a merge", text)
 
+    def test_autorender_render_step_carries_the_gh_token(self):
+        text = render_autorender_workflow("9.9.9")
+        # Issue #1113: the runner opens the landing-cure pull
+        # request through `gh`, which in an Actions workflow
+        # runs only with GH_TOKEN in its environment — the
+        # pull-requests permission alone left the first live
+        # exercise of the PR form dead at pr-create. The pin
+        # stands over the generated text, on the step that
+        # invokes the runner: the token env must stand in that
+        # step's own env block, between its name and its run
+        # line — not merely somewhere in the file, which is
+        # what a mocked-`gh` unit suite cannot see past.
+        lines = text.splitlines()
+        step = next(
+            i for i, line in enumerate(lines)
+            if "- name: Re-render the generated surfaces" in line
+        )
+        run = next(
+            i for i, line in enumerate(lines)
+            if "gameright.core.cisetup autorender" in line
+        )
+        self.assertLess(step, run)
+        env_lines = lines[step:run]
+        self.assertIn("          GH_TOKEN: ${{ github.token }}", env_lines)
+        self.assertIn("          BRANCH: ${{ github.ref_name }}", env_lines)
+        # Exactly one step carries it: no other line in the
+        # file names the token.
+        self.assertEqual(
+            sum("GH_TOKEN" in line for line in lines if not line.startswith("#")),
+            1,
+        )
+
     def test_autorender_header_names_the_code_map_sync(self):
         text = render_autorender_workflow("9.9.9")
         self.assertIn("doc code-map sync", text)

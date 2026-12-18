@@ -39,7 +39,10 @@
 # the standing cure branch (autorender/landing-cure)
 # and makes a landing-cure pull request from it stand,
 # so the fixed point is restored by a merge, never by
-# a push the branch must refuse.
+# a push the branch must refuse. The render step's env
+# carries GH_TOKEN for that pull request (issue #1113):
+# the runner makes it through `gh`, which requires the
+# token in its environment.
 name: GameRight auto-render
 
 on:
@@ -95,5 +98,6 @@ jobs:
       - name: Re-render the generated surfaces and commit any changes back
         env:
           BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           python3 -m gameright.core.cisetup autorender --root . --branch "$BRANCH"

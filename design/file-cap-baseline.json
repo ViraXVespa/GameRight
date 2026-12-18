@@ -961,7 +961,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 133259,
+    "bytes": 133766,
     "raises": [
       {
         "from": 36981,
@@ -1154,6 +1154,12 @@
         "to": 133259,
         "reason": "issue #1012: the autorender's protection-aware delivery — the gh runner, the slug and protection reads and the landing-cure delivery in cisetup, the generated workflow's pull-requests permission and form header, and their witnesses",
         "issue": "#1012"
+      },
+      {
+        "from": 133259,
+        "to": 133766,
+        "reason": "Issue #1113: the autorender workflow's render step carries GH_TOKEN in the generator, with the pin over the generated text standing on the step that invokes the runner",
+        "issue": "#1113"
       }
     ]
   },
@@ -3663,7 +3669,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup_autorender.py",
-    "bytes": 12992,
+    "bytes": 14478,
     "raises": [
       {
         "from": null,
@@ -3688,6 +3694,12 @@
         "to": 12992,
         "reason": "issue #1012: the autorender's protection-aware delivery — the gh runner, the slug and protection reads and the landing-cure delivery in cisetup, the generated workflow's pull-requests permission and form header, and their witnesses",
         "issue": "#1012"
+      },
+      {
+        "from": 12992,
+        "to": 14478,
+        "reason": "Issue #1113: the autorender workflow's render step carries GH_TOKEN in the generator, with the pin over the generated text standing on the step that invokes the runner",
+        "issue": "#1113"
       }
     ]
   },
@@ -7129,7 +7141,7 @@
   },
  {
     "component": "core",
-    "bytes": 4392445,
+    "bytes": 4443976,
     "raises": [
       {
         "from": null,
@@ -7316,6 +7328,12 @@
         "to": 4392445,
         "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
         "issue": "#1093"
+      },
+      {
+        "from": 4392445,
+        "to": 4443976,
+        "reason": "Issue #1113: the core component total as it stands measured on the combined tree \u2014 this change's generator and pin growth, with the #1110 CLI growth the re-derived record had not yet absorbed",
+        "issue": "#1113"
       }
     ]
   },
