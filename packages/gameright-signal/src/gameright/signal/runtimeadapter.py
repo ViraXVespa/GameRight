@@ -55,7 +55,7 @@ the delegation tree reads from the journal at its true depth.
 Replaces: main's memory of who is running what. Leaves alone:
 how desks brief and steer their workers.
 
-Denominations this adapter makes where the plan leaves the shape
+Stated forms this adapter makes where the plan leaves the shape
 to the build (flagged on issue #966, carried whole at #1018):
 
 * **Baseline, then diff.** The first poll on each path establishes

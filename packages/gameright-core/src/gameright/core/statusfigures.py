@@ -48,7 +48,7 @@ path it came from:
   cell takes the column out), a ``table <n> sum of
   <header>`` figure. Tables are numbered in file order;
   a figure's provenance is the header row's line.
-- **Denominated verdict lines** (markdown, outside
+- **Stated verdict lines** (markdown, outside
   tables): a line whose whole content is a label and a
   count — ``Label: 19``, bulleted or with the label in
   bold, the label opening with a letter and carrying no

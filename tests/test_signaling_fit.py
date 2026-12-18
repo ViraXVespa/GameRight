@@ -42,7 +42,7 @@ rendered facts:
   worker nowhere — each entry naming its desk and phase
   (issue #1081);
 - the movement figures state the journal's own rates
-  exactly, over the denominated window: the last hour's
+  exactly, over the stated window: the last hour's
   counts where the hour moved, the last day's rates where
   it did not, and no figures at all over an empty journal
   (issue #1081).

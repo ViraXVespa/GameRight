@@ -88,7 +88,7 @@ an export. These tests pin the promises the page now makes:
   plain fallback — each entry naming its desk and phase,
   the open set only; and the movement figures in the
   bottom strip, rates the journal states from its own
-  events over a denominated window (the last hour, or the
+  events over a stated window (the last hour, or the
   last day for the whole row when the hour holds no
   counted movement), every figure labelled with its
   window, and an empty journal stating no figures;
@@ -807,8 +807,8 @@ class SignalingPageTests(unittest.TestCase):
         # hour. Things like that." The figures stand in the
         # bottom strip as their own row of monitors, and
         # they are rates the journal states from its own
-        # events — the counted kinds denominated in the
-        # page, the window denominated (the last hour; the
+        # events — the counted kinds stated in the
+        # page, the window stated (the last hour; the
         # last day for the whole row when the hour holds no
         # counted movement), every figure's label naming
         # its window, and an empty journal stating no

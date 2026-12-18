@@ -32,7 +32,7 @@ Replaces: the queue reads inside the heartbeat and management
 check. Leaves alone: the queue itself, the one-job-at-a-time rule,
 and the prohibition on touching the shared checkout.
 
-Denominations this adapter makes where the plan leaves the shape
+Stated forms this adapter makes where the plan leaves the shape
 to the build:
 
 * **Baseline, then diff.** The first successful poll establishes

@@ -152,7 +152,7 @@ stands, the reference its record carries, standing plainly
 as the reference it is; where neither stands, the face's
 plain fallback — and each entry names its worker's desk
 and its phase, the phase the board reads for it in the
-two kinds the phase denomination states. The open set is
+two kinds stated for the phase. The open set is
 the whole list: a finished worker dissolved into the work
 it did and stands nowhere in the view, as nowhere on the
 board. Entries stand in the board's identity order —
@@ -165,10 +165,10 @@ direction: "issues per hour/prs per hour. Things like
 that.") stand in the bottom strip as their own row of
 monitors: rates the journal states from its own events,
 and from nothing else. The counted kinds stand
-denominated — an issue opened, a PR opened, a PR merged
+stated — an issue opened, a PR opened, a PR merged
 (a landing), a worker started, a worker finished — and a
 figure the journal cannot state from its own events is
-not shown. The window is denominated, never silently
+not shown. The window is stated, never silently
 chosen: the figures read the **last hour**; when the hour
 holds no counted movement at all, the row reads the
 **last day** together — the served feed's own tail — so
