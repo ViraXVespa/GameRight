@@ -917,7 +917,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 38727,
+    "bytes": 41323,
     "raises": [
       {
         "from": null,
@@ -1002,6 +1002,12 @@
         "to": 38727,
         "reason": "docs/signal.md's triggers-in-the-graph passage (GR #1233) grows the guides total by its 947 bytes, standing on the total the merged main records \u2014 the releaser-names-the-version banking (GR #1192) included; the growth is this change's own, declared in this change",
         "issue": "#1233"
+      },
+      {
+        "from": 38727,
+        "to": 41323,
+        "reason": "docs/signal.md",
+        "issue": "#1246"
       }
     ]
   },
@@ -1529,7 +1535,7 @@
   },
  {
     "component": "guides",
-    "bytes": 730033,
+    "bytes": 732629,
     "raises": [
       {
         "from": null,
@@ -1884,6 +1890,12 @@
         "to": 730033,
         "reason": "docs/prove.md's change-base passage rewritten to state the scoped claim judgement this change builds",
         "issue": "#1243"
+      },
+      {
+        "from": 730033,
+        "to": 732629,
+        "reason": "docs/signal.md",
+        "issue": "#1246"
       }
     ]
   },
