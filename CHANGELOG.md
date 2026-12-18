@@ -545,6 +545,19 @@ are documented in `changelog/README.md`; the tooling is
   is permanently deleted anywhere in the mechanism: expiry
   ends restorability, never the entry.
 
+- The roadmap gains the signaling pillar (issue #1182):
+  P5 Signaling stands in design/roadmap.yaml with
+  forty-seven items — the signaling family's bodies of
+  work, from the core build and the deployment through
+  the diagnostic page and its supply to the router, the
+  claims and watch machinery, and the shadow run — each
+  item citing its issue, so the status flow's roadmap
+  read derives the family's state from the board: the
+  landed work reads done, the standing work reads
+  standing. The render is refreshed: ROADMAP.md and the
+  README progress block carry the pillar, and the
+  family's issues carry the pillar:P5 label tie.
+
 - The sweep group gains the retirement verifier (issue
   #1047): `gameright sweep retire-verify DIR[,DIR...]`
   gathers a worktree's or working directory's full evidence
