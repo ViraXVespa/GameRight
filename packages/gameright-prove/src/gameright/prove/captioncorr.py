@@ -30,7 +30,7 @@ the build pipeline's shipping-gate mode, per the issue's
 proposed shape. Mismatches are reported per card in five
 shapes: ``blank`` (denominated non-empty, presented empty —
 the pair-15 shape), ``mismatch`` (both texts shown),
-``unpresented``, ``undenominated`` (population mode only)
+``unpresented``, ``unstated`` (population mode only)
 and ``duplicate`` (an identity standing more than once on
 either side). Any mismatch fails the gate. A run examining
 no cards is INFO, never a vacuous PASS (issue #64); an
@@ -104,16 +104,16 @@ def _refused(problem: str, error: str) -> Found:
 
 def caption_correspondence(
     artefact: Path,
-    denominations: Path,
+    card_texts: Path,
     *,
     card_attr: str = "data-card",
     population: bool = False,
 ) -> Found:
     """Exhaustive rendered-vs-denominated equality over a
     built artefact (the module docstring is the contract)."""
-    entries, problem = _read_card_texts(denominations)
+    entries, problem = _read_card_texts(card_texts)
     if problem:
-        return _refused(problem, "denominations-unreadable")
+        return _refused(problem, "card-texts-unreadable")
     presented, problem = _read_presented(artefact, card_attr)
     if problem:
         return _refused(problem, "artefact-unreadable")
@@ -135,7 +135,7 @@ def caption_correspondence(
 
     lines: list[str] = []
     counts = dict.fromkeys(
-        ("blank", "mismatch", "unpresented", "undenominated", "duplicate"), 0)
+        ("blank", "mismatch", "unpresented", "unstated", "duplicate"), 0)
 
     def report(kind: str, line: str) -> None:
         counts[kind] += 1
@@ -164,16 +164,16 @@ def caption_correspondence(
     if population:
         for card, (_text, where) in shown.items():
             if card not in denom and card not in shown_dupes:
-                report("undenominated", f"card {card}: presented at {where}, "
-                                        "no denomination")
+                report("unstated", f"card {card}: presented at {where}, "
+                                   "no denomination")
 
     mismatches = sum(counts.values())
     judged = len(set(denom) | set(shown)) if population else len(denom)
     header = (f"caption-correspondence over {artefact}: {len(denom)} "
               f"denominated, {len(shown)} presented, {judged} in the population"
               + (" (population mode)" if population else ""))
-    fields = {"artefact": str(artefact), "denominations": str(denominations),
-              "population": population, "denominated": len(denom),
+    fields = {"artefact": str(artefact), "card_texts": str(card_texts),
+              "population": population, "stated": len(denom),
               "presented": len(shown), "cards": judged,
               "mismatches": mismatches,
               **{kind: n for kind, n in counts.items() if n}}

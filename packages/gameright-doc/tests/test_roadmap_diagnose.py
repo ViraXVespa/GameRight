@@ -373,7 +373,7 @@ class DerivedDiagnoseTests(DiagnoseCase):
         # diagnosis, in the board-moved class's own words.
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["divergence"], 1)
-        self.assertEqual(found.fields["denominated"], 1)
+        self.assertEqual(found.fields["derived"], 1)
         self.assertEqual(found.fields["problems"], 0)
         joined = "\n".join(found.lines)
         self.assertIn(
@@ -415,7 +415,7 @@ class DerivedDiagnoseTests(DiagnoseCase):
         found = self.run_board("diagnose")
         self.assertEqual(found.status, "PASS")
         self.assertEqual(found.fields["divergence"], 0)
-        self.assertEqual(found.fields["denominated"], 1)
+        self.assertEqual(found.fields["derived"], 1)
         joined = "\n".join(found.lines)
         self.assertIn(
             "diagnosis: denominated divergence — 1 item(s) "

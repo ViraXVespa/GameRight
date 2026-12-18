@@ -3016,7 +3016,7 @@ class DerivedStateTests(TreeCase):
         )
         self.assertEqual(found.status, "PASS")
         self.assertEqual(found.fields["problems"], 0)
-        self.assertEqual(found.fields["denominated"], 1)
+        self.assertEqual(found.fields["derived"], 1)
         self.assertEqual(found.fields["done"], 0)
         joined = "\n".join(found.lines)
         self.assertIn(

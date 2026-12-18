@@ -3654,7 +3654,7 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
     fields = dict(
         milestones=len(rm.milestones), items=total, done=done, pen=pen,
         pen_done=pen_done, problems=0, regen=len(notes),
-        denominated=len(derived),
+        derived=len(derived),
     )
     if not d.live and cited:
         return Found(lines=lines, status="INFO", fields=fields)
@@ -3692,7 +3692,7 @@ def _diagnose_pass(
     parts = {
         "problems": roadmap_diagnose.problems_of(derived_found),
         "divergence": _stored_divergence(d, rm),
-        "denominated": _derived_divergence(d, rm),
+        "derived": _derived_divergence(d, rm),
         "derived_freshness": _freshness(root, rm, d.rm, d.live),
         "blind_freshness": _freshness(root, rm, rm, False),
     }
@@ -3705,7 +3705,7 @@ def _diagnose_pass(
         blind_status=blind_found.status,
         blind_problem_count=int(blind_found.fields.get("problems", 0)),
         divergence=parts["divergence"],
-        derived=parts["denominated"],
+        derived=parts["derived"],
         derived_freshness=parts["derived_freshness"],
         blind_freshness=parts["blind_freshness"],
     )

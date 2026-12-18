@@ -678,7 +678,7 @@ def caption_correspondence_cmd(ctx) -> tuple[str, dict]:
         ctx,
         caption_correspondence(
             Path(ctx.args.artefact),
-            Path(ctx.args.denominations),
+            Path(ctx.args.card_texts),
             card_attr=getattr(ctx.args, "card_attr", None) or "data-card",
             population=bool(getattr(ctx.args, "population", False)),
         ),

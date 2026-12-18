@@ -78,7 +78,7 @@
       {
         "from": 93692,
         "to": 94222,
-        "reason": "the #946 witness loop's fifth class: the batch read decodes content as UTF-8, resolve-root restores before removal, entry plants take the denominated byte form",
+        "reason": "the #946 witness loop's fifth class: the batch read decodes content as UTF-8, resolve-root restores before removal, entry plants take the stated byte form",
         "issue": "#946"
       }
     ]
@@ -186,7 +186,7 @@
       {
         "from": 15394,
         "to": 18514,
-        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "reason": "the CI runner naming: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
       }
     ]
@@ -360,13 +360,13 @@
       {
         "from": 116800,
         "to": 117985,
-        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "reason": "the CI runner naming: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
       },
       {
         "from": 117985,
         "to": 120527,
-        "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
+        "reason": "the joint-1 witness cures: first-recording re-naming, frame heads read by lines, and their tests, issue #946",
         "issue": "#946"
       },
       {
@@ -378,7 +378,7 @@
       {
         "from": 120541,
         "to": 123645,
-        "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger naming and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
         "issue": "#1010"
       },
       {
@@ -402,7 +402,7 @@
       {
         "from": 134382,
         "to": 135610,
-        "reason": "issue #1128: the PR sweep's generated workflow denominates its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
+        "reason": "issue #1128: the PR sweep's generated workflow names its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
         "issue": "#1128"
       }
     ]
@@ -426,7 +426,7 @@
       {
         "from": 13297,
         "to": 14382,
-        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "reason": "the CI runner naming: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
       },
       {
@@ -576,7 +576,7 @@
       {
         "from": 61400,
         "to": 62131,
-        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "reason": "the CI runner naming: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
       },
       {
@@ -588,13 +588,13 @@
       {
         "from": 64847,
         "to": 66341,
-        "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger naming and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
         "issue": "#1010"
       },
       {
         "from": 66341,
         "to": 66349,
-        "reason": "Issue #1092: the prove fallback's venv invocation is stated per platform (venv_program_dir beside the runner denomination), with the Windows-form pins in the setup suites",
+        "reason": "Issue #1092: the prove fallback's venv invocation is stated per platform (venv_program_dir beside the runner naming), with the Windows-form pins in the setup suites",
         "issue": "#1092"
       }
     ]
@@ -1230,7 +1230,7 @@
       {
         "from": 25497,
         "to": 25798,
-        "reason": "the generated surfaces' denominated write form and its witness test, issue #946's fourth act",
+        "reason": "the generated surfaces' stated write form and its witness test, issue #946's fourth act",
         "issue": "#946"
       }
     ]
@@ -1578,7 +1578,7 @@
       {
         "from": 40244,
         "to": 40960,
-        "reason": "Issue #998: the MCP server's route-aware posture for denominated MCP tools (the recorded access class governs beside the ACCESS table) and the doc mcp-providers classification",
+        "reason": "Issue #998: the MCP server's route-aware posture for declared MCP tools (the recorded access class governs beside the ACCESS table) and the doc mcp-providers classification",
         "issue": "#998"
       },
       {
@@ -1686,7 +1686,7 @@
       {
         "from": 11085,
         "to": 13423,
-        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "reason": "the CI runner naming: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
       },
       {
@@ -1698,7 +1698,7 @@
       {
         "from": 13429,
         "to": 14829,
-        "reason": "Issue #1092: the prove fallback's venv invocation is stated per platform (venv_program_dir beside the runner denomination), with the Windows-form pins in the setup suites",
+        "reason": "Issue #1092: the prove fallback's venv invocation is stated per platform (venv_program_dir beside the runner naming), with the Windows-form pins in the setup suites",
         "issue": "#1092"
       }
     ]
@@ -1806,7 +1806,7 @@
       {
         "from": null,
         "to": 10142,
-        "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
+        "reason": "the joint-1 witness cures: first-recording re-naming, frame heads read by lines, and their tests, issue #946",
         "issue": "#946"
       },
       {
@@ -2022,7 +2022,7 @@
       {
         "from": 141820,
         "to": 141850,
-        "reason": "issue #732's catalogs denomination: starter.py's declared ruleset copy and test_prove.py's expectations updated to the drift-only classes; the shrunk entries (ruleset.py, test_starter.py) re-banked down in the same save",
+        "reason": "issue #732's catalogs naming: starter.py's declared ruleset copy and test_prove.py's expectations updated to the drift-only classes; the shrunk entries (ruleset.py, test_starter.py) re-banked down in the same save",
         "issue": "#732"
       },
       {
@@ -2070,7 +2070,7 @@
       {
         "from": 155431,
         "to": 155818,
-        "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
+        "reason": "the joint-1 witness cures: first-recording re-naming, frame heads read by lines, and their tests, issue #946",
         "issue": "#946"
       },
       {
@@ -2956,7 +2956,7 @@
       {
         "from": 92275,
         "to": 93940,
-        "reason": "the #946 witness loop's fifth class: the batch read decodes content as UTF-8, resolve-root restores before removal, entry plants take the denominated byte form",
+        "reason": "the #946 witness loop's fifth class: the batch read decodes content as UTF-8, resolve-root restores before removal, entry plants take the stated byte form",
         "issue": "#946"
       }
     ]
@@ -2998,7 +2998,7 @@
       {
         "from": 18998,
         "to": 19026,
-        "reason": "the #946 witness loop's fifth class: the batch read decodes content as UTF-8, resolve-root restores before removal, entry plants take the denominated byte form",
+        "reason": "the #946 witness loop's fifth class: the batch read decodes content as UTF-8, resolve-root restores before removal, entry plants take the stated byte form",
         "issue": "#946"
       }
     ]
@@ -3034,7 +3034,7 @@
       {
         "from": 25996,
         "to": 26010,
-        "reason": "the #946 witness loop's fifth class: the batch read decodes content as UTF-8, resolve-root restores before removal, entry plants take the denominated byte form",
+        "reason": "the #946 witness loop's fifth class: the batch read decodes content as UTF-8, resolve-root restores before removal, entry plants take the stated byte form",
         "issue": "#946"
       }
     ]
@@ -3082,7 +3082,7 @@
       {
         "from": 15541,
         "to": 15597,
-        "reason": "the #946 witness loop's fourth class: path fixtures denominate expected paths in resolved form, separators in the platform form, write-backs in the denominated byte form",
+        "reason": "the #946 witness loop's fourth class: path fixtures state expected paths in resolved form, separators in the platform form, write-backs in the stated byte form",
         "issue": "#946"
       }
     ]
@@ -3136,13 +3136,13 @@
       {
         "from": 17879,
         "to": 21516,
-        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "reason": "the CI runner naming: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
       },
       {
         "from": 21516,
         "to": 21999,
-        "reason": "the #946 witness loop's sixth class: the platform-executing witnesses denominated \u2014 the godot-step execution witness stands POSIX, the setup-proof argv expectations take the resolved root",
+        "reason": "the #946 witness loop's sixth class: the platform-executing witnesses stated \u2014 the godot-step execution witness stands POSIX, the setup-proof argv expectations take the resolved root",
         "issue": "#946"
       },
       {
@@ -3208,19 +3208,19 @@
       {
         "from": 50752,
         "to": 52208,
-        "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
+        "reason": "the joint-1 witness cures: first-recording re-naming, frame heads read by lines, and their tests, issue #946",
         "issue": "#946"
       },
       {
         "from": 52208,
         "to": 54982,
-        "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger naming and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
         "issue": "#1010"
       },
       {
         "from": 54982,
         "to": 56004,
-        "reason": "Issue #1092: the prove fallback's venv invocation is stated per platform (venv_program_dir beside the runner denomination), with the Windows-form pins in the setup suites",
+        "reason": "Issue #1092: the prove fallback's venv invocation is stated per platform (venv_program_dir beside the runner naming), with the Windows-form pins in the setup suites",
         "issue": "#1092"
       }
     ]
@@ -3244,7 +3244,7 @@
       {
         "from": 11882,
         "to": 12424,
-        "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger naming and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
         "issue": "#1010"
       },
       {
@@ -3340,7 +3340,7 @@
       {
         "from": 13910,
         "to": 14983,
-        "reason": "the #946 witness loop's W3 find: the CLI's console streams denominated UTF-8 at the entry, with its hostile-code-page witness",
+        "reason": "the #946 witness loop's W3 find: the CLI's console streams stated UTF-8 at the entry, with its hostile-code-page witness",
         "issue": "#946"
       },
       {
@@ -3418,7 +3418,7 @@
       {
         "from": 37071,
         "to": 37277,
-        "reason": "the #946 witness loop's fourth class: path fixtures denominate expected paths in resolved form, separators in the platform form, write-backs in the denominated byte form",
+        "reason": "the #946 witness loop's fourth class: path fixtures state expected paths in resolved form, separators in the platform form, write-backs in the stated byte form",
         "issue": "#946"
       }
     ]
@@ -3862,7 +3862,7 @@
       {
         "from": 42219,
         "to": 42230,
-        "reason": "the #946 witness loop's fourth class: path fixtures denominate expected paths in resolved form, separators in the platform form, write-backs in the denominated byte form",
+        "reason": "the #946 witness loop's fourth class: path fixtures state expected paths in resolved form, separators in the platform form, write-backs in the stated byte form",
         "issue": "#946"
       }
     ]
@@ -3880,7 +3880,7 @@
       {
         "from": 18935,
         "to": 20019,
-        "reason": "the generated surfaces' denominated write form and its witness test, issue #946's fourth act",
+        "reason": "the generated surfaces' stated write form and its witness test, issue #946's fourth act",
         "issue": "#946"
       }
     ]
@@ -3970,7 +3970,7 @@
       {
         "from": null,
         "to": 10028,
-        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "reason": "the CI runner naming: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
       },
       {
@@ -3982,7 +3982,7 @@
       {
         "from": 11720,
         "to": 12685,
-        "reason": "Issue #1092: the prove fallback's venv invocation is stated per platform (venv_program_dir beside the runner denomination), with the Windows-form pins in the setup suites",
+        "reason": "Issue #1092: the prove fallback's venv invocation is stated per platform (venv_program_dir beside the runner naming), with the Windows-form pins in the setup suites",
         "issue": "#1092"
       }
     ]
@@ -4036,7 +4036,7 @@
       {
         "from": 16324,
         "to": 16920,
-        "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
+        "reason": "the joint-1 witness cures: first-recording re-naming, frame heads read by lines, and their tests, issue #946",
         "issue": "#946"
       }
     ]
@@ -4102,7 +4102,7 @@
       {
         "from": 22856,
         "to": 22924,
-        "reason": "the #946 witness loop's sixth class: the platform-executing witnesses denominated \u2014 the godot-step execution witness stands POSIX, the setup-proof argv expectations take the resolved root",
+        "reason": "the #946 witness loop's sixth class: the platform-executing witnesses stated \u2014 the godot-step execution witness stands POSIX, the setup-proof argv expectations take the resolved root",
         "issue": "#946"
       },
       {
@@ -4186,7 +4186,7 @@
       {
         "from": 13128,
         "to": 13597,
-        "reason": "the run-landing-check skill's version-3 finish order and its docs denomination",
+        "reason": "the run-landing-check skill's version-3 finish order and its docs naming",
         "issue": "#819"
       }
     ]
@@ -4228,7 +4228,7 @@
       {
         "from": 44373,
         "to": 44902,
-        "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
+        "reason": "the joint-1 witness cures: first-recording re-naming, frame heads read by lines, and their tests, issue #946",
         "issue": "#946"
       },
       {
@@ -4318,7 +4318,7 @@
       {
         "from": 21492,
         "to": 21507,
-        "reason": "the #946 witness loop's fourth class: path fixtures denominate expected paths in resolved form, separators in the platform form, write-backs in the denominated byte form",
+        "reason": "the #946 witness loop's fourth class: path fixtures state expected paths in resolved form, separators in the platform form, write-backs in the stated byte form",
         "issue": "#946"
       }
     ]
@@ -4440,7 +4440,7 @@
       {
         "from": 39661,
         "to": 39697,
-        "reason": "the #946 witness loop's fourth class: path fixtures denominate expected paths in resolved form, separators in the platform form, write-backs in the denominated byte form",
+        "reason": "the #946 witness loop's fourth class: path fixtures state expected paths in resolved form, separators in the platform form, write-backs in the stated byte form",
         "issue": "#946"
       }
     ]
@@ -4920,7 +4920,7 @@
       {
         "from": 16609,
         "to": 17052,
-        "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
+        "reason": "roadmap gains the ahead: statement field and its derivation, check, render, and diagnose handling (#757)",
         "issue": "#757"
       },
       {
@@ -4994,7 +4994,7 @@
       {
         "from": 194688,
         "to": 203612,
-        "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
+        "reason": "roadmap gains the ahead: statement field and its derivation, check, render, and diagnose handling (#757)",
         "issue": "#757"
       },
       {
@@ -5024,7 +5024,7 @@
       {
         "from": null,
         "to": 10902,
-        "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
+        "reason": "roadmap gains the ahead: statement field and its derivation, check, render, and diagnose handling (#757)",
         "issue": "#757"
       }
     ]
@@ -5100,7 +5100,7 @@
       {
         "from": 10075,
         "to": 10117,
-        "reason": "the #946 witness loop's W4 doc forms: the prune plants take the denominated byte form, the scaffold index read spells paths as the index does",
+        "reason": "the #946 witness loop's W4 doc forms: the prune plants take the stated byte form, the scaffold index read spells paths as the index does",
         "issue": "#946"
       }
     ]
@@ -5136,7 +5136,7 @@
       {
         "from": 120834,
         "to": 131821,
-        "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
+        "reason": "roadmap gains the ahead: statement field and its derivation, check, render, and diagnose handling (#757)",
         "issue": "#757"
       },
       {
@@ -5160,7 +5160,7 @@
       {
         "from": 11436,
         "to": 15926,
-        "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
+        "reason": "roadmap gains the ahead: statement field and its derivation, check, render, and diagnose handling (#757)",
         "issue": "#757"
       }
     ]
@@ -5200,7 +5200,7 @@
       {
         "from": 19503,
         "to": 19515,
-        "reason": "the #946 witness loop's W4 doc forms: the prune plants take the denominated byte form, the scaffold index read spells paths as the index does",
+        "reason": "the #946 witness loop's W4 doc forms: the prune plants take the stated byte form, the scaffold index read spells paths as the index does",
         "issue": "#946"
       }
     ]
@@ -5262,7 +5262,7 @@
       {
         "from": null,
         "to": 10114,
-        "reason": "the #946 witness loop's W4 fake-executable forms: the godot-shot fixtures hand the launcher the platform's executable form, the campaign kill denominated, the review expectation resolved",
+        "reason": "the #946 witness loop's W4 fake-executable forms: the godot-shot fixtures hand the launcher the platform's executable form, the campaign kill stated, the review expectation resolved",
         "issue": "#946"
       }
     ]
@@ -5284,7 +5284,7 @@
       {
         "from": 141051,
         "to": 141221,
-        "reason": "the #946 witness loop's W4 fake-executable forms: the godot-shot fixtures hand the launcher the platform's executable form, the campaign kill denominated, the review expectation resolved",
+        "reason": "the #946 witness loop's W4 fake-executable forms: the godot-shot fixtures hand the launcher the platform's executable form, the campaign kill stated, the review expectation resolved",
         "issue": "#946"
       },
       {
@@ -5480,7 +5480,7 @@
       {
         "from": 28866,
         "to": 29159,
-        "reason": "the #946 witness loop's W4 godot forms: the ship fake in the platform's executable form, plants denominated, the refusal expectation resolved, the case-variant witness denominated",
+        "reason": "the #946 witness loop's W4 godot forms: the ship fake in the platform's executable form, plants stated, the refusal expectation resolved, the case-variant witness stated",
         "issue": "#946"
       },
       {
@@ -5498,13 +5498,13 @@
       {
         "from": 46206,
         "to": 46290,
-        "reason": "the #946 witness loop's W4 godot forms: the ship fake in the platform's executable form, plants denominated, the refusal expectation resolved, the case-variant witness denominated",
+        "reason": "the #946 witness loop's W4 godot forms: the ship fake in the platform's executable form, plants stated, the refusal expectation resolved, the case-variant witness stated",
         "issue": "#946"
       },
       {
         "from": 46290,
         "to": 46633,
-        "reason": "the #946 witness loop's W4 godot templates plant: the fixture denominates the templates install by platform",
+        "reason": "the #946 witness loop's W4 godot templates plant: the fixture states the templates install by platform",
         "issue": "#946"
       }
     ]
@@ -5574,7 +5574,7 @@
       {
         "from": 50030,
         "to": 50875,
-        "reason": "the #946 witness loop's W4 tail, class W4-M1: media's font finding denominated per platform in panelbook_draw, and clip's default-font resolution reads it on Windows",
+        "reason": "the #946 witness loop's W4 tail, class W4-M1: media's font finding stated per platform in panelbook_draw, and clip's default-font resolution reads it on Windows",
         "issue": "#946"
       },
       {
@@ -5644,19 +5644,19 @@
       {
         "from": 10584,
         "to": 10955,
-        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "reason": "the CI runner naming: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
       },
       {
         "from": 10955,
         "to": 11648,
-        "reason": "Issue #1011: the unmeasured-state denomination in the affected run (the empty selection's named state, the measured state on a run, and their specimen tests) is this change's own code",
+        "reason": "Issue #1011: the unmeasured-state naming in the affected run (the empty selection's named state, the measured state on a run, and their specimen tests) is this change's own code",
         "issue": "#1011"
       },
       {
         "from": 11648,
         "to": 11773,
-        "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger naming and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
         "issue": "#1010"
       }
     ]
@@ -6538,7 +6538,7 @@
       {
         "from": 80392,
         "to": 81094,
-        "reason": "the #946 witness loop's W2b forms: the docs-size plants take the denominated byte form, the case-variant witness denominated by its filesystem precondition",
+        "reason": "the #946 witness loop's W2b forms: the docs-size plants take the stated byte form, the case-variant witness stated by its filesystem precondition",
         "issue": "#946"
       }
     ]
@@ -6620,7 +6620,7 @@
       {
         "from": 129988,
         "to": 130002,
-        "reason": "the #946 witness loop's W2b forms: the docs-size plants take the denominated byte form, the case-variant witness denominated by its filesystem precondition",
+        "reason": "the #946 witness loop's W2b forms: the docs-size plants take the stated byte form, the case-variant witness stated by its filesystem precondition",
         "issue": "#946"
       }
     ]
@@ -6734,7 +6734,7 @@
       {
         "from": 10391,
         "to": 13500,
-        "reason": "GR #951: the feed envelope's viewer count \u2014 the ViewerWindow counter and its forwarded-identity denomination in the signal serving layer (publish.py), and the window's denominating tests (test_feed_route.py)",
+        "reason": "GR #951: the feed envelope's viewer count \u2014 the ViewerWindow counter and its forwarded-identity naming in the signal serving layer (publish.py), and the window's naming tests (test_feed_route.py)",
         "issue": "#951"
       },
       {
@@ -6764,7 +6764,7 @@
       {
         "from": 25112,
         "to": 25705,
-        "reason": "The queue adapter's configuration cure lands (GR #956): the differ takes the deployment's QueueConfig \u2014 the +593 over the accepted split denomination is the cure's own config plumbing in the differ, with no joint to split along; the desk moved the denomination to this size on the issue's face.",
+        "reason": "The queue adapter's configuration cure lands (GR #956): the differ takes the deployment's QueueConfig \u2014 the +593 over the accepted split naming is the cure's own config plumbing in the differ, with no joint to split along; the desk set this recorded size on the issue's face.",
         "issue": "#956"
       }
     ]
@@ -6842,7 +6842,7 @@
       {
         "from": null,
         "to": 27840,
-        "reason": "The §13 settlement's confirming measurement lands (GR #969): the harness is one denominated measurement whole — the store plateaus, the concurrent-ingress pair, the authentication attack cases, and the live-read trials in a single scripted run, as the settlement's record on #952 denominates it.",
+        "reason": "The §13 settlement's confirming measurement lands (GR #969): the harness is one named measurement whole — the store plateaus, the concurrent-ingress pair, the authentication attack cases, and the live-read trials in a single scripted run, as the settlement's record on #952 states it.",
         "issue": "#969"
       }
     ]
@@ -6878,7 +6878,7 @@
       {
         "from": null,
         "to": 10606,
-        "reason": "Viewer lines source denomination (issue #951): extraction denominates its source text \u2014 the source-form rule in the derivation module, its tests, and the vocabulary documentation's correction",
+        "reason": "Viewer lines source naming (issue #951): extraction names its source text \u2014 the source-form rule in the derivation module, its tests, and the vocabulary documentation's correction",
         "issue": "#951"
       }
     ]
@@ -6986,7 +6986,7 @@
       {
         "from": 4053134,
         "to": 4053823,
-        "reason": "issue #927's census update: the skill-registry census denomination for the custody lapse \u2014 the five custody-gap skills stand doc-named while their coverage stands unmeasured for re-measurement \u2014 and its record",
+        "reason": "issue #927's census update: the skill-registry census naming for the custody lapse \u2014 the five custody-gap skills stand doc-named while their coverage stands unmeasured for re-measurement \u2014 and its record",
         "issue": "#927"
       },
       {
@@ -7040,13 +7040,13 @@
       {
         "from": 4230661,
         "to": 4243689,
-        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "reason": "the CI runner naming: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
       },
       {
         "from": 4243689,
         "to": 4245074,
-        "reason": "the generated surfaces' denominated write form and its witness test, issue #946's fourth act",
+        "reason": "the generated surfaces' stated write form and its witness test, issue #946's fourth act",
         "issue": "#946"
       },
       {
@@ -7058,7 +7058,7 @@
       {
         "from": 4247311,
         "to": 4253025,
-        "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
+        "reason": "the joint-1 witness cures: first-recording re-naming, frame heads read by lines, and their tests, issue #946",
         "issue": "#946"
       },
       {
@@ -7070,25 +7070,25 @@
       {
         "from": 4253102,
         "to": 4253426,
-        "reason": "the #946 witness loop's fourth class: path fixtures denominate expected paths in resolved form, separators in the platform form, write-backs in the denominated byte form",
+        "reason": "the #946 witness loop's fourth class: path fixtures state expected paths in resolved form, separators in the platform form, write-backs in the stated byte form",
         "issue": "#946"
       },
       {
         "from": 4253426,
         "to": 4255663,
-        "reason": "the #946 witness loop's fifth class: the batch read decodes content as UTF-8, resolve-root restores before removal, entry plants take the denominated byte form",
+        "reason": "the #946 witness loop's fifth class: the batch read decodes content as UTF-8, resolve-root restores before removal, entry plants take the stated byte form",
         "issue": "#946"
       },
       {
         "from": 4255663,
         "to": 4256214,
-        "reason": "the #946 witness loop's sixth class: the platform-executing witnesses denominated \u2014 the godot-step execution witness stands POSIX, the setup-proof argv expectations take the resolved root",
+        "reason": "the #946 witness loop's sixth class: the platform-executing witnesses stated \u2014 the godot-step execution witness stands POSIX, the setup-proof argv expectations take the resolved root",
         "issue": "#946"
       },
       {
         "from": 4256214,
         "to": 4258187,
-        "reason": "the #946 witness loop's W3 find: the CLI's console streams denominated UTF-8 at the entry, with its hostile-code-page witness",
+        "reason": "the #946 witness loop's W3 find: the CLI's console streams stated UTF-8 at the entry, with its hostile-code-page witness",
         "issue": "#946"
       },
       {
@@ -7124,7 +7124,7 @@
       {
         "from": 4356938,
         "to": 4364852,
-        "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger naming and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
         "issue": "#1010"
       },
       {
@@ -7160,7 +7160,7 @@
       {
         "from": 4392445,
         "to": 4446165,
-        "reason": "Issue #1092: the prove fallback's venv invocation is stated per platform (venv_program_dir beside the runner denomination), with the Windows-form pins in the setup suites",
+        "reason": "Issue #1092: the prove fallback's venv invocation is stated per platform (venv_program_dir beside the runner naming), with the Windows-form pins in the setup suites",
         "issue": "#1092"
       },
       {
@@ -7256,7 +7256,7 @@
       {
         "from": 4801710,
         "to": 4802938,
-        "reason": "issue #1128: the PR sweep's generated workflow denominates its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
+        "reason": "issue #1128: the PR sweep's generated workflow names its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
         "issue": "#1128"
       },
       {
@@ -7292,7 +7292,7 @@
       {
         "from": 863751,
         "to": 863805,
-        "reason": "the #946 witness loop's W4 doc forms: the prune plants take the denominated byte form, the scaffold index read spells paths as the index does",
+        "reason": "the #946 witness loop's W4 doc forms: the prune plants take the stated byte form, the scaffold index read spells paths as the index does",
         "issue": "#946"
       },
       {
@@ -7334,13 +7334,13 @@
       {
         "from": 611880,
         "to": 613974,
-        "reason": "the #946 witness loop's W4 godot forms: the ship fake in the platform's executable form, plants denominated, the refusal expectation resolved, the case-variant witness denominated",
+        "reason": "the #946 witness loop's W4 godot forms: the ship fake in the platform's executable form, plants stated, the refusal expectation resolved, the case-variant witness stated",
         "issue": "#946"
       },
       {
         "from": 613974,
         "to": 614317,
-        "reason": "the #946 witness loop's W4 godot templates plant: the fixture denominates the templates install by platform",
+        "reason": "the #946 witness loop's W4 godot templates plant: the fixture states the templates install by platform",
         "issue": "#946"
       },
       {
@@ -7382,7 +7382,7 @@
       {
         "from": 529801,
         "to": 531297,
-        "reason": "the #946 witness loop's W4 fake-executable forms: the godot-shot fixtures hand the launcher the platform's executable form, the campaign kill denominated, the review expectation resolved",
+        "reason": "the #946 witness loop's W4 fake-executable forms: the godot-shot fixtures hand the launcher the platform's executable form, the campaign kill stated, the review expectation resolved",
         "issue": "#946"
       },
       {
@@ -7478,7 +7478,7 @@
       {
         "from": 498475,
         "to": 501316,
-        "reason": "the #946 witness loop's W4 tail, class W4-M1: media's font finding denominated per platform in panelbook_draw, and clip's default-font resolution reads it on Windows",
+        "reason": "the #946 witness loop's W4 tail, class W4-M1: media's font finding stated per platform in panelbook_draw, and clip's default-font resolution reads it on Windows",
         "issue": "#946"
       },
       {
@@ -7526,7 +7526,7 @@
       {
         "from": 1160005,
         "to": 1161725,
-        "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "reason": "the CI runner naming: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
       },
       {
@@ -7538,19 +7538,19 @@
       {
         "from": 1162347,
         "to": 1163063,
-        "reason": "the #946 witness loop's W2b forms: the docs-size plants take the denominated byte form, the case-variant witness denominated by its filesystem precondition",
+        "reason": "the #946 witness loop's W2b forms: the docs-size plants take the stated byte form, the case-variant witness stated by its filesystem precondition",
         "issue": "#946"
       },
       {
         "from": 1163063,
         "to": 1165481,
-        "reason": "Issue #1011: the unmeasured-state denomination in the affected run (the empty selection's named state, the measured state on a run, and their specimen tests) is this change's own code",
+        "reason": "Issue #1011: the unmeasured-state naming in the affected run (the empty selection's named state, the measured state on a run, and their specimen tests) is this change's own code",
         "issue": "#1011"
       },
       {
         "from": 1165481,
         "to": 1166808,
-        "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger naming and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
         "issue": "#1010"
       },
       {
@@ -7574,7 +7574,7 @@
       {
         "from": 407314,
         "to": 412272,
-        "reason": "GR #951: the feed envelope's viewer count \u2014 the ViewerWindow counter and its forwarded-identity denomination in the signal serving layer (publish.py), and the window's denominating tests (test_feed_route.py)",
+        "reason": "GR #951: the feed envelope's viewer count \u2014 the ViewerWindow counter and its forwarded-identity naming in the signal serving layer (publish.py), and the window's naming tests (test_feed_route.py)",
         "issue": "#951"
       },
       {
@@ -7586,7 +7586,7 @@
       {
         "from": 432686,
         "to": 438147,
-        "reason": "Viewer lines source denomination (issue #951): extraction denominates its source text \u2014 the source-form rule in the derivation module, its tests, and the vocabulary documentation's correction",
+        "reason": "Viewer lines source naming (issue #951): extraction names its source text \u2014 the source-form rule in the derivation module, its tests, and the vocabulary documentation's correction",
         "issue": "#951"
       },
       {
