@@ -128,6 +128,11 @@ class WorkerRecord:
     # finished the step the work ended in. Stated by the
     # worker alone; an empty phase states nothing.
     phase: str = ""
+    # The worker's door (#1157): the dispatch batch its work
+    # belongs to, the batch's own name as the dispatching
+    # desk states it, carried on its lifecycle emissions.
+    # Stated by the dispatcher; an empty door states nothing.
+    door: str = ""
     # The worker that spawned this one, where the record knows
     # it (#1018): the emission form's parent field, and the
     # session-file source's spawn join. The runtime adapter's

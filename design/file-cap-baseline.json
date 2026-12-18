@@ -6698,6 +6698,18 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
+    "bytes": 12381,
+    "raises": [
+      {
+        "from": null,
+        "to": 12381,
+        "reason": "The door supply (issue #1157): the door field across the signal envelope, worker record, emit wrapper, runtime adapter, publish serve form and definitions, with its specimens.",
+        "issue": "#1157"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py",
     "bytes": 27042,
     "raises": [
@@ -6729,7 +6741,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 14584,
+    "bytes": 14644,
     "raises": [
       {
         "from": null,
@@ -6760,6 +6772,12 @@
         "to": 14584,
         "reason": "the GUIP phase step: the phase field on the envelope and worker record, its carry through the emit wrapper and runtime adapter, and its specimens",
         "issue": "#1079"
+      },
+      {
+        "from": 14584,
+        "to": 14644,
+        "reason": "The door supply (issue #1157): the door field across the signal envelope, worker record, emit wrapper, runtime adapter, publish serve form and definitions, with its specimens.",
+        "issue": "#1157"
       }
     ]
   },
@@ -6819,7 +6837,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/runtimeadapter.py",
-    "bytes": 16858,
+    "bytes": 16978,
     "raises": [
       {
         "from": null,
@@ -6832,18 +6850,30 @@
         "to": 16858,
         "reason": "the GUIP phase step: the phase field on the envelope and worker record, its carry through the emit wrapper and runtime adapter, and its specimens",
         "issue": "#1079"
+      },
+      {
+        "from": 16858,
+        "to": 16978,
+        "reason": "The door supply (issue #1157): the door field across the signal envelope, worker record, emit wrapper, runtime adapter, publish serve form and definitions, with its specimens.",
+        "issue": "#1157"
       }
     ]
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/sources.py",
-    "bytes": 10365,
+    "bytes": 10623,
     "raises": [
       {
         "from": null,
         "to": 10365,
         "reason": "the GUIP phase step: the phase field on the envelope and worker record, its carry through the emit wrapper and runtime adapter, and its specimens",
         "issue": "#1079"
+      },
+      {
+        "from": 10365,
+        "to": 10623,
+        "reason": "The door supply (issue #1157): the door field across the signal envelope, worker record, emit wrapper, runtime adapter, publish serve form and definitions, with its specimens.",
+        "issue": "#1157"
       }
     ]
   },
@@ -7599,7 +7629,7 @@
   },
  {
     "component": "signal",
-    "bytes": 608204,
+    "bytes": 616413,
     "raises": [
       {
         "from": null,
@@ -7678,6 +7708,12 @@
         "to": 608204,
         "reason": "the GUIP phase step: the phase field on the envelope and worker record, its carry through the emit wrapper and runtime adapter, and its specimens",
         "issue": "#1079"
+      },
+      {
+        "from": 608204,
+        "to": 616413,
+        "reason": "The door supply (issue #1157): the door field across the signal envelope, worker record, emit wrapper, runtime adapter, publish serve form and definitions, with its specimens.",
+        "issue": "#1157"
       }
     ]
   }

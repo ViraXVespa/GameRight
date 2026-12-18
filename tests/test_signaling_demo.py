@@ -205,6 +205,7 @@ class SignalingShellTests(unittest.TestCase):
                 "line_source",
                 "label",
                 "phase",
+                "door",
             ),
         )
 

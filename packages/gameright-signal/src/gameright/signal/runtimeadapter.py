@@ -180,6 +180,7 @@ class RuntimeAdapter:
             line=worker.line,
             label=worker.label,
             phase=worker.phase,
+            door=worker.door,
         )
         self._derived.add(event.dedupe_key)
         return event
@@ -195,6 +196,7 @@ class RuntimeAdapter:
             summary=f"Worker {worker.worker_id} finished",
             line=worker.line,
             phase=worker.phase,
+            door=worker.door,
         )
         self._derived.add(event.dedupe_key)
         self._finish_derived.add(worker.worker_id)
@@ -264,6 +266,7 @@ class RuntimeAdapter:
             line=worker.line,
             label=worker.label,
             phase=worker.phase,
+            door=worker.door,
         )
         self._derived.add(event.dedupe_key)
         return event
@@ -279,6 +282,7 @@ class RuntimeAdapter:
             summary=f"Worker {worker.worker_id} finished (observed)",
             line=worker.line,
             phase=worker.phase,
+            door=worker.door,
         )
         self._derived.add(event.dedupe_key)
         return event

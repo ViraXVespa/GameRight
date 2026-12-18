@@ -601,7 +601,9 @@ def render_site(
 # on each item (issue #951). `phase` is the envelope's own
 # field too (issue #1079): the worker's stated GUIP step,
 # served on the lifecycle movements that carry one and absent
-# where none was stated.
+# where none was stated. `door` likewise (issue #1157): the
+# dispatch batch the worker belongs to, stated by its desk,
+# served where one stands and absent where none does.
 ENVELOPE_FIELDS = (
     "event_id",
     "type",
@@ -619,6 +621,7 @@ ENVELOPE_FIELDS = (
     "line_source",
     "label",
     "phase",
+    "door",
 )
 
 
