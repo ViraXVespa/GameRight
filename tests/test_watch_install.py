@@ -56,8 +56,7 @@ exec "$REAL_PYTHON3" "$@"
 
 
 def extract_run_block(text: str, step_name: str) -> str:
-    """One step's ``run: |`` block from a workflow, dedented
-    (the extraction form of tests/test_checks_named_states)."""
+    """One step's ``run: |`` block from a workflow, dedented."""
     lines = text.splitlines()
     start = next(
         i for i, ln in enumerate(lines) if ln.strip() == f"- name: {step_name}"

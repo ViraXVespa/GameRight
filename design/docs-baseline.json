@@ -1367,7 +1367,7 @@
   },
  {
     "path": "docs/watch.md",
-    "bytes": 21987,
+    "bytes": 22065,
     "raises": [
       {
         "from": null,
@@ -1428,6 +1428,12 @@
         "to": 21997,
         "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
         "issue": "#745"
+      },
+      {
+        "from": 21987,
+        "to": 22065,
+        "reason": "Issue #1194: docs/watch.md's Actions-form paragraph states the install's true form \u2014 the latest published build resolved at run time, cache-checked, its version recorded \u2014 in place of the stale source-pin sentence it carried.",
+        "issue": "#1194"
       }
     ]
   },
@@ -1457,7 +1463,7 @@
   },
  {
     "component": "guides",
-    "bytes": 719956,
+    "bytes": 720034,
     "raises": [
       {
         "from": null,
@@ -1752,6 +1758,12 @@
         "to": 719956,
         "reason": "The page batch's denominations in docs/signal.md: the bottom panel's re-derived form and the triggers view's reserved place (#1173) under #1167, and the stacking law's denomination (#1177) \u2014 one growth, banked once over the merged tree",
         "issue": "#1167"
+      },
+      {
+        "from": 719956,
+        "to": 720034,
+        "reason": "Issue #1194: docs/watch.md's Actions-form paragraph states the install's true form \u2014 the latest published build resolved at run time, cache-checked, its version recorded \u2014 in place of the stale source-pin sentence it carried.",
+        "issue": "#1194"
       }
     ]
   },
