@@ -150,6 +150,7 @@ ACCESS: dict[str, object] = {
     "prove extract": "read",
     "prove file-cap": lambda a: bool(_value(a, "save_baseline")),
     "prove floor-check": "read",  # judges declared floors; writes nothing
+    "prove format": "read",
     "prove gd-load": "read",
     "prove import": "read",
     "prove load-graph": "read",
@@ -158,6 +159,7 @@ ACCESS: dict[str, object] = {
     "prove script-cap": lambda a: bool(_value(a, "save_baseline")),
     "prove selftests": "read",
     "prove smoke": "read",
+    "prove style": "read",
     "prove triage": "read",
     "prove unused": "read",
     "prove warnscan": lambda a: bool(_value(a, "save_baseline")),

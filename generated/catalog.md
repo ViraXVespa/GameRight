@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 179 commands · sha256: 0f3dbf6f0b369f93ac8b4fd68f7266ceac30b0e29854f56a1b94c045fe09ef84
+Producer: gameright 0.3.4 · registry: 181 commands · sha256: 5041f499d571601f91f07cd73d6b670d556efac31fee313e912ef9628695fd01
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -316,6 +316,16 @@ Arguments:
 
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 
+### `gameright prove format`
+
+Format check (gdtoolkit): every .gd in the tree against gdformat's --check reading, findings reported under the output contract — read-only, nothing is reformatted, and there is no fixing form. gdformat is a declared external program of the godot toolset (see prove deps); without it the check reports the declared-not-installed state instead of checking.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+- `--limit` (option, int, default 24) — Max finding rows printed; the counts always cover all (default 24).
+- `--timeout` (option, int, default 120) — Seconds allowed for the gdformat run (default 120).
+
 ### `gameright prove gd-load`
 
 Load scripts inside the real Godot project (autoloads present): a parse or compile error fails.
@@ -410,6 +420,16 @@ Arguments:
 - `--mode` (option, str, default headless) — headless: no display (bot/CI). display: real renderer (PC; xvfb-run when no display is live).
 - `--timeout` (option, int, default 120) — Seconds allowed per phase (default 120).
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
+
+### `gameright prove style`
+
+Style lint (gdtoolkit): gdlint's findings over every .gd in the tree, each row carrying the file, line, rule and the program's words — read-only. gdlint is a declared external program of the godot toolset (see prove deps); without it the check reports the declared-not-installed state instead of checking.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+- `--limit` (option, int, default 24) — Max finding rows printed; the counts always cover all (default 24).
+- `--timeout` (option, int, default 120) — Seconds allowed for the gdlint run (default 120).
 
 ### `gameright prove triage`
 
@@ -2032,7 +2052,7 @@ Arguments:
 
 ### `gameright sweep surface`
 
-Sweep one repo's public surfaces for a banned text class named by a pattern corpus (--patterns FILE: one literal pattern per line, each tagged by class — `grant` for an invocation of the class, `record` for a ruling record or provenance recital). Enumerates every hit across issue and PR bodies and issue comments through the GitHub API, classifies each hit by shape, and excises the one mechanical shape — a grant hit standing alone, its whole paragraph or heading section the banned material and nothing else — verifying the plan byte-for-byte outside the excised spans before it writes and the written body byte-for-byte by read-back after; any verification failure is a hard stop and nothing further is applied. Woven clauses and every record hit are edited not at all: they stand in the printed judgement queue for a hand to judge. Edits are silent — the tool posts nothing about a removal. With --history, committed files are enumerated too, at the tip and through history, by grepping a local clone (--clone DIR) — never code search, which is blind to committed files; history hits are reported, never excised (rewriting history is its own act). --dry-run plans and verifies every excision and writes nothing; --log FILE appends the per-item log (item, class, action, verified) as JSON lines.
+Sweep one repo's public surfaces for a banned text class named by a pattern corpus (--patterns FILE: one literal pattern per line, each tagged by class — `grant` for an invocation of the class, `record` for a ruling record or provenance recital). Enumerates every hit across issue and PR bodies and issue comments through the GitHub API, classifies each hit by shape, and excises the one mechanical shape — a grant hit standing alone, its whole paragraph or heading section the banned material and nothing else — verifying the plan byte-for-byte outside the excised spans before it writes and the written body byte-for-byte by read-back after; any verification failure is a hard stop and nothing further is applied. Woven clauses and every record hit are edited not at all: they stand in the printed judgement queue for a hand to judge. A corpus may also carry a class line (`class<TAB>credential-shaped`) enabling the shipped credential-shaped class (issue #999): named and off by default, enabled only by that authored line in the corpus, carrying its own pattern matcher fenced from the corpus's literals — its matches on the same surfaces file as credential-shaped leads for review under the class's own denomination, never excised and never merged into the corpus's findings, each lead naming the item, the shape and the line with the match masked to its head and length. Edits are silent — the tool posts nothing about a removal. With --history, committed files are enumerated too, at the tip and through history, by grepping a local clone (--clone DIR) — never code search, which is blind to committed files; history hits are reported, never excised (rewriting history is its own act). --dry-run plans and verifies every excision and writes nothing; --log FILE appends the per-item log (item, class, action, verified) as JSON lines.
 
 Arguments:
 

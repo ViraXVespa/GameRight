@@ -490,6 +490,18 @@
     ]
   },
  {
+    "path": "docs/godot.md",
+    "bytes": 12660,
+    "raises": [
+      {
+        "from": null,
+        "to": 12660,
+        "reason": "Issue #1005: the gdtoolkit pair's denomination paragraph in docs/godot.md (the godot-qa kit section), re-banked on the tree merged with current main",
+        "issue": "#1005"
+      }
+    ]
+  },
+ {
   "path": "docs/media.md",
   "bytes": 25448,
   "raises": [
@@ -1319,7 +1331,7 @@
   },
  {
     "component": "guides",
-    "bytes": 678882,
+    "bytes": 680016,
     "raises": [
       {
         "from": null,
@@ -1494,6 +1506,12 @@
         "to": 678882,
         "reason": "Issue #998: the guides component grows by docs/core.md's declared MCP providers section; the figure composed on the merged tree over #1003's raise",
         "issue": "#998"
+      },
+      {
+        "from": 678882,
+        "to": 680016,
+        "reason": "Issue #1005: the gdtoolkit pair's denomination paragraph in docs/godot.md (the godot-qa kit section), re-banked on the tree merged with current main",
+        "issue": "#1005"
       }
     ]
   },
