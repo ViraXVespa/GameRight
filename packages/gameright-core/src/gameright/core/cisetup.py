@@ -182,11 +182,15 @@ CLI command — invoked with the running interpreter under the
 same idempotence law. It is a
 separate file on purpose: the checks workflow stays read-only,
 and the one workflow that writes is small, carries
-``contents: write``, ``pull-requests: write`` and (since
-issue #1185, for the commits that carry the CI workflows
-themselves) ``workflows: write``, and can be deleted without
-touching the checks. The commit-back decision — is the tree dirty after
-rendering, and which files moved — lives in
+``contents: write`` and ``pull-requests: write``, and can be
+deleted without touching the checks. No ``workflows`` scope
+stands in the block: that key is not one the block accepts
+(issue #1193 removed the declaration issue #1185 added — the
+file did not compile, and no job ever started), and the
+GH013 refusal on workflow-carrying commits is answered on
+the pushing identity, not here (issue #1185). The
+commit-back decision — is the tree dirty after rendering,
+and which files moved — lives in
 :func:`auto_render_run` here, not in YAML shell, so the test
 suite pins it against fixture git repos. Loop safety is
 structural twice over: pushes made with the workflow's own
@@ -2124,13 +2128,7 @@ def render_autorender_workflow(
         "# a push the branch must refuse. The render step's env",
         "# carries GH_TOKEN for that pull request (issue #1113):",
         "# the runner makes it through `gh`, which requires the",
-        "# token in its environment. The permissions block also",
-        "# declares workflows: write (issue #1185): the render's",
-        "# commit can carry the CI workflows themselves, and the",
-        "# identity the job carries may not create or update a",
-        "# workflow file on any branch without that permission",
-        "# declared here — a grant made to an app does not reach",
-        "# the scopes of the token this job itself carries.",
+        "# token in its environment.",
         "name: GameRight auto-render",
         "",
         "on:",
@@ -2141,7 +2139,6 @@ def render_autorender_workflow(
         "permissions:",
         "  contents: write",
         "  pull-requests: write",
-        "  workflows: write",
         "",
         "# Serialize runs: two pushes in quick succession queue instead of",
         "# racing to push the same branch.",
