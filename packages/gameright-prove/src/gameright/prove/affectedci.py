@@ -100,7 +100,7 @@ def render_ci_workflow(
 ) -> str:
     """The generated CI surface: an affected-tests job running the
     PR selection, plus one gated job per declared guard. The
-    jobs' runner denomination follows the tree's recorded
+    jobs' runner form follows the tree's recorded
     platform (issue #946), handed in by the emit path; a tree
     recording none generates the Linux form. The push trigger
     names the tree's default branch (issue #1010), discovered

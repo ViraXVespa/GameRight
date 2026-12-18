@@ -10,7 +10,7 @@ carries a `coupling.toml` declaration, the identical
 branch checkout — a partner that cannot advance is a printed note,
 never a failed pull.
 
-This repo's face, denominated in the pattern's four terms:
+This repo's face, stated in the pattern's four terms:
 
 - **Residence** — the DepthDriver checkout sits beside this one
   (a sibling clone of its own repo). GameRight consumes no
@@ -47,5 +47,5 @@ On hosts whose git is wrapped (the hub VM's agent shells force
 repo-local config keys), the hooks fire through the caller's
 lever — `git -c core.hooksPath=.githooks pull` — and partner
 resolution rides the declared sibling default. The pattern's
-home denominates this in full; on an ordinary clone the one-time
+home states this in full; on an ordinary clone the one-time
 config suffices as written.

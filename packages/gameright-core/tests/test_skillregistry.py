@@ -5,7 +5,7 @@ The load half was always enforced — ``load_store`` and
 the pack suites make a malformed header, an unbundled
 member, or an orphaned variant fail by construction.
 These pins cover what stood uncovered: every skill
-denominated into exactly one accounting class from the
+stated into exactly one accounting class from the
 tree's own declarations, and every standing version pin
 resolved against the store's declared versions, with
 the coverage printed as a census. The fixture classes
@@ -265,7 +265,7 @@ import unittest
 
 
 class PinTests(unittest.TestCase):
-    def test_a_listing_denomination_is_a_pin(self):
+    def test_a_listing_stated_form_is_a_pin(self):
         self.assertIn("epsilon (v2) — form: base form — unmodified", text)
 
     def test_an_ungathered_string_is_not_a_pin(self):

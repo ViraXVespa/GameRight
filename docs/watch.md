@@ -170,14 +170,14 @@ shape as the `reconcile` fallback.
 
 ## The landing queue: order, and whose a red is
 
-The watcher reconciles; it never denominated the order
+The watcher reconciles; it never stated the order
 landings are taken in, or whose a red is. The queue is its
 ordering half (`gameright watch queue`): from saved reads —
 one check-runs read per registered PR in a `--reads`
 directory (the Actions form's names: `pr-<N>-check-runs.json`,
 a saved PR read beside it as `pr-<N>-read.json`) and the
 base branch's own check-runs read at `--main-read` — it
-denominates, over the repo's registered PRs:
+states, over the repo's registered PRs:
 
 - **The order.** Landings that stand ready (settled green,
   mergeable clean) are taken one at a time in registration

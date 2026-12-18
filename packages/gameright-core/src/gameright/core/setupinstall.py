@@ -1,11 +1,11 @@
 """``gameright setup install-check``: the install route's read-back.
 
-The documented install route denominated ``pip install
+The documented install route stated ``pip install
 gameright`` — and a plain name install against an already
 installed older GameRight reports the requirement already
 satisfied and changes nothing (issue #782; the witness was a
 worker session that sat on 0.2.1 believing it had upgraded,
-and read every later denomination off the old version). The
+and read every later stated form off the old version). The
 route's commands now carry the upgrade semantics
 (``pip install --upgrade ...``); this command is the route's
 other half, the read-back the machinery owns: after an
@@ -15,14 +15,14 @@ plain words at install time — naming the installed and the
 expected version and the upgrade command that remedies it —
 instead of surfacing later as a gate that cannot pass.
 
-The expected version, in the order the route denominates it:
-an explicit ``--expect`` (the route's own denomination);
+The expected version, in the order the route states it:
+an explicit ``--expect`` (the route's own stated form);
 else the version a GameRight checkout at ``--root`` carries in
 its core ``__init__`` (the from-a-checkout route's tree,
 read as text, never imported); else the latest published
 ``gameright-core`` on PyPI, read through
 :mod:`gameright.core.statustool`'s seam — the suite publishes
-in lockstep on one unified line, so one figure denominates
+in lockstep on one unified line, so one figure states
 every distribution. When no source answers, the verdict is
 INFO: the installed versions are named and the distance is
 stated as unknown, never a fabricated pass (the status
@@ -30,7 +30,7 @@ packet's tool section keeps the same discipline). When no
 source answers because the network is unreachable, the
 verdict names the offline posture as the cause (issue
 #948; reachability.py is the posture's home) — the "no
-source" denomination stands, with the one shared condition
+source" stated form stands, with the one shared condition
 stated over it.
 
 Partial installs are the supported shape, so a distribution
@@ -99,7 +99,7 @@ def _published_latest() -> str | None:
 def expected_version(
     root: Path, expect: str | None
 ) -> tuple[str | None, str]:
-    """(expected version, its source's denomination): the
+    """(expected version, its source's stated form): the
     route's own --expect first, then the checkout's, then
     the published line's; (None, ...) when none answers."""
     if expect:
@@ -161,7 +161,7 @@ def judge(installed: dict[str, str | None], expected: str | None) -> Found:
             lines.append(
                 f"{dist}: installed {version}, which this check "
                 f"cannot order against the expected {expected} — "
-                "the install does not denominate a version the "
+                "the install does not state a version the "
                 "route can judge."
             )
             behind.append(dist)
@@ -213,7 +213,7 @@ def build_install_check(root: Path, expect: str | None = None) -> Found:
         # is unreachable (issue #948): the verdict names the
         # posture as the shared cause, in the shared words,
         # instead of leaving "no source" to read as a local
-        # absence. The denomination itself stands untouched
+        # absence. The stated form itself stands untouched
         # — the posture is the cause stated over it.
         found.fields["posture"] = reachability.OFFLINE
         found.lines.append(

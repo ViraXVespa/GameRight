@@ -118,7 +118,7 @@ surfaces carry pointers to this page.
   bundled run-a-census skill (issue #753): the census
   act's filings take that shape here, one item per
   verified finding with its evidence, while the
-  denomination the filings rest on — member read whole
+  stated form the filings rest on — member read whole
   against the operation it governs, absence proved
   rather than inferred — is the judgement the skill
   itself carries.

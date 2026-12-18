@@ -1,17 +1,17 @@
-"""The proxy handler: every denominated MCP tool routes here.
+"""The proxy handler: every stated MCP tool routes here.
 
-A denominated command's handler is this one function (issue #998).
-The registry denominated the tool at declaration time; the call
+A stated command's handler is this one function (issue #998).
+The registry stated the tool at declaration time; the call
 routes to the declared server and returns under the surface's own
 contract — the tool's text as the body, the run's RESULT line as
 the sign-off, the output store behind the budget — exactly as a
 native command's answer stands. The call first reads the server's
-live tool list and judges the denominated tool against it: a
+live tool list and judges the stated tool against it: a
 provider that cannot be reached, a tool the server no longer
 serves, a schema changed since declaration — each refuses in its
 named state, and a drifted call is never dispatched. There is no
 route for an undeclared server: a command this handler serves
-without one refuses by name, because the registry denominates
+without one refuses by name, because the registry states
 nothing it routes to.
 """
 from __future__ import annotations
@@ -22,7 +22,7 @@ from .registry import Context
 
 def _arguments(route: mcpdecl.Route, args: object) -> dict:
     """The call's JSON arguments, from the parsed surface arguments:
-    keyed by the schema's own property names (the denominated
+    keyed by the schema's own property names (the stated
     arguments carry them), flags always present as booleans,
     absent options omitted."""
     values: dict = {}
@@ -36,13 +36,13 @@ def _arguments(route: mcpdecl.Route, args: object) -> dict:
 
 
 def call(ctx: Context) -> tuple[str, dict]:
-    """Serve one denominated tool call through its declared provider."""
+    """Serve one stated tool call through its declared provider."""
     out = ctx.out
     route = mcpdecl.routes_for(ctx.registry).get(ctx.command.id)
     if route is None:
         out.line(
             f"{ctx.command.id}: no declared MCP provider serves this "
-            "command — the registry denominates no route for it, and a "
+            "command — the registry states no route for it, and a "
             "server is served only where a toolset declares it. Nothing "
             "was called."
         )

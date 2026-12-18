@@ -16,7 +16,7 @@ bump on an unpinned skill was a discovery, not a read.
 
 This module is the check. It enumerates the store (the
 load machinery's own read — nothing here re-parses a
-skill file) and denominates every skill into exactly
+skill file) and states every skill into exactly
 one accounting class, derived from the tree's own
 declarations:
 
@@ -123,7 +123,7 @@ def corpus_states(text: str) -> dict[str, str]:
 
 
 def _doc_names(text: str, names: list[str]) -> set[str]:
-    """The names a doc denominates, matched on name boundaries.
+    """The names a doc states, matched on name boundaries.
 
     A skill's name is a hyphenated token; it stands in the
     doc only where it is not part of a longer token, so a
@@ -145,7 +145,7 @@ def check_registration(
     doc_text: str,
     pins: list[Pin],
 ) -> RegistrationReport:
-    """The registration verdict over one store, denominated.
+    """The registration verdict over one store, stated.
 
     Returns the census lines (always rendered, pass or
     fail) and the failure lines (empty when the store

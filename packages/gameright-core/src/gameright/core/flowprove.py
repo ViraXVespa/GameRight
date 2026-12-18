@@ -91,7 +91,7 @@ session to await — and a prove attempt in a run's record
 is terminal, as its neighbours' are: the one second
 attempt is the corrective edit's rerun (#611), admitted
 only when the sealed re-entered implement stands in the
-record, and denominated attempt 2 with its own verdicts
+record, and stated attempt 2 with its own verdicts
 artefact (`verdicts.2.md`) beside attempt 1's. A disabled prove is
 recorded as skipped with its why, and the finish reads
 unproved on its face: a pipeline that ends at implement
@@ -607,7 +607,7 @@ def _finish(
     run's prove verdict — PASS, FAIL (with its classes),
     or UNPROVED. A rerun (attempt 2, the corrective
     edit's) seals its own artefact beside attempt 1's and
-    carries the reentry denomination: the attempt-1
+    carries the reentry stated form: the attempt-1
     verdicts artefact it answers. ``detail_suffix`` and
     ``extra_fields`` are the composition seams: a binding
     whose verdict composes halves (the interim binding's

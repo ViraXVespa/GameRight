@@ -1,10 +1,10 @@
 """The sustained-condition primitive (issue #1045): the
-episode arithmetic proven over denominated samples and times —
+episode arithmetic proven over stated samples and times —
 no standing watch, no wall clock. The two type instances on
 the issue's face (a tenancy condition held five minutes; a
 clear sustained across two polls ten minutes apart) are the
 shape's proof cases; the specimens below judge the primitive
-by them and by its own denomination.
+by them and by its own stated form.
 """
 
 from __future__ import annotations
@@ -114,7 +114,7 @@ class PayloadTests(unittest.TestCase):
         self.assertEqual(firing.record_dict()["evidence"], deciding)
 
     def test_a_lost_latch_record_reopens_episodes(self):
-        # Stated in the denomination, not hidden: with no record,
+        # Stated in the stated form, not hidden: with no record,
         # a standing condition starts a fresh episode.
         observations, _state = run([standing(T0), standing(T0 + 300)])
         self.assertEqual(observations[-1].action, "fired")

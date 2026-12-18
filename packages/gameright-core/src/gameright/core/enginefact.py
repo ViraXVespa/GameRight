@@ -2,9 +2,9 @@
 as data.
 
 The scenario census (#945) found the portable path fully
-denominated — docs/non-godot.md, the non-godot route, the
+stated — docs/non-godot.md, the non-godot route, the
 Godot toolsets as separate distributions — and exactly one
-thing undenominated: the scenario system took no engine
+thing unstated: the scenario system took no engine
 input, the starter's game-setup path presumed Godot, and
 no surface stated which engine it assumed. Engine
 detection was by tree content alone, scattered as
@@ -18,12 +18,12 @@ the same machine-kept form as the platform fact
 
 The fact lives in ``SETUP_NOTES.md`` as a machine-kept
 block between the ``gameright-engine`` markers. The
-denominated values are ``godot``, ``other`` and ``none``:
+stated values are ``godot``, ``other`` and ``none``:
 
 - ``godot`` — the tree is a Godot project.
 - ``other`` — the tree serves an engine that is not
   Godot (Unity, Unreal, a custom engine). Declaration
-  only: no tree content denominates it, so detection
+  only: no tree content states it, so detection
   never produces it.
 - ``none`` — the tree serves no engine (a tool, a
   library, a docs project).
@@ -45,7 +45,7 @@ a tree with no engine block behaves exactly as it did
 before the record existed, and a surface whose behaviour
 differs by engine can say which engine it took, and
 whether the tree declared it or the surface detected it.
-A block naming no denominated value is a problem in
+A block naming no stated value is a problem in
 plain words, never a silent default: the record is the
 tools' data, and no reader reads past it.
 """
@@ -62,14 +62,14 @@ GODOT = "godot"
 OTHER = "other"
 NONE = "none"
 
-#: The engines the product denominates. ``other`` stands
+#: The engines the product states. ``other`` stands
 #: only when declared — detection produces ``godot`` or
 #: ``none`` and nothing else.
 ENGINES = (GODOT, OTHER, NONE)
 
 
 def detect_engine(root: Path) -> str:
-    """The engine tree content denominates: ``godot``
+    """The engine tree content states: ``godot``
     when a ``project.godot`` stands at the root, ``none``
     when none does — the read every surface made for
     itself before the fact existed, in one place."""
@@ -78,13 +78,13 @@ def detect_engine(root: Path) -> str:
 
 def unknown_problem(value: str, *, flag: bool) -> str:
     """The plain-words refusal for an engine value that
-    names no denominated engine — the starter's --engine
+    names no stated engine — the starter's --engine
     and a recorded block the tools cannot read share the
     words."""
     known = ", ".join(ENGINES)
     if flag:
         return (
-            f"--engine {value!r} is not a denominated engine. "
+            f"--engine {value!r} is not a stated engine. "
             f"The engines are: {known} — godot (the tree is a "
             "Godot project), other (the tree serves an engine "
             "that is not Godot), and none (the tree serves no "
@@ -93,7 +93,7 @@ def unknown_problem(value: str, *, flag: bool) -> str:
         )
     return (
         f"{NOTES_REL} records engine {value!r}, which is "
-        f"not a denominated engine (the engines are: {known}). "
+        f"not a stated engine (the engines are: {known}). "
         "The record is the tools' data, so nothing is read "
         "past it: fix the gameright-engine block by hand, "
         "or re-run `gameright setup starter --engine "
@@ -112,7 +112,7 @@ def parse_engine(text: str) -> str | None:
     """The recorded engine name in a SETUP_NOTES text, or
     None when the file carries no engine block. The raw
     value comes back unvalidated: a block naming no
-    denominated engine is the callers' plain-words
+    stated engine is the callers' plain-words
     refusal, not a silent None."""
     if MARK_START not in text or MARK_END not in text:
         return None
@@ -172,7 +172,7 @@ def recorded_engine(root: Path) -> tuple[str | None, str | None]:
     """(engine, problem) for a tree: the engine its
     SETUP_NOTES records. (None, None) is a tree with no
     block — no declared engine, the detection's ground.
-    A block naming no denominated engine is a problem in
+    A block naming no stated engine is a problem in
     plain words, never a silent default."""
     notes = root / NOTES_REL
     if not notes.is_file():
@@ -189,7 +189,7 @@ def tree_engine(root: Path) -> tuple[str, bool, str | None]:
     """(engine, declared, problem): the engine a surface
     takes for a tree — the recorded fact when one stands
     (declared True), the tree-content detection when none
-    does (declared False). A block naming no denominated
+    does (declared False). A block naming no stated
     engine is a problem, and no engine comes back with
     it: the caller refuses in the problem's words rather
     than reading past the record."""

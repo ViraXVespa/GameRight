@@ -108,7 +108,7 @@ def derive_packages(tree: Path) -> tuple[list[str] | None, list[str]]:
     paths to install — the root project first, then the
     distributions its pins name, in pin order — or None where
     no derivation stands, with notes holding the plain line
-    that says why. The tree denominates its distributions
+    that says why. The tree states its distributions
     twice over: the pyprojects that carry them (the root's and
     each packages/*/'s — a name-to-path map) and the root
     project's dependency pins (the set an install of the root
@@ -118,7 +118,7 @@ def derive_packages(tree: Path) -> tuple[list[str] | None, list[str]]:
     enters or leaves the list with no hand carried anywhere.
     A dependency the tree does not carry is a third party's —
     the index resolves it, and it is no part of the list. A
-    tree with no root project denominates no pin set; there
+    tree with no root project states no pin set; there
     the declared paths are the whole of its declaration, and
     the derivation is all of them.
     """

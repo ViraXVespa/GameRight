@@ -136,27 +136,27 @@ for the derivation pass rather than failing an offline run or
 silently passing it. A partial read is no read: one unreadable
 cited issue degrades the whole derivation.
 
-**A denominated state stands ahead of the board** (#757): a
+**A stated state stands ahead of the board** (#757): a
 cited item whose work runs ahead of its issues' derived state
 — a programme mid-flight whose single issue closes only at
-the end — carries ``ahead:``, the denomination: the evidence
+the end — carries ``ahead:``, the stated evidence: the evidence
 its stored status rests on, named on the item. When a
-denominated item's stored status stands ahead of the state
+stated item's stored status stands ahead of the state
 its issues derive (further along planned → in-progress →
 pending-verification → done), derivation honors the stored
 status as the item's state: the surfaces publish it, the
-render and the check name the item with its denomination,
+render and the check name the item with its stated evidence,
 and the disagreement report carries it as its own class —
 standing, named, not a defect — apart from the board-moved
 divergence the sync bridge remedies. ``done`` is the board's
-word alone: a denomination never makes an item done over an
+word alone: a stated evidence never makes an item done over an
 open cited issue (an open issue under a done item stays the
 conflict the sync action names for a human), and a stored
 status the board has caught up with or passed is derived as
-usual — the mark denominates a standing lead, nothing more.
-``check`` fails an ``ahead:`` mark with no denomination
+usual — the mark states a standing lead, nothing more.
+``check`` fails an ``ahead:`` mark with no stated evidence
 text, and one on an item citing no issue: the mark
-denominates a state ahead of a derivation, and an item with
+states a state ahead of a derivation, and an item with
 no citation has no derivation to stand ahead of.
 
 **A rendered surface behind the source is not a defect**
@@ -392,10 +392,10 @@ _SCAFFOLD_HEAD = """\
 # `manual:` — the reason its state is kept by hand — and `check`
 # fails an item with neither. A cited item whose stored status
 # stands ahead of the state its issues derive may carry
-# `ahead:` — the denomination, the evidence the ahead state
+# `ahead:` — the stated evidence, the evidence the ahead state
 # rests on; derivation then honors the stored status as the
-# item's state and names the denomination on its output.
-# `done` is the board's word alone: no denomination makes an
+# item's state and names the stated evidence on its output.
+# `done` is the board's word alone: no stated evidence makes an
 # item done over an open cited issue.
 #
 # A group's state is DERIVED from its items, never written here:
@@ -1175,8 +1175,8 @@ def citation_problems(rm: Roadmap) -> list[str]:
     `issue:` field and "also cites" prose clauses (#268) — and a
     citation-shaped clause it cannot consume is itself a problem:
     derivation must never read part of a citation as the whole.
-    The `ahead:` denomination (#757) is judged here too: a mark
-    with no denomination text, and a mark on an item citing no
+    The `ahead:` stated evidence (#757) is judged here too: a mark
+    with no stated evidence text, and a mark on an item citing no
     issue, both leave the item's state without the source the
     mark claims to be."""
     out: list[str] = []
@@ -1185,14 +1185,14 @@ def citation_problems(rm: Roadmap) -> list[str]:
         out += prose_citation_problems(it)
         if "ahead" in it.fields and not it.ahead.strip():
             out.append(
-                f"{where} is marked `ahead:` with no denomination "
+                f"{where} is marked `ahead:` with no stated evidence "
                 "— the marker must state the evidence the item's "
                 "ahead state rests on"
             )
         elif it.ahead and not it.cited_issues:
             out.append(
                 f"{where} is marked `ahead:` but cites no issue "
-                "— the mark denominates a state ahead of the "
+                "— the mark states a state ahead of the "
                 "board's derivation over the item's cited "
                 "issues, and an item citing none has no "
                 "derivation to stand ahead of: cite the "
@@ -3200,8 +3200,8 @@ def _stored_divergence(
 def _derived_divergence(
     d: Derivation | None, stored_rm: Roadmap | None
 ) -> list[tuple[str, str, str, str]]:
-    """The denominated ledger (#757): (item id, stored status,
-    the board's derived status, the denomination's text) for
+    """The stated ledger (#757): (item id, stored status,
+    the board's derived status, the stated evidence) for
     every item standing ahead of the board on its `ahead:`
     mark. The companion to `_stored_divergence`, and kept
     apart from it everywhere the two are reported: that
@@ -3223,12 +3223,12 @@ def _derived_divergence(
 def _derived_lines(
     entries: list[tuple[str, str, str, str]],
 ) -> list[str]:
-    """One report line per denominated item: both states and
-    the denomination's own text, so the evidence the state
+    """One report line per stated item: both states and
+    the stated evidence itself, so what the state
     rests on is printed wherever the class is named."""
     return [
         f"- item {iid}: stored '{old}' stands ahead of the "
-        f"board's derived '{new}' on its denomination: {text}"
+        f"board's derived '{new}' on its stated evidence: {text}"
         for iid, old, new, text in entries
     ]
 
@@ -3256,8 +3256,8 @@ def _do_render(
     source both judges read stores the states the surfaces
     carry. Without the flag the source is never written —
     derivation stays computed at generation, and the warning
-    is the whole intervention. A denominated state (#757) is
-    named apart, with its denomination's text: the render
+    is the whole intervention. A stated state (#757) is
+    named apart, with its stated evidence: the render
     publishes the item's stored status by design, and no
     sync — flagged or not — moves a stored status for it."""
     readme_path, readme = _readme(root)
@@ -3361,9 +3361,9 @@ def _do_render(
                 "--sync-stored had nothing to bring along: "
                 "every cited item's stored status already "
                 "agrees with the board, or stands ahead of "
-                "it on its `ahead:` denomination — a "
-                "denominated state is not synced, it stands "
-                "on its mark (the denominated item(s) are "
+                "it on its `ahead:` stated evidence — a "
+                "stated state is not synced, it stands "
+                "on its mark (the stated item(s) are "
                 "listed below)"
             )
         else:
@@ -3396,10 +3396,10 @@ def _do_render(
     if derived:
         lines.append(
             f"this render carries {len(derived)} "
-            "denominated state(s) standing ahead of the "
+            "stated state(s) standing ahead of the "
             "board: the surfaces publish each item's stored "
             "status, which stands on the evidence its "
-            "`ahead:` mark names — a denominated state is "
+            "`ahead:` mark names — a stated state is "
             "not a divergence to sync, and no stored status "
             "moves for it:"
         )
@@ -3550,8 +3550,8 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
     the derivation ran (#563), per `_regen_note` — the
     surfaces are derived content, and their freshness is the
     landing regeneration's office, not this change's defect.
-    A denominated state (#757) is named with its
-    denomination, never judged: it is standing by design on
+    A stated state (#757) is named with its
+    stated evidence, never judged: it is standing by design on
     both judges' bases, since the board-blind judge reads
     the same stored status the derivation honors. The
     derivation pass's degradation discipline is
@@ -3638,8 +3638,8 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
     derived = _derived_divergence(d, rm)
     if derived:
         lines.append(
-            f"{len(derived)} denominated state(s) stand "
-            "ahead of the board on their denomination "
+            f"{len(derived)} stated state(s) stand "
+            "ahead of the board on their stated evidence "
             "(standing, named, not a defect):"
         )
         lines += _derived_lines(derived)
@@ -3998,13 +3998,13 @@ _STATUS_RANK = {
 
 def _derived(it: Item, board: str) -> bool:
     """Whether a cited item's stored status stands ahead of
-    the board's derivation on its `ahead:` denomination
+    the board's derivation on its `ahead:` stated evidence
     (#757): the item carries the mark with its evidence, the
     stored status sits further along the lifecycle than the
     state its issues derive, and the stored status is not
     `done` — done is the board's word alone, so a stored
-    done over an open cited issue is never a denomination's
-    to settle (it stays the divergence, and the conflict
+    done over an open cited issue is never settled by the
+    stated evidence (it stays the divergence, and the conflict
     the sync action names)."""
     if not it.ahead.strip() or it.status == "done":
         return False
@@ -4209,9 +4209,9 @@ class Derivation:
     (derived when live, the source itself when not), whether the
     board was read, the degradation reason when it was not, and
     the items whose derived state differs from the stored one.
-    `denominated` is the #757 class: (item id, the board's
+    `stated` is the #757 class: (item id, the board's
     derived status) for every item whose stored status stands
-    ahead of that derivation on its `ahead:` denomination —
+    ahead of that derivation on its `ahead:` stated evidence —
     those items render at their stored status, and they are
     named apart from `changed` wherever the two classes are
     reported, because their divergence is standing and named,
@@ -4419,11 +4419,11 @@ def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
         board = _derived_status(
             [states[num] for num in it.cited_issues]
         )
-        # A denominated item (#757) renders at its stored
+        # A stated item (#757) renders at its stored
         # status, so the label layer reads the state the
         # surfaces will carry, not the derivation it stands
         # ahead of; the board's done still outranks every
-        # label, and a denomination never presents done.
+        # label, and a stated evidence never presents done.
         honored = _derived(it, board)
         labels[it.id] = roadmap_labels.item_labels(
             [records[num]["labels"] for num in it.cited_issues],
@@ -4479,7 +4479,7 @@ def _derivation_line(d: Derivation, cited: int) -> str | None:
             parts.append(
                 f"{len(d.derived)} item(s) stand ahead of the "
                 f"board's derivation on their `ahead:` "
-                f"denomination ({ids}) — their stored status is "
+                f"stated evidence ({ids}) — their stored status is "
                 "the state the surfaces carry"
             )
         if parts:

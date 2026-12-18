@@ -50,7 +50,7 @@ DOORS: a seat submits its heavy jobs under its door
 across doors, under the cap — a door's jobs, submitted
 together, run together in the order submitted. No
 door-fairness reordering exists in this form; if one is
-ever wanted it gets denominated and built as exactly that.
+ever wanted it gets stated and built as exactly that.
 
 THE SETTING: the discipline is a toggleable setting in the
 settings file in the home — {"enforcement": "on"|"off",
@@ -66,9 +66,9 @@ both positions — a toggled-off queue is visible in every
 read, never a silent absence of the discipline. A settings
 file that exists but cannot be read, or carries insane
 values, reads UNKNOWN and refuses submits: an unreadable
-denomination is never silently replaced by the defaults.
+stated form is never silently replaced by the defaults.
 
-PLATFORM SEAMS, denominated: a job's command is one string
+PLATFORM SEAMS, stated: a job's command is one string
 run under the platform's shell — POSIX `/bin/bash -c`;
 Windows PowerShell (`powershell -NoProfile -Command`).
 State mutations hold one lock — fcntl.flock on POSIX,
@@ -142,7 +142,7 @@ def configure_home(home):
 
 
 def resolve_home(explicit=None):
-    """The queue home, in the denomination's order: an
+    """The queue home, in the stated form's order: an
     explicit --home, the environment, the consumer's own
     default under their home directory."""
     if explicit:
@@ -250,12 +250,12 @@ def all_jobs():
 
 
 # ---------------------------------------------------------------------------
-# the settings file — the discipline's denomination.
+# the settings file — the discipline's stated form.
 # ---------------------------------------------------------------------------
 
 
 def read_settings():
-    """(settings, source): source names where the denomination
+    """(settings, source): source names where the stated form
     stands. (None, error) when a settings file exists but cannot be
     read or carries insane values — UNKNOWN, never the defaults."""
     if not SETTINGS_FILE.exists():
@@ -287,7 +287,7 @@ def write_settings(settings):
 # recycled pid is never mistaken for a standing process.
 # The stamp: /proc start time on Linux, the creation time
 # on Windows; a platform offering neither read gets
-# existence-only liveness (its weaker form, denominated in
+# existence-only liveness (its weaker form, stated in
 # the docstring).
 # ---------------------------------------------------------------------------
 
@@ -647,7 +647,7 @@ def settings_cmd(args):
     settings, source = read_settings()
     if settings is None:
         die(f"settings UNKNOWN ({source}); refusing to write over a "
-            "denomination that cannot be read")
+            "stated form that cannot be read")
     changed = False
     if args.enforcement is not None:
         settings["enforcement"] = args.enforcement

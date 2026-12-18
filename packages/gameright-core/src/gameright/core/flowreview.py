@@ -17,7 +17,7 @@ design/routes.yaml:
   distance: the profile whose vector differs from the
   builder's on the most axes, declaration order breaking a
   tie — the farthest seat is the opposite seat;
-- the choice and its reason are denominated on the flow
+- the choice and its reason are stated on the flow
   record, in the record's ``reviews`` list — the run's one
   review act, standing beside its steps and its correction;
 - when the roster names no profile but the builder, no
@@ -114,7 +114,7 @@ def _route_word(profile: Profile) -> str:
 
 
 def _seat_record(profile: Profile) -> dict:
-    """A seat's denominated form for the record: the
+    """A seat's stated form for the record: the
     profile, the route it rides (None when the profile
     declares its own vector), and the vector itself."""
     return {
@@ -252,7 +252,7 @@ def _review_of(record: dict) -> dict | None:
 def _seat_lines(record: dict, entry: dict) -> list[str]:
     """The seat rendered: builder and reviewer beside their
     routes, the disposition and its reason — the same
-    denomination the record carries, in words."""
+    stated form the record carries, in words."""
     builder = entry["builder"]
     seat = entry["seat"]
     lines = [
@@ -539,7 +539,7 @@ def _seat_review(
     """Seat a run's review: the implement step's sealed
     diff must stand, the roster and the builder must be
     declared — then the seat is chosen by route distance
-    and denominated on the record."""
+    and stated on the record."""
     run_id = record["run"]
     implement = _standing_entry(record, "implement")
     if implement is None:
@@ -649,7 +649,7 @@ def _seat_review(
                 + ", ".join(p.name for p in profiles)
                 + "): the seat is chosen by the builder's "
                 "declared route, and an undeclared "
-                "builder's route cannot be denominated. "
+                "builder's route cannot be stated. "
                 "Name a declared profile, or declare the "
                 "builder under boot.profiles."
             ],

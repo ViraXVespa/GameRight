@@ -14,10 +14,10 @@ with gates of their own. It reads the same registry
 ``gates-check`` verifies, in the same grammar, through
 the same parser — one registry, two consultations.
 
-**The act is described in denominated terms.** The
+**The act is described in stated terms.** The
 caller states the act's scope terms (``--term``,
 repeatable) and may name the act itself (``--act``) for
-the record. A gate denominates its scope the same way,
+the record. A gate states its scope the same way,
 with an optional ``**Scope:**`` field on its registry
 entry: a comma-separated list of terms. Terms normalize
 identically on both sides — case-folded, whitespace
@@ -25,7 +25,7 @@ squeezed — and matching is **exact equality over the
 normalized terms**: no substring, no stemming, no
 synonyms. A gate that means wider coverage states more
 terms. An act stating no terms cannot be checked and
-the check refuses it: coverage denominated from nothing
+the check refuses it: coverage stated from nothing
 would be a vacuous clearance, the family's founding
 failure in a new coat.
 
@@ -35,7 +35,7 @@ meet the act's terms covers the act: the run fails,
 naming each covering gate with its release condition
 (its ``Releases on:`` field where the entry carries
 one, else its ``Gate:`` text). ``clear`` — no standing
-gate covers the act on the denominated terms and no
+gate covers the act on the stated terms and no
 residue stands: the dispatch proceeds. ``residue`` —
 no gate covers the act deterministically, but a
 candidate stands whose coverage the deterministic rule
@@ -45,10 +45,10 @@ nor a clearance. ``unverified`` — the registry could
 not be read, or parsed to no entries at all: never a
 pass, on the same principle as gates-check.
 
-**The residue is denominated, not hidden.** Scope-
+**The residue is stated, not hidden.** Scope-
 matching a novel act to a gate's prose is the judgment
 residue the determinism census named; this mechanism
-denominates where it sits instead of automating it
+states where it sits instead of automating it
 away. A standing gate is a residue candidate when:
 
 - it carries **no Scope field** (or one naming no
@@ -67,7 +67,7 @@ away. A standing gate is a residue candidate when:
   standing on no record does not clear an act.
 
 A gate whose Scope terms settle the question the other
-way — denominated scope, no term in common — is settled
+way — stated scope, no term in common — is settled
 out whatever its state: the deterministic half is
 allowed to finish. A RELEASED gate with its citation
 standing whose scope covers the act is named as a fact
@@ -116,13 +116,13 @@ def normalize_term(raw: str) -> str:
     """One scope term in its matched form: case-folded,
     whitespace squeezed and trimmed. Both sides of the
     match pass through here, so the comparison is over
-    denominated terms, not over typing."""
+    stated terms, not over typing."""
     return _WS_RE.sub(" ", str(raw)).strip().casefold()
 
 
 def scope_terms(entry: dict) -> list[str] | None:
-    """The gate's denominated scope terms, or None when
-    the entry denominates none — no Scope field, or a
+    """The gate's stated scope terms, or None when
+    the entry states none — no Scope field, or a
     field naming no terms. None is the residue signal:
     the gate's coverage is its prose."""
     raw = entry.get("scope")
@@ -176,7 +176,7 @@ def classify(entry: dict, terms: list[str]) -> dict:
     ``covers`` (it blocks), ``residue`` (a candidate for
     a person's call, with its reason), ``released``
     (a released gate over the act's ground — a fact,
-    not a block), or ``out`` (the denominated terms
+    not a block), or ``out`` (the stated terms
     settle it: not this act's gate)."""
     gate_scope = scope_terms(entry)
     covering = bool(
@@ -239,7 +239,7 @@ def classify(entry: dict, terms: list[str]) -> dict:
         return {
             "outcome": "residue",
             "reason": (
-                "it denominates no scope — no Scope field "
+                "it states no scope — no Scope field "
                 "naming terms — so its coverage is its prose "
                 "(held work: "
                 f"{_field_line(entry.get('held_work') or 'unnamed')}), "
@@ -412,7 +412,7 @@ def verdict_lines(verdict: dict, act: str = "") -> list[str]:
     elif verdict["state"] == "residue":
         lines.append(
             "Gate check: no standing gate covers the act "
-            "on the registry's denominated terms, and the "
+            "on the registry's stated terms, and the "
             f"{len(verdict['residue'])} candidate(s) above "
             "stand in the residue — the act is neither "
             "blocked nor cleared by this check; a person's "
@@ -422,7 +422,7 @@ def verdict_lines(verdict: dict, act: str = "") -> list[str]:
     else:
         lines.append(
             "Gate check: no standing gate covers the act "
-            "on the registry's denominated terms and no "
+            "on the registry's stated terms and no "
             "residue stands — the dispatch proceeds."
         )
     return lines
@@ -516,7 +516,7 @@ def gate_check(ctx) -> tuple[str, dict]:
             ctx,
             [
                 "Gate check: the act states no scope terms "
-                "(--term), so there is nothing denominated "
+                "(--term), so there is nothing stated "
                 "to read the registry against — an act that "
                 "names no terms cannot be checked, and this "
                 "check does not clear it.",

@@ -3,7 +3,7 @@ configuration, and the ``--pack`` half of ``gameright doc
 skills`` (issue #713; the declaration half is
 ``gameright.core.skillpacks``).
 
-Assembly denominates itself. An unmodified member's
+Assembly states itself. An unmodified member's
 assembled text is its resolved form's text, byte-identical.
 A modified member's differs in exactly two ways: one
 inserted header line (``Configuration: pack <name>
@@ -21,7 +21,7 @@ The handler's fields carry the load record per member —
 pack and pack version, the skill's name and base version,
 the form served, the modifications applied or
 "unmodified" — so the configuration state a benchmark row
-denominates is a product fact produced by the load, not a
+states is a product fact produced by the load, not a
 fixture's claim. The surface writes nothing, so every
 refusal lands before any write by construction.
 
@@ -32,14 +32,14 @@ substitutions) — the assembly and its load record are
 untouched; only the voice of the serving changes.
 
 Typed members (issue #1003) ride the same surface: the
-pack's list denominates every typed member — its type, its
+pack's list states every typed member — its type, its
 artefact's version, its configuration state — and a named
 print serves the member's declared artefact whole, the
 library form (a typed member's usable form is its
 placement, rendered by ``gameright.core.memberplace``,
 not a print). A member disabled whole by the pack's
 configuration does not load: it stands in the list
-denominated as disabled, and a named print of it refuses,
+stated as disabled, and a named print of it refuses,
 naming the configuration.
 """
 from __future__ import annotations
@@ -132,8 +132,8 @@ def assemble(
         else:
             out_steps.append(block + trailing)
     words = "; ".join(config_words(config))
-    denom = f"Configuration: pack {pack.name} v{pack.version} — {words}"
-    lines = head + [denom] + preamble
+    config_line = f"Configuration: pack {pack.name} v{pack.version} — {words}"
+    lines = head + [config_line] + preamble
     for block in out_steps:
         lines += block
     text = "\n".join(lines) + ("\n" if form.text.endswith("\n") else "")
@@ -168,7 +168,7 @@ def _typed_record_lines(
     pack: Pack, artefact: Artefact
 ) -> tuple[str, str]:
     """One typed member's load record as two printed lines:
-    the denomination, then the line its type denominates."""
+    the stated form, then the line its type states."""
     config = pack.configs.get(artefact.name)
     words = config_words(config)
     state = "configuration: " + "; ".join(words) if words else "unmodified"
@@ -189,7 +189,7 @@ def pack_skills(ctx, pack_name: str) -> tuple[str, dict]:
     """The ``--pack`` half of ``gameright doc skills``.
 
     With no skill name, list the pack's members with their
-    denominations; with one, print its assembled text whole.
+    stated forms; with one, print its assembled text whole.
     The result fields carry the load record either way.
     """
     route = str(getattr(ctx.args, "route", "") or "")

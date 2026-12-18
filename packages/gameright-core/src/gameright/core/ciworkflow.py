@@ -49,7 +49,7 @@ The workflow fires on pull requests, on pushes to the
 default branch, and on manual dispatch — one trigger
 discipline (issue #1010), superseding issue #334's
 job-guard form. The push trigger names the tree's default
-branch, discovered at generation and denominated in the
+branch, discovered at generation and stated in the
 generated header, so a push to any other branch draws no
 run at all: a pull request head draws exactly one run
 set, the pull-request one. (Issue #334's form admitted
@@ -1151,7 +1151,7 @@ SURFACE_TOOLSETS = {
 
 def surface_command(key: str) -> str:
     """The command a job surface's job runs, without its
-    tree arguments — the denomination the generation-time
+    tree arguments — the stated form the generation-time
     words name. The plain jobs carry theirs in _PLAIN_JOBS;
     the diff-driven jobs name theirs here."""
     if key in _PLAIN_JOBS:
@@ -1234,7 +1234,7 @@ def gated_surfaces(
 
 
 # The header lines the harness's own tree's workflow
-# carries: the form, denominated in place, on the coupled
+# carries: the form, stated in place, on the coupled
 # header's terms.
 HOME_HEADER = [
     "#",
@@ -1251,7 +1251,7 @@ HOME_HEADER = [
 ]
 
 # The header lines a coupled consumer's workflow carries:
-# the form, denominated in place, so the render names the
+# the form, stated in place, so the render names the
 # decisions it carries instead of reverting them silently.
 COUPLED_HEADER = [
     "#",
@@ -1376,7 +1376,7 @@ def render_workflow(
     affected-tests job, the one job that runs the tree's
     own suites. The platform is the tree's recorded platform
     (issue #946), handed in the same way: every job's runner
-    denomination follows it, and a tree recording none
+    stated form follows it, and a tree recording none
     generates the Linux form it generated before the fact
     existed. The default branch is the caller's discovery
     for the tree (issue #1010, cisetup's

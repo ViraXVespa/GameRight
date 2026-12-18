@@ -4,7 +4,7 @@ grammar fixtures and the verdict composition.
 The grammar fixtures are the recorded shapes: the
 two historical firings (PR #762's body sentence,
 standing verbatim on its record; PR #781's shape,
-denominated on its reopen comment — a closing
+stated on its reopen comment — a closing
 keyword beside the number inside a negation), a
 deliberate affirmative close, and the clean shapes
 the convention writes (a standalone Refs line,
@@ -14,7 +14,7 @@ a keyword standing inside a longer word). The
 composition fixtures judge verdicts through
 ``statusprverify.judge``: the scan is a named
 section of both verdicts, it flags and never
-blocks, and it denominates itself unrun over a
+blocks, and it states itself unrun over a
 read that carries no text. No test touches live
 GitHub.
 """
@@ -74,7 +74,7 @@ class GrammarTests(unittest.TestCase):
         )
 
     def test_the_second_historical_firing_flags(self):
-        # PR #781's shape, as denominated on its
+        # PR #781's shape, as stated on its
         # reopen comment: "does not close" beside
         # the issue's number.
         hits = statusprscan.scan_text(

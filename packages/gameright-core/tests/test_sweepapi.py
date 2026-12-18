@@ -155,7 +155,7 @@ class CredentialClassTests(unittest.TestCase):
     """The credential-shaped class through the handler
     (issue #999): off by default, and enabled only by the
     corpus's class line — its leads file under the
-    class's own denomination, masked, and edit nothing."""
+    class's own stated form, masked, and edit nothing."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

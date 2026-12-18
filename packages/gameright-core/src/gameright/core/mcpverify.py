@@ -5,7 +5,7 @@ The attach-and-verify check used to be a bundled skill
 ``server_info``'s answers, compared the served catalogue against
 the tree's generated one and proved dispatch with one read-class
 call — deterministic comparisons carried as agent prose, at token
-prices, every time. The Author's denomination (issue #583) named
+prices, every time. The Author's stated form (issue #583) named
 it a pinning dependent skill — tool-shaped work — and her verdict
 (issue #717) mechanized it: this command performs the comparisons
 itself and prints the lag verdict, and the skill retired on this

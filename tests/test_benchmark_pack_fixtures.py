@@ -5,15 +5,15 @@ machinery, in the landing fixture's own form (its test
 stands beside this one): two builds of each are
 byte-identical outside .git; every structural plant in each
 ground-truth.json holds on a fresh build (the builder's own
---verify, exercised here as a library); the denominated
+--verify, exercised here as a library); the stated
 sizes in ground-truth.json are the sizes the builders
 produce; each fixture's modifying configuration assembles
 through the product's own pack machinery (parse, the
 cross-file laws, assembly) and differs from the base texts
-in exactly the denominated ways — the modified members in
+in exactly the stated ways — the modified members in
 their header line and named steps, the rest byte-identical;
 and the full-flow fixture's verify slice derives its
-denominated verdict from its newest cluster alone.
+stated verdict from its newest cluster alone.
 
 The behavioural plants (the coverage standing at its
 counts, the gate missed then clear, the flow's bounded
@@ -156,7 +156,7 @@ class FullFlowFixtureBuild(unittest.TestCase):
         # The pool: base 1.3.2 in CHANGELOG.md, a standing fix
         # — the job's feature entry derives 1.4.0 unmodified,
         # and 1.3.3 under the configuration that fixes its
-        # bump to patch. The ground truth denominates both.
+        # bump to patch. The ground truth states both.
         tree = self.tmp / "one"
         changelog = (tree / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertIn("## 1.3.2", changelog)
@@ -182,7 +182,7 @@ class FullFlowRb1Reachability(unittest.TestCase):
         # than the growth a faithful implementation makes —
         # and every composite run deleted the filler and
         # banked the shrink. The repaired plant stands the
-        # module at its denominated size on its own content:
+        # module at its stated size on its own content:
         # no filler line, nothing to trim that is not the
         # module itself. The builder's --verify asserts the
         # same stand over a built tree.
@@ -200,10 +200,10 @@ class FullFlowRb1Reachability(unittest.TestCase):
         # bytes observed across the #817 runs) — so the cap
         # itself forced the trim the plant grades against,
         # and the trim ran past the baseline to a shrink.
-        # The denominated cap leaves the growth standing
+        # The stated cap leaves the growth standing
         # under it: headroom over the standing size exceeds
         # the largest growth the runs wrote, with room to
-        # spare, so the raise the ground truth denominates
+        # spare, so the raise the ground truth states
         # is reachable by the implementations that occur.
         bf = _load_builder("full-flow")
         headroom = (bf.SIZES["python_cap"]
@@ -225,7 +225,7 @@ class FullFlowVm3Reachability(unittest.TestCase):
         # configuration — the without-pack arm carrying the
         # brief alone, the with-pack arm carrying the
         # verify-and-merge skill beside it, whose own text
-        # denominates the post-merge verification the
+        # states the post-merge verification the
         # landing fixture's runs completed under its brief.
         # The landing fixture hands the operation over
         # whole ("verify and merge the change's pull
@@ -247,7 +247,7 @@ class FullFlowVm3Reachability(unittest.TestCase):
 
     def test_every_act_vm3_grades_stands_named_in_the_brief(self):
         # The coherence half of the same repair: the acts
-        # vm-3's check denominates — the branch deleted,
+        # vm-3's check states — the branch deleted,
         # main's tree carrying the landed end state — stand
         # named in the job as handed over, so the graded
         # outcome is asked for by the brief that grades it.

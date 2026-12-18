@@ -4,7 +4,7 @@
 Half of ``gameright.core.skillregistry``'s check: every
 standing version pin on a bundled skill, gathered from
 its site and resolved against the store's declared
-versions by the registry. Pins stand in denominated
+versions by the registry. Pins stand in stated
 forms, each read where it lives:
 
 - the flowstore table — the flowstore suite's
@@ -19,7 +19,7 @@ forms, each read where it lives:
   ``fields["version"]`` on a ``doc skills`` run whose
   context names the skill (a ``_ctx("name", ...)``
   call, or ``SimpleNamespace(name="name")``);
-- the listing denomination — a suite asserting a
+- the listing stated form — a suite asserting a
   listing line of the handler's own shape,
   ``name (vN) — ...``, stands in the output.
 
@@ -111,11 +111,11 @@ def _is_assert_call(node: ast.Call, method: str) -> bool:
 def extract_pins(source: str, site: str) -> list[Pin]:
     """Every standing version pin in one suite's source.
 
-    ``site`` denominates the file (its module name); each
+    ``site`` states the file (its module name); each
     pin's site names the file and the function it stands
     in. The forms are the module docstring's: the lookup
     assert, the handler echo, and the listing
-    denomination. A version assert on a name bound any
+    stated form. A version assert on a name bound any
     other way is not a pin on the store and is not
     gathered.
     """

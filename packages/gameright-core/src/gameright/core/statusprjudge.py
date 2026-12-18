@@ -310,7 +310,7 @@ def judge(checks_payload: object, pr_payload: object | None,
     reads are values, the verdict is derived, and no
     state stands that the reads do not carry."""
     # The PR read is lifted first so its head can
-    # denominate the check projection's attribution
+    # state the check projection's attribution
     # (issue #898); its problem is held, not reported,
     # until the check read's own problem — the older
     # refusal — has had its say, so the refusal order

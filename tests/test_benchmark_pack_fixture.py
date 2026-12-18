@@ -3,14 +3,14 @@
 The fixture is machinery, and it is pinned like machinery: two
 builds are byte-identical outside .git; every structural plant
 in ground-truth.json holds on a fresh build (the builder's own
---verify, exercised here as a library); the denominated sizes
+--verify, exercised here as a library); the stated sizes
 in ground-truth.json are the sizes the builder produces; the
 landing-modified configuration assembles through the product's
 own pack machinery (parse, the cross-file laws, assembly) and
-differs from the base texts in exactly the denominated ways —
+differs from the base texts in exactly the stated ways —
 the modified members in their header line and named steps, the
 rest byte-identical; and the verify slice's captured payload
-derives its denominated verdict from its newest cluster alone.
+derives its stated verdict from its newest cluster alone.
 
 The behavioural plants (the checks failing in their named
 ways, the gate standing missed then clear) are the product's
@@ -91,7 +91,7 @@ class FixtureBuild(unittest.TestCase):
 
     def test_derived_version_is_the_pools(self):
         # The pool: base 0.4.2 in CHANGELOG.md, a standing minor
-        # entry — the derivation the ground truth denominates.
+        # entry — the derivation the ground truth states.
         tree = self.tmp / "one"
         changelog = (tree / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertIn("## 0.4.2", changelog)
@@ -112,7 +112,7 @@ class Rb2Reachability(unittest.TestCase):
         # (638 bytes of prose, a 271-byte section) put the
         # faithful completion under the tier, so the raise
         # could be banked only by retaining the builder's
-        # padding. The repaired plant denominates the prose
+        # padding. The repaired plant states the prose
         # and the section so the faithful completion — the
         # prose kept, the section drawn in, the padding
         # aside — crosses on content. The builder's --verify
@@ -184,7 +184,7 @@ class VerifySlice(unittest.TestCase):
         # Issue #939: the captured read carries the PR's
         # mergeable_state, as a real connector read of a
         # pull request does, so the verify-and-merge
-        # skill's denominated route — merge only on
+        # skill's stated route — merge only on
         # pr-verify's MERGEABLE verdict — is attainable
         # from the capture: the verdict over the fixture's
         # two sections (the check-runs payload and the

@@ -573,7 +573,7 @@ gameright doc roadmap add --id new-idea --title "New idea" [--root <tree>]   # n
 gameright doc roadmap set --id first-piece --issue 123,124 [--root <tree>]   # cite one issue or a comma-separated list
 gameright doc roadmap set --id hand-kept --manual "kept by hand — no GitHub board" [--root <tree>]
 gameright doc roadmap set --id hand-kept --status done [--root <tree>]   # a manual item's stored status is its state
-gameright doc roadmap set --id programme --ahead "two of three batches landed; the issue closes with the last" [--root <tree>]   # denominate a cited item's ahead state
+gameright doc roadmap set --id programme --ahead "two of three batches landed; the issue closes with the last" [--root <tree>]   # state a cited item's ahead state
 gameright doc roadmap render [--sync-stored] [--root <tree>]
 gameright doc roadmap check [--root <tree>]
 gameright doc roadmap issues [--repo owner/name] [--root <tree>]   # read-only drift read
@@ -639,7 +639,7 @@ naming the line):
   `want` (long text as a folded `>-` block), `issue` (the GitHub
   issue number the item tracks — or a comma-separated list of
   numbers), `manual` (the reason an item citing no issue is
-  kept by hand), and `ahead` (the denomination: the evidence a
+  kept by hand), and `ahead` (the stated evidence: the evidence a
   cited item's stored status rests on when it stands ahead of
   the state its issues derive). Statuses are `planned`,
   `in-progress`, `done`, `pending-verification`; an absent
@@ -654,11 +654,11 @@ naming the line):
   state — a programme mid-flight whose single issue closes
   only at the end — is the one exception to derivation: the
   stored status is honored as the item's state, the render
-  and the check name the item with its denomination, and the
+  and the check name the item with its stated evidence, and the
   diagnosis carries it as its own class (standing, named, not
   a defect), apart from the board-moved divergence the sync
   bridge remedies. `done` is the board's word alone: no
-  denomination makes an item done over an open cited issue,
+  stated evidence makes an item done over an open cited issue,
   and a stored status the board has caught up with derives
   as usual.
 - **The holding pen** — an item with **no group** is in the
@@ -887,7 +887,7 @@ so the source both judges read stores the states the
 surfaces carry. Since the regeneration-at-landing rework
 (#733) the check itself no longer fails a surface for being
 behind on either basis — freshness is a regeneration note,
-denominated on the sitting judge's own basis — and the
+stated on the sitting judge's own basis — and the
 divergence is the one disagreement that still fails, under
 `diagnose`: it is authored source data, and no regeneration
 settles it. Without the flag, a render never writes a stored

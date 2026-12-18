@@ -5,11 +5,11 @@ The core pins: the base branch's standing judged
 from one read, attribution by run name, the one
 standing residuals item (carry, stand, clear, and
 the dedup of its transitions), each PR standing
-class, and the denominated order — registration
+class, and the stated order — registration
 order, one next, the rest provisional behind it.
 The door pins: the queue over saved reads in a
 directory, the verdict events it fires beside its
-denominations, the residuals item written into
+stated forms, the residuals item written into
 the watch state, and the refusals.
 
 No test touches live GitHub: the reads are saved

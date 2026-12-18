@@ -210,7 +210,7 @@ def _git(
     ``timeout`` explicitly — the changelog's and the packet's
     read-only probes keep their 30 seconds that way.
 
-    A tree whose scenario block denominates the source-control
+    A tree whose scenario block states the source-control
     posture ``none`` (issue #944) refuses here, on the same
     degrade-on-the-code contract: git plumbing under that
     posture degrades exactly as it does on an unversioned tree.

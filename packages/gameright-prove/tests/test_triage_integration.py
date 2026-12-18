@@ -4,7 +4,7 @@ baseline gone stale on a shrunk baselined file, and a doc
 reference to a retired command — speciated over the
 umbrella's own run, the way `gameright prove triage`
 composes it. (The second species was a hand-edited
-generated catalog until issue #732 denominated the
+generated catalog until issue #732 stated the
 surfaces' freshness as a regeneration note: a stale
 surface is no longer a failure for triage to speciate,
 so the catalogs species planted here is its remaining

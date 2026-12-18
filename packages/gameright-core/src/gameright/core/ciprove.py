@@ -157,7 +157,7 @@ def _fallback_script(platform: str | None = None) -> str:
     """The fallback's script, its venv invocation stated
     for the platform the job stands under (issue #1092):
     the venv's program directory comes from the recorded
-    platform's denomination (platformfact.venv_program_dir),
+    platform's stated form (platformfact.venv_program_dir),
     so the Windows form's script names ``Scripts`` — where
     a Windows venv lays its programs — and the Linux form
     (and a tree recording no platform) is the script as it

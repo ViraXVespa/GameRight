@@ -45,7 +45,7 @@ The act, in order:
             verdict the gate's lines are printed whole,
             no batch is written, and the run exits with
             the gate's code: a coverage failure is a
-            finding to denominate, not a text to compose.
+            finding to state, not a text to compose.
 
 ``--verify-only`` skips the append step: the pending
 file is gated exactly as it stands, which is the form in

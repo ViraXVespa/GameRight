@@ -2,7 +2,7 @@
 """The landing-procedure runner (issue #1039).
 
 Landing a PR — and, in its release form, cutting a
-release — is a denominated procedure: pr-verify reads in
+release — is a stated procedure: pr-verify reads in
 the settled-cluster form, merge on green, read-backs
 from the board; for a release, the tag on the merge
 commit, the Publish dispatch on main, the PyPI

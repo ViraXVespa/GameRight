@@ -10,8 +10,8 @@ source"; the board gauges read unmeasured, never guessed
 so a user on an unreachable network met a scatter of
 unrelated degradations with no statement that they share
 one cause. The census's disposition: adopt the
-denomination, not new machinery. This module is the
-denomination's home.
+stated form, not new machinery. This module is the
+stated form's home.
 
 One probe, taken once per process: an HTTPS read of
 PyPI's host — the host the packet's and the install
@@ -42,7 +42,7 @@ import urllib.request
 
 from . import __version__
 
-#: The host whose reachability denominates the posture:
+#: The host whose reachability states the posture:
 #: the published reads (the packet's tool section, setup
 #: install's expected-version chain) all read PyPI, and
 #: the board reads ride the same network out.

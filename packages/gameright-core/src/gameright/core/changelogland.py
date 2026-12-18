@@ -107,7 +107,7 @@ def plan_landing(
     two entries landing together chain off each other exactly as
     they will stand. Pure: names and labels only, no tree.
 
-    The mode denominates what a rename is: under the sequential
+    The mode states what a rename is: under the sequential
     mode a labelled entry's name is a claim, so a taken one is
     corrected; under the labelled mode (issue #761) the carried
     label is provisional — treated as unassigned — so the same

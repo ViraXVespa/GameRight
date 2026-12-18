@@ -1,13 +1,13 @@
 """Derivation: a declared server's live tool list becomes the record.
 
 The enumeration act reads a server's ``tools/list`` answer and
-denominates each entry (issue #998): the command name the remote
-name denominates to, the access class the server's own annotation
+states each entry (issue #998): the command name the remote
+name states to, the access class the server's own annotation
 earns, a fingerprint of the input schema, and the registry
 arguments the schema maps onto. A tool whose schema does not map
 is not half-served: it comes back as a :class:`Refused` carrying
 its plain reason, and the enumeration records the refusal beside
-the tools it denominated — accounted, never silent.
+the tools it stated — accounted, never silent.
 """
 from __future__ import annotations
 
@@ -32,8 +32,8 @@ def schema_fingerprint(schema: object) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
-def denominate_name(remote: str) -> str | None:
-    """The command name a remote tool name denominates to, or None
+def name_for(remote: str) -> str | None:
+    """The command name a remote tool name states to, or None
     when nothing nameable stands (``weather/get`` -> ``weather-get``)."""
     name = re.sub(r"[^a-z0-9]+", "-", remote.lower()).strip("-")
     return name or None
@@ -99,14 +99,14 @@ def _derive_args(schema: object) -> tuple[tuple[Arg, ...] | None, str | None]:
 
 
 def tool_from_live(raw_tool: dict) -> Tool | Refused:
-    """One live tools/list entry, denominated — or refused, with
+    """One live tools/list entry, stated — or refused, with
     its reason. The access class is the server's own word: its
     ``readOnlyHint`` annotation earns "read"; anything else is
     "write", the safe side of a read-only default."""
     remote = str(raw_tool.get("name", ""))
-    name = denominate_name(remote)
+    name = name_for(remote)
     if name is None:
-        return Refused(remote, "its name denominates to no command name")
+        return Refused(remote, "its name states to no command name")
     schema = raw_tool.get("inputSchema") or {}
     args, refusal = _derive_args(schema)
     if refusal is not None:
@@ -129,7 +129,7 @@ def tool_from_live(raw_tool: dict) -> Tool | Refused:
 
 
 def enumerated(provider: Provider, live_tools: list) -> Provider:
-    """The provider as a fresh enumeration denominates it: its
+    """The provider as a fresh enumeration states it: its
     tools and refusals replaced whole by the live list's reading."""
     tools: list[Tool] = []
     refused: list[Refused] = []

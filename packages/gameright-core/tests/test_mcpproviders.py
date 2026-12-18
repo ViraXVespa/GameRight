@@ -165,7 +165,7 @@ class EnumerateTests(unittest.TestCase):
         self.registry = core_registry()
         patched_sources(self, self.tree)
 
-    def test_enumerate_denominates_and_the_record_reparses(self):
+    def test_enumerate_states_and_the_record_reparses(self):
         status, fields, text = run_command(self.registry, "enumerate")
         self.assertEqual(status, "PASS", text)
         self.assertEqual(fields["tools"], 2)
@@ -183,7 +183,7 @@ class EnumerateTests(unittest.TestCase):
         )
         self.assertTrue(echo.schema_sha256)
 
-    def test_list_names_the_denominated_tools(self):
+    def test_list_names_the_stated_tools(self):
         run_command(self.registry, "enumerate")
         status, _fields, text = run_command(self.registry, "list")
         self.assertEqual(status, "INFO")

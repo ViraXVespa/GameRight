@@ -19,13 +19,13 @@ stands in exactly one of three classes under the posture —
   packet forces its own dry run), by the server door (``doc mcp``
   writes nothing itself — its calls re-enter dispatch and are
   governed call by call), or by the dispatch gate forcing the
-  denominated argument transform below (a writer's ``--dry-run``,
+  stated argument transform below (a writer's ``--dry-run``,
   a saver's cleared save argument, a checker's ``--check``).
 - **stand-down** — the surface acts and no read form stands: under
   the posture it stands down by name through
   ``found.read_only_stand_down``, in the posture's standing words.
 
-The acting classes are hand-denominated in ``CLASS`` below — the
+The acting classes are hand-stated in ``CLASS`` below — the
 table names only acting commands; a command absent from it is a
 read exactly when ACCESS says so, and *unclassified* otherwise.
 Unclassified is the safe direction, as it is for ACCESS: the gate
@@ -34,20 +34,20 @@ stands an unclassified surface down, and the completeness read in
 registry, so a new built-in command cannot ship unclassified —
 the same guard ACCESS carries, in the same shape.
 
-The wiring locus is denominated per entry. Most entries are the
+The wiring locus is stated per entry. Most entries are the
 gate's: ``judge.dispatch`` — the one handler-invocation layer both
 doors pass through — consults ``gate`` below before the handler
 runs. Entries marked ``handler`` are the surfaces #944 already
 wired (and ``setup starter``, wired by this build): the gate
 defers to the handler's own words. The starter's entry carries
-its denomination: its ``--classify`` and ``--check`` forms read,
+its stated form: its ``--classify`` and ``--check`` forms read,
 a run naming a posture state is the posture's own change act and
 proceeds, and any other lay-down stands down — the lift is the
 block edited by hand or the starter run that names it, never a
 lay-down that happens to pass.
 
 A gate read-form is judged, not trusted: the gate applies the
-denominated transform, then re-reads whether the call still
+stated transform, then re-reads whether the call still
 writes (``mcp.command_writes`` over the transformed arguments);
 a call the transform cannot bring to a read stands down instead
 (a ``shot textsize`` call in its capture form is the standing
@@ -55,7 +55,7 @@ specimen). The two classifications agree where they overlap by
 construction — reads are ACCESS's own set, and a call ACCESS
 rules writing is never let through as a plain read — and the
 agreement is pinned as a check in the same test file, over
-denominated specimen arguments for every argument-decided
+stated specimen arguments for every argument-decided
 command.
 """
 from __future__ import annotations
@@ -76,7 +76,7 @@ DEFERRED = "deferred"
 
 @dataclass(frozen=True)
 class Entry:
-    """One acting command's denomination under the posture.
+    """One acting command's stated form under the posture.
 
     ``force`` is the read-form transform as (argument, value)
     pairs the gate sets on the parsed arguments — the values are
@@ -114,7 +114,7 @@ _SAVE_FORM = "the check, without the baseline save"
 _DRY_FORM = "a dry run"
 _ACTION_DRY_FORM = "a dry run of the named action"
 
-#: The acting commands' denominations. Reads are not here: they
+#: The acting commands' stated forms. Reads are not here: they
 #: are mcp.ACCESS's "read" set, read mechanically (see the module
 #: docstring). Grouped and commented as ACCESS is.
 CLASS: dict[str, Entry] = {
@@ -386,7 +386,7 @@ def entry_for(command_id: str) -> Entry | None:
 def missing_classifications(registry) -> list[str]:
     """The registry's commands no class covers — the
     completeness read's findings. A command is covered when
-    the table denominates it or ACCESS rules it a read."""
+    the table states it or ACCESS rules it a read."""
     return [
         command.id
         for command in registry.commands()

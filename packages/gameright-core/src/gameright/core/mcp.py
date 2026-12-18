@@ -755,7 +755,7 @@ class Server:
                 ],
                 "isError": True,
             }
-        # A denominated MCP tool (issue #998) carries its access
+        # A stated MCP tool (issue #998) carries its access
         # class in its record — the server's own readOnlyHint at
         # enumeration, else write — and that record governs its
         # posture here, as the ACCESS table governs native commands.

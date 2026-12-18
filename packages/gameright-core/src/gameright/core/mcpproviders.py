@@ -6,15 +6,15 @@ Three acts over the declarations the installed toolsets bundle
 
 - ``list`` (the default) prints every declared provider — its
   owner, transport and endpoint, the group its tools serve — with
-  its denominated tools and its recorded refusals. A provider no
-  enumeration has denominated yet is named as standing owed.
+  its stated tools and its recorded refusals. A provider no
+  enumeration has stated yet is named as standing owed.
 - ``enumerate`` is the declaration act: it speaks the MCP
   handshake to each declared server and rewrites that provider's
   machine-kept span in its declaration file with what the server
   declares. It writes, and it is the only act here that does.
 - ``check`` re-reads each declared server's live tool list
   against the record and names every difference — served but not
-  denominated, denominated but no longer served, a schema
+  stated, stated but no longer served, a schema
   changed, a provider unreachable or never enumerated. It writes
   nothing.
 
@@ -64,7 +64,7 @@ def _list(providers: list[mcpdecl.Provider], out) -> tuple[str, dict]:
             out.line(
                 "  declared, not yet enumerated — no tools are served "
                 "for it until `gameright doc mcp-providers enumerate` "
-                "denominates them"
+                "states them"
             )
         for tool in provider.tools:
             tools += 1
@@ -124,22 +124,22 @@ def _drift_lines(
     live_by_name = {
         str(t.get("name", "")): t for t in live if isinstance(t, dict)
     }
-    denominated = {t.remote_name: t for t in provider.tools}
+    stated = {t.remote_name: t for t in provider.tools}
     lines = []
-    for remote in sorted(set(live_by_name) - set(denominated)):
+    for remote in sorted(set(live_by_name) - set(stated)):
         lines.append(
             f"{provider.name}: the server serves {remote!r}, which the "
-            "record does not denominate — `enumerate` re-declares it"
+            "record does not state — `enumerate` re-declares it"
         )
-    for remote in sorted(set(denominated) - set(live_by_name)):
+    for remote in sorted(set(stated) - set(live_by_name)):
         lines.append(
-            f"{provider.name}: {remote!r} is denominated but the "
+            f"{provider.name}: {remote!r} is stated but the "
             "server no longer serves it"
         )
-    for remote in sorted(set(denominated) & set(live_by_name)):
+    for remote in sorted(set(stated) & set(live_by_name)):
         live_schema = live_by_name[remote].get("inputSchema") or {}
         if mcpderive.schema_fingerprint(live_schema) != (
-            denominated[remote].schema_sha256
+            stated[remote].schema_sha256
         ):
             lines.append(
                 f"{provider.name}: {remote!r}'s input schema changed "
@@ -156,7 +156,7 @@ def _check(providers: list[mcpdecl.Provider], out) -> tuple[str, dict]:
             out.line(
                 f"{provider.name} ({provider.owner}): declared but "
                 "never enumerated — there is no record to check "
-                "against; `enumerate` denominates it first"
+                "against; `enumerate` states it first"
             )
             failed += 1
             continue

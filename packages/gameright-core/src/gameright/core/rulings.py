@@ -12,7 +12,7 @@ is the correct order for governing text, and ADE proved
 it in service. The rest of the shape is this tree's
 improvement on the form ADE's scars argue for:
 
-- **Lifecycle, denominated.** A record stands in
+- **Lifecycle, stated.** A record stands in
   ``design/rulings.jsonl``, one JSON object per line,
   carrying its text, its author, the date it was
   recorded and the source it was recorded at (an
@@ -163,7 +163,7 @@ def load_rulings(root: Path) -> tuple[list[dict] | None, list[str]]:
             problems.append(
                 f"ruling {record['id']!r} declares itself "
                 "superseded, but no record's supersedes names "
-                "it — the chain is its denomination"
+                "it — the chain is its stated form"
             )
     if problems:
         return [], problems
@@ -310,7 +310,7 @@ def governing(
 
 def ruling_line(record: dict) -> str:
     """One ruling's briefing line: the text, and the
-    denomination it stands on."""
+    stated form it stands on."""
     return (
         f"- [{record['id']}] {record['text']} "
         f"({record['author']}, {record['recorded']}; "

@@ -6,7 +6,7 @@ SETUP_NOTES.md is refused with the declaration named as
 the reason; a tree declaring godot with no project.godot
 standing is refused naming the disagreement; a tree with
 no engine fact is refused in the standing words, exactly;
-and a block naming no denominated engine refuses in the
+and a block naming no stated engine refuses in the
 record's own plain words.
 """
 import sys
@@ -74,7 +74,7 @@ class PreflightEngineTests(unittest.TestCase):
         tmp, root = make_tree({"SETUP_NOTES.md": notes_with_engine("unity")})
         self.addCleanup(tmp.cleanup)
         text = self.refuse(root)
-        self.assertIn("not a denominated engine", text)
+        self.assertIn("not a stated engine", text)
 
 
 class PreflightBinaryTests(unittest.TestCase):

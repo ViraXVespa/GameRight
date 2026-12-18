@@ -77,7 +77,7 @@ PROVE_CHECK_NAMES = (
 # `systems:` lists, via doorjoin) over this table to stamp each
 # verdict line with its owning door. This table names only
 # which row a check is — whose it is stays the tree's
-# denomination, read at emission, never guessed here.
+# stated form, read at emission, never guessed here.
 CHECK_SYSTEMS = {
     "script-cap": "gameright-godot",
     "gd-load": "gameright-godot",
@@ -100,7 +100,7 @@ CHECK_SYSTEMS = {
 # limit and its tiers. A tree's ruleset overrides entries per
 # check — it can disable a check, replace its trigger with `when`
 # path patterns, reclass its failures, retune the docs-size
-# limit, declare docs-size tiers (issue #279), denominate a
+# limit, declare docs-size tiers (issue #279), state a
 # check always-run (issue #747: the tree's always-run set — the
 # check runs on every change set, its trigger no longer deciding),
 # and declare docs-size components for the size checks'
@@ -503,7 +503,7 @@ def prove_ruleset(root: Path) -> tuple[dict | None, str]:
     docs-size's declared tier tuple, empty when undeclared;
     allow is diff-drift's confessed file|symbol pairs, empty
     when undeclared; always is the check's always-run
-    denomination, False unless the tree declares it — issue
+    stated form, False unless the tree declares it — issue
     #747; components is docs-size's declared
     component tuple for the component tier, empty when
     undeclared; baseline_base is the ref a baseline check

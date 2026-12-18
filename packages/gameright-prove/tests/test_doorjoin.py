@@ -1,10 +1,10 @@
 """Verdict doors (issue #1008): the umbrella's verdict lines
-carry the owning door the tree's routes denominate — the
+carry the owning door the tree's routes state — the
 row→door join (a door's `systems:` list) over a check's
 implementing system and a case's covers — stamped at emission
 so a report routes a verdict from the verdict's own fields.
 
-The join is the tree's denomination, never a guess: the
+The join is the tree's stated form, never a guess: the
 fixtures here declare their own doors, and the degradation
 tests pin the unstamped shape where no join governs.
 """

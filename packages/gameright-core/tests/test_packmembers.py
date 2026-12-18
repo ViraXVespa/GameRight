@@ -1,16 +1,16 @@
 """Typed pack member tests for gameright.core.memberstore
 / skillpacks / skillpackload / memberplace (issue #1003).
 
-The denomination (docs/skills.md, *Typed members*) stands
+The stated form (docs/skills.md, *Typed members*) stands
 behind every test: a type enters only with its
-denomination written — a declared artefact, a declared
+stated form written — a declared artefact, a declared
 placement per profile, and registration accounting like a
 skill member's. Here: the artefact stores' shapes and
 refusals; the pack grammar's typed membership and the
 anatomy split (membership, placement and whole-member
 Disable type-general; Route, Disable by step and Replace
 skills-only, refused in plain words); the load surface's
-denominations; the placements; and the accounting.
+stated forms; the placements; and the accounting.
 """
 import io
 import json
@@ -135,22 +135,22 @@ class ArtefactParseTests(unittest.TestCase):
         with self.assertRaises(SkillError):
             parse_artefact(HOOK, "other-hook", "hook")
 
-    def test_an_undenominated_type_refuses_at_the_type_level(self):
+    def test_an_unstated_type_refuses_at_the_type_level(self):
         with self.assertRaises(SkillError) as caught:
             parse_artefact(HOOK, "gate-guard", "widget")
-        self.assertIn("not a denominated member type", str(caught.exception))
+        self.assertIn("not a stated member type", str(caught.exception))
 
-    def test_an_undenominated_header_line_refuses(self):
+    def test_an_unstated_header_line_refuses(self):
         text = HOOK.replace("Event: before-push", "Matcher: Bash")
         with self.assertRaises(SkillError) as caught:
             parse_artefact(text, "gate-guard", "hook")
         self.assertIn("not one a hook artefact", str(caught.exception))
 
-    def test_an_undenominated_event_refuses(self):
+    def test_an_unstated_event_refuses(self):
         text = HOOK.replace("before-push", "after-push")
         with self.assertRaises(SkillError) as caught:
             parse_artefact(text, "gate-guard", "hook")
-        self.assertIn("not a denominated hook event", str(caught.exception))
+        self.assertIn("not a stated hook event", str(caught.exception))
 
     def test_a_hook_with_no_command_refuses(self):
         text = HOOK.replace("\ngameright prove file-cap\n", "\n")
@@ -305,7 +305,7 @@ class BundledPackTests(unittest.TestCase):
 
 
 class LoadSurfaceTests(unittest.TestCase):
-    def test_the_pack_list_denominates_every_member_type(self):
+    def test_the_pack_list_states_every_member_type(self):
         ctx, out = _ctx(pack="plugin")
         status, fields = skills_mod.skills(ctx)
         text = "\n".join(out.buffered)
@@ -327,7 +327,7 @@ class LoadSurfaceTests(unittest.TestCase):
 
     def test_a_whole_disabled_member_refuses_its_print(self):
         # A pack varied to disable its hook whole, stood in
-        # the bundled packs' place: the list denominates the
+        # the bundled packs' place: the list states the
         # member as disabled, and its print refuses.
         from unittest.mock import patch
 

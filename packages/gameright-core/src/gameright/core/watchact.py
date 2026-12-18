@@ -100,7 +100,7 @@ system to reconcile the PR itself:
   adjudication refuses, flags baseline-beyond-growth
   and pushes nothing: the pawl's verdicts, kept as
   properties of the assembled record. A repo carrying
-  no ledger owes nothing — the seam denominates its
+  no ledger owes nothing — the seam states its
   absence as no work;
 - push, and let CI re-settle on the reconciled head;
 - record the act on the PR, with its evidence.
@@ -171,7 +171,7 @@ CODE_MAP_REL = "design/code-map.md"
 # The shot protocol artifact (issue #737): the godot-shot
 # package's generated file, at its package-carried path.
 # A checkout that does not carry it re-emits nothing —
-# the seam denominates its absence as no work, the same
+# the seam states its absence as no work, the same
 # shape as a tree with no code map.
 # The benchmark results (issue #739): the rows files and
 # the summaries the tree's recorders render from them,
@@ -187,7 +187,7 @@ LEDGER_REL = "design/baseline-growth.json"
 # setup ci generator writes, at their workflow-carried
 # paths (cisetup's WORKFLOW_REL and
 # AUTORENDER_WORKFLOW_REL). A checkout that carries
-# neither regenerates nothing — the seam denominates
+# neither regenerates nothing — the seam states
 # their absence as no work.
 CI_WORKFLOW_RELS = {
     ".github/workflows/gameright.yml",
@@ -642,7 +642,7 @@ def label_staleness(git: Git, base_ref: str, branch_entries: list[str]) -> list[
     corrections: they claim nothing, so the chain can
     take nothing from them, and they never appear here.
     A labelled repo's entries plan as assignments too
-    (#761): a provisional label is never denominated
+    (#761): a provisional label is never stated
     stale, so the read stands empty there. None when no
     plan stands (a pooled pool, an unreadable chain) —
     the condition has nothing to fire on; an empty list

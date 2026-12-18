@@ -9,7 +9,7 @@ Fonts are files, never fontconfig: ``--font`` / ``--font-italic``
 name them, else the platform's font directories are searched for
 the platform's faces, in order, and no font at all is a
 plain-words refusal — lettering in a fallback bitmap font would
-be wrong output delivered silently. The search is denominated
+be wrong output delivered silently. The search is stated
 per platform (issue #946): off Windows, the well-known system
 paths of the Liberation, DejaVu and Noto families; on Windows,
 the system font directory and the per-user font directory, and
@@ -74,7 +74,7 @@ def find_font(which: str) -> Path | None:
     directories, or None when the platform carries none of
     them. The one search: the lettering resolver above and
     clip's default-font resolution both read it, so the
-    platform's font locations are denominated once."""
+    platform's font locations are stated once."""
     for folder in _font_dirs():
         for name in _font_files(which):
             path = folder / name

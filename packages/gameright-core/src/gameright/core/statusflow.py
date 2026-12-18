@@ -22,7 +22,7 @@ the packet build, its per-requester watermarks, its
 cross-checks — reshaped to the flow's file forms, not
 replaced.
 
-The denominated forms:
+The stated forms:
 
 - **Populate fixes the window.** Populate performs the
   reading (the packet build, with the report's cross-checks
@@ -321,7 +321,7 @@ def _parse_notables(
         return {}, f"the notables file is not JSON ({exc})"
     if not isinstance(data, dict) or not isinstance(data.get("repos"), dict):
         return {}, (
-            'the notables file is not the denominated shape '
+            'the notables file is not the stated shape '
             '({"repos": {"owner/name": ["<bullet>", ...]}})'
         )
     bullets: dict[str, list[str]] = {}

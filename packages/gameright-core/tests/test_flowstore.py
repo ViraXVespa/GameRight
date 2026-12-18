@@ -109,7 +109,7 @@ def read(root: Path, experiment=None):
 
 
 # The version each bundled step language stands at. A
-# language's version is its text's only denomination in the
+# language's version is its text's only stated form in the
 # flow corpus (the rows' arm_hash covers the descriptor —
 # name and version — never the text), so a material text
 # change bumps it here, deliberately: flow-gather-assembly

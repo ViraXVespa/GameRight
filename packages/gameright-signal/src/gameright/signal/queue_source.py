@@ -8,7 +8,7 @@ of the real queue on the GPU host).
 Split from queue_adapter.py at its own joints; the read
 model stands in queue_model.py and the differ in
 queue_adapter.py, whose docstring carries the adapter's
-denominations whole.
+stated forms whole.
 """
 
 from __future__ import annotations

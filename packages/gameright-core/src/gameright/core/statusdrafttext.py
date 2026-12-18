@@ -1,8 +1,8 @@
 """The receipts draft's text half (issue #677): the
-check-runs denomination and the skeleton's lines —
+check-runs stated form and the skeleton's lines —
 pure over the reads they are handed.
 
-The denomination keeps, per check name, the runs
+The stated form keeps, per check name, the runs
 standing at that name's latest ``started_at`` — every
 run in the newest cluster, so duplicate names across
 workflow families at one start second are each read —

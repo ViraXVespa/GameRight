@@ -25,7 +25,7 @@ credential-shaped class (issue #999, ``sweepcred``),
 each item is also read by that class's own matcher —
 fenced from the corpus's literals — and its matches are
 filed as their own list of leads, under the class's own
-denomination, in the run's output and log. A lead is
+stated form, in the run's output and log. A lead is
 never excised and never merged into the corpus's
 findings; with no class line the class is never
 consulted and the run is the prose sweep alone.

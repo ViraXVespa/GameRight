@@ -25,7 +25,7 @@ from test_mcpproviders import FIXTURE, FixtureTree, core_registry, run_command
 
 def enumerated_registry(test: unittest.TestCase, tree: FixtureTree):
     """A registry carrying core's commands plus the fixture's
-    denominated tools, folded from the tree's fresh enumeration."""
+    stated tools, folded from the tree's fresh enumeration."""
     with mock.patch.object(
         mcpdeclfind, "declaration_sources", return_value=tree.sources
     ):
@@ -63,7 +63,7 @@ class FoldAndCallTests(unittest.TestCase):
         self.assertFalse(is_error)
         self.assertEqual(text.splitlines()[0], "5")
 
-    def test_the_mcp_door_honours_the_denominated_access(self):
+    def test_the_mcp_door_honours_the_stated_access(self):
         server = mcp.Server(self.registry, write=False)
 
         def call(mid, op, **arguments):
@@ -89,7 +89,7 @@ class FoldAndCallTests(unittest.TestCase):
             ),
             encoding="utf-8",
         )
-        # a tool denominated "skills", in the doc group where
+        # a tool stated "skills", in the doc group where
         # doc skills already stands
         Path(tree.script).write_text(
             FIXTURE.replace('"echo_text"', '"skills"'), encoding="utf-8"
@@ -121,7 +121,7 @@ class DriftTests(unittest.TestCase):
             status, _fields, text = run_command(self.registry, "check")
         self.assertEqual(status, "FAIL")
         self.assertIn("serves 'extra', which the record does not", text)
-        self.assertIn("'echo_text' is denominated but the server", text)
+        self.assertIn("'echo_text' is stated but the server", text)
         self.assertIn("'add''s input schema changed", text)
 
     def test_calls_refuse_on_drift_and_never_dispatch(self):
