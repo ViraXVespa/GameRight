@@ -1123,7 +1123,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 39563,
+    "bytes": 39643,
     "raises": [
       {
         "from": 31698,
@@ -1418,6 +1418,12 @@
         "to": 39563,
         "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
         "issue": "#1047"
+      },
+      {
+        "from": 39563,
+        "to": 39643,
+        "reason": "Issue #1018: the MCP classification table names the new signal emit command as a write \u2014 core's component total grows by that entry",
+        "issue": "#1018"
       }
     ]
   },
@@ -6127,7 +6133,7 @@
   },
  {
     "component": "core",
-    "bytes": 4364852,
+    "bytes": 4364932,
     "raises": [
       {
         "from": null,
@@ -6282,8 +6288,14 @@
       {
         "from": 4356938,
         "to": 4364852,
-        "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
         "issue": "#1010"
+      },
+      {
+        "from": 4364852,
+        "to": 4364932,
+        "reason": "Issue #1018: the MCP classification table names the new signal emit command as a write \u2014 core's component total grows by that entry",
+        "issue": "#1018"
       }
     ]
   },
