@@ -646,6 +646,12 @@
     },
     "sweep retire-verify": {
       "produces": "The retirement verdict over one or more worktrees or working directories: each one's full evidence set — git state, its standing in the repo's main, unpushed commits, open PRs, live-process references, consumer references across the named config surfaces — rendered as a disposition from a fixed table: safe-to-remove, holds-unmerged-work, or disqualified with the reason. A state that cannot be read is a hold, never a guess; the verifier removes nothing."
+    },
+    "sweep retire-act": {
+      "produces": "The actuation of the retirement verdicts: each named directory's evidence set rendered through the verifier's fixed table, and a directory the conjunction passes removed recoverably into a trash store — one entry per act with a recorded trash id and an expiry — while anything else stands, held with its reason. Every act and every hold is written to the store's audit log with its evidence; nothing is ever permanently deleted."
+    },
+    "sweep retire-restore": {
+      "produces": "One trashed directory restored whole: the entry retire-act recorded under a trash id returned to its original path, its record marked restored — refused in plain words, and the refusal audit-recorded, when the id names no standing record, the record is spent, the expiry has passed, or the original path stands occupied. Expiry ends restorability, never the entry."
     }
   },
   "status friction-scrape": {

@@ -418,6 +418,11 @@ ACCESS: dict[str, object] = {
     # ref fetch updates the candidate repo's refs — a write,
     # as with surface; --no-fetch stands the fetch down.
     "sweep retire-verify": "write",
+    # retire-act moves directories into the trash store and
+    # fetches origin refs like the verifier; retire-restore
+    # moves a directory back out of the store. Both write.
+    "sweep retire-act": "write",
+    "sweep retire-restore": "write",
     # signal — the movement-signaling module: the reads (about,
     # tail, census, metrics, handover) resolve live or read the
     # journal and write nothing; setup lays down a deployment,

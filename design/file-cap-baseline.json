@@ -601,7 +601,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 115522,
+    "bytes": 118757,
     "raises": [
       {
         "from": 35011,
@@ -962,6 +962,12 @@
         "to": 115522,
         "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
+      },
+      {
+        "from": 115522,
+        "to": 118757,
+        "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
+        "issue": "#1048"
       }
     ]
   },
@@ -1171,7 +1177,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 39995,
+    "bytes": 40244,
     "raises": [
       {
         "from": 31698,
@@ -1484,6 +1490,12 @@
         "to": 39995,
         "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
+      },
+      {
+        "from": 39995,
+        "to": 40244,
+        "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
+        "issue": "#1048"
       }
     ]
   },
@@ -2991,7 +3003,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 18335,
+    "bytes": 18402,
     "raises": [
       {
         "from": 13633,
@@ -3058,6 +3070,12 @@
         "to": 18335,
         "reason": "Issue #1110: the dash-leading value fold's specimens (both halves of the fold pinned over a fake command definition)",
         "issue": "#1110"
+      },
+      {
+        "from": 18335,
+        "to": 18402,
+        "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
+        "issue": "#1048"
       }
     ]
   },
@@ -3093,7 +3111,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14159,
+    "bytes": 14247,
     "raises": [
       {
         "from": 12127,
@@ -3298,6 +3316,12 @@
         "to": 14159,
         "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
+      },
+      {
+        "from": 14159,
+        "to": 14247,
+        "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
+        "issue": "#1048"
       }
     ]
   },
@@ -6397,7 +6421,7 @@
   },
  {
     "component": "core",
-    "bytes": 4448166,
+    "bytes": 4490409,
     "raises": [
       {
         "from": null,
@@ -6596,6 +6620,12 @@
         "to": 4448166,
         "reason": "Issue #1113 at landing: the #1092 and #1113 claims composed on the merged tree; the core component total re-derived from the combined tree's measurements",
         "issue": "#1113"
+      },
+      {
+        "from": 4448166,
+        "to": 4490409,
+        "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
+        "issue": "#1048"
       }
     ]
   },

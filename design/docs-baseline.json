@@ -1289,7 +1289,7 @@
   },
  {
     "component": "guides",
-    "bytes": 658957,
+    "bytes": 661048,
     "raises": [
       {
         "from": null,
@@ -1422,6 +1422,12 @@
         "to": 658957,
         "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
+      },
+      {
+        "from": 658957,
+        "to": 661048,
+        "reason": "Issue #1048 documents retire-act and retire-restore in docs/sweep.md: the guides component grows by the actuator section",
+        "issue": "#1048"
       }
     ]
   },
