@@ -257,6 +257,23 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
                                 ".scrollIntoView("
                                 "{block: 'center'})", i)
                             page.wait_for_timeout(200)
+                            # A re-render can also move
+                            # the census under the index —
+                            # the capture stands only when
+                            # the card at the index carries
+                            # the census name for it.
+                            actual = page.evaluate(
+                                "i => { const c = document"
+                                ".querySelectorAll("
+                                "'#triggerslot .trigger')"
+                                "[i]; return c ? c."
+                                "querySelector('.tname')"
+                                ".textContent : ''; }", i)
+                            if actual != name:
+                                raise ShootError(
+                                    "the card at the "
+                                    "census index is not "
+                                    f"{name}.")
                             page.locator(
                                 "#triggerslot .trigger"
                             ).nth(i).screenshot(
