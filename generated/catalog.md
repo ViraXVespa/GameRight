@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 178 commands · sha256: 1759aa22d27fb6e0926042b59c7bec8687784dab99c00105fcf42c2b9866cf76
+Producer: gameright 0.3.4 · registry: 179 commands · sha256: 0f3dbf6f0b369f93ac8b4fd68f7266ceac30b0e29854f56a1b94c045fe09ef84
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1155,6 +1155,15 @@ Serve the command registry as an MCP server over stdio: every command as a tool,
 Arguments:
 
 - `--write` (flag) — Allow write commands; without it the server is read-only and write commands refuse plainly.
+
+### `gameright doc mcp-providers`
+
+Declared MCP providers (issue #998): the MCP servers toolsets declare as command providers in their bundled data/mcp-providers.toml. list (the default) prints every declaration with its denominated tools and recorded refusals; enumerate speaks the MCP handshake to each declared server and writes what it declares into the declaration file's machine-kept tail — the re-declaration act; check re-reads each server's live tool list against the record and names every difference (drift, an unreachable provider, a provider never enumerated). A server no toolset declares is refused by name on every act: undeclared servers are not enumerated, checked, or served.
+
+Arguments:
+
+- `action` (positional, str) — What to do: list the declarations (the default), enumerate them, or check them against their servers' live tool lists.
+- `--provider` (option, str) — Act on one declared provider, named as its declaration names it (default: every declared provider).
 
 ### `gameright doc mcp-verify`
 
