@@ -9,7 +9,12 @@ independent semver:
   will release as. The entry declares a **bump** (major / minor / patch)
   and whether it **ships** — whether it changes the tools' behavior for
   the game repos that consume them (``ship: yes``) or is repo-internal
-  (``ship: no``). There are no exempt changes.
+  (``ship: no``). There are no exempt changes — in a tree whose own
+  declaration requires entries: ``changelog/entries`` (issue #1216)
+  records the per-repo choice, ``entries: off`` for a tree whose
+  changes carry no entries, and the change check reads it at run
+  time and idles its entry requirement there; no declaration
+  stands ``on``, the standing form.
 - The version is **derived, never stamped**, under the repo's
   derivation mode (``gameright.core.changelogpool``): **sequential**
   by default — each entry names the pending chain's next step, so
@@ -120,6 +125,7 @@ from .changelogpool import (
     parse_entry,
     parse_mode_declaration,
     parse_version,
+    read_entries_toggle,
     read_mode,
 )
 from .found import _git, _root, git_stand_down
@@ -471,6 +477,11 @@ class ChangeSet:
     # tolerance, gathered with the pool (issue #872): findings about
     # the corpus, which the landed-tree surfaces judge — a change's
     # verdict never inherits them
+    entries_required: bool = True  # the tree's recorded choice
+    # (changelog/entries, issue #1216): False idles the change
+    # check's per-change entry requirement — entry mode raises none
+    # of its own problems — while deliberate changelog acts (a
+    # release, a pool assignment) judge as themselves either way
 
 
 @dataclass
@@ -487,8 +498,12 @@ class Verdict:
     # assigns if the chain stands as read (#655); a labelled repo's new
     # entries ride the same field, whatever name they carry (#761)
     assigned: int = 0  # standing entries a pool assignment numbered
-    # (#857) — declared last: standing Verdict constructions are
-    # positional through positions
+    # (#857); standing Verdict constructions are positional through
+    # positions, so the fields below declare after it
+    held: int = 0  # ship: no entries a named release left standing
+    # held (issue #1212)
+    held_names: list[str] = field(default_factory=list)  # the held
+    # entries' names, for the handler to name them as held
 
 
 def _is_entry_path(path: str) -> bool:
@@ -498,7 +513,7 @@ def _is_entry_path(path: str) -> bool:
 def _release_pending_scope(
     cs: ChangeSet, expected: Version | None, restart: Version | None,
     problems: list[str],
-) -> int:
+) -> tuple[int, list[str]]:
     """Judge a release's leftover entries against its version (#152).
 
     Vira's ruling (2026-12-13): a release requires only its own
@@ -511,25 +526,57 @@ def _release_pending_scope(
     sequential repo an earlier label is a step on the chain this
     release takes, in a pooled repo a stale label from an earlier
     pool — and either way it is named, never silently tolerated. Two
-    exceptions keep the whole-pool rule: a restart, which redraws the
-    version line so no label reads as "later" across it, and a
-    release whose version could not be derived, where there is
-    nothing to scope against. Leftover entries whose reset
-    declarations conflict declare no derivable version at all; that
-    fails plainly rather than passing as a next pool. Returns the
-    count of tolerated (later-version) entries.
+    exceptions keep the whole-pool rule: a restart that redraws the
+    version line — a reset target below the base, so no label reads
+    as "later" across it — and a release whose version could not be
+    derived, where there is nothing to scope against. Leftover
+    entries whose reset declarations conflict declare no derivable
+    version at all; that fails plainly rather than passing as a
+    next pool.
+
+    A reset at or above the base is neither exception: it is a
+    **named release** — the declaration by which a releaser-named
+    version (issue #1192) reaches this check — and it steps the
+    standing line forward without redrawing it, so the whole-pool
+    rule's rationale does not reach it. There the pending entries
+    partition by their ``ship`` flag (issue #1212): an entry
+    carrying ``ship: no`` is **held** — it ships nothing to the
+    tools' consumers, so a release is not obliged to take it; it
+    stands in the pool under its flag until the release it belongs
+    to takes it, and this judge returns its name as held rather
+    than naming it pending. An unshipped ``ship: yes`` leftover
+    still blocks, whole-pool: the release's substance may not be
+    left behind. The scoping holds only in this branch — under a
+    derived release the #152 rule above judges ``ship: no``
+    leftovers like any other, and across a line restart the
+    whole-pool rule stands for every leftover.
+
+    Returns (tolerated, held_names): the count of tolerated
+    (later-version) entries, and the names of the held ones.
     """
     if not cs.pending:
-        return 0
+        return 0, []
     try:
         declared_reset(cs.pending)
     except EntryError as exc:
         problems.append(f"the pending entries' version cannot be derived: {exc}")
-        return 0
+        return 0, []
+    if restart is not None and (
+        (restart.major, restart.minor, restart.patch)
+        >= (cs.base.major, cs.base.minor, cs.base.patch)
+    ):
+        held = [entry for entry in cs.pending if not entry.ship]
+        rest = [entry for entry in cs.pending if entry.ship]
+        if rest:
+            names = ", ".join(entry.name for entry in rest)
+            problems.append(
+                f"a release leaves no entries pending, but found: {names}"
+            )
+        return 0, [entry.name for entry in held]
     if restart is not None or expected is None:
         names = ", ".join(entry.name for entry in cs.pending)
         problems.append(f"a release leaves no entries pending, but found: {names}")
-        return 0
+        return 0, []
 
     unlabelled = [entry for entry in cs.pending if entry.unlabelled]
     if unlabelled:
@@ -557,7 +604,7 @@ def _release_pending_scope(
             f"a release leaves no entries pending that derive {expected} "
             f"or an earlier version, but found: {names}"
         )
-    return len(cs.pending) - len(blocking) - len(unlabelled)
+    return len(cs.pending) - len(blocking) - len(unlabelled), []
 
 
 def _format_only_correction(base_entry: Entry, entry: Entry) -> bool:
@@ -736,8 +783,10 @@ def check_changeset(cs: ChangeSet) -> Verdict:
     ``_pool_assignment_verdict``). A release change set deletes pending entries and
     changes CHANGELOG.md; it may leave pending only entries labelled
     for a later version — the labelled next pool (issue #152; a
-    restart, which redraws the version line, still consumes the whole
-    pool — see ``_release_pending_scope``). Its new top version must
+    restart that redraws the version line still consumes the whole
+    pool, and a reset naming the release's version on the standing
+    line — a named release — leaves ``ship: no`` entries standing
+    held, issue #1212 — see ``_release_pending_scope``). Its new top version must
     be the version the consumed entries derive under the repo's mode —
     or the restart target a consumed entry declares with ``reset:`` —
     and the package version file must match it. In a sequential repo a
@@ -781,7 +830,9 @@ def check_changeset(cs: ChangeSet) -> Verdict:
             # _release_pending_scope).
             restart = cs.new_versions[0]
         expected = restart if restart is not None else derived
-        tolerated = _release_pending_scope(cs, expected, restart, problems)
+        tolerated, held_names = _release_pending_scope(
+            cs, expected, restart, problems
+        )
         if expected is None:
             problems.append("release deletes no parseable entries")
         else:
@@ -804,6 +855,7 @@ def check_changeset(cs: ChangeSet) -> Verdict:
         return Verdict(
             not problems, mode, problems, expected, ships,
             len(cs.migrated), tolerated,
+            held=len(held_names), held_names=held_names,
         )
     if cs.removed:
         assignment = _pool_assignment_verdict(cs)
@@ -816,107 +868,113 @@ def check_changeset(cs: ChangeSet) -> Verdict:
         return Verdict(False, "invalid", problems)
     mode = "entry"
     positions: dict[str, Version] = {}
-    if len(cs.touched) == 0:
-        problems.append("no changelog entry: every change adds exactly one "
-                        f"entry file in {UNRELEASED_REL}/")
-    else:
-        # The one-entry rule counts the change's own entries: the
-        # files it adds, and corrections that change what a standing
-        # entry declares or says. A correction that changes neither
-        # — a format migration's, whose only delta against the base
-        # read is a header the entry lacked (the kind: category's
-        # classification, issue #850) — is not the change's entry;
-        # it is the record being brought to the current format, and
-        # it rides beside the change's own entry however many
-        # standing entries the migration touches. The comparison
-        # runs against the base side's own parse, so the carve-out
-        # is verified, never claimed.
-        base_by_name = {entry.name: entry for entry in cs.base_pending}
-        counted: list[Entry] = []
-        for entry in cs.touched:
-            if entry.name in cs.added_names:
-                counted.append(entry)
-                continue
-            base_entry = base_by_name.get(entry.name)
-            if base_entry is None or not _format_only_correction(
-                base_entry, entry
-            ):
-                counted.append(entry)
-        if len(counted) > 1:
-            names = ", ".join(entry.name for entry in counted)
-            problems.append(
-                f"more than one changelog entry in one change: {names}"
-            )
-    for entry in cs.touched:
-        if entry.name in cs.added_names and entry.name in cs.base_entry_names:
-            problems.append(
-                f"{entry.name}: filename collides with an entry already pending"
-            )
-    if cs.derivation == "sequential":
-        for entry in cs.touched:
-            if entry.name not in cs.added_names:
-                continue  # a correction keeps its standing chain step
-            expected = expected_label(cs.base, cs.base_pending, entry)
-            if entry.unlabelled:
-                # A versionless working entry claims no number, so
-                # there is nothing to refuse: the check judges it by
-                # its position-to-be — the step the landing step
-                # will assign from the live chain when it lands
-                # (#655) — and records that position on the verdict
-                # for the handler to print. A chain that moves
-                # before landing moves the position; the assignment
-                # is computed at landing, from the chain standing
-                # then, so no rename cycle can arise from it.
-                positions[entry.name] = expected
-                continue
-            if entry.label != expected:
-                # The refusal names the pool the chain was read from
-                # (#564): a chain read from this tree cannot see
-                # entries on other branches, and one read from a ref
-                # cannot see entries on other unmerged branches —
-                # either way the reader learns the derivation's
-                # scope from the refusal itself, not per PR.
-                if cs.base_ref:
-                    scope = (
-                        f" The chain was read from {cs.base_ref}, the "
-                        "base this change is measured against; entries "
-                        "on other unmerged branches are not in it and "
-                        "renumber the chain when they land."
-                    )
-                else:
-                    scope = (
-                        " The chain was read from this tree's pool; "
-                        "entries on other branches are not visible to "
-                        "it — run the check with --base-ref <ref> to "
-                        "judge against that ref's pool instead."
-                    )
+    if cs.entries_required:
+        # The tree's recorded choice stands on (changelog/entries,
+        # issue #1216): entry mode judges the change's entry — its
+        # presence, its count, its label. A tree standing off
+        # skips this whole block: the verdict's problems are the
+        # gather's alone.
+        if len(cs.touched) == 0:
+            problems.append("no changelog entry: every change adds exactly one "
+                            f"entry file in {UNRELEASED_REL}/")
+        else:
+            # The one-entry rule counts the change's own entries: the
+            # files it adds, and corrections that change what a standing
+            # entry declares or says. A correction that changes neither
+            # — a format migration's, whose only delta against the base
+            # read is a header the entry lacked (the kind: category's
+            # classification, issue #850) — is not the change's entry;
+            # it is the record being brought to the current format, and
+            # it rides beside the change's own entry however many
+            # standing entries the migration touches. The comparison
+            # runs against the base side's own parse, so the carve-out
+            # is verified, never claimed.
+            base_by_name = {entry.name: entry for entry in cs.base_pending}
+            counted: list[Entry] = []
+            for entry in cs.touched:
+                if entry.name in cs.added_names:
+                    counted.append(entry)
+                    continue
+                base_entry = base_by_name.get(entry.name)
+                if base_entry is None or not _format_only_correction(
+                    base_entry, entry
+                ):
+                    counted.append(entry)
+            if len(counted) > 1:
+                names = ", ".join(entry.name for entry in counted)
                 problems.append(
-                    f"{entry.name}: this changelog derives sequentially — "
-                    f"each entry names the chain's next step. The pending "
-                    f"chain stands at {chain_head(cs.base, cs.base_pending)}; "
-                    f"this entry's {entry.bump} bump makes {expected}, so "
-                    f"the entry must be named {expected}-{entry.slug}.md."
-                    + scope
+                    f"more than one changelog entry in one change: {names}"
                 )
-    if cs.derivation == "labelled":
         for entry in cs.touched:
-            if entry.name not in cs.added_names:
-                continue  # a standing entry keeps its landed label
-            # A labelled repo's new entry claims no number, whatever
-            # name it carries — the versionless working name or a
-            # label the authoring hand set down provisionally — so
-            # there is nothing to refuse: the check judges it by its
-            # position-to-be, the label the landing step assigns
-            # from the standing chain when it lands (issue #761),
-            # and records that position on the verdict for the
-            # handler to print. A chain that moves before landing
-            # moves the position; the assignment is computed at
-            # landing, from the chain standing then, so no rename
-            # cycle can arise from it — the cycle was the tax this
-            # mode exists to end.
-            positions[entry.name] = expected_label(
-                cs.base, cs.base_pending, entry
-            )
+            if entry.name in cs.added_names and entry.name in cs.base_entry_names:
+                problems.append(
+                    f"{entry.name}: filename collides with an entry already pending"
+                )
+        if cs.derivation == "sequential":
+            for entry in cs.touched:
+                if entry.name not in cs.added_names:
+                    continue  # a correction keeps its standing chain step
+                expected = expected_label(cs.base, cs.base_pending, entry)
+                if entry.unlabelled:
+                    # A versionless working entry claims no number, so
+                    # there is nothing to refuse: the check judges it by
+                    # its position-to-be — the step the landing step
+                    # will assign from the live chain when it lands
+                    # (#655) — and records that position on the verdict
+                    # for the handler to print. A chain that moves
+                    # before landing moves the position; the assignment
+                    # is computed at landing, from the chain standing
+                    # then, so no rename cycle can arise from it.
+                    positions[entry.name] = expected
+                    continue
+                if entry.label != expected:
+                    # The refusal names the pool the chain was read from
+                    # (#564): a chain read from this tree cannot see
+                    # entries on other branches, and one read from a ref
+                    # cannot see entries on other unmerged branches —
+                    # either way the reader learns the derivation's
+                    # scope from the refusal itself, not per PR.
+                    if cs.base_ref:
+                        scope = (
+                            f" The chain was read from {cs.base_ref}, the "
+                            "base this change is measured against; entries "
+                            "on other unmerged branches are not in it and "
+                            "renumber the chain when they land."
+                        )
+                    else:
+                        scope = (
+                            " The chain was read from this tree's pool; "
+                            "entries on other branches are not visible to "
+                            "it — run the check with --base-ref <ref> to "
+                            "judge against that ref's pool instead."
+                        )
+                    problems.append(
+                        f"{entry.name}: this changelog derives sequentially — "
+                        f"each entry names the chain's next step. The pending "
+                        f"chain stands at {chain_head(cs.base, cs.base_pending)}; "
+                        f"this entry's {entry.bump} bump makes {expected}, so "
+                        f"the entry must be named {expected}-{entry.slug}.md."
+                        + scope
+                    )
+        if cs.derivation == "labelled":
+            for entry in cs.touched:
+                if entry.name not in cs.added_names:
+                    continue  # a standing entry keeps its landed label
+                # A labelled repo's new entry claims no number, whatever
+                # name it carries — the versionless working name or a
+                # label the authoring hand set down provisionally — so
+                # there is nothing to refuse: the check judges it by its
+                # position-to-be, the label the landing step assigns
+                # from the standing chain when it lands (issue #761),
+                # and records that position on the verdict for the
+                # handler to print. A chain that moves before landing
+                # moves the position; the assignment is computed at
+                # landing, from the chain standing then, so no rename
+                # cycle can arise from it — the cycle was the tax this
+                # mode exists to end.
+                positions[entry.name] = expected_label(
+                    cs.base, cs.base_pending, entry
+                )
     version = derive_version(cs.base, cs.pending, cs.derivation)
     ships = any(entry.ship for entry in cs.pending) if cs.pending else None
     return Verdict(
@@ -1380,6 +1438,10 @@ def gather_changeset(
     # The pool is loaded under it, so a versionless working name is
     # an entry only where the mode gives it meaning (#655).
     derivation, mode_problem = read_mode(unreleased.parent)
+    # The entries requirement is the new tree's declaration too
+    # (issue #1216): the verdict judges the change under the
+    # requirement the tree it lands in records.
+    entries_required, entries_problem = read_entries_toggle(unreleased.parent)
     # The gather loads the pool under two jurisdictions (issue
     # #872). The corpus the verdict derives over is read under
     # the standing-record tolerance — the read _base_pool gives
@@ -1413,6 +1475,8 @@ def gather_changeset(
     standing_problems = [p for p in strict_problems if not _own_problem(p)]
     if mode_problem:
         problems.append(mode_problem)
+    if entries_problem:
+        problems.append(entries_problem)
     if own_names:
         # The change's own entries stand in the pool as their
         # strict parses (the tolerant read of a kind-less own
@@ -1553,6 +1617,7 @@ def gather_changeset(
         base_entry_texts=base_entry_texts,
         pending_entry_texts=pending_entry_texts,
         standing_problems=standing_problems,
+        entries_required=entries_required,
     )
 
 
@@ -2035,6 +2100,12 @@ def changelog(ctx) -> tuple[str, dict]:
         return "FAIL", {"action": "check"}
     if verdict.ok:
         ctx.out.line(f"change set ok ({verdict.mode})")
+    if not cs.entries_required and verdict.mode == "entry":
+        ctx.out.line(
+            "note: this tree's changelog declaration stands "
+            "entries: off — no entry is required of a change here "
+            "(issue #1216)"
+        )
     if verdict.migrated:
         ctx.out.line(
             f"note: {verdict.migrated} existing record(s) moved from the "
@@ -2047,6 +2118,15 @@ def changelog(ctx) -> tuple[str, dict]:
             f"entr{'y is' if verdict.tolerated == 1 else 'ies are'} labelled "
             "for a later version — the next pool, which a release may "
             "leave pending (issue #152)"
+        )
+    if verdict.held:
+        ctx.out.line(
+            f"note: {verdict.held} pending "
+            f"entr{'y is' if verdict.held == 1 else 'ies are'} held "
+            "(ship: no) — the named release does not take them; they "
+            "stand in the pool under their flag until the release "
+            "they belong to takes them (issue #1212): "
+            + ", ".join(verdict.held_names)
         )
     if verdict.assigned:
         ctx.out.line(
@@ -2093,6 +2173,10 @@ def changelog(ctx) -> tuple[str, dict]:
         fields["ships"] = "yes" if verdict.ships else "no"
     if verdict.tolerated:
         fields["tolerated"] = verdict.tolerated
+    if verdict.held:
+        fields["held"] = verdict.held
+    if not cs.entries_required:
+        fields["entries"] = "off"
     if verdict.assigned:
         fields["assigned"] = verdict.assigned
     return ("PASS" if verdict.ok else "FAIL"), fields

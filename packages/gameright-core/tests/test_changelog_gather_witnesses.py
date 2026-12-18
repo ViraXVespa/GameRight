@@ -63,7 +63,12 @@ def git(root: Path, *args: str) -> str:
     return proc.stdout
 
 
-def make_git_repo(root: Path, entries=None, mode: str | None = None) -> Path:
+def make_git_repo(
+    root: Path,
+    entries=None,
+    mode: str | None = None,
+    entries_decl: str | None = None,
+) -> Path:
     """A committed repo at base 0.1.0 on branch main, with the
     given standing pool and derivation mode."""
     unreleased = root / "changelog" / "unreleased"
@@ -80,6 +85,10 @@ def make_git_repo(root: Path, entries=None, mode: str | None = None) -> Path:
         (unreleased / name).write_text(text, encoding="utf-8")
     if mode is not None:
         (root / "changelog" / "mode").write_text(mode, encoding="utf-8")
+    if entries_decl is not None:
+        (root / "changelog" / "entries").write_text(
+            entries_decl, encoding="utf-8"
+        )
     git(root, "init", "-q", "-b", "main")
     git(root, "config", "user.email", "test@example.com")
     git(root, "config", "user.name", "Test")
@@ -483,6 +492,129 @@ class JurisdictionSplitTests(unittest.TestCase):
             self.assertTrue(
                 any("0.9.0-later.md" in p for p in cs.standing_problems),
                 cs.standing_problems,
+            )
+
+
+NAMED_RESET = (
+    "bump: minor\nship: yes\nkind: changed\nreset: 0.2.0\n\n"
+    "The releaser names 0.2.0.\n"
+)
+RELEASE_020_CHANGELOG = (
+    "# Changelog\n\n## 0.2.0 — 2026-12-18\n\n"
+    "- A new thing.\n\n"
+    "## 0.1.0 — 2026-12-07\n\nFoundation.\n"
+)
+
+
+class NamedReleaseHeldWitnessTests(unittest.TestCase):
+    """The named-release shape through the real gather (issue
+    #1212): a pooled repo whose release is declared by a consumed
+    entry's ``reset:`` naming a version above the base — the
+    shape the 0.3.5 release took, whose push audit failed on the
+    held entry this shape leaves standing. The branch deletes
+    the consumed entries and stamps the release; an entry
+    carrying ``ship: no`` stands untouched in the pool, read by
+    the gather from the new tree, and the composed verdict names
+    it held rather than pending."""
+
+    POOL = {
+        "0.1.1-a.md": PATCH,
+        "0.2.0-named.md": NAMED_RESET,
+        "0.2.0-held.md": PATCH,
+    }
+
+    def _named_release(self, root: Path) -> None:
+        for name in ("0.1.1-a.md", "0.2.0-named.md"):
+            (root / "changelog" / "unreleased" / name).unlink()
+        stamp_release(root, "0.2.0", RELEASE_020_CHANGELOG)
+
+    def test_a_named_release_leaves_a_ship_no_entry_held(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_git_repo(Path(tmp), self.POOL, mode="mode: pooled\n")
+            branch_change(root, self._named_release)
+            verdict = check_against(root)
+            self.assertTrue(verdict.ok, verdict.problems)
+            self.assertEqual(verdict.mode, "release")
+            self.assertEqual(verdict.version, cl.Version(0, 2, 0))
+            self.assertEqual(verdict.held, 1)
+            self.assertEqual(verdict.held_names, ["0.2.0-held.md"])
+
+    def test_a_named_release_still_refuses_an_unshipped_ship_yes_entry(self):
+        pool = {**self.POOL, "0.2.0-other.md": MINOR}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_git_repo(Path(tmp), pool, mode="mode: pooled\n")
+            branch_change(root, self._named_release)
+            verdict = check_against(root)
+            self.assertFalse(verdict.ok)
+            self.assertEqual(verdict.held_names, ["0.2.0-held.md"])
+            self.assertTrue(
+                any(
+                    "leaves no entries pending" in p
+                    and "0.2.0-other.md" in p
+                    and "0.2.0-held.md" not in p
+                    for p in verdict.problems
+                ),
+                verdict.problems,
+            )
+
+
+class EntriesToggleWitnessTests(unittest.TestCase):
+    """The entries requirement through the real gather (issue
+    #1216): the gather reads the tree's ``changelog/entries``
+    declaration and the verdict judges the change under it — a
+    change with no entry passes in a tree standing off, is
+    refused in a tree standing on, and a release is judged as
+    itself in either state."""
+
+    def _touch_a_source_file(self, root: Path) -> None:
+        (root / "src" / "wdbtools" / "notes.txt").write_text(
+            "A change that is not a changelog act.\n", encoding="utf-8"
+        )
+
+    def test_a_change_with_no_entry_passes_in_a_tree_standing_off(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_git_repo(Path(tmp), entries_decl="entries: off\n")
+            branch_change(root, self._touch_a_source_file)
+            diff = git(root, "diff", "--name-status", "main...HEAD")
+            cs = cl.gather_changeset(root, diff, "main")
+            self.assertFalse(cs.entries_required)
+            verdict = cl.check_changeset(cs)
+            self.assertTrue(verdict.ok, verdict.problems)
+            self.assertEqual(verdict.mode, "entry")
+
+    def test_the_same_change_is_refused_in_a_tree_standing_on(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_git_repo(Path(tmp))
+            branch_change(root, self._touch_a_source_file)
+            verdict = check_against(root)
+            self.assertFalse(verdict.ok)
+            self.assertTrue(
+                any("no changelog entry" in p for p in verdict.problems),
+                verdict.problems,
+            )
+
+    def test_a_release_still_judges_as_itself_in_a_tree_standing_off(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_git_repo(
+                Path(tmp),
+                {"0.1.1-a.md": PATCH, "0.1.2-b.md": PATCH},
+                entries_decl="entries: off\n",
+            )
+
+            def change(r: Path) -> None:
+                (r / "changelog" / "unreleased" / "0.1.2-b.md").unlink()
+                stamp_release(r, "0.1.2", RELEASE_CHANGELOG)
+
+            branch_change(root, change)
+            verdict = check_against(root)
+            self.assertFalse(verdict.ok)
+            self.assertEqual(verdict.mode, "release")
+            self.assertTrue(
+                any(
+                    "leaves no entries pending" in p and "0.1.1-a.md" in p
+                    for p in verdict.problems
+                ),
+                verdict.problems,
             )
 
 

@@ -13,7 +13,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
-    "bytes": 94211,
+    "bytes": 98899,
     "raises": [
       {
         "from": 43454,
@@ -80,6 +80,12 @@
         "to": 94222,
         "reason": "the #946 witness loop's fifth class: the batch read decodes content as UTF-8, resolve-root restores before removal, entry plants take the stated byte form",
         "issue": "#946"
+      },
+      {
+        "from": 94222,
+        "to": 98899,
+        "reason": "The changelog pair (issues #1216 and #1212): the change check reads the tree's entries declaration and idles its entry requirement in a tree standing off, and the release scope names a named release's ship: no leftovers held — the scope judge's partition, the verdict's held count and names, the handler's notes and result fields.",
+        "issue": "#1216"
       }
     ]
   },
@@ -103,7 +109,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/changelogpool.py",
-    "bytes": 16907,
+    "bytes": 20140,
     "raises": [
       {
         "from": null,
@@ -122,6 +128,12 @@
         "to": 16907,
         "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
         "issue": "#850"
+      },
+      {
+        "from": 16907,
+        "to": 20140,
+        "reason": "The entries declaration (issue #1216): changelog/entries parsed and read beside the mode declaration, in its grammar and refusal discipline — the toggle the change check reads.",
+        "issue": "#1216"
       }
     ]
   },
@@ -2969,7 +2981,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_changelog.py",
-    "bytes": 93919,
+    "bytes": 100751,
     "raises": [
       {
         "from": 61772,
@@ -3006,12 +3018,18 @@
         "to": 93940,
         "reason": "the #946 witness loop's fifth class: the batch read decodes content as UTF-8, resolve-root restores before removal, entry plants take the stated byte form",
         "issue": "#946"
+      },
+      {
+        "from": 93940,
+        "to": 100751,
+        "reason": "The changelog pair's check specimens (issues #1212 and #1216): the named-release held set — held, still-refused, both halves at once, and the two scoping edges (a true restart, a derived release) — and the entries toggle's check specimens.",
+        "issue": "#1212"
       }
     ]
   },
  {
     "path": "packages/gameright-core/tests/test_changelog_gather_witnesses.py",
-    "bytes": 21292,
+    "bytes": 26595,
     "raises": [
       {
         "from": null,
@@ -3024,6 +3042,12 @@
         "to": 21292,
         "reason": "changelog.py grows with the two-jurisdiction gather and its handler findings; the gather-witness suite grows with the split's witnesses (issue #872)",
         "issue": "#872"
+      },
+      {
+        "from": 21292,
+        "to": 26595,
+        "reason": "The changelog pair's gather witnesses (issues #1212 and #1216): the named-release shape through real git — the 0.3.5 release's own shape — and the entries toggle read through the gather: off, on, and a release judged as itself.",
+        "issue": "#1212"
       }
     ]
   },
@@ -3089,7 +3113,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_changelog_modes.py",
-    "bytes": 10705,
+    "bytes": 13046,
     "raises": [
       {
         "from": null,
@@ -3102,6 +3126,12 @@
         "to": 10705,
         "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
         "issue": "#850"
+      },
+      {
+        "from": 10705,
+        "to": 13046,
+        "reason": "The entries declaration's grammar specimens (issue #1216): absence stands on, on and off read, malformed forms refused with the requirement standing, the two declarations independent.",
+        "issue": "#1216"
       }
     ]
   },
