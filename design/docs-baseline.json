@@ -1019,7 +1019,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 124203,
+    "bytes": 127606,
     "raises": [
       {
         "from": 63392,
@@ -1182,6 +1182,12 @@
         "to": 124203,
         "reason": "status figures-check: the figures-check section in docs/status.md",
         "issue": "#1046"
+      },
+      {
+        "from": 124203,
+        "to": 127606,
+        "reason": "GR #961: re-banked on the merged main after the second rebase",
+        "issue": "#961"
       }
     ]
   },
@@ -1271,7 +1277,7 @@
   },
  {
     "component": "guides",
-    "bytes": 653936,
+    "bytes": 657339,
     "raises": [
       {
         "from": null,
@@ -1386,6 +1392,12 @@
         "to": 653936,
         "reason": "Issue #1004's build: docs/setup.md's coupled-form passage grew by this change's measured bytes; the raise is this landing's own measured growth.",
         "issue": "#1004"
+      },
+      {
+        "from": 653936,
+        "to": 657339,
+        "reason": "GR #961: re-banked on the merged main after the second rebase",
+        "issue": "#961"
       }
     ]
   },
