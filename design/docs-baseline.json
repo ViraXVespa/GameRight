@@ -1252,6 +1252,18 @@
     ]
   },
  {
+    "path": "docs/sweep.md",
+    "bytes": 13429,
+    "raises": [
+      {
+        "from": null,
+        "to": 13429,
+        "reason": "issue #1044: docs/sweep.md gains the expectation checks' section \u2014 read-back and stale denominated in the sweep family's doc",
+        "issue": "#1044"
+      }
+    ]
+  },
+ {
     "path": "docs/watch.md",
     "bytes": 21997,
     "raises": [
@@ -1337,7 +1349,7 @@
   },
  {
     "component": "guides",
-    "bytes": 682680,
+    "bytes": 685057,
     "raises": [
       {
         "from": null,
@@ -1524,6 +1536,12 @@
         "to": 682680,
         "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
         "issue": "#1041"
+      },
+      {
+        "from": 682680,
+        "to": 685057,
+        "reason": "issue #1044: docs/sweep.md gains the expectation checks' section \u2014 read-back and stale denominated in the sweep family's doc",
+        "issue": "#1044"
       }
     ]
   },

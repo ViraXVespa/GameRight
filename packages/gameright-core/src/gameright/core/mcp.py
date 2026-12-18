@@ -430,6 +430,11 @@ ACCESS: dict[str, object] = {
     # moves a directory back out of the store. Both write.
     "sweep retire-act": "write",
     "sweep retire-restore": "write",
+    # The expectation checks (issue #1044) fetch the
+    # surfaces the caller names and report; they edit
+    # nothing and write nothing — reads.
+    "sweep read-back": "read",
+    "sweep stale": "read",
     # signal — the movement-signaling module: the reads (about,
     # tail, census, metrics, handover) resolve live or read the
     # journal and write nothing; setup lays down a deployment,

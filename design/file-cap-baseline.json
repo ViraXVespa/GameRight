@@ -601,7 +601,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 121900,
+    "bytes": 124528,
     "raises": [
       {
         "from": 35011,
@@ -986,6 +986,12 @@
         "to": 121900,
         "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
         "issue": "#1041"
+      },
+      {
+        "from": 121900,
+        "to": 124528,
+        "reason": "issue #1044: the sweep family's expectation checks \u2014 the sweepcheck core and sweepverify handlers, their command definitions and MCP classification, and the specimen suite",
+        "issue": "#1044"
       }
     ]
   },
@@ -1195,7 +1201,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 41110,
+    "bytes": 41318,
     "raises": [
       {
         "from": 31698,
@@ -1532,6 +1538,12 @@
         "to": 41110,
         "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
         "issue": "#1041"
+      },
+      {
+        "from": 41110,
+        "to": 41318,
+        "reason": "issue #1044: the sweep family's expectation checks \u2014 the sweepcheck core and sweepverify handlers, their command definitions and MCP classification, and the specimen suite",
+        "issue": "#1044"
       }
     ]
   },
@@ -6619,7 +6631,7 @@
   },
  {
     "component": "core",
-    "bytes": 4659914,
+    "bytes": 4686481,
     "raises": [
       {
         "from": null,
@@ -6860,6 +6872,12 @@
         "to": 4659914,
         "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
         "issue": "#1041"
+      },
+      {
+        "from": 4659914,
+        "to": 4686481,
+        "reason": "issue #1044: the sweep family's expectation checks \u2014 the sweepcheck core and sweepverify handlers, their command definitions and MCP classification, and the specimen suite",
+        "issue": "#1044"
       }
     ]
   },
