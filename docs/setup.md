@@ -343,11 +343,14 @@ it stands, and names its evidence.
   git-purpose surfaces stand down by name too. A
   non-GitHub host that speaks the GitHub API is served
   inside the `github` state: the API surfaces read
-  their host from `GITHUB_API_URL`. Two builds the
-  disposition names stand filed: the starter's
-  generation phase still renders CI workflow files on
-  a `local-git` tree (#1124), and that is the
-  posture's one known leak.
+  their host from `GITHUB_API_URL`. The starter's
+  generation phase takes the posture's behaviour too
+  (#1124): under `local-git` and `none` it renders no
+  CI workflow files and names the stand-down in the
+  run's output, in the same words `setup ci` speaks;
+  workflow files already standing from an earlier
+  `github` run are left standing by name — named in
+  the output, never compared or removed.
 - **Windows-native — adopt.** The posture is the
   platform fact (#946): the platform is detected,
   recorded, and read by every platform-shaped

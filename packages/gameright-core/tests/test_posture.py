@@ -257,6 +257,16 @@ class NoneTreeEndToEndTests(unittest.TestCase):
         found = build_starter(root, source_control="none")
         self.assertEqual(found.status, "PASS")
 
+    def test_the_laydown_rendered_no_ci_workflows(self):
+        # Issue #1124: the generation phase stands down
+        # with the rest — a none tree laid down by the
+        # starter carries no GitHub-shaped workflow files.
+        for rel in (
+            ".github/workflows/gameright.yml",
+            ".github/workflows/gameright-autorender.yml",
+        ):
+            self.assertFalse((self.root / rel).exists(), rel)
+
     def test_local_surfaces_run(self):
         _code, lines = run_cli(
             ["doc", "changelog", "check"], self.root, self._logs.name)
