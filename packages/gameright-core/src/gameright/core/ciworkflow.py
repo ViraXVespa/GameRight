@@ -1350,11 +1350,11 @@ def render_workflow(
         "name: GameRight checks",
         "",
         # One trigger discipline (issue #1010): the trigger
-        # alone decides which events draw runs — pull_request
-        # unfiltered, push filtered to the default branch the
-        # caller discovered — and no job carries an event
-        # guard, so no admitted event manufactures a duplicate
-        # or an all-skipped twin run.
+        # alone decides which events draw runs — pull
+        # requests unfiltered, push filtered to the default
+        # branch the caller discovered — and no job carries
+        # an event guard, so no admitted event manufactures
+        # a duplicate or an all-skipped twin run.
         "on:",
         "  pull_request:",
         "  push:",
