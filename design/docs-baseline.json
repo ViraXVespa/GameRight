@@ -545,7 +545,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 60801,
+    "bytes": 61112,
     "raises": [
       {
         "from": 22672,
@@ -696,6 +696,12 @@
         "to": 60858,
         "reason": "issue #1008: docs/prove.md states the verdict door stamp beside the failure classes",
         "issue": "#1008"
+      },
+      {
+        "from": 60801,
+        "to": 61112,
+        "reason": "Issue #1243: the prove manual's ratchet passages reworded to match the checks' new failure texts",
+        "issue": "#1243"
       }
     ]
   },
@@ -905,7 +911,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 38727,
+    "bytes": 39696,
     "raises": [
       {
         "from": null,
@@ -990,6 +996,12 @@
         "to": 38727,
         "reason": "docs/signal.md's triggers-in-the-graph passage (GR #1233) grows the guides total by its 947 bytes, standing on the total the merged main records \u2014 the releaser-names-the-version banking (GR #1192) included; the growth is this change's own, declared in this change",
         "issue": "#1233"
+      },
+      {
+        "from": 38727,
+        "to": 39696,
+        "reason": "GR #1238: docs/signal.md names the standing capture command in its pieces",
+        "issue": "#1238"
       }
     ]
   },
@@ -1517,7 +1529,7 @@
   },
  {
     "component": "guides",
-    "bytes": 729014,
+    "bytes": 729983,
     "raises": [
       {
         "from": null,
@@ -1860,6 +1872,18 @@
         "to": 729014,
         "reason": "docs/signal.md's triggers-in-the-graph passage (GR #1233) grows the guides total by its 947 bytes, standing on the total the merged main records \u2014 the releaser-names-the-version banking (GR #1192) included; the growth is this change's own, declared in this change",
         "issue": "#1233"
+      },
+      {
+        "from": 729014,
+        "to": 729325,
+        "reason": "Issue #1243: the prove manual's ratchet passages reworded to match the checks' new failure texts",
+        "issue": "#1243"
+      },
+      {
+        "from": 729325,
+        "to": 729983,
+        "reason": "GR #1238: docs/signal.md names the standing capture command in its pieces",
+        "issue": "#1238"
       }
     ]
   },

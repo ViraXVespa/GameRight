@@ -479,6 +479,7 @@
     "signal board-reconcile": {
       "produces": "The board-state reconciler's one run over the named repos' boards: the reconcile set — blocked labels whose native blockers have all closed and whose faces name no other bar — and the flag set (a blocked label with no link and no bar named, a spent link whose stated bar has moved on, a filing with no triage state past the grace window), reported, and under --apply acted and posted."
     },
+    "signal capture-review": {"produces": "The signaling page's review capture set, taken in one run at the Author's screen target: the scene at its three standing depths, a worker's flyout, the monitor panel standing and expanded, and every trigger card in census order — each capture stamped with the build it was taken from, in one folder under the set's name, with a manifest naming what the set holds."},
     "signal census": {
       "produces": "The lost-waits census over the named repos' live boards: every open item whose wait is declared somewhere but not carried on its face, counted and named — the reconciler's standing measurement, run on demand."
     },
