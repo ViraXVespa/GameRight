@@ -1141,7 +1141,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 39702,
+    "bytes": 39782,
     "raises": [
       {
         "from": 31698,
@@ -1442,6 +1442,12 @@
         "to": 39702,
         "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
         "issue": "#1056"
+      },
+      {
+        "from": 39702,
+        "to": 39782,
+        "reason": "Issue #1018: the runtime adapter of record, the live session-file source, their proof file, and the MCP classification entry land in this change \u2014 the growth is the build itself",
+        "issue": "#1018"
       }
     ]
   },
@@ -5941,13 +5947,19 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 13866,
+    "bytes": 14165,
     "raises": [
       {
         "from": null,
         "to": 13866,
         "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
         "issue": "#1056"
+      },
+      {
+        "from": 13866,
+        "to": 14165,
+        "reason": "Issue #1018: the runtime adapter of record, the live session-file source, their proof file, and the MCP classification entry land in this change \u2014 the growth is the build itself",
+        "issue": "#1018"
       }
     ]
   },
@@ -6066,6 +6078,30 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/runtime_source.py",
+    "bytes": 17762,
+    "raises": [
+      {
+        "from": null,
+        "to": 17762,
+        "reason": "Issue #1018: the runtime adapter of record, the live session-file source, and the adapter's proof file land as their own modules \u2014 the growth is the build itself, as the queue and GitHub adapters of record stand in this baseline",
+        "issue": "#1018"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/runtimeadapter.py",
+    "bytes": 16730,
+    "raises": [
+      {
+        "from": null,
+        "to": 16730,
+        "reason": "Issue #1018: the runtime adapter of record, the live session-file source, and the adapter's proof file land as their own modules \u2014 the growth is the build itself, as the queue and GitHub adapters of record stand in this baseline",
+        "issue": "#1018"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/src/gameright/signal/staffing.py",
     "bytes": 14762,
     "raises": [
@@ -6156,6 +6192,18 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/tests/test_runtime_adapter.py",
+    "bytes": 11908,
+    "raises": [
+      {
+        "from": null,
+        "to": 11908,
+        "reason": "Issue #1018: the runtime adapter of record, the live session-file source, and the adapter's proof file land as their own modules \u2014 the growth is the build itself, as the queue and GitHub adapters of record stand in this baseline",
+        "issue": "#1018"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/tests/test_setup_publish.py",
     "bytes": 10842,
     "raises": [
@@ -6187,7 +6235,7 @@
   },
  {
     "component": "core",
-    "bytes": 4385703,
+    "bytes": 4385783,
     "raises": [
       {
         "from": null,
@@ -6359,7 +6407,13 @@
       },
       {
         "from": 4367151,
-        "to": 4385703,
+        "to": 4367231,
+        "reason": "Issue #1018: the runtime adapter of record, the live session-file source, their proof file, and the MCP classification entry land in this change \u2014 the growth is the build itself",
+        "issue": "#1018"
+      },
+      {
+        "from": 4367231,
+        "to": 4385783,
         "reason": "issue #1012: the autorender's protection-aware delivery — the gh runner, the slug and protection reads and the landing-cure delivery in cisetup, the generated workflow's pull-requests permission and form header, and their witnesses",
         "issue": "#1012"
       }
@@ -6613,7 +6667,7 @@
   },
  {
     "component": "signal",
-    "bytes": 483568,
+    "bytes": 551912,
     "raises": [
       {
         "from": null,
@@ -6662,6 +6716,12 @@
         "to": 483568,
         "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
         "issue": "#1056"
+      },
+      {
+        "from": 483568,
+        "to": 551912,
+        "reason": "Issue #1018: the runtime adapter of record, the live session-file source, and the adapter's proof file land as their own modules \u2014 the growth is the build itself, as the queue and GitHub adapters of record stand in this baseline",
+        "issue": "#1018"
       }
     ]
   }
