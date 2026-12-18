@@ -32,7 +32,11 @@ This repo's face, denominated in the pattern's four terms:
 
 Per-clone setup is one command — `python3 tools/coupling.py
 setup` — and `python3 tools/coupling.py status` reads the
-coupling's state. The pattern's guards, the CI form, and the
+coupling's state. The package list a consuming setup
+installs is derived from the partner tree's own
+declaration, never carried by the consumer (issue #1004):
+on this repo's face that derivation is what a consumer's
+setup reads when it installs this tree. The pattern's guards, the CI form, and the
 instantiation roster live in the pattern's home and are not
 restated here.
 

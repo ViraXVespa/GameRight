@@ -13,6 +13,13 @@ repo (stdlib only, no dependencies of its own):
            partner this repo consumes tooling from — build the
            prescribed venv as editable installs of the partner
            tree, so the venv is a view on the tree, never a copy.
+           The install list is derived from the partner tree's
+           own declaration — its root project's pins read through
+           the pyprojects that carry them — never from this
+           repo's copy of it: the list this repo declares is a
+           check the setup reads against the tree, and a
+           disagreement is a named line here, at setup, not a
+           resolution failure in a later CI (issue #1004).
 
   advance  what the hooks run on every pull and branch checkout:
            fast-forward each partner checkout to its origin main.
@@ -33,6 +40,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tomllib
@@ -66,6 +74,119 @@ def declaration(root: Path) -> list[dict]:
     with path.open("rb") as fh:
         data = tomllib.load(fh)
     return list(data.get("partner", []))
+
+
+def _project_table(path: Path) -> dict | None:
+    """A pyproject's [project] table, or None where the file is
+    absent or unreadable — a tree's declaration is read, never
+    executed, and an unreadable one simply does not stand."""
+    if not path.is_file():
+        return None
+    try:
+        with path.open("rb") as fh:
+            data = tomllib.load(fh)
+    except (OSError, tomllib.TOMLDecodeError):
+        return None
+    project = data.get("project")
+    return project if isinstance(project, dict) else None
+
+
+def _req_name(spec: object) -> str:
+    """The distribution name a requirement string names, in the
+    comparison's spelling (PEP 503: runs of -_. fold to a single
+    dash, case folds down)."""
+    match = re.match(r"[A-Za-z0-9._-]+", str(spec).strip())
+    if not match:
+        return ""
+    return re.sub(r"[-_.]+", "-", match.group(0)).lower()
+
+
+def derive_packages(tree: Path) -> tuple[list[str] | None, list[str]]:
+    """The install list the partner tree's own declaration names.
+
+    (packages, notes): packages is the tree-relative package
+    paths to install — the root project first, then the
+    distributions its pins name, in pin order — or None where
+    no derivation stands, with notes holding the plain line
+    that says why. The tree denominates its distributions
+    twice over: the pyprojects that carry them (the root's and
+    each packages/*/'s — a name-to-path map) and the root
+    project's dependency pins (the set an install of the root
+    resolves, and so the set a consumer's install must
+    satisfy). The derivation is the pins read through the
+    pyprojects: a distribution joining or leaving the tree
+    enters or leaves the list with no hand carried anywhere.
+    A dependency the tree does not carry is a third party's —
+    the index resolves it, and it is no part of the list. A
+    tree with no root project denominates no pin set; there
+    the declared paths are the whole of its declaration, and
+    the derivation is all of them.
+    """
+    declared: dict[str, str] = {}
+    root_project = _project_table(tree / "pyproject.toml")
+    root_name = ""
+    if root_project is not None:
+        name = root_project.get("name")
+        if isinstance(name, str) and name.strip():
+            root_name = _req_name(name)
+            declared[root_name] = "."
+    packages_dir = tree / "packages"
+    if packages_dir.is_dir():
+        for child in sorted(packages_dir.iterdir()):
+            project = _project_table(child / "pyproject.toml")
+            if project is None:
+                continue
+            name = project.get("name")
+            if isinstance(name, str) and name.strip():
+                declared[_req_name(name)] = f"packages/{child.name}"
+    if not declared:
+        return None, [
+            f"the tree at {tree} declares no distributions of "
+            "its own (no readable pyproject names one), so the "
+            "declared package list stands unchecked"
+        ]
+    if not root_name:
+        return sorted(declared.values()), []
+    derived = ["."]
+    for spec in root_project.get("dependencies") or []:
+        name = _req_name(spec)
+        if name in declared and declared[name] not in derived:
+            derived.append(declared[name])
+    return derived, []
+
+
+def resolve_packages(partner: dict,
+                     tree: Path) -> tuple[list[str], list[str]]:
+    """The package list a setup installs for a consumed partner,
+    and the lines it prints on the way.
+
+    The tree's own derivation is the list; the declared list is
+    the check read against it. A disagreement is one named
+    line here, at setup — never a resolution failure in a
+    later CI, which is where the hand-carried copy used to
+    announce itself (issue #1004). Where no derivation stands,
+    the declared list stands and the note says it stands
+    unchecked.
+    """
+    carried = [str(entry).rstrip("/") or "."
+               for entry in partner.get("packages") or []]
+    derived, notes = derive_packages(tree)
+    if derived is None:
+        return carried, notes
+    if set(derived) != set(carried):
+        parts = []
+        missing = [path for path in derived if path not in carried]
+        extra = [path for path in carried if path not in derived]
+        if missing:
+            parts.append(f"the tree names {', '.join(missing)} "
+                         "the declaration does not")
+        if extra:
+            parts.append(f"the declaration names {', '.join(extra)} "
+                         "the tree does not")
+        notes = ["the declared package list disagrees with the "
+                 "tree's own declaration (" + "; ".join(parts) +
+                 ") — the tree's set is installed"]
+    return derived, notes
 
 
 def partner_path(root: Path, partner: dict) -> Path:
@@ -111,11 +232,12 @@ def _venv_coupled_to(venv: Path, tree: Path) -> bool:
         return False
 
 
-def _write_marker(venv: Path, partner: dict, tree: Path) -> None:
+def _write_marker(venv: Path, partner: dict, tree: Path,
+                  packages: list[str]) -> None:
     rc, head = _git(tree, "rev-parse", "HEAD")
     marker = {"partner": partner["name"], "path": str(tree),
               "head": head if rc == 0 else None,
-              "packages": list(partner.get("packages", []))}
+              "packages": list(packages)}
     (venv / MARKER).write_text(json.dumps(marker, indent=2) + "\n",
                                encoding="utf-8")
 
@@ -176,7 +298,7 @@ def _advance_one(root: Path, partner: dict) -> None:
         python = _venv_python(venv_path)
         if python.is_file() and _venv_coupled_to(venv_path, tree):
             if _install_editable(python, tree, packages, no_deps=True):
-                _write_marker(venv_path, partner, tree)
+                _write_marker(venv_path, partner, tree, packages)
             else:
                 print(f"coupling: {name}: the tree advanced but the "
                       f"venv's metadata refresh failed — re-run "
@@ -238,6 +360,12 @@ def cmd_setup(root: Path, partners: list[dict], args: argparse.Namespace) -> int
             _, head = _git(tree, "rev-parse", "--short", "HEAD")
             print(f"coupling: {name}: partner ready at {tree} ({head})")
             continue
+        # The install list is the tree's own derivation, read
+        # now that the tree stands located (issue #1004): the
+        # declared list is the check, the tree is the source.
+        packages, notes = resolve_packages(partner, tree)
+        for note in notes:
+            print(f"coupling: {name}: {note}")
         if args.current:
             if _install_editable(Path(sys.executable), tree, packages,
                                  no_deps=False):
@@ -260,7 +388,7 @@ def cmd_setup(root: Path, partners: list[dict], args: argparse.Namespace) -> int
                 print(f"coupling: {name}: venv creation at {venv} FAILED")
                 continue
         if _install_editable(python, tree, packages, no_deps=False):
-            _write_marker(venv, partner, tree)
+            _write_marker(venv, partner, tree, packages)
             _, head = _git(tree, "rev-parse", "--short", "HEAD")
             print(f"coupling: {name}: {venv} now views {tree} ({head}) — "
                   f"editable installs, no copy")
@@ -316,8 +444,13 @@ def main(argv: list[str] | None = None) -> int:
                                    "origin main (the hooks' verb; "
                                    "always exits 0)")
     sp = sub.add_parser("setup", help="the one-time per-clone setup")
+    sp.add_argument("--partner", default=None,
+                    help="run setup for this declared partner only "
+                         "(default: every declared partner); the "
+                         "--partner-path binds to this partner, so a "
+                         "pass speaks only about the tree it tried")
     sp.add_argument("--partner-path", default=None,
-                    help="where the (first) partner checkout lives "
+                    help="where the partner checkout lives "
                          "(default: git config, else the declared sibling)")
     sp.add_argument("--venv", default=None,
                     help="the consuming venv (default: the declared one)")
@@ -339,6 +472,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.verb == "advance":
         return cmd_advance(root, partners)
     if args.verb == "setup":
+        if args.partner is not None:
+            partners = [p for p in partners
+                        if p.get("name") == args.partner]
+            if not partners:
+                print(f"coupling: no partner named {args.partner} "
+                      f"is declared in {DECLARATION}")
+                return 1
         return cmd_setup(root, partners, args)
     return cmd_status(root, partners)
 

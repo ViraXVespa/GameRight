@@ -103,17 +103,24 @@ def _partner_checkout_step(form: CoupledForm) -> list[str]:
 def _install_step(form: CiForm = None) -> list[str]:
     if isinstance(form, CoupledForm):
         # The coupled install: the tree's own coupling tool
-        # installs the partner's declared packages editable
-        # from the checkout above, into the job's interpreter
-        # (--current), writing no per-clone config
-        # (--no-config). No published copy is installed: the
-        # coupled tree is the substrate the checks judge
-        # with, exactly as on a coupled workstation.
+        # installs the partner's packages editable from the
+        # checkout above — the list derived there from the
+        # partner tree's own declaration (issue #1004) —
+        # into the job's interpreter (--current), writing
+        # no per-clone config (--no-config). The step names
+        # its partner (--partner): the checkout path binds
+        # to that partner alone, so the pass speaks only
+        # about the tree it actually tried, never another
+        # partner's (issue #1004). No published copy is
+        # installed: the coupled tree is the substrate the
+        # checks judge with, exactly as on a coupled
+        # workstation.
         return [
             "      - name: Install gameright (coupled tree)",
             *_run_lines(
                 f"python3 {COUPLING_TOOL_REL} setup "
                 f"--partner-path {form.checkout_path} "
+                f"--partner {form.partner_name} "
                 "--current --no-config"
             ),
         ]
