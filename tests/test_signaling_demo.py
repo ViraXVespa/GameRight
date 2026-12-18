@@ -20,7 +20,7 @@ an export. These tests pin the promises the page now makes:
   the page folds;
 - the fold is in the page: desks by their denominated colours,
   workers in shades of their desk's colour, the depth levels
-  (Main Chat / +Desks / +Workers), the monitors, the Author's
+  (Orchestrator / +Desks / +Workers), the monitors, the Author's
   empty state, waiting as its own section apart from moving,
   live resolution from GitHub at render with its source named,
   and times computed in the Author's timezone;
@@ -266,7 +266,8 @@ class SignalingPageTests(unittest.TestCase):
         page = self._page()
         for depth in ("1", "2", "3"):
             self.assertIn(f'data-depth="{depth}"', page)
-        self.assertIn("Main Chat", page)
+        self.assertIn("Orchestrator", page)
+        self.assertNotIn("Main Chat", page)
         self.assertIn("+ Desks", page)
         self.assertIn("+ Workers", page)
 
@@ -465,7 +466,7 @@ class SignalingPageTests(unittest.TestCase):
             "category stands removed until verification",
             page)
         legend = page.split('aria-label="Legend"', 1)[1].split("</div>", 1)[0]
-        self.assertIn("Main Chat", legend)
+        self.assertIn("Orchestrator", legend)
         self.assertIn("Desk", legend)
         self.assertIn("Worker", legend)
         self.assertNotIn("Verifier", legend)
