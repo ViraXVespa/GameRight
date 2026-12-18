@@ -193,7 +193,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 134382,
+    "bytes": 135610,
     "raises": [
       {
         "from": 36981,
@@ -398,6 +398,12 @@
         "to": 134382,
         "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
         "issue": "#1124"
+      },
+      {
+        "from": 134382,
+        "to": 135610,
+        "reason": "issue #1128: the PR sweep's generated workflow denominates its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
+        "issue": "#1128"
       }
     ]
   },
@@ -6915,7 +6921,7 @@
   },
  {
     "component": "core",
-    "bytes": 4801710,
+    "bytes": 4802938,
     "raises": [
       {
         "from": null,
@@ -7198,6 +7204,12 @@
         "to": 4801710,
         "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
         "issue": "#1124"
+      },
+      {
+        "from": 4801710,
+        "to": 4802938,
+        "reason": "issue #1128: the PR sweep's generated workflow denominates its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
+        "issue": "#1128"
       }
     ]
   },
