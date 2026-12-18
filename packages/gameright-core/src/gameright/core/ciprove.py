@@ -59,6 +59,7 @@ published build's own judge.
 """
 from __future__ import annotations
 
+from . import platformfact
 from .cisteps import _run_lines
 
 # The fallback step's name, as it stands in the generated
@@ -152,7 +153,24 @@ echo "The tree's build proves this change set (above). The prove verdict rests o
 exit 0"""
 
 
-def _prove_fallback_step() -> list[str]:
+def _fallback_script(platform: str | None = None) -> str:
+    """The fallback's script, its venv invocation stated
+    for the platform the job stands under (issue #1092):
+    the venv's program directory comes from the recorded
+    platform's denomination (platformfact.venv_program_dir),
+    so the Windows form's script names ``Scripts`` — where
+    a Windows venv lays its programs — and the Linux form
+    (and a tree recording no platform) is the script as it
+    always stood, byte for byte."""
+    programs = platformfact.venv_program_dir(platform)
+    if programs == "bin":
+        return _FALLBACK_SCRIPT
+    return _FALLBACK_SCRIPT.replace(
+        '"$venv/bin/', f'"$venv/{programs}/'
+    )
+
+
+def _prove_fallback_step(platform: str | None = None) -> list[str]:
     """The prove job's fallback step, emitted after the
     published prove step: it runs only when that step failed
     (its outcome, not its conclusion — the published step is
@@ -163,5 +181,5 @@ def _prove_fallback_step() -> list[str]:
         "        if: steps.published_prove.outcome == 'failure'",
         "        env:",
         "          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}",
-        *_run_lines(_FALLBACK_SCRIPT),
+        *_run_lines(_fallback_script(platform)),
     ]
