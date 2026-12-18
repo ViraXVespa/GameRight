@@ -1471,10 +1471,10 @@ class SignalingPageTests(unittest.TestCase):
         # feed as served into the slot, last among the
         # panel's sections.
         page = self._page()
-        self.assertIn('state = "never fired"', page)
+        self.assertIn('state: "never fired"', page)
         self.assertIn('"no firing recorded"', page)
-        self.assertIn('state = "stale"', page)
-        self.assertIn('state = "standing"', page)
+        self.assertIn('state: "stale"', page)
+        self.assertIn('state: "standing"', page)
         self.assertIn('f.outcome === "refused"', page)
         self.assertIn('f.outcome === "failed"', page)
         self.assertIn("row.staleAfter * 1000", page)
@@ -1487,6 +1487,47 @@ class SignalingPageTests(unittest.TestCase):
         self.assertNotIn(
             'getElementById("triggerslot").replaceChildren();\n}',
             page)
+
+    def test_the_triggers_stand_as_points_in_the_graph(self):
+        # The triggers integrated into the main area (GR
+        # #1233; the Author's form, 2026-12-18: "Like...
+        # More points in the graph."): the graph carries a
+        # triggers branch in the GPU lane's form — a head
+        # point off the root and one point per censused
+        # trigger — built from the same census table the
+        # panel's view reads, its states folded by the one
+        # state function both surfaces share, and its forms
+        # spoken in the scene's language. The panel's
+        # section stands untouched as the detail view: the
+        # slot and its render stand as they stood.
+        page = self._page()
+        self.assertIn("function triggerBranch(", page)
+        self.assertIn("function triggerSceneState(", page)
+        self.assertIn("function triggerState(", page)
+        self.assertIn("function foldFired(", page)
+        # One fold under both surfaces.
+        self.assertIn("const { state, cls } = triggerState(",
+                      page)
+        self.assertIn("const { state } = triggerState(", page)
+        # The branch stands in the tree's build, at the
+        # lane's depths, in census order.
+        self.assertIn('kind: "triggers"', page)
+        self.assertIn('kind: "trigger"', page)
+        self.assertIn("for (const row of TRIGGERS)", page)
+        self.assertIn('"trigger:" + row.key', page)
+        # The scene's state forms, in its own colours.
+        self.assertIn('form: "firing"', page)
+        self.assertIn('form: "quiet"', page)
+        self.assertIn('form: "stale"', page)
+        self.assertIn('form: "failed"', page)
+        self.assertIn('form: "never"', page)
+        self.assertIn('fill: "#43b581"', page)
+        self.assertIn('fill: "#e0524d"', page)
+        self.assertIn('stroke: "#e0a52e"', page)
+        self.assertIn('stroke: "#7a8191"', page)
+        # The panel's detail view stands as it stood.
+        self.assertIn('id="triggerslot"', page)
+        self.assertIn("function renderTriggers(", page)
 
 
 if __name__ == "__main__":
