@@ -5796,6 +5796,18 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/commands.py",
+    "bytes": 13866,
+    "raises": [
+      {
+        "from": null,
+        "to": 13866,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its command handler's growth in commands.py, its tests, one catalogue line in router.py, and the signal component total's growth by exactly this change",
+        "issue": "#1056"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/src/gameright/signal/conventions.py",
     "bytes": 10455,
     "raises": [
@@ -5887,7 +5899,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/router.py",
-    "bytes": 40588,
+    "bytes": 40621,
     "raises": [
       {
         "from": null,
@@ -5900,6 +5912,24 @@
         "to": 40588,
         "reason": "The naming cure lands on main (GR #957, the sweep on GR #951): the router's principal_logins configuration replaces the person-named author_logins beside main's flag_receiver \u2014 the cure's own lines in the one router class.",
         "issue": "#957"
+      },
+      {
+        "from": 40588,
+        "to": 40621,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its command handler's growth in commands.py, its tests, one catalogue line in router.py, and the signal component total's growth by exactly this change",
+        "issue": "#1056"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/staffing.py",
+    "bytes": 14762,
+    "raises": [
+      {
+        "from": null,
+        "to": 14762,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its command handler's growth in commands.py, its tests, one catalogue line in router.py, and the signal component total's growth by exactly this change",
+        "issue": "#1056"
       }
     ]
   },
@@ -5996,6 +6026,18 @@
         "to": 10842,
         "reason": "The naming cure lands on main (GR #957, the sweep on GR #951): the flag-receiver witness's event ref follows the rename (principal_flag for author_flag) \u2014 the cure's own conforming line in the endpoint's test file.",
         "issue": "#957"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/tests/test_staffing.py",
+    "bytes": 12212,
+    "raises": [
+      {
+        "from": null,
+        "to": 12212,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its command handler's growth in commands.py, its tests, one catalogue line in router.py, and the signal component total's growth by exactly this change",
+        "issue": "#1056"
       }
     ]
   },
@@ -6379,7 +6421,7 @@
   },
  {
     "component": "signal",
-    "bytes": 450123,
+    "bytes": 482460,
     "raises": [
       {
         "from": null,
@@ -6422,6 +6464,12 @@
         "to": 450123,
         "reason": "The GitHub adapter's live-source cure (issue #957): the board reads move to the REST paginated transport with the per-PR enrichment read and its boundary specimens, and the check-rollup vocabulary splits into github_checks.py at the file cap \u2014 the cure's own code and witnesses in the adapter's live source",
         "issue": "#957"
+      },
+      {
+        "from": 450123,
+        "to": 482460,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its command handler's growth in commands.py, its tests, one catalogue line in router.py, and the signal component total's growth by exactly this change",
+        "issue": "#1056"
       }
     ]
   }

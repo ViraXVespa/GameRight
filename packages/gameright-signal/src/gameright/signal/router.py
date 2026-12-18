@@ -55,6 +55,7 @@ CATALOGUE = {
     "unhealthy": 17,
     "duplicate": 18,
     "author.comment": 19,
+    "staffing.understaffed": 20,
 }
 
 CRITICAL_KINDS = {"gpu.finished", "gate.changed", "flag", "worker.died", "proofless"}
