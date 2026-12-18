@@ -2263,7 +2263,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/platformfact.py",
-    "bytes": 13423,
+    "bytes": 13429,
     "raises": [
       {
         "from": null,
@@ -2276,6 +2276,12 @@
         "to": 13423,
         "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
+      },
+      {
+        "from": 13423,
+        "to": 13429,
+        "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
+        "issue": "#1093"
       }
     ]
   },
@@ -2371,13 +2377,19 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/scenarioprofile.py",
-    "bytes": 14298,
+    "bytes": 14340,
     "raises": [
       {
         "from": null,
         "to": 14298,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 14298,
+        "to": 14340,
+        "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
+        "issue": "#1093"
       }
     ]
   },
@@ -2395,7 +2407,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/setupproof.py",
-    "bytes": 31222,
+    "bytes": 31277,
     "raises": [
       {
         "from": null,
@@ -2414,6 +2426,12 @@
         "to": 31222,
         "reason": "issue #730: the setup proof --run closing run (setupproof.py), its command definition and args (definitions.py), the MCP classification line (mcp.py), and the run's deciding-step fixtures (test_setuproof.py)",
         "issue": "#730"
+      },
+      {
+        "from": 31222,
+        "to": 31277,
+        "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
+        "issue": "#1093"
       }
     ]
   },
@@ -4281,13 +4299,19 @@
   },
  {
     "path": "packages/gameright-core/tests/test_platformfact.py",
-    "bytes": 10028,
+    "bytes": 11720,
     "raises": [
       {
         "from": null,
         "to": 10028,
         "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
+      },
+      {
+        "from": 10028,
+        "to": 11720,
+        "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
+        "issue": "#1093"
       }
     ]
   },
@@ -4341,7 +4365,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_scenarioprofile.py",
-    "bytes": 20375,
+    "bytes": 22077,
     "raises": [
       {
         "from": null,
@@ -4354,12 +4378,18 @@
         "to": 20375,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 20375,
+        "to": 22077,
+        "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
+        "issue": "#1093"
       }
     ]
   },
  {
     "path": "packages/gameright-core/tests/test_setuproof.py",
-    "bytes": 22924,
+    "bytes": 24506,
     "raises": [
       {
         "from": null,
@@ -4384,6 +4414,12 @@
         "to": 22924,
         "reason": "the #946 witness loop's sixth class: the platform-executing witnesses denominated \u2014 the godot-step execution witness stands POSIX, the setup-proof argv expectations take the resolved root",
         "issue": "#946"
+      },
+      {
+        "from": 22924,
+        "to": 24506,
+        "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
+        "issue": "#1093"
       }
     ]
   },
@@ -7075,7 +7111,7 @@
   },
  {
     "component": "core",
-    "bytes": 7050782,
+    "bytes": 4392445,
     "raises": [
       {
         "from": null,
@@ -7259,9 +7295,9 @@
       },
       {
         "from": 4385783,
-        "to": 7050782,
-        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
-        "issue": "#961"
+        "to": 4392445,
+        "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
+        "issue": "#1093"
       }
     ]
   },
