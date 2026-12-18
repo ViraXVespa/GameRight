@@ -129,7 +129,7 @@ class WriteFormTests(unittest.TestCase):
     surfaces carry \\n endings on every platform rather
     than the platform text mode's translation."""
 
-    def test_write_all_writes_with_the_denominated_newline(self):
+    def test_write_all_writes_with_the_stated_newline(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             seen: list[dict] = []

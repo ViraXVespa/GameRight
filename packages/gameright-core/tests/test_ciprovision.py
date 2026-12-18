@@ -269,7 +269,7 @@ class PlatformGenerationTests(unittest.TestCase):
         self.assertNotIn("ubuntu-latest", text)
         self.assertIn("shell: bash", text)
 
-    def test_an_undenominated_platform_refuses_generation(self):
+    def test_an_unnamed_platform_refuses_generation(self):
         with make_tree({}) as root:
             platformfact.write_block(
                 Path(root) / "SETUP_NOTES.md", "macos", "2026-12-17")

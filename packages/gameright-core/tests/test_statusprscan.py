@@ -189,7 +189,7 @@ class CompositionTests(unittest.TestCase):
         )
         self.assertLess(flag_at, verdict_at)
 
-    def test_a_clean_body_denominates_clean(self):
+    def test_a_clean_body_states_clean(self):
         found = self.judge(
             checks(run("tests")),
             pr(body="Refs #663\n\nThe programme continues."),
@@ -197,14 +197,14 @@ class CompositionTests(unittest.TestCase):
         self.assertEqual(found.fields["body_scan"], "clean")
         self.assertEqual(found.fields["body_scan_hits"], [])
 
-    def test_no_body_denominates_unrun(self):
+    def test_no_body_states_unrun(self):
         found = self.judge(checks(run("tests")), pr())
         self.assertEqual(found.fields["body_scan"], "unrun")
         self.assertTrue(
             any("stands unrun" in line for line in found.lines)
         )
 
-    def test_no_pr_read_denominates_unrun(self):
+    def test_no_pr_read_states_unrun(self):
         found = self.judge(checks(run("tests")))
         self.assertEqual(found.fields["body_scan"], "unrun")
 

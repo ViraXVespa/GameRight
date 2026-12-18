@@ -51,7 +51,7 @@ def make_tree(files: dict[str, str]) -> tuple[tempfile.TemporaryDirectory, Path]
 
 
 class DetectionTests(unittest.TestCase):
-    def test_denominated_names(self):
+    def test_stated_names(self):
         cases = {
             "win32": "windows",
             "darwin": "macos",
@@ -128,21 +128,21 @@ class RecordBlockTests(unittest.TestCase):
             self.assertEqual(text.count("gameright-platform:start"), 1)
 
 
-class RunnerDenominationTests(unittest.TestCase):
+class RunnerFormTests(unittest.TestCase):
     def test_linux_and_no_platform_take_the_linux_form(self):
         for platform in (None, "linux"):
-            denomination = platformfact.runner_denomination(platform)
-            self.assertEqual(denomination.runs_on, "ubuntu-latest")
-            self.assertIsNone(denomination.shell)
+            form = platformfact.runner_form(platform)
+            self.assertEqual(form.runs_on, "ubuntu-latest")
+            self.assertIsNone(form.shell)
 
     def test_windows_takes_the_windows_form_with_bash(self):
-        denomination = platformfact.runner_denomination("windows")
-        self.assertEqual(denomination.runs_on, "windows-latest")
-        self.assertEqual(denomination.shell, "bash")
+        form = platformfact.runner_form("windows")
+        self.assertEqual(form.runs_on, "windows-latest")
+        self.assertEqual(form.shell, "bash")
 
-    def test_an_undenominated_platform_refuses_in_plain_words(self):
+    def test_an_unnamed_platform_refuses_in_plain_words(self):
         with self.assertRaises(ValueError) as caught:
-            platformfact.runner_denomination("macos")
+            platformfact.runner_form("macos")
         self.assertIn("macos", str(caught.exception))
         self.assertIn("linux", str(caught.exception))
         self.assertIn("windows", str(caught.exception))

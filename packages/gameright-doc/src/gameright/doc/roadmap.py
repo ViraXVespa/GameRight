@@ -3197,7 +3197,7 @@ def _stored_divergence(
     return out
 
 
-def _denominated_divergence(
+def _derived_divergence(
     d: Derivation | None, stored_rm: Roadmap | None
 ) -> list[tuple[str, str, str, str]]:
     """The denominated ledger (#757): (item id, stored status,
@@ -3213,14 +3213,14 @@ def _denominated_divergence(
     if d is None or stored_rm is None or not d.live:
         return []
     out: list[tuple[str, str, str, str]] = []
-    for iid, board in d.denominated:
+    for iid, board in d.derived:
         stored_it = stored_rm.item_by_id(iid)
         if stored_it is not None:
             out.append((iid, stored_it.status, board, stored_it.ahead))
     return out
 
 
-def _denominated_lines(
+def _derived_lines(
     entries: list[tuple[str, str, str, str]],
 ) -> list[str]:
     """One report line per denominated item: both states and
@@ -3286,7 +3286,7 @@ def _do_render(
             raise _Refused(f"{BADGE_REL} is not readable UTF-8 text; refusing to overwrite it.") from None
     badge = badge_text(rm)
     divergence = _stored_divergence(d, stored[2] if stored else None)
-    denominated = _denominated_divergence(
+    derived = _derived_divergence(
         d, stored[2] if stored else None
     )
     stored_lines: list[str] = []
@@ -3356,7 +3356,7 @@ def _do_render(
                 "could not be read, so no derived states exist "
                 "to store — the source stands as stored"
             )
-        elif denominated:
+        elif derived:
             lines.append(
                 "--sync-stored had nothing to bring along: "
                 "every cited item's stored status already "
@@ -3393,9 +3393,9 @@ def _do_render(
             "them: the check names the divergence, it does "
             "not fail it"
         )
-    if denominated:
+    if derived:
         lines.append(
-            f"this render carries {len(denominated)} "
+            f"this render carries {len(derived)} "
             "denominated state(s) standing ahead of the "
             "board: the surfaces publish each item's stored "
             "status, which stands on the evidence its "
@@ -3403,7 +3403,7 @@ def _do_render(
             "not a divergence to sync, and no stored status "
             "moves for it:"
         )
-        lines += _denominated_lines(denominated)
+        lines += _derived_lines(derived)
     return _pass(lines, changed=changed)
 
 
@@ -3635,14 +3635,14 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
     note = _derivation_line(d, cited)
     if note:
         lines.append(note)
-    denominated = _denominated_divergence(d, rm)
-    if denominated:
+    derived = _derived_divergence(d, rm)
+    if derived:
         lines.append(
-            f"{len(denominated)} denominated state(s) stand "
+            f"{len(derived)} denominated state(s) stand "
             "ahead of the board on their denomination "
             "(standing, named, not a defect):"
         )
-        lines += _denominated_lines(denominated)
+        lines += _derived_lines(derived)
     row_line = _row_axis_line(d, cited)
     if row_line:
         lines.append(row_line)
@@ -3654,7 +3654,7 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
     fields = dict(
         milestones=len(rm.milestones), items=total, done=done, pen=pen,
         pen_done=pen_done, problems=0, regen=len(notes),
-        denominated=len(denominated),
+        denominated=len(derived),
     )
     if not d.live and cited:
         return Found(lines=lines, status="INFO", fields=fields)
@@ -3692,7 +3692,7 @@ def _diagnose_pass(
     parts = {
         "problems": roadmap_diagnose.problems_of(derived_found),
         "divergence": _stored_divergence(d, rm),
-        "denominated": _denominated_divergence(d, rm),
+        "denominated": _derived_divergence(d, rm),
         "derived_freshness": _freshness(root, rm, d.rm, d.live),
         "blind_freshness": _freshness(root, rm, rm, False),
     }
@@ -3705,7 +3705,7 @@ def _diagnose_pass(
         blind_status=blind_found.status,
         blind_problem_count=int(blind_found.fields.get("problems", 0)),
         divergence=parts["divergence"],
-        denominated=parts["denominated"],
+        derived=parts["denominated"],
         derived_freshness=parts["derived_freshness"],
         blind_freshness=parts["blind_freshness"],
     )
@@ -3996,7 +3996,7 @@ _STATUS_RANK = {
 }
 
 
-def _denominated(it: Item, board: str) -> bool:
+def _derived(it: Item, board: str) -> bool:
     """Whether a cited item's stored status stands ahead of
     the board's derivation on its `ahead:` denomination
     (#757): the item carries the mark with its evidence, the
@@ -4240,7 +4240,7 @@ class Derivation:
     live: bool
     note: str = ""
     changed: list[str] = dc_field(default_factory=list)
-    denominated: list[tuple[str, str]] = dc_field(
+    derived: list[tuple[str, str]] = dc_field(
         default_factory=list
     )
     labels: dict[str, roadmap_labels.ItemLabels] = dc_field(
@@ -4409,7 +4409,7 @@ def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
     states = {num: rec["state"] for num, rec in records.items()}
     items: list[Item] = []
     changed: list[str] = []
-    denominated: list[tuple[str, str]] = []
+    derived: list[tuple[str, str]] = []
     labels: dict[str, roadmap_labels.ItemLabels] = {}
     disputed: list[str] = []
     for it in rm.items:
@@ -4424,7 +4424,7 @@ def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
         # surfaces will carry, not the derivation it stands
         # ahead of; the board's done still outranks every
         # label, and a denomination never presents done.
-        honored = _denominated(it, board)
+        honored = _derived(it, board)
         labels[it.id] = roadmap_labels.item_labels(
             [records[num]["labels"] for num in it.cited_issues],
             it.cited_issues, it.status if honored else board,
@@ -4433,15 +4433,15 @@ def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
         if labels[it.id].disputed:
             disputed.append(it.id)
         if honored:
-            denominated.append((it.id, board))
+            derived.append((it.id, board))
             items.append(it)
             continue
-        derived = board
-        if derived == it.status:
+        derived_status = board
+        if derived_status == it.status:
             items.append(it)
             continue
         fields = dict(it.fields)
-        fields["status"] = derived
+        fields["status"] = derived_status
         items.append(Item(fields=fields, spans=it.spans,
                           start=it.start, end=it.end))
         changed.append(it.id)
@@ -4451,7 +4451,7 @@ def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
             section_lines=rm.section_lines, mode_value=rm.mode_value,
             start=rm.start, deadline=rm.deadline, top_lines=rm.top_lines,
         ),
-        live=True, changed=changed, denominated=denominated,
+        live=True, changed=changed, derived=derived,
         labels=labels, disputed=disputed,
         rows=rows, row_note=row_note,
         doors=doors, door_note=door_note, join=join,
@@ -4474,10 +4474,10 @@ def _derivation_line(d: Derivation, cited: int) -> str | None:
                 f"{len(d.changed)} item(s) differ from the source's "
                 f"stored status ({', '.join(d.changed)})"
             )
-        if d.denominated:
-            ids = ", ".join(iid for iid, _board in d.denominated)
+        if d.derived:
+            ids = ", ".join(iid for iid, _board in d.derived)
             parts.append(
-                f"{len(d.denominated)} item(s) stand ahead of the "
+                f"{len(d.derived)} item(s) stand ahead of the "
                 f"board's derivation on their `ahead:` "
                 f"denomination ({ids}) — their stored status is "
                 "the state the surfaces carry"

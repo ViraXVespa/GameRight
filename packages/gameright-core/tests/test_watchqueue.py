@@ -240,7 +240,7 @@ class DoorTests(unittest.TestCase):
         self.assertEqual(fields["registered"], 0)
         self.assertIn("no PRs are registered", text(out))
 
-    def test_queue_denominates_next_and_behind(self):
+    def test_queue_states_next_and_behind(self):
         self.register(7)
         self.register(9)
         self.put("pr-7-check-runs.json", read(*GREEN, sha="h7"))

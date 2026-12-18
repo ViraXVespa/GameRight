@@ -213,7 +213,7 @@ class AssemblyTests(unittest.TestCase):
         self.assertEqual(assembled.text, BASE)
         self.assertFalse(assembled.configured)
 
-    def test_route_selection_serves_the_variant_with_a_denomination(self):
+    def test_route_selection_serves_the_variant_with_a_configuration(self):
         pack = parse_pack(PACK_HEAD + "\nMember: demo\nRoute: web\n", "demo-pack")
         skills, variants = _store()
         assembled = assemble(pack, "demo", skills, variants)
@@ -293,7 +293,7 @@ class PackHandlerTests(unittest.TestCase):
         self.assertEqual(fields["error"], "unknown-pack")
         self.assertIn("landing", "\n".join(out.buffered))
 
-    def test_the_pack_list_denominates_every_member(self):
+    def test_the_pack_list_states_every_member(self):
         ctx, out = _ctx(pack="landing")
         status, fields = skills_mod.skills(ctx)
         self.assertEqual(status, "PASS")

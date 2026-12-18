@@ -49,7 +49,7 @@ class HomeRenderTests(unittest.TestCase):
     def text(self) -> str:
         return render_workflow(SURFACES, "9.9.9", HOME)
 
-    def test_the_header_denominates_the_form(self):
+    def test_the_header_states_the_form(self):
         text = self.text()
         self.assertIn("This tree is the harness's own", text)
         self.assertIn("No job installs a published copy", text)

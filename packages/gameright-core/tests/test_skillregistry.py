@@ -184,7 +184,7 @@ class PinFixtureTests(unittest.TestCase):
         self.assertIn("pins bumped at v2", report.failures[0])
         self.assertIn("stands at v3", report.failures[0])
 
-    def test_the_census_denominates_pinned_and_unpinned(self):
+    def test_the_census_states_pinned_and_unpinned(self):
         report = check_registration(
             [_skill("pinned-one"), _skill("loose-one")],
             {},
@@ -295,7 +295,7 @@ class ExtractorFixtureTests(unittest.TestCase):
         pins = extract_pins(NAMESPACE_FORM, "test_fixture")
         self.assertEqual([(p.skill, p.version) for p in pins], [("delta", 1)])
 
-    def test_the_listing_denomination_form(self):
+    def test_the_listing_stated_form(self):
         pins = extract_pins(LISTING_FORM, "test_fixture")
         self.assertEqual(
             [(p.skill, p.version) for p in pins], [("epsilon", 2)]

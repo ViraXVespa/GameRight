@@ -180,7 +180,7 @@ class DrainContract(unittest.TestCase):
                 [{"class": "vibe", "note": "no"}])), self.results)
 
 
-class CompareDenomination(unittest.TestCase):
+class CompareRows(unittest.TestCase):
     def _rows(self, pack_total=400, singles_total=100):
         rows = []
         for _ in range(3):

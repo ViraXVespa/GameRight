@@ -1744,7 +1744,7 @@ class DefaultAnchorNextTests(unittest.TestCase):
             self.assertIn("next version: 0.17.50", out)
             self.assertIn("base_ref=origin/main", out)
 
-    def test_next_and_check_denominate_the_same_pending_version(self):
+    def test_next_and_check_state_the_same_pending_version(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self._witness_repo(tmp)
             (root / "changelog" / "unreleased" / "0.17.51-new.md").write_text(

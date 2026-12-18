@@ -47,7 +47,7 @@ from gameright.core.found import Found, _clip
 from .captionparse import _CardParser, _collapse
 
 
-def _read_denominations(path: Path) -> tuple[list[tuple[str, str]], str]:
+def _read_card_texts(path: Path) -> tuple[list[tuple[str, str]], str]:
     """(entries, problem) — the denominations file as (card,
     text) pairs; an uncarried shape is a problem, never a guess."""
     try:
@@ -111,7 +111,7 @@ def caption_correspondence(
 ) -> Found:
     """Exhaustive rendered-vs-denominated equality over a
     built artefact (the module docstring is the contract)."""
-    entries, problem = _read_denominations(denominations)
+    entries, problem = _read_card_texts(denominations)
     if problem:
         return _refused(problem, "denominations-unreadable")
     presented, problem = _read_presented(artefact, card_attr)

@@ -139,7 +139,7 @@ def _resolve_handler(command: Command):
     return getattr(module, func_name)
 
 
-def _denominate_stdio() -> None:
+def _set_stdio_utf8() -> None:
     """The product's text is UTF-8 — its reports carry the
     characters its own docs and catalogues carry (an arrow,
     an em dash) — so the console streams are denominated
@@ -165,7 +165,7 @@ def main(
     stream: TextIO | None = None,
     log_root: Path | None = None,
 ) -> int:
-    _denominate_stdio()
+    _set_stdio_utf8()
     registry = load_registry()
     stream = stream if stream is not None else sys.stdout
     tokens = sys.argv[1:] if argv is None else argv

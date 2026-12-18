@@ -224,7 +224,7 @@ class SourceTextTests(unittest.TestCase):
             ("The red, named before its cure pushes", "extracted"),
         )
 
-    def test_comment_labels_denominate_nothing(self):
+    def test_comment_labels_name_nothing(self):
         for summary in (
             "ViraXVespa/GameRight#951: comment by ViraXVespa",
             "ViraXVespa/GameRight#951: principal commented",
@@ -234,7 +234,7 @@ class SourceTextTests(unittest.TestCase):
         ):
             self.assertIsNone(derive_line(event(summary=summary)), summary)
 
-    def test_machine_labels_denominate_nothing(self):
+    def test_machine_labels_name_nothing(self):
         for summary in (
             "ViraXVespa/GameRight#1028 PR updated (head 8703d4e)",
             "ViraXVespa/GameRight#1028 CI success (rollup 21 checks on 8703d4e)",

@@ -109,7 +109,7 @@ class LiveRegistrationTests(unittest.TestCase):
         print("\n" + "\n".join(report.lines))
         self.assertEqual(report.failures, [])
 
-    def test_the_census_denominates_the_whole_store(self):
+    def test_the_census_states_the_whole_store(self):
         skills, variants, packs, corpus, doc, pins = _live_inputs()
         report = check_registration(skills, variants, packs, corpus, doc, pins)
         counts = {r.kind: 0 for r in report.registrations}
