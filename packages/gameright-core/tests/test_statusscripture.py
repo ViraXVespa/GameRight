@@ -340,14 +340,14 @@ class HandlerTests(unittest.TestCase):
         ctx = Context(command, SimpleNamespace(), out, registry)
         definitions.about(ctx)
         # The contract budget's line number, copied as a literal:
-        # 39 since landing-receipt's entry raised it
-        # (issue #1041); 38 since the Status Update flow's
-        # entries raised it (issue #961); 36 since figures-check's
-        # entry raised it (issue #1046; the board-organization
-        # actors' entries raised it before, issue #841; the
-        # raises are recorded
-        # in the about_lines ledger in statuspacket.py).
-        self.assertLessEqual(len(out.buffered), 39)
+        # 40 since source-check's and landing-receipt's
+        # entries raised it (issues #1042 and #1041); 38 since
+        # the Status Update flow's entries raised it (issue
+        # #961); 36 since figures-check's entry
+        # raised it (issue #1046; the board-organization actors'
+        # entries raised it before, issue #841; the raises are
+        # recorded in the about_lines ledger in statuspacket.py).
+        self.assertLessEqual(len(out.buffered), 40)
         self.assertTrue(
             any("scripture-check" in line for line in out.buffered)
         )
