@@ -601,7 +601,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 121900,
+    "bytes": 124275,
     "raises": [
       {
         "from": 35011,
@@ -986,6 +986,12 @@
         "to": 121900,
         "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
         "issue": "#1041"
+      },
+      {
+        "from": 121900,
+        "to": 124275,
+        "reason": "Issue #1043: gate-check composed on the combined tree at the #1041 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
       }
     ]
   },
@@ -1195,7 +1201,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 41110,
+    "bytes": 41143,
     "raises": [
       {
         "from": 31698,
@@ -1532,6 +1538,12 @@
         "to": 41110,
         "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
         "issue": "#1041"
+      },
+      {
+        "from": 41110,
+        "to": 41143,
+        "reason": "Issue #1043: gate-check composed on the combined tree at the #1041 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
       }
     ]
   },
@@ -2098,8 +2110,28 @@
     ]
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/statusgatecheck.py",
+    "bytes": 20316,
+    "raises": [
+      {
+        "from": null,
+        "to": 20316,
+        "reason": "Issue #1043: gate-check composed on the combined tree at the #1041 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/statusgates.py",
-    "bytes": 19976
+    "bytes": 20116,
+    "raises": [
+      {
+        "from": 19976,
+        "to": 20116,
+        "reason": "Issue #1043: gate-check composed on the combined tree at the #1041 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusgauges.py",
@@ -2229,7 +2261,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 149697,
+    "bytes": 150332,
     "raises": [
       {
         "from": 98532,
@@ -2368,6 +2400,12 @@
         "to": 149697,
         "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
         "issue": "#1041"
+      },
+      {
+        "from": 149697,
+        "to": 150332,
+        "reason": "Issue #1043: gate-check composed on the combined tree at the #1041 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
       }
     ]
   },
@@ -3129,7 +3167,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 18402,
+    "bytes": 18499,
     "raises": [
       {
         "from": 13633,
@@ -3202,6 +3240,12 @@
         "to": 18402,
         "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
         "issue": "#1048"
+      },
+      {
+        "from": 18402,
+        "to": 18499,
+        "reason": "Issue #1043: gate-check composed on the combined tree at the #1041 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
       }
     ]
   },
@@ -3237,7 +3281,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14341,
+    "bytes": 14415,
     "raises": [
       {
         "from": 12127,
@@ -3460,6 +3504,12 @@
         "to": 14341,
         "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
         "issue": "#1041"
+      },
+      {
+        "from": 14341,
+        "to": 14415,
+        "reason": "Issue #1043: gate-check composed on the combined tree at the #1041 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
       }
     ]
   },
@@ -4098,6 +4148,18 @@
     ]
   },
  {
+    "path": "packages/gameright-core/tests/test_statusgatecheck.py",
+    "bytes": 11121,
+    "raises": [
+      {
+        "from": null,
+        "to": 11121,
+        "reason": "Issue #1043: gate-check composed on the combined tree at the #1041 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/tests/test_statusgates.py",
     "bytes": 15066
   },
@@ -4359,7 +4421,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statusscripture.py",
-    "bytes": 12510,
+    "bytes": 12594,
     "raises": [
       {
         "from": null,
@@ -4402,6 +4464,12 @@
         "to": 12510,
         "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
         "issue": "#1041"
+      },
+      {
+        "from": 12510,
+        "to": 12594,
+        "reason": "Issue #1043: gate-check composed on the combined tree at the #1041 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
       }
     ]
   },
@@ -6619,7 +6687,7 @@
   },
  {
     "component": "core",
-    "bytes": 4659914,
+    "bytes": 4695057,
     "raises": [
       {
         "from": null,
@@ -6860,6 +6928,12 @@
         "to": 4659914,
         "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
         "issue": "#1041"
+      },
+      {
+        "from": 4659914,
+        "to": 4695057,
+        "reason": "Issue #1043: gate-check composed on the combined tree at the #1041 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
       }
     ]
   },

@@ -1428,7 +1428,7 @@ def about_lines() -> list[str]:
     itself — ``DEFAULT_MAX_LINES`` rises 39 to 40
     in gameright.core.contract, by the entry's
     measured weight (one line, the about standing
-    at 40 lines / 11589 bytes as it lands on the
+    at 40 lines / 12009 bytes as it lands on the
     combined tree; the byte budget stands at
     13312, the entry's bytes inside it), and the
     pins that copied the budget's numbers move
