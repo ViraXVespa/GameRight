@@ -474,8 +474,8 @@ class SignalingPageTests(unittest.TestCase):
         # no counter element is appended in the bar.
         self.assertIn('b.appendChild(el("span", "mname", mon.name))',
                       page)
-        self.assertIn('mini.innerHTML = chartSvg(series[mon.key], '
-                      'mon.key)', page)
+        self.assertIn('mini.appendChild(chartSvg(series, mon.key))',
+                      page)
         self.assertNotIn('id="tilepanel"', page)
         self.assertNotIn('id="monitorstoggle"', page)
         self.assertIn("No one&rsquo;s here!", page)

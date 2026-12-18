@@ -2,9 +2,10 @@
 
 The Author's finding of 2026-12-17 — "You had to scroll to
 see this but somehow didn't figure out that's unacceptable."
-— is answered by the fit: the whole tree (the Orchestrator,
-the desks in a row, each desk's workers stacked down its own
-column, the GPU branch) stands on the screen at once, scaled
+— is answered by the fit: the whole tree (the Orchestrator
+at the top, the desks in a row, each desk's workers arranged
+under it by the stacking law over the desk's whole sequence,
+the GPU branch) stands on the screen at once, scaled
 by a view transform, and the tree region never scrolls in
 either direction. That promise is proven here by rendering
 the generated page in a real browser at a phone's size
@@ -24,27 +25,29 @@ and asserting the rendered facts:
   transform does;
 - the page itself never widens or lengthens past the
   viewport — no list sections stand in the page's order
-  at all (the re-derived §6, #1207): the header, the
-  scene, and the dock are the whole page;
+  at all (the re-derived §6, #1207, as cured by #1219):
+  the scene and the dock are the whole page, the status
+  indicator floating at the top right;
 - the flyout opens at its node under the fitted coordinates
   and stays inside the viewport;
-- the GUIP phase bands order a desk's column in the loop's
-  order — a stated phase and a derived one standing in the
-  same band, a later band below an earlier whatever the
-  start order was — and the flyout names each worker's
+- the GUIP phase bands order a desk's sequence in the
+  loop's order — a stated phase and a derived one standing
+  in the same band, a later band after an earlier whatever
+  the start order was — and the flyout names each worker's
   phase with the kind of read it is, stated or derived
   (issue #1079);
 - the controls stand in the bottom panel's dock — the
-  monitor panel, the legend's chips, the one control
-  row, the settings surface, and the monitor bar, in
-  the re-derived order — and work from there: the depth
-  bar changes the depth, the settings switch wakes the
-  motion the page loads without, the monitor widgets
-  open and stage the panel — while the header carries
-  none of them and the fit still holds (issue #1080:
+  monitor panel, the settings surface, and the one-row
+  monitor bar carrying the monitors' widget and the
+  gear, in the re-derived order — and work from there:
+  the gear opens the settings surface, its depth bar
+  changes the depth, its switch wakes the motion the
+  page loads without, the widget's monitors open and
+  stage the panel — while no header stands to carry any
+  of them and the fit still holds (issue #1080:
   everything except the main panel inside the bottom
-  UI controls, the Author's spec; re-derived by #1167
-  and founded again by #1207);
+  UI controls, the Author's spec; re-derived by #1167,
+  founded again by #1207, cured by #1219);
 - the dock's own width at the Author's screen target
   (720x1600 device pixels, rendered at a device pixel
   ratio of 2 — a 360x800 CSS viewport, captures at
@@ -90,14 +93,16 @@ and asserting the rendered facts:
   flyout names a grouped worker's door; under a deep fit
   the labels thin in the fit's order while the banding and
   every place stand (issue #1162);
-- each band's group of workers arranges by the Author's
-  stacking law (issue #1177, her rendering): the drawn
-  rows for the group's count — 1 through 11, the taper
-  at 10 and the taper doubled at its last row at 11 —
-  every row centered on the column's axis, the workers
-  filling the drawn positions in reading order in their
-  standing order, the bands composing the groups above
-  and below; and the fit holds at the widest cluster;
+- each desk's whole banded sequence arranges by the
+  Author's stacking law (issue #1177, her rendering;
+  the whole-sequence form is #1219's cure): the drawn
+  rows for the sequence's count — 1 through 11, the
+  taper at 10 and the taper doubled at its last row
+  at 11 — every row centered on the desk's axis, the
+  workers filling the drawn positions in reading order
+  in the sequence's order, the composition (door, then
+  phase) deciding that order; and the fit holds at the
+  widest cluster;
 - livestream mode stands off by default and no control
   on the page can turn it on (her finding #1168); set by
   her route alone — the page opened with the `livestream`
@@ -664,7 +669,7 @@ class SignalingFitTests(unittest.TestCase):
         finally:
             page.close()
 
-    def test_phase_bands_order_the_column(self):
+    def test_phase_bands_order_the_sequence(self):
         holder = {"feed": phase_shaped_feed()}
         page = self._open(holder)
         try:
@@ -673,21 +678,31 @@ class SignalingFitTests(unittest.TestCase):
               for (const id of ["w-silent", "w-gather", "w-prove"]) {
                 const g = document.querySelector(
                   '[data-node="worker:GameRight|' + id + '"]');
+                const r = g.getBoundingClientRect();
                 out[id] = {
-                  top: g.getBoundingClientRect().top,
+                  top: r.top, cx: r.left + r.width / 2,
                   phase: g.getAttribute("data-phase"),
                   source: g.getAttribute("data-phase-source")
                 };
               }
               return out;
             }""")
-            # The bands stand in the loop's order down the
-            # column: both gather workers (one stated, one
-            # derived) above the prove worker, though the
-            # prove worker started first and the gather worker
-            # last — within the band, start order holds.
-            self.assertLess(facts["w-silent"]["top"], facts["w-gather"]["top"])
-            self.assertLess(facts["w-gather"]["top"], facts["w-prove"]["top"])
+            # The bands stand in the loop's order through
+            # the desk's sequence: both gather workers (one
+            # stated, one derived) before the prove worker,
+            # though the prove worker started first and the
+            # gather worker last — and the stacking law
+            # arranges the whole sequence (#1219), so the
+            # two gathers stand side by side in the head
+            # row, start order holding left to right within
+            # the band, the prove worker in the row below.
+            self.assertAlmostEqual(facts["w-silent"]["top"],
+                                   facts["w-gather"]["top"],
+                                   delta=2)
+            self.assertLess(facts["w-silent"]["cx"],
+                            facts["w-gather"]["cx"])
+            self.assertLess(facts["w-gather"]["top"],
+                            facts["w-prove"]["top"])
             self.assertEqual(facts["w-prove"]["phase"], "prove")
             self.assertEqual(facts["w-prove"]["source"], "stated")
             self.assertEqual(facts["w-gather"]["phase"], "gather")
@@ -824,7 +839,7 @@ class SignalingFitTests(unittest.TestCase):
         finally:
             page.close()
 
-    def test_door_bands_group_the_column_door_first(self):
+    def test_door_bands_group_the_sequence_door_first(self):
         holder = {"feed": door_shaped_feed()}
         page = self._open(holder)
         try:
@@ -859,25 +874,33 @@ class SignalingFitTests(unittest.TestCase):
             # The fit stands shallow here, so the labels stand.
             self.assertGreaterEqual(facts["scale"], 0.62)
             # Door first: the chain's two workers stand
-            # together at the column's head — its gather
-            # above its prove, the phase composing inside
-            # the door's band — then the family's worker,
-            # then the door-less worker, though it started
-            # last and reads gather: no door, no band.
-            self.assertLess(w["GameRight|w-chain-b"]["top"],
-                            w["GameRight|w-chain-a"]["top"])
+            # together at the sequence's head — side by side
+            # in the head row, its gather at its prove's
+            # left, the phase composing inside the door's
+            # band — then the family's worker and the
+            # door-less worker in the row below, the
+            # door-less at the right though it started last
+            # and reads gather: no door, no band.
+            self.assertAlmostEqual(w["GameRight|w-chain-b"]["top"],
+                                   w["GameRight|w-chain-a"]["top"],
+                                   delta=2)
+            self.assertLess(w["GameRight|w-chain-b"]["cx"],
+                            w["GameRight|w-chain-a"]["cx"])
             self.assertLess(w["GameRight|w-chain-a"]["top"],
                             w["GameRight|w-signal-a"]["top"])
-            self.assertLess(w["GameRight|w-signal-a"]["top"],
-                            w["GameRight|w-loose"]["top"])
+            self.assertAlmostEqual(w["GameRight|w-signal-a"]["top"],
+                                   w["GameRight|w-loose"]["top"],
+                                   delta=2)
+            self.assertLess(w["GameRight|w-signal-a"]["cx"],
+                            w["GameRight|w-loose"]["cx"])
             self.assertEqual(w["GameRight|w-chain-a"]["door"],
                              "the rename chain")
             self.assertEqual(w["GameRight|w-chain-a"]["phase"], "prove")
             self.assertEqual(w["GameRight|w-signal-a"]["door"],
                              "the signal family")
             self.assertIsNone(w["GameRight|w-loose"]["door"])
-            # One label per door, each centred over the
-            # column and standing above its band's first
+            # One label per door, each standing at its
+            # head's own place above its band's first
             # worker; the door-less worker heads no band and
             # no label stands over it.
             labels = facts["labels"]
@@ -918,16 +941,21 @@ class SignalingFitTests(unittest.TestCase):
             # The same door name bands in both desks, and
             # gathers nobody across: the DepthDriver worker
             # carries the chain's name and stands in its own
-            # desk's column, its centre a column away from
-            # GameRight's workers, while GameRight's column
-            # keeps its door-first order around it.
+            # desk's place, its centre a desk away from
+            # GameRight's workers, while GameRight's
+            # sequence keeps its door-first order around it
+            # — the chain's pair in the head row, the
+            # family's worker in the row below.
             self.assertEqual(w["DepthDriver HQ|w-dd-chain"]["door"],
                              "the rename chain")
             self.assertGreater(
                 abs(w["DepthDriver HQ|w-dd-chain"]["cx"] -
                     w["GameRight|w-chain-b"]["cx"]), 30)
-            self.assertLess(w["GameRight|w-chain-b"]["top"],
-                            w["GameRight|w-chain-a"]["top"])
+            self.assertAlmostEqual(w["GameRight|w-chain-b"]["top"],
+                                   w["GameRight|w-chain-a"]["top"],
+                                   delta=2)
+            self.assertLess(w["GameRight|w-chain-b"]["cx"],
+                            w["GameRight|w-chain-a"]["cx"])
             self.assertLess(w["GameRight|w-chain-a"]["top"],
                             w["GameRight|w-signal-a"]["top"])
         finally:
@@ -985,7 +1013,7 @@ class SignalingFitTests(unittest.TestCase):
         # read off the drawing and measured — balanced rows
         # at the drawn widths, the taper at 10, the taper
         # with its last row doubled at 11, every row
-        # centered on the column's axis, the workers
+        # centered on the desk's axis, the workers
         # filling the drawn positions in reading order in
         # their standing order.
         table = {1: [1], 2: [1, 1], 3: [2, 1], 4: [2, 2],
@@ -1018,13 +1046,15 @@ class SignalingFitTests(unittest.TestCase):
                 page.close()
 
     def test_the_stacking_composes_with_the_bands(self):
-        # The composition stands (#1177 with #1079/#1162):
-        # the phase bands decide the groups and their
-        # order — gather above prove, however late each
-        # started — and the law arranges each group in its
-        # place: the two gathers (the stated one and the
-        # silent one, derived gather) as the pair [1,1] on
-        # the axis, the prove worker alone below them.
+        # The composition stands (#1177 with #1079/#1162),
+        # as cured (#1219): the phase bands decide the
+        # sequence's order — gather before prove, however
+        # late each started — and the law arranges the
+        # WHOLE sequence in its place, never each band in
+        # its own: the two gathers (the stated one and the
+        # silent one, derived gather) as the head row's
+        # pair, symmetric about the desk's axis, the prove
+        # worker alone in the row below, on the axis.
         holder = {"feed": phase_shaped_feed()}
         page = self._open(holder)
         try:
@@ -1040,11 +1070,13 @@ class SignalingFitTests(unittest.TestCase):
             }""")
             self.assertLess(facts["silent"]["y"], facts["prove"]["y"])
             self.assertLess(facts["gather"]["y"], facts["prove"]["y"])
-            self.assertLess(facts["silent"]["y"], facts["gather"]["y"])
-            self.assertAlmostEqual(facts["silent"]["x"],
-                                   facts["axis"], delta=1.5)
-            self.assertAlmostEqual(facts["gather"]["x"],
-                                   facts["axis"], delta=1.5)
+            self.assertAlmostEqual(facts["silent"]["y"],
+                                   facts["gather"]["y"], delta=1.5)
+            self.assertLess(facts["silent"]["x"], facts["axis"])
+            self.assertGreater(facts["gather"]["x"], facts["axis"])
+            self.assertAlmostEqual(
+                (facts["silent"]["x"] + facts["gather"]["x"]) / 2,
+                facts["axis"], delta=1.5)
             self.assertAlmostEqual(facts["prove"]["x"],
                                    facts["axis"], delta=1.5)
         finally:
@@ -1079,20 +1111,18 @@ class SignalingFitTests(unittest.TestCase):
         page = self._open(holder)
         try:
             facts = page.evaluate("""() => {
-              const head = document.querySelector('.sig-head');
               const dock = document.querySelector('.stripdock');
-              const bar = dock.querySelector('.controlbar');
-              const legend = dock.querySelector('.legend');
+              const status = document.getElementById('statusbtn');
+              const sr = status.getBoundingClientRect();
               const before = {
-                inHeader: !!head.querySelector('.controlbar'),
-                inDock: !!bar,
+                header: !!document.querySelector('header'),
+                statusTopRight: sr.top < 40 &&
+                  sr.right > window.innerWidth - 40,
+                legendInDock: !!dock.querySelector('.legend'),
+                legendInScene: !!document.querySelector(
+                  '#tree .legend'),
                 dockChildren: [...dock.children].map(
                   c => c.id || c.className),
-                legendAboveBar: !!legend && !!bar &&
-                  legend.getBoundingClientRect().bottom <=
-                    bar.getBoundingClientRect().bottom + 1.5 &&
-                  bar.getBoundingClientRect().top >=
-                    legend.getBoundingClientRect().top - 1.5,
                 dockBottom: dock.getBoundingClientRect().bottom,
                 depth: document.getElementById('main').className,
                 stilledOnLoad:
@@ -1100,36 +1130,44 @@ class SignalingFitTests(unittest.TestCase):
                 switchOnLoad:
                   document.getElementById('animswitch').checked
               };
-              dock.querySelector('[data-depth="1"]').click();
-              const afterDepth =
-                document.getElementById('main').className;
               document.getElementById('settingsbtn').click();
               const settingsOpen =
                 !document.getElementById('settingspanel').hidden;
+              document.querySelector(
+                '#settingspanel [data-depth="1"]').click();
+              const afterDepth =
+                document.getElementById('main').className;
               const sw = document.getElementById('animswitch');
               sw.click();
               return { ...before, afterDepth, settingsOpen,
                 noanim: document.body.classList.contains('noanim'),
                 switchOn: sw.checked };
             }""")
-            # The controls stand in the dock, not the header —
-            # and the dock carries nothing else (the
-            # re-derived §6.2/§6.5, #1207): the monitor
-            # panel (collapsed), the legend's chips, the one
-            # control row, the settings surface, and the
-            # monitor bar, with the dock standing at the
-            # viewport's bottom. They work from there: the
-            # depth bar re-depths the scene, and the settings
-            # surface's switch wakes the motion — the page
-            # loads stilled, animations-off the working
-            # state (§6.7), the switch off with it, its own
-            # form showing its state.
-            self.assertFalse(facts["inHeader"])
-            self.assertTrue(facts["inDock"])
+            # No header stands on the page (the Author's
+            # witness finding, item 6 on #1219): a tiny,
+            # tappable status indicator stands in the top
+            # right instead. The controls stand in the dock
+            # — and the dock carries nothing else (the
+            # re-derived §6.2/§6.5, #1207, as cured): the
+            # monitor panel (collapsed), the settings
+            # surface, and the one-row monitor bar carrying
+            # the monitors' widget and the gear; the graph
+            # key stands in the scene over the tree, not in
+            # the dock (item 4). The dock stands at the
+            # viewport's bottom. The controls work from
+            # there: the gear opens the settings surface,
+            # its depth bar re-depths the scene, and its
+            # switch wakes the motion — the page loads
+            # stilled, animations-off the working state
+            # (§6.7), the switch off with it, its own form
+            # showing its state.
+            self.assertFalse(facts["header"])
+            self.assertTrue(facts["statusTopRight"])
+            self.assertFalse(facts["legendInDock"])
+            self.assertTrue(facts["legendInScene"])
             self.assertEqual(facts["dockChildren"],
-                             ["monitorpanel", "legend", "controlbar",
-                              "settingspanel", "monitorbar"])
-            self.assertTrue(facts["legendAboveBar"])
+                             ["monitorpanel", "settingspanel",
+                              "monitorbar"])
             self.assertLessEqual(facts["dockBottom"], 800 + 1.5)
             self.assertIn("depth-3", facts["depth"])
             self.assertIn("depth-1", facts["afterDepth"])
@@ -1192,13 +1230,13 @@ class SignalingFitTests(unittest.TestCase):
         # denominated on #1196's face as the rebuild's
         # input, held with the rest of the bottom panel's
         # form for the re-derived plan to govern. The
-        # re-founded build's form (§6.2/§6.5, #1207): the
-        # dock's rows give at phone width — the control
-        # row carries the depth bar and the Settings act,
-        # the monitor bar its own row of three widgets —
-        # and the controls this specimen measures are the
-        # dock's whole standing set: the control row's
-        # buttons and the monitor bar's widgets.
+        # re-founded build's form (§6.2/§6.5, #1207), as
+        # cured on the Author's witness findings (#1219):
+        # the bottom UI is exactly one row — the monitors'
+        # one widget and the settings gear — and the
+        # controls this specimen measures are the dock's
+        # whole standing set: the widget's three monitors
+        # and the gear.
         holder = {"feed": live_shaped_feed()}
         page = self._open(holder, width=360, height=800, dsf=2)
         try:
@@ -1206,7 +1244,7 @@ class SignalingFitTests(unittest.TestCase):
                 return page.evaluate("""() => {
                   const dock = document.querySelector('.stripdock');
                   const controls = [...dock.querySelectorAll(
-                    '.controlbar button, .monitorbar .mwidget')];
+                    '#monitorwidget .mcell, #settingsbtn')];
                   return {
                     dpr: window.devicePixelRatio,
                     dockScrollW: dock.scrollWidth,
@@ -1223,7 +1261,7 @@ class SignalingFitTests(unittest.TestCase):
 
             for state in ("standing", "expanded"):
                 if state == "expanded":
-                    page.click('.mwidget[data-monitor="desks"]')
+                    page.click('.mcell[data-monitor="desks"]')
                     # The panel's opening re-fits the tree;
                     # its transition settles before any box
                     # is measured.
@@ -1233,7 +1271,7 @@ class SignalingFitTests(unittest.TestCase):
                 self.assertLessEqual(facts["dockScrollW"],
                                      facts["dockClientW"] + 1.5)
                 self.assertLessEqual(facts["docScrollW"], 360 + 1.5)
-                self.assertEqual(len(facts["edges"]), 7)
+                self.assertEqual(len(facts["edges"]), 4)
                 for edge in facts["edges"]:
                     self.assertGreaterEqual(edge["left"], -1.5,
                                             edge["label"])
@@ -1431,15 +1469,16 @@ class SignalingFitTests(unittest.TestCase):
           const panel = document.getElementById('monitorpanel');
           const visible = e => !!e && e.getBoundingClientRect().height > 0;
           const counts = {};
-          for (const w of document.querySelectorAll(
-              '.monitorbar .mwidget')) {
-            counts[w.dataset.monitor] =
-              w.querySelector('b').textContent;
+          for (const sec of document.querySelectorAll(
+              '#monitorsrow .monitor')) {
+            counts[sec.dataset.monitor] =
+              sec.querySelector('.mcount').textContent;
           }
           const sel = document.querySelector('.monitor.selected');
           const exp = document.querySelector('.monitor.expanded');
-          const named = document.querySelector('.mwidget.named');
-          const ident = document.querySelector('.mwidget.identity');
+          const named = document.querySelector('.mcell.named');
+          const ident = document.querySelector(
+            '#monitorwidget.identity');
           return {
             panelHidden: panel.hidden,
             panelVisible: visible(panel),
@@ -1451,7 +1490,7 @@ class SignalingFitTests(unittest.TestCase):
             selected: sel ? sel.dataset.monitor : null,
             expanded: exp ? exp.dataset.monitor : null,
             named: named ? named.dataset.monitor : null,
-            identity: ident ? ident.dataset.monitor : null
+            identity: ident ? ident.dataset.identity : null
           };
         }""")
 
@@ -1459,13 +1498,18 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": figures_hour_feed()}
         page = self._open(holder)
         try:
-            # The re-derived panel (§6.2, #1207) in a real
-            # browser over a feed with movement in it: the
-            # panel stands collapsed on load — the bar's
-            # widgets stand with the counts exact over this
-            # feed (one desk standing, two workers open of
-            # the three who started, the feed's one viewer)
-            # — and the fit holds with the panel collapsed.
+            # The re-derived panel (§6.2, #1207) as cured
+            # on the Author's witness findings (#1219) in a
+            # real browser over a feed with movement in it:
+            # the panel stands collapsed on load — the bar's
+            # one widget shows the monitors themselves, each
+            # its name over its trace, never their counters;
+            # the counters stand housed in the panel's
+            # monitors, exact over this feed (one desk
+            # standing, two workers open of the three who
+            # started, the feed's one viewer), read here
+            # from the sections themselves — and the fit
+            # holds with the panel collapsed.
             facts = self._panel_facts(page)
             self.assertTrue(facts["panelHidden"])
             self.assertFalse(facts["panelVisible"])
@@ -1476,12 +1520,13 @@ class SignalingFitTests(unittest.TestCase):
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
             self.assertLessEqual(fit["scrollH"], fit["clientH"])
             self.assertEqual(fit["outside"], 0)
-            # The widget is the control: tapping Desks opens
-            # the panel on Desks — its slot in the bar
-            # carrying its name alone — with the movement
-            # figures housed under the monitors, and the
-            # tree re-fits to the area the open panel leaves.
-            page.click('.mwidget[data-monitor="desks"]')
+            # The widget is the control: tapping the Desks
+            # monitor in the bar's widget opens the panel on
+            # Desks — its cell in the widget carrying its
+            # name alone — with the movement figures housed
+            # under the monitors, and the tree re-fits to
+            # the area the open panel leaves.
+            page.click('.mcell[data-monitor="desks"]')
             page.wait_for_timeout(700)
             facts = self._panel_facts(page)
             self.assertFalse(facts["panelHidden"])
@@ -1494,15 +1539,19 @@ class SignalingFitTests(unittest.TestCase):
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
             self.assertLessEqual(fit["scrollH"], fit["clientH"])
             self.assertEqual(fit["outside"], 0)
-            # Tapping another monitor swaps the selection by
-            # background; tapping the selected monitor
-            # expands it to fill the whole panel.
-            page.click('.mwidget[data-monitor="workers"]')
+            # Tapping another monitor in the bar swaps the
+            # selection by background; the expansion tap
+            # lives on the panel's own section — the bar's
+            # tap on the selected monitor is Back (item 10),
+            # so the staged discipline's second tap is read
+            # where §6.2 puts it, on the monitor itself in
+            # the panel.
+            page.click('.mcell[data-monitor="workers"]')
             page.wait_for_timeout(300)
             facts = self._panel_facts(page)
             self.assertEqual(facts["selected"], "workers")
             self.assertEqual(facts["expanded"], None)
-            page.click('.mwidget[data-monitor="workers"]')
+            page.click('.monitor[data-monitor="workers"]')
             page.wait_for_timeout(700)
             facts = self._panel_facts(page)
             self.assertEqual(facts["expanded"], "workers")
@@ -1529,13 +1578,17 @@ class SignalingFitTests(unittest.TestCase):
             page.mouse.up()
             # Back unwinds in stages: the first Back shrinks
             # the expanded chart, the panel standing open on
-            # Workers still.
+            # Workers still. Its landing state is recorded —
+            # the strip walk below reads its own landings
+            # against it.
             page.go_back()
             page.wait_for_timeout(700)
             facts = self._panel_facts(page)
             self.assertEqual(facts["expanded"], None)
             self.assertFalse(facts["panelHidden"])
             self.assertEqual(facts["selected"], "workers")
+            back_stage1 = {k: facts[k] for k in
+                           ("expanded", "panelHidden", "selected")}
             # The second Back collapses the panel into the
             # selected monitor's widget, which becomes the
             # resting bar's identity.
@@ -1544,6 +1597,77 @@ class SignalingFitTests(unittest.TestCase):
             facts = self._panel_facts(page)
             self.assertTrue(facts["panelHidden"])
             self.assertEqual(facts["identity"], "workers")
+            back_stage0 = {k: facts[k] for k in
+                           ("panelHidden", "identity")}
+            # The strip tap is Back (the Author's witness
+            # finding, item 10 on #1219, with her
+            # clarification: "The tap should do the same
+            # thing as back, btw."). The panel re-opens by
+            # the widget's tap and re-expands by its
+            # section's, and then the bottom strip's own tap
+            # on the selected monitor's cell unwinds it —
+            # one act with two surfaces: each strip landing
+            # reads exactly as the Back landing from the
+            # same stage read above, never a re-toggle of
+            # the monitor.
+            page.click('.mcell[data-monitor="workers"]')
+            page.wait_for_timeout(300)
+            page.click('.monitor[data-monitor="workers"]')
+            page.wait_for_timeout(700)
+            facts = self._panel_facts(page)
+            self.assertEqual(facts["expanded"], "workers")
+            page.click('.mcell[data-monitor="workers"]')
+            page.wait_for_timeout(700)
+            facts = self._panel_facts(page)
+            self.assertEqual(
+                {k: facts[k] for k in back_stage1}, back_stage1)
+            page.click('.mcell[data-monitor="workers"]')
+            page.wait_for_timeout(700)
+            facts = self._panel_facts(page)
+            self.assertEqual(
+                {k: facts[k] for k in back_stage0}, back_stage0)
+            # The work-in-hand tiles (item 11 on #1219):
+            # the panel re-opens and its tiles section
+            # stands after the figures — one tile per open
+            # worker over this feed, each carrying its
+            # item's number and its PR state in words (no
+            # PR ties to either worker here, and the tile
+            # says so plainly) — and a tile's tap opens the
+            # worker's flyout, the detail reached without
+            # returning to the scene.
+            page.click('.mcell[data-monitor="desks"]')
+            page.wait_for_timeout(700)
+            tiles = page.evaluate("""() => {
+              const slot = document.getElementById('tilesslot');
+              const panel = document.getElementById('monitorpanel');
+              const fig = document.getElementById('figstrip');
+              const trig = document.getElementById('triggerslot');
+              const order = [...panel.children].map(c => c.id);
+              return {
+                order,
+                tiles: [...slot.querySelectorAll('.tile')]
+                  .map(t => t.textContent)
+              };
+            }""")
+            self.assertLess(tiles["order"].index("figstrip"),
+                            tiles["order"].index("tilesslot"))
+            self.assertLess(tiles["order"].index("tilesslot"),
+                            tiles["order"].index("triggerslot"))
+            self.assertEqual(len(tiles["tiles"]), 2)
+            self.assertTrue(any("#2201" in t
+                                for t in tiles["tiles"]))
+            self.assertTrue(any("#2202" in t
+                                for t in tiles["tiles"]))
+            self.assertTrue(all("No PR yet" in t
+                                for t in tiles["tiles"]))
+            page.click('#tilesslot .tile')
+            page.wait_for_timeout(300)
+            flyout = page.evaluate("""() => {
+              const p = document.getElementById('nodepanel');
+              return { hidden: p.hidden, text: p.textContent };
+            }""")
+            self.assertFalse(flyout["hidden"])
+            self.assertIn("2201", flyout["text"])
             fit = self._fit_facts(page)
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
             self.assertLessEqual(fit["scrollH"], fit["clientH"])
@@ -1624,8 +1748,14 @@ class SignalingFitTests(unittest.TestCase):
               emptyShown: !document.getElementById('empty').hidden,
               treeNodes: document.querySelectorAll(
                 '#tree [data-node]').length,
-              barCounts: [...document.querySelectorAll(
-                '.monitorbar .mwidget b')].map(b => b.textContent)
+              panelCounts: [...document.querySelectorAll(
+                '#monitorsrow .monitor .mcount')].map(
+                  b => b.textContent),
+              barNames: [...document.querySelectorAll(
+                '#monitorwidget .mcell .mname')].map(
+                  s => s.textContent),
+              barCounters: document.querySelectorAll(
+                '#monitorwidget .mcell b').length
             })""")
             # An empty journal states no figures: the rows
             # stand hidden rather than reading a stillness
@@ -1634,13 +1764,18 @@ class SignalingFitTests(unittest.TestCase):
             # earned by the first signal — and the empty
             # text stands over it; the monitor panel stands
             # collapsed over it, as it stands on every load,
-            # and the bar's counters read the empty house.
+            # its counters reading the empty house, and the
+            # bar's widget shows the monitors themselves —
+            # their names, never a counter.
             self.assertTrue(facts["panelHidden"])
             self.assertTrue(facts["figHidden"])
             self.assertEqual(facts["figCount"], 0)
             self.assertTrue(facts["emptyShown"])
             self.assertEqual(facts["treeNodes"], 0)
-            self.assertEqual(facts["barCounts"], ["0", "0", "0"])
+            self.assertEqual(facts["panelCounts"], ["0", "0", "0"])
+            self.assertEqual(facts["barNames"],
+                             ["Users", "Desks", "Workers"])
+            self.assertEqual(facts["barCounters"], 0)
         finally:
             page.close()
 

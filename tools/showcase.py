@@ -967,6 +967,14 @@ body {
   background: linear-gradient(180deg,
     hsla(var(--ph, 220), 45%, 45%, .16), hsla(var(--ph, 220), 45%, 45%, .05));
   border: 1px solid var(--line);
+  /* The panel's form and the scene's fit are one surface
+     (§6.10): the panel is an expansion over the scene's
+     area, not a lengthening of the page — it takes at
+     most its stated share of the viewport and scrolls
+     its sections inside itself, so the scene always
+     keeps the area the fit is measured against, however
+     much work the tiles section carries. */
+  max-height: 60vh; overflow-y: auto;
 }
 #monitorpanel[hidden] { display: none; }
 .monitorsrow { display: flex; gap: 6px; }
@@ -2527,7 +2535,7 @@ function renderMonitors(events, feed, now, counts) {
     b.setAttribute("aria-label", mon.name + " monitor");
     b.appendChild(el("span", "mname", mon.name));
     const mini = el("div", "mchart");
-    mini.innerHTML = chartSvg(series[mon.key], mon.key);
+    mini.appendChild(chartSvg(series, mon.key));
     b.appendChild(mini);
     b.addEventListener("click", () => stripTap(mon.key));
     return b;
@@ -2579,7 +2587,7 @@ function renderTiles(now) {
     const pr = (n.prs || [])[0] || null;
     const tile = el("button", "tile");
     tile.type = "button";
-    tile.style.setProperty("--wc", workerColor(n));
+    tile.style.setProperty("--wc", edgeColour(n));
     tile.appendChild(el("span", "tdot"));
     const main = el("span", "tmain");
     const ref = item ? (item.repo.split("/").pop() + " #" +
