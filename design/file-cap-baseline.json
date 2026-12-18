@@ -193,7 +193,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 137425,
+    "bytes": 137474,
     "raises": [
       {
         "from": 36981,
@@ -413,7 +413,13 @@
       },
       {
         "from": 136875,
-        "to": 137425,
+        "to": 136924,
+        "reason": "Issue #1184: the claims label pair \u2014 the claim act and release carry the active companion through statusclaimboard/statusclaimact/statusclaimrelease, the sweep reconciles the pair in statusclaimssweep, the cisetup denominations name the pair, and the claims test family grows its pair cases",
+        "issue": "#1184"
+      },
+      {
+        "from": 136924,
+        "to": 137474,
         "reason": "The autorender generator declares workflows: write and names it in the generated header; the pin test grows with the assertion.",
         "issue": "#1185"
       }
@@ -2142,6 +2148,18 @@
   ]
  },
  {
+    "path": "packages/gameright-core/src/gameright/core/statusclaimact.py",
+    "bytes": 10287,
+    "raises": [
+      {
+        "from": null,
+        "to": 10287,
+        "reason": "Issue #1184: the claims label pair \u2014 the claim act and release carry the active companion through statusclaimboard/statusclaimact/statusclaimrelease, the sweep reconciles the pair in statusclaimssweep, the cisetup denominations name the pair, and the claims test family grows its pair cases",
+        "issue": "#1184"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
     "bytes": 44233,
     "raises": [
@@ -2173,7 +2191,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusclaimssweep.py",
-    "bytes": 32188,
+    "bytes": 34746,
     "raises": [
       {
         "from": null,
@@ -2186,6 +2204,12 @@
         "to": 32188,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 32188,
+        "to": 34746,
+        "reason": "Issue #1184: the claims label pair \u2014 the claim act and release carry the active companion through statusclaimboard/statusclaimact/statusclaimrelease, the sweep reconciles the pair in statusclaimssweep, the cisetup denominations name the pair, and the claims test family grows its pair cases",
+        "issue": "#1184"
       }
     ]
   },
@@ -4282,6 +4306,18 @@
   ]
  },
  {
+    "path": "packages/gameright-core/tests/test_statusclaim.py",
+    "bytes": 10175,
+    "raises": [
+      {
+        "from": null,
+        "to": 10175,
+        "reason": "Issue #1184: the claims label pair \u2014 the claim act and release carry the active companion through statusclaimboard/statusclaimact/statusclaimrelease, the sweep reconciles the pair in statusclaimssweep, the cisetup denominations name the pair, and the claims test family grows its pair cases",
+        "issue": "#1184"
+      }
+    ]
+  },
+ {
   "path": "packages/gameright-core/tests/test_statusclaims.py",
   "bytes": 33421,
   "raises": [
@@ -4301,13 +4337,19 @@
  },
  {
     "path": "packages/gameright-core/tests/test_statusclaimssweep.py",
-    "bytes": 19599,
+    "bytes": 22154,
     "raises": [
       {
         "from": null,
         "to": 19599,
         "reason": "Issue #837: the claims-sweep pair, re-derived on the tree merged with origin/main (PRs #909 and #913 landed during the build): the new statusclaimssweep module at family size, the sweep's wiring, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth",
         "issue": "#837"
+      },
+      {
+        "from": 19599,
+        "to": 22154,
+        "reason": "Issue #1184: the claims label pair \u2014 the claim act and release carry the active companion through statusclaimboard/statusclaimact/statusclaimrelease, the sweep reconciles the pair in statusclaimssweep, the cisetup denominations name the pair, and the claims test family grows its pair cases",
+        "issue": "#1184"
       }
     ]
   },
@@ -7101,7 +7143,7 @@
   },
  {
     "component": "core",
-    "bytes": 4845495,
+    "bytes": 4853672,
     "raises": [
       {
         "from": null,
@@ -7405,7 +7447,13 @@
       },
       {
         "from": 4844181,
-        "to": 4845495,
+        "to": 4852358,
+        "reason": "Issue #1184: the claims label pair \u2014 the claim act and release carry the active companion through statusclaimboard/statusclaimact/statusclaimrelease, the sweep reconciles the pair in statusclaimssweep, the cisetup denominations name the pair, and the claims test family grows its pair cases",
+        "issue": "#1184"
+      },
+      {
+        "from": 4852358,
+        "to": 4853672,
         "reason": "The autorender generator declares workflows: write and names it in the generated header; the pin test grows with the assertion.",
         "issue": "#1185"
       }

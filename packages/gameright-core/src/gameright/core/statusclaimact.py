@@ -6,16 +6,16 @@ state. The claim act: guard on the ledger's read
 (another agent's live claim refuses; the same agent's
 standing claim completes idempotently), derive the
 Row (``statusclaimtext``), post the block, ensure the
-label, and verify — the ledger's re-read must show
+labels, and verify — the ledger's re-read must show
 the claim standing, keyed as derived, with the label
-beside it, or the run names what it shows instead.
-The release act stands in ``statusclaimrelease`` on
-the same Act.
+pair beside it, or the run names what it shows
+instead. The release act stands in
+``statusclaimrelease`` on the same Act.
 
 Every half-act is named with its reason and remedy —
-the claim comment standing without its label, the
-release standing without its label removal — and a
-re-run completes it: the standing state is read
+the claim comment standing without one of its labels,
+the release standing without its labels' removal —
+and a re-run completes it: the standing state is read
 first, and no second block is ever posted over one
 that stands.
 """
@@ -37,9 +37,9 @@ PROVENANCE = (
     "open --json number,title,body,createdAt,updatedAt`; "
     "the claim and release blocks are composed by the "
     "tool and verified against the claims ledger's own "
-    "grammar before posting; the label is applied (and "
-    "created, when the board lacks it) through `gh` in "
-    "the same act"
+    "grammar before posting; the labels are applied "
+    "(and created, when the board lacks them) through "
+    "`gh` in the same act"
 )
 
 
@@ -136,6 +136,10 @@ class Act:
             if refusal is not None:
                 return refusal
         half = board.ensure_label(repo, issue, record, self.lines)
+        if not half:
+            half = board.ensure_label(
+                repo, issue, record, self.lines, board.ACTIVE_LABEL
+            )
         if half:
             return self.fail(
                 "half-act-label",
@@ -143,10 +147,10 @@ class Act:
                 f"but its label half did not land: {half}. "
                 "The act is a half-act — the claim comment "
                 "stands and the board's label cache does "
-                "not show it. Re-running the claim "
+                "not show it whole. Re-running the claim "
                 "completes the act: the standing claim is "
                 "read, no second block is posted, and the "
-                "label is applied.",
+                "labels are applied.",
             )
         return self._verify_claim()
 
@@ -236,12 +240,24 @@ class Act:
                 "is the gate's to name and the issue's "
                 "to resolve; the first claim stands (§3).",
             )
-        if board.CLAIM_LABEL not in board.label_names(record2):
+        standing_labels = board.label_names(record2)
+        missing = [
+            label
+            for label in (board.CLAIM_LABEL, board.ACTIVE_LABEL)
+            if label not in standing_labels
+        ]
+        if missing:
+            named = (
+                f"the {missing[0]} label does not stand"
+                if len(missing) == 1
+                else "the "
+                + f"{board.CLAIM_LABEL} and "
+                + f"{board.ACTIVE_LABEL} labels do not stand"
+            )
             return self.fail(
                 "half-act-label",
                 f"the claim stands live in the ledger, "
-                f"but the {board.CLAIM_LABEL} label does "
-                "not stand on the issue in the "
+                f"but {named} on the issue in the "
                 "verification re-read — the act is a "
                 "half-act, and re-running the claim "
                 "completes it.",
@@ -251,7 +267,8 @@ class Act:
             f"{agent}'s claim on {repo} #{issue} stands "
             f"live ({scope_words(own)}, claimed "
             f"{own['date']}), and the "
-            f"{board.CLAIM_LABEL} label stands on the "
+            f"{board.CLAIM_LABEL} and "
+            f"{board.ACTIVE_LABEL} labels stand on the "
             "issue."
         )
         self.lines.append(self.provenance_line())

@@ -19,10 +19,11 @@ derives the Row, ``statusclaimboard`` is the board seam,
   ledger's own parser before posting, so the ledger
   reads the tool's output as a well-formed claim
   because it cannot be anything else;
-- **the board's claim label, in the same act** — the
-  ``claimed`` label ensured and applied. Comment first,
-  label second — the comment is the claim's substance
-  and the label its cache. After both, the act re-reads
+- **the board's claim labels, in the same act** — the
+  ``claimed`` label and its ``active`` companion
+  (issue #1184) ensured and applied. Comment first,
+  labels second — the comment is the claim's substance
+  and the labels its cache. After both, the act re-reads
   the issue through the ledger and verifies; either
   half missing is named a half-act, with its remedy;
 - **the Row keyed from the triage derivation, never

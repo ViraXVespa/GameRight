@@ -22,8 +22,9 @@
 #
 # The claims ledger reads the board; this workflow is the
 # board-side half that reconciles it (issue #837): the
-# claimed label following the live claims, a lapsed claim's
-# pool return named on its issue, a collision named with
+# claimed and active labels following the live claims,
+# a lapsed claim's pool return named on its issue, a
+# collision named with
 # both claimants and lifted as it clears. The event job
 # handles the events that can change claim state as they
 # land; the sweep job walks the board hourly for what no
