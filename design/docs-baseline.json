@@ -869,7 +869,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 12917,
+    "bytes": 15119,
     "raises": [
       {
         "from": null,
@@ -882,6 +882,12 @@
         "to": 12917,
         "reason": "The door supply (issue #1157): docs/signal.md's door passage stands in its standing form \u2014 the field's statement, the reader derivation, and the deployment carry named.",
         "issue": "#1157"
+      },
+      {
+        "from": 12917,
+        "to": 15119,
+        "reason": "Issue #1081: docs/signal.md gains the current-work view and movement figures denomination \u2014 the panel's place among the panels, the open set it lists, the counted kinds and the window rule the figures read",
+        "issue": "#1081"
       }
     ]
   },
@@ -1397,7 +1403,7 @@
   },
  {
     "component": "guides",
-    "bytes": 702227,
+    "bytes": 704429,
     "raises": [
       {
         "from": null,
@@ -1650,6 +1656,12 @@
         "to": 702227,
         "reason": "The door supply (issue #1157): docs/signal.md's door passage stands in its standing form \u2014 the field's statement, the reader derivation, and the deployment carry named.",
         "issue": "#1157"
+      },
+      {
+        "from": 702227,
+        "to": 704429,
+        "reason": "Issue #1081: docs/signal.md gains the current-work view and movement figures denomination \u2014 the panel's place among the panels, the open set it lists, the counted kinds and the window rule the figures read",
+        "issue": "#1081"
       }
     ]
   },
