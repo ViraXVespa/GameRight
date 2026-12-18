@@ -139,7 +139,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciform.py",
-    "bytes": 14470,
+    "bytes": 15312,
     "raises": [
       {
         "from": null,
@@ -164,6 +164,12 @@
         "to": 14470,
         "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
         "issue": "#902"
+      },
+      {
+        "from": 14470,
+        "to": 15312,
+        "reason": "Issue #1004's build: the coupled form carries the partner's declared name, generation refuses a consuming partner that declares none, and the module records that the install derives from the partner tree; the raise is this landing's own measured growth.",
+        "issue": "#1004"
       }
     ]
   },
@@ -187,7 +193,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 120541,
+    "bytes": 123645,
     "raises": [
       {
         "from": 36981,
@@ -368,12 +374,18 @@
         "to": 120541,
         "reason": "issue #1009: the pr-sweep cure axis gains the settled-red trigger; statusprsweep.py carries the new leg and cure text, test_statusprsweep.py its pins, cisetup.py the widened workflow header",
         "issue": "#1009"
+      },
+      {
+        "from": 120541,
+        "to": 123645,
+        "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "issue": "#1010"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisteps.py",
-    "bytes": 14382,
+    "bytes": 14751,
     "raises": [
       {
         "from": null,
@@ -392,12 +404,18 @@
         "to": 14382,
         "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
+      },
+      {
+        "from": 14382,
+        "to": 14751,
+        "reason": "Issue #1004's build: the coupled install step names its partner (--partner) so the checkout path binds to that partner alone; the raise is this landing's own measured growth.",
+        "issue": "#1004"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 62131,
+    "bytes": 66341,
     "raises": [
       {
         "from": 10995,
@@ -536,12 +554,24 @@
         "to": 62131,
         "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
+      },
+      {
+        "from": 62131,
+        "to": 64847,
+        "reason": "issue #977: the prove job's fetch carries the branches its own ref arguments name \u2014 ciworkflow.py grows by the factored merge-base loop and the extra-branch fetch, and the stacked-case witnesses grow test_cibaseline.py past the cap; re-banked on the combined tree at the landing merge",
+        "issue": "#977"
+      },
+      {
+        "from": 64847,
+        "to": 66341,
+        "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "issue": "#1010"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 109884,
+    "bytes": 111759,
     "raises": [
       {
         "from": 35011,
@@ -890,6 +920,12 @@
         "to": 109884,
         "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
         "issue": "#1046"
+      },
+      {
+        "from": 109884,
+        "to": 111759,
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
+        "issue": "#1047"
       }
     ]
   },
@@ -1099,7 +1135,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 39289,
+    "bytes": 39563,
     "raises": [
       {
         "from": 31698,
@@ -1388,6 +1424,12 @@
         "to": 39289,
         "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
         "issue": "#1046"
+      },
+      {
+        "from": 39289,
+        "to": 39563,
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
+        "issue": "#1047"
       }
     ]
   },
@@ -2594,6 +2636,18 @@
     ]
   },
  {
+    "path": "packages/gameright-core/tests/test_cibaseline.py",
+    "bytes": 11420,
+    "raises": [
+      {
+        "from": null,
+        "to": 11420,
+        "reason": "issue #977: the prove job's fetch carries the branches its own ref arguments name \u2014 ciworkflow.py grows by the factored merge-base loop and the extra-branch fetch, and the stacked-case witnesses grow test_cibaseline.py past the cap; re-banked on the combined tree at the landing merge",
+        "issue": "#977"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/tests/test_cideviations.py",
     "bytes": 15597,
     "raises": [
@@ -2613,7 +2667,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_ciform.py",
-    "bytes": 29360,
+    "bytes": 30249,
     "raises": [
       {
         "from": null,
@@ -2638,12 +2692,18 @@
         "to": 29360,
         "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
         "issue": "#902"
+      },
+      {
+        "from": 29360,
+        "to": 30249,
+        "reason": "Issue #1004's witnesses: the coupled fixtures carry the partner name, the pinned install command names it, and the nameless-partner refusal is pinned; the raise is this landing's own measured growth.",
+        "issue": "#1004"
       }
     ]
   },
  {
     "path": "packages/gameright-core/tests/test_ciprovision.py",
-    "bytes": 21999,
+    "bytes": 22029,
     "raises": [
       {
         "from": null,
@@ -2662,12 +2722,18 @@
         "to": 21999,
         "reason": "the #946 witness loop's sixth class: the platform-executing witnesses denominated \u2014 the godot-step execution witness stands POSIX, the setup-proof argv expectations take the resolved root",
         "issue": "#946"
+      },
+      {
+        "from": 21999,
+        "to": 22029,
+        "reason": "Issue #1004's build: the coupled-form fixture carries the partner's declared name; the raise is this landing's own measured growth.",
+        "issue": "#1004"
       }
     ]
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 52208,
+    "bytes": 54982,
     "raises": [
       {
         "from": 34002,
@@ -2722,12 +2788,18 @@
         "to": 52208,
         "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
         "issue": "#946"
+      },
+      {
+        "from": 52208,
+        "to": 54982,
+        "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "issue": "#1010"
       }
     ]
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup_autorender.py",
-    "bytes": 11882,
+    "bytes": 12424,
     "raises": [
       {
         "from": null,
@@ -2740,12 +2812,18 @@
         "to": 11882,
         "reason": "merge-in union growth joined at landing",
         "issue": "#732"
+      },
+      {
+        "from": 11882,
+        "to": 12424,
+        "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "issue": "#1010"
       }
     ]
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup_carry.py",
-    "bytes": 14708,
+    "bytes": 14738,
     "raises": [
       {
         "from": null,
@@ -2758,6 +2836,12 @@
         "to": 14708,
         "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
         "issue": "#907"
+      },
+      {
+        "from": 14708,
+        "to": 14738,
+        "reason": "Issue #1004's build: the coupled-form fixture carries the partner's declared name; the raise is this landing's own measured growth.",
+        "issue": "#1004"
       }
     ]
   },
@@ -2775,7 +2859,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 15028,
+    "bytes": 15079,
     "raises": [
       {
         "from": 13633,
@@ -2824,6 +2908,12 @@
         "to": 15028,
         "reason": "status figures-check: the about-budget payment \u2014 contract budget constants, the statuspacket ledger paragraph, and the budget pins in the closure, scripture and cli tests",
         "issue": "#1046"
+      },
+      {
+        "from": 15028,
+        "to": 15079,
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
+        "issue": "#1047"
       }
     ]
   },
@@ -2859,7 +2949,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14037,
+    "bytes": 14083,
     "raises": [
       {
         "from": 12127,
@@ -3052,6 +3142,12 @@
         "to": 14037,
         "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
         "issue": "#1046"
+      },
+      {
+        "from": 14037,
+        "to": 14083,
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
+        "issue": "#1047"
       }
     ]
   },
@@ -3946,6 +4042,18 @@
     "bytes": 14553
   },
  {
+    "path": "packages/gameright-core/tests/test_sweepretire.py",
+    "bytes": 14970,
+    "raises": [
+      {
+        "from": null,
+        "to": 14970,
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
+        "issue": "#1047"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/tests/test_watch.py",
     "bytes": 17097,
     "raises": [
@@ -4821,7 +4929,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/affectedrun.py",
-    "bytes": 10955,
+    "bytes": 11773,
     "raises": [
       {
         "from": null,
@@ -4834,6 +4942,18 @@
         "to": 10955,
         "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
+      },
+      {
+        "from": 10955,
+        "to": 11648,
+        "reason": "Issue #1011: the unmeasured-state denomination in the affected run (the empty selection's named state, the measured state on a run, and their specimen tests) is this change's own code",
+        "issue": "#1011"
+      },
+      {
+        "from": 11648,
+        "to": 11773,
+        "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "issue": "#1010"
       }
     ]
   },
@@ -6001,7 +6121,7 @@
   },
  {
     "component": "core",
-    "bytes": 4308525,
+    "bytes": 4367012,
     "raises": [
       {
         "from": null,
@@ -6140,6 +6260,30 @@
         "to": 4308525,
         "reason": "status figures-check: the about-budget payment \u2014 contract budget constants, the statuspacket ledger paragraph, and the budget pins in the closure, scripture and cli tests",
         "issue": "#1046"
+      },
+      {
+        "from": 4308525,
+        "to": 4352437,
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
+        "issue": "#1047"
+      },
+      {
+        "from": 4352437,
+        "to": 4356938,
+        "reason": "issue #977: the prove job's fetch carries the branches its own ref arguments name \u2014 ciworkflow.py grows by the factored merge-base loop and the extra-branch fetch, and the stacked-case witnesses grow test_cibaseline.py past the cap; re-banked on the combined tree at the landing merge",
+        "issue": "#977"
+      },
+      {
+        "from": 4356938,
+        "to": 4364852,
+        "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "issue": "#1010"
+      },
+      {
+        "from": 4364852,
+        "to": 4367012,
+        "reason": "Issue #1004's build: the coupled form carries the partner's declared name (ciform, cisteps and their witnesses grew by this change's measured bytes); the raise is this landing's own measured growth.",
+        "issue": "#1004"
       }
     ]
   },
@@ -6325,7 +6469,7 @@
   },
  {
     "component": "prove",
-    "bytes": 1163063,
+    "bytes": 1166808,
     "raises": [
       {
         "from": null,
@@ -6374,6 +6518,18 @@
         "to": 1163063,
         "reason": "the #946 witness loop's W2b forms: the docs-size plants take the denominated byte form, the case-variant witness denominated by its filesystem precondition",
         "issue": "#946"
+      },
+      {
+        "from": 1163063,
+        "to": 1165481,
+        "reason": "Issue #1011: the unmeasured-state denomination in the affected run (the empty selection's named state, the measured state on a run, and their specimen tests) is this change's own code",
+        "issue": "#1011"
+      },
+      {
+        "from": 1165481,
+        "to": 1166808,
+        "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "issue": "#1010"
       }
     ]
   },

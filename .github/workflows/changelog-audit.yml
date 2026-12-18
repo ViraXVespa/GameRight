@@ -6,17 +6,20 @@ name: Changelog (push audit)
 # opens a tracking issue naming the push; a follow-up PR adding the
 # entry is the remedy. See changelog/README.md.
 #
-# Issue #333: a push whose head commit is a PR merge commit is not
-# audited — changelog-pr already ran this exact check over the PR's
-# change set as the merge gate, so re-running it on the merge push
-# only re-proves what the gate proved minutes earlier. The job gate
-# below keys on the head commit's subject, which GitHub writes as
-# "Merge pull request #N from ..." for PR merge commits and for
-# nothing else in this repo's history: a locally made merge
-# ("Merge branch ...") or any other direct push still runs the
-# audit in full. Release merges skip too — the PR gate checked the
-# release PR's entries, and release-tag validates its assembled
-# change set again when it places the tag.
+# The audit runs on every push and judges the pushed tree's
+# changelog state: a push that arrived through a PR carries its
+# entry in its change set (changelog-pr required it as the merge
+# gate), so the audit passes on that state; a direct push without
+# its entry fails, whatever its head commit's message spells.
+#
+# Issue #1013 (X14): the audit once skipped a push whose head
+# commit's subject began "Merge pull request #" (issue #333's
+# re-proof saving — the PR gate had run this exact check over
+# the PR's change set minutes earlier). The subject is text the
+# pusher controls, so the audited party held the audit's
+# off-switch: a spelled message evaded the audit whole. The
+# skip is gone, and the #333 saving is given up deliberately —
+# an audit that can be spelled away is a courtesy, not a check.
 
 on:
   push:
@@ -28,11 +31,10 @@ permissions:
 
 jobs:
   audit:
-    # Issue #333: skip the audit when the push's head commit is a PR
-    # merge commit (see the header). A push with no head commit makes
-    # the startsWith false, so the audit runs — the skip never
-    # swallows a push it cannot name.
-    if: "${{ !startsWith(github.event.head_commit.message, 'Merge pull request #') }}"
+    # No job gate (issue #1013, X14): the audit runs on every
+    # push to main and judges the pushed tree's changelog state
+    # — never the head commit's message, which the pusher
+    # controls.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

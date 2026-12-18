@@ -25,6 +25,7 @@ import sys
 from pathlib import Path
 
 from gameright.core import platformfact
+from gameright.core.cisetup import discover_default_branch
 from gameright.core.found import Found
 from gameright.core.suiterun import parse_failure_blocks
 
@@ -160,7 +161,10 @@ def affected(
             )
         target = root / emit_ci
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(render_ci_workflow(decl, platform), encoding="utf-8")
+        target.write_text(
+            render_ci_workflow(decl, platform, discover_default_branch(root)),
+            encoding="utf-8",
+        )
         return Found(
             lines=[f"affected: wrote the generated CI surface to {emit_ci} "
                    f"({len(decl.guards)} guard job(s) declared)."],
@@ -243,8 +247,21 @@ def affected(
     }
     if run:
         if not modules:
-            lines.append("affected: nothing to run.")
-            return Found(lines=lines, status="PASS", fields=fields)
+            # An empty selection is not a measurement (issue
+            # #1011): no test ran, so no test outcome stands
+            # behind this verdict. Its state is denominated —
+            # INFO on the RESULT line, state=unmeasured in the
+            # fields — distinct from the PASS a measured run
+            # earns and from a FAIL, so a reader can tell
+            # "nothing was selected" from "everything selected
+            # passed".
+            lines.append(
+                "affected: nothing ran — the selection is empty, so "
+                "this verdict is unmeasured: no test outcome stands "
+                "behind it."
+            )
+            fields["state"] = "unmeasured"
+            return Found(lines=lines, status="INFO", fields=fields)
         results = run_selection(root, decl, sorted(selection.selected), timeout)
         worst = 0
         run_groups = []
@@ -270,6 +287,7 @@ def affected(
                 lines.extend(f"  {line}" for line in tail[-5:])
         fields["run_exit"] = worst
         fields["run_groups"] = run_groups
+        fields["state"] = "measured"
         return Found(
             lines=lines,
             status="PASS" if worst == 0 else "FAIL",

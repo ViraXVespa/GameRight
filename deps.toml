@@ -71,7 +71,7 @@ kind = "program"
 required = true
 find = ["git"]
 version_args = ["--version"]
-needed_by = "gameright look changed, gameright doc changelog (diff/range handling), every changelog check, and the setup ci auto-render runner (status, commit, push) — all through the shared git helper in gameright.core.found and core's own call sites"
+needed_by = "gameright look changed, gameright doc changelog (diff/range handling), every changelog check, the setup ci auto-render runner (status, commit, push), and gameright sweep retire-verify (state, merged and unpushed reads) — all through the shared git helper in gameright.core.found and core's own call sites"
 get = "Install git from your package manager or https://git-scm.com and keep it on PATH."
 
 [gh]
@@ -79,7 +79,7 @@ kind = "program"
 required = false
 find = ["gh"]
 version_args = ["--version"]
-needed_by = "gameright status packet — the watched-repo issue and PR reads go through the gh CLI; without it every repo read degrades to a plain-words note in the packet (and no watermark moves) and everything else works"
+needed_by = "gameright status packet — the watched-repo issue and PR reads go through the gh CLI; without it every repo read degrades to a plain-words note in the packet (and no watermark moves) and everything else works. Also gameright sweep retire-verify — its open-PR read; without gh the read cannot complete and the judged directory holds"
 get = "Install the GitHub CLI from https://cli.github.com and keep it on PATH, then run `gh auth login` once."
 
 [godot]

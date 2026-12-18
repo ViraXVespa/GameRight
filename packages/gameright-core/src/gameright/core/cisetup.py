@@ -880,14 +880,18 @@ def regenerate_workflows(root: Path) -> Found:
             status="FAIL",
             fields={"error": "surfaces-unreadable", "surfaces": 0},
         )
+    # The tree's default branch (issue #1010): the generated
+    # push triggers name it, so it is discovered here and
+    # handed in like the platform.
+    default_branch = discover_default_branch(root)
     expected = [
-        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, provisioning, platform)),
+        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, provisioning, platform, default_branch)),
     ]
     if (root / AUTORENDER_WORKFLOW_REL).is_file():
         expected.append(
             (
                 AUTORENDER_WORKFLOW_REL,
-                render_autorender_workflow(__version__, form, platform),
+                render_autorender_workflow(__version__, form, platform, default_branch),
             )
         )
     if (root / SWEEP_WORKFLOW_REL).is_file():
@@ -1302,6 +1306,60 @@ def _read_existing(target: Path) -> str | None:
         return ""  # unreadable counts as differing, never as matching
 
 
+def _git_line(root: Path, *args: str) -> str | None:
+    """One line of git output for the tree, or None where
+    git cannot answer (no repo, no such ref, no git at
+    all): the discovery below treats every silence alike."""
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(root), *args],
+            capture_output=True,
+            text=True,
+        )
+    except OSError:
+        return None
+    if proc.returncode != 0:
+        return None
+    return proc.stdout.strip() or None
+
+
+def discover_default_branch(root: Path) -> str:
+    """The tree's default branch name, discovered for
+    generation (issue #1010).
+
+    The generated workflows' push triggers name the default
+    branch, so the name is discovered, never presumed — the
+    changelog base discovery's discipline (changelog.py):
+    the remote's own pointer first
+    (``refs/remotes/origin/HEAD``), then the standing
+    ``origin/main`` ref, then the checkout's own branch,
+    and ``main`` where nothing stands to read. The name is
+    denominated in each generated file's header beside the
+    trigger that carries it, and every generation
+    re-discovers it, so a renamed default branch is a
+    regeneration away, never a silent drift.
+    """
+    target = _git_line(
+        root, "symbolic-ref", "--quiet", "refs/remotes/origin/HEAD"
+    )
+    if target:
+        prefix = "refs/remotes/origin/"
+        if target.startswith(prefix) and len(target) > len(prefix):
+            return target[len(prefix):]
+    if (
+        _git_line(
+            root, "rev-parse", "--verify", "--quiet",
+            "refs/remotes/origin/main",
+        )
+        is not None
+    ):
+        return "main"
+    own = _git_line(root, "symbolic-ref", "--quiet", "--short", "HEAD")
+    if own:
+        return own
+    return "main"
+
+
 def build_ci(
     root: Path, *, check: bool = False, force: bool = False, auto_render: bool = False,
     first_recording: bool = False,
@@ -1352,6 +1410,10 @@ def build_ci(
         platformfact.runner_form(platform)
     except ValueError as exc:
         problems.append(str(exc))
+    # The tree's default branch (issue #1010): the generated
+    # push triggers name it, so it is discovered here and
+    # handed to every render below like the platform.
+    default_branch = discover_default_branch(root)
     if problems:
         lines = [
             "The tree's check surfaces could not be read, so no workflow "
@@ -1504,13 +1566,13 @@ def build_ci(
             else provisioning._replace(platform=render_platform or "linux")
         )
         built: list[tuple[str, str, str | None]] = [
-            (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, prov, render_platform), _read_existing(root / WORKFLOW_REL))
+            (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, prov, render_platform, default_branch), _read_existing(root / WORKFLOW_REL))
         ]
         if auto_render and renderable:
             built.append(
                 (
                     AUTORENDER_WORKFLOW_REL,
-                    render_autorender_workflow(__version__, form, render_platform),
+                    render_autorender_workflow(__version__, form, render_platform, default_branch),
                     _read_existing(root / AUTORENDER_WORKFLOW_REL),
                 )
             )
@@ -1556,7 +1618,7 @@ def build_ci(
     managed = _managed(platform)
 
     if check:
-        return _check_ci(root, managed, auto_render, renderable, fields, form, provisioning, platform)
+        return _check_ci(root, managed, auto_render, renderable, fields, form, provisioning, platform, default_branch)
 
     differing = [rel for rel, text, existing in managed if existing is not None and existing != text]
     rewritten: list[str] = []
@@ -1793,6 +1855,7 @@ def _check_ci(
     form: CiForm = None,
     provisioning=None,
     platform: str | None = None,
+    default_branch: str = "main",
 ) -> Found:
     """The drift read for ``build_ci``: every managed file, reported."""
     checks = list(managed)
@@ -1806,7 +1869,7 @@ def _check_ci(
         if existing is not None:
             if renderable:
                 checks.append(
-                    (AUTORENDER_WORKFLOW_REL, render_autorender_workflow(__version__, form, platform), existing)
+                    (AUTORENDER_WORKFLOW_REL, render_autorender_workflow(__version__, form, platform, default_branch), existing)
                 )
             else:
                 checks.append((AUTORENDER_WORKFLOW_REL, "", existing))
@@ -1947,7 +2010,10 @@ def _check_ci(
 # ---------------------------------------------------------------------------
 
 def render_autorender_workflow(
-    version: str, form: CiForm = None, platform: str | None = None
+    version: str,
+    form: CiForm = None,
+    platform: str | None = None,
+    default_branch: str = "main",
 ) -> str:
     """The auto-render workflow text, as `version` generates it.
 
@@ -1957,7 +2023,13 @@ def render_autorender_workflow(
     it runs), so the file only fixes the trigger, the install
     in the tree's form (issue #806: a coupled consumer's
     runner installs from the coupled tree, like its checks),
-    and the runner invocation.
+    and the runner invocation. The trigger is the checks
+    workflow's one discipline (issue #1010): the push
+    trigger names the tree's default branch, discovered by
+    the caller and handed in like the platform, so a push
+    to any other branch draws no run — and the job carries
+    no ref guard, so no admitted event stands the job up
+    only to skip it.
     """
     lines = [
         f"# Generated by `gameright setup ci --auto-render` (gameright {version}):",
@@ -1986,10 +2058,19 @@ def render_autorender_workflow(
         "# workflow that writes; the checks workflow stays read-only. To stop",
         "# the auto-render, delete this file. `gameright setup ci --check`",
         "# reports this file's drift from a fresh generation.",
+        "#",
+        "# Trigger discipline (issue #1010): the push trigger",
+        f"# names this tree's default branch ({default_branch}),",
+        "# discovered when this file was generated, so a push",
+        "# to any other branch draws no run here; a manual",
+        "# dispatch runs on the ref it is dispatched against.",
+        "# Regenerate (`gameright setup ci --force`) if the",
+        "# default branch is renamed.",
         "name: GameRight auto-render",
         "",
         "on:",
         "  push:",
+        f"    branches: [{default_branch}]",
         "  workflow_dispatch:",
         "",
         "permissions:",
@@ -2003,7 +2084,6 @@ def render_autorender_workflow(
         "",
         "jobs:",
         "  autorender:",
-        "    if: github.event_name == 'workflow_dispatch' || github.ref_name == github.event.repository.default_branch",
         *_job_setup_steps(form, platform=platform),
         "      - name: Re-render the generated surfaces and commit any changes back",
         "        env:",

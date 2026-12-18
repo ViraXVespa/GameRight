@@ -54,6 +54,7 @@ COUPLED_FORM = CoupledForm(
     packages=frozenset(
         {"gameright-core", "gameright-doc", "gameright-prove"}
     ),
+    partner_name="gameright",
 )
 
 

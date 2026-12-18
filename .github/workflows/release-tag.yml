@@ -61,16 +61,32 @@ jobs:
           echo "$out"
           result=$(echo "$out" | grep '^RESULT ' || true)
           mode=$(echo "$result" | sed -n 's/.*mode=\([^ ]*\).*/\1/p')
+          if [ -z "$result" ] || [ -z "$mode" ]; then
+            # Issue #1013 (X6): the check produced no verdict —
+            # it crashed, or refused before judging. That is
+            # this workflow's own failure, a named state: never
+            # the "not a release PR" green a crash used to
+            # read as.
+            {
+              echo "## Release tag"
+              echo "The changelog check produced no verdict for PR #${{ github.event.pull_request.number }} (the check exited $status without a RESULT line), so this run cannot tell a release PR from any other. The check's own failure is named as such; no tag placed."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          if [ "$status" -ne 0 ]; then
+            # A FAIL verdict from the check is a failure
+            # verdict in every mode (issue #1013, X6): only a
+            # passing verdict may read as "not a release PR"
+            # below.
+            echo "The changelog check failed this change set (mode: $mode) — no tag placed. See the check output above."
+            exit 1
+          fi
           if [ "$mode" != "release" ]; then
             {
               echo "## Release tag"
-              echo "PR #${{ github.event.pull_request.number }} is not a release PR (mode: ${mode:-unknown}); no tag placed."
+              echo "PR #${{ github.event.pull_request.number }} is not a release PR (mode: $mode); no tag placed."
             } >> "$GITHUB_STEP_SUMMARY"
             exit 0
-          fi
-          if [ "$status" -ne 0 ]; then
-            echo "Release PR merged but its change set does not validate — no tag placed. See the check output above."
-            exit 1
           fi
           version=$(echo "$result" | sed -n 's/.*version=\([^ ]*\).*/\1/p')
           ships=$(echo "$result" | sed -n 's/.*ships=\([^ ]*\).*/\1/p')

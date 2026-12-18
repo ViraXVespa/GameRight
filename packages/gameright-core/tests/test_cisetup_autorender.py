@@ -47,13 +47,24 @@ class AutoRenderRenderTests(unittest.TestCase):
 
     def test_autorender_triggers_on_the_default_branch_only(self):
         text = render_autorender_workflow("9.9.9")
-        # No branch name is baked in at generation time: the job
-        # runs only when the pushed ref IS the default branch.
-        self.assertIn("github.event.repository.default_branch", text)
-        self.assertIn("github.ref_name", text)
+        # Issue #1010: the push trigger names the tree's default
+        # branch, discovered at generation (the standing name
+        # stands in a bare render), and the job carries no ref
+        # guard — no admitted event stands the job up only to
+        # skip it, and no push to another branch draws a run.
+        self.assertIn("  push:\n    branches: [main]", text)
+        self.assertNotIn(
+            "if: github.event_name == 'workflow_dispatch' || "
+            "github.ref_name",
+            text,
+        )
+        # The run still names the branch it renders against.
+        self.assertIn("BRANCH: ${{ github.ref_name }}", text)
         self.assertIn(
             "python3 -m gameright.core.cisetup autorender --root .", text
         )
+        trunk = render_autorender_workflow("9.9.9", default_branch="trunk")
+        self.assertIn("  push:\n    branches: [trunk]", trunk)
 
     def test_autorender_header_names_the_code_map_sync(self):
         text = render_autorender_workflow("9.9.9")
