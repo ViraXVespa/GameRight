@@ -5319,7 +5319,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/caserunner.py",
-    "bytes": 15670,
+    "bytes": 16039,
     "raises": [
       {
         "from": null,
@@ -5332,6 +5332,12 @@
         "to": 15670,
         "reason": "prove selection discipline (issue #747) on the tree merged with the component tier (issue #748): baselines re-derived over the merged tree",
         "issue": "#747"
+      },
+      {
+        "from": 15670,
+        "to": 16039,
+        "reason": "issue #1008: verdict lines carry their door (doorjoin, the CHECK_SYSTEMS table, the umbrella and runner stamps) and its tests",
+        "issue": "#1008"
       }
     ]
   },
@@ -5485,7 +5491,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
-    "bytes": 28865,
+    "bytes": 29787,
     "raises": [
       {
         "from": 12726,
@@ -5540,6 +5546,12 @@
         "to": 28865,
         "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
+      },
+      {
+        "from": 28865,
+        "to": 29787,
+        "reason": "issue #1008: verdict lines carry their door (doorjoin, the CHECK_SYSTEMS table, the umbrella and runner stamps) and its tests",
+        "issue": "#1008"
       }
     ]
   },
@@ -5669,7 +5681,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 24043,
+    "bytes": 24394,
     "raises": [
       {
         "from": 13871,
@@ -5766,12 +5778,18 @@
         "to": 24043,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 24043,
+        "to": 24394,
+        "reason": "issue #1008: verdict lines carry their door (doorjoin, the CHECK_SYSTEMS table, the umbrella and runner stamps) and its tests",
+        "issue": "#1008"
       }
     ]
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/ruleset.py",
-    "bytes": 23653,
+    "bytes": 24659,
     "raises": [
       {
         "from": 13965,
@@ -5808,6 +5826,12 @@
         "to": 23653,
         "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
+      },
+      {
+        "from": 23653,
+        "to": 24659,
+        "reason": "issue #1008: verdict lines carry their door (doorjoin, the CHECK_SYSTEMS table, the umbrella and runner stamps) and its tests",
+        "issue": "#1008"
       }
     ]
   },
@@ -6787,7 +6811,7 @@
   },
  {
     "component": "prove",
-    "bytes": 1166728,
+    "bytes": 1180788,
     "raises": [
       {
         "from": null,
@@ -6848,6 +6872,12 @@
         "to": 1166808,
         "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
         "issue": "#1010"
+      },
+      {
+        "from": 1166728,
+        "to": 1180788,
+        "reason": "issue #1008: verdict lines carry their door (doorjoin, the CHECK_SYSTEMS table, the umbrella and runner stamps) and its tests",
+        "issue": "#1008"
       }
     ]
   },

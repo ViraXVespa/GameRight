@@ -497,7 +497,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 59774,
+    "bytes": 60858,
     "raises": [
       {
         "from": 22672,
@@ -642,6 +642,12 @@
         "to": 59774,
         "reason": "docs/prove.md states the affected selection's scope and run shape as landed",
         "issue": "#914"
+      },
+      {
+        "from": 59774,
+        "to": 60858,
+        "reason": "issue #1008: docs/prove.md states the verdict door stamp beside the failure classes",
+        "issue": "#1008"
       }
     ]
   },
@@ -1289,7 +1295,7 @@
   },
  {
     "component": "guides",
-    "bytes": 658957,
+    "bytes": 660041,
     "raises": [
       {
         "from": null,
@@ -1422,6 +1428,12 @@
         "to": 658957,
         "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
+      },
+      {
+        "from": 658957,
+        "to": 660041,
+        "reason": "issue #1008: docs/prove.md states the verdict door stamp beside the failure classes",
+        "issue": "#1008"
       }
     ]
   },

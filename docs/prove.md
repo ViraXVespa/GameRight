@@ -670,6 +670,26 @@ selection down for a new adoption (issue #274), so an
 adopting tree runs the umbrella under a declared ruleset
 from its first day.
 
+Beside the classes, every verdict line carries its owning
+door where the tree's routes denominate one (issue #1008):
+`check load-graph: FAIL (claim, drift, door: prove)`,
+`check file-cap: PASS (door: prove)`. The door is the one
+the row→door join in `design/routes.yaml` names — a door's
+`systems:` list governs the code-map row the verdict answers
+to: for a check, the package that implements it (the generic
+half is gameright-prove's, script-cap and gd-load are
+gameright-godot's); for a case, the rows its `covers` name.
+The stamp is read from the routes at the run, not declared
+in the ruleset, and it is independent of the classes: it
+rides PASS and INFO lines as well as FAIL, ruleset or no
+ruleset. A verdict whose row the join does not govern — no
+routes file, no join declared, a doorless or undecided row —
+carries no door: the owner is the tree's denomination, and
+an unstamped line says the tree has not made it, never a
+guessed door. A report (the triage report, a desk) routes a
+verdict from the line itself, without joining check →
+package → door by hand.
+
 ## Affected-test selection: `gameright prove affected-tests`
 
 Given a change set, select the tests the change actually touches
