@@ -241,7 +241,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 30720,
+    "bytes": 33641,
     "raises": [
       {
         "from": 15484,
@@ -368,6 +368,12 @@
         "to": 30720,
         "reason": "issue #1012: the autorender passages in docs/core.md and docs/setup.md state the protection-aware delivery form in place of the plain push",
         "issue": "#1012"
+      },
+      {
+        "from": 30720,
+        "to": 33641,
+        "reason": "Issue #998: the declared MCP providers section \u2014 the declaration form, the enumeration, the fold, the routed call and its named states, in docs/core.md",
+        "issue": "#998"
       }
     ]
   },
