@@ -41,3 +41,19 @@ required = false
 module = "godot_qa"
 needed_by = "gameright prove dupes / prove unused — the GDScript hygiene checkers live in the godot_qa kit, folded into the gameright-godot package (packages/gameright-godot); without it the two commands print a plain-words note instead of checking"
 get = "Install it into the Python running gameright: `python3 -m pip install gameright-godot`."
+
+[gdformat]
+kind = "program"
+required = false
+find = ["gdformat"]
+version_args = ["--version"]
+needed_by = "gameright prove format — the GDScript format check runs gdformat's --check reading over the tree's scripts (issue #1005: the hygiene kit's formatter half enters as this declared external program, never reimplemented in-tree); without it the command prints a plain-words note instead of checking"
+get = "Install gdtoolkit (one package ships gdformat and gdlint together): `python3 -m pip install gdtoolkit`, keeping its scripts on PATH."
+
+[gdlint]
+kind = "program"
+required = false
+find = ["gdlint"]
+version_args = ["--version"]
+needed_by = "gameright prove style — the GDScript style lint runs gdlint over the tree's scripts (issue #1005: the hygiene kit's linter half enters as this declared external program, never reimplemented in-tree); without it the command prints a plain-words note instead of checking"
+get = "Install gdtoolkit (one package ships gdformat and gdlint together): `python3 -m pip install gdtoolkit`, keeping its scripts on PATH."

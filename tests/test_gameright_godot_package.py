@@ -63,13 +63,13 @@ lint_definitions.register(registry)
 ship_definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
 assert ids == [
-    "doc changelog", "doc mcp", "doc mcp-verify", "doc routes", "doc skills", "flow about", "flow check",
+    "doc changelog", "doc mcp", "doc mcp-providers", "doc mcp-verify", "doc routes", "doc skills", "flow about", "flow check",
     "flow gather", "flow implement", "flow prove", "flow review", "flow steps",
     "flow understand",
     "lint about", "lint blanks", "lint move", "lint requal", "lint split",
     "look facade", "look scenes", "look scripts",
-    "prove build", "prove deps", "prove dupes", "prove extract", "prove gd-load",
-    "prove import", "prove script-cap", "prove smoke", "prove unused",
+    "prove build", "prove deps", "prove dupes", "prove extract", "prove format", "prove gd-load",
+    "prove import", "prove script-cap", "prove smoke", "prove style", "prove unused",
     "prove warnscan", "setup about", "setup ci", "setup install-check", "setup merge-driver", "setup proof", "setup starter",
     "ship about", "ship check", "ship export", "ship mips",
     "ship notes", "ship postexport", "status about", "status active-check", "status bullets-gather", "status claim", "status claims-check", "status claims-event", "status claims-sweep", "status closure-sweep", "status decisions-check", "status dispatch", "status dispatch-check", "status figures-check", "status friction-scrape", "status gates-check", "status gauges-check", "status generate", "status issue-event", "status issue-route", "status issue-sort", "status lag-check", "status landing-check", "status landing-receipt", "status mechanism-check", "status orient", "status packet", "status populate", "status pr-sweep", "status pr-verify", "status receipts-check", "status receipts-draft", "status report", "status rows-check", "status scripture-check", "status signal", "status verify-check", "sweep about", "sweep retire-act", "sweep retire-restore", "sweep retire-verify", "sweep surface",

@@ -47,6 +47,22 @@ ships the `gameright` command (and its `gr` alias).
   declared per toolset (each toolset's bundled `deps.toml`;
   the repo root's is core's) and checked in plain words, scoped
   to the toolsets actually installed.
+- `gameright.core.mcpdecl` (+ `mcpdeclfind`, `mcpderive`,
+  `mcpdeclwrite`) — declared MCP providers (issue #998): a toolset
+  bundles `data/mcp-providers.toml` naming an MCP server as one of
+  its command providers; the enumeration act denominates the
+  server's tools into the file's machine-kept tail, and
+  `load_registry` folds them into the registry as commands.
+- `gameright.core.mcpclient` — the wire half of that machinery:
+  one MCP session with a declared server, over stdio or streamable
+  HTTP, refusing in plain words when the server cannot be read.
+- `gameright.core.mcpproxy` — the one handler every denominated
+  MCP tool routes through: the call is judged against the server's
+  live tool list (drift refuses, named) and returns under the
+  output contract.
+- `gameright.core.mcpproviders` — the command behind
+  `doc mcp-providers`: list the declarations, enumerate them,
+  or check them against their servers' live tool lists.
 - `gameright.core.changelog` — the changelog mechanics (entry check,
   next-version derivation, release assembly) that this repo — and
   the game repos that adopt the same scheme — run.

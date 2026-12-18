@@ -23,7 +23,13 @@ yields a working CLI without these groups.
   bridges, `prove dupes` / `prove unused` / `prove extract`:
   thin surfaces over the folded kit below, imported lazily so
   this module stays stdlib-only at import time and a missing
-  kit is a plain-words INFO, never a crash.
+  kit is a plain-words INFO, never a crash. The same module
+  carries `prove format` / `prove style`, thin read-only
+  surfaces over gdtoolkit (gdformat / gdlint) — the hygiene
+  kit's other half, entering as declared external programs of
+  this toolset through the deps machinery (issue #1005):
+  findings are the result, nothing is rewritten, and a
+  missing gdtoolkit is the declared-not-installed INFO.
 - `gameright.godot.look` — the look group's Godot third: `look
   scenes` (.tscn nodes and attached scripts, headers only), `look
   facade` (a facade script and its cluster helpers), `look

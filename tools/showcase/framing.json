@@ -35,6 +35,11 @@
       "package": "gameright-core",
       "docs": "docs/core.md"
     },
+    "doc mcp-providers": {
+      "produces": "The declared-MCP surface: the MCP servers toolsets declare as command providers in their bundled data/mcp-providers.toml — list prints every declaration with its denominated tools and recorded refusals, enumerate speaks the handshake to each declared server and writes what it declares into the declaration's machine-kept tail, and check re-reads each server's live tool list against the record and names every difference. Calls to a denominated tool route to its declared server under the output contract; an undeclared server is refused by name on every act.",
+      "package": "gameright-core",
+      "docs": "docs/core.md"
+    },
     "doc new": {
       "produces": "Scaffolds one design or protocol doc in a single command — the doc file with its prescribed header, its door or gate entry in design/routes.yaml, and its row in the folder index — refusing in plain words before writing anything when the name is taken or the kind is outside the tree's declared vocabulary, and finishing by running the routing check over its own work."
     },
@@ -313,6 +318,11 @@
       "package": "gameright-prove",
       "docs": "docs/prove.md"
     },
+    "prove format": {
+      "produces": "A findings list from gdformat's --check reading over the tree's scripts: each file it would reformat, and each file it cannot parse with the parser's complaint — read-only, nothing is reformatted. gdformat is a declared external program of the godot toolset; without gdtoolkit the check names the declared, not-installed state instead of checking.",
+      "package": "gameright-godot",
+      "docs": "docs/godot.md"
+    },
     "prove gd-load": {
       "produces": "Loads the project's scripts inside the real Godot project and reports any parse or compile error by file — PASS when every script loads.",
       "package": "gameright-godot",
@@ -339,6 +349,11 @@
     },
     "prove smoke": {
       "produces": "Runs the project's smoke phases and reports per-phase verdicts; --mode picks headless (bot/CI) or display (PC) runs.",
+      "package": "gameright-godot",
+      "docs": "docs/godot.md"
+    },
+    "prove style": {
+      "produces": "gdlint's findings over the tree's scripts, each row carrying the file, the line, the rule that fired and the program's words, judged under the tree's own gdlintrc where one stands — read-only. gdlint is a declared external program of the godot toolset; without gdtoolkit the check names the declared, not-installed state instead of checking.",
       "package": "gameright-godot",
       "docs": "docs/godot.md"
     },
