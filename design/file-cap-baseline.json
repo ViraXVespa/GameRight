@@ -1309,7 +1309,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 41955,
+    "bytes": 42083,
     "raises": [
       {
         "from": 31698,
@@ -1682,6 +1682,12 @@
         "to": 41960,
         "reason": "the read-only classification: readonly.py states the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
         "issue": "#1123"
+      },
+      {
+        "from": 41955,
+        "to": 42083,
+        "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
+        "issue": "#1238"
       }
     ]
   },
@@ -1759,13 +1765,19 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/readonly.py",
-    "bytes": 20584,
+    "bytes": 20697,
     "raises": [
       {
         "from": null,
         "to": 20617,
         "reason": "the read-only classification: readonly.py states the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
         "issue": "#1123"
+      },
+      {
+        "from": 20584,
+        "to": 20697,
+        "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
+        "issue": "#1238"
       }
     ]
   },
@@ -5837,7 +5849,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
-    "bytes": 140596,
+    "bytes": 149753,
     "raises": [
       {
         "from": 40614,
@@ -5897,6 +5909,12 @@
         "from": 139185,
         "to": 140596,
         "reason": "Issue #1243: the growth checks' failure texts rewritten in baselines.py \u2014 the ratchet's closings, the same-act helper, and the header's rewording",
+        "issue": "#1243"
+      },
+      {
+        "from": 140596,
+        "to": 149753,
+        "reason": "the change judgement scoped to the change's own moves: the merge-base anchor, the scoped claim judge and the waypoint chain coverage in baselines.py, with their specimens",
         "issue": "#1243"
       }
     ]
@@ -6665,7 +6683,7 @@
   },
  {
     "path": "packages/gameright-prove/tests/test_file_cap.py",
-    "bytes": 82540,
+    "bytes": 91549,
     "raises": [
       {
         "from": 59172,
@@ -6707,6 +6725,12 @@
         "from": 81094,
         "to": 82540,
         "reason": "Issue #1243: the cure's specimen tests grow test_file_cap.py, and the prove component total carries both growths",
+        "issue": "#1243"
+      },
+      {
+        "from": 82540,
+        "to": 91549,
+        "reason": "the change judgement scoped to the change's own moves: the merge-base anchor, the scoped claim judge and the waypoint chain coverage in baselines.py, with their specimens",
         "issue": "#1243"
       }
     ]
@@ -6836,7 +6860,7 @@
       {
         "from": null,
         "to": 10270,
-        "reason": "GR #1238: the standing capture command \u2014 definitions registration, the signal component's four capture modules, and capturereview's command module",
+        "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
         "issue": "#1238"
       }
     ]
@@ -6920,7 +6944,7 @@
       {
         "from": 10968,
         "to": 12724,
-        "reason": "GR #1238: the standing capture command \u2014 definitions registration, the signal component's four capture modules, and capturereview's command module",
+        "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
         "issue": "#1238"
       }
     ]
@@ -6981,7 +7005,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 22335,
+    "bytes": 27134,
     "raises": [
       {
         "from": null,
@@ -7024,6 +7048,12 @@
         "to": 22335,
         "reason": "the triggers view's supply: the webhook intake's own receipts in publish.py and their specimens (GR #1173)",
         "issue": "#1173"
+      },
+      {
+        "from": 22335,
+        "to": 27134,
+        "reason": "Batch A: the feed's staged forms and the page's derivations (issues #1223, #1222)",
+        "issue": "#1223"
       }
     ]
   },
@@ -7197,13 +7227,19 @@
   },
  {
     "path": "packages/gameright-signal/tests/test_feed_route.py",
-    "bytes": 10922,
+    "bytes": 14906,
     "raises": [
       {
         "from": null,
         "to": 10928,
         "reason": "Viewer lines (issue #951): the signal envelope's authored line field, the derivation module and its tests, the served item fields, and the vocabulary's documentation",
         "issue": "#951"
+      },
+      {
+        "from": 10922,
+        "to": 14906,
+        "reason": "Batch A: the feed's staged forms and the page's derivations (issues #1223, #1222)",
+        "issue": "#1223"
       }
     ]
   },
@@ -7335,7 +7371,7 @@
   },
  {
     "component": "core",
-    "bytes": 4910913,
+    "bytes": 4911154,
     "raises": [
       {
         "from": null,
@@ -7666,6 +7702,12 @@
         "to": 4910913,
         "reason": "The changelog pair (issues #1216 and #1212), landed on the merged tree: the change check reads the tree's entries declaration and idles its entry requirement in a tree standing off, and the release scope names a named release's ship: no leftovers held \u2014 the scope judge's partition, the verdict's held count and names, the handler's notes and result fields; the files stand as composed with the version-naming build (#1192) at the landing merge.",
         "issue": "#1216"
+      },
+      {
+        "from": 4910913,
+        "to": 4911154,
+        "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
+        "issue": "#1238"
       }
     ]
   },
@@ -7893,7 +7935,7 @@
   },
  {
     "component": "prove",
-    "bytes": 1183415,
+    "bytes": 1201581,
     "raises": [
       {
         "from": null,
@@ -7972,12 +8014,18 @@
         "to": 1183415,
         "reason": "Issue #1243: the cure's specimen tests grow test_file_cap.py, and the prove component total carries both growths",
         "issue": "#1243"
+      },
+      {
+        "from": 1183415,
+        "to": 1201581,
+        "reason": "the change judgement scoped to the change's own moves: the merge-base anchor, the scoped claim judge and the waypoint chain coverage in baselines.py, with their specimens",
+        "issue": "#1243"
       }
     ]
   },
  {
     "component": "signal",
-    "bytes": 746140,
+    "bytes": 754923,
     "raises": [
       {
         "from": null,
@@ -8101,8 +8149,14 @@
       },
       {
         "from": 715391,
-        "to": 746140,
-        "reason": "GR #1238: the standing capture command \u2014 definitions registration, the signal component's four capture modules, and capturereview's command module",
+        "to": 724174,
+        "reason": "Batch A: the feed's staged forms and the page's derivations (issues #1223, #1222)",
+        "issue": "#1223"
+      },
+      {
+        "from": 724174,
+        "to": 754923,
+        "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
         "issue": "#1238"
       }
     ]

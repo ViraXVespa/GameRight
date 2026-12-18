@@ -1760,9 +1760,47 @@ function fold(events) {
       if (!w.last || e.occurred_at > w.last) w.last = e.occurred_at;
       const n = normType(e.type);
       if (n === "worker started" || n === "worker finished") {
-        const lk = ref ? ref.key : "";
+        // The lifecycle matching (#1222): the journal carries
+        // two forms of a worker's start and finish — the
+        // reader-observed form and the desk-emitted form —
+        // and they do not always carry the same item ref: a
+        // started with no ref keyed its lifecycle under ""
+        // while its finished, carrying the ref, keyed under
+        // the item, and the two never met, so the worker
+        // stood open forever. The matching is therefore the
+        // worker's, in time order: an event carrying an item
+        // adopts a standing ref-less lifecycle (its start
+        // carries over); a finished carrying no item closes
+        // the worker's standing lifecycle; a finished whose
+        // item stands closed while a ref-less lifecycle
+        // stands open closes that one.
+        let lk = ref ? ref.key : "";
+        const at = tsMs(e.occurred_at);
+        if (lk && w.lifecycles.has("")) {
+          const loose = w.lifecycles.get("");
+          if (loose.last === "worker started" &&
+              !w.lifecycles.has(lk)) {
+            w.lifecycles.set(lk, loose);
+            w.lifecycles.delete("");
+          } else if (loose.last === "worker started" &&
+              n === "worker finished" &&
+              w.lifecycles.get(lk).last !== "worker started") {
+            // The named item's lifecycle already closed; the
+            // standing ref-less one is the finish's subject.
+            lk = "";
+          }
+        }
+        if (!lk && n === "worker finished") {
+          let standingKey = null, standingAt = -1;
+          for (const [k, lc] of w.lifecycles) {
+            if (lc.last === "worker started" && lc.at >= standingAt) {
+              standingKey = k; standingAt = lc.at;
+            }
+          }
+          if (standingKey !== null) lk = standingKey;
+        }
         const prev = w.lifecycles.get(lk);
-        if (!prev || tsMs(e.occurred_at) >= prev.at) {
+        if (!prev || at >= prev.at) {
           // A lifecycle movement may state the worker's GUIP
           // phase (#1079): the newest statement on the
           // lifecycle stands; a movement that states none
@@ -1774,9 +1812,27 @@ function fold(events) {
           // door. The envelope refuses a name outside the
           // door grammar at every entry, so the fold carries
           // what stands, as it does the phase.
-          w.lifecycles.set(lk, { last: n, at: tsMs(e.occurred_at),
-            startedAt: n === "worker started" ? tsMs(e.occurred_at)
-              : (prev ? prev.startedAt : null),
+          // The lifecycle's start is its EARLIEST standing
+          // started (#1222): the two forms of one start land
+          // minutes apart, and a later duplicate is a segment
+          // marker, not a restart — the at-work clock runs
+          // from the first start, and the segment's own start
+          // stands beside it for the card to name (§6.8's
+          // continuation form). A started after a finish is
+          // a new lifecycle: its start is its own.
+          let startedAt = prev ? prev.startedAt : null;
+          let segmentAt = prev ? (prev.segmentAt || null) : null;
+          if (n === "worker started") {
+            if (!prev || prev.last === "worker finished") {
+              startedAt = at; segmentAt = at;
+            } else {
+              startedAt = (startedAt !== null && startedAt < at)
+                ? startedAt : at;
+              segmentAt = at;
+            }
+          }
+          w.lifecycles.set(lk, { last: n, at,
+            startedAt, segmentAt,
             phase: PHASES.indexOf(e.phase) >= 0 ? e.phase
               : (prev ? prev.phase : ""),
             door: e.door ? String(e.door)
@@ -2018,13 +2074,20 @@ function workerState(w) {
   return { cls: "move", word: "working", item: cur };
 }
 // When the worker's current work began, from its own lifecycle
-// alone: the unmatched started's moment, or its open job's
-// start. Anything else is "elapsed unknown", never a number
-// borrowed from the item's traffic.
+// alone: the earliest standing started's moment (§6.8's task
+// total — a duplicate started in the journal's second form
+// never restarts it, #1222), or its open job's start. Anything
+// else is "elapsed unknown", never a number borrowed from the
+// item's traffic.
 function workerStart(w) {
+  let start = null;
   for (const lc of w.lifecycles.values()) {
-    if (lc.last === "worker started" && lc.startedAt) return lc.startedAt;
+    if (lc.last === "worker started" && lc.startedAt &&
+        (start === null || lc.startedAt < start)) {
+      start = lc.startedAt;
+    }
   }
+  if (start !== null) return start;
   const cur = workerCurrent(w);
   if (cur && cur.kind === "job") {
     let start = null;
@@ -2037,6 +2100,23 @@ function workerStart(w) {
     return start;
   }
   return null;
+}
+// The current segment's start, where one stands apart from
+// the task's start (§6.8: a continuation shows both): the
+// newest segment marker on a standing lifecycle, returned
+// only where it is later than the total's start — a single
+// start is one segment and names none.
+function workerSegment(w) {
+  const start = workerStart(w);
+  let segment = null;
+  for (const lc of w.lifecycles.values()) {
+    if (lc.last === "worker started" && lc.segmentAt &&
+        (segment === null || lc.segmentAt > segment)) {
+      segment = lc.segmentAt;
+    }
+  }
+  return (segment !== null && start !== null && segment > start)
+    ? segment : null;
 }
 
 // The issue reference a worker's own record carries (#951):
@@ -2102,13 +2182,42 @@ function workerTag(w) {
 // and past that it no longer stands as current; the face
 // falls back to the supplies above.
 const SCREEN_FRESH_MS = 15 * 60 * 1000;
+// The dispatch template's slot line, standing alone (#1222):
+// a brief that opens with the template's scaffolding — the
+// "TASK (under 120 chars)" slot — yields that text as its
+// label in the reader's derivation, and the scaffolding then
+// heads the worker's card while the actual task stands below
+// as the line. A scaffolding-shaped label is not a name: the
+// face refuses it and falls to the work's title and the line,
+// which also cures the labels the standing journal already
+// carries, since the journal is append-only. The reader's
+// derivation skips the slot at its source in the same act.
+const SCAFFOLD_LABEL = /^TASK\s*\([^)]*\)\s*:?\s*$/i;
+function isScaffoldLabel(s) {
+  return SCAFFOLD_LABEL.test(String(s || "").trim());
+}
+// Internal turn-states (#1222): the runtime records a turn
+// that ended with no act under its own name — nothing_to_do
+// in the journal's evidence (288 in the current window) —
+// and that name is the machinery's vocabulary for an absence,
+// never a worker's current act. The face skips a turn-state
+// for the worker's newest real act; the tool names that ARE
+// acts (a spawn, an edit, a command) stand, because they
+// describe something the worker did.
+const TURN_STATES = new Set(["nothing_to_do"]);
 function workerFace(w) {
   let label = "", line = "", activity = "";
   let screen = "", screenStatus = "", screenAt = 0;
+  let lastMove = null, lastMoveMs = 0;
   for (const e of w.direct) {
-    if (e.label) label = e.label;
+    if (e.label && !isScaffoldLabel(e.label)) label = e.label;
     if (e.line) line = e.line;
-    if (normType(e.type) === "worker activity") {
+    if (tsMs(e.occurred_at) > lastMoveMs) {
+      lastMoveMs = tsMs(e.occurred_at);
+      lastMove = e.occurred_at;
+    }
+    if (normType(e.type) === "worker activity" &&
+        !TURN_STATES.has(String(e.summary || "").trim())) {
       activity = e.summary || "";
     }
     if (normType(e.type) === "worker screen") {
@@ -2129,7 +2238,7 @@ function workerFace(w) {
   const name = label ||
     (item && item.title ? shortTitle(item.title) : "") || "Worker";
   return { name, label, line, activity, screen, screenStatus,
-    item, ref: workerRef(w) };
+    item, ref: workerRef(w), lastMove };
 }
 
 function widget(label, value, hue, action) {
@@ -4801,12 +4910,31 @@ function workerPanelBody(n, now) {
   // state or as the activity that exists; the house's own
   // shorthand for its machinery never renders here.
   const start = w.open ? workerStart(w) : null;
+  const segment = w.open ? workerSegment(w) : null;
+  // The card's movement is the worker's own (#1222): the
+  // newest event under its own name — the emissions, the
+  // activity, the screen it carries — never the traffic of
+  // the item in its hands, which is the work's movement and
+  // stands on the item's own line below. The
+  // 13:32 and 16:02 witnesses both read this line wrong the
+  // other way: an item's latest event (another worker's
+  // finish, an old comment) stood as the worker's movement
+  // while the worker's own record stood current.
+  const ownMove = face.lastMove || w.last;
+  // workerStart's values stand in the fold's milliseconds;
+  // span reads the raw form (the GPU tenant's call divides
+  // the same way) — without the division the clock read
+  // "under a minute" for every lifecycle worker, however
+  // long it had stood at work (#1222, the duration item's
+  // second half, found in this act's specimens).
   box.appendChild(el("p", "counts",
     w.desk +
     (w.open
-      ? (start ? " · at work for " + span(start, now) : "")
-      : " · finished" + (w.last
-        ? " — last movement " + ago(w.last, now) : ""))));
+      ? (start ? " · at work for " + span(start / 1000, now) : "") +
+        (segment ? " · this segment " + span(segment / 1000, now) : "") +
+        (ownMove ? " · last movement " + ago(ownMove, now) : "")
+      : " · finished" + (ownMove
+        ? " — last movement " + ago(ownMove, now) : ""))));
   // The worker's GUIP phase (#1079), named with the kind of
   // read it is: the worker's own statement, or the page's
   // coarse read of its standing work — the two are never
@@ -4851,7 +4979,7 @@ function workerPanelBody(n, now) {
   if (face.item) {
     box.appendChild(itemLine(face.item));
     box.appendChild(el("span", "meta",
-      "last movement " + ago(face.item.latest.occurred_at, now) +
+      "its last movement " + ago(face.item.latest.occurred_at, now) +
       " · " + stateWord(stateType(face.item) ||
         face.item.latest.type)));
   }
@@ -5151,6 +5279,177 @@ animSwitch.addEventListener("change", () => {
 });
 
 
+// The page's data path (#1223, the Author's mechanism
+// direction of 2026-12-18 12:40 CST): staged gathers and
+// delta gathers, never a whole-window fetch after the first
+// staged load. The journal's sequence is the cursor: the
+// endpoint serves each event's seq and the head seq as
+// `latest`. The first load takes the newest slice and
+// paints from it; backfill stages walk the window behind
+// the paint until it stands whole; from then on a
+// long-polled delta gather — the endpoint's wait form,
+// woken by the journal's own appends — applies only the
+// events since the cursor to the standing scene. An
+// endpoint that does not yet serve the sequence (the
+// standing deployment, until it upgrades onto this build)
+// is read by its shape and the page lives the old
+// whole-feed life against it, whole: the published page
+// stays correct on either contract.
+const FIRST_SLICE = 1500;
+const BACKFILL_STAGE = 4000;
+const DELTA_WAIT = 20;
+let feedMode = "start";       // start | staged | delta | legacy
+let feedEvents = [];
+let feedEventIds = new Set();
+let feedCursor = 0;           // the highest seq applied
+let feedEarliest = 0;         // the lowest seq held
+let feedServedAt = null;
+let feedViewers = null;
+let deltaLoopId = 0;
+function feedShapeOk(data) {
+  return !!(data && Array.isArray(data.events) && data.served_at);
+}
+function seqServed(data) {
+  return typeof data.latest === "number" &&
+    data.events.every(e => typeof e.seq === "number");
+}
+function sortEvents(events) {
+  events.sort((a, b) =>
+    (tsMs(a.occurred_at) - tsMs(b.occurred_at)) ||
+    ((a.seq || 0) - (b.seq || 0)));
+  return events;
+}
+function mergeEvents(incoming) {
+  let added = 0;
+  for (const e of incoming) {
+    if (e.event_id) {
+      if (feedEventIds.has(e.event_id)) continue;
+      feedEventIds.add(e.event_id);
+    }
+    feedEvents.push(e);
+    added += 1;
+    if (typeof e.seq === "number") {
+      if (e.seq > feedCursor) feedCursor = e.seq;
+      if (!feedEarliest || e.seq < feedEarliest) {
+        feedEarliest = e.seq;
+      }
+    }
+  }
+  if (added) sortEvents(feedEvents);
+  return added;
+}
+function accumulatedFeed() {
+  return { envelope: "signaling-journal/1",
+    served_at: feedServedAt, viewers: feedViewers,
+    events: feedEvents };
+}
+function noteServed(data) {
+  feedServedAt = data.served_at;
+  if (typeof data.viewers === "number") feedViewers = data.viewers;
+}
+function fetchFeed(query) {
+  return fetch(JOURNAL_URL + (query || ""), { cache: "no-store" })
+    .then(resp => { if (!resp.ok) throw new Error(resp.status); return resp.json(); })
+    .then(data => {
+      if (!feedShapeOk(data)) {
+        throw new Error("the journal's answer is not in the feed shape the contract states");
+      }
+      return data;
+    });
+}
+function feedDown() {
+  document.getElementById("feedline").textContent =
+    "The live journal could not be read — nothing on this page is current.";
+  const stale = document.getElementById("stale");
+  stale.hidden = false;
+  stale.textContent = "Journal unreadable. Treat every line below as unverified.";
+  setStatusDot("down");
+}
+let backfillRunning = false;
+async function backfill() {
+  if (backfillRunning) return;
+  backfillRunning = true;
+  // The window stands behind the first paint in stages:
+  // each stage takes the slice below the earliest seq held,
+  // and the walk ends when a stage comes back short or its
+  // oldest event reaches the window's start.
+  while (feedMode === "staged" && feedEarliest > 1) {
+    let data;
+    try {
+      data = await fetchFeed("?before_seq=" + feedEarliest +
+        "&limit=" + BACKFILL_STAGE);
+    } catch (err) {
+      backfillRunning = false;
+      return;  // the heartbeat retries the walk while it stands staged
+    }
+    noteServed(data);
+    const held = feedEvents.length;
+    mergeEvents(data.events);
+    render(accumulatedFeed());
+    if (data.events.length < BACKFILL_STAGE ||
+        feedEvents.length === held) {
+      break;
+    }
+    const oldest = feedEvents[0];
+    if (oldest && feedServedAt &&
+        tsMs(oldest.occurred_at) <=
+          tsMs(feedServedAt) - 24 * 60 * 60 * 1000) {
+      break;
+    }
+  }
+  backfillRunning = false;
+  if (feedMode === "staged") {
+    feedMode = "delta";
+    startDeltaLoop();
+  }
+}
+function startDeltaLoop() {
+  const id = ++deltaLoopId;
+  (async () => {
+    while (id === deltaLoopId && feedMode === "delta" &&
+           !document.hidden) {
+      try {
+        const data = await fetchFeed("?from_seq=" + feedCursor +
+          "&wait=" + DELTA_WAIT);
+        noteServed(data);
+        if (typeof data.latest === "number" &&
+            data.latest > feedCursor && !data.events.length) {
+          // Movement this endpoint did not journal itself
+          // (another process appended): the cursor advances
+          // on the head's word and the next gather reads
+          // what stands between — nothing is skipped, the
+          // delta is re-read from the old cursor first.
+          const fresh = await fetchFeed("?from_seq=" + feedCursor);
+          noteServed(fresh);
+          if (mergeEvents(fresh.events)) render(accumulatedFeed());
+          if (typeof fresh.latest === "number") {
+            feedCursor = Math.max(feedCursor, fresh.latest);
+          }
+        } else {
+          if (mergeEvents(data.events)) render(accumulatedFeed());
+          if (typeof data.latest === "number") {
+            feedCursor = Math.max(feedCursor, data.latest);
+          }
+        }
+      } catch (err) {
+        await new Promise(r => setTimeout(r, 5000));
+      }
+    }
+  })();
+}
+function gatherDeltaNow() {
+  if (feedMode !== "delta") return;
+  fetchFeed("?from_seq=" + feedCursor)
+    .then(data => {
+      noteServed(data);
+      if (mergeEvents(data.events)) render(accumulatedFeed());
+      if (typeof data.latest === "number") {
+        feedCursor = Math.max(feedCursor, data.latest);
+      }
+      startDeltaLoop();
+    })
+    .catch(() => startDeltaLoop());
+}
 function load() {
   if (!JOURNAL_URL) {
     // The endpoint is not named yet: the page says so,
@@ -5167,22 +5466,38 @@ function load() {
     setStatusDot("down");
     return;
   }
-  fetch(JOURNAL_URL, { cache: "no-store" })
-    .then(resp => { if (!resp.ok) throw new Error(resp.status); return resp.json(); })
+  if (feedMode === "delta") { gatherDeltaNow(); return; }
+  if (feedMode === "staged") return;
+  if (feedMode === "legacy") {
+    fetchFeed("")
+      .then(data => { noteServed(data); render(data); })
+      .catch(feedDown);
+    return;
+  }
+  // The first load: the newest slice, painted as it lands.
+  feedMode = "staged";
+  fetchFeed("?limit=" + FIRST_SLICE)
     .then(data => {
-      if (!data || !Array.isArray(data.events) || !data.served_at) {
-        throw new Error("the journal's answer is not in the feed shape the contract states");
+      noteServed(data);
+      if (!seqServed(data)) {
+        // The endpoint does not serve the sequence yet: the
+        // answer is the whole window in the old contract
+        // (the old route ignores the query), and the page
+        // lives the whole-feed life against it.
+        feedMode = "legacy";
+        render(data);
+        return;
       }
-      render(data);
+      feedEvents = [];
+      feedEventIds = new Set();
+      feedCursor = 0;
+      feedEarliest = 0;
+      mergeEvents(data.events);
+      feedCursor = Math.max(feedCursor, data.latest);
+      render(accumulatedFeed());
+      backfill();
     })
-    .catch(() => {
-      document.getElementById("feedline").textContent =
-        "The live journal could not be read — nothing on this page is current.";
-      const stale = document.getElementById("stale");
-      stale.hidden = false;
-      stale.textContent = "Journal unreadable. Treat every line below as unverified.";
-      setStatusDot("down");
-    });
+    .catch(() => { feedMode = "start"; feedDown(); });
 }
 // The flyout's dismissals (#951): a page scroll closes it —
 // it is anchored at the tap, and a scrolled page would leave
@@ -5197,7 +5512,17 @@ document.addEventListener("keydown", (ev) => {
 });
 
 load();
-setInterval(load, 10000);
+// The heartbeat (§6.9): in the legacy life it is the poll
+// itself, as it was; in the staged life it retries a
+// backfill the network interrupted and keeps the timers
+// honest in quiet periods by re-rendering what stands —
+// it never fetches the window. A tab's return gathers the
+// delta (load's delta path), not the world.
+setInterval(() => {
+  if (feedMode === "legacy" || feedMode === "start") load();
+  else if (feedMode === "staged") backfill();
+  else if (lastFeed) render(lastFeed);
+}, 10000);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) load();
 });

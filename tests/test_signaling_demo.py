@@ -974,7 +974,12 @@ class SignalingPageTests(unittest.TestCase):
         # state or as the activity that exists.
         page = self._page()
         self.assertIn("function workerFace", page)
-        self.assertIn("if (e.label) label = e.label;", page)
+        # The label stands unless it is the brief template's
+        # scaffolding (#1222): the slot line is not a name.
+        self.assertIn("if (e.label && !isScaffoldLabel(e.label)) label = e.label;", page)
+        self.assertIn("function isScaffoldLabel", page)
+        # A turn-state never stands as the worker's act (#1222).
+        self.assertIn("TURN_STATES.has", page)
         self.assertIn('"Worker"', page)
         self.assertIn("Nothing in hand right now.", page)
         self.assertIn('"Now: " + face.activity', page)

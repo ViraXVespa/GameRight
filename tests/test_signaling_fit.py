@@ -536,6 +536,181 @@ def figures_day_feed() -> dict:
     return {"events": events, "served_at": now, "viewers": 1}
 
 
+def _seq_event(seq, type_, at, **fields):
+    ev = {
+        "event_id": f"seq-{seq}",
+        "type": type_,
+        "occurred_at": at,
+        "observed_at": at,
+        "provenance": "reported",
+        "source_key": f"seq:{seq}",
+        "ingress": "script-reader",
+        "sub_contact": None,
+        "worker": None,
+        "refs": {},
+        "summary": type_,
+        "repo": None,
+        "seq": seq,
+    }
+    ev.update(fields)
+    return ev
+
+
+def staged_feed(small=False):
+    """The sequence contract's window (#1223): events carry
+    their journal seq, and the envelope's head stands as
+    `latest`. The large form holds 2,600 events — a first
+    slice of 1,500 cannot contain the worker whose start
+    stands at seq 5, so its standing on the scene proves
+    the backfill walked; the small form holds one worker's
+    start in six events, for the delta specimen."""
+    now = int(time.time())
+    if small:
+        events = [
+            _seq_event(i, "issue opened", now - 600 + i,
+                       repo="ViraXVespa/GameRight",
+                       refs={"issue": 1222},
+                       summary=f"ViraXVespa/GameRight#1222 filler {i}")
+            for i in range(1, 6)
+        ]
+        events.append(_seq_event(
+            6, "worker started", now - 300, worker="w-first",
+            sub_contact="GameRight", summary="worker started",
+            refs={"issue_ref": "GameRight#1223"}))
+        return {"envelope": "signaling-journal/1",
+                "served_at": now, "viewers": 1, "events": events}
+    events = []
+    for i in range(1, 2601):
+        if i == 5:
+            events.append(_seq_event(
+                i, "worker started", now - 1100, worker="w-old",
+                sub_contact="GameRight", summary="worker started",
+                refs={"issue_ref": "GameRight#1223"}))
+        elif i == 2595:
+            events.append(_seq_event(
+                i, "worker started", now - 120, worker="w-new",
+                sub_contact="GameRight", summary="worker started",
+                refs={"issue_ref": "GameRight#1222"}))
+        else:
+            events.append(_seq_event(
+                i, "issue opened", now - 1200 + i // 3,
+                repo="ViraXVespa/GameRight",
+                refs={"issue": 4000 + i},
+                summary=f"ViraXVespa/GameRight#{4000 + i} filler"))
+    return {"envelope": "signaling-journal/1",
+            "served_at": now, "viewers": 1, "events": events}
+
+
+def derivations_feed():
+    """The #1222 derivations, one worker per defect: the
+    scaffolding label, the turn-state act, the movement
+    lines' subjects, the duplicate started, the split
+    lifecycle forms, and the 16:02 witness pair."""
+    now = int(time.time())
+
+    def ev(type_, at, **fields):
+        base = {
+            "type": type_,
+            "occurred_at": at,
+            "observed_at": at,
+            "provenance": "reported",
+            "source_key": f"deriv:{type_}:{at}:{fields.get('worker', '')}",
+            "ingress": "script-reader",
+            "sub_contact": None,
+            "worker": None,
+            "refs": {},
+            "summary": type_,
+            "repo": None,
+        }
+        base.update(fields)
+        return base
+
+    events = [
+        ev("issue opened", now - 4000,
+           repo="ViraXVespa/GameRight", refs={"issue": 1233},
+           summary="ViraXVespa/GameRight#1233 Issue opened: "
+                   "The triggers are not represented in the main area"),
+        # The scaffolding label (#1222): the brief's slot line
+        # stands as the worker's recorded label; the work's
+        # title stands in the item above.
+        ev("worker started", now - 3900, worker="w-scaffold",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1233"},
+           summary="worker started",
+           label="TASK (under 120 chars)",
+           line="Building the triggers' place in the main area"),
+        # The turn-state (#1222): the newest activity is the
+        # runtime's name for a turn that did nothing; the
+        # worker's last real act stands under it.
+        ev("worker started", now - 3000, worker="w-quietend",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1241"},
+           summary="worker started"),
+        ev("worker activity", now - 2000, worker="w-quietend",
+           sub_contact="GameRight",
+           summary="Completed: the real act"),
+        ev("worker activity", now - 1000, worker="w-quietend",
+           sub_contact="GameRight", summary="nothing_to_do"),
+        # The movement lines (#1222): the worker's own newest
+        # event is a minute old; its item's newest event —
+        # another worker's finish — is two minutes old.
+        ev("worker started", now - 3000, worker="w-mover",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1242"},
+           summary="worker started"),
+        ev("worker activity", now - 60, worker="w-mover",
+           sub_contact="GameRight", summary="Edited the cure in"),
+        ev("worker started", now - 2500, worker="w-other",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1242"},
+           summary="worker started"),
+        ev("worker finished", now - 120, worker="w-other",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1242",
+                 "terminal_status": "completed"},
+           summary="worker finished"),
+        # The duplicate started (#1222): the reader's form and
+        # the desk's form of one start, an hour and a minute
+        # apart in the telling — the clock runs from the
+        # first, the second stands as the segment.
+        ev("worker started", now - 3600, worker="w-dupe",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1243", "parent": "p-dupe"},
+           summary="worker started"),
+        ev("worker started", now - 3540, worker="w-dupe",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1243", "parent": ""},
+           summary="worker started"),
+        # The split forms (#1222): a started carrying no item
+        # ref, a finished carrying one — one lifecycle.
+        ev("worker started", now - 3000, worker="w-split",
+           sub_contact="GameRight", refs={"issue_ref": ""},
+           summary="worker started"),
+        ev("worker finished", now - 2000, worker="w-split",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1244",
+                 "terminal_status": "completed"},
+           summary="worker finished"),
+        # The 16:02 witness pair: both started forms, then
+        # the finish — the worker stands nowhere.
+        ev("worker started", now - 2900, worker="w-pair",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1233", "parent": "p-pair"},
+           summary="worker started"),
+        ev("worker started", now - 2800, worker="w-pair",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1233", "parent": ""},
+           summary="worker started"),
+        ev("worker finished", now - 600, worker="w-pair",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1233", "parent": "p-pair",
+                 "terminal_status": "completed"},
+           summary="worker finished"),
+    ]
+    return {"envelope": "signaling-journal/1",
+            "served_at": now, "viewers": 1, "events": events}
+
+
 def _page_html() -> str:
     import sys
     if str(ROOT) not in sys.path:
@@ -585,7 +760,7 @@ class SignalingFitTests(unittest.TestCase):
             route.fulfill(status=200, content_type="application/json",
                           headers=CORS, body="{}")
 
-        page.route("**/feed", feed_route)
+        page.route("**/feed**", feed_route)
         page.route("https://api.github.com/**", github_route)
         if url is not None:
             # The page opened at its own URL — the form the
@@ -1749,7 +1924,7 @@ class SignalingFitTests(unittest.TestCase):
                           headers=CORS,
                           body=json.dumps(holder["feed"]))
 
-        page.route("**/feed", feed_route)
+        page.route("**/feed**", feed_route)
         page.set_content(self._html)
         try:
             page.wait_for_function(
@@ -1998,6 +2173,184 @@ class SignalingFitTests(unittest.TestCase):
             })""")
             self.assertFalse(depth1["head"])
             self.assertEqual(depth1["points"], 0)
+        finally:
+            page.close()
+
+    def _open_staged(self, holder):
+        """Open the page against a feed endpoint that serves
+        the sequence contract (#1223): the route answers the
+        staged forms from the holder's events — the newest
+        slice, the backfill stage below a seq, the delta after
+        a cursor — recording every query it is asked, holding
+        a wait answer briefly the way the endpoint's own wait
+        stands, and holding a backfill answer long enough for
+        the first paint to be read before the window stands
+        whole."""
+        import urllib.parse
+        page = self._browser.new_page(
+            viewport={"width": 360, "height": 800},
+            device_scale_factor=2)
+        page.route("**/*", lambda r: r.abort())
+
+        def feed_route(route):
+            url = route.request.url
+            query = (url.split("?", 1)[1] if "?" in url else "")
+            holder.setdefault("queries", []).append(query)
+            q = urllib.parse.parse_qs(query)
+            events = holder["feed"]["events"]
+
+            def serve(picked):
+                body = {
+                    "envelope": "signaling-journal/1",
+                    "served_at": holder["feed"]["served_at"],
+                    "viewers": 1,
+                    "latest": max(
+                        (e["seq"] for e in events), default=0),
+                    "events": picked,
+                }
+                route.fulfill(
+                    status=200, content_type="application/json",
+                    headers=CORS, body=json.dumps(body))
+
+            if "from_seq" in q:
+                if "wait" in q:
+                    time.sleep(0.7)
+                n = int(q["from_seq"][0])
+                serve([e for e in events if e["seq"] > n])
+            elif "before_seq" in q:
+                time.sleep(0.8)
+                n = int(q["before_seq"][0])
+                k = int(q["limit"][0])
+                serve([e for e in events if e["seq"] < n][-k:])
+            elif "limit" in q:
+                serve(events[-int(q["limit"][0]):])
+            else:
+                serve(events)
+
+        page.route("**/feed**", feed_route)
+        page.route("https://api.github.com/**", lambda r: r.fulfill(
+            status=200, content_type="application/json", body="{}"))
+        page.set_content(self._html)
+        return page
+
+    def test_the_first_paint_is_staged_and_the_window_backfills(self):
+        holder = {"feed": staged_feed()}
+        page = self._open_staged(holder)
+        try:
+            # The first paint stands from the newest slice: the
+            # worker whose start stands in it is on the scene
+            # while the backfill is still walking — the worker
+            # whose start stands at the window's far end is
+            # not yet there.
+            page.wait_for_selector(
+                '#tree [data-node="worker:GameRight|w-new"]',
+                timeout=15000)
+            self.assertIsNone(page.query_selector(
+                '#tree [data-node="worker:GameRight|w-old"]'))
+            # The backfill completes the window behind the
+            # paint: the far worker stands without any
+            # whole-window fetch ever being asked.
+            page.wait_for_selector(
+                '#tree [data-node="worker:GameRight|w-old"]',
+                timeout=15000)
+            queries = holder["queries"]
+            self.assertTrue(queries[0].startswith("limit="))
+            self.assertTrue(any(
+                q.startswith("before_seq=") for q in queries))
+            self.assertTrue(all(queries),
+                            "a bare whole-window fetch was asked")
+        finally:
+            page.close()
+
+    def test_a_delta_applies_to_the_standing_scene(self):
+        holder = {"feed": staged_feed(small=True)}
+        page = self._open_staged(holder)
+        try:
+            page.wait_for_selector(
+                '#tree [data-node="worker:GameRight|w-first"]',
+                timeout=15000)
+            now = int(time.time())
+            holder["feed"]["events"].extend([
+                dict(_seq_event(
+                    7, "worker started", now - 5,
+                    worker="w-late", sub_contact="GameRight",
+                    summary="worker started",
+                    refs={"issue_ref": "GameRight#1222"})),
+                dict(_seq_event(
+                    8, "worker activity", now - 4,
+                    worker="w-late", sub_contact="GameRight",
+                    summary="Reading the derivation record",
+                    refs={})),
+            ])
+            # The delta gather wakes on the append and applies
+            # only what moved: the new worker stands on the
+            # scene, and no request after the first ever asked
+            # for the window again.
+            page.wait_for_selector(
+                '#tree [data-node="worker:GameRight|w-late"]',
+                timeout=20000)
+            asked = holder["queries"]
+            self.assertTrue(asked[0].startswith("limit="))
+            for q in asked[1:]:
+                self.assertTrue(
+                    q.startswith("from_seq=") or
+                    q.startswith("before_seq="),
+                    f"a non-delta request stood: {q!r}")
+        finally:
+            page.close()
+
+    def test_the_derivations_read_the_workers_own_record(self):
+        holder = {"feed": derivations_feed()}
+        page = self._open(holder)
+        try:
+            def flyout(worker):
+                return page.evaluate("""(worker) => {
+                  const g = document.querySelector(
+                    '[data-node="worker:GameRight|' + worker + '"]');
+                  if (!g) return null;
+                  g.dispatchEvent(new MouseEvent('click',
+                    {bubbles: true}));
+                  return document.getElementById(
+                    'nodepanel').textContent;
+                }""", worker)
+
+            # The scaffolding is not a name (#1222): the card
+            # heads with the work's title, and the template's
+            # slot line stands nowhere on it.
+            text = flyout("w-scaffold")
+            self.assertIn(
+                "The triggers are not represented in the main area",
+                text)
+            self.assertNotIn("TASK (under 120 chars)", text)
+            # A turn-state is not an act: the card's Now line
+            # reads the worker's last real act, and the
+            # turn-state's name stands nowhere on the card.
+            text = flyout("w-quietend")
+            self.assertIn("Now: Completed: the real act", text)
+            self.assertNotIn("nothing_to_do", text)
+            # The movement lines name their subjects: the
+            # worker's own last movement on its counts line,
+            # the work's on the item's line — the worker moved
+            # a minute ago; the work's newest event (another
+            # worker's finish) stands two minutes back.
+            text = flyout("w-mover")
+            self.assertIn("last movement 1m ago", text)
+            self.assertIn("its last movement 2m ago", text)
+            # A duplicate started is a segment, not a restart:
+            # the clock runs from the first start, and the
+            # segment stands named beside the total (§6.8).
+            text = flyout("w-dupe")
+            self.assertIn("at work for 1h 0m", text)
+            self.assertIn("this segment 59m", text)
+            # The split forms close (#1222): a started with no
+            # item ref and a finished carrying one are one
+            # lifecycle — the worker stands nowhere, and the
+            # named pair of the 16:02 witness (both started
+            # forms, then the finish) stands nowhere either.
+            for gone in ("w-split", "w-pair"):
+                self.assertIsNone(page.query_selector(
+                    f'#tree [data-node="worker:GameRight|{gone}"]'),
+                    f"{gone} stands open over its finished event")
         finally:
             page.close()
 

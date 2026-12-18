@@ -456,6 +456,9 @@ ACCESS: dict[str, object] = {
     # revokes — list only reads.
     "signal about": "read",
     "signal board-reconcile": lambda a: _flag(a, "apply"),
+    # capture-review writes its capture set (the view
+    # PNGs and the set's manifest).
+    "signal capture-review": "write",
     "signal census": "read",
     "signal handover": "read",
     "signal metrics": "read",

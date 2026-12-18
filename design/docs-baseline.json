@@ -545,7 +545,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 61112,
+    "bytes": 61820,
     "raises": [
       {
         "from": 22672,
@@ -701,6 +701,12 @@
         "from": 60801,
         "to": 61112,
         "reason": "Issue #1243: the prove manual's ratchet passages reworded to match the checks' new failure texts",
+        "issue": "#1243"
+      },
+      {
+        "from": 61112,
+        "to": 61820,
+        "reason": "docs/prove.md's change-base passage rewritten to state the scoped claim judgement this change builds",
         "issue": "#1243"
       }
     ]
@@ -1529,7 +1535,7 @@
   },
  {
     "component": "guides",
-    "bytes": 730294,
+    "bytes": 731002,
     "raises": [
       {
         "from": null,
@@ -1881,7 +1887,13 @@
       },
       {
         "from": 729325,
-        "to": 730294,
+        "to": 730033,
+        "reason": "docs/prove.md's change-base passage rewritten to state the scoped claim judgement this change builds",
+        "issue": "#1243"
+      },
+      {
+        "from": 730033,
+        "to": 731002,
         "reason": "GR #1238: docs/signal.md names the standing capture command in its pieces",
         "issue": "#1238"
       }
