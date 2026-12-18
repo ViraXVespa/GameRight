@@ -25,6 +25,17 @@
 # stretch pillar: while P4's plan work stands open, P3's items
 # count as beyond the plan, which is where the gated listings
 # work in fact sits.
+#
+# P5 was added 2026-12-18 (issue #1182): the signaling build —
+# the journal, the deployment, the diagnostic page and its
+# supply, and the machinery around them — tracked here line by
+# line from the family's own milestone, so the status flow's
+# roadmap read shows the family's state. Its items are grouped
+# by body of work (core, deployment, reader, page, supply,
+# journal, staffing, router, claims, queue, assignment,
+# release, shadow, roadmap). The shadow run's item cites #1065,
+# whose milestone is the dated shadow-run milestone; it stands
+# in this pillar by family grouping.
 
 mode: pillars
 
@@ -35,6 +46,7 @@ pillars:
     title: Reach and discovery
     stretch: true
   P4: The completion programme
+  P5: Signaling
 
 items:
   - id: define-once-registry
@@ -680,3 +692,461 @@ items:
       DepthDriver and WhatDwellsBelow adopt through the same mechanism as
       their own acts, retiring their milestone label simulation into the
       native field.
+  - id: signaling-core
+    title: "The signaling build: the core first, as GameRight's opening component"
+    pillar: P5
+    issue: 951
+    ahead: >-
+      The family builds under this umbrella: its beats (#952, #953, #962)
+      stand closed and the pillar's landed work stands across its groups; the
+      umbrella closes when the family completes.
+    status: in-progress
+    group: core
+    want: >-
+      Workers report movement to an append-only journal; the desks and the
+      Author are signaled by events, not attention — prevention, not patrols.
+      The umbrella for the whole signaling family: the core first, then the
+      page, its supply, and the machinery around them.
+  - id: signaling-test-act
+    title: "Signaling Beat 2 — the test act: notify-only prototype, the scripted movement suite, and the §13 journal settlement"
+    pillar: P5
+    issue: 952
+    status: done
+    group: core
+    want: >-
+      The test act: a notify-only prototype, the scripted movement suite, and
+      the §13 journal settlement — the design's first standing proof.
+  - id: signaling-demo-first
+    title: "The signaling demo: a simple Pages surface rendering the journal's live movements"
+    pillar: P5
+    issue: 953
+    status: done
+    group: core
+    want: >-
+      A simple Pages surface rendering the journal's live movements — the
+      signal system's first public face.
+  - id: signaling-demo-rework
+    title: "The signaling demo, reworked: the house at work — desks by colour, workers visualized on their work"
+    pillar: P5
+    issue: 962
+    status: done
+    group: core
+    want: >-
+      The demo reworked: the house at work — desks by colour, workers
+      visualized on their work.
+  - id: signaling-deployment
+    title: "Signaling: The deployment: endpoint on the gpu-host, Funnel, and the public page"
+    pillar: P5
+    issue: 1064
+    status: done
+    group: deployment
+    want: >-
+      The deployment: the endpoint on the gpu-host, the Funnel, and the public
+      page — the laptop is the data host, serving the journal the page reads.
+  - id: signaling-boot-relaunch
+    title: "Signaling: The relay stall of 2026-12-17 and the boot-time relaunch"
+    pillar: P5
+    issue: 1070
+    status: done
+    group: deployment
+    want: >-
+      The relay stall of 2026-12-17 and the boot-time relaunch: the VM-side
+      supervisors run as systemd services, restored by the recovery ensure
+      after a VM replacement.
+  - id: signaling-windowless
+    title: "Signaling: The windowless conversion of the endpoint's supervision"
+    pillar: P5
+    issue: 1074
+    status: done
+    group: deployment
+    want: >-
+      The windowless conversion of the endpoint's supervision on the laptop.
+  - id: signal-shadow-run
+    title: "Signaling: the shadow run — the journal's completeness, measured"
+    pillar: P5
+    issue: 1065
+    ahead: >-
+      The run stands open on its calendar: started 2026-12-17, its bars run to
+      2026-12-24 — at least seven days, at least thirty landings, at least ten
+      GPU transitions — read as a completeness measure that gates nothing.
+    status: in-progress
+    group: shadow
+    want: >-
+      The shadow run: the journal's completeness measured against the desks'
+      own records before any actuator trusts it; notify-only until the
+      evidence earns more. Its milestone is the dated shadow-run milestone; it
+      stands in this pillar by family grouping.
+  - id: signal-script-reader
+    title: "Signaling: The script reader: the file-route worker relay"
+    pillar: P5
+    issue: 1066
+    status: done
+    group: reader
+    want: >-
+      The script reader: the file-route worker relay — session files are the
+      substrate, and a worker's lifecycle events carry its parent's refs.
+  - id: signal-work-labels
+    title: "Signaling: Work labels: the reader's derivation of a worker's plain label"
+    pillar: P5
+    issue: 1067
+    status: done
+    group: reader
+    want: >-
+      Work labels: the reader's derivation of a worker's plain label from its
+      session record.
+  - id: signal-safety-pass
+    title: "Signaling: The safety pass: credential-shape screening on relayed summaries"
+    pillar: P5
+    issue: 1068
+    status: done
+    group: reader
+    want: >-
+      The safety pass: credential-shape screening on relayed summaries, so no
+      secret shape rides the journal.
+  - id: signal-supervision
+    title: "Signaling: Supervision hardening: the warden, pidfile discipline, adoption"
+    pillar: P5
+    issue: 1069
+    status: done
+    group: reader
+    want: >-
+      Supervision hardening: the warden, pidfile discipline, adoption.
+  - id: signal-reader-empty-cycle
+    title: "Signaling: The reader's empty-cycle cost"
+    pillar: P5
+    issue: 1076
+    status: done
+    group: reader
+    want: >-
+      The reader's empty-cycle cost, measured and cured.
+  - id: signal-activity-poller
+    title: "Signaling: The activity poller: the app screen's text joined to the page's workers"
+    pillar: P5
+    issue: 1169
+    status: done
+    group: reader
+    want: >-
+      The activity poller: the app screen's text joined to the page's workers
+      — the popup supply prefers the authored line, then the screen text
+      inside its freshness window.
+  - id: signal-tree-build
+    title: "Signaling: The tree build, as landed (PR #1023)"
+    pillar: P5
+    issue: 1071
+    status: done
+    group: page
+    want: >-
+      The tree build, as landed: desks as squares in distinct colours, workers
+      as triangles in shades of their spawner, the living scene fitted whole.
+  - id: signal-viewer-lines
+    title: "Signaling: Viewer lines and the page face (PRs #1028, #1030, #1032)"
+    pillar: P5
+    issue: 1072
+    status: done
+    group: page
+    want: >-
+      Viewer lines and the page face: every board line fifteen words at most,
+      authored by the worker doing the work, its provenance carried.
+  - id: signal-viewer-count
+    title: "Signaling: The viewer count monitor (PR #1026)"
+    pillar: P5
+    issue: 1073
+    status: done
+    group: page
+    want: >-
+      The viewer count monitor, standing with the livestream's viewer lines.
+  - id: signal-face-cure
+    title: "Signaling: The face cure in flight: tree labels, room, fallback, animation, stability"
+    pillar: P5
+    issue: 1077
+    status: done
+    group: page
+    want: >-
+      The face cure in flight: tree labels, room, fallback, animation,
+      stability.
+  - id: signal-plain-words
+    title: "Signaling: The plain-words cure: the bar, deduplication, and the authored supply"
+    pillar: P5
+    issue: 1078
+    status: done
+    group: page
+    want: >-
+      The plain-words cure: the bar, deduplication, and the authored supply.
+  - id: signal-door-job-step
+    title: "Signaling: The door/job step: groupings from the dispatch structure, the page following her spec"
+    pillar: P5
+    issue: 1080
+    status: done
+    group: page
+    want: >-
+      The door/job step: groupings from the dispatch structure, the page
+      following her spec — the controls in the bottom strip's dock.
+  - id: signal-current-work-view
+    title: "Signaling: The current-work view and movement figures"
+    pillar: P5
+    issue: 1081
+    status: done
+    group: page
+    want: >-
+      The current-work view and movement figures: Working now stands first
+      among the panels; the movement figures read five kinds per hour from the
+      journal's events alone.
+  - id: signal-livestream-mode
+    title: "Signaling: Livestream mode"
+    pillar: P5
+    issue: 1082
+    status: done
+    group: page
+    want: >-
+      Livestream mode: direction events are recorded always and displayed only
+      where the viewing's switch was thrown at or before their moment.
+  - id: signal-door-groupings-page
+    title: "Signaling: The door/job groupings on the page: a desk's workers banded by their standing door"
+    pillar: P5
+    issue: 1162
+    status: done
+    group: page
+    want: >-
+      The door/job groupings on the page: a desk's workers banded by their
+      standing door — door first, phase distance within the band.
+  - id: signal-page-tiles
+    title: "Signaling page: remove the stat tiles — they are not in the spec"
+    pillar: P5
+    issue: 1165
+    status: done
+    group: page
+    want: >-
+      The Author's finding, as she corrected it in flight: the tiles are not
+      removed — they live in an expandable subpanel control at the bottom of
+      the screen, collapsed in the page's standing form.
+  - id: signal-page-bottom-panel
+    title: "Signaling page: the bottom panel re-derived — 19 UI items, none where they belong"
+    pillar: P5
+    issue: 1167
+    status: done
+    group: page
+    want: >-
+      The bottom panel re-derived from the spec: the dock carries only what
+      the spec names, in the re-derived order.
+  - id: signal-page-livestream-control
+    title: "Signaling page: the livestream control is public — it is the Author's to set, not every visitor's"
+    pillar: P5
+    issue: 1168
+    status: done
+    group: page
+    want: >-
+      The livestream control is the Author's to set, by her route only; no
+      public control stands on the page.
+  - id: signal-page-stacking
+    title: "Signaling page: worker stacking by count — the Author's rendering"
+    pillar: P5
+    issue: 1177
+    status: done
+    group: page
+    want: >-
+      Worker stacking by count, from the Author's rendering: rows fill
+      top-down, the row width steps with the count, the short last row
+      centered.
+  - id: signal-page-phase
+    title: "Signaling page: every worker reports Gather — the GUIP phase never advances"
+    pillar: P5
+    issue: 1178
+    status: done
+    group: page
+    want: >-
+      The GUIP phase read cured: the phase derives from the worker's own
+      direct record, so a standing worker no longer reads Gather forever.
+  - id: signal-page-labels
+    title: "Signaling page: worker labels carry extra text instead of the bare #NNNN"
+    pillar: P5
+    issue: 1179
+    status: done
+    group: page
+    want: >-
+      Worker labels carry the bare #NNNN or stand empty; the brief label and
+      the job title stand in the flyout, never in the tag's place.
+  - id: signal-page-triggers
+    title: "Signaling page: every signal trigger represented — the page shows the machinery's own pulse"
+    pillar: P5
+    issue: 1173
+    status: planned
+    group: page
+    want: >-
+      Every signal trigger represented on the page — the webhooks, the three
+      pollers, the script reader, the staffing runner, the emit route, the
+      safety pass, the supervision acts, and under Postgres each NOTIFY
+      channel and LISTEN subscription — each standing with its last firing,
+      cadence, and state: the page's purpose is diagnostic.
+  - id: signal-guip-phase
+    title: "Signaling: The GUIP-state step: workers signal their phase, per-phase working animations"
+    pillar: P5
+    issue: 1079
+    status: done
+    group: supply
+    want: >-
+      The GUIP-state step: workers signal their phase on their lifecycle
+      emissions; the coarse derivation never names Understand.
+  - id: signal-door-denomination
+    title: "Signaling supply: the door denomination on worker lifecycle emissions"
+    pillar: P5
+    issue: 1157
+    status: done
+    group: supply
+    want: >-
+      The door denomination on worker lifecycle emissions: the script reader
+      derives it from a Door: line in the brief's opening block.
+  - id: signal-postgres-backend
+    title: "Signal journal: Postgres as an optional backend (SQLite stands as the default)"
+    pillar: P5
+    issue: 1091
+    status: done
+    group: journal
+    want: >-
+      Postgres as an optional journal backend: the same append-only contract,
+      dedupe-idempotent, NOTIFY inside the append transaction, subscribe() as
+      the LISTEN path; SQLite stands as the default.
+  - id: signal-backend-switch
+    title: "Deployment: the journal's backend switch — SQLite to Postgres, the evaluator on LISTEN"
+    pillar: P5
+    issue: 1180
+    status: planned
+    group: journal
+    want: >-
+      The deployment's backend switch: SQLite to Postgres — history carried
+      over with the chain verified on the far side, every writer repointed,
+      the staffing evaluator waking on LISTEN with its poll stood down.
+  - id: signal-staffing-runner
+    title: "Staffing signal: the deployment wiring — the pools record and a standing runner"
+    pillar: P5
+    issue: 1164
+    status: done
+    group: staffing
+    want: >-
+      The staffing signal's deployment wiring: the pools record and a standing
+      runner — the evaluator fires understaffed from the board's own reads, on
+      its cadence.
+  - id: signal-board-router
+    title: "Signaling: the board-event router — comments and state changes delivered to the seat holding the work"
+    pillar: P5
+    issue: 1172
+    status: planned
+    group: router
+    want: >-
+      The board-event router: comments and state changes delivered to the seat
+      holding the work; staged behind the Postgres backend switch.
+  - id: signal-active-label
+    title: Claims don't mark issues as Active on the Issues page
+    pillar: P5
+    issue: 1184
+    status: done
+    group: claims
+    want: >-
+      Claims mark issues Active on the board: the sweep-reconciled active
+      label stands alongside claimed, the pair applied and removed together.
+  - id: signal-reconciler-grouping-flags
+    title: "Board reconciler: flag families standing bare — no milestone, no grouping"
+    pillar: P5
+    issue: 1181
+    status: planned
+    group: claims
+    want: >-
+      The board reconciler's grouping flags: a family standing bare — no
+      milestone, no grouping — is flagged like a stale blocked label.
+  - id: signal-flags-as-events
+    title: Triage flags as journal events on all three boards — the signal form
+    pillar: P5
+    issue: 1183
+    ahead: >-
+      Claimed and in flight: the emission build was dispatched 2026-12-18, its
+      claims read live on the board.
+    status: in-progress
+    group: claims
+    want: >-
+      Triage flags as journal events on all three boards: every flag the board
+      reconciler raises is written into the signal journal at the moment it is
+      raised, latched per episode, routed to its owner.
+  - id: signal-pin-literal
+    title: Kill the pin literal — the watch-reconcile install resolves the latest published build at run time and records what it ran
+    pillar: P5
+    issue: 1194
+    status: planned
+    group: claims
+    want: >-
+      The pin literal killed: the watch-reconcile install resolves the latest
+      published build at run time, checks it against the cached version,
+      installs only on a mismatch, and records the version it ran.
+  - id: signal-mcp-parity
+    title: MCP parity for the triage and signal operations — every CLI op carries an MCP op, checked in prove
+    pillar: P5
+    issue: 1191
+    status: planned
+    group: claims
+    want: >-
+      MCP parity for the triage and signal operations: every CLI op carries an
+      MCP op, checked in prove.
+  - id: signal-queue-class-default
+    title: "Laptop queue: undeclared jobs default onto the GPU lane — the default flips"
+    pillar: P5
+    issue: 1170
+    status: done
+    group: queue
+    want: >-
+      The laptop queue's class default flips: GPU tenancy only from an
+      explicit gpu declaration; a job with no class declared meets a refusal
+      naming the cure.
+  - id: signal-spillover
+    title: "Heavy-queue spillover: CPU suites overflow to the laptop queue under a core budget"
+    pillar: P5
+    issue: 1190
+    status: planned
+    group: queue
+    want: >-
+      Heavy-queue spillover: CPU suites overflow to the laptop queue under a
+      core budget that protects the GPU lane's host side first.
+  - id: signal-assignment
+    title: Programmatic assignment for the GameRight pool — shadow first, then live on the evidence
+    pillar: P5
+    issue: 1187
+    status: planned
+    group: assignment
+    want: >-
+      Programmatic assignment for the GameRight pool: on a landing, the first
+      open issue in the chain not held by an active worker is handed to a new
+      worker — shadow assignments first, then live on the evidence.
+  - id: signal-release-035
+    title: "Release 0.3.5: the set-up programme's output, published on a clean confirming sweep"
+    pillar: P5
+    issue: 1139
+    ahead: >-
+      The cut is claimed and in flight: the release seat works the standing
+      procedure — the whole-suite verification, the assembly under the
+      releaser's named version, the publish, and the by-name read-backs.
+    status: in-progress
+    group: release
+    want: >-
+      The 0.3.5 release: an act, not a gate — the deployment package carrying
+      the phase and door fields, the direction events, and the Postgres
+      backend standing available to the deployment; the version named by the
+      releaser.
+  - id: signal-version-naming
+    title: The releaser names the version — fragments feed the changelog only, derivation decides nothing
+    pillar: P5
+    issue: 1192
+    status: planned
+    group: release
+    want: >-
+      The releaser names the version: fragments feed the changelog only and
+      derivation decides nothing — the numbering moves like the demo's line,
+      by judgment, the step's size naming what the work was.
+  - id: signal-roadmap-pillar
+    title: "Roadmap: the signaling build has no lines — a pillar and its items"
+    pillar: P5
+    issue: 1182
+    ahead: >-
+      This act: the issue stands claimed, and the pillar and its items are
+      built through the roadmap tooling in the same act.
+    status: in-progress
+    group: roadmap
+    want: >-
+      This item: the signaling family stands in the roadmap as a pillar of its
+      own, so the status flow's roadmap read shows the family's state.
