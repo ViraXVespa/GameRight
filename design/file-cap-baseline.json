@@ -4965,7 +4965,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 218492,
+    "bytes": 218480,
     "raises": [
       {
         "from": 177294,
@@ -5025,7 +5025,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap_diagnose.py",
-    "bytes": 10862,
+    "bytes": 10858,
     "raises": [
       {
         "from": null,
@@ -5113,7 +5113,7 @@
   },
  {
     "path": "packages/gameright-doc/tests/test_roadmap.py",
-    "bytes": 132838,
+    "bytes": 132834,
     "raises": [
       {
         "from": 107507,
@@ -5155,7 +5155,7 @@
   },
  {
     "path": "packages/gameright-doc/tests/test_roadmap_diagnose.py",
-    "bytes": 15910,
+    "bytes": 15902,
     "raises": [
       {
         "from": null,
@@ -5907,7 +5907,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 26548,
+    "bytes": 26545,
     "raises": [
       {
         "from": 10352,
@@ -6199,7 +6199,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 24485,
+    "bytes": 24482,
     "raises": [
       {
         "from": 13871,
@@ -6663,7 +6663,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 16056,
+    "bytes": 18076,
     "raises": [
       {
         "from": null,
@@ -6682,6 +6682,12 @@
         "to": 16056,
         "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
         "issue": "#1140"
+      },
+      {
+        "from": 16056,
+        "to": 18076,
+        "reason": "the livestream-mode build: the direction event, its deriver, the publish route's direction fields, and their specimens",
+        "issue": "#1082"
       }
     ]
   },
@@ -6699,13 +6705,19 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
-    "bytes": 12381,
+    "bytes": 16335,
     "raises": [
       {
         "from": null,
         "to": 12381,
         "reason": "The door supply (issue #1157): the door field across the signal envelope, worker record, emit wrapper, runtime adapter, publish serve form and definitions, with its specimens.",
         "issue": "#1157"
+      },
+      {
+        "from": 12381,
+        "to": 16335,
+        "reason": "the livestream-mode build: the direction event, its deriver, the publish route's direction fields, and their specimens",
+        "issue": "#1082"
       }
     ]
   },
@@ -7335,7 +7347,7 @@
   },
  {
     "component": "doc",
-    "bytes": 864192,
+    "bytes": 864164,
     "raises": [
       {
         "from": null,
@@ -7557,7 +7569,7 @@
   },
  {
     "component": "prove",
-    "bytes": 1180863,
+    "bytes": 1180798,
     "raises": [
       {
         "from": null,
@@ -7629,7 +7641,7 @@
   },
  {
     "component": "signal",
-    "bytes": 616413,
+    "bytes": 632226,
     "raises": [
       {
         "from": null,
@@ -7714,6 +7726,12 @@
         "to": 616413,
         "reason": "The door supply (issue #1157): the door field across the signal envelope, worker record, emit wrapper, runtime adapter, publish serve form and definitions, with its specimens.",
         "issue": "#1157"
+      },
+      {
+        "from": 616413,
+        "to": 632226,
+        "reason": "the livestream-mode build: the direction event, its deriver, the publish route's direction fields, and their specimens",
+        "issue": "#1082"
       }
     ]
   }

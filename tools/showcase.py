@@ -605,6 +605,27 @@ def render_site(
 # the release flow (#1139) — until then the live columns
 # stand ungrouped, as they do today, and the groupings
 # stand proven on specimens.
+# Livestream mode (#1082, the Author's ask of 2026-12-17
+# 12:10 CST: off by default, her switch alone; while on,
+# the page carries her direction as events, never raw
+# chat text) stands on that form: a switch in the bottom
+# strip's dock beside the animations toggle, off on every
+# load, which nothing but her hand on that control turns
+# on — a viewing state of her own page, denominated as
+# exactly that and as no kind of access control (docs/
+# signal.md states the mode's whole denomination). The
+# journal's direction events (principal.directed: who she
+# directed, at what, and the receiving desk's authored
+# summary as the line) are not movement of any item — the
+# fold skips them whole — and the page carries them only
+# while the mode stands on, live: an event stands in the
+# moves, in its own colour and mark, only where its
+# moment is at or after the moment the switch was thrown
+# in this viewing, so direction recorded while the mode
+# stood off is never retro-shown; a fresh one travels to
+# its recipient on the tree as it arrives. With the mode
+# off the page carries none and shows no placeholder for
+# them: off means absent.
 #
 # The page consumes journal events in the plan §3.6 envelope and
 # nothing else; the envelope is the contract between this page and
@@ -676,7 +697,7 @@ SIGNALING_CSS = """\
   --ink: #ece9e0; --muted: #9aa1ad; --paper: #101216; --card: #1a1d24;
   --card2: #22262f; --line: #333947;
   --move: #43b581; --wait: #e0a52e; --blocked: #e0524d; --idle: #7a8191;
-  --merged: #8f7ff5;
+  --merged: #8f7ff5; --live: #e88bb0;
 }
 * { box-sizing: border-box; }
 body {
@@ -790,6 +811,7 @@ h2 {
   will-change: transform, opacity;
 }
 .traveler .trav-meta { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.traveler.direction { border-left-color: var(--live); }
 .prline { display: block; font-size: 13px; margin: 3px 0; }
 .prline .ci-green { color: var(--move); }
 .prline .ci-red { color: var(--blocked); }
@@ -841,6 +863,9 @@ ul.lines { list-style: none; margin: 0; padding: 0; }
 .lines li.wait { border-left-color: var(--wait); }
 .lines li.blocked { border-left-color: var(--blocked); }
 .lines li.landed { border-left-color: var(--merged); }
+.lines li.direction { border-left-color: var(--live); }
+.dirtag { display: block; font-size: 11px; font-weight: 700;
+  letter-spacing: .05em; text-transform: uppercase; color: var(--live); }
 .repo { font-size: 11px; font-weight: 700; letter-spacing: .04em;
   text-transform: uppercase; color: var(--muted); margin-right: 6px; }
 .when { font-size: 12px; color: var(--muted); white-space: nowrap; }
@@ -906,6 +931,7 @@ journal yet.</p>
 <button type="button" data-depth="3" class="on">+ Workers</button>
 </div>
 <button type="button" id="animtoggle" class="animbtn on" aria-pressed="true">Animations: on</button>
+<button type="button" id="livetoggle" class="animbtn" aria-pressed="false">Livestream: off</button>
 </div>
 </div>
 <!--D3-HIERARCHY-->
@@ -1202,6 +1228,15 @@ function liveChip(key) {
 let lastFeed = null;
 let depthLevel = 3;
 let animOn = true;
+// Livestream mode (#1082, the Author's ask: off by
+// default, her switch alone): a viewing state of this
+// page alone, off on every load, which nothing but her
+// hand on the dock's control turns on. liveSince is the
+// moment the switch was thrown in this viewing — the
+// page carries direction events live from that moment,
+// and direction recorded before it is never retro-shown.
+let liveOn = false;
+let liveSince = 0;
 let selectedId = null;
 let prevNodeIds = null;
 let prevOpenKeys = null;
@@ -1279,6 +1314,12 @@ function fold(events) {
         }
       }
     }
+    // A direction event (#1082) is the principal's word,
+    // not movement of any item: it folds into no item's
+    // state, no desk, and no worker. The moves carry it
+    // under livestream mode, read from the events
+    // themselves; the fold skips it whole.
+    if (normType(e.type) === "principal directed") continue;
     const ref = itemRef(e);
     const desk = deskFor(e, ref);
     let item = null;
@@ -1794,6 +1835,26 @@ function lineKey(text) {
     .replace(/\\s+/g, " ").trim();
 }
 
+// A direction event's meta line (#1082): who the Author
+// directed and at what, in the record's own names — the
+// directed desk by its board label; the work by its
+// reference. A directed worker stands in the record by
+// its session identifier, which is for joins in the feed,
+// never for a viewer's eye: where a worker was directed,
+// the meta names its desk and the work it was directed
+// at, and the worker itself is the node the direction
+// travels to on the tree.
+function directionMeta(e, now) {
+  const who = e.sub_contact ? deskStyle(e.sub_contact).label
+    : (e.worker ? "a worker" : "");
+  const ref = itemRef(e);
+  const what = ref && ref.number
+    ? shortRepo(ref.repo) + "#" + ref.number
+    : ((e.refs || {}).issue_ref || "");
+  return "The Author directed " + who +
+    (what ? " at " + what : "") + " · " + ago(e.occurred_at, now);
+}
+
 function render(feed) {
   lastFeed = feed;
   const now = Date.now();
@@ -1927,10 +1988,25 @@ function render(feed) {
   // qualifies rather than padding to its count. Authored
   // lines stand as authored: the bar governs the extraction
   // fallback, never the worker's own words.
+  // Direction events (#1082) join the section only under
+  // livestream mode, live — the denomination stands at
+  // directionMeta: each stands on its own identity, in
+  // its own colour and mark, its authored summary as its
+  // line; with the mode off none stand and no placeholder
+  // stands for them.
   const seenLines = new Set();
   const lined = [];
   for (const e of events.slice().reverse()) {
     if (!e.line) continue;
+    if (normType(e.type) === "principal directed") {
+      if (!liveOn || tsMs(e.occurred_at) < liveSince) continue;
+      const dk = "direction:" + (e.event_id || e.occurred_at);
+      if (seenLines.has(dk)) continue;
+      seenLines.add(dk);
+      lined.push(e);
+      if (lined.length >= 10) break;
+      continue;
+    }
     if (e.line_source !== "authored" && !plainEnough(e.line)) {
       continue;
     }
@@ -1944,6 +2020,13 @@ function render(feed) {
   movesWrap.hidden = lined.length === 0;
   document.getElementById("moves").replaceChildren(...lined.map(e => {
     const li = el("li");
+    if (normType(e.type) === "principal directed") {
+      li.className = "direction";
+      li.appendChild(el("span", "dirtag", "Author's direction"));
+      li.appendChild(el("span", "vline", e.line));
+      li.appendChild(el("span", "meta", directionMeta(e, now)));
+      return li;
+    }
     li.appendChild(el("span", "vline", e.line));
     const meta = el("span", "meta",
       (e.sub_contact || "") + (e.sub_contact ? " · " : "") +
@@ -3237,10 +3320,23 @@ function showTravelers(events, byId, folded) {
   layer.style.height = treeBoxH + "px";
   wrap.appendChild(layer);
   for (const e of fresh.slice(-6)) {
+    // A direction event (#1082) travels only under
+    // livestream mode, live — the same gate the moves
+    // carry it under. With the mode off, or for a moment
+    // before the switch was thrown, it does not travel:
+    // off means absent, everywhere on the page.
+    const directed = normType(e.type) === "principal directed";
+    if (directed && (!liveOn || tsMs(e.occurred_at) < liveSince)) {
+      continue;
+    }
     const desk = deskFor(e, itemRef(e));
     let target = null;
     if (e.worker && desk) {
       target = byId.get("worker:" + desk + "|" + e.worker) || null;
+    }
+    if (!target && directed && desk &&
+        deskStyle(desk).label === "Orchestrator") {
+      target = byId.get("root") || null;
     }
     if (!target && normType(e.type).indexOf("pr ") === 0) {
       const key = itemKey(e);
@@ -3255,20 +3351,26 @@ function showTravelers(events, byId, folded) {
       target = byId.get("desk:" + desk) || null;
     }
     if (!target) continue;
-    const source = target.kind === "worker"
+    // A direction travels from the root: the Author stands
+    // above the desks, and her word arrives from there,
+    // not from the recipient's own desk.
+    const source = directed ? byId.get("root")
+      : (target.kind === "worker"
       ? (byId.get("desk:" + target.desk.name) || byId.get("root"))
-      : byId.get("root");
+      : byId.get("root"));
     if (!source) continue;
     const { text, meta } = popupTextFor(e, target, folded);
     if (!text) continue;
     const old = travelerByTarget.get(target.id);
     if (old) old.remove();
     const t = el("div", "traveler");
+    if (directed) t.classList.add("direction");
     t.appendChild(document.createTextNode(text));
     const targetName = target.kind === "worker"
       ? workerFace(target.w).name : target.label;
-    const metaLine = (source.kind === "root" ? "Orchestrator"
-      : source.label) + " → " + targetName +
+    const metaLine = (directed ? "The Author"
+      : (source.kind === "root" ? "Orchestrator"
+      : source.label)) + " → " + targetName +
       (meta ? " · " + meta : "");
     t.appendChild(el("span", "trav-meta", metaLine));
     const place = (x, y) =>
@@ -3838,6 +3940,27 @@ animBtn.addEventListener("click", () => {
   animBtn.textContent = "Animations: " + (animOn ? "on" : "off");
   animBtn.classList.toggle("on", animOn);
   animBtn.setAttribute("aria-pressed", String(animOn));
+});
+
+// The livestream switch (#1082, the Author's ask: off by
+// default, her switch alone): a viewing state of this
+// page alone — nothing but her hand on this control turns
+// it on, no event, default, or other surface does, and
+// it stands off again on every load. Throwing it stamps
+// the moment (liveSince): the page carries the journal's
+// direction events live from that moment — in the moves,
+// and travelling to their recipients — and direction
+// recorded before it is never retro-shown. The switch is
+// a viewing control, denominated as exactly that: it
+// gates this page's carrying, never the journal's record.
+const liveBtn = document.getElementById("livetoggle");
+liveBtn.addEventListener("click", () => {
+  liveOn = !liveOn;
+  liveSince = liveOn ? Date.now() : 0;
+  liveBtn.textContent = "Livestream: " + (liveOn ? "on" : "off");
+  liveBtn.classList.toggle("on", liveOn);
+  liveBtn.setAttribute("aria-pressed", String(liveOn));
+  if (lastFeed) render(lastFeed);
 });
 
 function load() {

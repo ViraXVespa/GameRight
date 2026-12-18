@@ -869,7 +869,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 17129,
+    "bytes": 20431,
     "raises": [
       {
         "from": null,
@@ -891,7 +891,13 @@
       },
       {
         "from": 15119,
-        "to": 17129,
+        "to": 18421,
+        "reason": "the livestream-mode denomination: the direction event, its routes, and the switch's honest form, stated in docs/signal.md",
+        "issue": "#1082"
+      },
+      {
+        "from": 18421,
+        "to": 20431,
         "reason": "docs/signal.md growth is the door/job grouping build's denomination: the composition (door first, phase within), the standing-door read, the fit's law for the band labels, and the live limit, stated where the door field's own denomination stands (issue #1162)",
         "issue": "#1162"
       }
@@ -1409,7 +1415,7 @@
   },
  {
     "component": "guides",
-    "bytes": 705957,
+    "bytes": 709259,
     "raises": [
       {
         "from": null,
@@ -1671,7 +1677,13 @@
       },
       {
         "from": 704429,
-        "to": 705957,
+        "to": 707731,
+        "reason": "the livestream-mode denomination: the direction event, its routes, and the switch's honest form, stated in docs/signal.md",
+        "issue": "#1082"
+      },
+      {
+        "from": 707731,
+        "to": 709259,
         "reason": "docs/signal.md growth is the door/job grouping build's denomination: the composition (door first, phase within), the standing-door read, the fit's law for the band labels, and the live limit, stated where the door field's own denomination stands (issue #1162)",
         "issue": "#1162"
       }
