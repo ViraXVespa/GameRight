@@ -17,7 +17,12 @@ into a target tree:
   demo's role taxonomy (boot / requires / indexes / doors /
   gates / recipes / worker jobs / skills / human / exemptions /
   conflicts / boot maxima / fetch bans) in the block style the
-  routes subset parser reads;
+  routes subset parser reads — and written in the carried form
+  (issue #1232): every door states its jobs, filled where its
+  doc divides into parts and stated empty with its reason
+  where it does not, and the standing jobs stand in the
+  skeleton's worker jobs section when their charter is laid
+  down with the run;
 - the code map, the tunables facade, the refs and benchmarks
   conventions, and the core protocol docs (working law, work
   cycle, handoff, prove, tools, doc library, release);
@@ -467,7 +472,12 @@ there is no "see also".
 def _routes_text(plan: _Plan) -> str:
     """The routes.yaml skeleton: the demo's role taxonomy in the
     block style the subset parser reads, with the plan's recorded
-    facts filled in. Only fields a GameRight checker or command
+    facts filled in. The map is written in the carried form
+    (issue #1232): every door states its jobs — filled where the
+    door's doc divides into parts, stated empty with its reason
+    where it does not — and the standing jobs stand in the
+    worker_jobs section when their charter is laid down with
+    the run. Only fields a GameRight checker or command
     reads — or that name a file it existence-checks — are
     declared; the rest of the demo's machinery (verification
     attachments and the like) is deliberately not copied as
@@ -531,14 +541,25 @@ def _routes_text(plan: _Plan) -> str:
         out.append("  archives: design/archives.md")
     out += [
         "",
+        "# doors: one per design doc — the doc is the room, and",
+        "# the door is how the tools name it. jobs: every door",
+        "# carries its own — a job names a part of the door's",
+        "# system and the doc that carries that part (the door's",
+        "# own doc, or the part's own file), and door.job is the",
+        "# address the tools resolve: the packet, the verdict",
+        "# and the batch key on it. A door whose doc is one",
+        "# indivisible body states jobs: {} with its reason at",
+        "# its entry, rather than inventing parts.",
         "doors:",
         "  overview:",
         "    file: design/overview.md",
         '    read_when: "project purpose, scope, principles, non-goals"',
+        "    # jobs: none — one body, read whole — its questions are answered in place, not divided into jobs.",
         "    jobs: {}",
         f"  {plan.topic}:",
         f"    file: design/{plan.topic}.md",
         f'    read_when: "<the triggers for {_title(plan.topic)} — the owner replaces these with the real ones>"',
+        "    # jobs: none — a frame, not yet a design — its jobs are the owner's to name as the design takes shape.",
         "    jobs: {}",
         "",
         "gates:",
@@ -591,7 +612,41 @@ def _routes_text(plan: _Plan) -> str:
     out += [
         "",
         "recipes: {}",
-        "worker_jobs: {}",
+    ]
+    if plan.cloud:
+        # The constitution is laid down with this run, so its
+        # charter stands in the tree and the standing jobs stand
+        # in the map against it — rendered from REFACTORER_JOBS,
+        # the same source the constitution's own tables render
+        # from, so the map and the charter cannot disagree.
+        out += [
+            "# worker_jobs: the standing maintenance jobs — the",
+            "# sweeps that keep this tree's shape honest, run as",
+            "# chartered jobs by a session that did not build what",
+            "# it cuts, and never building. Each names its charter",
+            "# doc; a job's goal and its tools stand stated in",
+            "# the charter. Named by their function, as one",
+            "# standing-jobs class.",
+            "worker_jobs:",
+            *(
+                f"  {job_id}: protocol/refactorer.md"
+                for job_id, _goal, _tools in REFACTORER_JOBS
+            ),
+        ]
+    else:
+        # No cloud route: no constitution is laid down, so no
+        # charter stands in the tree for the standing jobs to
+        # name — and the skeleton declares no doc the tree does
+        # not carry. The section states its reason instead of
+        # standing silently empty.
+        out += [
+            "# worker_jobs: the standing maintenance jobs stand",
+            "# here when their charter does — the charter is the",
+            "# cloud route's lay-down, and this tree declares no",
+            "# cloud route, so no charter stands for them to name.",
+            "worker_jobs: {}",
+        ]
+    out += [
         "skills: {}",
         "",
         "human:",
