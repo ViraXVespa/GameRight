@@ -923,7 +923,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 41323,
+    "bytes": 39696,
     "raises": [
       {
         "from": null,
@@ -1011,9 +1011,9 @@
       },
       {
         "from": 38727,
-        "to": 41323,
-        "reason": "docs/signal.md",
-        "issue": "#1246"
+        "to": 39696,
+        "reason": "GR #1238: docs/signal.md names the standing capture command in its pieces",
+        "issue": "#1238"
       }
     ]
   },
@@ -1541,7 +1541,7 @@
   },
  {
     "component": "guides",
-    "bytes": 734030,
+    "bytes": 732403,
     "raises": [
       {
         "from": null,
@@ -1905,9 +1905,9 @@
       },
       {
         "from": 731434,
-        "to": 734030,
-        "reason": "docs/signal.md",
-        "issue": "#1246"
+        "to": 732403,
+        "reason": "GR #1238: docs/signal.md names the standing capture command in its pieces",
+        "issue": "#1238"
       }
     ]
   },

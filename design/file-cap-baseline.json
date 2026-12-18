@@ -1309,7 +1309,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 41955,
+    "bytes": 42083,
     "raises": [
       {
         "from": 31698,
@@ -1682,6 +1682,12 @@
         "to": 41960,
         "reason": "the read-only classification: readonly.py states the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
         "issue": "#1123"
+      },
+      {
+        "from": 41955,
+        "to": 42083,
+        "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
+        "issue": "#1238"
       }
     ]
   },
@@ -1759,13 +1765,19 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/readonly.py",
-    "bytes": 20584,
+    "bytes": 20697,
     "raises": [
       {
         "from": null,
         "to": 20617,
         "reason": "the read-only classification: readonly.py states the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
         "issue": "#1123"
+      },
+      {
+        "from": 20584,
+        "to": 20697,
+        "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
+        "issue": "#1238"
       }
     ]
   },
@@ -6854,6 +6866,18 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/capturereview.py",
+    "bytes": 10270,
+    "raises": [
+      {
+        "from": null,
+        "to": 10270,
+        "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
+        "issue": "#1238"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
     "bytes": 22739,
     "raises": [
@@ -6915,7 +6939,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 10968,
+    "bytes": 12724,
     "raises": [
       {
         "from": null,
@@ -6928,6 +6952,12 @@
         "to": 10968,
         "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
         "issue": "#1183"
+      },
+      {
+        "from": 10968,
+        "to": 12724,
+        "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
+        "issue": "#1238"
       }
     ]
   },
@@ -7353,7 +7383,7 @@
   },
  {
     "component": "core",
-    "bytes": 4916190,
+    "bytes": 4916431,
     "raises": [
       {
         "from": null,
@@ -7690,6 +7720,12 @@
         "to": 4916190,
         "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
         "issue": "#1232"
+      },
+      {
+        "from": 4916190,
+        "to": 4916431,
+        "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
+        "issue": "#1238"
       }
     ]
   },
@@ -8007,7 +8043,7 @@
   },
  {
     "component": "signal",
-    "bytes": 724174,
+    "bytes": 754923,
     "raises": [
       {
         "from": null,
@@ -8134,6 +8170,12 @@
         "to": 724174,
         "reason": "Batch A: the feed's staged forms and the page's derivations (issues #1223, #1222)",
         "issue": "#1223"
+      },
+      {
+        "from": 724174,
+        "to": 754923,
+        "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
+        "issue": "#1238"
       }
     ]
   }
