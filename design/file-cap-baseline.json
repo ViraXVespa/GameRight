@@ -601,7 +601,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 123338,
+    "bytes": 125661,
     "raises": [
       {
         "from": 35011,
@@ -992,6 +992,12 @@
         "to": 123338,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 123338,
+        "to": 125661,
+        "reason": "issue #1049: the dated-entry append tool \u2014 statusrecord.py and statusrecordform.py land, definitions.py and mcp.py grow by the command's registration and classification, and test_statusrecord.py carries its specimens",
+        "issue": "#1049"
       }
     ]
   },
@@ -1201,7 +1207,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 41376,
+    "bytes": 41473,
     "raises": [
       {
         "from": 31698,
@@ -1544,6 +1550,12 @@
         "to": 41376,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 41376,
+        "to": 41473,
+        "reason": "issue #1049: the dated-entry append tool \u2014 statusrecord.py and statusrecordform.py land, definitions.py and mcp.py grow by the command's registration and classification, and test_statusrecord.py carries its specimens",
+        "issue": "#1049"
       }
     ]
   },
@@ -6685,7 +6697,7 @@
   },
  {
     "component": "core",
-    "bytes": 4705205,
+    "bytes": 4729946,
     "raises": [
       {
         "from": null,
@@ -6932,6 +6944,12 @@
         "to": 4705205,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 4705205,
+        "to": 4729946,
+        "reason": "issue #1049: the dated-entry append tool \u2014 statusrecord.py and statusrecordform.py land, definitions.py and mcp.py grow by the command's registration and classification, and test_statusrecord.py carries its specimens",
+        "issue": "#1049"
       }
     ]
   },
