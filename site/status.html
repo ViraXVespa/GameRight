@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.4 · registry: 187 commands · sha256: a2da56a773de800d45d0dbf9ec74c10fcfeacda61c535e19a79bb1e4b19aa2ee -->
+<!-- producer: gameright 0.3.4 · registry: 188 commands · sha256: 80d10702db8aca0fa7c19c33ab3bc3826c46001ad1485b325e12a1034e1849f4 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -376,6 +376,16 @@ RESULT PASS requester=default repos=3 read=3 failed=0 mode=rolling packet=/tmp/s
 <p>Draft the receipts batch&#x27;s skeleton for the window (--window to --until) from the named board(s): one block per landing (PR, merge sha, issue, branch standing, the final head&#x27;s check counts), outcome lines left as slots. Reads only.</p>
 <p class="label">What it produces</p>
 <p>The receipts batch&#x27;s mechanical skeleton for the window it is handed (--window to --until, both inclusive) over the named board(s): one block per landing enumerated from the board — the PR number in the checkable form, the merge sha, the linked issue and its state, the branch standing or deleted, and the final head&#x27;s check counts from the check-runs read, denominated per check name over the runs standing at that name&#x27;s latest start — with the outcome lines left as marked slots for the desk. The skeleton passes receipts-check by construction on its mechanical fields, a per-merge read that fails stands on its block as a named gap, and an unread board drafts nothing. The tool owns enumeration, counts, shas and form, and writes no claim about the work; the gloss stays the desk&#x27;s.</p>
+<p class="label">Who it is for</p>
+<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-status-record-append" data-command="status record-append">
+<h3><code>gameright status record-append</code></h3>
+<p>Append a dated entry to an agent record file and maintain its index (issue #1049): the entry (--title under the calendar date of --at, an ISO 8601 instant) is filed as a block in the file&#x27;s standing format and its line written or refreshed in the index — a separate file (INDEX.md beside the record by default) or a section of the record itself, the format denominated by --config (a TOML file: heading and index_line templates, one index placement), never by code. Append-only and safe to re-run: an entry is its date and title, a standing block is never rewritten, a standing index line is refreshed in place, and a target whose standing form the format cannot match is refused in plain words, its bytes untouched.</p>
+<p class="label">What it produces</p>
+<p>The dated entry filed in the record file it is handed: the block — the heading rendered from the format&#x27;s heading template, a blank line, and the entry&#x27;s text exactly as handed — appended at the file&#x27;s standing position, and the entry&#x27;s line written or refreshed in the record&#x27;s index, a separate file (INDEX.md beside the record by default) or a section of the record itself, the format denominated by a TOML config, never by code. An entry is its title under the calendar date of its timestamp, and that pair is its whole identity, derived from the inputs on every run: a re-run of the same entry appends nothing and says so, a standing block is never rewritten, a standing index line is refreshed in place, and a target whose standing form the format cannot match is refused in plain words, its bytes untouched.</p>
 <p class="label">Who it is for</p>
 <p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
 <p class="label">Try it</p>

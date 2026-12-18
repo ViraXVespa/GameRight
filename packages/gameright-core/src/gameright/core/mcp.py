@@ -377,6 +377,7 @@ ACCESS: dict[str, object] = {
     "status verify-check": "read",
     "status pr-verify": "read",  # judges saved connector reads; writes nothing
     "status landing-receipt": "read",  # assembles receipts from live gh reads; writes nothing
+    "status record-append": "write",  # appends the dated block and maintains the record's index
     "status pr-sweep": "write",  # acts on the swept repo: comments and labels
     "status packet": lambda a: not _flag(a, "dry_run"),
     "status report": "write",

@@ -163,9 +163,10 @@ class CliBudgetTests(unittest.TestCase):
         # the Status Update flow's populate and generate entries,
         # issue #961, again with landing-receipt's entry,
         # issue #1041, again with source-check's entry,
-        # issue #1042, and again with gate-check's entry,
-        # issue #1043.)
-        self.assertLessEqual(len(kept), 41)
+        # issue #1042, again with gate-check's entry,
+        # issue #1043, and again with record-append's entry,
+        # issue #1049.)
+        self.assertLessEqual(len(kept), 42)
         self.assertLessEqual(
             sum(len(line.encode("utf-8")) + 1 for line in kept), 14336
         )

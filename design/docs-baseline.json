@@ -1073,7 +1073,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 136981,
+    "bytes": 139771,
     "raises": [
       {
         "from": 63392,
@@ -1260,6 +1260,12 @@
         "to": 136981,
         "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the status doc's claim re-derived against current main",
         "issue": "#1043"
+      },
+      {
+        "from": 136981,
+        "to": 139771,
+        "reason": "issue #1049: the dated-entry append denominated in docs/status.md, composed on the tree merged with gate-check",
+        "issue": "#1049"
       }
     ]
   },
@@ -1361,7 +1367,7 @@
   },
  {
     "component": "guides",
-    "bytes": 693426,
+    "bytes": 696216,
     "raises": [
       {
         "from": null,
@@ -1575,8 +1581,14 @@
       },
       {
         "from": 692443,
-        "to": 693426,
-        "reason": "the board-reconcile passage in docs/signal.md and the merge-composed docs growth",
+        "to": 695233,
+        "reason": "issue #1049: the dated-entry append denominated in docs/status.md, composed on the tree merged with gate-check",
+        "issue": "#1049"
+      },
+      {
+        "from": 695233,
+        "to": 696216,
+        "reason": "the board-reconcile passage in docs/signal.md (issue #1140), composed over current main",
         "issue": "#1140"
       }
     ]
