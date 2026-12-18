@@ -403,7 +403,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 63624,
+    "bytes": 63625,
     "raises": [
       {
         "from": 10995,
@@ -545,7 +545,7 @@
       },
       {
         "from": 62131,
-        "to": 63624,
+        "to": 63625,
         "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
         "issue": "#1010"
       }
