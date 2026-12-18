@@ -1343,7 +1343,7 @@
   },
  {
     "component": "guides",
-    "bytes": 686458,
+    "bytes": 687133,
     "raises": [
       {
         "from": null,
@@ -1536,6 +1536,12 @@
         "to": 686458,
         "reason": "Issue #1042: status source-check's docs/status.md section, composed on the tree merged with current main",
         "issue": "#1042"
+      },
+      {
+        "from": 686458,
+        "to": 687133,
+        "reason": "Issue #1045: docs/signal.md denominates the sustained-condition primitive beside the derived signals it generalizes",
+        "issue": "#1045"
       }
     ]
   },
