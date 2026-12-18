@@ -34,7 +34,7 @@ MODULES = (
     "github_webhook", "githubadapter", "journal", "journal_jsonl",
     "metrics", "publish", "questions", "queue_adapter",
     "queue_model", "queue_source", "reconciler", "router", "setup",
-    "sources", "sources_live", "tokens",
+    "sources", "sources_live", "staffing", "tokens",
 )
 TEST_FILES = (
     "tests/test_census.py", "tests/test_cli_dispatch.py",
@@ -46,6 +46,7 @@ TEST_FILES = (
     "tests/test_handover_drill.py", "tests/test_journal.py",
     "tests/test_movement_suite.py", "tests/test_queue_adapter.py",
     "tests/test_reconciler.py", "tests/test_setup_publish.py",
+    "tests/test_staffing.py",
 )
 
 STANDALONE_SCRIPT = r"""
@@ -70,7 +71,7 @@ assert ids == [
     "flow gather", "flow implement", "flow prove", "flow review", "flow steps",
     "flow understand", "prove deps", "setup about", "setup ci", "setup install-check", "setup merge-driver", "setup proof", "setup starter",
     "signal about", "signal census", "signal handover", "signal metrics", "signal publish",
-    "signal serve", "signal setup", "signal tail", "signal token",
+    "signal serve", "signal setup", "signal staffing", "signal tail", "signal token",
     "status about", "status active-check", "status bullets-gather", "status claim", "status claims-check", "status claims-event", "status claims-sweep", "status closure-sweep", "status decisions-check", "status dispatch", "status dispatch-check", "status figures-check", "status friction-scrape", "status gates-check", "status gauges-check", "status issue-event", "status issue-route", "status issue-sort", "status lag-check", "status landing-check", "status mechanism-check", "status orient", "status packet", "status pr-sweep", "status pr-verify", "status receipts-check", "status receipts-draft", "status report", "status rows-check", "status scripture-check", "status signal", "status verify-check", "sweep about", "sweep surface",
     "watch about", "watch label-check", "watch list", "watch queue", "watch reconcile", "watch reconcile-act", "watch register",
     "watch serve", "watch unregister", "watch verdict",

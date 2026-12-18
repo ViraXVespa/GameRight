@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 171 commands · sha256: 9e9882d48e3cda7746522f734b062738122438460985e57473216eb2986b1007
+Producer: gameright 0.3.4 · registry: 172 commands · sha256: 99be13d6225a7d0c88aad22ac741aa01a39a36395b5e1cff09acb54fa93bdd76
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1515,7 +1515,7 @@ Arguments:
 
 ### `gameright status figures-check`
 
-Verify a filing's claimed counts against the record files they claim about: extract the counts the sources (--source PATH, repeatable) actually contain — a JSON registry's entries, per-entry record counts and totals, a markdown table's rows and column sums, a verdict line's labelled count, a headline checked against its own components — each printed with its file and line or key path, and the claimed figures (--claims PATH) printed beside them with disagreements flagged. An unread or figureless source is unverified. Reads only.
+Verify a filing's claimed counts against the record files they claim about: the counts the sources (--source PATH, repeatable) actually contain — a registry's entries and totals, a table's rows and column sums, a verdict line's labelled count — each with its file and line, the claimed figures (--claims PATH) beside them, disagreements flagged. An unread or figureless source is unverified. Reads only.
 
 Arguments:
 
@@ -2060,6 +2060,18 @@ Arguments:
 - `--host` (option, str) — Endpoint host (default 127.0.0.1).
 - `--tz` (option, str) — The deployment's display timezone, an IANA name (default: UTC; signal times render in it).
 - `--flag-receiver` (option, str) — The receiver flag signals route to — the deployment's flag-owning desk (default: flag-desk).
+
+### `gameright signal staffing`
+
+The pool-staffing signal (issue #1056): one evaluation — fire when a pool's open worker set stands below its standing order with buildable work unstaffed.
+
+Arguments:
+
+- `--deployment` (option, str) — Deployment directory (reads its journal, inbox, and staffing_pools).
+- `--journal` (option, str) — Journal path (without --deployment).
+- `--pools` (option, str) — Pools record file (JSON); default: the deployment's staffing_pools.
+- `--state` (option, str) — Episode state file (default: staffing-state.json beside the deployment or journal).
+- `--inbox` (option, str) — Signal inbox JSONL (default: the deployment's).
 
 ### `gameright signal tail`
 

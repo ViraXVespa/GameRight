@@ -6421,7 +6421,7 @@
   },
  {
     "component": "signal",
-    "bytes": 482460,
+    "bytes": 483568,
     "raises": [
       {
         "from": null,
@@ -6469,6 +6469,12 @@
         "from": 450123,
         "to": 482460,
         "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its command handler's growth in commands.py, its tests, one catalogue line in router.py, and the signal component total's growth by exactly this change",
+        "issue": "#1056"
+      },
+      {
+        "from": 482460,
+        "to": 483568,
+        "reason": "Issue #1056: the signal component total grows by the CLI dispatch test's staffing cases, inside this same landing",
         "issue": "#1056"
       }
     ]

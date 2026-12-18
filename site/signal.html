@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.4 · registry: 171 commands · sha256: 9e9882d48e3cda7746522f734b062738122438460985e57473216eb2986b1007 -->
+<!-- producer: gameright 0.3.4 · registry: 172 commands · sha256: 99be13d6225a7d0c88aad22ac741aa01a39a36395b5e1cff09acb54fa93bdd76 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -79,6 +79,16 @@
 <p>Stand up a signaling deployment from the package&#x27;s own routes (with no --root: print the steps).</p>
 <p class="label">What it produces</p>
 <p>A signaling deployment stood up from the package&#x27;s own routes: the journal, the token file (hashes only), the inbox and the deployment config, the first publish tokens shown once, and the stand-up proved against itself — or, with no directory named, the steps.</p>
+<p class="label">Who it is for</p>
+<p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-signal</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md">the signal docs</a> · <a href="https://pypi.org/project/gameright-signal/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-signal-staffing" data-command="signal staffing">
+<h3><code>gameright signal staffing</code></h3>
+<p>The pool-staffing signal (issue #1056): one evaluation — fire when a pool&#x27;s open worker set stands below its standing order with buildable work unstaffed.</p>
+<p class="label">What it produces</p>
+<p>The pool-staffing signal&#x27;s one evaluation: each declared pool&#x27;s open worker set folded from the journal against its standing order and its boards&#x27; buildable heads — firing once per episode, to the owning desk and the orchestrator, naming the heads standing unstaffed.</p>
 <p class="label">Who it is for</p>
 <p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
 <p class="label">Try it</p>
