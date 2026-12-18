@@ -241,7 +241,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 30572,
+    "bytes": 30720,
     "raises": [
       {
         "from": 15484,
@@ -362,6 +362,12 @@
         "to": 30572,
         "reason": "issue #1010: docs/core.md's setup ci section states the one trigger discipline in place of the #334 job-guard form",
         "issue": "#1010"
+      },
+      {
+        "from": 30572,
+        "to": 30720,
+        "reason": "issue #1012: the autorender passages in docs/core.md and docs/setup.md state the protection-aware delivery form in place of the plain push",
+        "issue": "#1012"
       }
     ]
   },
@@ -689,7 +695,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 28262,
+    "bytes": 28530,
     "raises": [
       {
         "from": null,
@@ -804,6 +810,12 @@
         "to": 28262,
         "reason": "Issue #1004's build: the coupled-form passage records the derived install list and the named-partner install step; the raise is this landing's own measured growth.",
         "issue": "#1004"
+      },
+      {
+        "from": 28262,
+        "to": 28530,
+        "reason": "issue #1012: the autorender passages in docs/core.md and docs/setup.md state the protection-aware delivery form in place of the plain push",
+        "issue": "#1012"
       }
     ]
   },
@@ -1271,7 +1283,7 @@
   },
  {
     "component": "guides",
-    "bytes": 655138,
+    "bytes": 655554,
     "raises": [
       {
         "from": null,
@@ -1392,6 +1404,12 @@
         "to": 655138,
         "reason": "Issue #1018: docs/signal.md names the shipped runtime path \u2014 the emit wrapper in the console block, the runtime adapter in the source list, the stand-up step in setup",
         "issue": "#1018"
+      },
+      {
+        "from": 655138,
+        "to": 655554,
+        "reason": "issue #1012: the autorender passages in docs/core.md and docs/setup.md state the protection-aware delivery form in place of the plain push",
+        "issue": "#1012"
       }
     ]
   },

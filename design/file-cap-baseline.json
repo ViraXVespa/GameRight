@@ -193,7 +193,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 123645,
+    "bytes": 133259,
     "raises": [
       {
         "from": 36981,
@@ -380,6 +380,12 @@
         "to": 123645,
         "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
         "issue": "#1010"
+      },
+      {
+        "from": 123645,
+        "to": 133259,
+        "reason": "issue #1012: the autorender's protection-aware delivery — the gh runner, the slug and protection reads and the landing-cure delivery in cisetup, the generated workflow's pull-requests permission and form header, and their witnesses",
+        "issue": "#1012"
       }
     ]
   },
@@ -2451,7 +2457,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_autorender_run.py",
-    "bytes": 24956,
+    "bytes": 33326,
     "raises": [
       {
         "from": null,
@@ -2506,6 +2512,12 @@
         "to": 24956,
         "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
         "issue": "#907"
+      },
+      {
+        "from": 24956,
+        "to": 33326,
+        "reason": "issue #1012: the autorender's protection-aware delivery — the gh runner, the slug and protection reads and the landing-cure delivery in cisetup, the generated workflow's pull-requests permission and form header, and their witnesses",
+        "issue": "#1012"
       }
     ]
   },
@@ -2811,7 +2823,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup_autorender.py",
-    "bytes": 12424,
+    "bytes": 12992,
     "raises": [
       {
         "from": null,
@@ -2830,6 +2842,12 @@
         "to": 12424,
         "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
         "issue": "#1010"
+      },
+      {
+        "from": 12424,
+        "to": 12992,
+        "reason": "issue #1012: the autorender's protection-aware delivery — the gh runner, the slug and protection reads and the landing-cure delivery in cisetup, the generated workflow's pull-requests permission and form header, and their witnesses",
+        "issue": "#1012"
       }
     ]
   },
@@ -6217,7 +6235,7 @@
   },
  {
     "component": "core",
-    "bytes": 4367231,
+    "bytes": 4385783,
     "raises": [
       {
         "from": null,
@@ -6392,6 +6410,12 @@
         "to": 4367231,
         "reason": "Issue #1018: the runtime adapter of record, the live session-file source, their proof file, and the MCP classification entry land in this change \u2014 the growth is the build itself",
         "issue": "#1018"
+      },
+      {
+        "from": 4367231,
+        "to": 4385783,
+        "reason": "issue #1012: the autorender's protection-aware delivery — the gh runner, the slug and protection reads and the landing-cure delivery in cisetup, the generated workflow's pull-requests permission and form header, and their witnesses",
+        "issue": "#1012"
       }
     ]
   },

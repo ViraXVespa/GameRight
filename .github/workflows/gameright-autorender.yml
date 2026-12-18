@@ -32,6 +32,14 @@
 # dispatch runs on the ref it is dispatched against.
 # Regenerate (`gameright setup ci --force`) if the
 # default branch is renamed.
+#
+# Delivery form (issue #1012): the commit a run makes
+# lands by direct push where the branch allows it; on
+# the protected default branch the runner pushes it to
+# the standing cure branch (autorender/landing-cure)
+# and makes a landing-cure pull request from it stand,
+# so the fixed point is restored by a merge, never by
+# a push the branch must refuse.
 name: GameRight auto-render
 
 on:
@@ -41,6 +49,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 # Serialize runs: two pushes in quick succession queue instead of
 # racing to push the same branch.

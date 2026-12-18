@@ -66,6 +66,17 @@ class AutoRenderRenderTests(unittest.TestCase):
         trunk = render_autorender_workflow("9.9.9", default_branch="trunk")
         self.assertIn("  push:\n    branches: [trunk]", trunk)
 
+    def test_autorender_carries_the_pr_delivery_form(self):
+        text = render_autorender_workflow("9.9.9")
+        # Issue #1012: the delivery's two forms stand in the
+        # generated file — the pull-requests permission the
+        # landing-cure route runs under, and the header naming
+        # the form and the standing cure branch.
+        self.assertIn("  pull-requests: write", text)
+        self.assertIn("# Delivery form (issue #1012)", text)
+        self.assertIn("autorender/landing-cure", text)
+        self.assertIn("restored by a merge", text)
+
     def test_autorender_header_names_the_code_map_sync(self):
         text = render_autorender_workflow("9.9.9")
         self.assertIn("doc code-map sync", text)
