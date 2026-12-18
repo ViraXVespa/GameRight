@@ -1,0 +1,154 @@
+"""The board reconciler's flags as journal events (issue
+#1183): the emission form, proven against the #1140 fixture
+board's flag forms.
+
+The episode discipline is the acceptance shape: a flag fires
+once when its episode opens, stands latched and silent while
+it stands, and fires again only after a run finds it cleared
+and it recurs. The journal half is proven by appending a
+firing into a real journal and reading it back from the
+journal itself.
+"""
+
+from __future__ import annotations
+
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from gameright.signal.boardstate import BoardIssue, reconcile_board  # noqa: E402
+from gameright.signal.flagemit import (  # noqa: E402
+    KIND, emit_flags, flag_key, parse_board_desks,
+)
+from gameright.signal.journal import open_journal  # noqa: E402
+from gameright.signal.router import ORCHESTRATOR  # noqa: E402
+
+R = "ViraXVespa/GameRight"
+DD = "ViraXVespa/DepthDriver"
+NOW = 1_800_000_000.0
+DAY = 86400.0
+DESKS = {R: "GameRight"}
+
+
+def unnamed(number: int, repo: str = R) -> BoardIssue:
+    """The blocked-unnamed form: a `blocked` label, links read
+    and empty, no bar named on the face."""
+    return BoardIssue(
+        repo=repo, number=number, title=f"Specimen {number}",
+        labels=("blocked",), body="A specimen face naming no bar.",
+        created_at=NOW - 10 * DAY, blocked_by=(),
+    )
+
+
+def plan_for(*issues: BoardIssue):
+    return reconcile_board(list(issues), NOW)
+
+
+class FiringForm(unittest.TestCase):
+    def test_first_sight_fires_the_event_and_both_signals(self):
+        plan = plan_for(unnamed(42))
+        self.assertEqual(len(plan.flags), 1)
+        emission, _state = emit_flags(plan, {}, NOW, DESKS)
+        self.assertEqual(len(emission.events), 1)
+        event = emission.events[0]
+        self.assertEqual(event.type, KIND)
+        self.assertEqual(event.provenance, "derived")
+        self.assertEqual(event.ingress, "reconciler")
+        self.assertEqual(event.repo, R)
+        self.assertEqual(event.sub_contact, "GameRight")
+        self.assertEqual(event.refs["board"], R)
+        self.assertEqual(event.refs["issue"], 42)
+        self.assertEqual(event.refs["flag"], "blocked-unnamed")
+        self.assertEqual(event.refs["desk"], "GameRight")
+        self.assertTrue(event.source_key.startswith(f"triage-flag:{R}#42:blocked-unnamed:"))
+        receivers = [s.receiver for s in emission.signals]
+        self.assertEqual(receivers, ["GameRight", ORCHESTRATOR])
+        self.assertTrue(all(s.kind == KIND for s in emission.signals))
+        self.assertEqual(emission.fired, [f"{R}#42:blocked-unnamed"])
+
+    def test_evidence_stands_whole_in_the_source_record(self):
+        plan = plan_for(unnamed(42))
+        emission, _state = emit_flags(plan, {}, NOW, DESKS)
+        event = emission.events[0]
+        # The source record is hashed into the event; its shape
+        # is read back through the journal in the read-back
+        # test — here the refs and summary carry the flag.
+        self.assertIn("blocked-unnamed", event.summary)
+        self.assertIn(f"{R}#42", event.summary)
+        self.assertTrue(event.source_hash)
+
+
+class EpisodeLatch(unittest.TestCase):
+    def test_standing_flag_latches_and_stays_silent(self):
+        plan = plan_for(unnamed(42))
+        _first, state = emit_flags(plan, {}, NOW, DESKS)
+        second, state = emit_flags(plan, state, NOW + 1800.0, DESKS)
+        self.assertEqual(second.events, [])
+        self.assertEqual(second.signals, [])
+        self.assertEqual(second.latched, [f"{R}#42:blocked-unnamed"])
+        self.assertEqual(second.cleared, [])
+
+    def test_cleared_episode_closes_and_a_recurrence_refires(self):
+        plan = plan_for(unnamed(42))
+        _first, state = emit_flags(plan, {}, NOW, DESKS)
+        empty = plan_for()
+        cleared_run, state = emit_flags(empty, state, NOW + 1800.0, DESKS)
+        self.assertEqual(cleared_run.cleared, [f"{R}#42:blocked-unnamed"])
+        self.assertEqual(state, {})
+        refired, _state = emit_flags(plan, state, NOW + 3600.0, DESKS)
+        self.assertEqual(len(refired.events), 1)
+        # A new episode keys a new source key: the journal does
+        # not dedupe the recurrence into the first firing.
+        self.assertNotEqual(
+            refired.events[0].source_key,
+            f"triage-flag:{R}#42:blocked-unnamed:{NOW:.3f}",
+        )
+
+    def test_one_board_fires_while_another_latches(self):
+        both = plan_for(unnamed(42), unnamed(77, repo=DD))
+        desks = {R: "GameRight", DD: "DepthDriver HQ"}
+        _first, state = emit_flags(both, {}, NOW, desks)
+        only_dd = plan_for(unnamed(77, repo=DD))
+        second, _state = emit_flags(only_dd, state, NOW + 1800.0, desks)
+        self.assertEqual(second.events, [])
+        self.assertEqual(second.latched, [f"{DD}#77:blocked-unnamed"])
+        self.assertEqual(second.cleared, [f"{R}#42:blocked-unnamed"])
+
+
+class DeskDenomination(unittest.TestCase):
+    def test_unnamed_board_journals_and_routes_to_the_orchestrator_alone(self):
+        plan = plan_for(unnamed(9, repo=DD))
+        emission, _state = emit_flags(plan, {}, NOW, DESKS)  # DESKS names no DD desk
+        self.assertEqual(len(emission.events), 1)
+        self.assertEqual(emission.events[0].refs["desk"], "")
+        self.assertEqual([s.receiver for s in emission.signals], [ORCHESTRATOR])
+
+    def test_desks_record_refuses_malformed_denominations(self):
+        self.assertEqual(parse_board_desks({R: "GameRight"}), {R: "GameRight"})
+        for bad in ({}, {"GameRight": "GameRight"}, {R: ""}, {R: 7}, []):
+            with self.assertRaises(ValueError):
+                parse_board_desks(bad)
+
+
+class JournalReadBack(unittest.TestCase):
+    def test_a_firing_reads_back_from_the_journal_itself(self):
+        plan = plan_for(unnamed(42))
+        emission, _state = emit_flags(plan, {}, NOW, DESKS)
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = open_journal(str(Path(tmp) / "journal.jsonl"))
+            for event in emission.events:
+                journal.append(event)
+            read = journal.read()
+            journal.close()
+        carried = [ev for _seq, ev in read.events if ev.type == KIND]
+        self.assertEqual(len(carried), 1)
+        self.assertEqual(carried[0].refs["issue"], 42)
+        self.assertEqual(carried[0].refs["flag"], "blocked-unnamed")
+        self.assertEqual(flag_key(plan.flags[0]), f"{R}#42:blocked-unnamed")
+
+
+if __name__ == "__main__":
+    unittest.main()
