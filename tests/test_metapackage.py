@@ -69,14 +69,14 @@ class MetapackageTests(unittest.TestCase):
                 "PyPI's summary limit is 512",
             )
 
-    def test_every_dist_declares_the_mit_license_spdx_style(self):
+    def test_every_dist_declares_the_apache_license_spdx_style(self):
         pyprojects = [ROOT / "pyproject.toml"] + sorted(
             (ROOT / "packages").glob("*/pyproject.toml")
         )
         for pyproject in pyprojects:
             project = _project(pyproject)
             # PEP 639: the SPDX string form, not the legacy table.
-            self.assertEqual(project["license"], "MIT", str(pyproject))
+            self.assertEqual(project["license"], "Apache-2.0", str(pyproject))
             self.assertEqual(
                 project["license-files"], ["LICENSE"], str(pyproject)
             )

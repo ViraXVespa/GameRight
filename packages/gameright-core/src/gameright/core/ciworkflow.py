@@ -45,15 +45,31 @@ reach the runner cut in half (the failure DepthDriver's issue
 The test suite pins the round-trip, including a step whose
 text cites an issue.
 
-The workflow fires on pull_request, push, and manual dispatch
-(issue #334): a direct push to the default branch would
-otherwise land with no checks at all — the hole the audit
-found in this repo's own hand-written CI. The jobs sort by
-guard: the diff-driven jobs (changelog, prove) need a PR base
-ref, so they run on pull_request only; the plain tree checks
-carry the auto-render workflow's default-branch guard, so a
-default-branch push runs them while a PR-branch push —
-already covered by the pull_request runs — does not pay twice.
+The workflow fires on pull requests, on pushes to the
+default branch, and on manual dispatch — one trigger
+discipline (issue #1010), superseding issue #334's
+job-guard form. The push trigger names the tree's default
+branch, discovered at generation and denominated in the
+generated header, so a push to any other branch draws no
+run at all: a pull request head draws exactly one run
+set, the pull-request one. (Issue #334's form admitted
+every push and let each plain job guard itself by ref, so
+every push to a PR branch drew a second, all-skipped run
+whose skipped check runs stood paired with the
+pull-request run's real ones — the twin clusters a
+name-grouped read could collapse into a false green,
+issue #963's specimen.)
+The pull-request trigger carries no branch filter, by
+design: a stacked pull request — one based on another
+pull request's branch — draws the full run set like any
+other, a designed state the generated header names in the
+open, not an absence. The jobs sort by kind, not by
+guard: the diff-driven jobs (changelog, prove,
+affected-tests) need a PR base ref, so they run on pull
+requests and dispatch; the plain tree checks run on
+every event the trigger admits. A direct push to the
+default branch still lands checked — issue #334's hole
+stays closed — because the push trigger admits it.
 
 The affected-tests job (issues #844, #868) stands with the
 diff-driven jobs on the same terms: its selection reads the
@@ -409,14 +425,14 @@ def _plain_job(
     full_history: bool = False,
     platform: str | None = None,
 ) -> list[str]:
-    # A plain tree check: it runs on pull_request and dispatch
-    # events as before, and — the issue #334 addition — on pushes
-    # to the default branch, under the same guard the auto-render
-    # workflow carries. Pushes to other branches skip: a branch
-    # with a PR is covered by its pull_request runs, and a branch
-    # without one has no default-branch landing to prove. In a
-    # tree that declares its guards, a job whose surface the
-    # registry names takes the gated shape instead (issue #806).
+    # A plain tree check: it runs on every event the trigger
+    # admits — pull requests, pushes to the default branch,
+    # manual dispatch — with no job-level guard (issue #1010:
+    # the trigger alone decides which events draw runs, so no
+    # event-gated duplicate and no all-skipped twin can stand).
+    # In a tree that declares its guards, a job whose surface
+    # the registry names takes the gated shape instead
+    # (issue #806).
     if guard_name(job) in guards:
         return _gated_job(
             job, step_name, command, form,
@@ -425,8 +441,6 @@ def _plain_job(
         )
     lines = [
         f"  {job}:",
-        "    if: github.event_name != 'push' || "
-        "github.ref_name == github.event.repository.default_branch",
         *_job_setup_steps(form, full_history=full_history, platform=platform),
     ]
     # The published form's carry probe (issue #902): a job
@@ -527,23 +541,22 @@ def _gated_job(
 ) -> list[str]:
     """A plain job under the tree's guard gate (issue #806).
 
-    The job keeps the plain job's event guard — the trigger
-    admits every push, and which pushes run jobs is the
-    jobs' own business — and inside it the gate decides:
-    the checkout stands at depth 2 for the gate's diff, the
-    gate step reads the guard tool's verdict, the
-    not-touched step reports the skip, and every later step
-    (the setup prefix, the check) carries the gate's
-    condition. A job whose check reads the board through
-    `gh` (``board_read``) also carries issues: read and
-    hands its verdict and check steps the run's token.
+    The job carries no event guard (issue #1010: the
+    trigger admits only pull requests, default-branch
+    pushes and dispatch, and every admitted event stands
+    the job up); inside it the gate decides: the checkout
+    stands at depth 2 for the gate's diff, the gate step
+    reads the guard tool's verdict, the not-touched step
+    reports the skip, and every later step (the setup
+    prefix, the check) carries the gate's condition. A job
+    whose check reads the board through `gh` (``board_read``)
+    also carries issues: read and hands its verdict and
+    check steps the run's token.
     """
     guard = guard_name(job)
     display = step_name.removeprefix("Check the ").removeprefix("Check ")
     lines = [
         f"  {job}:",
-        "    if: github.event_name != 'push' || "
-        "github.ref_name == github.event.repository.default_branch",
         *_runner_lines(platform),
     ]
     if board_read:
@@ -625,12 +638,74 @@ def _gated_job(
     return lines
 
 
-def _fetch_base_step(with_tags: bool) -> list[str]:
+def _merge_base_loop(ref: str, spec_var: str) -> list[str]:
+    # The deepen loop (issue #337): deepen the ref's fetch
+    # and the head together, doubling, until the merge base
+    # between the ref and HEAD is present and unchanged —
+    # the loop, not a number, is the guarantee. `ref` is the
+    # shell word naming the ref ($base for the PR's base
+    # branch, a literal origin/<branch> for an extra branch
+    # the fetch carries); `spec_var` names the shell variable
+    # holding its refspec.
+    return [
+        "depth=32",
+        'prev=""',
+        "while true; do",
+        f'  mb="$(git merge-base "{ref}" HEAD || true)"',
+        '  if [ -n "$mb" ] && [ "$mb" = "$prev" ]; then',
+        "    break",
+        "  fi",
+        '  if [ -z "$mb" ] && [ "$(git rev-parse --is-shallow-repository)" != "true" ]; then',
+        f'    echo "No merge base between {ref} and HEAD even with full history." >&2',
+        "    exit 1",
+        "  fi",
+        '  prev="$mb"',
+        '  if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then',
+        "    depth=$((depth * 2))",
+        f'    git fetch --no-tags --deepen=$depth origin "${spec_var}"',
+        '    git fetch --no-tags --deepen=$depth origin "+$HEAD_REF:refs/remotes/origin/pr-head"',
+        "  fi",
+        "done",
+        f'echo "merge-base {ref}...HEAD = $prev"',
+    ]
+
+
+def _named_ref_branches(*refs: str | None) -> list[str]:
+    """The branches a job's own ref arguments name, in
+    argument order, deduplicated: a ref of the form
+    origin/<branch> names a branch the job's fetch must
+    carry alongside the base branch (issue #977). A ref of
+    any other form names nothing a branch refspec can
+    carry, and stands as it is."""
+    branches: list[str] = []
+    for ref in refs:
+        if ref and ref.startswith("origin/"):
+            branch = ref[len("origin/"):]
+            if branch and branch not in branches:
+                branches.append(branch)
+    return branches
+
+
+def _fetch_base_step(
+    with_tags: bool, extra_branches: tuple[str, ...] = ()
+) -> list[str]:
     # The diff-driven jobs' fetch (issue #337): the checkout is
     # shallow, so the step fetches the PR base branch at depth
     # 32 and deepens both sides, doubling, until the merge base
     # is present and unchanged — the loop, not a number, is the
     # guarantee. The changelog job also fetches the v* tags.
+    #
+    # The extra branches (issue #977): a job whose own command
+    # names a further ref — the prove job's --change-base
+    # origin/main is the standing case — fetches that branch
+    # the same way, under its own deepen loop, so the ref the
+    # command names resolves on every PR the job runs on.
+    # Before this cure the fetch honoured only the base
+    # branch, so on a stacked PR (a base that is not main)
+    # origin/main was never fetched and the prove job failed
+    # on the missing ref, not on the change it judged. The
+    # extra fetch stands down when the PR's base is that
+    # branch: the base fetch already carries it.
     script = [
         'base="origin/$BASE_BRANCH"',
         'spec="+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"',
@@ -640,27 +715,16 @@ def _fetch_base_step(with_tags: bool) -> list[str]:
         script.append(
             'git fetch --no-tags --depth=1 origin "+refs/tags/v*:refs/tags/v*"'
         )
-    script += [
-        "depth=32",
-        'prev=""',
-        "while true; do",
-        '  mb="$(git merge-base "$base" HEAD || true)"',
-        '  if [ -n "$mb" ] && [ "$mb" = "$prev" ]; then',
-        "    break",
-        "  fi",
-        '  if [ -z "$mb" ] && [ "$(git rev-parse --is-shallow-repository)" != "true" ]; then',
-        '    echo "No merge base between $base and HEAD even with full history." >&2',
-        "    exit 1",
-        "  fi",
-        '  prev="$mb"',
-        '  if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then',
-        "    depth=$((depth * 2))",
-        '    git fetch --no-tags --deepen=$depth origin "$spec"',
-        '    git fetch --no-tags --deepen=$depth origin "+$HEAD_REF:refs/remotes/origin/pr-head"',
-        "  fi",
-        "done",
-        'echo "merge-base $base...HEAD = $prev"',
-    ]
+    script += _merge_base_loop("$base", "spec")
+    for branch in extra_branches:
+        ref = f"origin/{branch}"
+        script += [
+            f'if [ "$base" != "{ref}" ]; then',
+            f'  cspec="+refs/heads/{branch}:refs/remotes/origin/{branch}"',
+            '  git fetch --no-tags --depth=32 origin "$cspec"',
+            *("  " + line for line in _merge_base_loop(ref, "cspec")),
+            "fi",
+        ]
     return [
         "      - name: Fetch the base ref for the diff",
         "        env:",
@@ -781,12 +845,24 @@ def _prove_job(
         + (f" --baseline-base {baseline_base}" if baseline_base else "")
         + (f" --change-base {change_base}" if change_base else "")
     )
+    # The fetch carries the branches the prove command's own
+    # ref arguments name (issue #977): the change base, and
+    # the baseline base where one stands, are read by the
+    # run, so the fetch makes them present beside the base
+    # branch — on a stacked PR the base fetch alone leaves
+    # them unfetched and the run fails on the missing ref.
+    fetch = _fetch_base_step(
+        with_tags=False,
+        extra_branches=tuple(
+            _named_ref_branches(change_base, baseline_base)
+        ),
+    )
     if isinstance(form, HomeForm):
         return [
             "  prove:",
             "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
             *_job_setup_steps(form, platform=platform),
-            *_fetch_base_step(with_tags=False),
+            *fetch,
             "      - name: Prove the change set under the tree's ruleset",
             "        env:",
             "          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}",
@@ -796,7 +872,7 @@ def _prove_job(
         "  prove:",
         "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
         *_job_setup_steps(platform=platform),
-        *_fetch_base_step(with_tags=False),
+        *fetch,
         "      - name: Prove the change set under the tree's ruleset",
         "        id: published_prove",
         "        continue-on-error: true",
@@ -1283,6 +1359,7 @@ def render_workflow(
     change_bases: dict[str, str] | None = None,
     provisioning: Provisioning | None = None,
     platform: str | None = None,
+    default_branch: str = "main",
 ) -> str:
     """The workflow text for a surface set, as `version` generates it.
 
@@ -1301,7 +1378,11 @@ def render_workflow(
     (issue #946), handed in the same way: every job's runner
     denomination follows it, and a tree recording none
     generates the Linux form it generated before the fact
-    existed.
+    existed. The default branch is the caller's discovery
+    for the tree (issue #1010, cisetup's
+    ``discover_default_branch``), handed in the same way:
+    the push trigger names it, and a caller handing none in
+    generates the standing ``main`` form.
     """
     gated = gated_surfaces(surfaces, guards, form)
     unwired = unwired_surfaces(surfaces, form)
@@ -1318,16 +1399,29 @@ def render_workflow(
     if gated:
         lines += GUARDED_HEADER
     lines += [
+        "#",
+        "# Trigger discipline (issue #1010): the pull_request",
+        "# trigger names no branch filter, so a stacked pull",
+        "# request (one based on another pull request's branch)",
+        "# draws the full run set by design; the push trigger",
+        f"# names this tree's default branch ({default_branch}),",
+        "# discovered when this file was generated, so a push",
+        "# to any other branch draws no run here and a pull",
+        "# request head draws exactly one run set. Regenerate",
+        "# (`gameright setup ci --force`) if the default branch",
+        "# is renamed.",
         "name: GameRight checks",
         "",
-        # The push trigger is bare, like the auto-render
-        # workflow's: which pushes run which jobs is the jobs'
-        # own guards' business (the module docstring tells why),
-        # not the trigger's — the trigger cannot name the default
-        # branch without presuming it is called "main".
+        # One trigger discipline (issue #1010): the trigger
+        # alone decides which events draw runs — pull
+        # requests unfiltered, push filtered to the default
+        # branch the caller discovered — and no job carries
+        # an event guard, so no admitted event manufactures
+        # a duplicate or an all-skipped twin run.
         "on:",
         "  pull_request:",
         "  push:",
+        f"    branches: [{default_branch}]",
         "  workflow_dispatch:",
         "",
     ]
