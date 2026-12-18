@@ -601,7 +601,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 123338,
+    "bytes": 125966,
     "raises": [
       {
         "from": 35011,
@@ -992,6 +992,12 @@
         "to": 123338,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 123338,
+        "to": 125966,
+        "reason": "issue #1044: the sweep family's expectation checks, recomposed on the tree merged with current main (the #1042 and #1043 landings composed in): the sweepcheck core and sweepverify handlers, their command definitions and MCP classification, the specimen suite, and the docs/sweep.md section",
+        "issue": "#1044"
       }
     ]
   },
@@ -1201,7 +1207,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 41376,
+    "bytes": 41584,
     "raises": [
       {
         "from": 31698,
@@ -1544,6 +1550,12 @@
         "to": 41376,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 41376,
+        "to": 41584,
+        "reason": "issue #1044: the sweep family's expectation checks, recomposed on the tree merged with current main (the #1042 and #1043 landings composed in): the sweepcheck core and sweepverify handlers, their command definitions and MCP classification, the specimen suite, and the docs/sweep.md section",
+        "issue": "#1044"
       }
     ]
   },
@@ -4474,6 +4486,18 @@
     "bytes": 14553
   },
  {
+    "path": "packages/gameright-core/tests/test_sweepcheck.py",
+    "bytes": 10617,
+    "raises": [
+      {
+        "from": null,
+        "to": 10617,
+        "reason": "issue #1044: the sweep family's expectation checks, recomposed on the tree merged with current main (the #1042 and #1043 landings composed in): the sweepcheck core and sweepverify handlers, their command definitions and MCP classification, the specimen suite, and the docs/sweep.md section",
+        "issue": "#1044"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/tests/test_sweepretire.py",
     "bytes": 14970,
     "raises": [
@@ -6679,7 +6703,7 @@
   },
  {
     "component": "core",
-    "bytes": 4705205,
+    "bytes": 4733000,
     "raises": [
       {
         "from": null,
@@ -6926,6 +6950,12 @@
         "to": 4705205,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 4705205,
+        "to": 4733000,
+        "reason": "issue #1044: the sweep family's expectation checks, recomposed on the tree merged with current main (the #1042 and #1043 landings composed in): the sweepcheck core and sweepverify handlers, their command definitions and MCP classification, the specimen suite, and the docs/sweep.md section",
+        "issue": "#1044"
       }
     ]
   },
