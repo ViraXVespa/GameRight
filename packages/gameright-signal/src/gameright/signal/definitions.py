@@ -116,6 +116,18 @@ def register(registry: Registry) -> None:
         ),
     ))
     registry.register(_cmd(
+        "staffing",
+        "The pool-staffing signal (issue #1056): one evaluation — fire when a pool's open worker set stands below its standing order with buildable work unstaffed.",
+        "staffing_cmd",
+        args=(
+            Arg("deployment", help="Deployment directory (reads its journal, inbox, and staffing_pools)."),
+            Arg("journal", help="Journal path (without --deployment)."),
+            Arg("pools", help="Pools record file (JSON); default: the deployment's staffing_pools."),
+            Arg("state", help="Episode state file (default: staffing-state.json beside the deployment or journal)."),
+            Arg("inbox", help="Signal inbox JSONL (default: the deployment's)."),
+        ),
+    ))
+    registry.register(_cmd(
         "handover",
         "Generate a seat's handover brief from the records alone.",
         "handover_cmd",

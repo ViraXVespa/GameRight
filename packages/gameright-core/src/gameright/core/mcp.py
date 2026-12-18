@@ -421,8 +421,10 @@ ACCESS: dict[str, object] = {
     # journal and write nothing; setup lays down a deployment,
     # publish appends to a journal (or posts to an endpoint),
     # emit appends one record to an emissions file,
-    # serve executes the intake server, and token writes when
-    # it issues or revokes — list only reads.
+    # serve executes the intake server, staffing persists its
+    # episode state on every evaluation and appends its firing
+    # to the journal, and token writes when it issues or
+    # revokes — list only reads.
     "signal about": "read",
     "signal census": "read",
     "signal handover": "read",
@@ -430,6 +432,7 @@ ACCESS: dict[str, object] = {
     "signal tail": "read",
     "signal emit": "write",
     "signal publish": "write",
+    "signal staffing": "write",
     "signal serve": "write",
     "signal setup": "write",
     "signal token": lambda a: _value(a, "action") in ("issue", "revoke"),

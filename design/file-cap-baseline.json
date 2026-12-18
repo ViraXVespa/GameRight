@@ -1135,7 +1135,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 39643,
+    "bytes": 39782,
     "raises": [
       {
         "from": 31698,
@@ -1433,8 +1433,14 @@
       },
       {
         "from": 39563,
-        "to": 39643,
-        "reason": "Issue #1018: the MCP classification table names the new signal emit command as a write \u2014 core's component total grows by that entry",
+        "to": 39702,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+        "issue": "#1056"
+      },
+      {
+        "from": 39702,
+        "to": 39782,
+        "reason": "Issue #1018: the runtime adapter of record, the live session-file source, their proof file, and the MCP classification entry land in this change \u2014 the growth is the build itself",
         "issue": "#1018"
       }
     ]
@@ -5922,6 +5928,24 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/commands.py",
+    "bytes": 14165,
+    "raises": [
+      {
+        "from": null,
+        "to": 13866,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+        "issue": "#1056"
+      },
+      {
+        "from": 13866,
+        "to": 14165,
+        "reason": "Issue #1018: the runtime adapter of record, the live session-file source, their proof file, and the MCP classification entry land in this change \u2014 the growth is the build itself",
+        "issue": "#1018"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/src/gameright/signal/conventions.py",
     "bytes": 10455,
     "raises": [
@@ -6013,7 +6037,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/router.py",
-    "bytes": 40588,
+    "bytes": 40621,
     "raises": [
       {
         "from": null,
@@ -6026,6 +6050,12 @@
         "to": 40588,
         "reason": "The naming cure lands on main (GR #957, the sweep on GR #951): the router's principal_logins configuration replaces the person-named author_logins beside main's flag_receiver \u2014 the cure's own lines in the one router class.",
         "issue": "#957"
+      },
+      {
+        "from": 40588,
+        "to": 40621,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+        "issue": "#1056"
       }
     ]
   },
@@ -6050,6 +6080,18 @@
         "to": 16730,
         "reason": "Issue #1018: the runtime adapter of record, the live session-file source, and the adapter's proof file land as their own modules \u2014 the growth is the build itself, as the queue and GitHub adapters of record stand in this baseline",
         "issue": "#1018"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/staffing.py",
+    "bytes": 14762,
+    "raises": [
+      {
+        "from": null,
+        "to": 14762,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+        "issue": "#1056"
       }
     ]
   },
@@ -6162,8 +6204,20 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/tests/test_staffing.py",
+    "bytes": 12212,
+    "raises": [
+      {
+        "from": null,
+        "to": 12212,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+        "issue": "#1056"
+      }
+    ]
+  },
+ {
     "component": "core",
-    "bytes": 4367092,
+    "bytes": 4367231,
     "raises": [
       {
         "from": null,
@@ -6329,7 +6383,13 @@
       },
       {
         "from": 4367012,
-        "to": 4367092,
+        "to": 4367151,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+        "issue": "#1056"
+      },
+      {
+        "from": 4367151,
+        "to": 4367231,
         "reason": "Issue #1018: the runtime adapter of record, the live session-file source, their proof file, and the MCP classification entry land in this change \u2014 the growth is the build itself",
         "issue": "#1018"
       }
@@ -6583,7 +6643,7 @@
   },
  {
     "component": "signal",
-    "bytes": 518467,
+    "bytes": 551912,
     "raises": [
       {
         "from": null,
@@ -6629,7 +6689,13 @@
       },
       {
         "from": 450123,
-        "to": 518467,
+        "to": 483568,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+        "issue": "#1056"
+      },
+      {
+        "from": 483568,
+        "to": 551912,
         "reason": "Issue #1018: the runtime adapter of record, the live session-file source, and the adapter's proof file land as their own modules \u2014 the growth is the build itself, as the queue and GitHub adapters of record stand in this baseline",
         "issue": "#1018"
       }

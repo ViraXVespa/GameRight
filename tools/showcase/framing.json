@@ -482,6 +482,9 @@
     "signal setup": {
       "produces": "A signaling deployment stood up from the package's own routes: the journal, the token file (hashes only), the inbox and the deployment config, the first publish tokens shown once, and the stand-up proved against itself — or, with no directory named, the steps."
     },
+    "signal staffing": {
+      "produces": "The pool-staffing signal's one evaluation: each declared pool's open worker set folded from the journal against its standing order and its boards' buildable heads \u2014 firing once per episode, to the owning desk and the orchestrator, naming the heads standing unstaffed."
+    },
     "signal tail": {
       "produces": "The journal read in order: each event's type, summary, provenance and ingress, dead letters named, and the hash chain's verdict over the whole journal."
     },

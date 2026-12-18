@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 173 commands · sha256: 00b793bbc662c55009efcb9cf2a1e71792b46100b8671261a22dabb45e2f0956
+Producer: gameright 0.3.4 · registry: 174 commands · sha256: f74371d1af85e5e81e0bc2cac18bd20a2a132c7365b87c436f639b268070eee5
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2091,6 +2091,18 @@ Arguments:
 - `--host` (option, str) — Endpoint host (default 127.0.0.1).
 - `--tz` (option, str) — The deployment's display timezone, an IANA name (default: UTC; signal times render in it).
 - `--flag-receiver` (option, str) — The receiver flag signals route to — the deployment's flag-owning desk (default: flag-desk).
+
+### `gameright signal staffing`
+
+The pool-staffing signal (issue #1056): one evaluation — fire when a pool's open worker set stands below its standing order with buildable work unstaffed.
+
+Arguments:
+
+- `--deployment` (option, str) — Deployment directory (reads its journal, inbox, and staffing_pools).
+- `--journal` (option, str) — Journal path (without --deployment).
+- `--pools` (option, str) — Pools record file (JSON); default: the deployment's staffing_pools.
+- `--state` (option, str) — Episode state file (default: staffing-state.json beside the deployment or journal).
+- `--inbox` (option, str) — Signal inbox JSONL (default: the deployment's).
 
 ### `gameright signal tail`
 
