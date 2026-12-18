@@ -402,7 +402,7 @@
       {
         "from": 33604,
         "to": 33745,
-        "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text.",
+        "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text. Re-banked on the composed tree after the #1181 and #1207-figures landings.",
         "issue": "#1192"
       }
     ]
@@ -905,7 +905,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 32751,
+    "bytes": 33694,
     "raises": [
       {
         "from": null,
@@ -966,6 +966,12 @@
         "to": 32751,
         "reason": "docs/signal.md gains the triage-flag emission denomination (issue #1183); the guides component total moves with it",
         "issue": "#1183"
+      },
+      {
+        "from": 32751,
+        "to": 33694,
+        "reason": "the guides grow by the grouping axis's denomination in docs/signal.md: the reconciler's grouping flag forms and their place in the triggers census",
+        "issue": "#1181"
       }
     ]
   },
@@ -1493,7 +1499,7 @@
   },
  {
     "component": "guides",
-    "bytes": 723038,
+    "bytes": 723981,
     "raises": [
       {
         "from": null,
@@ -1809,8 +1815,14 @@
       },
       {
         "from": 722573,
-        "to": 723038,
-        "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text.",
+        "to": 723516,
+        "reason": "the guides grow by the grouping axis's denomination in docs/signal.md: the reconciler's grouping flag forms and their place in the triggers census",
+        "issue": "#1181"
+      },
+      {
+        "from": 723516,
+        "to": 723981,
+        "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text. Re-banked on the composed tree after the #1181 and #1207-figures landings.",
         "issue": "#1192"
       }
     ]
@@ -1834,7 +1846,7 @@
       {
         "from": 108872,
         "to": 109002,
-        "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text.",
+        "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text. Re-banked on the composed tree after the #1181 and #1207-figures landings.",
         "issue": "#1192"
       }
     ]

@@ -100,6 +100,7 @@ class GhGitHubSource:
                     comments=tuple(comments_by_issue.get(int(raw["number"]), [])),
                     created_at=_ts(raw.get("created_at")), updated_at=_ts(raw.get("updated_at")),
                     closed_at=_ts(raw.get("closed_at")) if raw.get("closed_at") else None,
+                    milestone=(raw.get("milestone") or {}).get("title", "") or "",
                 )
             )
         prs: list[PRRecord] = []
@@ -146,6 +147,26 @@ class GhBoardActs:
             (int(row["number"]), str(row.get("state", "open")).lower())
             for row in rows if isinstance(row, dict)
         )
+
+    def parent(self, repo: str, number: int) -> tuple[int, ...]:
+        """The sub-issues parent read (the reconciler's
+        grouping axis, #1181): a one-tuple carrying the
+        parent's number, or an empty tuple when the read
+        stands and no parent stands — the endpoint's 404 is
+        that read's own form for a parentless issue. Any
+        other failure raises; the reconciler's reader turns
+        it into an unread reading for that one issue."""
+        proc = subprocess.run(
+            ["gh", "api", f"repos/{repo}/issues/{number}/parent"],
+            capture_output=True, text=True,
+        )
+        if proc.returncode != 0:
+            if "404" in proc.stderr or "No parent issue found" in proc.stderr:
+                return ()
+            raise RuntimeError(
+                f"the parent read for {repo}#{number} failed: {proc.stderr.strip()}")
+        row = json.loads(proc.stdout)
+        return (int(row["number"]),)
 
     def remove_label(self, repo: str, number: int, label: str) -> None:
         subprocess.run(
