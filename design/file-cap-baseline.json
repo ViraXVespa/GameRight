@@ -1189,7 +1189,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 66341,
+    "bytes": 66349,
     "raises": [
       {
         "from": 10995,
@@ -1338,8 +1338,14 @@
       {
         "from": 64847,
         "to": 66341,
-        "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
         "issue": "#1010"
+      },
+      {
+        "from": 66341,
+        "to": 66349,
+        "reason": "Issue #1092: the prove fallback's venv invocation is stated per platform (venv_program_dir beside the runner denomination), with the Windows-form pins in the setup suites",
+        "issue": "#1092"
       }
     ]
   },
@@ -2275,7 +2281,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/platformfact.py",
-    "bytes": 13429,
+    "bytes": 14829,
     "raises": [
       {
         "from": null,
@@ -2294,6 +2300,12 @@
         "to": 13429,
         "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
         "issue": "#1093"
+      },
+      {
+        "from": 13429,
+        "to": 14829,
+        "reason": "Issue #1092: the prove fallback's venv invocation is stated per platform (venv_program_dir beside the runner denomination), with the Windows-form pins in the setup suites",
+        "issue": "#1092"
       }
     ]
   },
@@ -3597,7 +3609,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 54982,
+    "bytes": 56004,
     "raises": [
       {
         "from": 34002,
@@ -3656,8 +3668,14 @@
       {
         "from": 52208,
         "to": 54982,
-        "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
         "issue": "#1010"
+      },
+      {
+        "from": 54982,
+        "to": 56004,
+        "reason": "Issue #1092: the prove fallback's venv invocation is stated per platform (venv_program_dir beside the runner denomination), with the Windows-form pins in the setup suites",
+        "issue": "#1092"
       }
     ]
   },
@@ -4317,7 +4335,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_platformfact.py",
-    "bytes": 11720,
+    "bytes": 12685,
     "raises": [
       {
         "from": null,
@@ -4330,6 +4348,12 @@
         "to": 11720,
         "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
         "issue": "#1093"
+      },
+      {
+        "from": 11720,
+        "to": 12685,
+        "reason": "Issue #1092: the prove fallback's venv invocation is stated per platform (venv_program_dir beside the runner denomination), with the Windows-form pins in the setup suites",
+        "issue": "#1092"
       }
     ]
   },
@@ -7129,7 +7153,7 @@
   },
  {
     "component": "core",
-    "bytes": 4392445,
+    "bytes": 4446165,
     "raises": [
       {
         "from": null,
@@ -7316,6 +7340,12 @@
         "to": 4392445,
         "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
         "issue": "#1093"
+      },
+      {
+        "from": 4392445,
+        "to": 4446165,
+        "reason": "Issue #1092: the prove fallback's venv invocation is stated per platform (venv_program_dir beside the runner denomination), with the Windows-form pins in the setup suites",
+        "issue": "#1092"
       }
     ]
   },
