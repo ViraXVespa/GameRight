@@ -20,7 +20,7 @@ an export. These tests pin the promises the page now makes:
   the page folds;
 - the fold is in the page: desks by their stated colours,
   workers in shades of their desk's colour, the depth levels
-  (Orchestrator / +Desks / +Workers), the monitors, the Author's
+  (Orchestrator / +Desks / +Workers), the Author's
   empty state, waiting as its own section apart from moving,
   live resolution from GitHub at render with its source named,
   and times computed in the Author's timezone;
@@ -78,20 +78,16 @@ an export. These tests pin the promises the page now makes:
   character, which the fit thins past its band like the
   other prose-like detail; the flyout names the phase and
   the kind of read it is;
-- the current-work view and the movement figures stand on
-  the page (#1081, the Author's direction: "There's no way
-  to view what's currently being worked on... issues per
-  hour/prs per hour. Things like that."): a panel with the
+- the current-work view stands on the page (#1081, the
+  Author's direction: "There's no way to view what's
+  currently being worked on..."): a panel with the
   panels, first among them, listing each open worker's
   work in its plain line — the worker's own viewer line,
   else the reference its record carries, else the face's
   plain fallback — each entry naming its desk and phase,
-  the open set only; and the movement figures in the
-  bottom strip, rates the journal states from its own
-  events over a stated window (the last hour, or the
-  last day for the whole row when the hour holds no
-  counted movement), every figure labelled with its
-  window, and an empty journal stating no figures;
+  the open set only. The movement figures of the same
+  direction stand as a tile row in the tiles' subpanel
+  (the page batch, #1165/#1167, below);
 - the door/job groupings stand on the page (#1162, the
   step #1080's landing record denominated once the supply
   #1157 stood): a desk's workers banded by their standing
@@ -114,6 +110,16 @@ an export. These tests pin the promises the page now makes:
   the horizontal fan and, before it, the spine's single
   column (her original complaint was never the vertical
   stacking; it was every worker in one column);
+- within a column, each band's group of workers arranges
+  by her stacking law (#1177, her rendering of
+  2026-12-18): the drawing's rows for the group's count
+  — balanced rows at the drawn widths, the taper at 10
+  and the taper doubled at its last row at 11 — each row
+  centered on the column's axis, the workers filling the
+  drawn positions in reading order in their standing
+  order; the composition (door, then phase, slots
+  within) governs membership and order, the law governs
+  arrangement, and neither overrides the other;
 - a worker carries its associated PRs and their CI (her
   direction, 2026-12-17): the PRs the journal's GitHub
   movement ties to the worker's work in hand, each with its
@@ -151,11 +157,34 @@ an export. These tests pin the promises the page now makes:
   header, then the moves — the signals themselves, in
   words — then the tree, then Waiting above Landed in the
   last hour (what is not moving outranks the hour's proof
-  index), and the monitors stand as colour-differentiated
-  widgets in a strip along the bottom with the legend's
-  chips riding with it; the freshness lines compress to
-  one quiet line, and the stated form prose stands on the
-  issue and the plan rather than the page;
+  index), and the bottom panel along the bottom; the
+  freshness lines compress to one quiet line, and the
+  stated form prose stands on the issue and the plan
+  rather than the page;
+- the bottom panel carries only what the spec names
+  (the page batch, 2026-12-18 — her findings: "There
+  shouldn't be any tiles", #1165, corrected the same day
+  to "The tiles should live in an expandable subpanel
+  control at the bottom of the screen"; "the bottom
+  pannel has 19 UI items, none of which are where they
+  belong", #1167; "a visible livestream button... other
+  people can turn on livestream mode instead of just me",
+  #1168): no tile row stands on the page's standing
+  surface — both rows, the monitors row and the movement
+  figures' row, live in the tiles' subpanel, collapsed
+  in the page as generated — and the dock holds the
+  subpanel, the legend's colour chips, and one control
+  bar: the depth bar, the Animations toggle, and the
+  subpanel's own control, each where the spec puts it.
+  The Waiting section, which stood hidden behind its
+  tile, stands in the page's order when it holds items
+  and stands absent when it holds none, as its sibling
+  sections do, and its tile counts it, never gates it.
+  Livestream mode is set by her route alone — the
+  `livestream` query parameter on the page's own URL —
+  and no control on the page turns it on or off; the
+  mode's display discipline (live only, never
+  retro-shown) stands as #1082 denominated it;
 - the tree's hierarchy is d3-hierarchy's, vendored and pinned
   in-tree and inlined by the generator (no CDN); the places
   are the page's own — the library's spread deals the
@@ -368,33 +397,49 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("+ Desks", page)
         self.assertIn("+ Workers", page)
 
-    def test_page_carries_the_monitors_and_the_empty_state(self):
-        # The monitors stand as widgets in the strip along the
-        # bottom (the Author's writeup's form, #951): Desks,
-        # Workers, Moving, Waiting, Viewers, and the GPU state.
+    def test_the_tiles_live_in_the_subpanel(self):
+        # Her finding (#1165, 2026-12-18: "There shouldn't
+        # be any tiles"), corrected by the Author the same
+        # day: "It's not entirely accurate to say they
+        # should be removed. The tiles should live in an
+        # expandable subpanel control at the bottom of the
+        # screen." Both tile rows — the monitors row (Desks
+        # / Workers / Moving / Waiting / Viewers / GPU) and
+        # the movement figures' row — stand housed in the
+        # subpanel whole, and the subpanel stands collapsed
+        # in the page as generated: no tile row stands on
+        # the page's standing surface, and the counts stand
+        # behind the subpanel's control, expanded by the
+        # reader's act. The empty state stands as ever.
         page = self._page()
-        self.assertIn('id="strip"', page)
-        self.assertIn('widget("Desks", standingDesks', page)
-        self.assertIn('widget("Waiting", waitingCount', page)
-        self.assertIn('widget("GPU", gpuWord', page)
+        dock = page.split('<div class="stripdock">', 1)[1].split(
+            "<script>", 1)[0]
+        self.assertIn('<div id="tilepanel" hidden>', dock)
+        panel = dock.split('<div id="tilepanel" hidden>', 1)[1].split(
+            '<div class="legend"', 1)[0]
+        self.assertIn('id="strip"', panel)
+        self.assertIn('id="figstrip"', panel)
+        self.assertIn("function widget(", page)
+        self.assertIn(".widget {", page)
         self.assertIn("No one&rsquo;s here!", page)
         self.assertIn("Connect your", page)
 
-    def test_page_carries_the_viewers_widget_from_the_envelope(self):
-        # The viewer count (#951): the page renders a Viewers
-        # widget from the envelope's viewers field — the
-        # endpoint's count of pollers inside the last minute —
-        # and only when the field stands, so an endpoint that
-        # does not state it shows no fabricated audience.
+    def test_the_viewers_tile_stands_in_the_subpanel(self):
+        # The viewer count (#951) stands in the envelope
+        # the endpoint serves — the count of pollers inside
+        # the last minute — and the page renders it as a
+        # Viewers tile in the monitors row, inside the
+        # subpanel (#1165's corrected form): rendered only
+        # when the endpoint states it, so a page reading an
+        # older envelope shows no fabricated audience.
         page = self._page()
-        self.assertIn("feed.viewers", page)
-        self.assertIn('widget("Viewers", feed.viewers', page)
         self.assertIn('typeof feed.viewers === "number"', page)
+        self.assertIn('widget("Viewers", feed.viewers', page)
 
     def test_page_folds_and_states_the_fold(self):
         page = self._page()
         self.assertIn("workerCurrent", page)
-        self.assertIn("seats with work in hand", page)
+        self.assertIn("open set only", page)
         self.assertIn("elapsed unknown", page)
 
     def test_page_reads_the_envelopes_refs_dict(self):
@@ -715,10 +760,10 @@ class SignalingPageTests(unittest.TestCase):
         # signals themselves, in words; then the tree; then
         # the panels in the page's tense order — the
         # current-work view first (the present), then
-        # Waiting above Landed in the last hour; the strip
-        # along the bottom. The title stack is one small
-        # line, and the stated form prose stands on the
-        # issue and the plan, not on the page.
+        # Waiting above Landed in the last hour; the bottom
+        # panel along the bottom. The title stack is one
+        # small line, and the stated form prose stands on
+        # the issue and the plan, not on the page.
         page = self._page()
         self.assertIn('class="titleline"', page)
         self.assertNotIn("<h1>", page)
@@ -737,19 +782,25 @@ class SignalingPageTests(unittest.TestCase):
         self.assertLess(page.index('id="waiting-wrap"'),
                         page.index('id="landed-wrap"'))
         self.assertLess(page.index('id="landed-wrap"'),
-                        page.index('id="strip"'))
+                        page.index('class="stripdock"'))
         self.assertIn("Latest, in plain words", page)
 
     def test_the_controls_stand_in_the_bottom_strip(self):
-        # The door/job step (#1080): the controls are the
-        # bottom strip's chrome. The Author's spec — everything
+        # The door/job step (#1080) put the controls in the
+        # bottom strip's dock; the re-derivation (#1167)
+        # made them the dock's whole standing content, with
+        # the legend's chips. The Author's spec — everything
         # on the page except the main panel fits inside the
-        # bottom UI controls — and the re-derived order (#951)
-        # stated the depth buttons and the animations
-        # toggle as that strip's chrome, their move riding
-        # this step. They stand in the dock under the monitors;
-        # the header keeps the title and the feed line only.
-        # Nothing the controls do changes — only their place.
+        # bottom UI controls — and the re-derived order
+        # (#951) stated the depth buttons and the animations
+        # toggle as that strip's chrome. The header keeps
+        # the title and the feed line only; the dock carries
+        # the tiles' subpanel (collapsed), the legend, then
+        # the one control bar — the depth bar, the Animations
+        # toggle, and the subpanel's own control — and no
+        # livestream control stands in it (#1165, #1167,
+        # #1168). Nothing the controls do changes — only
+        # their company.
         page = self._page()
         head = page.split('<header class="sig-head">', 1)[1].split(
             "</header>", 1)[0]
@@ -760,12 +811,21 @@ class SignalingPageTests(unittest.TestCase):
         self.assertNotIn('id="animtoggle"', head)
         dock = page.split('<div class="stripdock">', 1)[1].split(
             "<script>", 1)[0]
-        self.assertIn('id="strip"', dock)
+        self.assertIn('id="tilepanel"', dock)
+        self.assertIn('class="legend"', dock)
         self.assertIn('class="controlbar"', dock)
-        self.assertLess(dock.index('id="strip"'),
+        self.assertLess(dock.index('id="tilepanel"'),
+                        dock.index('class="legend"'))
+        self.assertLess(dock.index('class="legend"'),
                         dock.index('class="controlbar"'))
         self.assertIn('class="depthbar"', dock)
         self.assertIn('id="animtoggle"', dock)
+        self.assertIn('id="monitorstoggle"', dock)
+        self.assertIn(
+            '<button type="button" id="monitorstoggle" '
+            'class="animbtn" aria-pressed="false">'
+            'Monitors: off</button>', dock)
+        self.assertNotIn('id="livetoggle"', dock)
 
     def test_the_layout_library_stands_and_the_tree_fits(self):
         # The layout is d3-hierarchy's tidy tree (#951):
@@ -822,10 +882,24 @@ class SignalingPageTests(unittest.TestCase):
         self.assertNotIn("its emission", page)
         self.assertNotIn("label: w.name", page)
 
-    def test_the_waiting_list_opens_from_its_widget(self):
+    def test_the_waiting_list_stands_in_the_pages_order(self):
+        # The Waiting section stood hidden behind its tile
+        # until the batch — the list opened only from the
+        # Waiting widget's tap, so the section the
+        # re-derived order places between Working now and
+        # Landed stood nowhere until a tile was tapped.
+        # With the tiles out (#1165) the section takes its
+        # siblings' form (the re-derivation, #1167): it
+        # stands when it holds items and stands absent when
+        # it holds none, exactly as Working now and Landed
+        # do — no widget, no open state, no tap between the
+        # reader and the list.
         page = self._page()
         self.assertIn('id="waiting-wrap" hidden', page)
-        self.assertIn("waitingOpen = !waitingOpen", page)
+        self.assertIn(
+            'document.getElementById("waiting-wrap").hidden =\n'
+            '    waitingItems.length === 0;', page)
+        self.assertNotIn("waitingOpen", page)
 
     def test_the_current_work_panel_stands_with_the_panels(self):
         # Her direction (#1081, 2026-12-17 16:09 CST):
@@ -857,14 +931,14 @@ class SignalingPageTests(unittest.TestCase):
     def test_the_movement_figures_read_the_journal_only(self):
         # Her direction (#1081): "issues per hour/prs per
         # hour. Things like that." The figures stand in the
-        # bottom strip as their own row of monitors, and
-        # they are rates the journal states from its own
-        # events — the counted kinds stated in the
-        # page, the window stated (the last hour; the
-        # last day for the whole row when the hour holds no
-        # counted movement), every figure's label naming
-        # its window, and an empty journal stating no
-        # figures at all.
+        # tiles' subpanel as their own row of monitors
+        # (#1165's corrected form), and they are rates the
+        # journal states from its own events — the counted
+        # kinds stated in the page, the window stated (the
+        # last hour; the last day for the whole row when the
+        # hour holds no counted movement), every figure's
+        # label naming its window, and an empty journal
+        # stating no figures at all.
         page = self._page()
         self.assertIn('id="figstrip"', page)
         self.assertIn("function movementFigures", page)
@@ -883,12 +957,32 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn('" · last day"', page)
         self.assertIn("if (!events.length) return [];", page)
         self.assertIn("figstrip.hidden = figures.length === 0", page)
-        dock = page.split('<div class="stripdock">', 1)[1].split(
-            "<script>", 1)[0]
-        self.assertLess(dock.index('id="strip"'),
-                        dock.index('id="figstrip"'))
-        self.assertLess(dock.index('id="figstrip"'),
-                        dock.index('class="controlbar"'))
+        panel = page.split('<div id="tilepanel" hidden>', 1)[1].split(
+            '<div class="legend"', 1)[0]
+        self.assertLess(panel.index('id="strip"'),
+                        panel.index('id="figstrip"'))
+
+    def test_the_stacking_law_arranges_each_group(self):
+        # Her rendering (#1177, 2026-12-18: "Here's a vague
+        # rendering of how the workers should stack
+        # depending on their count"): a group of workers —
+        # one band of the standing composition, door first
+        # then phase — arranges in its place by the
+        # drawing's rows for its count, each row centered
+        # on the column's axis. The composition decides who
+        # stands in which group and in what order; the law
+        # arranges them there, and neither overrides the
+        # other. The drawn table stands in the page: the
+        # taper at 10, the taper with its last row doubled
+        # at 11, the pair at 2, balanced rows between.
+        page = self._page()
+        self.assertIn("function stackRowsFor", page)
+        self.assertIn("if (count === 10) return [4, 3, 2, 1];", page)
+        self.assertIn("if (count === 11) return [4, 3, 2, 2];", page)
+        self.assertIn("if (count === 2) return [1, 1];", page)
+        self.assertIn("nd.stackCell = en.stackCell;", page)
+        self.assertIn("(c - (width - 1) / 2) * STACK_STEP", page)
+        self.assertIn("p.stackCell === c.stackCell &&", page)
 
     def test_orientation_is_columns(self):
         # Her clarification (#951, 2026-12-17: "Workers...
@@ -977,10 +1071,11 @@ class SignalingPageTests(unittest.TestCase):
         # desk stands only while it has an open worker or
         # desk-level items still open (an unmerged PR, an open
         # issue its movement opened); settled movement folds
-        # away and the desk with it. The Desks monitor counts
-        # standing desks. A desk standing on desk-level work
-        # alone shows that work on its face in the tree, in
-        # the item's own short form — not only in its flyout.
+        # away and the desk with it. The Desks monitor in
+        # the subpanel counts standing desks. A desk
+        # standing on desk-level work alone shows that work
+        # on its face in the tree, in the item's own short
+        # form — not only in its flyout.
         page = self._page()
         self.assertIn("function deskStands", page)
         self.assertIn("function itemOpen", page)
@@ -1078,7 +1173,7 @@ class SignalingPageTests(unittest.TestCase):
     def test_the_gpu_pipeline_stands_in_the_graph(self):
         # Her direction (#951, 2026-12-17): the GPU pipeline
         # is represented on the graph, not only as a word in
-        # the monitors strip — its own branch off the root:
+        # a strip word — its own branch off the root:
         # the channel, its tenant (productive only on its
         # record's own declared class; anything else is
         # background and never reads as the channel
@@ -1099,7 +1194,6 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn('"At rest"', page)
         self.assertIn('gpuClassWord(g.tenant) === "productive"', page)
         self.assertIn("names no wait for this rest", page)
-        self.assertIn('widget("GPU", gpuWord', page)
 
     def test_the_queue_channel_prefix_is_not_the_movement(self):
         # The queue's events name their channel ("gpu job
@@ -1109,30 +1203,34 @@ class SignalingPageTests(unittest.TestCase):
         page = self._page()
         self.assertIn('n.indexOf("gpu ") === 0', page)
 
-    def test_livestream_mode_stands_off_by_default_and_hers_alone(self):
+    def test_livestream_mode_is_set_by_her_route_alone(self):
         # Her ask (#1082, 2026-12-17 12:10 CST): livestream
-        # mode is off by default, her switch alone. The switch
-        # stands in the bottom strip's dock beside the
-        # animations toggle — the controls' standing home —
-        # off in the page as generated and off in its state on
-        # every load; nothing but the control's own handler
-        # turns it on, and throwing it stamps the moment the
-        # page carries direction live from. The denomination
-        # stands on the page for exactly what the switch is:
-        # a viewing state, never an access control.
+        # mode is off by default, hers alone. It stood as a
+        # switch in the dock until her finding (#1168,
+        # 2026-12-18: "And a visible livestream button...
+        # Meaning other people can turn on livestream mode
+        # instead of just me") took the control off the
+        # public page whole: no livestream control stands
+        # anywhere on the page — no button, no handler, no
+        # text for one. The mode is set by her route alone:
+        # the `livestream` query parameter on the page's
+        # own URL, on from that load, the load's moment
+        # standing as the moment the mode was set in this
+        # viewing — so the display discipline is #1082's
+        # unchanged: live only, never retro-shown. The
+        # denomination stands on the page for exactly what
+        # the route is: a route, not a lock — it gates this
+        # page's carrying, never the journal's record.
         page = self._page()
-        dock = page.split('<div class="stripdock">', 1)[1].split(
-            "<script>", 1)[0]
-        self.assertIn('id="livetoggle"', dock)
+        self.assertNotIn('id="livetoggle"', page)
+        self.assertNotIn("Livestream:", page)
+        self.assertIn("URLSearchParams(window.location.search)",
+                      page)
+        self.assertIn('.get("livestream")', page)
+        self.assertIn("let liveOn = liveRoute !== null &&", page)
         self.assertIn(
-            '<button type="button" id="livetoggle" class="animbtn" '
-            'aria-pressed="false">Livestream: off</button>', page)
-        self.assertIn("let liveOn = false;", page)
-        self.assertIn("let liveSince = 0;", page)
-        self.assertIn('document.getElementById("livetoggle")', page)
-        self.assertIn(
-            "liveSince = liveOn ? Date.now() : 0;", page)
-        self.assertIn("a viewing control, denominated as exactly that", page)
+            "let liveSince = liveOn ? Date.now() : 0;", page)
+        self.assertIn("a route, not a lock", page)
         self.assertIn("never the journal's record", page)
 
     def test_the_screen_text_joins_the_popup_supply(self):
@@ -1183,7 +1281,7 @@ class SignalingPageTests(unittest.TestCase):
         # While the mode stands on, the page carries her
         # direction in the moves (#1082): a direction event
         # stands only where its moment is at or after the
-        # switch was thrown in this viewing — direction
+        # mode was set in this viewing — direction
         # recorded while the mode stood off is never
         # retro-shown — each on its own identity (the line
         # dedup that reads repeated work once does not fold
