@@ -463,8 +463,10 @@ class SignalingPageTests(unittest.TestCase):
         # "say something relevant about the message being sent
         # instead of just repeating the issue #" — the text is
         # the update's own content: the authored line, else
-        # the work label, else the current activity, else the
-        # movement's own summary. The bare reference never
+        # the screen text where it stands fresh (the activity
+        # poller's supply, #1169), else the work label, else
+        # the current activity, else the movement's own
+        # summary. The bare reference never
         # stands as the text (it is the standing tag's job),
         # and a movement whose richest content is the
         # reference alone shows nothing rather than repeating
@@ -472,7 +474,7 @@ class SignalingPageTests(unittest.TestCase):
         page = self._page()
         self.assertIn("function popupTextFor", page)
         self.assertIn(
-            "face.line || face.label || face.activity", page)
+            "face.line || face.screen || face.label ||", page)
         self.assertNotIn(
             "face.line || face.label || face.ref", page)
         self.assertIn("text === face.ref", page)
@@ -1106,6 +1108,37 @@ class SignalingPageTests(unittest.TestCase):
             "liveSince = liveOn ? Date.now() : 0;", page)
         self.assertIn("a viewing control, denominated as exactly that", page)
         self.assertIn("never the journal's record", page)
+
+    def test_the_screen_text_joins_the_popup_supply(self):
+        # The activity poller (#1169): the app screen's text
+        # joins the board's workers at the pop-up's supply.
+        # The face reads the newest worker screen event — its
+        # summary as the screen text, its refs' status title
+        # beside it — and ages it out denominatedly: within
+        # fifteen minutes of the page's render clock (three
+        # poll cycles at the poller's five-minute cadence) it
+        # stands; past that it no longer stands as current.
+        # In the pop-up chain it takes the place of the
+        # fallback supplies only — the label, the journal's
+        # activity — never of an authored line, the movement's
+        # or the worker's; the flyout carries it as its own
+        # line beside the authored line and the activity.
+        page = self._page()
+        self.assertIn(
+            'if (normType(e.type) === "worker screen") {', page)
+        self.assertIn(
+            "screenStatus = (e.refs && e.refs.screen_status) || \"\";",
+            page)
+        self.assertIn("SCREEN_FRESH_MS = 15 * 60 * 1000", page)
+        self.assertIn(
+            "Date.now() - screenAt > SCREEN_FRESH_MS", page)
+        self.assertIn(
+            "text = face.line || face.screen || face.label ||", page)
+        self.assertIn('"Screen: " + face.screen', page)
+        self.assertIn(
+            "place of an authored line, which is the worker's "
+            "own word", page)
+        self.assertIn("the activity poller's", page)
 
     def test_direction_events_fold_into_nothing(self):
         # A direction event (#1082) is the principal's word,

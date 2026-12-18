@@ -1,7 +1,7 @@
 [
  {
     "path": "CHANGELOG.md",
-    "bytes": 722547,
+    "bytes": 722251,
     "raises": [
       {
         "from": 454098,
@@ -103,7 +103,7 @@
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 23208,
+    "bytes": 23163,
     "raises": [
       {
         "from": null,
@@ -241,7 +241,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 33641,
+    "bytes": 33604,
     "raises": [
       {
         "from": 15484,
@@ -379,7 +379,7 @@
   },
  {
     "path": "docs/credits.md",
-    "bytes": 14961,
+    "bytes": 14960,
     "raises": [
       {
         "from": null,
@@ -391,7 +391,7 @@
   },
  {
     "path": "docs/flow.md",
-    "bytes": 21869,
+    "bytes": 21864,
     "raises": [
       {
         "from": null,
@@ -491,7 +491,7 @@
   },
  {
     "path": "docs/godot.md",
-    "bytes": 12660,
+    "bytes": 12655,
     "raises": [
       {
         "from": null,
@@ -515,7 +515,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 60858,
+    "bytes": 60801,
     "raises": [
       {
         "from": 22672,
@@ -671,7 +671,7 @@
   },
  {
     "path": "docs/roadmaps.md",
-    "bytes": 29026,
+    "bytes": 29009,
     "raises": [
       {
         "from": 23840,
@@ -719,7 +719,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 36660,
+    "bytes": 36554,
     "raises": [
       {
         "from": null,
@@ -869,7 +869,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 20431,
+    "bytes": 22732,
     "raises": [
       {
         "from": null,
@@ -900,12 +900,18 @@
         "to": 20431,
         "reason": "docs/signal.md growth is the door/job grouping build's denomination: the composition (door first, phase within), the standing-door read, the fit's law for the band labels, and the live limit, stated where the door field's own denomination stands (issue #1162)",
         "issue": "#1162"
+      },
+      {
+        "from": 20431,
+        "to": 22732,
+        "reason": "the activity poller denomination, GR #1169",
+        "issue": "#1169"
       }
     ]
   },
  {
     "path": "docs/skills.md",
-    "bytes": 44288,
+    "bytes": 44170,
     "raises": [
       {
         "from": null,
@@ -1121,7 +1127,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 139771,
+    "bytes": 139668,
     "raises": [
       {
         "from": 63392,
@@ -1319,7 +1325,7 @@
   },
  {
     "path": "docs/sweep.md",
-    "bytes": 13429,
+    "bytes": 13421,
     "raises": [
       {
         "from": null,
@@ -1331,7 +1337,7 @@
   },
  {
     "path": "docs/watch.md",
-    "bytes": 21997,
+    "bytes": 21987,
     "raises": [
       {
         "from": null,
@@ -1397,7 +1403,7 @@
   },
  {
     "component": "doors",
-    "bytes": 49991,
+    "bytes": 49946,
     "raises": [
       {
         "from": null,
@@ -1415,7 +1421,7 @@
   },
  {
     "component": "guides",
-    "bytes": 709259,
+    "bytes": 711560,
     "raises": [
       {
         "from": null,
@@ -1686,12 +1692,18 @@
         "to": 709259,
         "reason": "docs/signal.md growth is the door/job grouping build's denomination: the composition (door first, phase within), the standing-door read, the fit's law for the band labels, and the live limit, stated where the door field's own denomination stands (issue #1162)",
         "issue": "#1162"
+      },
+      {
+        "from": 709259,
+        "to": 711560,
+        "reason": "the activity poller denomination, GR #1169",
+        "issue": "#1169"
       }
     ]
   },
  {
     "component": "manuals",
-    "bytes": 108873,
+    "bytes": 108872,
     "raises": [
       {
         "from": null,
