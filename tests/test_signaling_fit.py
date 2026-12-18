@@ -30,21 +30,34 @@ rendered facts:
   start order was — and the flyout names each worker's
   phase with the kind of read it is, stated or derived
   (issue #1079);
-- the controls stand in the bottom strip's dock, under the
-  monitors, and work from there — the depth bar changes
-  the depth, the toggle stills the motion — while the
-  header carries neither and the fit still holds (issue
-  #1080: everything except the main panel inside the
-  bottom UI controls, the Author's spec);
+- the controls stand in the bottom panel's dock — the
+  subpanel, the legend's chips, and the one control bar
+  after the re-derivation — and work from there: the
+  depth bar changes the depth, the toggle stills the
+  motion, the subpanel's control expands and collapses
+  the tiles — while the header carries none of them and
+  the fit still holds (issue #1080: everything except
+  the main panel inside the bottom UI controls, the
+  Author's spec; re-derived by #1167);
+- no tile row stands on the page's standing surface at
+  phone size (the page batch, 2026-12-18 — her finding
+  #1165: "There shouldn't be any tiles", corrected the
+  same day: the tiles live in an expandable subpanel
+  control at the bottom of the screen): the subpanel
+  stands collapsed on load over a moving feed and over
+  an empty journal alike, both tile rows housed in it;
+  the reader's act on its control expands it — the rows
+  stand, the counts exact — and collapses it again, and
+  the fit holds in both states of the panel;
+- the movement figures state the journal's own rates
+  exactly, over the stated window: the last hour's
+  counts where the hour moved, the last day's rates
+  where it did not, and no figures at all over an empty
+  journal (issue #1081);
 - the current-work panel lists the open set in its plain
   lines — a lined worker by its own line, a line-less
   worker by the reference its record carries, a finished
   worker nowhere — each entry naming its desk and phase
-  (issue #1081);
-- the movement figures state the journal's own rates
-  exactly, over the stated window: the last hour's
-  counts where the hour moved, the last day's rates where
-  it did not, and no figures at all over an empty journal
   (issue #1081);
 - the door bands group a desk's workers by their standing
   door — composing with the phase bands (door first, phase
@@ -54,12 +67,15 @@ rendered facts:
   flyout names a grouped worker's door; under a deep fit
   the labels thin in the fit's order while the banding and
   every place stand (issue #1162).
-- livestream mode stands off by default, and a direction
-  recorded before the switch is thrown is never
-  retro-shown; a direction recorded after it stands in
-  the moves in its own mark, its meta naming who was
-  directed and at what — and the fit still holds with the
-  mode on (issue #1082).
+- livestream mode stands off by default and no control
+  on the page can turn it on (her finding #1168); set by
+  her route alone — the page opened with the `livestream`
+  query parameter — a direction recorded before that
+  load is never retro-shown, and a direction recorded
+  after it stands in the moves in its own mark, its meta
+  naming who was directed and at what — and the fit still
+  holds with the mode on (issue #1082, as re-routed by
+  #1168).
 
 The suite runs wherever a browser stands — this machine
 included. Where none stands it skips, with the reason on
@@ -200,8 +216,8 @@ def directed_feed() -> dict:
     the journal (#1082): the Author directed the GameRight
     desk at this very work two minutes ago — recorded
     before any viewing, while the mode stands off, so it
-    stands nowhere on the page, and throwing the switch
-    does not retro-show it."""
+    stands nowhere on the page, and setting the mode by
+    her route (#1168) does not retro-show it."""
     now = int(time.time())
     events = [
         _worker("GameRight", "w-standing", "GameRight#1082",
@@ -307,10 +323,11 @@ def working_shaped_feed() -> dict:
 
 
 def figures_hour_feed() -> dict:
-    """Hand-counted movement inside the last hour (#1081):
-    2 issues opened, 1 PR opened, 1 PR merged, 3 workers
-    started, 1 worker finished — the figures read the hour,
-    exactly."""
+    """Hand-counted movement inside the last hour: 2 issues
+    opened, 1 PR opened, 1 PR merged, 3 workers started,
+    1 worker finished — the feed whose movement would have
+    filled both tile rows, standing as the no-tiles
+    specimen's input after the batch (#1165)."""
     now = int(time.time())
     events: list[dict] = []
     for i in range(2):
@@ -408,7 +425,8 @@ class SignalingFitTests(unittest.TestCase):
         cls._browser.close()
         cls._pw.stop()
 
-    def _open(self, feed_holder: dict, width: int = 360, height: int = 740):
+    def _open(self, feed_holder: dict, width: int = 360, height: int = 740,
+              url: str | None = None):
         page = self._browser.new_page(viewport={"width": width,
                                                  "height": height})
         page.route("**/*", lambda r: r.abort())
@@ -424,7 +442,18 @@ class SignalingFitTests(unittest.TestCase):
 
         page.route("**/feed", feed_route)
         page.route("https://api.github.com/**", github_route)
-        page.set_content(self._html)
+        if url is not None:
+            # The page opened at its own URL — the form the
+            # livestream route specimen needs, since the
+            # mode reads the URL's query (issue #1168).
+            def doc_route(route):
+                route.fulfill(status=200, content_type="text/html",
+                              body=self._html)
+
+            page.route("http://signaling.test/**", doc_route)
+            page.goto(url)
+        else:
+            page.set_content(self._html)
         page.wait_for_selector("#tree [data-node]", timeout=15000)
         # The fit's transform transition settles before any
         # rendered box is measured.
@@ -724,16 +753,18 @@ class SignalingFitTests(unittest.TestCase):
             facts = page.evaluate("""() => {
               const head = document.querySelector('.sig-head');
               const dock = document.querySelector('.stripdock');
-              const strip = document.getElementById('strip');
               const bar = dock.querySelector('.controlbar');
+              const legend = dock.querySelector('.legend');
               const before = {
                 inHeader: !!head.querySelector('.controlbar'),
                 inDock: !!bar,
-                underStrip: !!bar &&
-                  strip.getBoundingClientRect().bottom <=
+                dockChildren: [...dock.children].map(
+                  c => c.id || c.className),
+                legendAboveBar: !!legend && !!bar &&
+                  legend.getBoundingClientRect().bottom <=
                     bar.getBoundingClientRect().bottom + 1.5 &&
                   bar.getBoundingClientRect().top >=
-                    strip.getBoundingClientRect().top - 1.5,
+                    legend.getBoundingClientRect().top - 1.5,
                 dockBottom: dock.getBoundingClientRect().bottom,
                 depth: document.getElementById('main').className
               };
@@ -746,14 +777,19 @@ class SignalingFitTests(unittest.TestCase):
                 noanim: document.body.classList.contains('noanim'),
                 animText: anim.textContent };
             }""")
-            # The controls stand in the dock, not the header,
-            # under the monitors row, with the dock standing
-            # at the viewport's bottom — and they work from
-            # there: the depth bar re-depths the scene, the
-            # toggle stills it.
+            # The controls stand in the dock, not the header —
+            # and the dock carries nothing else (the
+            # re-derivation, #1167): the tiles' subpanel
+            # (collapsed), the legend's chips, then the one
+            # control bar, with the dock standing at the
+            # viewport's bottom. They work from there:
+            # the depth bar re-depths the scene, the toggle
+            # stills it.
             self.assertFalse(facts["inHeader"])
             self.assertTrue(facts["inDock"])
-            self.assertTrue(facts["underStrip"])
+            self.assertEqual(facts["dockChildren"],
+                             ["tilepanel", "legend", "controlbar"])
+            self.assertTrue(facts["legendAboveBar"])
             self.assertLessEqual(facts["dockBottom"], 740 + 1.5)
             self.assertIn("depth-3", facts["depth"])
             self.assertIn("depth-1", facts["afterDepth"])
@@ -769,51 +805,59 @@ class SignalingFitTests(unittest.TestCase):
         finally:
             page.close()
 
-    def test_livestream_mode_carries_direction_live_only(self):
+    def test_livestream_mode_is_set_by_her_route_alone(self):
         holder = {"feed": directed_feed()}
+
+        def moves_facts(page) -> dict:
+            return page.evaluate("""() => {
+              const items = [...document.querySelectorAll('#moves li')];
+              return {
+                texts: items.map(li => li.textContent),
+                directions: items.filter(li =>
+                  li.classList.contains('direction')).length,
+                hasToggle: !!document.getElementById('livetoggle'),
+                liveOn
+              };
+            }""")
+
+        # A visitor's page: no livestream control stands
+        # anywhere on it (her finding, #1168), the mode
+        # stands off, and the direction the journal already
+        # carries stands nowhere — though the worker's own
+        # line stands in the moves as ever.
         page = self._open(holder)
         try:
-            def moves_facts() -> dict:
-                return page.evaluate("""() => {
-                  const items = [...document.querySelectorAll('#moves li')];
-                  const live = document.getElementById('livetoggle');
-                  return {
-                    texts: items.map(li => li.textContent),
-                    directions: items.filter(li =>
-                      li.classList.contains('direction')).length,
-                    liveText: live.textContent,
-                    livePressed: live.getAttribute('aria-pressed')
-                  };
-                }""")
-
-            # Off by default, her switch alone: the switch
-            # stands off, and the direction the journal
-            # already carries stands nowhere — though the
-            # worker's own line stands in the moves as ever.
-            facts = moves_facts()
-            self.assertEqual(facts["liveText"], "Livestream: off")
-            self.assertEqual(facts["livePressed"], "false")
+            facts = moves_facts(page)
+            self.assertFalse(facts["hasToggle"])
+            self.assertFalse(facts["liveOn"])
             self.assertEqual(facts["directions"], 0)
             self.assertFalse(
                 any("rename chain" in t for t in facts["texts"]))
-            # Throwing the switch turns the mode on — and
-            # the direction recorded before the throw is not
-            # retro-shown: the mode is a livestream, not an
-            # archive.
-            page.evaluate(
-                "document.getElementById('livetoggle').click()")
-            facts = moves_facts()
-            self.assertEqual(facts["liveText"], "Livestream: on")
-            self.assertEqual(facts["livePressed"], "true")
+        finally:
+            page.close()
+
+        # Her route: the page opened with the `livestream`
+        # parameter on its URL. The mode stands on from
+        # that load — and the direction recorded before the
+        # load is not retro-shown: the mode is a livestream,
+        # not an archive.
+        page = self._open(
+            holder, url="http://signaling.test/?livestream=1")
+        try:
+            facts = moves_facts(page)
+            self.assertFalse(facts["hasToggle"])
+            self.assertTrue(facts["liveOn"])
             self.assertEqual(facts["directions"], 0)
-            # A direction recorded after the throw stands in
+            self.assertFalse(
+                any("rename chain" in t for t in facts["texts"]))
+            # A direction recorded after the load stands in
             # the moves on the next read: its own mark, its
             # authored summary as its line, its meta naming
             # who was directed and at what. (The beat between
-            # the throw and the record is the record's own:
-            # the journal stamps whole seconds, the switch
+            # the load and the record is the record's own:
+            # the journal stamps whole seconds, the route
             # stamps its moment finer, and a direction is
-            # live only from the throw onward.)
+            # live only from the load onward.)
             page.wait_for_timeout(1200)
             now = int(time.time())
             feed = directed_feed()
@@ -832,7 +876,7 @@ class SignalingFitTests(unittest.TestCase):
             page.wait_for_function(
                 "document.querySelectorAll('#moves li.direction')"
                 ".length === 1", timeout=15000)
-            facts = moves_facts()
+            facts = moves_facts(page)
             self.assertEqual(facts["directions"], 1)
             carried = [t for t in facts["texts"]
                        if "Pause the sweep work" in t]
@@ -882,17 +926,6 @@ class SignalingFitTests(unittest.TestCase):
         finally:
             page.close()
 
-    def _figures(self, page) -> dict:
-        return page.evaluate("""() => {
-          const out = {};
-          for (const w of document.querySelectorAll(
-              '#figstrip .widget')) {
-            out[w.querySelector('span').textContent] =
-              w.querySelector('b').textContent;
-          }
-          return out;
-        }""")
-
     def test_the_current_work_panel_lists_the_open_set(self):
         holder = {"feed": working_shaped_feed()}
         page = self._open(holder)
@@ -937,6 +970,81 @@ class SignalingFitTests(unittest.TestCase):
             self.assertEqual(fit["outside"], 0)
         finally:
             page.close()
+
+    def _panel_facts(self, page) -> dict:
+        return page.evaluate("""() => {
+          const panel = document.getElementById('tilepanel');
+          const btn = document.getElementById('monitorstoggle');
+          const visible = e => !!e && e.getBoundingClientRect().height > 0;
+          return {
+            panelHidden: panel.hidden,
+            panelVisible: visible(panel),
+            stripVisible: visible(document.getElementById('strip')),
+            widgets: document.querySelectorAll(
+              '#tilepanel .widget').length,
+            btnText: btn.textContent,
+            btnPressed: btn.getAttribute('aria-pressed')
+          };
+        }""")
+
+    def test_the_tiles_stand_behind_the_subpanels_control(self):
+        holder = {"feed": figures_hour_feed()}
+        page = self._open(holder)
+        try:
+            # Her corrected finding (#1165) in a real browser
+            # over a feed whose movement fills both rows: the
+            # subpanel stands collapsed on load — no tile row
+            # stands on the page's standing surface — and the
+            # fit holds with the panel collapsed.
+            facts = self._panel_facts(page)
+            self.assertTrue(facts["panelHidden"])
+            self.assertFalse(facts["panelVisible"])
+            self.assertFalse(facts["stripVisible"])
+            self.assertEqual(facts["btnText"], "Monitors: off")
+            self.assertEqual(facts["btnPressed"], "false")
+            fit = self._fit_facts(page)
+            self.assertLessEqual(fit["scrollW"], fit["clientW"])
+            self.assertLessEqual(fit["scrollH"], fit["clientH"])
+            self.assertEqual(fit["outside"], 0)
+            # The reader's act expands it: both rows stand —
+            # six monitors over this feed (the envelope
+            # states its viewers) and the five figures — and
+            # the tree re-fits to the area the expanded panel
+            # leaves: the fit holds with the panel open too.
+            page.click("#monitorstoggle")
+            page.wait_for_timeout(700)
+            facts = self._panel_facts(page)
+            self.assertFalse(facts["panelHidden"])
+            self.assertTrue(facts["panelVisible"])
+            self.assertTrue(facts["stripVisible"])
+            self.assertEqual(facts["widgets"], 11)
+            self.assertEqual(facts["btnText"], "Monitors: on")
+            self.assertEqual(facts["btnPressed"], "true")
+            fit = self._fit_facts(page)
+            self.assertLessEqual(fit["scrollW"], fit["clientW"])
+            self.assertLessEqual(fit["scrollH"], fit["clientH"])
+            self.assertEqual(fit["outside"], 0)
+            # And the control collapses it again, back to the
+            # standing surface the page loads with.
+            page.click("#monitorstoggle")
+            page.wait_for_timeout(700)
+            facts = self._panel_facts(page)
+            self.assertTrue(facts["panelHidden"])
+            self.assertFalse(facts["panelVisible"])
+            self.assertEqual(facts["btnText"], "Monitors: off")
+        finally:
+            page.close()
+
+    def _figures(self, page) -> dict:
+        return page.evaluate("""() => {
+          const out = {};
+          for (const w of document.querySelectorAll(
+              '#figstrip .widget')) {
+            out[w.querySelector('span').textContent] =
+              w.querySelector('b').textContent;
+          }
+          return out;
+        }""")
 
     def test_the_figures_state_the_hours_rates(self):
         holder = {"feed": figures_hour_feed()}
@@ -992,6 +1100,8 @@ class SignalingFitTests(unittest.TestCase):
                 "document.getElementById('feedline').textContent"
                 ".indexOf('empty') >= 0", timeout=15000)
             facts = page.evaluate("""() => ({
+              panelHidden: document.getElementById('tilepanel')
+                .hidden,
               figHidden: document.getElementById('figstrip').hidden,
               figCount: document.querySelectorAll(
                 '#figstrip .widget').length,
@@ -1000,7 +1110,10 @@ class SignalingFitTests(unittest.TestCase):
             })""")
             # An empty journal states no figures and lists no
             # current work: the rows stand hidden rather than
-            # reading a stillness into silence.
+            # reading a stillness into silence — and the
+            # tiles' subpanel stands collapsed over it, as it
+            # stands on every load (#1165's corrected form).
+            self.assertTrue(facts["panelHidden"])
             self.assertTrue(facts["figHidden"])
             self.assertEqual(facts["figCount"], 0)
             self.assertTrue(facts["workHidden"])

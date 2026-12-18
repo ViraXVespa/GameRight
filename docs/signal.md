@@ -203,9 +203,9 @@ counted on its face.
 
 The board's **movement figures** (#1081, the same
 direction: "issues per hour/prs per hour. Things like
-that.") stand in the bottom strip as their own row of
-monitors: rates the journal states from its own events,
-and from nothing else. The counted kinds stand
+that.") stand as their own row of monitors in the
+tiles' subpanel: rates the journal states from its own
+events, and from nothing else. The counted kinds stand
 stated — an issue opened, a PR opened, a PR merged
 (a landing), a worker started, a worker finished — and a
 figure the journal cannot state from its own events is
@@ -223,8 +223,61 @@ silence. Neither the view nor the figures adds an
 emission or a field — both are reads of the journal as it
 stands.
 
+The board's **bottom panel** (re-derived by the page
+batch of 2026-12-18, #1167, from the Author's finding:
+"And the bottom pannel has 19 UI items, none of which
+are where they belong") carries only what the spec
+names, in the dock's order: the **tiles' subpanel**, the
+legend's colour chips, and one **control bar**. The
+tiles live in the subpanel (the Author's corrected
+#1165, the same day: "It's not entirely accurate to say
+they should be removed. The tiles should live in an
+expandable subpanel control at the bottom of the
+screen"): both rows stand housed in it whole — the
+monitors row (the standing desks, the open-set workers,
+the moving and the waiting among them, the viewers the
+feed itself counts where the envelope states it, and
+the GPU channel's state) and the movement figures'
+row — and the subpanel stands collapsed in the page's
+standing form, so no tile row stands on the page; the
+counts stand behind the subpanel's control, expanded
+by the reader's act. The control bar carries the depth
+bar (the writeup's three depth levels), the Animations
+toggle (the writeup's settings control), and the
+subpanel's own control, a toggle in the bar's own form
+named for what it houses. Desks, Workers and Moving
+drill into the tree at their depth from the subpanel;
+Waiting, Viewers and the GPU state are reads — the
+Waiting section stands in the page's order in its own
+right, and its tile counts it, never gates it. Throwing
+the subpanel's control re-fits the tree to the area the
+panel's new state leaves, so the fit — the whole scene
+at phone size, no scrolling in either direction — holds
+in both states of the panel.
+
+The board's **triggers view** (#1173, the Author's
+direction of 2026-12-18: "The point of the signal page
+is to see every signal as it happens so I can diagnose
+issues visually") stands denominated here as the next
+page act's receiving surface: a standing panel in the
+page's order, last among the sections, directly above
+the bottom panel — after Landed in the last hour, as
+the machinery's own state stands after the movement it
+carries. Its contents' form is stated so the act fills
+a surface built to receive it: **every signal trigger
+stands named, with its last firing, its cadence, and
+its state** — the webhooks, the queue, runtime and
+activity pollers, the script reader, the staffing
+runner, the emit route, the safety pass, and the
+supervision acts, and under the Postgres backend each
+NOTIFY channel and LISTEN subscription. This build
+names the place and the form only; the trigger supply
+and the panel's data path are #1173's own act, and no
+placeholder stands on the page for them in the
+meantime.
+
 The board's **livestream mode** (#1082, the Author's ask:
-off by default, her switch alone; while on, the page
+off by default, hers alone; while on, the page
 carries her direction as events, never raw chat text)
 stands on a journal event of its own: the **direction
 event**, `principal.directed`. The deployment's declared
@@ -261,18 +314,23 @@ from the act of recording.
 recorded when it is received, whether or not any page is
 watching: the journal is the house's record, and its
 completeness does not depend on a viewing state. The
-mode gates only the page's carrying, and its switch is
-denominated for exactly what it is: a viewing control in
-the bottom strip's dock, standing off on every load,
-which nothing but the Author's own hand on that control
-turns on — no event, no default, and no other surface
-does. A static page's switch is a viewing state, not
-access control, and the denomination claims no more for
-it: the journal and its feed stand as they already
-stand. While the mode stands on, the page carries
+mode gates only the page's carrying, and it is set by
+the Author's route alone (#1168, her finding of
+2026-12-18: "And a visible livestream button... Meaning
+other people can turn on livestream mode instead of just
+me" — the public control came off the page whole): the
+`livestream` query parameter on the page's own URL, on
+from that load, the load's moment standing as the moment
+the mode was set in that viewing. No control stands
+anywhere on the published page, and nothing else turns
+the mode on — no event, no default, and no other surface
+does. A query parameter is a route, not a lock, and the
+denomination claims no more for it: the journal and its
+feed stand as they already stand, public as the plan
+states. While the mode stands on, the page carries
 direction events **live**: an event stands in the moves
 only where its moment is at or after the moment the
-switch was thrown in that viewing, so direction recorded
+mode was set in that viewing, so direction recorded
 while the mode stood off is never retro-shown — the mode
 is a livestream, not an archive. A fresh direction
 travels to its recipient on the tree as it arrives, the

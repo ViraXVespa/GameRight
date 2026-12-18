@@ -560,28 +560,22 @@ def render_site(
 # never naming Understand (docs/signal.md states the
 # field and the derivation both).
 #
-# The current-work view and the movement figures (#1081,
-# the Author's direction of 2026-12-17 16:09 CST: "There's
-# no way to view what's currently being worked on. That
-# should fit in those panels as well... Along with other
-# things like issues per hour/prs per hour. Things like
-# that.") stand on that form: a panel with the panels,
-# first among them — directly under the tree, above
-# Waiting — listing each open worker's work in its plain
-# line (the worker's own viewer line; where none stands,
-# the reference its record carries; where neither, the
-# face's plain fallback), each entry naming its worker's
-# desk and phase, open set only: a finished worker
-# dissolved into its work and stands nowhere here, as
-# everywhere on this page. And the movement figures stand
-# in the bottom strip as their own row of monitors: rates
-# the journal states from its own events and nothing else
-# — issues opened, PRs opened, PRs merged (landings),
-# workers started, workers finished — over a stated
-# window (movementFigures): the last hour, or, when the
-# hour holds no counted movement at all, the last day for
-# the whole row together, every figure's label naming its
-# window; an empty journal states no figures at all.
+# The current-work view (#1081, the Author's direction of
+# 2026-12-17 16:09 CST: "There's no way to view what's
+# currently being worked on. That should fit in those
+# panels as well...") stands on that form: a panel with
+# the panels, first among them — directly under the tree,
+# above Waiting — listing each open worker's work in its
+# plain line (the worker's own viewer line; where none
+# stands, the reference its record carries; where neither,
+# the face's plain fallback), each entry naming its
+# worker's desk and phase, open set only: a finished
+# worker dissolved into its work and stands nowhere here,
+# as everywhere on this page. The movement figures of the
+# same direction stand as their own row of monitors in
+# the tiles' subpanel at the bottom (the bottom panel,
+# below): rates the journal states from its own events,
+# over the window every figure's label names.
 #
 # The door/job groupings (#1162, the step #1080's landing
 # record denominated and the supply #1157 stood up) draw
@@ -606,26 +600,56 @@ def render_site(
 # stand ungrouped, as they do today, and the groupings
 # stand proven on specimens.
 # Livestream mode (#1082, the Author's ask of 2026-12-17
-# 12:10 CST: off by default, her switch alone; while on,
-# the page carries her direction as events, never raw
-# chat text) stands on that form: a switch in the bottom
-# strip's dock beside the animations toggle, off on every
-# load, which nothing but her hand on that control turns
-# on — a viewing state of her own page, denominated as
-# exactly that and as no kind of access control (docs/
-# signal.md states the mode's whole denomination). The
-# journal's direction events (principal.directed: who she
-# directed, at what, and the receiving desk's authored
-# summary as the line) are not movement of any item — the
-# fold skips them whole — and the page carries them only
-# while the mode stands on, live: an event stands in the
-# moves, in its own colour and mark, only where its
-# moment is at or after the moment the switch was thrown
-# in this viewing, so direction recorded while the mode
-# stood off is never retro-shown; a fresh one travels to
-# its recipient on the tree as it arrives. With the mode
-# off the page carries none and shows no placeholder for
-# them: off means absent.
+# 12:10 CST: off by default, hers alone; while on, the
+# page carries her direction as events, never raw chat
+# text) stood on that form with a switch in the bottom
+# strip's dock until the page batch of 2026-12-18
+# (#1168): her finding — "And a visible livestream
+# button... Meaning other people can turn on livestream
+# mode instead of just me" — took the control off the
+# public page whole. The mode is now set by her route
+# alone: the `livestream` query parameter on the page's
+# own URL, on from that load, the load's moment standing
+# as the moment the mode was set in this viewing. No
+# control anywhere on the page turns it on or off — a
+# route, denominated as exactly that and as no kind of
+# access control (docs/signal.md states the mode's whole
+# denomination). The journal's direction events
+# (principal.directed: who she directed, at what, and the
+# receiving desk's authored summary as the line) are not
+# movement of any item — the fold skips them whole — and
+# the page carries them only while the mode stands on,
+# live: an event stands in the moves, in its own colour
+# and mark, only where its moment is at or after the
+# moment the mode was set in this viewing, so direction
+# recorded while the mode stood off is never
+# retro-shown; a fresh one travels to its recipient on
+# the tree as it arrives. With the mode off the page
+# carries none and shows no placeholder for them: off
+# means absent.
+#
+# The bottom panel, re-derived (the page batch of
+# 2026-12-18, #1167 — her finding: "And the bottom
+# pannel has 19 UI items, none of which are where they
+# belong"): the dock carries only what the spec names —
+# the tiles' subpanel, the legend's colour chips riding
+# with the dock (her design read of 2026-12-17), and one
+# control bar: the depth bar (the writeup's three depth
+# levels), the Animations toggle (the writeup's settings
+# control), and the subpanel's own control. The tiles
+# live in the subpanel (her corrected #1165, the same
+# day: "It's not entirely accurate to say they should be
+# removed. The tiles should live in an expandable
+# subpanel control at the bottom of the screen"): the
+# two rows the panel once carried standing — the
+# monitors row and the movement figures' row — stand
+# housed in it whole, the subpanel collapsed in the
+# page's standing form, its control in the bar. The
+# Waiting section, which stood hidden behind its tile,
+# takes its siblings' form in the same act: it stands in
+# the page's order when it holds items and stands absent
+# when it holds none, and its tile in the subpanel
+# counts it, never gates it.
 #
 # The page consumes journal events in the plan §3.6 envelope and
 # nothing else; the envelope is the contract between this page and
@@ -708,10 +732,16 @@ body {
 .sig-head, .sig-main, .sig-moves { max-width: 620px; margin: 0 auto; padding: 0 14px; }
 .sig-head { padding-top: 10px; }
 .titleline { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
-/* The controls are the bottom strip's chrome (#1080): the
-   depth bar and the animations toggle stand in the dock,
-   under the monitors — the header keeps the title and the
-   feed line, and nothing else earns the top. */
+/* The bottom panel is the dock, and the dock carries only
+   what the spec names (the re-derivation, #1167): the
+   tiles' subpanel, collapsed in the standing page (the
+   Author's corrected #1165 — the tiles live in an
+   expandable subpanel control at the bottom, not standing
+   as rows on the page); the legend's chips riding with
+   the dock; and one control bar — the depth bar, the
+   animations toggle, and the subpanel's own control — as
+   the dock's chrome (#1080). The header keeps the title
+   and the feed line, and nothing else earns the top. */
 .controlbar { display: flex; gap: 6px; margin: 6px 0 0; }
 .depthbar { display: flex; gap: 6px; flex: 1; }
 .depthbar button, .animbtn {
@@ -727,6 +757,7 @@ body {
   padding: 6px 10px calc(8px + env(safe-area-inset-bottom));
   background: var(--paper); border-top: 1px solid var(--line);
 }
+#tilepanel[hidden] { display: none; }
 .strip { display: flex; gap: 6px; }
 .strip[hidden] { display: none; }
 #figstrip { margin-top: 6px; }
@@ -908,7 +939,6 @@ journal yet.</p>
 <h2>Waiting</h2>
 <ul id="waiting" class="lines"></ul>
 <p id="waiting-more" class="none" hidden></p>
-<p id="waiting-none" class="none" hidden>Nothing is waiting.</p>
 </section>
 <section id="landed-wrap" hidden>
 <h2>Landed in the last hour</h2>
@@ -917,13 +947,15 @@ journal yet.</p>
 </section>
 </main>
 <div class="stripdock">
+<div id="tilepanel" hidden>
+<div class="strip" id="strip" role="group" aria-label="Monitors"></div>
+<div class="strip" id="figstrip" role="group" aria-label="Movement figures" hidden></div>
+</div>
 <div class="legend" aria-label="Legend">
 <span><span class="sw root"></span>Orchestrator</span>
 <span><span class="sw desk"></span>Desk</span>
 <span><span class="sw wrkr"></span>Worker</span>
 </div>
-<div class="strip" id="strip" role="group" aria-label="Monitors"></div>
-<div class="strip" id="figstrip" role="group" aria-label="Movement figures" hidden></div>
 <div class="controlbar">
 <div class="depthbar" role="group" aria-label="Depth">
 <button type="button" data-depth="1">Orchestrator</button>
@@ -931,7 +963,7 @@ journal yet.</p>
 <button type="button" data-depth="3" class="on">+ Workers</button>
 </div>
 <button type="button" id="animtoggle" class="animbtn on" aria-pressed="true">Animations: on</button>
-<button type="button" id="livetoggle" class="animbtn" aria-pressed="false">Livestream: off</button>
+<button type="button" id="monitorstoggle" class="animbtn" aria-pressed="false">Monitors: off</button>
 </div>
 </div>
 <!--D3-HIERARCHY-->
@@ -1229,14 +1261,22 @@ let lastFeed = null;
 let depthLevel = 3;
 let animOn = true;
 // Livestream mode (#1082, the Author's ask: off by
-// default, her switch alone): a viewing state of this
-// page alone, off on every load, which nothing but her
-// hand on the dock's control turns on. liveSince is the
-// moment the switch was thrown in this viewing — the
-// page carries direction events live from that moment,
-// and direction recorded before it is never retro-shown.
-let liveOn = false;
-let liveSince = 0;
+// default, hers alone): a viewing state of this page
+// alone, set by her route alone — the `livestream`
+// query parameter on the page's own URL (#1168: the
+// visible switch the page offered every visitor is
+// gone; no control on the page turns the mode on or
+// off). liveSince is the load's moment in a viewing
+// that carries the parameter — the page carries
+// direction events live from that moment, and
+// direction recorded before it is never retro-shown.
+// The parameter is a route, not a lock: it gates this
+// page's carrying, never the journal's record.
+const liveRoute = new URLSearchParams(window.location.search)
+  .get("livestream");
+let liveOn = liveRoute !== null &&
+  !/^(0|off|false)$/i.test(liveRoute);
+let liveSince = liveOn ? Date.now() : 0;
 let selectedId = null;
 let prevNodeIds = null;
 let prevOpenKeys = null;
@@ -1746,7 +1786,9 @@ function widget(label, value, hue, action) {
 // hours, stated to one decimal where it is not whole. An
 // empty journal states no figures: the feedline already
 // says the journal is empty, and a row of zeroes would read
-// a stillness into silence.
+// a stillness into silence. The row stands in the tiles'
+// subpanel (the Author's corrected #1165), not on the
+// standing page.
 const FIG_KINDS = [
   { types: ["issue opened"], label: "Issues per hour", hue: "#e0a52e" },
   { types: ["pr opened"], label: "PRs per hour", hue: "#4aa3e0" },
@@ -1781,7 +1823,6 @@ function movementFigures(events, now) {
     hue: c.kind.hue
   }));
 }
-let waitingOpen = false;
 function setDepth(n, scroll) {
   document.querySelectorAll(".depthbar button").forEach(b =>
     b.classList.toggle("on", parseInt(b.dataset.depth, 10) === n));
@@ -1898,14 +1939,22 @@ function render(feed) {
       if (st.cls === "wait" || st.cls === "blocked") waitingCount += 1;
     }
   }
-  // The monitors stand as widgets along the bottom (the
-  // Author's writeup's form): compact, colour-differentiated,
-  // each carrying its count — the desks, the open-set workers,
+  // The monitors stand as widgets in the tiles' subpanel
+  // at the bottom of the screen (the Author's corrected
+  // #1165, 2026-12-18: "The tiles should live in an
+  // expandable subpanel control at the bottom of the
+  // screen") — compact, colour-differentiated, each
+  // carrying its count: the desks, the open-set workers,
   // the moving and the waiting among them, the viewers the
-  // feed itself counts, and the GPU channel's state. Desks,
+  // feed itself counts, and the GPU channel's state. The
+  // page's standing surface carries no tile rows: the
+  // subpanel stands collapsed, and the counts stand behind
+  // its control, expanded by the reader's act. Desks,
   // Workers and Moving drill into the tree at their depth;
-  // Waiting opens the waiting list; Viewers and the GPU state
-  // are reads, and their widgets carry the whole read.
+  // Waiting, Viewers and the GPU state are reads — the
+  // Waiting section stands in the page's order in its own
+  // right (the re-derivation, #1167), and its tile counts
+  // it, never gates it.
   const gpu = folded.gpu;
   let gpuWord = "At rest", gpuHue = "#7a8191";
   if (gpu.tenant) {
@@ -1939,14 +1988,7 @@ function render(feed) {
     widget("Desks", standingDesks, "#8f7ff5", () => setDepth(2, true)),
     widget("Workers", workerTotal, "#43b581", () => setDepth(3, true)),
     widget("Moving", movingCount, "#4aa3e0", () => setDepth(3, true)),
-    widget("Waiting", waitingCount, "#e0a52e", () => {
-      waitingOpen = !waitingOpen;
-      document.getElementById("waiting-wrap").hidden = !waitingOpen;
-      if (waitingOpen) {
-        document.getElementById("waiting-wrap")
-          .scrollIntoView({ block: "nearest" });
-      }
-    })];
+    widget("Waiting", waitingCount, "#e0a52e")];
   // Viewers — the feed's own count of pollers inside the last
   // minute (the envelope's viewers field, #951). Rendered only
   // when the endpoint states it: a page reading an older
@@ -1957,8 +1999,8 @@ function render(feed) {
   stripRow.push(widget("GPU", gpuWord, gpuHue));
   document.getElementById("strip").replaceChildren(...stripRow);
   // The movement figures stand as their own row of monitors
-  // in the strip (#1081): rates the journal states from its
-  // own events, in the strip's widget form, each figure
+  // in the subpanel (#1081): rates the journal states from
+  // its own events, in the strip's widget form, each figure
   // labelled in plain words with its window (the
   // window is stated at movementFigures). An empty
   // journal states no figures — the row stands hidden
@@ -2084,11 +2126,16 @@ function render(feed) {
       normType(stateType(i)) === "issue reopened";
   }).sort((a, b) => tsMs(a.workLatest.occurred_at) -
     tsMs(b.workLatest.occurred_at));
-  document.getElementById("waiting-wrap").hidden = !waitingOpen;
+  // The Waiting section takes its siblings' form (the
+  // re-derivation, #1167): it stands in the page's order
+  // when it holds items and stands absent when it holds
+  // none — it stood hidden behind its tile until the
+  // batch, opened only by the tile's tap.
+  document.getElementById("waiting-wrap").hidden =
+    waitingItems.length === 0;
   const waitingList = document.getElementById("waiting");
   waitingList.replaceChildren(...waitingItems.slice(0, 12)
     .map(i => lineFor(i, now, "", POSITION_WORDS)));
-  document.getElementById("waiting-none").hidden = waitingItems.length > 0;
   const wmore = document.getElementById("waiting-more");
   wmore.hidden = waitingItems.length <= 12;
   if (waitingItems.length > 12) {
@@ -2830,7 +2877,7 @@ function bottomExt(n) {
 // render: the viewport's height less the stack that stands
 // over and under it (the header, the stale banner when it
 // stands, the moves at their standing height, the bottom
-// strip), measured from the page's own elements, floored at
+// panel), measured from the page's own elements, floored at
 // FIT_AREA_MIN — below the floor the area does not grow into
 // a scroll; the tree shrinks further instead. That is the
 // trade the fit states, and its legibility floor is
@@ -3323,8 +3370,9 @@ function showTravelers(events, byId, folded) {
     // A direction event (#1082) travels only under
     // livestream mode, live — the same gate the moves
     // carry it under. With the mode off, or for a moment
-    // before the switch was thrown, it does not travel:
-    // off means absent, everywhere on the page.
+    // before the mode was set in this viewing, it does
+    // not travel: off means absent, everywhere on the
+    // page.
     const directed = normType(e.type) === "principal directed";
     if (directed && (!liveOn || tsMs(e.occurred_at) < liveSince)) {
       continue;
@@ -3914,14 +3962,18 @@ function resolveLive(items, folded) {
   }
 }
 
-// The controls stand in the bottom strip's dock (#1080, the
-// door/job step): the Author's spec puts everything except
-// the main panel inside the bottom UI controls, and the
+// The controls are the bottom panel's whole standing
+// content, with the legend's chips (the re-derivation,
+// #1167): the Author's spec puts everything except the
+// main panel inside the bottom UI controls, and the
 // re-derived order (#951) stated the depth buttons and
-// the animations toggle as that strip's chrome. They stand
-// under the monitors in the dock; the header keeps the title
-// and the feed line only. Nothing the controls do changes —
-// only their place.
+// the animations toggle as that strip's chrome (#1080).
+// They stand in the dock; the header keeps the title and
+// the feed line only. The livestream switch stood here
+// until #1168 took it off the public page: the mode is
+// set by her route alone (the state block at liveOn
+// states the route), and no control on this page turns
+// it on or off.
 document.querySelectorAll(".depthbar button").forEach(btn => {
   btn.addEventListener("click", () =>
     setDepth(parseInt(btn.dataset.depth, 10), false));
@@ -3942,24 +3994,25 @@ animBtn.addEventListener("click", () => {
   animBtn.setAttribute("aria-pressed", String(animOn));
 });
 
-// The livestream switch (#1082, the Author's ask: off by
-// default, her switch alone): a viewing state of this
-// page alone — nothing but her hand on this control turns
-// it on, no event, default, or other surface does, and
-// it stands off again on every load. Throwing it stamps
-// the moment (liveSince): the page carries the journal's
-// direction events live from that moment — in the moves,
-// and travelling to their recipients — and direction
-// recorded before it is never retro-shown. The switch is
-// a viewing control, denominated as exactly that: it
-// gates this page's carrying, never the journal's record.
-const liveBtn = document.getElementById("livetoggle");
-liveBtn.addEventListener("click", () => {
-  liveOn = !liveOn;
-  liveSince = liveOn ? Date.now() : 0;
-  liveBtn.textContent = "Livestream: " + (liveOn ? "on" : "off");
-  liveBtn.classList.toggle("on", liveOn);
-  liveBtn.setAttribute("aria-pressed", String(liveOn));
+// The tiles' subpanel control (the Author's corrected
+// #1165): the monitors and the movement figures live in
+// the subpanel at the bottom of the screen, and this
+// control — standing in the control bar with the dock's
+// other controls, in their form — expands and collapses
+// it. The panel stands collapsed on every load: the
+// standing page carries no tile rows, and the counts
+// stand behind the control until the reader's act.
+// Throwing the control re-renders, so the tree re-fits
+// to the area the panel's new state leaves — the fit
+// holds in both states of the panel.
+let monitorsOpen = false;
+const monitorsBtn = document.getElementById("monitorstoggle");
+monitorsBtn.addEventListener("click", () => {
+  monitorsOpen = !monitorsOpen;
+  document.getElementById("tilepanel").hidden = !monitorsOpen;
+  monitorsBtn.textContent = "Monitors: " + (monitorsOpen ? "on" : "off");
+  monitorsBtn.classList.toggle("on", monitorsOpen);
+  monitorsBtn.setAttribute("aria-pressed", String(monitorsOpen));
   if (lastFeed) render(lastFeed);
 });
 
