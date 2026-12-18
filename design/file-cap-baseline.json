@@ -6879,7 +6879,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 14616,
+    "bytes": 22335,
     "raises": [
       {
         "from": null,
@@ -6916,6 +6916,12 @@
         "to": 14644,
         "reason": "The door supply (issue #1157): the door field across the signal envelope, worker record, emit wrapper, runtime adapter, publish serve form and definitions, with its specimens.",
         "issue": "#1157"
+      },
+      {
+        "from": 14616,
+        "to": 22335,
+        "reason": "the triggers view's supply: the webhook intake's own receipts in publish.py and their specimens (GR #1173)",
+        "issue": "#1173"
       }
     ]
   },
@@ -7839,7 +7845,7 @@
   },
  {
     "component": "signal",
-    "bytes": 700587,
+    "bytes": 714665,
     "raises": [
       {
         "from": null,
@@ -7948,6 +7954,12 @@
         "to": 700587,
         "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
         "issue": "#1181"
+      },
+      {
+        "from": 700587,
+        "to": 714665,
+        "reason": "the triggers view's supply: the webhook intake's own receipts in publish.py and their specimens (GR #1173)",
+        "issue": "#1173"
       }
     ]
   }
