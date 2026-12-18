@@ -1,9 +1,10 @@
 # Pages deployment for the generated showcase site (site/, issue #145).
 #
-# MANUAL TRIGGER ONLY: merging to main deploys nothing. To take the
-# site live, a human first sets Settings -> Pages -> Build and
-# deployment -> Source to "GitHub Actions", then runs this workflow
-# from the Actions tab. See tools/showcase/README.md.
+# Fires on push to main: merging a page change takes the site live
+# with no hand dispatch (issue #1244). workflow_dispatch stands as
+# the manual fallback. One-time prerequisite, already set: Settings
+# -> Pages -> Build and deployment -> Source is "GitHub Actions".
+# See tools/showcase/README.md.
 #
 # The deploy regenerates the site from the checked-out tree and
 # verifies the regeneration (issue #736): the committed copy's
@@ -13,6 +14,8 @@
 name: Pages (showcase)
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

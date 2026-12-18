@@ -1710,6 +1710,37 @@ class FileCapChangeBaseTests(unittest.TestCase):
         self.assertEqual(found.status, "FAIL", found.lines)
         self.assertEqual(found.fields.get("change_claim_problems"), 1)
 
+    def test_failure_texts_name_the_defect_not_the_cure(self):
+        # Issue #1243: a growth check's red reads as the change's
+        # defect — growth standing undeclared — with the same-act
+        # declaration named as the build's step. The re-save is
+        # never prescribed as the red's remedy, in either form.
+        self._base_with_debt()
+        sized(self.root, "src/big.py", 180)
+        for found in (
+            file_cap(self.root),
+            file_cap(self.root, change_base="HEAD"),
+        ):
+            self.assertEqual(found.status, "FAIL", found.lines)
+            text = "\n".join(found.lines)
+            self.assertIn("stands undeclared in this change", text)
+            self.assertNotIn("pay the new debt down", text)
+            self.assertNotIn(
+                "gameright prove file-cap --save-baseline", text
+            )
+
+    def test_a_shrinks_closing_names_the_banking_step(self):
+        # Issue #1243, the stale leg of the same cure: a shrink's
+        # closing names where the banking belongs — the change
+        # that made it, or the landing — not a cure after a red.
+        self._base_with_debt()
+        sized(self.root, "src/big.py", 50)
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        text = "\n".join(found.lines)
+        self.assertIn("A shrink stands unbanked", text)
+        self.assertNotIn("pay the new debt down", text)
+
     def test_shrink_is_reported_and_never_taxed(self):
         self._base_with_debt()
         sized(self.root, "src/big.py", 50)
