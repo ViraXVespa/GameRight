@@ -75,6 +75,35 @@ its desk did not name, carries no door, and the absence is
 the record's, stated, not papered over. A door outside the
 grammar is refused here, in plain words, rather than carried
 into the record under a name the dispatch does not hold.
+
+One event type is denominated whole here, because its form
+is the contract several doors share: the **direction event**
+(``principal.directed``, issue #1082, the Author's ask of
+2026-12-17: livestream mode — "off by default, her switch
+alone; while on, the page carries her direction as events,
+never raw chat text"). The deployment's declared principal
+— the Author — directs a desk or a worker at a piece of
+work, and the desk that received the direction records it
+at the act of receiving. The event states who she directed
+(a desk, in ``sub_contact``; a worker, in ``worker``, where
+the direction was aimed at one), at what (the work's
+reference, in ``refs``), and a summary of the direction in
+the ``line`` field — under the viewer line's own discipline:
+at most ``LINE_WORD_LIMIT`` words of plain language,
+**authored by the receiving desk at the act of receiving**,
+the way a worker authors its line. The summary is never
+raw chat text and never extracted from chat text by a
+model: a direction no desk has stated in summary form is
+not in the journal at all. The form is enforced here, in
+plain words, at every door the envelope guards: a direction
+event naming no directed party, carrying no work
+reference, or carrying no authored summary is refused
+rather than recorded half-stated. Recording is not gated
+by the board's livestream switch — the journal is the
+house's record, and a direction is recorded when it is
+received whether or not any page is watching; the switch
+gates only the page's carrying (docs/signal.md states the
+mode's whole denomination).
 """
 
 from __future__ import annotations
@@ -134,6 +163,51 @@ def door_refusal(door: str) -> str:
             "in plain words, or state none"
         )
     return ""
+
+#: The direction event's type (issue #1082): the deployment's
+#: declared principal directing a desk or a worker at a piece
+#: of work, recorded by the desk that received the direction.
+#: The principal's other first-class type is the GitHub
+#: adapter's ``principal.commented``; this one is the desks'
+#: own record, and no adapter derives it.
+DIRECTED_TYPE = "principal.directed"
+
+
+def direction_refusal(*, sub_contact: str, worker: str, refs: dict,
+                      line: str) -> str:
+    """Why this direction event stands outside the form, in
+    plain words, or "" where it stands inside it (issue
+    #1082): a direction event states who the Author directed
+    (a desk in ``sub_contact``, or a worker in ``worker``),
+    at what (the work's reference in ``refs`` — an
+    ``issue_ref``, or an issue or PR number), and its
+    summary in the ``line`` field, authored by the receiving
+    desk in the viewer line's discipline. The envelope
+    raises this refusal and the publish doors name it, so
+    the form stands in one place. (The line's word limit is
+    the standing check every event passes, not this one's.)"""
+    if not sub_contact and not worker:
+        return (
+            "a direction event names who the Author directed — a desk "
+            "(--desk) or a worker (--worker); this one names neither, "
+            "and a direction at no one is not a direction"
+        )
+    if not (refs.get("issue_ref") or refs.get("issue") or refs.get("pr")):
+        return (
+            "a direction event names the work it was aimed at — an "
+            "issue reference (--issue-ref GameRight#1082, or --issue / "
+            "--pr with --repo); this one carries no reference, and a "
+            "direction at nothing is not a direction"
+        )
+    if not line.strip():
+        return (
+            "a direction event carries its summary in the receiving "
+            "desk's own words (--line, at most 15 words of plain "
+            "language) — never raw chat text; this one carries none, "
+            "and an unsummarised direction is not recorded"
+        )
+    return ""
+
 
 #: The deployment's display timezone: signals render their times
 #: in it, always with the zone named (§4.5 provenance). A
@@ -223,6 +297,12 @@ class Event:
             )
         if self.door:
             refusal = door_refusal(self.door)
+            if refusal:
+                raise ValueError(refusal)
+        if self.type == DIRECTED_TYPE:
+            refusal = direction_refusal(
+                sub_contact=self.sub_contact, worker=self.worker,
+                refs=self.refs, line=self.line)
             if refusal:
                 raise ValueError(refusal)
         if self.line.strip() and line_word_count(self.line) > LINE_WORD_LIMIT:

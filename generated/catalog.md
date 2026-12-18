@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 188 commands · sha256: 4f4e5e8aad2a16319178a1364930d6ad48f540506e9b27422e94c6617399368f
+Producer: gameright 0.3.4 · registry: 188 commands · sha256: 0e593888bee7dc3032715bff568d24c18394e6a0c0b500e2febfe5d688a7a72d
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2207,6 +2207,9 @@ Arguments:
 - `--repo` (option, str) — Repo the movement belongs to, owner/name.
 - `--issue` (option, int) — Issue number the movement references.
 - `--pr` (option, int) — PR number the movement references.
+- `--issue-ref` (option, str) — The work's reference in the desks' form, e.g. GameRight#951 (carried as the record's issue_ref).
+- `--desk` (option, str) — The desk the movement names (the envelope's sub_contact) — for a direction event (type principal.directed, issue #1082), the desk the Author directed.
+- `--worker` (option, str) — The worker the movement names — for a direction event, the worker the Author directed, where the direction was aimed at one.
 - `--source-key` (option, str) — The source record's identity (default: a CLI-stamped key).
 - `--ingress` (option, str) — Ingress name for a direct journal publish (default: cli).
 - `--url` (option, str) — Deployment endpoint base URL (with --token).

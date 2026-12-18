@@ -18,7 +18,7 @@ from .boardstate import (
     BlockerRef, apply_plan, plan_lines, read_board, reconcile_board,
 )
 from .census import run_census
-from .envelope import make_event
+from .envelope import DIRECTED_TYPE, make_event
 from .finish import generate_handover
 from .githubadapter import AdapterConfig
 from .journal import open_journal
@@ -99,13 +99,54 @@ def publish_cmd(ctx) -> tuple[str, dict]:
         refs["issue"] = int(ctx.args.issue)
     if getattr(ctx.args, "pr", None):
         refs["pr"] = int(ctx.args.pr)
+    if getattr(ctx.args, "issue_ref", None):
+        refs["issue_ref"] = str(ctx.args.issue_ref)
     now = time.time()
     url = getattr(ctx.args, "url", None)
+    desk = getattr(ctx.args, "desk", "") or ""
+    worker = getattr(ctx.args, "worker", "") or ""
+    if event_type == DIRECTED_TYPE:
+        # A direction event (issue #1082) builds through its
+        # deriver, so its key and record line take the
+        # denominated form, and the envelope's refusal of a
+        # malformed one is named here in plain words rather
+        # than raised through the dispatch.
+        from .direction import direction_event
+
+        try:
+            event = direction_event(
+                desk=desk, worker=worker, refs=refs,
+                repo=getattr(ctx.args, "repo", "") or "",
+                line=getattr(ctx.args, "line", "") or "",
+                summary=getattr(ctx.args, "summary", "") or "",
+                now=now, ingress=getattr(ctx.args, "ingress", "") or "cli",
+                source_key=getattr(ctx.args, "source_key") or "",
+            )
+        except ValueError as exc:
+            return _emit(ctx, Found(
+                lines=[f"refused: {exc}"],
+                status="FAIL", fields={"ok": False, "reason": "direction refused"},
+            ))
+        if url:
+            result = publish_event(url, getattr(ctx.args, "token") or "",
+                                   event.to_dict())
+            return _emit(ctx, Found(
+                lines=[f"published at seq {result['seq']} (inserted: {result['inserted']})"],
+                status="PASS", fields={"seq": result["seq"], "inserted": result["inserted"]},
+            ))
+        journal, _config = _journal_for(ctx)
+        result = journal.append(event)
+        journal.close()
+        return _emit(ctx, Found(
+            lines=[f"journaled at seq {result.seq} (inserted: {result.inserted})"],
+            status="PASS", fields={"seq": result.seq, "inserted": result.inserted},
+        ))
     if url:
         result = publish_event(url, getattr(ctx.args, "token") or "", {
             "type": event_type, "occurred_at": now, "provenance": "reported",
             "source_key": getattr(ctx.args, "source_key") or f"cli:{event_type}:{now}",
             "source_hash": "", "repo": getattr(ctx.args, "repo", "") or "",
+            "sub_contact": desk, "worker": worker,
             "refs": refs, "summary": getattr(ctx.args, "summary", "") or "",
             "line": getattr(ctx.args, "line", "") or "",
         })
@@ -118,6 +159,7 @@ def publish_cmd(ctx) -> tuple[str, dict]:
         event_type, occurred_at=now, observed_at=now, provenance="reported",
         source_key=getattr(ctx.args, "source_key") or f"cli:{event_type}:{now}",
         ingress=getattr(ctx.args, "ingress", "") or "cli",
+        sub_contact=desk, worker=worker,
         repo=getattr(ctx.args, "repo", "") or "", refs=refs,
         summary=getattr(ctx.args, "summary", "") or "",
         line=getattr(ctx.args, "line", "") or "",
