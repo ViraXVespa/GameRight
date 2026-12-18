@@ -540,14 +540,14 @@
       {
         "from": 62131,
         "to": 64847,
-        "reason": "issue #977: the prove job's fetch carries the branches its own ref arguments name — the merge-base loop factored out of the base fetch, the extra-branch fetch under it, and the prove job's wiring of its change base and baseline base into the fetch",
+        "reason": "issue #977: the prove job's fetch carries the branches its own ref arguments name \u2014 ciworkflow.py grows by the factored merge-base loop and the extra-branch fetch, and the stacked-case witnesses grow test_cibaseline.py past the cap; re-banked on the combined tree at the landing merge",
         "issue": "#977"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 109884,
+    "bytes": 111759,
     "raises": [
       {
         "from": 35011,
@@ -896,6 +896,12 @@
         "to": 109884,
         "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
         "issue": "#1046"
+      },
+      {
+        "from": 109884,
+        "to": 111759,
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
+        "issue": "#1047"
       }
     ]
   },
@@ -1105,7 +1111,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 39289,
+    "bytes": 39563,
     "raises": [
       {
         "from": 31698,
@@ -1394,6 +1400,12 @@
         "to": 39289,
         "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
         "issue": "#1046"
+      },
+      {
+        "from": 39289,
+        "to": 39563,
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
+        "issue": "#1047"
       }
     ]
   },
@@ -2606,7 +2618,7 @@
       {
         "from": null,
         "to": 11420,
-        "reason": "issue #977: the prove job's fetch carries the branches its own ref arguments name \u2014 ciworkflow.py grows by the factored merge-base loop and the extra-branch fetch, and the stacked-case witnesses grow test_cibaseline.py past the cap",
+        "reason": "issue #977: the prove job's fetch carries the branches its own ref arguments name \u2014 ciworkflow.py grows by the factored merge-base loop and the extra-branch fetch, and the stacked-case witnesses grow test_cibaseline.py past the cap; re-banked on the combined tree at the landing merge",
         "issue": "#977"
       }
     ]
@@ -2793,7 +2805,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 15028,
+    "bytes": 15079,
     "raises": [
       {
         "from": 13633,
@@ -2842,6 +2854,12 @@
         "to": 15028,
         "reason": "status figures-check: the about-budget payment \u2014 contract budget constants, the statuspacket ledger paragraph, and the budget pins in the closure, scripture and cli tests",
         "issue": "#1046"
+      },
+      {
+        "from": 15028,
+        "to": 15079,
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
+        "issue": "#1047"
       }
     ]
   },
@@ -2877,7 +2895,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14037,
+    "bytes": 14083,
     "raises": [
       {
         "from": 12127,
@@ -3070,6 +3088,12 @@
         "to": 14037,
         "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
         "issue": "#1046"
+      },
+      {
+        "from": 14037,
+        "to": 14083,
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
+        "issue": "#1047"
       }
     ]
   },
@@ -3962,6 +3986,18 @@
  {
     "path": "packages/gameright-core/tests/test_statusverify.py",
     "bytes": 14553
+  },
+ {
+    "path": "packages/gameright-core/tests/test_sweepretire.py",
+    "bytes": 14970,
+    "raises": [
+      {
+        "from": null,
+        "to": 14970,
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
+        "issue": "#1047"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/tests/test_watch.py",
@@ -6019,7 +6055,7 @@
   },
  {
     "component": "core",
-    "bytes": 4313026,
+    "bytes": 4356938,
     "raises": [
       {
         "from": null,
@@ -6161,8 +6197,14 @@
       },
       {
         "from": 4308525,
-        "to": 4313026,
-        "reason": "issue #977: the prove job's fetch carries the branches its own ref arguments name \u2014 ciworkflow.py grows by the factored merge-base loop and the extra-branch fetch, and the stacked-case witnesses grow test_cibaseline.py past the cap",
+        "to": 4352437,
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
+        "issue": "#1047"
+      },
+      {
+        "from": 4352437,
+        "to": 4356938,
+        "reason": "issue #977: the prove job's fetch carries the branches its own ref arguments name \u2014 ciworkflow.py grows by the factored merge-base loop and the extra-branch fetch, and the stacked-case witnesses grow test_cibaseline.py past the cap; re-banked on the combined tree at the landing merge",
         "issue": "#977"
       }
     ]

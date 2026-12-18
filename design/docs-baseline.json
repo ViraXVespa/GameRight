@@ -1259,7 +1259,7 @@
   },
  {
     "component": "guides",
-    "bytes": 650172,
+    "bytes": 653059,
     "raises": [
       {
         "from": null,
@@ -1356,6 +1356,12 @@
         "to": 650172,
         "reason": "status figures-check: the figures-check section in docs/status.md",
         "issue": "#1046"
+      },
+      {
+        "from": 650172,
+        "to": 653059,
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
+        "issue": "#1047"
       }
     ]
   },

@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 171 commands · sha256: 9e9882d48e3cda7746522f734b062738122438460985e57473216eb2986b1007
+Producer: gameright 0.3.4 · registry: 172 commands · sha256: 17fd8d774bf0b02aaf628857630af03851e126c4c569a1218aec1d4ef67bd72d
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1515,7 +1515,7 @@ Arguments:
 
 ### `gameright status figures-check`
 
-Verify a filing's claimed counts against the record files they claim about: extract the counts the sources (--source PATH, repeatable) actually contain — a JSON registry's entries, per-entry record counts and totals, a markdown table's rows and column sums, a verdict line's labelled count, a headline checked against its own components — each printed with its file and line or key path, and the claimed figures (--claims PATH) printed beside them with disagreements flagged. An unread or figureless source is unverified. Reads only.
+Verify a filing's claimed counts against the record files they claim about: the counts the sources (--source PATH, repeatable) actually contain — a registry's entries and totals, a table's rows and column sums, a verdict line's labelled count — each with its file and line, the claimed figures (--claims PATH) beside them, disagreements flagged. An unread or figureless source is unverified. Reads only.
 
 Arguments:
 
@@ -1961,6 +1961,18 @@ Arguments:
 Describe the sweep phase group and list its commands.
 
 Arguments: none.
+
+### `gameright sweep retire-verify`
+
+Verify worktrees and working directories for retirement (issue #1047): for each named directory, gather the full evidence set — git state (clean/dirty, branch, HEAD), whether its commits stand in the repo's main (--main, default main), unpushed commits, open PRs on its branch (through gh), live-process references, and consumer references across the config surfaces --consumer-root names — and render a disposition from the fixed table: safe-to-remove, holds-unmerged-work, or disqualified, with the reason. A directory whose state cannot be read is a hold, never a guess. The verifier only verifies: it removes nothing (the actuator is issue #1048). Origin refs are fetched (metadata only) unless --no-fetch; the process table is read from /proc where it stands, or from --process-table (pid<TAB>cwd<TAB>command line rows) — where no table can be read, every directory holds.
+
+Arguments:
+
+- `paths` (positional, str) — The directories to verify, comma-separated.
+- `--main` (option, str) — The main branch name the merged read judges against (default: main).
+- `--no-fetch` (flag) — Judge against the refs as they stand; fetch nothing.
+- `--consumer-root` (option, str) — Directories whose files are consumer surfaces, comma-separated: config files naming a candidate's path, or records naming it, count as consumer references against it.
+- `--process-table` (option, str) — A process table file (pid<TAB>cwd<TAB>command line, one row per process) to judge live-process references from, for platforms with no readable process table.
 
 ### `gameright sweep surface`
 

@@ -26,11 +26,15 @@ an export. These tests pin the promises the page now makes:
   and times computed in the Author's timezone;
 - the tree is the page's main area (the Author's denomination,
   2026-12-17): the root, the desks, and their workers laid out
-  by the parentage the journal carries, every node wearing its
-  name in first paint (her correction of the same day: a
+  by the parentage the journal carries, the root's and the
+  desks' names standing at their squares and a worker's text
+  NOT standing (her direction of the same day, superseding
+  the first-paint label form): a worker's text pops up when
+  an update arrives, travelling from its source to the
+  worker, and stands in the worker's panel on a tap — the
   worker's label, else the issue reference its record carries
-  standing plainly as a reference, else the plain fallback),
-  a tap opening the node's panel; the tree takes room rather
+  standing plainly as a reference, else the plain fallback;
+  the tree takes room rather
   than scale — desks stack, workers wrap, nothing shrinks to
   fit; a worker stands only while its work is in hand — its
   state from its own lifecycle alone, comment traffic forming
@@ -45,7 +49,31 @@ an export. These tests pin the promises the page now makes:
   hand (her direction, 2026-12-17): one named working state,
   sustained and calm, with starts and finishes as transitions
   into and out of it — not an enter blip and an exit blip as
-  the only motion on the page;
+  the only motion on the page; the motion lives on a halo's
+  opacity only (her choppiness cure, the same day): the shape
+  stands still and no per-frame layout or paint of the node
+  is asked for;
+- orientation is the column form (her finding, 2026-12-17:
+  "the graph lost its orientation"): a desk's workers hang
+  in one ordered column beneath their desk, so a desk's
+  connectors cross nothing, and the tree grows downward;
+- a worker carries its associated PRs and their CI (her
+  direction, 2026-12-17): the PRs the journal's GitHub
+  movement ties to the worker's work in hand, each with its
+  CI read live in pr-verify's semantics — green, still
+  running, or red with the failing checks named — riding
+  the pop-up and the panel, never standing clutter; a
+  worker with no PR yet says so plainly;
+- the GPU pipeline stands in the graph (her direction,
+  2026-12-17): its own branch off the root — the channel,
+  its tenant carrying its plain line (productive only on its
+  record's own declared class; anything else is background),
+  the feeder's staged work behind the tenant, the held
+  state when the lane stands still with work staged (the
+  journal cannot say whether the feeder holds it on a live
+  wait or it waits unfed, and the graph does not choose),
+  and its rest drawn as a rest, with the journal's silence
+  about the wait's identity stated as the supply gap it is;
 - a node's place derives from its identity (her finding, the
   same day): the desks in their table's order, workers by
   start then id, slots kept for the life of the page — a
@@ -341,36 +369,43 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("function layoutTree", page)
         self.assertIn("function showPanel", page)
         self.assertIn("function wrapLabel", page)
-        self.assertIn("wrapLabel(n.label, LABEL_CHARS)", page)
+        self.assertIn("function showTravelers", page)
         self.assertIn("tlabel side", page)
         self.assertNotIn('id="moving"', page)
         self.assertNotIn("deskPanel(", page.replace("deskPanelBody(", ""))
 
-    def test_a_workers_tree_name_falls_back_to_its_reference(self):
-        # The desk's call (#951, 2026-12-17): a worker with no
-        # label stands in the tree under the issue reference
-        # its own record carries, rendered plainly as the
-        # reference it is — in the muted tone the page keeps
-        # for references, never dressed as a label and never a
-        # session identifier; a worker with neither stands
-        # under the face's plain fallback.
+    def test_a_workers_text_falls_back_to_its_reference(self):
+        # The desk's call (#951, 2026-12-17), in the pop-up
+        # form her later direction gave it: a worker with no
+        # label is named in its pop-up and its panel by the
+        # issue reference its own record carries, rendered
+        # plainly as the reference it is — never dressed as a
+        # label and never a session identifier; a worker with
+        # neither stands under the face's plain fallback. The
+        # node itself carries no standing text.
         page = self._page()
         self.assertIn("function workerRef", page)
-        self.assertIn("face.label || face.ref || face.name", page)
+        self.assertIn("face.line || face.label || face.ref", page)
         self.assertIn(".tlabel.ref, .tlabel.plain", page)
+        self.assertNotIn("wrapLabel(n.label", page)
 
     def test_the_working_state_is_sustained_not_blips(self):
         # Her direction (#951, 2026-12-17): a worker in hand
         # carries one named, sustained working animation for
         # the whole time its work is in hand — the enter and
         # exit blips become transitions into and out of it.
-        # The phase is the worker's own (identity-derived), so
-        # neighbours do not breathe in lockstep.
+        # Her choppiness cure (the same day): the motion lives
+        # on a dedicated halo and animates opacity only — the
+        # shape itself stands still, so no frame asks for the
+        # node's repaint. The phase is the worker's own
+        # (identity-derived), so neighbours do not pulse in
+        # lockstep.
         page = self._page()
-        self.assertIn("@keyframes workbreathe", page)
-        self.assertIn(".tnode.working .shape", page)
+        self.assertIn("@keyframes workpulse", page)
+        self.assertIn(".tnode.working .workhalo", page)
         self.assertIn('(working ? " working" : "")', page)
-        self.assertIn("shape.style.animationDelay", page)
+        self.assertIn("halo.style.animationDelay", page)
+        self.assertNotIn("workbreathe", page)
 
     def test_positions_derive_from_identity_not_arrival(self):
         # Her finding (#951, 2026-12-17): nodes swapped
@@ -472,15 +507,16 @@ class SignalingPageTests(unittest.TestCase):
         self.assertNotIn("Verifier", legend)
 
     def test_motion_is_the_references_grammar_and_can_be_stilled(self):
-        # Pops on arrival, pulses along the crossed connector,
-        # the settled core at a finish — and the settings
-        # control stills all of it: the animations-off state is
-        # the same tree, static (the working state).
+        # Pops on arrival, text travelling along the path to
+        # its recipient, the settled core at a finish — and
+        # the settings control stills all of it: the
+        # animations-off state is the same tree, static (the
+        # working state).
         page = self._page()
         self.assertIn('id="animtoggle"', page)
         self.assertIn("noanim", page)
-        self.assertIn("animateMotion", page)
-        self.assertIn("pulseNewEvents", page)
+        self.assertIn("showTravelers", page)
+        self.assertIn("travel-layer", page)
         self.assertIn('g.classList.add("pop")', page)
 
     def test_the_tree_leads_and_the_prose_wall_is_gone(self):
@@ -547,6 +583,89 @@ class SignalingPageTests(unittest.TestCase):
         page = self._page()
         self.assertIn('id="waiting-wrap" hidden', page)
         self.assertIn("waitingOpen = !waitingOpen", page)
+
+    def test_orientation_is_one_column_under_each_desk(self):
+        # Her finding (#951, 2026-12-17: "the graph lost its
+        # orientation"): the wrap scattered a desk's workers
+        # across a level with crossing links. A desk's workers
+        # now hang in one ordered column beneath their desk —
+        # one x for the column, their standing order down it —
+        # so a desk's connectors cross nothing, and the tree
+        # grows downward at scale.
+        page = self._page()
+        self.assertIn("const columnX", page)
+        self.assertIn("n.x = columnX;", page)
+        self.assertIn("n.y = firstRowY + s * ROW_H;", page)
+        self.assertIn('"the graph lost its orientation"', page)
+
+    def test_text_pops_up_and_travels_on_update(self):
+        # Her directions (#951, 2026-12-17): a worker's text
+        # does not have to be always present — it pops up when
+        # the worker receives an update, and it is shown as it
+        # travels to its recipient, entering from its source
+        # along the path between the nodes' places. The
+        # denomination stands in the page: the travel's
+        # duration, the hold, the fade, a second update
+        # replacing the text and restarting the hold, and the
+        # stilled form (no travel; the text appears at the
+        # worker). The first render travels nothing.
+        page = self._page()
+        self.assertIn("function showTravelers", page)
+        self.assertIn("function popupTextFor", page)
+        self.assertIn("POPUP_TRAVEL_MS = 900", page)
+        self.assertIn("POPUP_HOLD_MS = 2400", page)
+        self.assertIn("POPUP_FADE_MS = 450", page)
+        self.assertIn("travelerByTarget", page)
+        self.assertIn(".traveler {", page)
+        self.assertIn("will-change: transform, opacity", page)
+
+    def test_workers_carry_their_prs_and_ci(self):
+        # Her direction (#951, 2026-12-17 18:07 CST): a
+        # worker's associated PRs and CI status stand on the
+        # worker — in its panel and riding its pop-up. The
+        # association is the journal's own (a PR tied to the
+        # worker, the work in hand itself, or a PR whose
+        # opening names the worker's issue); the CI verdict
+        # is read live in pr-verify's semantics — newest
+        # cluster per name, failures dominating, settled runs
+        # only — and reads green, still running, or red with
+        # the failing checks named. No PR yet says so plainly.
+        page = self._page()
+        self.assertIn("function workerPrs", page)
+        self.assertIn("function ciVerdict", page)
+        self.assertIn("newest cluster per check name", page)
+        self.assertIn("check-runs?per_page=100", page)
+        self.assertIn('"CI red — failing: "', page)
+        self.assertIn('"CI still running"', page)
+        self.assertIn('"CI green"', page)
+        self.assertIn("No PR yet — the journal names none", page)
+        self.assertIn("data-ci-for", page)
+
+    def test_the_gpu_pipeline_stands_in_the_graph(self):
+        # Her direction (#951, 2026-12-17): the GPU pipeline
+        # is represented on the graph, not only as a word in
+        # the monitors strip — its own branch off the root:
+        # the channel, its tenant (productive only on its
+        # record's own declared class; anything else is
+        # background and never reads as the channel
+        # productively used), the feeder's staged work behind
+        # the tenant, the held state when the lane stands
+        # still with work staged (a live wait's rest or the
+        # idle-with-work-waiting defect — the journal cannot
+        # say which, and the graph does not choose), and a
+        # rest drawn as a rest — with the journal's silence
+        # about the wait's identity stated in the panel as
+        # the supply gap it is, never an invented name.
+        page = self._page()
+        self.assertIn("function gpuClassWord", page)
+        self.assertIn('"GPU pipeline"', page)
+        self.assertIn('"gpu-tenant"', page)
+        self.assertIn('"gpu-staged"', page)
+        self.assertIn('"Held in the feeder"', page)
+        self.assertIn('"At rest"', page)
+        self.assertIn('gpuClassWord(g.tenant) === "productive"', page)
+        self.assertIn("names no wait for this rest", page)
+        self.assertIn('widget("GPU", gpuWord', page)
 
     def test_the_queue_channel_prefix_is_not_the_movement(self):
         # The queue's events name their channel ("gpu job
