@@ -274,10 +274,30 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
                                     "the card at the "
                                     "census index is not "
                                     f"{name}.")
-                            page.locator(
-                                "#triggerslot .trigger"
-                            ).nth(i).screenshot(
-                                path=str(dest))
+                            # The element screenshot
+                            # mis-frames the deeper
+                            # cards — its clip and the
+                            # panel's scroll disagree.
+                            # The card's own on-screen
+                            # rectangle is the truth:
+                            # shoot the viewport and
+                            # crop to it.
+                            rect = page.evaluate(
+                                "i => { const r = document"
+                                ".querySelectorAll("
+                                "'#triggerslot .trigger')"
+                                "[i].getBoundingClientRect"
+                                "(); return [r.left, r.top,"
+                                " r.right, r.bottom]; }", i)
+                            whole = staging / ".card.png"
+                            page.screenshot(path=str(whole))
+                            from PIL import Image
+                            with Image.open(whole) as img:
+                                box = tuple(
+                                    int(round(v * dsf))
+                                    for v in rect)
+                                img.crop(box).save(dest)
+                            whole.unlink()
                             break
                         except Exception:
                             if attempt == 2:
