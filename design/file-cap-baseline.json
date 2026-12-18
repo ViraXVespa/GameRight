@@ -13,7 +13,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
-    "bytes": 94211,
+    "bytes": 100119,
     "raises": [
       {
         "from": 43454,
@@ -80,6 +80,12 @@
         "to": 94222,
         "reason": "the #946 witness loop's fifth class: the batch read decodes content as UTF-8, resolve-root restores before removal, entry plants take the stated byte form",
         "issue": "#946"
+      },
+      {
+        "from": 94211,
+        "to": 100119,
+        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them.",
+        "issue": "#1192"
       }
     ]
   },
@@ -103,7 +109,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/changelogpool.py",
-    "bytes": 16907,
+    "bytes": 17231,
     "raises": [
       {
         "from": null,
@@ -122,6 +128,12 @@
         "to": 16907,
         "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
         "issue": "#850"
+      },
+      {
+        "from": 16907,
+        "to": 17231,
+        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them.",
+        "issue": "#1192"
       }
     ]
   },
@@ -655,7 +667,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 130583,
+    "bytes": 131043,
     "raises": [
       {
         "from": 35011,
@@ -1064,6 +1076,12 @@
         "to": 130664,
         "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
         "issue": "#1049"
+      },
+      {
+        "from": 130583,
+        "to": 131043,
+        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them.",
+        "issue": "#1192"
       }
     ]
   },
@@ -1987,7 +2005,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 159231,
+    "bytes": 159582,
     "raises": [
       {
         "from": 110355,
@@ -2114,6 +2132,12 @@
         "to": 159251,
         "reason": "the read-only classification: readonly.py states the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
         "issue": "#1123"
+      },
+      {
+        "from": 159231,
+        "to": 159582,
+        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them.",
+        "issue": "#1192"
       }
     ]
   },
@@ -2969,7 +2993,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_changelog.py",
-    "bytes": 93919,
+    "bytes": 101633,
     "raises": [
       {
         "from": 61772,
@@ -3006,6 +3030,12 @@
         "to": 93940,
         "reason": "the #946 witness loop's fifth class: the batch read decodes content as UTF-8, resolve-root restores before removal, entry plants take the stated byte form",
         "issue": "#946"
+      },
+      {
+        "from": 93919,
+        "to": 101633,
+        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them.",
+        "issue": "#1192"
       }
     ]
   },
@@ -3089,7 +3119,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_changelog_modes.py",
-    "bytes": 10705,
+    "bytes": 11176,
     "raises": [
       {
         "from": null,
@@ -3102,6 +3132,12 @@
         "to": 10705,
         "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
         "issue": "#850"
+      },
+      {
+        "from": 10705,
+        "to": 11176,
+        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them.",
+        "issue": "#1192"
       }
     ]
   },
@@ -3977,13 +4013,19 @@
   },
  {
     "path": "packages/gameright-core/tests/test_mcp.py",
-    "bytes": 19190,
+    "bytes": 19326,
     "raises": [
       {
         "from": 19157,
         "to": 19190,
         "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
         "issue": "#850"
+      },
+      {
+        "from": 19190,
+        "to": 19326,
+        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them.",
+        "issue": "#1192"
       }
     ]
   },
@@ -7167,7 +7209,7 @@
   },
  {
     "component": "core",
-    "bytes": 4873167,
+    "bytes": 4888531,
     "raises": [
       {
         "from": null,
@@ -7486,6 +7528,12 @@
         "to": 4873167,
         "reason": "GR #1185: the autorender push-set split (workflow files held out of the run's push), the named GH013 refusal class, the seat-route denomination, and their specimens",
         "issue": "#1185"
+      },
+      {
+        "from": 4873167,
+        "to": 4888531,
+        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them.",
+        "issue": "#1192"
       }
     ]
   },

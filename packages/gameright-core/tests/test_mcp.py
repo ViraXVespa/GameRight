@@ -135,7 +135,7 @@ class DispatchTests(ServerTestCase):
         )
         self.assertNotIn("isError", result)
         text = result_text(result)
-        self.assertIn("0.1.1", text)  # the derived next version
+        self.assertIn("0.1.1", text)  # the suggested next version
         self.assertIn("RESULT", text)
 
     def test_write_call_refused_without_write(self):
@@ -156,7 +156,10 @@ class DispatchTests(ServerTestCase):
         result = call_tool(
             server,
             "gameright_doc",
-            {"op": "changelog", "action": "assemble", "root": str(self.tree.root)},
+            {
+                "op": "changelog", "action": "assemble",
+                "root": str(self.tree.root), "version": "0.1.1",
+            },
         )
         self.assertNotIn("isError", result)
         self.assertFalse(self.tree.entry.exists())
@@ -170,7 +173,10 @@ class DispatchTests(ServerTestCase):
         result = call_tool(
             self.server,
             "gameright_doc",
-            {"op": "changelog", "action": "assemble", "root": str(self.tree.root), "dry_run": True},
+            {
+                "op": "changelog", "action": "assemble",
+                "root": str(self.tree.root), "dry_run": True, "version": "0.1.1",
+            },
         )
         self.assertNotIn("isError", result)
         self.assertTrue(self.tree.entry.is_file())

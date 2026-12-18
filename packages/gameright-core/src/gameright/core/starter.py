@@ -950,25 +950,29 @@ the folder.
   the group its summary stands under when a release assembles
   it) — a blank line, and a plain-words summary of the change.
 - A release assembles the pending entries into
-  `CHANGELOG.md` as one new version section
-  (`gameright doc changelog assemble`), stamps the version
+  `CHANGELOG.md` as one new version section, under the
+  version the releaser names
+  (`gameright doc changelog assemble --version M.m.p`),
+  stamps the version
   files it discovers, and deletes the entry files.
 
 ## The version anchor
 
 This project's version line starts at **{STARTING_VERSION}**
-— the anchor the derivation starts from. The derivation
-reads its base from the newest version heading in
+— the anchor the line starts from. The base the suggestion
+reads stands in the newest version heading in
 `CHANGELOG.md`, or, while the changelog has no version
-heading yet, from the largest `v*` tag. This tree was laid
+heading yet, in the largest `v*` tag. This tree was laid
 down before its first release, so the anchor is picked up
 like this: give the tree its `CHANGELOG.md` (a title line is
 enough — the first assembled section is appended to it), tag
 the tree `v{STARTING_VERSION}` when the first release is
 cut, and let the first entry carry `reset: {STARTING_VERSION}`
-— the first release then takes exactly {STARTING_VERSION},
-and every later release derives from the newest heading the
-last one left. An entry's header is its first lines, one
+— the releaser then names exactly {STARTING_VERSION} at the
+first assembly (`doc changelog assemble --version
+{STARTING_VERSION}`), the entry's declaration agreeing with
+the name, and every later release is named the same way,
+against the newest heading the last one left. An entry's header is its first lines, one
 declaration per line, then a blank line and the summary;
 the first entry's header reads:
 
@@ -1914,12 +1918,15 @@ restated here.
   compatibility it claims: major / minor / patch), whether
   it ships, and its kind (its Keep a Changelog category).
   No exemptions.
-- The version is derived from the entries and the last
-  release — never hand-written, never a date or a week
-  number.
+- The version is named by the releaser when the release is
+  assembled — never derived from the entries, never a date
+  or a week number. The entries feed the changelog;
+  `gameright doc changelog next` prints the pool's
+  suggestion as advice beside the name.
 - A release assembles the entries into `CHANGELOG.md`
-  (`gameright doc changelog assemble`) and stamps the
-  derived version; the release commit is tagged with it.
+  (`gameright doc changelog assemble --version M.m.p`) and
+  stamps the named version; the release commit is tagged
+  with it.
 - <Who may cut a release, on what cadence, and how the tag
   is placed (CI on merge, or by hand) — the owner's call,
   recorded here when made.>""",
