@@ -6879,7 +6879,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 10968,
+    "bytes": 12724,
     "raises": [
       {
         "from": null,
@@ -6892,6 +6892,12 @@
         "to": 10968,
         "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
         "issue": "#1183"
+      },
+      {
+        "from": 10968,
+        "to": 12724,
+        "reason": "Issue #1238: the capture-review command's registration grows the signal definitions, and the signal component grows on the two new capture modules",
+        "issue": "#1238"
       }
     ]
   },
@@ -7935,7 +7941,7 @@
   },
  {
     "component": "signal",
-    "bytes": 715391,
+    "bytes": 736532,
     "raises": [
       {
         "from": null,
@@ -8056,6 +8062,12 @@
         "to": 715391,
         "reason": "the endpoint specimen's cure: test_setup_publish.py carries the refusal's receipt in its assertions (GR #1173)",
         "issue": "#1173"
+      },
+      {
+        "from": 715391,
+        "to": 736532,
+        "reason": "Issue #1238: the capture-review command's registration grows the signal definitions, and the signal component grows on the two new capture modules",
+        "issue": "#1238"
       }
     ]
   }
