@@ -7,9 +7,10 @@ finish, and the composed report carries live state with
 standing history counted.
 
 Every GitHub read is fixture output injected by patching the
-module's gh seams, as in test_statusreport; windows are
-pinned by passing explicit run instants, and the read-finish
-stamp is pinned by patching the packet's finish seam.
+module's gh seams, in the status suites' standing shape;
+windows are pinned by passing explicit run instants, and the
+read-finish stamp is pinned by patching the packet's finish
+seam.
 """
 import json
 import sys
