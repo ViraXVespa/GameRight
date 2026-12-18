@@ -38,7 +38,22 @@ One small HTTP service, standard library only:
   <this server's clock at serve time>, "events": [<§3.6
   events>]}``, the events of the last 24 hours in occurred_at
   order, read by the journal's tail-window walk so the cost
-  tracks the window, not the journal's size. The read is served
+  tracks the window, not the journal's size. Every served
+  event carries its journal ``seq`` and the envelope carries
+  ``latest``, the journal's head seq at serve time — the
+  sequence is the page's cursor (GR #1223). Three staged
+  forms stand beside the whole-window read: ``?limit=K``
+  serves the window's newest K events (the first staged
+  gather); ``?before_seq=N&limit=K`` serves the K newest
+  events below seq N (the backfill stages behind the first
+  paint); ``?from_seq=N`` serves only the events after the
+  cursor (the delta gather), and with ``&wait=S`` (capped
+  at 30) that answer waits for the journal's next append —
+  the endpoint's append paths signal the waiters — returning
+  the moment movement lands or the wait lapses: the
+  notification waking the gather, over the one route a
+  static page can hold. Appends made outside this endpoint's
+  own process are picked up at the wait's lapse, never lost. The read is served
   from the same store the webhook intake appends to, so
   freshness is the intake's own (seconds, driven by deliveries
   at movement time), never an export cadence. CORS on this route
@@ -75,6 +90,7 @@ import hmac
 import json
 import threading
 import time
+import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -86,14 +102,17 @@ from .lines import served_fields
 from .tokens import TokenStore
 
 
-def _served_event(event: Event) -> dict:
+def _served_event(event: Event, seq: int | None = None) -> dict:
     """One event as a served item: the envelope's fields, with
     the derivation's viewer-line fields standing in place of the
     stored authored field. An item that carries a line carries
     ``line`` and ``line_source``; an item that carries none
     carries neither — the stored envelope's bare ``line`` field
     (the authored input, empty for most events) is an intake
-    shape, not a served one."""
+    shape, not a served one. Where the serving read knows the
+    event's journal sequence it rides as ``seq`` — the cursor
+    the delta gather stands on (GR #1223); a read that cannot
+    name one (the tail route's shape is its own) serves none."""
     data = event.to_dict()
     fields = served_fields(event)
     if fields:
@@ -106,6 +125,8 @@ def _served_event(event: Event) -> dict:
         data.pop("phase", None)
     if not data.get("door"):
         data.pop("door", None)
+    if seq is not None:
+        data["seq"] = seq
     return data
 
 FEED_ENVELOPE = "signaling-journal/1"
@@ -226,6 +247,22 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
     config = config or AdapterConfig()
     viewers = ViewerWindow()
     refusals = RefusalLatch()
+    # The append signal (GR #1223): every append this endpoint
+    # makes wakes the delta gather's waiters. The counter is
+    # the signal's whole state — a waiter snapshots it, and a
+    # change is the announcement. Appends made by other
+    # processes never touch it; a waiter whose wait lapses
+    # re-reads and finds them, so the signal is an accelerator,
+    # never a gate on correctness.
+    append_cond = threading.Condition()
+    append_count = [0]
+
+    def append_and_signal(event):
+        result = journal.append(event)
+        with append_cond:
+            append_count[0] += 1
+            append_cond.notify_all()
+        return result
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -311,7 +348,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 except Exception as exc:  # a malformed event is refused, never half-appended
                     self._send(400, {"error": f"the event body is not a valid envelope: {exc}"})
                     return
-                result = journal.append(event)
+                result = append_and_signal(event)
                 self._send(202, {"seq": result.seq, "inserted": result.inserted, "event_id": event.event_id})
                 return
             if self.path == "/webhooks/github":
@@ -337,7 +374,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                             detail += (f"; {suppressed} more refused "
                                        "inside the latch's hour")
                         try:
-                            journal.append(webhook_receipt(
+                            append_and_signal(webhook_receipt(
                                 outcome="refused", detail=detail,
                                 summary=("GitHub webhook: a delivery "
                                          "was refused — its signature "
@@ -361,7 +398,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                             detail += (f"; {suppressed} more refused "
                                        "inside the latch's hour")
                         try:
-                            journal.append(webhook_receipt(
+                            append_and_signal(webhook_receipt(
                                 outcome="refused", detail=detail,
                                 summary=("GitHub webhook: a delivery "
                                          "was refused — its payload "
@@ -375,7 +412,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     return
                 event_name = self.headers.get("X-GitHub-Event", "")
                 events = events_from_webhook(config, event_name, payload, observed_at=time.time())
-                results = [journal.append(event) for event in events]
+                results = [append_and_signal(event) for event in events]
                 if not events:
                     # A verified delivery that carries no movement
                     # the journal records still leaves its trace
@@ -387,7 +424,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     delivery = self.headers.get("X-GitHub-Delivery", "")
                     key = delivery or f"{now:.3f}"
                     try:
-                        journal.append(webhook_receipt(
+                        append_and_signal(webhook_receipt(
                             outcome="quiet",
                             detail=(f"a {event_name or 'unnamed'} "
                                     "delivery carried no movement "
@@ -407,19 +444,86 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 return
             self._send(404, {"error": "no such route"})
 
+        def _feed_events(self, query: dict, served_at: float):
+            """The feed's reads (GR #1223): the whole window, or
+            one of the staged forms the query names — the newest
+            slice, a backfill stage below a seq, or the delta
+            after a cursor, with its wait. Every form returns
+            (seq, event) pairs inside the same 24-hour window,
+            and the journal's head seq as it stands after the
+            read. The delta's wait stands on the append signal:
+            it returns the moment this endpoint's appends land
+            new events past the cursor, or when the wait lapses
+            (appends from other processes are found by the
+            re-read at the lapse, never lost)."""
+            window_start = served_at - FEED_WINDOW_SECONDS
+
+            def head_seq() -> int:
+                top = journal.tail(1)
+                return top.events[0][0] if top.events else 0
+
+            def in_window(pairs):
+                return [(s, ev) for s, ev in pairs
+                        if ev.occurred_at >= window_start]
+
+            def param(name):
+                values = query.get(name)
+                if not values:
+                    return None
+                try:
+                    return int(values[0])
+                except ValueError:
+                    return None
+
+            from_seq = param("from_seq")
+            if from_seq is not None:
+                wait = param("wait") or 0
+                wait = max(0, min(wait, 30))
+
+                def delta():
+                    return in_window(
+                        journal.read(from_seq=from_seq + 1).events)
+
+                pairs = delta()
+                if not pairs and wait:
+                    snapshot = append_count[0]
+                    with append_cond:
+                        append_cond.wait_for(
+                            lambda: append_count[0] != snapshot,
+                            timeout=wait)
+                    pairs = delta()
+                return pairs, head_seq()
+            before_seq = param("before_seq")
+            limit = param("limit")
+            if before_seq is not None and limit:
+                # The K newest events below the cursor: seqs are
+                # the journal's own order, so the K below N stand
+                # inside the read from N-K.
+                read = journal.read(from_seq=max(1, before_seq - limit))
+                pairs = [(s, ev) for s, ev in read.events
+                         if s < before_seq][-limit:]
+                return in_window(pairs), head_seq()
+            if limit:
+                read = journal.tail(limit)
+                return in_window(read.events), head_seq()
+            read = journal.read_window(window_start)
+            return list(read.events), head_seq()
+
         def do_GET(self) -> None:  # noqa: N802
             if self.path == "/feed" or self.path.startswith("/feed?"):
                 served_at = time.time()
                 watching = viewers.note(self._viewer_identity(), served_at)
-                read = journal.read_window(served_at - FEED_WINDOW_SECONDS)
-                events = sorted(
-                    (ev for _, ev in read.events), key=lambda ev: ev.occurred_at
-                )
+                query = urllib.parse.parse_qs(
+                    urllib.parse.urlparse(self.path).query)
+                pairs, latest = self._feed_events(query, served_at)
+                pairs = sorted(pairs, key=lambda pair: pair[1].occurred_at)
                 self._send(200, {
                     "envelope": FEED_ENVELOPE,
                     "served_at": served_at,
                     "viewers": watching,
-                    "events": [_served_event(ev) for ev in events],
+                    "latest": latest,
+                    "events": [_served_event(ev, seq)
+                               for seq, ev in pairs],
                 }, cors_origin=FEED_ORIGIN)
                 return
             if self.path.startswith("/tail"):

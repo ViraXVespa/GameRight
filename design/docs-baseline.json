@@ -545,7 +545,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 61112,
+    "bytes": 61820,
     "raises": [
       {
         "from": 22672,
@@ -702,6 +702,12 @@
         "to": 61112,
         "reason": "Issue #1243: the prove manual's ratchet passages reworded to match the checks' new failure texts",
         "issue": "#1243"
+      },
+      {
+        "from": 61112,
+        "to": 61820,
+        "reason": "docs/prove.md's change-base passage rewritten to state the scoped claim judgement this change builds",
+        "issue": "#1243"
       }
     ]
   },
@@ -754,7 +760,7 @@
       {
         "from": 12994,
         "to": 13104,
-        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1243 and #1244 landings",
+        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
         "issue": "#1232"
       }
     ]
@@ -1529,7 +1535,7 @@
   },
  {
     "component": "guides",
-    "bytes": 730726,
+    "bytes": 731434,
     "raises": [
       {
         "from": null,
@@ -1881,8 +1887,14 @@
       },
       {
         "from": 729325,
-        "to": 730726,
-        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1243 and #1244 landings",
+        "to": 730033,
+        "reason": "docs/prove.md's change-base passage rewritten to state the scoped claim judgement this change builds",
+        "issue": "#1243"
+      },
+      {
+        "from": 730033,
+        "to": 731434,
+        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
         "issue": "#1232"
       }
     ]
@@ -1912,7 +1924,7 @@
       {
         "from": 109002,
         "to": 110293,
-        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1243 and #1244 landings",
+        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
         "issue": "#1232"
       }
     ]

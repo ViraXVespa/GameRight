@@ -2154,7 +2154,7 @@
       {
         "from": 159582,
         "to": 162587,
-        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests are the build itself; re-banked on the merged tree after the #1243 and #1244 landings",
+        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
         "issue": "#1232"
       }
     ]
@@ -4384,7 +4384,7 @@
       {
         "from": 49022,
         "to": 51294,
-        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests are the build itself; re-banked on the merged tree after the #1243 and #1244 landings",
+        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
         "issue": "#1232"
       }
     ]
@@ -5849,7 +5849,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
-    "bytes": 140596,
+    "bytes": 149753,
     "raises": [
       {
         "from": 40614,
@@ -5909,6 +5909,12 @@
         "from": 139185,
         "to": 140596,
         "reason": "Issue #1243: the growth checks' failure texts rewritten in baselines.py \u2014 the ratchet's closings, the same-act helper, and the header's rewording",
+        "issue": "#1243"
+      },
+      {
+        "from": 140596,
+        "to": 149753,
+        "reason": "the change judgement scoped to the change's own moves: the merge-base anchor, the scoped claim judge and the waypoint chain coverage in baselines.py, with their specimens",
         "issue": "#1243"
       }
     ]
@@ -6677,7 +6683,7 @@
   },
  {
     "path": "packages/gameright-prove/tests/test_file_cap.py",
-    "bytes": 82540,
+    "bytes": 91549,
     "raises": [
       {
         "from": 59172,
@@ -6719,6 +6725,12 @@
         "from": 81094,
         "to": 82540,
         "reason": "Issue #1243: the cure's specimen tests grow test_file_cap.py, and the prove component total carries both growths",
+        "issue": "#1243"
+      },
+      {
+        "from": 82540,
+        "to": 91549,
+        "reason": "the change judgement scoped to the change's own moves: the merge-base anchor, the scoped claim judge and the waypoint chain coverage in baselines.py, with their specimens",
         "issue": "#1243"
       }
     ]
@@ -6975,7 +6987,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 22335,
+    "bytes": 27134,
     "raises": [
       {
         "from": null,
@@ -7018,6 +7030,12 @@
         "to": 22335,
         "reason": "the triggers view's supply: the webhook intake's own receipts in publish.py and their specimens (GR #1173)",
         "issue": "#1173"
+      },
+      {
+        "from": 22335,
+        "to": 27134,
+        "reason": "Batch A: the feed's staged forms and the page's derivations (issues #1223, #1222)",
+        "issue": "#1223"
       }
     ]
   },
@@ -7191,13 +7209,19 @@
   },
  {
     "path": "packages/gameright-signal/tests/test_feed_route.py",
-    "bytes": 10922,
+    "bytes": 14906,
     "raises": [
       {
         "from": null,
         "to": 10928,
         "reason": "Viewer lines (issue #951): the signal envelope's authored line field, the derivation module and its tests, the served item fields, and the vocabulary's documentation",
         "issue": "#951"
+      },
+      {
+        "from": 10922,
+        "to": 14906,
+        "reason": "Batch A: the feed's staged forms and the page's derivations (issues #1223, #1222)",
+        "issue": "#1223"
       }
     ]
   },
@@ -7664,7 +7688,7 @@
       {
         "from": 4910913,
         "to": 4916190,
-        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests are the build itself; re-banked on the merged tree after the #1243 and #1244 landings",
+        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
         "issue": "#1232"
       }
     ]
@@ -7893,7 +7917,7 @@
   },
  {
     "component": "prove",
-    "bytes": 1183415,
+    "bytes": 1201581,
     "raises": [
       {
         "from": null,
@@ -7972,12 +7996,18 @@
         "to": 1183415,
         "reason": "Issue #1243: the cure's specimen tests grow test_file_cap.py, and the prove component total carries both growths",
         "issue": "#1243"
+      },
+      {
+        "from": 1183415,
+        "to": 1201581,
+        "reason": "the change judgement scoped to the change's own moves: the merge-base anchor, the scoped claim judge and the waypoint chain coverage in baselines.py, with their specimens",
+        "issue": "#1243"
       }
     ]
   },
  {
     "component": "signal",
-    "bytes": 715391,
+    "bytes": 724174,
     "raises": [
       {
         "from": null,
@@ -8098,6 +8128,12 @@
         "to": 715391,
         "reason": "the endpoint specimen's cure: test_setup_publish.py carries the refusal's receipt in its assertions (GR #1173)",
         "issue": "#1173"
+      },
+      {
+        "from": 715391,
+        "to": 724174,
+        "reason": "Batch A: the feed's staged forms and the page's derivations (issues #1223, #1222)",
+        "issue": "#1223"
       }
     ]
   }
