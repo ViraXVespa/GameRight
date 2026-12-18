@@ -20,6 +20,16 @@ on it are the sweep's value, not its toil. Edits are
 silent: the tool posts no comment and no notice about a
 removal, anywhere.
 
+When the corpus carries a class line enabling the
+credential-shaped class (issue #999, ``sweepcred``),
+each item is also read by that class's own matcher —
+fenced from the corpus's literals — and its matches are
+filed as their own list of leads, under the class's own
+denomination, in the run's output and log. A lead is
+never excised and never merged into the corpus's
+findings; with no class line the class is never
+consulted and the run is the prose sweep alone.
+
 With ``--history`` the sweep also reads committed files
 — the tip and, through history, every commit — by
 grepping a local clone (``--clone``). GitHub code search
@@ -41,7 +51,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from . import sweepapi, sweepcore, sweepcut, sweepgrep
+from . import sweepapi, sweepcore, sweepcred, sweepcut, sweepgrep
 from .found import _gh_on_path, github_stand_down, read_only_stand_down
 
 
@@ -86,9 +96,10 @@ def surface(ctx) -> tuple[str, dict]:
         corpus_text = Path(patterns_arg).expanduser().read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as exc:
         return refuse(f"the pattern corpus at {patterns_arg} cannot be read ({exc}). Nothing was swept.", "bad-patterns")
-    patterns, problem = sweepcore.parse_patterns(corpus_text)
+    patterns, classes, problem = sweepcore.parse_corpus(corpus_text)
     if problem:
         return refuse(problem, "bad-patterns")
+    credential = sweepcred.CLASS_NAME in classes
     if want_history and not clone_arg:
         return refuse(
             "--history reads committed files from a local clone: name it with --clone DIR "
@@ -111,12 +122,28 @@ def surface(ctx) -> tuple[str, dict]:
             return refuse(f"the log file at {log_arg} cannot be opened ({exc}). Nothing was swept.", "bad-log")
 
     counts = {"hits": 0, "excised": 0, "queued": 0, "history": 0}
+    if credential:
+        counts["credential"] = 0
     queue_lines: list[str] = []
+    lead_lines: list[str] = []
     try:
         items, problem = sweepapi.enumerate_items(repo)
         if problem:
             return refuse(f"{problem}. Nothing was swept.", "unreadable-repo")
         for item in items:
+            if credential:
+                for lead in sweepcred.find_leads(item.body):
+                    counts["credential"] += 1
+                    lead_lines.append(
+                        f"{item.label} [{sweepcred.CLASS_NAME}: {lead.shape}] "
+                        f"line {lead.line}: {lead.masked}"
+                    )
+                    _log_record(log, {
+                        "item": item.label, "kind": item.kind,
+                        "class": sweepcred.CLASS_NAME, "shape": lead.shape,
+                        "action": "reported", "verified": False,
+                        "match": lead.masked,
+                    })
             plan = sweepcore.classify_item(item.body, patterns)
             if not plan.blocks:
                 continue
@@ -194,9 +221,17 @@ def surface(ctx) -> tuple[str, dict]:
         ctx.out.line("judgement queue (edited nothing — the calls are the sweep's, by hand):")
         for line in queue_lines:
             ctx.out.line(f"  {line}")
+    if lead_lines:
+        ctx.out.line(
+            "credential-shaped leads (edited nothing — a shape match is a lead "
+            "for review, never a verdict that a secret stands there):"
+        )
+        for line in lead_lines:
+            ctx.out.line(f"  {line}")
     mode = " (dry run — nothing was written)" if dry_run else ""
+    leads = f", {counts['credential']} credential-shaped lead(s)" if credential else ""
     ctx.out.line(
         f"sweep surface over {repo}: {counts['hits']} hit(s), {counts['excised']} item(s) "
-        f"excised, {counts['queued']} queued, {counts['history']} history hit(s) reported{mode}."
+        f"excised, {counts['queued']} queued, {counts['history']} history hit(s) reported{leads}{mode}."
     )
     return "PASS", {"repo": repo, "dry_run": dry_run, **counts}

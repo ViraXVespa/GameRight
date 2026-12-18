@@ -839,7 +839,7 @@
   },
  {
     "path": "docs/skills.md",
-    "bytes": 39333,
+    "bytes": 44288,
     "raises": [
       {
         "from": null,
@@ -1042,8 +1042,14 @@
       {
         "from": 38697,
         "to": 39333,
-        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the posture landings (#948, #949, #950, #962): docs/skills.md's Where-skills-live section gains the placement account — the starter rendering the bundled skills into each profile's native skill location, doc skills standing as the print form",
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the posture landings (#948, #949, #950, #962): docs/skills.md's Where-skills-live section gains the placement account \u2014 the starter rendering the bundled skills into each profile's native skill location, doc skills standing as the print form",
         "issue": "#947"
+      },
+      {
+        "from": 39333,
+        "to": 44288,
+        "reason": "issue #1003: the typed-members denomination in docs/skills.md \u2014 the per-type denominations (artefact, placement, accounting) and the anatomy split of the configuration forms",
+        "issue": "#1003"
       }
     ]
   },
@@ -1307,7 +1313,7 @@
   },
  {
     "component": "guides",
-    "bytes": 668296,
+    "bytes": 675961,
     "raises": [
       {
         "from": null,
@@ -1464,6 +1470,18 @@
         "to": 668296,
         "reason": "the census record's currency cure (issue #945): the Windows tail line now names both cures landed (#1093, #1092) where it named #1092 open \u2014 re-banked on the combined tree at the in-PR merge of current main",
         "issue": "#945"
+      },
+      {
+        "from": 668296,
+        "to": 671006,
+        "reason": "Issue #999: the sweep doc gains the credential-shaped class section and the corpus class-line paragraph",
+        "issue": "#999"
+      },
+      {
+        "from": 671006,
+        "to": 675961,
+        "reason": "issue #1003: the typed-members denomination in docs/skills.md \u2014 the per-type denominations (artefact, placement, accounting) and the anatomy split of the configuration forms",
+        "issue": "#1003"
       }
     ]
   },

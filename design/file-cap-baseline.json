@@ -601,7 +601,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 118757,
+    "bytes": 119299,
     "raises": [
       {
         "from": 35011,
@@ -968,6 +968,12 @@
         "to": 118757,
         "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
         "issue": "#1048"
+      },
+      {
+        "from": 118757,
+        "to": 119299,
+        "reason": "Issue #999: the sweep's credential-shaped class \u2014 the corpus grammar's class line and corpus parse in sweepcore, the handler's lead filing in sweep, the surface command's help in definitions, the new sweepcred matcher module and its suites, and the docs section; the core component total grows by exactly this change's measured bytes",
+        "issue": "#999"
       }
     ]
   },
@@ -2448,6 +2454,30 @@
  {
     "path": "packages/gameright-core/src/gameright/core/statusverify.py",
     "bytes": 26214
+  },
+ {
+    "path": "packages/gameright-core/src/gameright/core/sweep.py",
+    "bytes": 10742,
+    "raises": [
+      {
+        "from": null,
+        "to": 10742,
+        "reason": "Issue #999: the sweep's credential-shaped class \u2014 the corpus grammar's class line and corpus parse in sweepcore, the handler's lead filing in sweep, the surface command's help in definitions, the new sweepcred matcher module and its suites, and the docs section; the core component total grows by exactly this change's measured bytes",
+        "issue": "#999"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/src/gameright/core/sweepcore.py",
+    "bytes": 11813,
+    "raises": [
+      {
+        "from": null,
+        "to": 11813,
+        "reason": "Issue #999: the sweep's credential-shaped class \u2014 the corpus grammar's class line and corpus parse in sweepcore, the handler's lead filing in sweep, the surface command's help in definitions, the new sweepcred matcher module and its suites, and the docs section; the core component total grows by exactly this change's measured bytes",
+        "issue": "#999"
+      }
+    ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/watch.py",
@@ -6517,7 +6547,7 @@
   },
  {
     "component": "core",
-    "bytes": 4548824,
+    "bytes": 4568391,
     "raises": [
       {
         "from": null,
@@ -6725,7 +6755,13 @@
       },
       {
         "from": 4490409,
-        "to": 4548824,
+        "to": 4509976,
+        "reason": "Issue #999: the sweep's credential-shaped class \u2014 the corpus grammar's class line and corpus parse in sweepcore, the handler's lead filing in sweep, the surface command's help in definitions, the new sweepcred matcher module and its suites, and the docs section; the core component total grows by exactly this change's measured bytes",
+        "issue": "#999"
+      },
+      {
+        "from": 4509976,
+        "to": 4568391,
         "reason": "issue #1003: typed pack members \u2014 the memberstore and memberplace modules, the pack grammar's typed membership and anatomy refusals, the typed placement facts and their drift read, and their suites",
         "issue": "#1003"
       }

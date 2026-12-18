@@ -34,16 +34,36 @@ Matching is literal and case-sensitive: the corpus
 carries its variants explicitly, as the hand sweeps'
 verbatim corpus did — a normalized matcher would widen
 what the corpus author wrote, silently.
+
+A corpus may also carry a *class line* —
+``class<TAB>name`` — enabling one of the shipped
+pattern classes (issue #999). The enabling is an
+authored act recorded where the corpus is recorded,
+exactly as a corpus entry is; a class is off unless a
+corpus names it. Each class carries its own matcher in
+its own module, fenced from this one: no corpus entry
+enters a class's shapes, and no class shape enters the
+corpus. This module knows the classes' names only.
 """
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
 
+from . import sweepcred
 from .sweepcut import excised_lines
 
 
 TAGS = ("grant", "record")
+
+#: The tag of a corpus line that enables a shipped
+#: pattern class instead of naming a pattern.
+CLASS_TAG = "class"
+
+#: The shipped pattern classes a corpus may enable by
+#: name. Each class's matcher lives in its own module;
+#: the grammar knows the names, nothing more.
+CLASSES = (sweepcred.CLASS_NAME,)
 
 #: What may surround a banned span inside a standalone
 #: block without making the block say anything else:
@@ -99,26 +119,50 @@ class ItemPlan:
         return [b for b in self.blocks if b.shape != "block"]
 
 
-def parse_patterns(text: str) -> tuple[list[Pattern], str]:
-    """(patterns, problem) for a corpus file's text. A
-    line is ``TAG<TAB>pattern``; blank lines and ``#``
-    lines are not patterns. A line in no known shape is a
-    plain-words problem and the caller refuses."""
+def parse_corpus(text: str) -> tuple[list[Pattern], list[str], str]:
+    """(patterns, classes, problem) for a corpus file's
+    text. A pattern line is ``TAG<TAB>pattern``; a class
+    line is ``class<TAB>name``, enabling the shipped
+    pattern class it names (issue #999); blank lines and
+    ``#`` lines are neither. A line in no known shape —
+    or a class line naming no shipped class — is a
+    plain-words problem and the caller refuses: a mistyped
+    class name must refuse loudly, never stand as a
+    silent non-enablement."""
     patterns: list[Pattern] = []
+    classes: list[str] = []
     for lineno, raw in enumerate(text.splitlines(), start=1):
         if not raw.strip() or raw.lstrip().startswith("#"):
             continue
-        tag, sep, pattern = raw.partition("\t")
-        if not sep or tag not in TAGS or not pattern:
-            return [], (
+        tag, sep, rest = raw.partition("\t")
+        if tag == CLASS_TAG:
+            if not sep or rest not in CLASSES:
+                return [], [], (
+                    f"line {lineno} of the pattern corpus enables a class "
+                    f"the sweep does not ship: {raw!r} (the shipped classes: "
+                    f"{', '.join(CLASSES)}). Nothing was swept."
+                )
+            if rest not in classes:
+                classes.append(rest)
+            continue
+        if not sep or tag not in TAGS or not rest:
+            return [], [], (
                 f"line {lineno} of the pattern corpus is not "
                 f"'TAG<TAB>pattern' with a tag in {TAGS}: {raw!r}. "
                 "Nothing was swept."
             )
-        patterns.append(Pattern(tag=tag, text=pattern))
+        patterns.append(Pattern(tag=tag, text=rest))
     if not patterns:
-        return [], "the pattern corpus names no patterns. Nothing was swept."
-    return patterns, ""
+        return [], [], "the pattern corpus names no patterns. Nothing was swept."
+    return patterns, classes, ""
+
+
+def parse_patterns(text: str) -> tuple[list[Pattern], str]:
+    """(patterns, problem) for a corpus file's text —
+    the corpus grammar's pattern half (``parse_corpus``
+    carries the whole of it)."""
+    patterns, _classes, problem = parse_corpus(text)
+    return patterns, problem
 
 
 def find_hits(text: str, patterns: list[Pattern]) -> list[Hit]:
