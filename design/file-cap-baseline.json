@@ -2229,7 +2229,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 149057,
+    "bytes": 149692,
     "raises": [
       {
         "from": 98532,
@@ -2362,6 +2362,12 @@
         "to": 149057,
         "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
+      },
+      {
+        "from": 149057,
+        "to": 149692,
+        "reason": "Issue #1042: the about-budget payment for status source-check \u2014 the contract budget constants rise by the entry's measured weight (38 to 39 lines, 12288 to 13312 bytes), the about_lines ledger paragraph, and the budget pins that copied the numbers",
+        "issue": "#1042"
       }
     ]
   },
@@ -4371,7 +4377,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statusscripture.py",
-    "bytes": 12432,
+    "bytes": 12497,
     "raises": [
       {
         "from": null,
@@ -4408,6 +4414,12 @@
         "to": 12432,
         "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
+      },
+      {
+        "from": 12432,
+        "to": 12497,
+        "reason": "Issue #1042: the about-budget payment for status source-check \u2014 the contract budget constants rise by the entry's measured weight (38 to 39 lines, 12288 to 13312 bytes), the about_lines ledger paragraph, and the budget pins that copied the numbers",
+        "issue": "#1042"
       }
     ]
   },
@@ -6637,7 +6649,7 @@
   },
  {
     "component": "core",
-    "bytes": 4677772,
+    "bytes": 4678653,
     "raises": [
       {
         "from": null,
@@ -6878,6 +6890,12 @@
         "to": 4677772,
         "reason": "Issue #1042: status source-check \u2014 the live-source claim verification and its standing-list carriage, composed on the tree merged with current main (the #1005 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 4677772,
+        "to": 4678653,
+        "reason": "Issue #1042: the about-budget payment for status source-check \u2014 the contract budget constants rise by the entry's measured weight (38 to 39 lines, 12288 to 13312 bytes), the about_lines ledger paragraph, and the budget pins that copied the numbers",
+        "issue": "#1042"
       }
     ]
   },
@@ -7015,7 +7033,7 @@
   },
  {
     "component": "look",
-    "bytes": 93572,
+    "bytes": 93628,
     "raises": [
       {
         "from": null,
@@ -7046,6 +7064,12 @@
         "to": 93572,
         "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
+      },
+      {
+        "from": 93572,
+        "to": 93628,
+        "reason": "Issue #1042: the about-budget payment for status source-check \u2014 the contract budget constants rise by the entry's measured weight (38 to 39 lines, 12288 to 13312 bytes), the about_lines ledger paragraph, and the budget pins that copied the numbers",
+        "issue": "#1042"
       }
     ]
   },
