@@ -187,7 +187,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 120541,
+    "bytes": 123645,
     "raises": [
       {
         "from": 36981,
@@ -368,6 +368,12 @@
         "to": 120541,
         "reason": "issue #1009: the pr-sweep cure axis gains the settled-red trigger; statusprsweep.py carries the new leg and cure text, test_statusprsweep.py its pins, cisetup.py the widened workflow header",
         "issue": "#1009"
+      },
+      {
+        "from": 120541,
+        "to": 123645,
+        "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "issue": "#1010"
       }
     ]
   },
@@ -397,7 +403,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 64847,
+    "bytes": 66341,
     "raises": [
       {
         "from": 10995,
@@ -542,6 +548,12 @@
         "to": 64847,
         "reason": "issue #977: the prove job's fetch carries the branches its own ref arguments name \u2014 ciworkflow.py grows by the factored merge-base loop and the extra-branch fetch, and the stacked-case witnesses grow test_cibaseline.py past the cap; re-banked on the combined tree at the landing merge",
         "issue": "#977"
+      },
+      {
+        "from": 64847,
+        "to": 66341,
+        "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "issue": "#1010"
       }
     ]
   },
@@ -1410,7 +1422,7 @@
       {
         "from": 39563,
         "to": 39702,
-        "reason": "Issue #1056: the core component grows by the staffing command's MCP classification line and its comment, inside this same landing",
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
         "issue": "#1056"
       }
     ]
@@ -2703,7 +2715,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 52208,
+    "bytes": 54982,
     "raises": [
       {
         "from": 34002,
@@ -2758,12 +2770,18 @@
         "to": 52208,
         "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
         "issue": "#946"
+      },
+      {
+        "from": 52208,
+        "to": 54982,
+        "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "issue": "#1010"
       }
     ]
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup_autorender.py",
-    "bytes": 11882,
+    "bytes": 12424,
     "raises": [
       {
         "from": null,
@@ -2776,6 +2794,12 @@
         "to": 11882,
         "reason": "merge-in union growth joined at landing",
         "issue": "#732"
+      },
+      {
+        "from": 11882,
+        "to": 12424,
+        "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "issue": "#1010"
       }
     ]
   },
@@ -4881,7 +4905,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/affectedrun.py",
-    "bytes": 11648,
+    "bytes": 11773,
     "raises": [
       {
         "from": null,
@@ -4900,6 +4924,12 @@
         "to": 11648,
         "reason": "Issue #1011: the unmeasured-state denomination in the affected run (the empty selection's named state, the measured state on a run, and their specimen tests) is this change's own code",
         "issue": "#1011"
+      },
+      {
+        "from": 11648,
+        "to": 11773,
+        "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "issue": "#1010"
       }
     ]
   },
@@ -5868,7 +5898,7 @@
       {
         "from": null,
         "to": 13866,
-        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its command handler's growth in commands.py, its tests, one catalogue line in router.py, and the signal component total's growth by exactly this change",
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
         "issue": "#1056"
       }
     ]
@@ -5982,7 +6012,7 @@
       {
         "from": 40588,
         "to": 40621,
-        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its command handler's growth in commands.py, its tests, one catalogue line in router.py, and the signal component total's growth by exactly this change",
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
         "issue": "#1056"
       }
     ]
@@ -5994,7 +6024,7 @@
       {
         "from": null,
         "to": 14762,
-        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its command handler's growth in commands.py, its tests, one catalogue line in router.py, and the signal component total's growth by exactly this change",
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
         "issue": "#1056"
       }
     ]
@@ -6102,14 +6132,14 @@
       {
         "from": null,
         "to": 12212,
-        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its command handler's growth in commands.py, its tests, one catalogue line in router.py, and the signal component total's growth by exactly this change",
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
         "issue": "#1056"
       }
     ]
   },
  {
     "component": "core",
-    "bytes": 4357077,
+    "bytes": 4364991,
     "raises": [
       {
         "from": null,
@@ -6263,8 +6293,14 @@
       },
       {
         "from": 4356938,
-        "to": 4357077,
-        "reason": "Issue #1056: the core component grows by the staffing command's MCP classification line and its comment, inside this same landing",
+        "to": 4364852,
+        "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "issue": "#1010"
+      },
+      {
+        "from": 4364852,
+        "to": 4364991,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
         "issue": "#1056"
       }
     ]
@@ -6451,7 +6487,7 @@
   },
  {
     "component": "prove",
-    "bytes": 1165481,
+    "bytes": 1166808,
     "raises": [
       {
         "from": null,
@@ -6506,6 +6542,12 @@
         "to": 1165481,
         "reason": "Issue #1011: the unmeasured-state denomination in the affected run (the empty selection's named state, the measured state on a run, and their specimen tests) is this change's own code",
         "issue": "#1011"
+      },
+      {
+        "from": 1165481,
+        "to": 1166808,
+        "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "issue": "#1010"
       }
     ]
   },
@@ -6557,14 +6599,8 @@
       },
       {
         "from": 450123,
-        "to": 482460,
-        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its command handler's growth in commands.py, its tests, one catalogue line in router.py, and the signal component total's growth by exactly this change",
-        "issue": "#1056"
-      },
-      {
-        "from": 482460,
         "to": 483568,
-        "reason": "Issue #1056: the signal component total grows by the CLI dispatch test's staffing cases, inside this same landing",
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
         "issue": "#1056"
       }
     ]
