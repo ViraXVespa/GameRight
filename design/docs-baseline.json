@@ -689,7 +689,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 27783,
+    "bytes": 28262,
     "raises": [
       {
         "from": null,
@@ -798,6 +798,12 @@
         "to": 27783,
         "reason": "the platform fact stated in the setup guide and the non-godot path's machine expectations, issue #946's fourth act",
         "issue": "#946"
+      },
+      {
+        "from": 27783,
+        "to": 28262,
+        "reason": "Issue #1004's build: the coupled-form passage records the derived install list and the named-partner install step; the raise is this landing's own measured growth.",
+        "issue": "#1004"
       }
     ]
   },
@@ -1265,7 +1271,7 @@
   },
  {
     "component": "guides",
-    "bytes": 653457,
+    "bytes": 653936,
     "raises": [
       {
         "from": null,
@@ -1374,6 +1380,12 @@
         "to": 653457,
         "reason": "issue #1010: docs/core.md's setup ci section states the one trigger discipline in place of the #334 job-guard form",
         "issue": "#1010"
+      },
+      {
+        "from": 653457,
+        "to": 653936,
+        "reason": "Issue #1004's build: docs/setup.md's coupled-form passage grew by this change's measured bytes; the raise is this landing's own measured growth.",
+        "issue": "#1004"
       }
     ]
   },
