@@ -673,6 +673,12 @@
     },
     "sweep retire-restore": {
       "produces": "One trashed directory restored whole: the entry retire-act recorded under a trash id returned to its original path, its record marked restored — refused in plain words, and the refusal audit-recorded, when the id names no standing record, the record is spent, the expiry has passed, or the original path stands occupied. Expiry ends restorability, never the entry."
+    },
+    "sweep read-back": {
+      "produces": "The read-back verification of one published surface: the surface the caller names — a file, or a page by its URL — fetched and diffed line by line against the intended text, every differing line reported with its number and both readings, every line standing in one text with no counterpart in the other named. An exact read-back is the pass that closes the loop on a landed edit; any difference fails, and a surface that cannot be fetched is named in the report and fails unverified. Nothing is edited."
+    },
+    "sweep stale": {
+      "produces": "The stale-string sweep: a declared list of retired terms — one per line, verbatim, matched literally and case-sensitively — against the surfaces the caller names, every standing occurrence reported with its surface and line. A clean set passes; any standing occurrence fails, and a surface that cannot be fetched is named in the report while the rest complete. The sweep reports; fixing a surface is the caller's act on the report."
     }
   },
   "status friction-scrape": {

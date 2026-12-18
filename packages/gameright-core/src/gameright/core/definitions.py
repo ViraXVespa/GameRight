@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``doc mcp-providers``, ``setup ci``, ``setup merge-driver``, ``setup starter``, ``status packet``, ``status report``, ``status populate``, ``status generate``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status claims-sweep``, ``status claims-event``, ``status issue-sort``, ``status issue-event``, ``status issue-route``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status figures-check``, ``status source-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status landing-receipt``, ``status pr-sweep``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``, ``sweep retire-verify``, ``sweep retire-act``, ``sweep retire-restore``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``doc mcp-providers``, ``setup ci``, ``setup merge-driver``, ``setup starter``, ``status packet``, ``status report``, ``status populate``, ``status generate``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status claims-sweep``, ``status claims-event``, ``status issue-sort``, ``status issue-event``, ``status issue-route``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status figures-check``, ``status source-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status landing-receipt``, ``status pr-sweep``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``, ``sweep retire-verify``, ``sweep retire-act``, ``sweep retire-restore``, ``sweep read-back``, ``sweep stale``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -1772,6 +1772,30 @@ def register(registry: Registry) -> None:
             args=(
                 Arg("id", kind="positional", help="The trash id retire-act recorded for the entry."),
                 Arg("trash-root", help="The recoverable trash store's root (default: $GAMERIGHT_TRASH_ROOT, else the house trash store)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="read-back",
+            group="sweep",
+            help="Verify one published surface against the intended text (issue #1044): fetch the surface (--surface FILE or URL — a repo file, a wiki page, a store page) and diff it line by line against the intended text (--intended FILE, the staging copy the edit was made from). The comparison is literal — universal newlines, whitespace significant, a trailing final newline not itself a line. An exact read-back is a PASS; every differing line is reported with its number and both readings, every line standing in one text with no counterpart in the other is named, and the run is a FAIL: a landing is not verified until its surface reads back as intended. A surface that cannot be fetched is named in the report and the run fails unverified. Read-only — nothing is edited or written; an intended text that cannot be read or stands empty is refused in plain words before any fetch.",
+            handler="gameright.core.sweepverify:read_back",
+            args=(
+                Arg("surface", help="The published surface to verify: a file path, or an http(s) URL."),
+                Arg("intended", help="The intended text: the staging copy the edit was made from."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="stale",
+            group="sweep",
+            help="Sweep named surfaces for retired terms (issue #1044): the retired-terms list (--terms FILE — one term per line, verbatim; blank lines declare nothing and a term listed twice is one term; matching is literal and case-sensitive, the list carrying its variants explicitly, in the pattern corpus's discipline) against every named surface (--surface FILE or URL, repeatable — repo files, wiki pages, fetched public pages). Every standing occurrence is reported with its surface and line; a clean set is a PASS, any standing occurrence a FAIL. A surface that cannot be fetched is named in the report, the rest complete, and the run fails — an unchecked surface stands unverified. An empty terms list, or no surface named, refuses the run in plain words before any fetch. Read-only: the sweep reports, and fixing a surface is the caller's act on the report.",
+            handler="gameright.core.sweepverify:stale",
+            args=(
+                Arg("terms", help="The retired-terms list: one term per line, verbatim."),
+                Arg("surface", many=True, help="A surface to sweep: a file path, or an http(s) URL. Repeatable."),
             ),
         )
     )
