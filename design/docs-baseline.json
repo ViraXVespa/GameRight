@@ -899,7 +899,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 31128,
+    "bytes": 32751,
     "raises": [
       {
         "from": null,
@@ -954,6 +954,12 @@
         "to": 31128,
         "reason": "The page batch's denominations in docs/signal.md: the bottom panel's re-derived form and the triggers view's reserved place (#1173) under #1167, and the stacking law's denomination (#1177) \u2014 one growth, banked once over the merged tree",
         "issue": "#1167"
+      },
+      {
+        "from": 31128,
+        "to": 32751,
+        "reason": "docs/signal.md gains the triage-flag emission denomination (issue #1183); the guides component total moves with it",
+        "issue": "#1183"
       }
     ]
   },
@@ -1481,7 +1487,7 @@
   },
  {
     "component": "guides",
-    "bytes": 720950,
+    "bytes": 722573,
     "raises": [
       {
         "from": null,
@@ -1785,7 +1791,13 @@
       },
       {
         "from": 720872,
-        "to": 720950,
+        "to": 722495,
+        "reason": "docs/signal.md gains the triage-flag emission denomination (issue #1183); the guides component total moves with it",
+        "issue": "#1183"
+      },
+      {
+        "from": 722495,
+        "to": 722573,
         "reason": "Issue #1194: docs/watch.md's Actions-form paragraph states the install's true form \u2014 the latest published build resolved at run time, cache-checked, its version recorded \u2014 in place of the stale source-pin sentence it carried.",
         "issue": "#1194"
       }

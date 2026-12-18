@@ -113,12 +113,17 @@ def register(registry: Registry) -> None:
     ))
     registry.register(_cmd(
         "board-reconcile",
-        "The board-state reconciler (issue #1140): one run over the named repos' boards — the reconcile set (blocked labels whose bars have discharged) and the flag set (judgment cases), reported; under --apply, acted and posted.",
+        "The board-state reconciler (issue #1140): one run over the named repos' boards — the reconcile set (blocked labels whose bars have discharged) and the flag set (judgment cases), reported; under --apply, acted and posted. Under --apply with a journal named, the flags are also emitted into the journal as events and routed (issue #1183).",
         "board_reconcile_cmd",
         args=(
             Arg("repos", help="Comma-separated repos, e.g. owner/repo,owner/repo."),
             Arg("grace-hours", type="float", help="The untriaged-filing grace window in hours (default 24)."),
-            Arg("apply", kind="flag", help="Act the plan: remove the discharged blocked labels, record the acts, post the flags. Without it the run only reports."),
+            Arg("apply", kind="flag", help="Act the plan: remove the discharged blocked labels, record the acts, post the flags — and, with a journal named, emit the flags as journal events. Without it the run only reports."),
+            Arg("deployment", help="Deployment directory (for the emission's journal, inbox, and board_desks record)."),
+            Arg("journal", help="Journal path for the emission (without --deployment)."),
+            Arg("desks", help="Board-desks record file (JSON: repo -> the owning desk's name); default: the deployment's board_desks."),
+            Arg("state", help="Flag latch state file (default: board-flag-state.json beside the deployment or journal)."),
+            Arg("inbox", help="Signal inbox JSONL for the routed flags (default: the deployment's)."),
         ),
     ))
     registry.register(_cmd(
