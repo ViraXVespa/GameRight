@@ -102,7 +102,7 @@ stands behind are recorded in the derivation records
 
 The library was extracted from the WhatDwellsBelow demo's
 `tools/lib/imglib` (the frozen WhatDwellsBelow-demo repo) — same
-author and owner (Vira X. Vespa), MIT licence, same as this repo.
+author and owner (Vira X. Vespa), Apache-2.0 licence, same as this repo.
 The demo keeps its vendored copy, untouched; this is the copy that
 moves. Extraction followed the tools audit's decision 12 (imglib and
 the contract kit are extracted during the tools rebuild; imglib
