@@ -5,6 +5,7 @@ Split from test_cisetup.py (issue #337's file-cap extract).
 """
 import contextlib
 import io
+import os
 import shutil
 import subprocess
 import sys
@@ -222,6 +223,218 @@ class AutoRenderRunTests(unittest.TestCase):
         self.assertEqual(code, 0, stream.getvalue())
         self.assertIn("RESULT PASS", stream.getvalue())
         self.assertEqual(tree.remote_subject(), COMMIT_MESSAGE)
+
+
+FAKE_GH = '''\
+import os, sys
+calls = os.environ.get("FAKE_GH_CALLS")
+if calls:
+    with open(calls, "a", encoding="utf-8") as fh:
+        fh.write(" ".join(sys.argv[1:]) + "\\n")
+args = sys.argv[1:]
+if args[:1] == ["api"]:
+    mode = os.environ.get("FAKE_GH_PROTECTION", "ok")
+    if mode == "ok":
+        print("{}")
+        raise SystemExit(0)
+    if mode == "missing":
+        print("gh: Branch is not protected (HTTP 404)", file=sys.stderr)
+        raise SystemExit(1)
+    print("gh: could not read (HTTP 500)", file=sys.stderr)
+    raise SystemExit(1)
+if args[:2] == ["pr", "list"]:
+    print(os.environ.get("FAKE_GH_PR_LIST", "[]"))
+    raise SystemExit(0)
+if args[:2] == ["pr", "create"]:
+    if os.environ.get("FAKE_GH_PR_CREATE", "ok") == "ok":
+        print("https://example.invalid/pull/7")
+        raise SystemExit(0)
+    print("gh: could not create the pull request", file=sys.stderr)
+    raise SystemExit(1)
+raise SystemExit(2)
+'''
+
+GITHUB_URL = "https://github.com/ViraXVespa/GameRight.git"
+
+
+class GitHubDeliveryTests(unittest.TestCase):
+    """Issue #1012: on a GitHub tree whose default branch is
+    protected, the render commit is delivered as a landing-cure
+    pull request from the standing cure branch; where the
+    branch is not protected the direct push stands. The gh
+    CLI is a fixture script on the path, the remote is the
+    usual local bare repo, and the tree's GitHub slug is
+    patched in (the sandbox's git wrapper strips insteadOf
+    rewrites from fixture configs, so the URL-rewrite seam
+    cannot stand here) — no test touches the network."""
+
+    def setUp(self):
+        ids = {c.id for c in load_registry().commands()}
+        if "doc roadmap" not in ids:
+            self.skipTest("doc toolset not installed in this environment")
+        self._trees = []
+        self.addCleanup(self._close_trees)
+        self._bin = tempfile.TemporaryDirectory()
+        self.addCleanup(self._bin.cleanup)
+        gh_path = Path(self._bin.name) / "gh"
+        gh_path.write_text(
+            f"#!{sys.executable}\n" + FAKE_GH, encoding="utf-8"
+        )
+        gh_path.chmod(0o755)
+        self.calls = Path(self._bin.name) / "calls.txt"
+
+    def _close_trees(self):
+        for tree in self._trees:
+            tree.close()
+
+    def github_tree(self):
+        tree = GitTree(
+            {"design/roadmap.yaml": ROADMAP_YAML, "README.md": README_WITH_MARKERS}
+        )
+        self._trees.append(tree)
+        return tree
+
+    def run_gh(self, tree, **overrides):
+        env = {
+            "PATH": self._bin.name + os.pathsep + os.environ["PATH"],
+            "FAKE_GH_CALLS": str(self.calls),
+        }
+        env.update(overrides)
+        with mock.patch.dict(os.environ, env), mock.patch.object(
+            cisetup, "_github_slug", return_value="ViraXVespa/GameRight"
+        ):
+            return auto_render_run(tree.work, branch="main")
+
+    def calls_text(self):
+        if not self.calls.exists():
+            return ""
+        return self.calls.read_text(encoding="utf-8")
+
+    def cure_subject(self, tree):
+        return git(
+            tree.remote, "log", "-1", "--format=%s",
+            "autorender/landing-cure",
+        )
+
+    def test_protected_branch_delivers_a_landing_cure_pr(self):
+        tree = self.github_tree()
+        found = self.run_gh(tree)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["delivery"], "pull-request")
+        self.assertEqual(found.fields["committed"], 1)
+        self.assertTrue(found.fields["pr"].endswith("/pull/7"))
+        # The cure stands on the cure branch; main never moved.
+        self.assertEqual(self.cure_subject(tree), COMMIT_MESSAGE)
+        self.assertEqual(tree.remote_count(), 1)
+        self.assertIn("pr create", self.calls_text())
+
+    def test_an_open_cure_pr_is_updated_not_duplicated(self):
+        tree = self.github_tree()
+        found = self.run_gh(
+            tree,
+            FAKE_GH_PR_LIST='[{"number": 7, "url": "https://example.invalid/pull/7"}]',
+        )
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["delivery"], "pull-request")
+        self.assertNotIn("pr create", self.calls_text())
+        self.assertEqual(self.cure_subject(tree), COMMIT_MESSAGE)
+
+    def test_a_failed_pr_create_fails_denominated(self):
+        tree = self.github_tree()
+        found = self.run_gh(tree, FAKE_GH_PR_CREATE="fail")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields["error"], "pr-open-failed")
+        self.assertEqual(found.fields["stage"], "pr-create")
+        # The branch state the failure names is real: the cure
+        # stands pushed, with no pull request.
+        self.assertEqual(self.cure_subject(tree), COMMIT_MESSAGE)
+
+    def test_unprotected_branch_keeps_the_direct_push(self):
+        tree = self.github_tree()
+        found = self.run_gh(tree, FAKE_GH_PROTECTION="missing")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["committed"], 1)
+        self.assertNotIn("delivery", found.fields)
+        self.assertEqual(tree.remote_subject(), COMMIT_MESSAGE)
+        self.assertNotIn("pr create", self.calls_text())
+
+    def test_a_gh006_refusal_falls_back_to_the_pr_route(self):
+        # The protection read fails (unknown), and the direct
+        # push is refused with GitHub's protection text: the
+        # refusal is simulated at the git-runner boundary (the
+        # sandbox's git wrapper never runs repo hooks, so a
+        # pre-receive specimen cannot stand here); every other
+        # git act, the cure push included, runs for real.
+        tree = self.github_tree()
+        real_git = cisetup._git
+
+        def refusing_git(root, *argv):
+            if argv[:2] == ("push", "origin") and argv[-1] == (
+                "HEAD:refs/heads/main"
+            ):
+                return (
+                    1,
+                    "",
+                    "remote: GH006: Protected branch update "
+                    "failed for refs/heads/main",
+                )
+            return real_git(root, *argv)
+
+        env = {
+            "PATH": self._bin.name + os.pathsep + os.environ["PATH"],
+            "FAKE_GH_CALLS": str(self.calls),
+            "FAKE_GH_PROTECTION": "error",
+        }
+        with mock.patch.dict(os.environ, env), mock.patch.object(
+            cisetup, "_github_slug", return_value="ViraXVespa/GameRight"
+        ), mock.patch.object(cisetup, "_git", refusing_git):
+            found = auto_render_run(tree.work, branch="main")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["delivery"], "pull-request")
+        self.assertEqual(self.cure_subject(tree), COMMIT_MESSAGE)
+        self.assertEqual(tree.remote_count(), 1)
+
+
+class GitHubSlugTests(unittest.TestCase):
+    """The slug read behind issue #1012's delivery: GitHub
+    origin forms parse, everything else keeps the plain form."""
+
+    def setUp(self):
+        self._trees = []
+        self.addCleanup(self._close_trees)
+
+    def _close_trees(self):
+        for tree in self._trees:
+            tree.close()
+
+    def tree_with_url(self, url):
+        tree = GitTree({"deps.toml": FULL_TREE_FILES["deps.toml"]})
+        self._trees.append(tree)
+        if url is not None:
+            git(tree.work, "remote", "set-url", "origin", url)
+        return tree
+
+    def test_https_and_ssh_forms_parse(self):
+        for url in (
+            "https://github.com/ViraXVespa/GameRight.git",
+            "https://github.com/ViraXVespa/GameRight",
+            "git@github.com:ViraXVespa/GameRight.git",
+            "ssh://git@github.com/ViraXVespa/GameRight.git",
+        ):
+            tree = self.tree_with_url(url)
+            self.assertEqual(
+                cisetup._github_slug(tree.work), "ViraXVespa/GameRight", url
+            )
+
+    def test_non_github_and_local_origins_do_not_parse(self):
+        for url in (
+            "https://gitlab.com/ViraXVespa/GameRight.git",
+            "https://github.com/ViraXVespa/GameRight/extra.git",
+        ):
+            tree = self.tree_with_url(url)
+            self.assertIsNone(cisetup._github_slug(tree.work), url)
+        tree = self.tree_with_url(None)  # the fixture's local path
+        self.assertIsNone(cisetup._github_slug(tree.work))
 
 
 class RegistryRenderRunTests(unittest.TestCase):

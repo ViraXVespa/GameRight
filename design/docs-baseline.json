@@ -241,7 +241,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 30572,
+    "bytes": 30720,
     "raises": [
       {
         "from": 15484,
@@ -362,6 +362,12 @@
         "to": 30572,
         "reason": "issue #1010: docs/core.md's setup ci section states the one trigger discipline in place of the #334 job-guard form",
         "issue": "#1010"
+      },
+      {
+        "from": 30572,
+        "to": 30720,
+        "reason": "issue #1012: the autorender passages in docs/core.md and docs/setup.md state the protection-aware delivery form in place of the plain push",
+        "issue": "#1012"
       }
     ]
   },
@@ -689,7 +695,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 28262,
+    "bytes": 28530,
     "raises": [
       {
         "from": null,
@@ -804,6 +810,12 @@
         "to": 28262,
         "reason": "Issue #1004's build: the coupled-form passage records the derived install list and the named-partner install step; the raise is this landing's own measured growth.",
         "issue": "#1004"
+      },
+      {
+        "from": 28262,
+        "to": 28530,
+        "reason": "issue #1012: the autorender passages in docs/core.md and docs/setup.md state the protection-aware delivery form in place of the plain push",
+        "issue": "#1012"
       }
     ]
   },
@@ -1277,7 +1289,7 @@
   },
  {
     "component": "guides",
-    "bytes": 658541,
+    "bytes": 658957,
     "raises": [
       {
         "from": null,
@@ -1401,7 +1413,13 @@
       },
       {
         "from": 655138,
-        "to": 658541,
+        "to": 655554,
+        "reason": "issue #1012: the autorender passages in docs/core.md and docs/setup.md state the protection-aware delivery form in place of the plain push",
+        "issue": "#1012"
+      },
+      {
+        "from": 655554,
+        "to": 658957,
         "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
       }
