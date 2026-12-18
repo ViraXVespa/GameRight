@@ -2653,19 +2653,29 @@ function triggerFiring(row, events, fired) {
   }
   return best;
 }
+// One trigger's standing state, folded from its last
+// firing: the word the panel's card carries and the class
+// it colours by. The graph's points read the same fold
+// (triggerSceneState), so a trigger's point and its card
+// can never disagree about its state.
+function triggerState(row, f, now) {
+  if (!f) return { state: "never fired", cls: "never" };
+  if (f.outcome === "refused" || f.outcome === "failed") {
+    return { state: f.outcome, cls: f.outcome };
+  }
+  if (row.kind === "cycle" &&
+      now - tsMs(f.at) > row.staleAfter * 1000) {
+    return { state: "stale", cls: "stale" };
+  }
+  if (f.outcome === "quiet" || f.outcome === "latched") {
+    return { state: f.outcome, cls: "ok" };
+  }
+  return { state: "standing", cls: "ok" };
+}
 function triggerSection(row, events, fired, now) {
   const sec = el("section", "trigger");
   const f = triggerFiring(row, events, fired);
-  let state, cls;
-  if (!f) { state = "never fired"; cls = "never"; }
-  else if (f.outcome === "refused" || f.outcome === "failed") {
-    state = f.outcome; cls = f.outcome;
-  } else if (row.kind === "cycle" &&
-             now - tsMs(f.at) > row.staleAfter * 1000) {
-    state = "stale"; cls = "stale";
-  } else if (f.outcome === "quiet" || f.outcome === "latched") {
-    state = f.outcome; cls = "ok";
-  } else { state = "standing"; cls = "ok"; }
+  const { state, cls } = triggerState(row, f, now);
   const head = el("div", "thead");
   head.appendChild(el("span", "tname", row.name));
   head.appendChild(el("span", "tstate " + cls, state));
@@ -2681,10 +2691,9 @@ function triggerSection(row, events, fired, now) {
   if (row.note) sec.appendChild(el("div", "tnote", row.note));
   return sec;
 }
-function renderTriggers(feed) {
-  const slot = document.getElementById("triggerslot");
-  const events = (feed && feed.events) || [];
-  const now = tsMs(feed && feed.served_at) || Date.now();
+// The feed's firing events, folded once for every surface
+// that reads them: the panel's view and the graph's points.
+function foldFired(events) {
   const fired = [];
   for (const e of events) {
     if (normType(e.type) === "trigger fired" &&
@@ -2695,6 +2704,13 @@ function renderTriggers(feed) {
         detail: e.refs.detail || "" });
     }
   }
+  return fired;
+}
+function renderTriggers(feed) {
+  const slot = document.getElementById("triggerslot");
+  const events = (feed && feed.events) || [];
+  const now = tsMs(feed && feed.served_at) || Date.now();
+  const fired = foldFired(events);
   const wrap = el("div", "triggerswrap");
   wrap.appendChild(el("div", "trigtitle", "Triggers"));
   const grid = el("div", "triggers");
@@ -2703,6 +2719,70 @@ function renderTriggers(feed) {
   }
   wrap.appendChild(grid);
   slot.replaceChildren(wrap);
+}
+// The triggers in the graph (GR #1233; the Author's form,
+// 2026-12-18: "Like... More points in the graph."): the
+// triggers stand as a branch of the scene's graph, in the
+// GPU lane's own form — a head point off the root and one
+// point per censused trigger chained down the branch's
+// column — integrated into the main area as points of the
+// one scene, not as a construct placed in it. A point's
+// state is the panel fold's state (triggerState) read in
+// the scene's language: the form the lane's points speak.
+// Firing stands filled in the scene's working green;
+// latched filled in the branch's own hue; quiet a hollow
+// ring in the branch's hue (the staged point's form —
+// standing by); stale a hollow amber ring (the held
+// point's form); refused and failed filled in the scene's
+// defect red, the node carrying the blocked class; never
+// fired a hollow grey ring (the at-rest point's form).
+// One fold under both surfaces, so a point and its card
+// cannot disagree about the state; each surface speaks
+// it in its own word (the scene's "firing" is the card's
+// "standing"), as the lane's points speak the channel's
+// state in the scene's words, not the journal's.
+const TRIG_STYLE = { h: 190, s: 55, l: 62 };
+function triggerSceneState(row, f, now) {
+  const { state } = triggerState(row, f, now);
+  if (state === "never fired") {
+    return { form: "never", cls: "idle", word: "never fired" };
+  }
+  if (state === "refused" || state === "failed") {
+    return { form: "failed", cls: "blocked", word: state };
+  }
+  if (state === "stale") {
+    return { form: "stale", cls: "wait", word: "stale" };
+  }
+  if (state === "quiet") {
+    return { form: "quiet", cls: "wait", word: "quiet" };
+  }
+  if (state === "latched") {
+    return { form: "latched", cls: "move", word: "latched" };
+  }
+  return { form: "firing", cls: "move", word: "firing" };
+}
+// The branch's nodes, built from the feed: the head, and
+// at the workers' depth its points — each carrying its
+// census row, its last firing, and its scene state, so
+// the drawing, the state read, and the flyout all read
+// one record. Census order is the points' order, as it
+// is the panel cards'.
+function triggerBranch(events, now) {
+  const fired = foldFired(events);
+  const head = { id: "triggers", kind: "triggers",
+    label: "Triggers", style: TRIG_STYLE, desk: null,
+    trigPoints: [], children: [] };
+  for (const row of TRIGGERS) {
+    const f = triggerFiring(row, events, fired);
+    const scene = triggerSceneState(row, f, now);
+    const n = { id: "trigger:" + row.key +
+        (row.repo ? ":" + row.repo : ""),
+      kind: "trigger", label: row.name, style: TRIG_STYLE,
+      desk: null, trig: { row, f, scene }, children: [] };
+    head.trigPoints.push(n);
+    head.children.push(n);
+  }
+  return head;
 }
 // The monitors' render: the bar's one widget (the three
 // monitors themselves, each its name over its own small
@@ -3043,7 +3123,7 @@ function itemShortForm(item) {
   }
   return s.length > 36 ? s.slice(0, 35) + "…" : s;
 }
-function buildTree(folded, deskItems, settlingKeys) {
+function buildTree(folded, deskItems, settlingKeys, events, now) {
   const { desks } = folded;
   const byId = new Map();
   const mainDesk = mainDeskOf(desks);
@@ -3181,6 +3261,22 @@ function buildTree(folded, deskItems, settlingKeys) {
     }
     root.children.push(gn);
   }
+  // The triggers branch (#1233): the graph's second
+  // machinery branch, standing beside the lane in the
+  // lane's own form — its head at the desks' depth, its
+  // points at the workers' depth, each point a censused
+  // trigger with its state folded from the journal. The
+  // points are the scene's own nodes: the layout chains
+  // them down the branch's column and the fit takes them
+  // as it takes every point, so the graph grows down its
+  // area instead of standing short over dark room.
+  if (depthLevel >= 2) {
+    const tn = triggerBranch(events || [], now || Date.now());
+    if (depthLevel < 3) tn.children = [];
+    else for (const p of tn.trigPoints) byId.set(p.id, p);
+    byId.set(tn.id, tn);
+    root.children.push(tn);
+  }
   return { root, byId };
 }
 function nodeState(n) {
@@ -3204,6 +3300,30 @@ function nodeState(n) {
     return { cls: "wait", word: "held in the feeder" };
   }
   if (n.kind === "gpu-rest") return { cls: "idle", word: "at rest" };
+  if (n.kind === "trigger") {
+    const sc = n.trig.scene;
+    return { cls: sc.cls, word: sc.word };
+  }
+  if (n.kind === "triggers") {
+    // The head reads its points as the lane's head reads
+    // its channel: the worst standing state names it — a
+    // failure first, then a silence past its span — and
+    // otherwise the branch stands at its points' temper.
+    const forms = (n.trigPoints || []).map(p => p.trig.scene.form);
+    if (forms.includes("failed")) {
+      return { cls: "blocked", word: "a trigger has failed" };
+    }
+    if (forms.includes("stale")) {
+      return { cls: "wait", word: "a trigger is stale" };
+    }
+    if (forms.includes("firing") || forms.includes("latched")) {
+      return { cls: "move", word: "firing" };
+    }
+    if (forms.includes("quiet")) {
+      return { cls: "wait", word: "quiet" };
+    }
+    return { cls: "idle", word: "never fired" };
+  }
   if (n.kind === "worker") {
     if (!n.w.open) return { cls: "idle", word: "finished" };
     return workerState(n.w);
@@ -3525,7 +3645,8 @@ function layoutTree(root) {
     const ln = { data: n, kids: [] };
     let chainTail = null;
     const gpuBranch = n.kind === "gpu" ||
-      n.kind.indexOf("gpu-") === 0;
+      n.kind.indexOf("gpu-") === 0 ||
+      n.kind === "triggers" || n.kind === "trigger";
     for (const c of n.children) {
       const cl = toLayout(c);
       if (c.kind === "worker" || c.placeholder || gpuBranch) {
@@ -3666,10 +3787,12 @@ function chainDrop(p, c) {
   let drop;
   if (p.kind === "root") drop = ROOT_DROP;
   else if (p.kind === "desk") drop = DESK_DROP;
-  else if (p.kind === "gpu") drop = GPU_DROP;
+  else if (p.kind === "gpu" || p.kind === "triggers") drop = GPU_DROP;
   else if (p.kind === "gpu-tenant" || p.kind === "gpu-held" ||
       p.kind === "gpu-rest") drop = GPU_TENANT_DROP;
-  else if (p.kind === "gpu-staged") drop = GPU_ROW_PITCH;
+  else if (p.kind === "gpu-staged" || p.kind === "trigger") {
+    drop = GPU_ROW_PITCH;
+  }
   else drop = ROW_PITCH;
   if (p.stackCell !== undefined && c.stackCell !== undefined) {
     // Both ends stand in one worker sequence's stacking
@@ -3708,6 +3831,12 @@ function doorLabelHalf(n) {
 }
 function leftExt(n) {
   if (n.kind === "desk") return deskHalf(n);
+  if (n.kind === "triggers") return 30;
+  // A trigger point's label, measured on the rendered
+  // page, runs to 100 units at its widest line — the
+  // points' extent is that measure halved, with margin,
+  // not the GPU rows' wider measure.
+  if (n.kind === "trigger") return 52;
   if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
       n.kind === "gpu-rest" || n.kind === "gpu-held") return 62;
   // A worker's own left reach is its halo; a door band's
@@ -3719,12 +3848,14 @@ function leftExt(n) {
 }
 function rightExt(n) {
   if (n.kind === "desk") return deskHalf(n);
+  if (n.kind === "triggers") return 30;
   if (n.kind === "root" || n.kind === "gpu") {
     return 23 + (n.label ? n.label.length * 7.4 : 0);
   }
   if (n.kind === "worker") {
     return 19 + Math.min((n.tagText || "").length, 22) * 5.8;
   }
+  if (n.kind === "trigger") return 52;
   if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
       n.kind === "gpu-rest" || n.kind === "gpu-held") return 62;
   return 21;
@@ -3745,7 +3876,9 @@ function bottomExt(n) {
     return 42 + lines * 13 + 4;
   }
   if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
-      n.kind === "gpu-rest" || n.kind === "gpu-held") return 46;
+      n.kind === "gpu-rest" || n.kind === "gpu-held" ||
+      n.kind === "trigger") return 46;
+  if (n.kind === "triggers") return 42;
   if (n.kind === "worker") return 22;
   return 20;
 }
@@ -3818,7 +3951,8 @@ function edgeId(id) {
   return "edge-" + id.replace(/[^a-zA-Z0-9]+/g, "-");
 }
 function edgeColour(n) {
-  if (n.style && n.kind.indexOf("gpu") === 0) {
+  if (n.style && (n.kind.indexOf("gpu") === 0 ||
+      n.kind.indexOf("trigger") === 0)) {
     const s = n.style;
     return "hsl(" + s.h + ", " + s.s + "%, " + s.l + "%)";
   }
@@ -3939,6 +4073,51 @@ function nodeGroup(n) {
       points: n.x + "," + (n.y - 16) + " " + (n.x + 16) + "," + n.y +
         " " + n.x + "," + (n.y + 16) + " " + (n.x - 16) + "," + n.y,
       fill: "hsl(262, 45%, 62%)" });
+  } else if (n.kind === "triggers") {
+    // The branch's head: a diamond in the branch's own
+    // hue, as the lane's head stands. Its name stands
+    // beneath it (the label case below), not at its side:
+    // the branch stands in the scene's last column, where
+    // a side label lands under the status indicator that
+    // floats over the scene's top right corner — measured
+    // on the rendered page, the word stood almost wholly
+    // behind the button. Beneath is the depth's other
+    // standing form, the desks' own.
+    shape = svgEl("polygon", { "class": "shape",
+      points: n.x + "," + (n.y - 16) + " " + (n.x + 16) + "," + n.y +
+        " " + n.x + "," + (n.y + 16) + " " + (n.x - 16) + "," + n.y,
+      fill: "hsl(" + TRIG_STYLE.h + ", " + TRIG_STYLE.s + "%, " +
+        TRIG_STYLE.l + "%)" });
+  } else if (n.kind === "trigger") {
+    // A trigger point: a circle whose form carries its
+    // state, in the forms the lane's points speak (see
+    // triggerSceneState). The name stands beneath it,
+    // wrapped, as the lane's points carry theirs.
+    const form = n.trig.scene.form;
+    const hue = "hsl(" + TRIG_STYLE.h + ", " + TRIG_STYLE.s +
+      "%, " + TRIG_STYLE.l + "%)";
+    if (form === "firing") {
+      shape = svgEl("circle", { "class": "shape",
+        cx: n.x, cy: n.y, r: 11, fill: "#43b581" });
+    } else if (form === "latched") {
+      shape = svgEl("circle", { "class": "shape",
+        cx: n.x, cy: n.y, r: 11, fill: hue });
+    } else if (form === "failed") {
+      shape = svgEl("circle", { "class": "shape",
+        cx: n.x, cy: n.y, r: 11, fill: "#e0524d" });
+    } else if (form === "quiet") {
+      shape = svgEl("circle", { "class": "shape",
+        cx: n.x, cy: n.y, r: 11, fill: "none",
+        stroke: hue, "stroke-width": 2 });
+    } else if (form === "stale") {
+      shape = svgEl("circle", { "class": "shape",
+        cx: n.x, cy: n.y, r: 11, fill: "none",
+        stroke: "#e0a52e", "stroke-width": 2 });
+    } else {
+      shape = svgEl("circle", { "class": "shape",
+        cx: n.x, cy: n.y, r: 11, fill: "none",
+        stroke: "#7a8191", "stroke-width": 2 });
+    }
   } else if (n.kind === "gpu-tenant") {
     shape = svgEl("circle", { "class": "shape",
       cx: n.x, cy: n.y, r: 12,
@@ -4020,7 +4199,8 @@ function nodeGroup(n) {
     g.appendChild(tag);
     g.appendChild(ciMark(n));
   } else if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
-      n.kind === "gpu-rest" || n.kind === "gpu-held") {
+      n.kind === "gpu-rest" || n.kind === "gpu-held" ||
+      n.kind === "trigger") {
     wrapLabel(shortTitle(n.label), LABEL_CHARS + 4)
       .slice(0, fitDetail.gpuSecondLine ? 2 : 1)
       .forEach((ln, i) => {
@@ -4058,6 +4238,15 @@ function nodeGroup(n) {
       lt.textContent = "+ " + (open.length - 2) + " more in hand";
       g.appendChild(lt);
     }
+  } else if (n.kind === "triggers") {
+    // The branch head's name stands centred under its
+    // diamond, in the desks' form (see the shape's note):
+    // a side label in the last column stands under the
+    // status indicator.
+    const t = svgEl("text", { "class": "tlabel deskname",
+      x: n.x, y: n.y + 30 });
+    t.textContent = n.label;
+    g.appendChild(t);
   } else {
     const t = svgEl("text", { "class": "tlabel side",
       x: n.x + 23, y: n.y + 4 });
@@ -4102,7 +4291,8 @@ function renderTree(folded, deskItems, events, now) {
     }
   }
   for (const k of openKeys) settleShown.delete(k);
-  const { root, byId } = buildTree(folded, deskItems, settlingKeys);
+  const { root, byId } = buildTree(folded, deskItems, settlingKeys,
+    events, now);
   nodeById = byId;
   const { width, height, edges } = layoutTree(root);
   treeBoxW = width;
@@ -4126,7 +4316,7 @@ function renderTree(folded, deskItems, events, now) {
     treeFit.ty + "px) scale(" + treeFit.s + ")";
   const svg = svgEl("svg", { viewBox: "0 0 " + width + " " + height,
     width, height, role: "img",
-    "aria-label": "The house as a tree: the Orchestrator, its desks, and their workers" });
+    "aria-label": "The house as a tree: the Orchestrator, its desks, their workers, the GPU channel, and the signal triggers" });
   svg.addEventListener("click", (ev) => {
     if (ev.target === svg) closePanel();
   });
@@ -4411,7 +4601,8 @@ function showPanel(n, now) {
   const head = el("div", "npanel-head");
   const fig = el("span",
     "fig " + (n.kind === "worker" ? "tri"
-      : n.kind.indexOf("gpu") === 0 ? "circle" : "square"));
+      : n.kind.indexOf("gpu") === 0 ||
+        n.kind.indexOf("trigger") === 0 ? "circle" : "square"));
   if (n.kind === "worker") {
     fig.style.setProperty("--wl", n.w.shade + "%");
   }
@@ -4423,7 +4614,9 @@ function showPanel(n, now) {
   head.appendChild(el("span", "npanel-name", n.label));
   head.appendChild(el("span", "npanel-role",
     n.kind === "root" ? "planner"
-      : n.kind === "desk" ? "desk" : "worker"));
+      : n.kind === "desk" ? "desk"
+      : n.kind === "triggers" ? "triggers"
+      : n.kind === "trigger" ? "trigger" : "worker"));
   head.appendChild(el("span", "state " + st.cls, st.word));
   const close = el("button", "npanel-close", "×");
   close.type = "button";
@@ -4434,8 +4627,64 @@ function showPanel(n, now) {
   panel.appendChild(n.kind === "worker"
     ? workerPanelBody(n, now)
     : n.kind.indexOf("gpu") === 0
-      ? gpuPanelBody(n, now) : deskPanelBody(n, now));
+      ? gpuPanelBody(n, now)
+      : n.kind.indexOf("trigger") === 0
+        ? triggerPanelBody(n, now) : deskPanelBody(n, now));
   anchorPanel(n);
+}
+// A trigger point's flyout (#1233): the card's facts —
+// its standing state, its last firing, its cadence — one
+// tap away in the scene, as the lane's points carry their
+// channel's account. The branch head's flyout counts its
+// points by their standing words and names the ones in a
+// defect state, so the head's read is checkable against
+// its points.
+function triggerPanelBody(n, now) {
+  const box = el("div");
+  if (n.kind === "triggers") {
+    const counts = {};
+    for (const p of n.trigPoints) {
+      const w = p.trig.scene.word;
+      counts[w] = (counts[w] || 0) + 1;
+    }
+    const order = ["firing", "latched", "quiet", "stale",
+      "refused", "failed", "never fired"];
+    const parts = order.filter(w => counts[w])
+      .map(w => counts[w] + " " + w);
+    box.appendChild(el("p", "counts",
+      n.trigPoints.length + " triggers stand in the graph — " +
+      parts.join(", ") + "."));
+    const bad = n.trigPoints.filter(p =>
+      p.trig.scene.form === "failed" ||
+      p.trig.scene.form === "stale");
+    if (bad.length) {
+      const list = el("ul");
+      for (const p of bad) {
+        const li = el("li");
+        li.appendChild(document.createTextNode(
+          p.label + " — " + p.trig.scene.word));
+        list.appendChild(li);
+      }
+      box.appendChild(list);
+    }
+    box.appendChild(el("p", "counts",
+      "The panel's last section carries each trigger's " +
+      "firing, cadence, and detail."));
+    return box;
+  }
+  const { row, f } = n.trig;
+  const st = nodeState(n);
+  box.appendChild(el("p", "counts",
+    "Standing as: " + st.word + (f
+      ? " — last firing " + ago(f.at, now) + " · " +
+        fmtDay.format(new Date(tsMs(f.at)))
+      : " — no firing recorded")));
+  if (f && f.detail) {
+    box.appendChild(el("p", "counts", f.detail));
+  }
+  box.appendChild(el("p", "counts", row.cadence));
+  if (row.note) box.appendChild(el("p", "counts", row.note));
+  return box;
 }
 function gpuPanelBody(n, now) {
   const box = el("div");
