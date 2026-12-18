@@ -328,7 +328,13 @@ last firing, its cadence, and its state** — a firing, a
 silence, and a failure three different visible states,
 and a trigger with no firing yet reads as never fired,
 not as absent. The view reads the journal as it
-stands; it authors nothing.
+stands; it authors nothing. The panel's lower region —
+the movement figures and this view — is bounded and
+scrolls inside itself, under the monitors row: the
+census stands seventeen rows tall, and opening the
+panel never takes the scene the page exists to show;
+the fit holds in the panel's open state as in its
+shut one.
 
 A trigger's firing is a journal event of type
 `trigger.fired`, provenance `reported`, its ingress

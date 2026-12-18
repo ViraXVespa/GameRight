@@ -190,6 +190,20 @@ body {
   border-radius: 6px; padding: 2px 7px; font-size: 12px;
   white-space: nowrap; pointer-events: none; z-index: 3;
 }
+/* The panel's lower region (§6.6; #1173): the movement
+   figures and the triggers view stand in a bounded
+   region that scrolls inside itself, under the monitors
+   row, which is the panel's head and never scrolls away.
+   The census stands seventeen rows tall; an unbounded
+   panel would take the scene the page exists to show —
+   opening the panel never costs the tree its area, and
+   the fit holds in the panel's open state as in its
+   shut one. */
+.panelscroll { max-height: 240px; overflow-y: auto; }
+/* At the expanded stage the selected monitor fills the
+   panel (§6.2): the lower region stands down, and
+   returns as the stage unwinds. */
+#monitorpanel.expanded .panelscroll { display: none; }
 /* The triggers view (§6.6; #1173): a two-column grid of
    trigger cards under a plain heading, last among the
    panel's sections. A card names its trigger, its state,
@@ -346,9 +360,11 @@ agent(s) to begin!</p>
 <div class="stripdock">
 <div id="monitorpanel" hidden>
 <div class="monitorsrow" id="monitorsrow"></div>
+<div class="panelscroll">
 <div class="strip" id="figstrip" role="group"
   aria-label="Movement figures" hidden></div>
 <div id="triggerslot"></div>
+</div>
 </div>
 <div class="legend" aria-label="Legend">
 <span><span class="sw root"></span>Orchestrator</span>
@@ -1552,6 +1568,7 @@ function wireScrub(sec, chart, mon, series) {
 function applyPanelState() {
   const panel = document.getElementById("monitorpanel");
   panel.hidden = panelStage === 0;
+  panel.classList.toggle("expanded", panelStage === 2);
   const sel = monitorOf(selectedMonitor);
   panel.style.setProperty("--ph", sel.hueDeg);
   const row = document.getElementById("monitorsrow");
@@ -1712,10 +1729,14 @@ const TRIGGERS = [
 // One trigger row's last firing, folded from the feed: the
 // latest of its firing events and, where the census names
 // one, its payload evidence (see the table's head comment).
+// A firing's `at` stands in the envelope's own terms (epoch
+// seconds as served) — the page's time helpers convert at
+// the boundary, as they do for every event the page folds.
 function triggerFiring(row, events, fired) {
   let best = null;
   const take = (at, outcome, detail) => {
-    if (at && (!best || at >= best.at)) {
+    const ms = tsMs(at);
+    if (ms && (!best || ms >= tsMs(best.at))) {
       best = { at, outcome, detail: detail || "" };
     }
   };
@@ -1732,14 +1753,14 @@ function triggerFiring(row, events, fired) {
     for (const e of events) {
       if (e.ingress === "github-webhook" &&
           shortRepo(e.repo || "") === row.repo) {
-        take(tsMs(e.occurred_at), "delivered", "");
+        take(e.occurred_at, "delivered", "");
       }
     }
   }
   if (row.key === "emit-route") {
     for (const e of events) {
       if (e.provenance === "reported") {
-        take(tsMs(e.occurred_at), "delivered", "");
+        take(e.occurred_at, "delivered", "");
       }
     }
   }
@@ -1753,7 +1774,7 @@ function triggerSection(row, events, fired, now) {
   else if (f.outcome === "refused" || f.outcome === "failed") {
     state = f.outcome; cls = f.outcome;
   } else if (row.kind === "cycle" &&
-             now - f.at > row.staleAfter * 1000) {
+             now - tsMs(f.at) > row.staleAfter * 1000) {
     state = "stale"; cls = "stale";
   } else if (f.outcome === "quiet" || f.outcome === "latched") {
     state = f.outcome; cls = "ok";
@@ -1764,7 +1785,7 @@ function triggerSection(row, events, fired, now) {
   sec.appendChild(head);
   sec.appendChild(el("div", "tlast", f
     ? "last firing " + ago(f.at, now) + " · " +
-      fmtDay.format(new Date(f.at))
+      fmtDay.format(new Date(tsMs(f.at)))
     : "no firing recorded"));
   if (f && f.detail) {
     sec.appendChild(el("div", "tdetail", f.detail));
@@ -1782,7 +1803,7 @@ function renderTriggers(feed) {
     if (normType(e.type) === "trigger fired" &&
         e.refs && e.refs.trigger) {
       fired.push({ key: e.refs.trigger, repo: e.repo || "",
-        at: tsMs(e.occurred_at),
+        at: e.occurred_at,
         outcome: e.refs.outcome || "delivered",
         detail: e.refs.detail || "" });
     }

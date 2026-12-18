@@ -899,7 +899,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 37482,
+    "bytes": 37780,
     "raises": [
       {
         "from": null,
@@ -971,6 +971,12 @@
         "from": 33694,
         "to": 37482,
         "reason": "the triggers census written whole in docs/signal.md (GR #1173)",
+        "issue": "#1173"
+      },
+      {
+        "from": 37482,
+        "to": 37780,
+        "reason": "the triggers view's fit denomination completed in docs/signal.md: the panel's bounded lower region (GR #1173)",
         "issue": "#1173"
       }
     ]
@@ -1499,7 +1505,7 @@
   },
  {
     "component": "guides",
-    "bytes": 727304,
+    "bytes": 727602,
     "raises": [
       {
         "from": null,
@@ -1823,6 +1829,12 @@
         "from": 723516,
         "to": 727304,
         "reason": "the triggers census written whole in docs/signal.md (GR #1173)",
+        "issue": "#1173"
+      },
+      {
+        "from": 727304,
+        "to": 727602,
+        "reason": "the triggers view's fit denomination completed in docs/signal.md: the panel's bounded lower region (GR #1173)",
         "issue": "#1173"
       }
     ]
