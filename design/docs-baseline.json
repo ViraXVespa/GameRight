@@ -1307,7 +1307,7 @@
   },
  {
     "component": "guides",
-    "bytes": 668293,
+    "bytes": 671214,
     "raises": [
       {
         "from": null,
@@ -1458,6 +1458,12 @@
         "to": 668293,
         "reason": "issue #1008: docs/prove.md states the verdict door stamp beside the failure classes",
         "issue": "#1008"
+      },
+      {
+        "from": 668293,
+        "to": 671214,
+        "reason": "Issue #998: the guides component grows by docs/core.md's declared MCP providers section",
+        "issue": "#998"
       }
     ]
   },
