@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.5 · registry: 188 commands · sha256: c8fa278aba2d338d5d2ba757f379dfae03ad7e0e083683e15a5293a7f1a355d5
+Producer: gameright 0.3.5 · registry: 188 commands · sha256: 3c9a3482c5471eea2d2675dad237c5aaa8fe2f3c0fb4090840cfa30b11a02d62
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2134,13 +2134,18 @@ Arguments: none.
 
 ### `gameright signal board-reconcile`
 
-The board-state reconciler (issue #1140): one run over the named repos' boards — the reconcile set (blocked labels whose bars have discharged) and the flag set (judgment cases), reported; under --apply, acted and posted.
+The board-state reconciler (issue #1140): one run over the named repos' boards — the reconcile set (blocked labels whose bars have discharged) and the flag set (judgment cases), reported; under --apply, acted and posted. Under --apply with a journal named, the flags are also emitted into the journal as events and routed (issue #1183).
 
 Arguments:
 
 - `--repos` (option, str) — Comma-separated repos, e.g. owner/repo,owner/repo.
 - `--grace-hours` (option, float) — The untriaged-filing grace window in hours (default 24).
-- `--apply` (flag) — Act the plan: remove the discharged blocked labels, record the acts, post the flags. Without it the run only reports.
+- `--apply` (flag) — Act the plan: remove the discharged blocked labels, record the acts, post the flags — and, with a journal named, emit the flags as journal events. Without it the run only reports.
+- `--deployment` (option, str) — Deployment directory (for the emission's journal, inbox, and board_desks record).
+- `--journal` (option, str) — Journal path for the emission (without --deployment).
+- `--desks` (option, str) — Board-desks record file (JSON: repo -> the owning desk's name); default: the deployment's board_desks.
+- `--state` (option, str) — Flag latch state file (default: board-flag-state.json beside the deployment or journal).
+- `--inbox` (option, str) — Signal inbox JSONL for the routed flags (default: the deployment's).
 
 ### `gameright signal census`
 
