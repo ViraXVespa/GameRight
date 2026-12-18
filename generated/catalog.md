@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 179 commands · sha256: 2402e53de042eb42e99a239f4aa9bef8a0f2cc5600d506d12163291bfcea6ddd
+Producer: gameright 0.3.4 · registry: 182 commands · sha256: 96b68f0cd2f90bc399d7b8238ea94dd665b677d08939e8453643a6306b9532d2
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -316,6 +316,16 @@ Arguments:
 
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 
+### `gameright prove format`
+
+Format check (gdtoolkit): every .gd in the tree against gdformat's --check reading, findings reported under the output contract — read-only, nothing is reformatted, and there is no fixing form. gdformat is a declared external program of the godot toolset (see prove deps); without it the check reports the declared-not-installed state instead of checking.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+- `--limit` (option, int, default 24) — Max finding rows printed; the counts always cover all (default 24).
+- `--timeout` (option, int, default 120) — Seconds allowed for the gdformat run (default 120).
+
 ### `gameright prove gd-load`
 
 Load scripts inside the real Godot project (autoloads present): a parse or compile error fails.
@@ -410,6 +420,16 @@ Arguments:
 - `--mode` (option, str, default headless) — headless: no display (bot/CI). display: real renderer (PC; xvfb-run when no display is live).
 - `--timeout` (option, int, default 120) — Seconds allowed per phase (default 120).
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
+
+### `gameright prove style`
+
+Style lint (gdtoolkit): gdlint's findings over every .gd in the tree, each row carrying the file, line, rule and the program's words — read-only. gdlint is a declared external program of the godot toolset (see prove deps); without it the check reports the declared-not-installed state instead of checking.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+- `--limit` (option, int, default 24) — Max finding rows printed; the counts always cover all (default 24).
+- `--timeout` (option, int, default 120) — Seconds allowed for the gdlint run (default 120).
 
 ### `gameright prove triage`
 
@@ -1155,6 +1175,15 @@ Serve the command registry as an MCP server over stdio: every command as a tool,
 Arguments:
 
 - `--write` (flag) — Allow write commands; without it the server is read-only and write commands refuse plainly.
+
+### `gameright doc mcp-providers`
+
+Declared MCP providers (issue #998): the MCP servers toolsets declare as command providers in their bundled data/mcp-providers.toml. list (the default) prints every declaration with its denominated tools and recorded refusals; enumerate speaks the MCP handshake to each declared server and writes what it declares into the declaration file's machine-kept tail — the re-declaration act; check re-reads each server's live tool list against the record and names every difference (drift, an unreachable provider, a provider never enumerated). A server no toolset declares is refused by name on every act: undeclared servers are not enumerated, checked, or served.
+
+Arguments:
+
+- `action` (positional, str) — What to do: list the declarations (the default), enumerate them, or check them against their servers' live tool lists.
+- `--provider` (option, str) — Act on one declared provider, named as its declaration names it (default: every declared provider).
 
 ### `gameright doc mcp-verify`
 
