@@ -344,7 +344,16 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
                                     "w.right), Math.min"
                                     "(r.bottom, w.bottom)"
                                     ", r.height, w."
-                                    "height]; }", i)
+                                    "height, (() => { "
+                                    "let cb = 0; c.query"
+                                    "SelectorAll('*')"
+                                    ".forEach(d => { cb "
+                                    "= Math.max(cb, d."
+                                    "getBoundingClient"
+                                    "Rect().bottom); });"
+                                    " return cb > w."
+                                    "bottom + 1 ? 1 : 0;"
+                                    " })()]; }", i)
                                 whole = (staging /
                                          ".card.png")
                                 page.screenshot(
@@ -362,7 +371,12 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
                                         staging /
                                         f"{view}-end.png")
                                 whole.unlink()
-                                return rect[4] > rect[5]
+                                # The tail slice stands
+                                # only when the card's
+                                # content — not its
+                                # grid-stretched box —
+                                # runs past the window.
+                                return bool(rect[6])
 
                             tall = slice_at("head")
                             if tall:
