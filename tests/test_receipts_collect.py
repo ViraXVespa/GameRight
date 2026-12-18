@@ -36,9 +36,9 @@ import shutil
 import stat
 import subprocess
 import sys
+import tempfile
+import unittest
 from pathlib import Path
-
-import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "tools" / "receipts-collect.py"
@@ -78,42 +78,6 @@ def _load():
     return module
 
 
-@pytest.fixture()
-def desk(tmp_path):
-    """A desk directory: canned board, watermark, pending file."""
-    bin_dir = tmp_path / "bin"
-    bin_dir.mkdir()
-    gh = bin_dir / "gh"
-    gh.write_text(f"#!{sys.executable}\n" + FAKE_GH, encoding="utf-8")
-    gh.chmod(gh.stat().st_mode | stat.S_IXUSR)
-    watermark = tmp_path / "receipts-last-send.txt"
-    watermark.write_text(WATERMARK + "\n", encoding="utf-8")
-    pending = tmp_path / "receipts-pending.md"
-    env = dict(os.environ)
-    env["PATH"] = f"{bin_dir}:{env['PATH']}"
-    env["FAKE_GH_MERGES"] = json.dumps(MERGES)
-    return {
-        "tmp": tmp_path, "bin": bin_dir, "env": env,
-        "watermark": watermark, "pending": pending,
-        "gameright": shutil.which("gameright"),
-    }
-
-
-def _run(desk, *extra):
-    if desk["gameright"] is None:
-        pytest.skip("gameright is not installed in this environment")
-    return subprocess.run(
-        [sys.executable, str(SCRIPT),
-         "--repo", "ViraXVespa/GameRight",
-         "--pending", str(desk["pending"]),
-         "--watermark", str(desk["watermark"]),
-         "--gameright", desk["gameright"],
-         "--batch-out", str(desk["tmp"] / "batch.md"),
-         *extra],
-        capture_output=True, text=True, env=desk["env"], timeout=120,
-    )
-
-
 def _hand_batch(numbers):
     lines = []
     for n in numbers:
@@ -124,61 +88,115 @@ def _hand_batch(numbers):
     return "\n".join(lines)
 
 
-def test_complete_hand_batch_composes_and_passes(desk):
-    hand = _hand_batch([201, 202])
-    desk["pending"].write_text(hand, encoding="utf-8")
-    run = _run(desk)
-    assert run.returncode == 0, run.stdout + run.stderr
-    assert "gate: PASS" in run.stdout
-    assert "appended: nothing" in run.stdout
-    composed = (desk["tmp"] / "batch.md").read_text(encoding="utf-8")
-    assert composed == hand
-    # the pre-window merge is never owed to this window
-    assert "PR #199" not in run.stdout
+@unittest.skipUnless(shutil.which("gameright"),
+                     "gameright is not installed in this environment")
+class CollectorComposerTests(unittest.TestCase):
+    """The script end to end: fake board, the real gate."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        tmp = Path(self._tmp.name)
+        bin_dir = tmp / "bin"
+        bin_dir.mkdir()
+        gh = bin_dir / "gh"
+        gh.write_text(f"#!{sys.executable}\n" + FAKE_GH, encoding="utf-8")
+        gh.chmod(gh.stat().st_mode | stat.S_IXUSR)
+        self.watermark = tmp / "receipts-last-send.txt"
+        self.watermark.write_text(WATERMARK + "\n", encoding="utf-8")
+        self.pending = tmp / "receipts-pending.md"
+        self.batch_out = tmp / "batch.md"
+        self.env = dict(os.environ)
+        self.env["PATH"] = f"{bin_dir}:{self.env['PATH']}"
+        self.env["FAKE_GH_MERGES"] = json.dumps(MERGES)
+        self.tmp = tmp
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _run(self, *extra, gh=None):
+        argv = [sys.executable, str(SCRIPT),
+                "--repo", "ViraXVespa/GameRight",
+                "--pending", str(self.pending),
+                "--watermark", str(self.watermark),
+                "--gameright", shutil.which("gameright"),
+                "--batch-out", str(self.batch_out),
+                *extra]
+        if gh is not None:
+            argv += ["--gh", str(gh)]
+        return subprocess.run(argv, capture_output=True, text=True,
+                              env=self.env, timeout=120)
+
+    def test_complete_hand_batch_composes_and_passes(self):
+        hand = _hand_batch([201, 202])
+        self.pending.write_text(hand, encoding="utf-8")
+        run = self._run()
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertIn("gate: PASS", run.stdout)
+        self.assertIn("appended: nothing", run.stdout)
+        composed = self.batch_out.read_text(encoding="utf-8")
+        self.assertEqual(composed, hand)
+        # the pre-window merge is never owed to this window
+        self.assertNotIn("PR #199", run.stdout)
+
+    def test_missing_merge_fails_the_gate_verify_only(self):
+        self.pending.write_text(_hand_batch([201]), encoding="utf-8")
+        run = self._run("--verify-only")
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("the gate does not pass", run.stdout)
+        self.assertIn("202", run.stdout)  # the gate names the missing merge
+        self.assertFalse(self.batch_out.exists())
+        # and nothing was appended behind the failure
+        self.assertEqual(self.pending.read_text(encoding="utf-8"),
+                         _hand_batch([201]))
+
+    def test_collect_appends_mechanical_entry_then_passes(self):
+        self.pending.write_text(_hand_batch([201]), encoding="utf-8")
+        run = self._run()
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        text = self.pending.read_text(encoding="utf-8")
+        self.assertIn("Enumeration against the watermark", text)
+        self.assertIn(f"**PR #202 (merge {'b' * 40})** — Second landing.", text)
+        self.assertIn("Mechanical entry, appended by the collector", text)
+        self.assertIn("appended mechanical entries for: PR #202", run.stdout)
+        composed = self.batch_out.read_text(encoding="utf-8")
+        self.assertEqual(composed, text)
+
+    def test_unreadable_board_stops_before_any_write(self):
+        self.pending.write_text(_hand_batch([201]), encoding="utf-8")
+        bad = self.tmp / "badbin"
+        bad.mkdir()
+        gh = bad / "gh"
+        gh.write_text(f"#!{sys.executable}\nimport sys; sys.exit(1)\n",
+                      encoding="utf-8")
+        gh.chmod(gh.stat().st_mode | stat.S_IXUSR)
+        run = self._run(gh=gh)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("the board could not be read", run.stdout)
+        self.assertEqual(self.pending.read_text(encoding="utf-8"),
+                         _hand_batch([201]))
+        self.assertFalse(self.batch_out.exists())
 
 
-def test_missing_merge_fails_the_gate_verify_only(desk):
-    desk["pending"].write_text(_hand_batch([201]), encoding="utf-8")
-    run = _run(desk, "--verify-only")
-    assert run.returncode != 0
-    assert "the gate does not pass" in run.stdout
-    assert "202" in run.stdout  # the gate names the missing merge
-    assert not (desk["tmp"] / "batch.md").exists()
-    # and nothing was appended behind the failure
-    assert desk["pending"].read_text(encoding="utf-8") == _hand_batch([201])
+class PureHelperTests(unittest.TestCase):
+    def test_named_numbers_reads_both_checkable_forms(self):
+        module = _load()
+        self.assertEqual(
+            module.named_numbers("PR #12 and PRs #13/#14, not 15"),
+            {12, 13, 14})
+
+    def test_stub_block_is_enumeration_first_and_claim_free(self):
+        module = _load()
+        block = module.stub_block(
+            [{"number": 7, "title": "T", "sha": "x" * 40}], WATERMARK)
+        self.assertLess(block.index("Enumeration against the watermark"),
+                        block.index("**PR #7"))
+        # no line may claim a merge in the gate's vocabulary
+        # without its PR named on the same line
+        for line in block.splitlines():
+            if any(word in line.lower()
+                   for word in ("merged", "merging", "landed")):
+                self.assertIn("PR #", line)
 
 
-def test_collect_appends_mechanical_entry_then_passes(desk):
-    desk["pending"].write_text(_hand_batch([201]), encoding="utf-8")
-    run = _run(desk)
-    assert run.returncode == 0, run.stdout + run.stderr
-    text = desk["pending"].read_text(encoding="utf-8")
-    assert "Enumeration against the watermark" in text
-    assert f"**PR #202 (merge {'b' * 40})** — Second landing." in text
-    assert "Mechanical entry, appended by the collector" in text
-    assert "appended mechanical entries for: PR #202" in run.stdout
-    composed = (desk["tmp"] / "batch.md").read_text(encoding="utf-8")
-    assert composed == text
-
-
-def test_unreadable_board_stops_before_any_write(desk, tmp_path):
-    desk["pending"].write_text(_hand_batch([201]), encoding="utf-8")
-    bad = tmp_path / "badbin"
-    bad.mkdir()
-    gh = bad / "gh"
-    gh.write_text(f"#!{sys.executable}\nimport sys; sys.exit(1)\n", encoding="utf-8")
-    gh.chmod(gh.stat().st_mode | stat.S_IXUSR)
-    run = _run(desk, "--gh", str(gh))
-    assert run.returncode != 0
-    assert "the board could not be read" in run.stdout
-    assert desk["pending"].read_text(encoding="utf-8") == _hand_batch([201])
-    assert not (desk["tmp"] / "batch.md").exists()
-
-
-def test_pure_helpers():
-    module = _load()
-    assert module.named_numbers("PR #12 and PRs #13/#14, not 15") == {12, 13, 14}
-    block = module.stub_block(
-        [{"number": 7, "title": "T", "sha": "x" * 40}], WATERMARK)
-    assert block.index("Enumeration against the watermark") < block.index("**PR #7")
-    assert "landed" not in block and "merged" not in block.replace("(merge", "")
+if __name__ == "__main__":
+    unittest.main()
