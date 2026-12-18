@@ -3243,7 +3243,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14289,
+    "bytes": 14335,
     "raises": [
       {
         "from": 12127,
@@ -3460,6 +3460,12 @@
         "to": 14289,
         "reason": "Issue #998: the core-only and provider-merge command pin lists gain doc mcp-providers",
         "issue": "#998"
+      },
+      {
+        "from": 14289,
+        "to": 14335,
+        "reason": "Issue #1042: status source-check carried through the standing lists \u2014 the package guards and federation lists naming the new command, its showcase framing and the regenerated catalog and site surfaces, and the source-check suite's dispatch specimen",
+        "issue": "#1042"
       }
     ]
   },
@@ -4405,12 +4411,18 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statussource.py",
-    "bytes": 16969,
+    "bytes": 17983,
     "raises": [
       {
         "from": null,
         "to": 16969,
         "reason": "Issue #1042: status source-check \u2014 the live-source claim verification: the new statussource module and its suite, the command's registration in definitions, its MCP classification in mcp, and the hand-moved core command count in test_cli",
+        "issue": "#1042"
+      },
+      {
+        "from": 16969,
+        "to": 17983,
+        "reason": "Issue #1042: status source-check carried through the standing lists \u2014 the package guards and federation lists naming the new command, its showcase framing and the regenerated catalog and site surfaces, and the source-check suite's dispatch specimen",
         "issue": "#1042"
       }
     ]
@@ -6607,7 +6619,7 @@
   },
  {
     "component": "core",
-    "bytes": 4676657,
+    "bytes": 4677717,
     "raises": [
       {
         "from": null,
@@ -6841,6 +6853,12 @@
         "from": 4633388,
         "to": 4676657,
         "reason": "Issue #1042: status source-check \u2014 the live-source claim verification: the new statussource module and its suite, the command's registration in definitions, its MCP classification in mcp, and the hand-moved core command count in test_cli",
+        "issue": "#1042"
+      },
+      {
+        "from": 4676657,
+        "to": 4677717,
+        "reason": "Issue #1042: status source-check carried through the standing lists \u2014 the package guards and federation lists naming the new command, its showcase framing and the regenerated catalog and site surfaces, and the source-check suite's dispatch specimen",
         "issue": "#1042"
       }
     ]
