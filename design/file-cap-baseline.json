@@ -193,7 +193,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 136875,
+    "bytes": 137425,
     "raises": [
       {
         "from": 36981,
@@ -410,6 +410,12 @@
         "to": 136945,
         "reason": "issue #1147: the claims sweep's generated workflow states its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
         "issue": "#1147"
+      },
+      {
+        "from": 136875,
+        "to": 137425,
+        "reason": "The autorender generator declares workflows: write and names it in the generated header; the pin test grows with the assertion.",
+        "issue": "#1185"
       }
     ]
   },
@@ -3233,7 +3239,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup_autorender.py",
-    "bytes": 14478,
+    "bytes": 15242,
     "raises": [
       {
         "from": null,
@@ -3264,6 +3270,12 @@
         "to": 14478,
         "reason": "Issue #1113: the autorender workflow's render step carries GH_TOKEN in the generator, with the pin over the generated text standing on the step that invokes the runner",
         "issue": "#1113"
+      },
+      {
+        "from": 14478,
+        "to": 15242,
+        "reason": "The autorender generator declares workflows: write and names it in the generated header; the pin test grows with the assertion.",
+        "issue": "#1185"
       }
     ]
   },
@@ -7089,7 +7101,7 @@
   },
  {
     "component": "core",
-    "bytes": 4844181,
+    "bytes": 4845495,
     "raises": [
       {
         "from": null,
@@ -7390,6 +7402,12 @@
         "to": 4845757,
         "reason": "issue #1147: the claims sweep's generated workflow states its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
         "issue": "#1147"
+      },
+      {
+        "from": 4844181,
+        "to": 4845495,
+        "reason": "The autorender generator declares workflows: write and names it in the generated header; the pin test grows with the assertion.",
+        "issue": "#1185"
       }
     ]
   },
