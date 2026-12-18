@@ -1015,14 +1015,35 @@ function workerTag(w) {
 // journal carries for it, in its own words. The reference is
 // the record's own issue reference (workerRef), which the
 // tree — not the face — falls back to when no label stands.
+//
+// The screen text is the activity poller's supply (#1169):
+// the app screen's newest action title for the worker, with
+// its thread's status title — the runtime's generated
+// presentation of the work, not the worker's authored line
+// and not the journal's own activity. It ages out
+// denominatedly: it stands while its event is within
+// SCREEN_FRESH_MS of the page's render clock — three poll
+// cycles at the poller's denominated five-minute cadence —
+// and past that it no longer stands as current; the face
+// falls back to the supplies above.
+const SCREEN_FRESH_MS = 15 * 60 * 1000;
 function workerFace(w) {
   let label = "", line = "", activity = "";
+  let screen = "", screenStatus = "", screenAt = 0;
   for (const e of w.direct) {
     if (e.label) label = e.label;
     if (e.line) line = e.line;
     if (normType(e.type) === "worker activity") {
       activity = e.summary || "";
     }
+    if (normType(e.type) === "worker screen") {
+      screen = e.summary || "";
+      screenStatus = (e.refs && e.refs.screen_status) || "";
+      screenAt = tsMs(e.occurred_at);
+    }
+  }
+  if (!screen || Date.now() - screenAt > SCREEN_FRESH_MS) {
+    screen = ""; screenStatus = "";
   }
   let item = workerCurrent(w);
   if (!item && w.items.length) {
@@ -1032,7 +1053,8 @@ function workerFace(w) {
   if (!line && item && item.line) line = item.line;
   const name = label ||
     (item && item.title ? shortTitle(item.title) : "") || "Worker";
-  return { name, label, line, activity, item, ref: workerRef(w) };
+  return { name, label, line, activity, screen, screenStatus,
+    item, ref: workerRef(w) };
 }
 
 function widget(label, value, hue, action) {
@@ -2562,18 +2584,22 @@ function renderTree(folded, deskItems, events, now) {
 // appears at the worker for the hold and fades. The first
 // render travels nothing — standing state is not an update.
 // The text is the message's own content under the standing
-// supply (popupTextFor: the authored line, else the work
-// label, else the current activity, else the movement's own
-// summary — never the bare reference, which is the standing
-// tag's job), with its associated PR named where the journal
-// ties one to it.
-// The pop-up's text supply joins the deployment-local
-// activity file at exactly this function: that file (an
-// agent-mediated poll of the runtime's activity records,
-// recorded on #951) carries per-agent title and status
-// keyed by agent id, and where it names a worker, its title
-// and status take the place of the supply above — the join
-// is popupTextFor, and no other code changes.
+// supply (popupTextFor: the authored line, else the screen
+// text where it stands fresh, else the work label, else the
+// current activity, else the movement's own summary — never
+// the bare reference, which is the standing tag's job), with
+// its associated PR named where the journal ties one to it.
+// The screen text joins at exactly this function (#1169):
+// the activity poller — an agent-mediated poll of the
+// runtime's activity records, on a denominated five-minute
+// cadence — carries per-agent title and status keyed by
+// agent id into the journal as worker screen events, and
+// where one names a worker, its title takes the place of
+// the fallback supply below the authored line (the label,
+// the activity, the movement's own summary) — never the
+// place of an authored line, which is the worker's own word
+// for its movement. The join is popupTextFor, and no other
+// code changes.
 const POPUP_TRAVEL_MS = 900, POPUP_HOLD_MS = 2400,
   POPUP_FADE_MS = 450;
 let travelerByTarget = new Map();
@@ -2587,19 +2613,24 @@ function popupTextFor(e, node, folded) {
     // direction of 2026-12-17: pop-ups should "say something
     // relevant about the message being sent instead of just
     // repeating the issue #"): the text is the update's own
-    // content — the worker's authored line, else its work
-    // label, else its current activity in the journal's own
-    // words (the activity supply named at this join),
-    // else the movement's own summary. The bare reference is
-    // never the text: the reference is the standing tag's
-    // job now. A movement whose richest content IS the
-    // reference alone has nothing to say here yet and shows
-    // nothing — the gap stands recorded on #951 (the
-    // deployment-local activity file's per-agent title and
-    // status, joined at this function, is what fills it),
-    // rather than the number being papered over as a message.
+    // content — the worker's authored line, else its screen
+    // text where it stands fresh (the activity poller's
+    // supply, #1169: the app screen's title for the worker,
+    // the runtime's generated presentation of the work),
+    // else its work label, else its current activity in the
+    // journal's own words, else the movement's own summary.
+    // The screen text takes the place of the fallback
+    // supplies only: an authored line, the movement's or the
+    // worker's, always stands ahead of it. The bare
+    // reference is never the text: the reference is the
+    // standing tag's job now. A movement whose richest
+    // content IS the reference alone, with no screen text
+    // standing for its worker, still has nothing to say here
+    // and shows nothing, rather than the number being
+    // papered over as a message.
     if (!text) {
-      text = face.line || face.label || face.activity || "";
+      text = face.line || face.screen || face.label ||
+        face.activity || "";
     }
     if (text && face.ref && text === face.ref) text = "";
     const prs = workerPrs(node.w, folded.items);
@@ -2950,6 +2981,18 @@ function workerPanelBody(n, now) {
   if (face.line) box.appendChild(el("span", "vline", face.line));
   if (face.activity) {
     box.appendChild(el("p", "activity", "Now: " + face.activity));
+  }
+  // The worker's screen text (#1169), where it stands fresh:
+  // the app screen's title for the worker, with its thread's
+  // status title where one stands and differs — the
+  // runtime's generated presentation of the work, standing
+  // as its own line beside the authored line and the
+  // journal's activity, displacing neither.
+  if (face.screen) {
+    box.appendChild(el("p", "activity",
+      "Screen: " + face.screen +
+      (face.screenStatus && face.screenStatus !== face.screen
+        ? " — " + face.screenStatus : "")));
   }
   if (face.item) {
     box.appendChild(itemLine(face.item));

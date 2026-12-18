@@ -869,7 +869,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 22491,
+    "bytes": 24792,
     "raises": [
       {
         "from": null,
@@ -906,6 +906,12 @@
         "to": 22491,
         "reason": "docs/signal.md grows by the staffing runner's standing-form denomination (GR #1164): the runner's placement, journal mirror, delivery, and refusal discipline stand recorded beside the derived-signals passage",
         "issue": "#1164"
+      },
+      {
+        "from": 22491,
+        "to": 24792,
+        "reason": "docs/signal.md growth is the activity poller denomination (GR #1169): the worker.screen carriage, its provenance as the runtime's generated presentation, the fifteen-minute freshness window, and the poller's delivery discipline, standing beside the authored line it never displaces",
+        "issue": "#1169"
       }
     ]
   },
@@ -1421,7 +1427,7 @@
   },
  {
     "component": "guides",
-    "bytes": 711319,
+    "bytes": 713620,
     "raises": [
       {
         "from": null,
@@ -1698,6 +1704,12 @@
         "to": 711319,
         "reason": "docs/signal.md grows by the staffing runner's standing-form denomination (GR #1164): the runner's placement, journal mirror, delivery, and refusal discipline stand recorded beside the derived-signals passage",
         "issue": "#1164"
+      },
+      {
+        "from": 711319,
+        "to": 713620,
+        "reason": "docs/signal.md growth is the activity poller denomination (GR #1169): the worker.screen carriage, its provenance as the runtime's generated presentation, the fifteen-minute freshness window, and the poller's delivery discipline, standing beside the authored line it never displaces",
+        "issue": "#1169"
       }
     ]
   },
