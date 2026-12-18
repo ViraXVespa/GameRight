@@ -601,19 +601,25 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/contract.py",
-    "bytes": 10123,
+    "bytes": 10304,
     "raises": [
       {
         "from": null,
         "to": 10123,
         "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
         "issue": "#1043"
+      },
+      {
+        "from": 10123,
+        "to": 10304,
+        "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
+        "issue": "#1049"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 128341,
+    "bytes": 130664,
     "raises": [
       {
         "from": 35011,
@@ -1016,6 +1022,12 @@
         "to": 128341,
         "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
         "issue": "#1043"
+      },
+      {
+        "from": 128341,
+        "to": 130664,
+        "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
+        "issue": "#1049"
       }
     ]
   },
@@ -1225,7 +1237,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 41617,
+    "bytes": 41714,
     "raises": [
       {
         "from": 31698,
@@ -1580,6 +1592,12 @@
         "to": 41617,
         "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
         "issue": "#1043"
+      },
+      {
+        "from": 41617,
+        "to": 41714,
+        "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
+        "issue": "#1049"
       }
     ]
   },
@@ -2297,7 +2315,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 151048,
+    "bytes": 151732,
     "raises": [
       {
         "from": 98532,
@@ -2448,6 +2466,12 @@
         "to": 151048,
         "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
         "issue": "#1043"
+      },
+      {
+        "from": 151048,
+        "to": 151732,
+        "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
+        "issue": "#1049"
       }
     ]
   },
@@ -3221,7 +3245,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 18651,
+    "bytes": 18738,
     "raises": [
       {
         "from": 13633,
@@ -3306,6 +3330,12 @@
         "to": 18651,
         "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
         "issue": "#1043"
+      },
+      {
+        "from": 18651,
+        "to": 18738,
+        "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
+        "issue": "#1049"
       }
     ]
   },
@@ -3341,7 +3371,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14529,
+    "bytes": 14577,
     "raises": [
       {
         "from": 12127,
@@ -3582,6 +3612,12 @@
         "to": 14529,
         "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
         "issue": "#1043"
+      },
+      {
+        "from": 14529,
+        "to": 14577,
+        "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
+        "issue": "#1049"
       }
     ]
   },
@@ -4181,13 +4217,19 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statusclosure.py",
-    "bytes": 10014,
+    "bytes": 10136,
     "raises": [
       {
         "from": null,
         "to": 10014,
         "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
         "issue": "#1043"
+      },
+      {
+        "from": 10014,
+        "to": 10136,
+        "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
+        "issue": "#1049"
       }
     ]
   },
@@ -4505,7 +4547,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statusscripture.py",
-    "bytes": 12636,
+    "bytes": 12814,
     "raises": [
       {
         "from": null,
@@ -4560,6 +4602,12 @@
         "to": 12636,
         "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
         "issue": "#1043"
+      },
+      {
+        "from": 12636,
+        "to": 12814,
+        "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
+        "issue": "#1049"
       }
     ]
   },
@@ -6807,7 +6855,7 @@
   },
  {
     "component": "core",
-    "bytes": 4768255,
+    "bytes": 4794296,
     "raises": [
       {
         "from": null,
@@ -7072,6 +7120,12 @@
         "to": 4768255,
         "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
         "issue": "#1043"
+      },
+      {
+        "from": 4768255,
+        "to": 4794296,
+        "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
+        "issue": "#1049"
       }
     ]
   },
@@ -7209,7 +7263,7 @@
   },
  {
     "component": "look",
-    "bytes": 93741,
+    "bytes": 93798,
     "raises": [
       {
         "from": null,
@@ -7258,6 +7312,12 @@
         "to": 93741,
         "reason": "Issue #1043: the look budget pin's growth as the contract budget's line number rises for gate-check's entry",
         "issue": "#1043"
+      },
+      {
+        "from": 93741,
+        "to": 93798,
+        "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
+        "issue": "#1049"
       }
     ]
   },
