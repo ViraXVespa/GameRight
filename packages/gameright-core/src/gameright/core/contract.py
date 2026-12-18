@@ -46,14 +46,18 @@ EXIT_USAGE = 2
 # bytes), when landing-receipt (issue #1041) and source-check
 # (issue #1042) landed the same way on the same night, each
 # paying the identical raise on its own base and the two
-# composed here; then by one entry's weight (40 to 41
-# lines, 14336 to 15360 bytes), when status record-append
-# (issue #1049) landed the same way —
+# composed here; then by one entry's weight (40 to 41 lines;
+# the byte budget stands at 14336, the entry's bytes inside
+# it), when gate-check (issue #1043) landed the same way;
+# then by one entry's weight (41 to 42 lines; the byte
+# budget stands at 14336, that entry's bytes inside it
+# too), when status record-append (issue #1049) landed
+# the same way —
 # each raise is recorded in
 # the about_lines ledger in statuspacket.py, and the pins that copied
 # the numbers moved with it, named in their comments.
-DEFAULT_MAX_LINES = 41
-DEFAULT_MAX_BYTES = 15360
+DEFAULT_MAX_LINES = 42
+DEFAULT_MAX_BYTES = 14336
 
 
 def exit_for(status: str) -> int:
