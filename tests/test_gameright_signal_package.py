@@ -67,7 +67,7 @@ core_definitions.register(registry)
 signal_definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
 assert ids == [
-    "doc changelog", "doc mcp", "doc mcp-verify", "doc routes", "doc skills", "flow about", "flow check",
+    "doc changelog", "doc mcp", "doc mcp-providers", "doc mcp-verify", "doc routes", "doc skills", "flow about", "flow check",
     "flow gather", "flow implement", "flow prove", "flow review", "flow steps",
     "flow understand", "prove deps", "setup about", "setup ci", "setup install-check", "setup merge-driver", "setup proof", "setup starter",
     "signal about", "signal census", "signal emit", "signal handover", "signal metrics", "signal publish",

@@ -218,10 +218,12 @@ def load_registry() -> Registry:
     hard error (``Registry.register`` raises), so two toolsets can
     never silently shadow each other.
     """
-    from . import definitions
+    from . import definitions, mcpdecl
 
     registry = Registry()
     definitions.register(registry)
     for register in _provider_registrars():
         register(registry)
+    # Declared MCP providers fold in last (issue #998).
+    mcpdecl.fold_into(registry)
     return registry

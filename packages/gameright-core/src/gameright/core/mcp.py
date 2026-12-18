@@ -63,7 +63,7 @@ import weakref
 from pathlib import Path
 from typing import TextIO
 
-from . import __version__, contract, generate, judge, outputstore
+from . import __version__, contract, generate, judge, mcpdecl, outputstore
 from .registry import Command, Context, Registry
 
 PROTOCOL_VERSION = "2024-11-05"
@@ -245,6 +245,10 @@ ACCESS: dict[str, object] = {
     "doc drift": "read",
     "doc mcp": "write",  # the server itself; dispatch refuses it outright
     "doc mcp-verify": "write",  # launches a server and probes it; its own probe is read-class
+    # mcp-providers: list and check only read (the declarations, the
+    # live lists); enumerate writes the record into the declaration
+    # file, so it classifies by its action.
+    "doc mcp-providers": lambda a: _value(a, "action") == "enumerate",
     "doc new": lambda a: not _flag(a, "dry_run"),
     "doc patch": lambda a: not _flag(a, "dry_run"),
     "doc prune": lambda a: _flag(a, "apply"),
@@ -734,7 +738,16 @@ class Server:
                 ],
                 "isError": True,
             }
-        if not self.write and command_writes(command, call_args):
+        # A denominated MCP tool (issue #998) carries its access
+        # class in its record — the server's own readOnlyHint at
+        # enumeration, else write — and that record governs its
+        # posture here, as the ACCESS table governs native commands.
+        route = mcpdecl.routes_for(self.registry).get(command.id)
+        if route is not None:
+            writes = route.tool.access == "write"
+        else:
+            writes = command_writes(command, call_args)
+        if not self.write and writes:
             return {
                 "content": [
                     {"type": "text", "text": f"{command.id}: {READ_ONLY_MESSAGE}"}
