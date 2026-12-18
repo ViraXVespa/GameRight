@@ -8,12 +8,12 @@ through the dispatch gate (``readonly.gate``, consulted by
 ``judge.dispatch`` — the layer both doors pass through). The
 pins here are the classification's own: completeness against
 the live registry (an unclassified acting command is a named
-failure, the guard ACCESS carries in test_mcp.py's shape),
-agreement with the MCP classification where the two overlap,
-and the face's witnesses — a read running untouched, a read
-form running as its form and saying so, a stand-down naming
-the posture, the completeness read failing on a planted
-unclassified command.
+failure, the guard the MCP classification's own completeness
+pin carries, in the same shape), agreement with the MCP
+classification where the two overlap, and the face's
+witnesses — a read running untouched, a read form running as
+its form and saying so, a stand-down naming the posture, the
+completeness read failing on a planted unclassified command.
 """
 from __future__ import annotations
 
@@ -353,6 +353,15 @@ class WitnessTests(unittest.TestCase):
         self.assertNotIn("stands down", out)
 
     def test_read_form_runs_and_says_so(self) -> None:
+        # setup ci is core's own: its read form is the drift
+        # check, so a lay-down call under the posture runs the
+        # check, says so, and writes no workflow.
+        code, out = run_cli(self.root, "setup", "ci")
+        self.assertIn("takes its read form (the drift check)", out)
+        self.assertFalse((self.root / ".github").exists())
+
+    @requires_full_surface
+    def test_read_form_dry_run_witness(self) -> None:
         target = self.root / "blanks.md"
         target.write_text("a\n\n\nb\n", encoding="utf-8")
         code, out = run_cli(
@@ -397,6 +406,7 @@ class WitnessTests(unittest.TestCase):
         self.assertIn("this packet run is a dry run", out)
         self.assertNotIn("takes its read form", out)
 
+    @requires_full_surface
     def test_roadmap_diagnose_fix_stands_down(self) -> None:
         # The roadmap's wiring stands in its handler: diagnose
         # is its read form, but the --fix form applies its
@@ -410,6 +420,26 @@ class WitnessTests(unittest.TestCase):
         self.assertIn("stood_down=True", out)
 
     def test_acting_tree_unaffected(self) -> None:
+        write_notes(
+            self.root, scenarioprofile.Posture("github", False)
+        )
+        code, out = run_cli(
+            self.root,
+            "status",
+            "record-append",
+            "--file",
+            "record.md",
+            "--title",
+            "T",
+            "--entry",
+            "x",
+        )
+        self.assertEqual(code, 0, out)
+        self.assertIn("RESULT PASS", out)
+        self.assertTrue((self.root / "record.md").exists())
+
+    @requires_full_surface
+    def test_acting_tree_dry_run_witness(self) -> None:
         write_notes(
             self.root, scenarioprofile.Posture("github", False)
         )
@@ -463,6 +493,7 @@ class StarterTests(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertNotIn("stands down", out)
 
+    @requires_full_surface
     def test_posture_naming_run_is_the_change_act(self) -> None:
         code, out = run_cli(
             self.root, "setup", "starter", "--read-only", "false"

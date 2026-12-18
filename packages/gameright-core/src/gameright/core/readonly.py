@@ -359,8 +359,8 @@ def _access_rule(command_id: str):
     """The MCP classification's rule for a command id, or None.
 
     Imported lazily: mcp imports judge, judge imports this
-    module — the cycle is broken the way found.py breaks its
-    scenarioprofile import.
+    module — the cycle is broken the way the found module
+    breaks its scenarioprofile import.
     """
     from . import mcp
 
