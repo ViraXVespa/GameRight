@@ -557,7 +557,7 @@ def render_site(
 # the phase and the kind of read it is — the worker's own
 # statement where its lifecycle carries one, the page's
 # coarse derivation where none stands, the derivation
-# never naming Understand (docs/signal.md denominates the
+# never naming Understand (docs/signal.md states the
 # field and the derivation both).
 #
 # The page consumes journal events in the plan §3.6 envelope and
@@ -1418,7 +1418,7 @@ function workerPrs(w, items) {
 }
 
 // A standing worker's phase, and which kind of read it is
-// (#1079; the denomination stands in docs/signal.md):
+// (#1079; the stated form stands in docs/signal.md):
 // - stated: the worker's own phase statement on its open
 //   lifecycle — the signal the Author directed, carried
 //   verbatim, never second-guessed by the board;
@@ -2269,7 +2269,7 @@ function layoutTree(root) {
         entries[i].band = band === null ? PHASE_BAND.implement : band;
       }
       // The band sort is stable: within a band the entries
-      // stand in slot order, exactly as the slots denominate.
+      // stand in slot order, exactly as the slots state.
       entries.sort((a, b) => a.band - b.band);
       const seq = entries.map(en => en.node ||
         { placeholder: true, kind: "slot", children: [] });
@@ -2601,7 +2601,7 @@ function nodeGroup(n) {
   // and deepens as the loop advances — Gather slowest and
   // shallowest, then Understand, Implement at the standing
   // rate, Prove quickest and deepest — the rates and peaks
-  // denominated in the stylesheet beside the standing
+  // stated in the stylesheet beside the standing
   // workpulse. The character is detail of the fit's kind:
   // under a deep fit (detailFor's phaseMotion) every working
   // halo breathes the one standing motion again. The node
