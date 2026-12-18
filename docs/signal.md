@@ -319,26 +319,113 @@ in both states of the panel.
 The board's **triggers view** (#1173, the Author's
 direction of 2026-12-18: "The point of the signal page
 is to see every signal as it happens so I can diagnose
-issues visually") stands denominated here as the next
-page act's receiving surface: a standing panel in the
-page's order, last among the sections, directly above
-the bottom panel — after Landed in the last hour, as
-the machinery's own state stands after the movement it
-carries. Its contents' form is stated so the act fills
-a surface built to receive it: **every signal trigger
-stands named, with its last firing, its cadence, and
-its state** — the webhooks, the queue, runtime and
-activity pollers, the script reader, the staffing
-runner, the emit route, the safety pass, and the
-supervision acts, and under the Postgres backend each
-NOTIFY channel and LISTEN subscription. Where the
-view stands a desk's workers, they stack under the
-page's stacking law (#1177), as every worker group on
-the page does. This build
-names the place and the form only; the trigger supply
-and the panel's data path are #1173's own act, and no
-placeholder stands on the page for them in the
-meantime.
+issues visually") stands in the page's order, last
+among the panel's sections, directly above the bottom
+panel — after Landed in the last hour, as the
+machinery's own state stands after the movement it
+carries. **Every signal trigger stands named, with its
+last firing, its cadence, and its state** — a firing, a
+silence, and a failure three different visible states,
+and a trigger with no firing yet reads as never fired,
+not as absent. The view reads the journal as it
+stands; it authors nothing. The panel's lower region —
+the movement figures and this view — is bounded and
+scrolls inside itself, under the monitors row: the
+census stands seventeen rows tall, and opening the
+panel never takes the scene the page exists to show;
+the fit holds in the panel's open state as in its
+shut one.
+
+A trigger's firing is a journal event of type
+`trigger.fired`, provenance `reported`, its ingress
+server-stamped as standing: `refs` carry `trigger`
+(the census key below), `outcome` — one of
+**delivered** (fired and its work landed), **quiet**
+(fired and found nothing to do), **latched** (fired and
+a standing state held, so nothing new was emitted),
+**refused** (the firing could not run or was refused),
+**failed** (the firing ran and errored) — a short plain
+`detail` where one adds anything, and `repo` on webhook
+receipts only; the summary names the trigger's act and
+outcome in plain words. The `source_key` is
+`trigger:<key>:<epoch-ms>`, unique per firing, so the
+journal's dedupe makes re-delivery harmless.
+Write-before-deliver stands throughout: a firing that
+cannot reach the endpoint stands in its producer's
+outbox and lands with its true time. Cyclic triggers
+trace at a coarser cadence than their cycle — every
+five minutes for the fast pollers — so the journal
+carries traces, not floods; transitions into `refused`
+or `failed`, and the recovery from one, fire at the
+moment, off-cadence.
+
+The census — every named trigger in the chain, its
+journal presence, and its gap, as denominated on
+#1173's face:
+
+- **The three repo webhooks** (key `webhook`, one row
+  per repo: GameRight, DepthDriver, WhatDwellsBelow).
+  A delivered delivery's payload events are its firing's
+  presence. The gaps were the invisible firings: a
+  refused delivery vanished, and a delivery mapping to
+  no event left no trace. The intake now journals a
+  `trigger.fired` receipt for every refused delivery
+  (signature or payload, latched per reason for an hour
+  so a flood reads as one standing refusal) and every
+  no-event delivery; the receiver is shipped package
+  code, live at the deployment's next upgrade.
+- **Queue poller** (key `queue-poller`): traces every
+  five minutes, at the moment on a read failure and its
+  recovery.
+- **Runtime poller** (key `runtime-poller`): the same
+  form over its five-second cycle.
+- **Script reader** (key `script-reader`): the same
+  form over its three-second cycle.
+- **Safety pass** (key `safety-pass`): a firing per
+  cycle that withheld a line, from both relay points
+  (the reader's screen summary, the activity publish),
+  naming the count withheld.
+- **Activity poller** (key `activity-poller`): a firing
+  per run — delivered or quiet at the run's end, refused
+  or failed journaled through the outbox before the run
+  exits.
+- **Staffing runner** (key `staffing-runner`): a firing
+  per five-minute cycle — latched when it fires,
+  quiet when staffed, failed on defects.
+- **Staffing listener** (key `staffing-listener`):
+  denominated only — each NOTIFY wake emits the staffing
+  firing under this key when the Postgres switch (#1180)
+  lands; its wiring rides that act.
+- **Emit route** (key `emit-route`): an accepted
+  emission already stands as its own reported event;
+  every refusal now journals a `trigger.fired`
+  (refused) under the caller's name.
+- **Board reconciler** (key `board-reconciler`): a
+  firing per thirty-minute cycle — delivered when flags
+  fired, quiet when none, refused on a board-read
+  refusal. Its flags stand in this census as a named
+  trigger source, beside the other triggers.
+- **Warden** (key `warden`): a firing at each relaunch
+  of the reader, naming the exit it answers.
+- **Boot recovery** (key `boot-recovery`): a firing
+  only when the ensure act restores a link or starts a
+  unit, naming what it restored; a healthy ensure fires
+  nothing — its act is the restoration.
+- **Router timers** (key `router-timers`): a named row
+  only — the timer engine stands built (#881) and run
+  by nothing; its cure is #1204's build.
+- **Postgres notices** (key `postgres-notify`):
+  denominated form only — under the Postgres backend
+  every append is a notice; the switch (#1180) records
+  its firings under this key when it lands.
+- **Board-event router** (key `router-listen`): a
+  named row, never fired, until #1172 lands.
+
+The deployment-side producers emit through a shared
+helper beside them (the deployment's own `trigfire`
+module, over the standing outbox and publish route);
+the webhook receipts are the shipped package's own, in
+the publish endpoint.
 
 The board's **livestream mode** (#1082, the Author's ask:
 off by default, hers alone; while on, the page
@@ -551,7 +638,18 @@ stands, and the denomination claims none.
   the desk's cure: a `blocked` label with no link and no bar
   named, a spent link whose face's stated bar has moved on,
   and a filing carrying no triage state past a stated
-  grace window (24 hours by default). Computing and applying
+  grace window (24 hours by default). The read also carries
+  each issue's milestone and parent, and the flag set
+  extends to the grouping axis (#1181): an issue standing
+  in a family — a sub-issue of an open umbrella, an umbrella
+  itself, or a carrier of the board's grouping labels (the
+  `task:` family here, the `row:` family on DepthDriver) —
+  carrying no milestone, and a family member carrying its
+  milestone but no grouping label where its family carries
+  grouping. The umbrella itself stands exempt from the
+  second form (it is the family); the grouping judgment
+  shares the grace window, and the reconciler flags the
+  bare family — it does not assign its grouping. Computing and applying
   are separate acts; without `--apply` the run only reports,
   and a flag is never re-posted while the state it was
   computed from stands unchanged.
@@ -576,7 +674,12 @@ stands, and the denomination claims none.
   the run names the board as desk-unnamed; a desk is never
   guessed. The flags stand in the triggers view's census
   (#1173) as a named trigger source, beside the other
-  firings. The house deployment's standing run is a VM-side
+  firings — the grouping kinds among them (#1181): a
+  `grouping-no-milestone` or `grouping-no-task` firing is
+  the census's record that a family stood bare on a board
+  the reconciler reads, its evidence (the issue's labels,
+  milestone, and parent as read) committed in the event's
+  source hash. The house deployment's standing run is a VM-side
   runner in the staffing runner's form — board reads native
   through the VM's `gh`, firings appended through the
   deployment's publish route and delivered to the inbox of

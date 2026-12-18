@@ -9,11 +9,17 @@ Derivation has three modes (Vira's ruling, 2026-12-11 — #390;
 the third shape is issue #761's).
 **Sequential** (the default): each entry names the chain's next
 step — the pending chain's end raised by its own bump — so a
-pool reads as a sequence (0.3.0, 0.3.1, 0.3.2…) and the release
-takes the last; the increment rides in the PR, so no bot commit
-follows a merge and the version is right however the PR merged.
-**Pooled** (a per-repo opt-in): every entry names the one derived
-version — the base raised by the largest pending bump.
+pool reads as a sequence (0.3.0, 0.3.1, 0.3.2…) and the chain's
+end is the version the pool's arithmetic proposes; the increment
+rides in the PR, so no bot commit follows a merge. A release
+takes the version its releaser names at assemble (the Author's
+ruling, 2026-12-18 — issue #1192): the modes govern entry
+naming and the ``next`` suggestion, and neither names a release.
+**Pooled** (a per-repo opt-in): every entry names the one
+version the pool expects — the base raised by the largest
+pending bump; the expectation is the suggestion's arithmetic,
+and the release takes the releaser's named version whether or
+not the two agree.
 **Labelled** (a per-repo opt-in): the repo's standing convention
 names every entry for a version label — its pool is the standing
 record of the version line itself, each entry's label its own

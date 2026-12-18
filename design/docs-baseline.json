@@ -121,7 +121,7 @@
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 35668,
+    "bytes": 35526,
     "raises": [
       {
         "from": null,
@@ -265,7 +265,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 33604,
+    "bytes": 33745,
     "raises": [
       {
         "from": 15484,
@@ -398,6 +398,12 @@
         "to": 33641,
         "reason": "Issue #998: the declared MCP providers section \u2014 the declaration form, the enumeration, the fold, the routed call and its named states, in docs/core.md",
         "issue": "#998"
+      },
+      {
+        "from": 33604,
+        "to": 33745,
+        "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text. Re-banked on the composed tree after the #1173, #1181 and #1207-figures landings.",
+        "issue": "#1192"
       }
     ]
   },
@@ -899,7 +905,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 32751,
+    "bytes": 37780,
     "raises": [
       {
         "from": null,
@@ -960,6 +966,24 @@
         "to": 32751,
         "reason": "docs/signal.md gains the triage-flag emission denomination (issue #1183); the guides component total moves with it",
         "issue": "#1183"
+      },
+      {
+        "from": 32751,
+        "to": 33694,
+        "reason": "the guides grow by the grouping axis's denomination in docs/signal.md: the reconciler's grouping flag forms and their place in the triggers census",
+        "issue": "#1181"
+      },
+      {
+        "from": 33694,
+        "to": 37482,
+        "reason": "the triggers census written whole in docs/signal.md (GR #1173)",
+        "issue": "#1173"
+      },
+      {
+        "from": 37482,
+        "to": 37780,
+        "reason": "the triggers view's fit denomination completed in docs/signal.md: the panel's bounded lower region (GR #1173)",
+        "issue": "#1173"
       }
     ]
   },
@@ -1463,7 +1487,7 @@
   },
  {
     "component": "doors",
-    "bytes": 62475,
+    "bytes": 62333,
     "raises": [
       {
         "from": null,
@@ -1487,7 +1511,7 @@
   },
  {
     "component": "guides",
-    "bytes": 722573,
+    "bytes": 728067,
     "raises": [
       {
         "from": null,
@@ -1800,12 +1824,36 @@
         "to": 722573,
         "reason": "Issue #1194: docs/watch.md's Actions-form paragraph states the install's true form \u2014 the latest published build resolved at run time, cache-checked, its version recorded \u2014 in place of the stale source-pin sentence it carried.",
         "issue": "#1194"
+      },
+      {
+        "from": 722573,
+        "to": 723516,
+        "reason": "the guides grow by the grouping axis's denomination in docs/signal.md: the reconciler's grouping flag forms and their place in the triggers census",
+        "issue": "#1181"
+      },
+      {
+        "from": 723516,
+        "to": 727304,
+        "reason": "the triggers census written whole in docs/signal.md (GR #1173)",
+        "issue": "#1173"
+      },
+      {
+        "from": 727304,
+        "to": 727602,
+        "reason": "the triggers view's fit denomination completed in docs/signal.md: the panel's bounded lower region (GR #1173)",
+        "issue": "#1173"
+      },
+      {
+        "from": 727602,
+        "to": 728067,
+        "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text. Re-banked on the composed tree after the #1173, #1181 and #1207-figures landings.",
+        "issue": "#1192"
       }
     ]
   },
  {
     "component": "manuals",
-    "bytes": 108872,
+    "bytes": 109002,
     "raises": [
       {
         "from": null,
@@ -1818,6 +1866,12 @@
         "to": 108873,
         "reason": "Issue #1007: docs/doc.md conformed to the code-map check's unplaceable class (the manual's enumeration of what the check fails); re-banked on the merged tree after the landing merge took main's docs-baseline in the conflict",
         "issue": "#1007"
+      },
+      {
+        "from": 108872,
+        "to": 109002,
+        "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text. Re-banked on the composed tree after the #1173, #1181 and #1207-figures landings.",
+        "issue": "#1192"
       }
     ]
   }

@@ -12,11 +12,13 @@ adds exactly **one entry file** to `changelog/unreleased/`, in the same
 PR as the change:
 
 - **Filename:** under the pooled mode, `M.m.p-<slug>.md`, where
-  `M.m.p` is the version the entry will release as, derived when
-  the PR is written (see "Derivation modes" below), and `<slug>`
-  is a short distinguishing phrase. The name is a label, not a
-  promise: if a larger bump lands first, the release takes the
-  larger version anyway. Under the sequential mode the entry
+  `M.m.p` is the version the entry is expected to release as,
+  read off the pool when the PR is written (see "Derivation
+  modes" below), and `<slug>` is a short distinguishing phrase.
+  The name is a label, not a promise: the release takes the
+  version its releaser names when it is cut (see "Releases"
+  below), whether or not the pool's labels expected it. Under
+  the sequential mode the entry
   carries the **versionless working name** `next-<slug>.md`: a
   sequential number is an auto-increment assignment only, given
   by the landing step when the change lands (see "Landing a
@@ -45,8 +47,9 @@ PR as the change:
   it records, add the line; that classification pass is the
   category's whole migration.
 - **reset** (optional, rare) declares a version-line restart: an entry
-  carrying `reset: M.m.p` makes its release take exactly that version
-  instead of the derived one. It exists for renames and new lineages —
+  carrying `reset: M.m.p` is the pool-carried declaration of the
+  restart's name — the releaser names exactly that version when the
+  release is assembled, and the two must agree. It exists for renames and new lineages —
   GameRight's 0.1.0 restart on the 2026-12-07 rename is the first
   use — and every reset declaration in a release must agree. A restart
   section may reuse a version number that already heads a section of
@@ -57,25 +60,25 @@ PR as the change:
   release change itself (the GameRight case) is recognized by its
   shape — a new top version below the base, which no bump can
   produce — and validated for internal consistency (top heading equal
-  to the stamped package version, the whole pending pool consumed)
-  instead of by derivation.
+  to the stamped package version, the whole pending pool consumed).
 - **Choosing a bump:** a bump declares the change's compatibility
   (issue #851): `major` for a breaking change, `minor` for an
   additive one (new capability, nothing existing changed in a way
   a consumer must answer), `patch` for a fix — a repair, a docs
   correction, an internal change with no consumer-facing surface.
-  The deriver applies SemVer's arithmetic: at 1.0 and beyond the
+  The suggestion's arithmetic applies SemVer's rules to the
+  declarations: at 1.0 and beyond the
   declared bump steps its own position; below 1.0 it applies
   SemVer §4's reading — the 0.x line carries no stable-API
   contract, so the leftmost non-zero position carries the
   significance: on a 0.y.z line a breaking or additive declaration
   steps the minor position, and on a 0.0.z line every declaration
-  steps the patch position. In a pooled repo the derived version
-  takes the largest pending bump, so one stray declaration pulls
-  the whole release up with it; in a sequential repo each bump
+  steps the patch position. In a pooled repo the suggestion
+  takes the largest pending bump; in a sequential repo each bump
   steps the chain once, from wherever it stands — the declaration
   is a compatibility claim either way, made per change, not a
-  calendar habit.
+  calendar habit, and it informs the releaser's name without
+  ever being it.
 - **ship** says whether the change affects the tools' behavior for the
   game repos that consume them: `ship: yes` for tool behavior,
   `ship: no` for repo-internal changes (docs, CI, release machinery).
@@ -91,13 +94,16 @@ never fire again.
 
 ## Derivation modes
 
-How a pool of entries becomes a version is a per-repo choice, with
-a default that needs no configuring:
+How a pool of entries is named — and what the pool's arithmetic
+proposes as the next version — is a per-repo choice, with
+a default that needs no configuring. The modes govern entry
+names and the suggestion; a release takes the version its
+releaser names (see "The version is named, not derived" below).
 
 - **Sequential (the default).** Each entry names the chain's next
   step: the pending chain's end, raised by that entry's own bump.
   A pool reads as a sequence — `0.3.0`, `0.3.1`, `0.3.2` — and the
-  release takes the last step. The number is assigned at landing,
+  chain's end is the suggestion. The number is assigned at landing,
   not claimed at authoring: an entry in flight carries the
   versionless working name `next-<slug>.md`, and the landing step
   (see "Landing a change") gives it the chain's next number from
@@ -107,10 +113,10 @@ a default that needs no configuring:
   name (the transition's form, for entries written before the
   working name) against the chain outright: a claimed name that
   is not the next step is refused, with the expected name stated.
-- **Pooled (opt-in).** Every entry names the one derived version —
-  the base raised by the largest pending bump — and the release
-  takes it. For repos that would rather the pool read as a single
-  target version.
+- **Pooled (opt-in).** Every entry names the one version the pool
+  expects — the base raised by the largest pending bump — which
+  is also the suggestion. For repos that would rather the pool
+  read as a single target version.
 
 A repo opts into pooled with a declaration file, `changelog/mode`,
 beside the changelog it governs, holding one line:
@@ -122,8 +128,9 @@ mode: pooled
 **This repo declares pooled** (issue #391, per Vira's ruling that
 GameRight itself is the pooled case): its release cadence is
 deliberate pools cut as single releases, so its entries name the
-one derived version — the current pool reads uniformly as the
-0.2.4 line.
+one expected version — the current pool's labels read uniformly
+as the 0.3.5 line, a label the release's stated name may or may
+not take.
 
 No file means sequential. A declaration that cannot be read is
 reported as a problem wherever the mode is consulted — it never
@@ -133,8 +140,8 @@ deciding it.
 
 Switching modes renames nothing: entry names are labels and a
 release assembles by contents. A pool written under pooled
-derivation has every label naming its one derived version, so a
-repo that starts deriving sequentially chains from that version —
+has every label naming its one expected version, so a
+repo that starts chaining sequentially chains from that version —
 the first sequential entry raises it by its bump, and later
 entries chain from there.
 
@@ -165,22 +172,35 @@ read is a problem wherever the requirement is consulted — never
 a silent fall back to either state, for the same reason as the
 mode's.
 
-## The version is derived, not stamped
+## The version is named, not derived
 
-No tooling writes the current version into the tree between releases.
-The next version is computed from the newest version heading in
-`CHANGELOG.md` — the reviewed, ordered record of releases; the `v*`
-tags are placed from it, and are the fallback only while the
-changelog has no version heading yet — under the repo's derivation
-mode (or set outright by a `reset:` declaration, above). Until the
+The releaser names the version (Vira's ruling, 2026-12-18 —
+issue #1192): when a release is assembled, the version is stated
+as the assemble command's input (`doc changelog assemble
+--version M.m.p`), and no step of the procedure computes it from
+the pooled fragments. The fragments only feed the changelog —
+their bumps inform the name the way the demo's line moved, by
+the releaser's judgment: patches landing as they came, a minor
+step when the line moved, the one big step chosen at the moment
+the thing changes state, never computed. The pool's arithmetic
+still runs in one place, as advice: `doc changelog next` prints
+the suggested next version, computed from the newest version
+heading in `CHANGELOG.md` — the reviewed, ordered record of
+releases; the `v*` tags are placed from it, and are the fallback
+only while the changelog has no version heading yet — under the
+repo's derivation mode. The suggestion names nothing and gates
+nothing: a release cut under a different name proceeds, and the
+assemble run states the suggestion on its face, as advice, when
+the two differ. No tooling writes the current version into the
+tree between releases. Until the
 GameRight restart the largest `v*` tag was the base; a restart
 leaves the old lineage's tags in the tag set, so the largest tag
 is no longer the current line and the changelog record governs.
 
-The headings derivation recognizes are the common shapes —
+The headings the reading surfaces recognize are the common shapes —
 `## 1.2.3`, `## v1.2.3`, `## [1.2.3]`, `## [v1.2.3]` — read as
 written, never rewritten. A heading that looks like a version but
-parses as none makes derivation refuse, naming it: the tag fallback
+parses as none makes the commands refuse, naming it: the tag fallback
 serves a changelog with no version headings, never one whose
 headings it cannot read.
 
@@ -188,16 +208,16 @@ headings it cannot read.
 PYTHONPATH=src:packages/gameright-core/src python3 -m gameright doc changelog next
 ```
 
-A derivation reads one pool, and says which. Run `next` with
-`--base-ref origin/main` (after fetching) to derive against that
+A suggestion reads one pool, and says which. Run `next` with
+`--base-ref origin/main` (after fetching) to read the suggestion against that
 ref's pool — the same base the change check below judges a PR
 against — instead of this tree's pool alone; the answer names
 the pool it read either way, in its lines and its result. No
-derivation can see entries standing on other unmerged branches:
+reading can see entries standing on other unmerged branches:
 in a sequential repo they move the chain a number is assigned
 from when they land — which is why the number is assigned at
 landing, from the live chain, and not claimed when the entry is
-written. A claimed label derived before a concurrent entry lands
+written. A claimed label read before a concurrent entry lands
 can still be renumbered by it; the landing step corrects that
 mechanically, so the renumber is never discovered per PR.
 
@@ -295,14 +315,17 @@ base, confined to an assignment-only PR.
 
 ## Releases
 
-Cutting a release is a deliberate PR, assembled with the tool:
+Cutting a release is a deliberate PR, assembled with the tool
+under the version the releaser names:
 
 ```
-PYTHONPATH=src:packages/gameright-core/src python3 -m gameright doc changelog assemble
+PYTHONPATH=src:packages/gameright-core/src python3 -m gameright doc changelog assemble --version M.m.p
 ```
 
-Assemble derives the version, writes the pending entries into
-`CHANGELOG.md` under a `## [M.m.p] - YYYY-MM-DD` heading — the
+Assemble takes the named version as its input — no name, no
+assembly — writes the pending entries into
+`CHANGELOG.md` under a `## [M.m.p] - YYYY-MM-DD` heading for
+exactly that name — the
 assembled file stands in Keep a Changelog form (issue #850): a
 `## [Unreleased]` section heads it (empty between releases; the
 pending entries live in their files), each release's entries stand
@@ -313,13 +336,16 @@ version into every version file in the tree — discovered, not listed:
 the root and `packages/*/` pyprojects, and every `__init__.py` that
 assigns `__version__` — and deletes the entry files. All of that rides in
 the release PR, reviewed like any other change — the version enters
-the tree *with* the release, never in a bot commit after it.
+the tree *with* the release, never in a bot commit after it. The
+release check judges the name's internal consistency — the
+heading and the package stamps agree, the name is new to the
+record — and never its agreement with the pool's arithmetic.
 
 The release check scopes its pending-entries requirement to the
 release's own version (issue #152): a release may leave pending
 entries labelled for a later version — the labelled next pool,
 which typically lands while the release PR sits in its gate — but
-no entry deriving the release's version or an earlier one, where
+no entry declaring the release's version or an earlier one, where
 an entry's version is the one it declares for itself (its `reset:`
 target if it carries one, else its filename's label). A restart is
 the exception: it redraws the version line, so no label reads as

@@ -15,43 +15,55 @@ independent semver:
   changes carry no entries, and the change check reads it at run
   time and idles its entry requirement there; no declaration
   stands ``on``, the standing form.
-- The version is **derived, never stamped**, under the repo's
-  derivation mode (``gameright.core.changelogpool``): **sequential**
-  by default — each entry names the pending chain's next step, so
-  the pool reads as a sequence and the release takes its end —
-  **pooled**, declared in ``changelog/mode``, where every entry
-  names the one version the newest heading in ``CHANGELOG.md``
-  (the reviewed, ordered record of releases; the ``v*`` tags are
-  placed from it, and are the fallback while the changelog has no
-  version heading yet) raised by the largest pending bump makes —
-  or **labelled**, also declared in ``changelog/mode``, where the
-  repo's standing convention names every entry for a version
-  label, its own landing position in the version line, but the
-  label is the landing step's assignment, never the author's
-  claim: an entry in flight carries the working name or a
-  provisional label, and what its pool derives is its chain's
-  end, as a sequential pool's is (issue #761).
+- The version is **named, never derived** (the Author's ruling,
+  2026-12-18 — issue #1192): the releaser names the version a
+  release takes, stated as ``assemble``'s input, and the entry
+  files only feed the changelog — their declared bumps sum into
+  no version decision. The pool's arithmetic survives in two
+  places, neither of which names a release: the entry-naming
+  modes (``gameright.core.changelogpool``), which govern what an
+  entry file is called while it stands in the pool —
+  **sequential** by default, each entry naming the pending
+  chain's next step so the pool reads as a sequence; **pooled**,
+  declared in ``changelog/mode``, where every entry names the
+  one version the pool currently expects, read against the
+  newest heading in ``CHANGELOG.md`` (the reviewed, ordered
+  record of releases; the ``v*`` tags are placed from it, and
+  are the fallback while the changelog has no version heading
+  yet); or **labelled**, also declared in ``changelog/mode``,
+  where the repo's standing convention names every entry for a
+  version label, its own landing position in the version line,
+  but the label is the landing step's assignment, never the
+  author's claim (issue #761) — and the ``next`` suggestion,
+  which prints what the pool's arithmetic would propose, as
+  advice the releaser may read: it names nothing and gates
+  nothing. An entry's filename is a label, not a promise: the
+  release takes the name its releaser states, whether or not
+  the pool's labels expected it.
   Headings are recognized in the common shapes — ``## 1.2.3``,
   ``## v1.2.3``, ``## [1.2.3]``, ``## [v1.2.3]`` — read as written,
   never rewritten; a heading that looks like a version but parses as
-  none makes derivation refuse, naming it, instead of falling back
+  none makes the reading surfaces refuse, naming it, instead of falling back
   to the tags in silence.
 - A **release** assembles the pending entries into ``CHANGELOG.md``
-  under the new version heading, writes the version into the package
-  version files, and deletes the entry files. CI places the ``v<version>``
-  tag on the release PR's merge commit.
-- A version-line **restart** (a rename / new lineage) is declared, not
-  derived: an entry carrying a ``reset: M.m.p`` header makes the release
-  take exactly that version. All reset declarations in a pool must
-  agree. The release check honors a declaration it can see (the entry
-  was pending at the base); a restart whose entry was created and
-  consumed by the release change itself is recognized by its shape —
-  a new top version below the base, which no bump can produce — and
-  validated for internal consistency instead. (GameRight's 0.1.0
-  restart of 2026-12-07 is the first use, of the second kind: the tag
-  set still carries the former lineage's tags, which is why the
-  derivation base is the changelog's newest heading, not the largest
-  tag.)
+  under the version heading the releaser names, writes that version
+  into the package version files, and deletes the entry files. CI
+  places the ``v<version>`` tag on the release PR's merge commit.
+- A version-line **restart** (a rename / new lineage) is a name
+  below the standing line, chosen like any other name: the
+  releaser states it at ``assemble``, and an entry carrying a
+  ``reset: M.m.p`` header is the pool-carried declaration of the
+  same name — the two must agree, and all reset declarations in
+  a pool must agree with each other. The release check honors a
+  declaration it can see (the entry was pending at the base); a
+  restart whose entry was created and consumed by the release
+  change itself is recognized by its shape — a new top version
+  below the base, which no bump can produce — and validated for
+  internal consistency instead. (GameRight's 0.1.0 restart of
+  2026-12-07 is the first use, of the second kind: the tag set
+  still carries the former lineage's tags, which is why the
+  reading base is the changelog's newest heading, not the
+  largest tag.)
 
 Four actions:
 
@@ -67,8 +79,10 @@ Four actions:
   that mode no authoring label is a claim; the mode's labels are
   judged instead on a landed tree (the local check, no change
   set), against the chain the standing entries themselves form.
-- ``next`` — print the derived next version and whether it ships.
-  The derivation is anchored to the base the change check judges
+- ``next`` — print the suggested next version and whether it ships:
+  the pool arithmetic's proposal, presented as advice — the
+  releaser names the version a release takes, and the suggestion
+  names nothing and gates nothing. The suggestion is anchored to the base the change check judges
   a change set against: with ``--base-ref``, that ref; without
   one, the base ref discovered for this tree — the remote's
   default branch (``origin/HEAD``, else ``origin/main``) — read
@@ -94,7 +108,8 @@ Four actions:
   entry is named, a provisional label is replaced by the
   assignment — the rename is the landing's act, never a
   correction of an author's claim (issue #761).
-- ``assemble`` — build a release in the tree (``--dry-run`` previews).
+- ``assemble`` — build a release in the tree under the version the
+  releaser names (``--version``, required; ``--dry-run`` previews).
 
 The pure functions (entry parsing, version arithmetic, change-set
 validation, section rendering) take plain data so they are testable
@@ -305,12 +320,15 @@ def sequential_version(entries: list[Entry]) -> Version | None:
 def derive_version(
     base: Version, entries: list[Entry], mode: str
 ) -> Version | None:
-    """The version a pool releases as, under a derivation mode:
-    pooled is ``next_version``; sequential and labelled are the
-    chain's end — in a labelled pool each entry's label is its
+    """The version a pool's arithmetic proposes, under a derivation
+    mode: pooled is ``next_version``; sequential and labelled are
+    the chain's end — in a labelled pool each entry's label is its
     own landing position, so the line the pool stands on ends
     at its highest label, as a sequential chain does. A declared
-    reset wins in every mode."""
+    reset wins in every mode. The figure is the ``next``
+    suggestion and the entry chain's own arithmetic — advice
+    beside the name, never the name: a release takes the version
+    its releaser states (issue #1192)."""
     if mode == "pooled":
         return next_version(base, entries)
     return sequential_version(entries)
@@ -526,13 +544,12 @@ def _release_pending_scope(
     sequential repo an earlier label is a step on the chain this
     release takes, in a pooled repo a stale label from an earlier
     pool — and either way it is named, never silently tolerated. Two
-    exceptions keep the whole-pool rule: a restart that redraws the
-    version line — a reset target below the base, so no label reads
-    as "later" across it — and a release whose version could not be
-    derived, where there is nothing to scope against. Leftover
-    entries whose reset declarations conflict declare no derivable
-    version at all; that fails plainly rather than passing as a
-    next pool.
+    exceptions keep the whole-pool rule: a restart, which redraws the
+    version line so no label reads as "later" across it, and a
+    release that names no version, where there is nothing to scope
+    against. Leftover entries whose reset declarations conflict
+    declare no single version at all; that fails plainly rather than
+    passing as a next pool.
 
     A reset at or above the base is neither exception: it is a
     **named release** — the declaration by which a releaser-named
@@ -546,10 +563,10 @@ def _release_pending_scope(
     to takes it, and this judge returns its name as held rather
     than naming it pending. An unshipped ``ship: yes`` leftover
     still blocks, whole-pool: the release's substance may not be
-    left behind. The scoping holds only in this branch — under a
-    derived release the #152 rule above judges ``ship: no``
-    leftovers like any other, and across a line restart the
-    whole-pool rule stands for every leftover.
+    left behind. The scoping holds only in this branch — a release
+    that names no version judges ``ship: no`` leftovers like any
+    other, under the whole-pool rule above, and across a line
+    restart the whole-pool rule stands for every leftover.
 
     Returns (tolerated, held_names): the count of tolerated
     (later-version) entries, and the names of the held ones.
@@ -559,7 +576,7 @@ def _release_pending_scope(
     try:
         declared_reset(cs.pending)
     except EntryError as exc:
-        problems.append(f"the pending entries' version cannot be derived: {exc}")
+        problems.append(f"the pending entries' restart declarations conflict: {exc}")
         return 0, []
     if restart is not None and (
         (restart.major, restart.minor, restart.patch)
@@ -601,7 +618,7 @@ def _release_pending_scope(
     if blocking:
         names = ", ".join(entry.name for entry in blocking)
         problems.append(
-            f"a release leaves no entries pending that derive {expected} "
+            f"a release leaves no entries pending that declare {expected} "
             f"or an earlier version, but found: {names}"
         )
     return len(cs.pending) - len(blocking) - len(unlabelled), []
@@ -783,13 +800,17 @@ def check_changeset(cs: ChangeSet) -> Verdict:
     ``_pool_assignment_verdict``). A release change set deletes pending entries and
     changes CHANGELOG.md; it may leave pending only entries labelled
     for a later version — the labelled next pool (issue #152; a
-    restart that redraws the version line still consumes the whole
+    restart, which redraws the version line, still consumes the whole
     pool, and a reset naming the release's version on the standing
     line — a named release — leaves ``ship: no`` entries standing
-    held, issue #1212 — see ``_release_pending_scope``). Its new top version must
-    be the version the consumed entries derive under the repo's mode —
-    or the restart target a consumed entry declares with ``reset:`` —
-    and the package version file must match it. In a sequential repo a
+    held (issue #1212) — see ``_release_pending_scope``). Its new top
+    version is the version the releaser names — the heading the
+    change set's CHANGELOG carries — and the package version file
+    must match it; a ``reset:`` declaration among the consumed
+    entries is the pool-carried form of the same name and must agree
+    with it. The pool's derivation is never consulted for a release:
+    it stands as the ``next`` suggestion, advice beside the name
+    (issue #1192). In a sequential repo a
     new entry must also carry the chain's next-step label (see
     ``expected_label``); a pooled repo's names are labels only. In a
     labelled repo a new entry's name is no claim at all — the working
@@ -811,13 +832,31 @@ def check_changeset(cs: ChangeSet) -> Verdict:
                     "as; its landing step (doc changelog land) assigns "
                     "one before it merges"
                 )
-        derived = derive_version(cs.base, cs.removed, cs.derivation)
-        restart = declared_reset(cs.removed)
+        # The release's version is the name its releaser stated —
+        # the newest heading the change set's CHANGELOG carries
+        # (the Author's ruling, 2026-12-18 — issue #1192). The
+        # pool's derivation is never consulted here: it stands as
+        # the `next` suggestion, advice beside the name. The check
+        # judges the name's internal consistency — the heading and
+        # the package stamp agree, the name is new to the record,
+        # and a restart declaration among the consumed entries,
+        # the pool-carried form of the same name, agrees with it.
+        named = cs.new_versions[0] if cs.new_versions else None
+        declared = declared_reset(cs.removed)
+        restart: Version | None = None
+        if declared is not None:
+            restart = declared
+            if named is not None and declared != named:
+                problems.append(
+                    f"a consumed entry declares a restart to {declared}, "
+                    f"but the release is named {named} — the release's "
+                    "name is stated once: name the declared target, or "
+                    "remove the declaration"
+                )
         if (
             restart is None
-            and derived is not None
-            and cs.new_versions
-            and (cs.new_versions[0].major, cs.new_versions[0].minor, cs.new_versions[0].patch)
+            and named is not None
+            and (named.major, named.minor, named.patch)
             < (cs.base.major, cs.base.minor, cs.base.patch)
         ):
             # A new top version below the base cannot come from any
@@ -828,28 +867,27 @@ def check_changeset(cs: ChangeSet) -> Verdict:
             # internal consistency instead (top heading against the
             # version file below; the whole pool consumed, in
             # _release_pending_scope).
-            restart = cs.new_versions[0]
-        expected = restart if restart is not None else derived
+            restart = named
+        expected = named
         tolerated, held_names = _release_pending_scope(
             cs, expected, restart, problems
         )
         if expected is None:
-            problems.append("release deletes no parseable entries")
+            problems.append(
+                "the release names no version: CHANGELOG.md gains no "
+                "new version heading — a release is assembled under "
+                "the version its releaser names (doc changelog "
+                "assemble --version)"
+            )
         else:
-            if not cs.new_versions or cs.new_versions[0] != expected:
-                got = str(cs.new_versions[0]) if cs.new_versions else "none"
-                problems.append(
-                    f"CHANGELOG.md's newest version is {got}; the consumed "
-                    f"entries derive {expected}"
-                )
             # A restart restarts the version line, so its target may
             # already head a section of the superseded lineage's record
-            # below the new one; only derived versions must be new.
+            # below the new one; any other name must be new.
             if restart is None and expected in cs.base_versions:
                 problems.append(f"version {expected} is already in CHANGELOG.md")
             if cs.version_file is not None and cs.version_file != expected:
                 problems.append(
-                    f"package version is {cs.version_file}; the release derives {expected}"
+                    f"package version is {cs.version_file}; the release is named {expected}"
                 )
         ships = any(entry.ship for entry in cs.removed)
         return Verdict(
@@ -1641,13 +1679,21 @@ def _check_assemble_date(date_str: str) -> None:
 
 
 def assemble(
-    root: Path, date_str: str, *, dry_run: bool = False
+    root: Path, date_str: str, *, version: Version, dry_run: bool = False
 ) -> tuple[Version, bool, int, str]:
-    """Assemble the pending entries into a release.
+    """Assemble the pending entries into a release under the version
+    the releaser names.
 
-    Returns (version, ships, entry_count, section_text). Raises EntryError
-    when there is nothing well-formed to release. With ``dry_run`` the
-    tree is left untouched.
+    The name is the caller's input, never a derivation (the Author's
+    ruling, 2026-12-18 — issue #1192): the entries feed the
+    changelog's section, and the named version heads it, stamps the
+    version files, and names the release. A ``reset:`` declaration
+    among the entries is the pool-carried form of the same name and
+    must agree with it — the release's name is stated once, in one
+    place, or the assembly refuses, naming the disagreement.
+    Returns (version, ships, entry_count, section_text). Raises
+    EntryError when there is nothing well-formed to release. With
+    ``dry_run`` the tree is left untouched.
     """
     _check_assemble_date(date_str)
     unreleased = root / UNRELEASED_REL
@@ -1671,9 +1717,21 @@ def assemble(
     changelog_path = root / CHANGELOG_REL
     changelog_text = _read_changelog(changelog_path)
     base, _source = base_from(git_tags(root), changelog_text)
-    version = derive_version(base, entries, derivation)
-    assert version is not None  # entries is non-empty
-    if declared_reset(entries) is None and version in changelog_versions(changelog_text):
+    reset = declared_reset(entries)
+    if reset is not None and reset != version:
+        raise EntryError(
+            f"the pool declares a restart to {reset}, but the release "
+            f"is named {version} — the release's name is stated once: "
+            "name the declared target, or remove the declaration"
+        )
+    # A restart — a name below the standing base, or the target a
+    # reset declares — redraws the version line, so its number may
+    # already head a section of the superseded lineage's record;
+    # any other name must be one the changelog does not carry yet.
+    restart = reset is not None or (version.major, version.minor, version.patch) < (
+        base.major, base.minor, base.patch,
+    )
+    if not restart and version in changelog_versions(changelog_text):
         raise EntryError(f"version {version} is already in CHANGELOG.md")
     section = render_section(version, entries, date_str)
     ships = any(entry.ship for entry in entries)
@@ -1935,7 +1993,7 @@ def changelog(ctx) -> tuple[str, dict]:
         for problem in problems:
             ctx.out.line(f"problem: {problem}")
         if version is None:
-            ctx.out.line("next version: none (nothing pending)")
+            ctx.out.line("suggested next version: none (nothing pending)")
             return ("FAIL" if problems else "INFO"), {
                 "action": "next",
                 "base": str(base),
@@ -1945,7 +2003,12 @@ def changelog(ctx) -> tuple[str, dict]:
                 "version": "none",
             }
         ships = any(entry.ship for entry in entries)
-        ctx.out.line(f"next version: {version}")
+        ctx.out.line(f"suggested next version: {version}")
+        ctx.out.line(
+            "advice only: the releaser names the version a release "
+            "takes (doc changelog assemble --version); this suggestion "
+            "names nothing and gates nothing"
+        )
         ctx.out.line(f"ships: {'yes' if ships else 'no'}")
         return ("FAIL" if problems else "INFO"), {
             "action": "next",
@@ -1960,8 +2023,55 @@ def changelog(ctx) -> tuple[str, dict]:
     if action == "assemble":
         date_str = str(getattr(ctx.args, "date", "") or date.today().isoformat())
         dry_run = bool(getattr(ctx.args, "dry_run", False))
+        # The version is the releaser's named input (issue #1192):
+        # no name, no assembly — nothing is derived in its place.
+        version_arg = str(getattr(ctx.args, "version", "") or "").strip()
+        if not version_arg:
+            ctx.out.line(
+                "assemble names its version: --version M.m.p — the "
+                "releaser names the version the release takes, and "
+                "nothing is derived in its place (doc changelog next "
+                "prints the pool's suggestion, as advice)"
+            )
+            return "FAIL", {"action": "assemble"}
         try:
-            version, ships, count, section = assemble(root, date_str, dry_run=dry_run)
+            named_version = parse_version(version_arg)
+        except EntryError:
+            named_version = None
+        if named_version is None:
+            ctx.out.line(
+                f"assemble --version {version_arg!r} is not a version "
+                "(M.m.p); nothing was assembled"
+            )
+            return "FAIL", {"action": "assemble"}
+        # The pool's suggestion, computed before the assembly
+        # consumes the pool, so a name that departs from it can be
+        # answered on the act's own face — as advice, never a stop.
+        suggestion: Version | None = None
+        try:
+            _sugg_mode, _sugg_problem = read_mode(unreleased.parent)
+            if not _sugg_problem:
+                _sugg_entries, _sugg_problems = load_entries(
+                    unreleased, _sugg_mode
+                )
+                if not _sugg_problems and _sugg_entries:
+                    _sugg_text = (
+                        _read_changelog(root / CHANGELOG_REL)
+                        if (root / CHANGELOG_REL).is_file()
+                        else ""
+                    )
+                    _sugg_base, _sugg_source = base_from(
+                        git_tags(root), _sugg_text
+                    )
+                    suggestion = derive_version(
+                        _sugg_base, _sugg_entries, _sugg_mode
+                    )
+        except EntryError:
+            suggestion = None
+        try:
+            version, ships, count, section = assemble(
+                root, date_str, version=named_version, dry_run=dry_run
+            )
         except EntryError as exc:
             ctx.out.line(str(exc))
             return "FAIL", {"action": "assemble"}
@@ -1991,6 +2101,12 @@ def changelog(ctx) -> tuple[str, dict]:
             ctx.out.line(
                 f"assembled {count} entr{'y' if count == 1 else 'ies'} into "
                 f"CHANGELOG.md as {version}; entry files deleted"
+            )
+        ctx.out.line(f"version: {version} (named by the releaser)")
+        if suggestion is not None and suggestion != version:
+            ctx.out.line(
+                f"suggestion: the pending pool's arithmetic proposes "
+                f"{suggestion} — advice only; the release stands as named"
             )
         return "PASS", {
             "action": "assemble",
