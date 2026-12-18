@@ -496,7 +496,7 @@
       {
         "from": null,
         "to": 12660,
-        "reason": "Issue #1005: the gdtoolkit pair's denomination paragraph in docs/godot.md (the godot-qa kit section), re-banked on the tree merged with current main",
+        "reason": "Issue #1005: the gdtoolkit pair's naming paragraph in docs/godot.md (the godot-qa kit section), re-banked on the tree merged with current main",
         "issue": "#1005"
       }
     ]
@@ -694,7 +694,7 @@
       {
         "from": 26195,
         "to": 26895,
-        "reason": "roadmap gains the ahead: denomination field and its derivation, check, render, and diagnose handling (#757)",
+        "reason": "roadmap gains the ahead: statement field and its derivation, check, render, and diagnose handling (#757)",
         "issue": "#757"
       },
       {
@@ -988,7 +988,7 @@
       {
         "from": 28489,
         "to": 29004,
-        "reason": "Issue #778: the registration paragraph in docs/skills.md's Adding-a-skill section denominates the new standing check \u2014 deliberate growth of the skills doc by the build that adds the law, re-derived at landing on the merged tree",
+        "reason": "Issue #778: the registration paragraph in docs/skills.md's Adding-a-skill section names the new standing check \u2014 deliberate growth of the skills doc by the build that adds the law, re-derived at landing on the merged tree",
         "issue": "#778"
       },
       {
@@ -1048,7 +1048,7 @@
       {
         "from": 36258,
         "to": 36736,
-        "reason": "the run-landing-check skill's version-3 finish order and its docs denomination",
+        "reason": "the run-landing-check skill's version-3 finish order and its docs naming",
         "issue": "#819"
       },
       {
@@ -1072,7 +1072,7 @@
       {
         "from": 39333,
         "to": 44288,
-        "reason": "issue #1003: the typed-members denomination in docs/skills.md \u2014 the per-type denominations (artefact, placement, accounting) and the anatomy split of the configuration forms",
+        "reason": "issue #1003: the typed-members naming in docs/skills.md \u2014 the per-type statements (artefact, placement, accounting) and the anatomy split of the configuration forms",
         "issue": "#1003"
       }
     ]
@@ -1186,7 +1186,7 @@
       {
         "from": 104298,
         "to": 105538,
-        "reason": "docs/status.md grows by the friction section's #775 denominations: the fire-line contract and the both-routes receipt-silence rule the build adds",
+        "reason": "docs/status.md grows by the friction section's #775 statements: the fire-line contract and the both-routes receipt-silence rule the build adds",
         "issue": "#775"
       },
       {
@@ -1270,7 +1270,7 @@
       {
         "from": 136981,
         "to": 139771,
-        "reason": "issue #1049: the dated-entry append denominated in docs/status.md, composed on the tree merged with gate-check",
+        "reason": "issue #1049: the dated-entry append stated in docs/status.md, composed on the tree merged with gate-check",
         "issue": "#1049"
       }
     ]
@@ -1450,7 +1450,7 @@
       {
         "from": 646415,
         "to": 646723,
-        "reason": "Viewer lines source denomination (issue #951): extraction denominates its source text \u2014 the source-form rule in the derivation module, its tests, and the vocabulary documentation's correction",
+        "reason": "Viewer lines source naming (issue #951): extraction names its source text \u2014 the source-form rule in the derivation module, its tests, and the vocabulary documentation's correction",
         "issue": "#951"
       },
       {
@@ -1540,7 +1540,7 @@
       {
         "from": 671006,
         "to": 675961,
-        "reason": "issue #1003: the typed-members denomination in docs/skills.md \u2014 the per-type denominations (artefact, placement, accounting) and the anatomy split of the configuration forms",
+        "reason": "issue #1003: the typed-members naming in docs/skills.md \u2014 the per-type statements (artefact, placement, accounting) and the anatomy split of the configuration forms",
         "issue": "#1003"
       },
       {
@@ -1552,7 +1552,7 @@
       {
         "from": 678882,
         "to": 680016,
-        "reason": "Issue #1005: the gdtoolkit pair's denomination paragraph in docs/godot.md (the godot-qa kit section), re-banked on the tree merged with current main",
+        "reason": "Issue #1005: the gdtoolkit pair's naming paragraph in docs/godot.md (the godot-qa kit section), re-banked on the tree merged with current main",
         "issue": "#1005"
       },
       {
@@ -1570,7 +1570,7 @@
       {
         "from": 686458,
         "to": 687133,
-        "reason": "Issue #1045: docs/signal.md denominates the sustained-condition primitive beside the derived signals it generalizes",
+        "reason": "Issue #1045: docs/signal.md names the sustained-condition primitive beside the derived signals it generalizes",
         "issue": "#1045"
       },
       {
@@ -1588,7 +1588,7 @@
       {
         "from": 692443,
         "to": 695233,
-        "reason": "issue #1049: the dated-entry append denominated in docs/status.md, composed on the tree merged with gate-check",
+        "reason": "issue #1049: the dated-entry append stated in docs/status.md, composed on the tree merged with gate-check",
         "issue": "#1049"
       },
       {

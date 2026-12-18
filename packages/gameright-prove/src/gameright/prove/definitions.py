@@ -200,7 +200,7 @@ def register(registry: Registry) -> None:
             handler="gameright.prove.prove:caption_correspondence_cmd",
             args=(
                 Arg("artefact", required=True, help="The built artefact: one HTML file, or a directory whose .html files are all read."),
-                Arg("denominations", required=True, help="JSON file: a list of {\"card\": <id>, \"text\": <text>} entries — the artefact's own record of what each card is denominated to say."),
+                Arg("card-texts", required=True, help="JSON file: a list of {\"card\": <id>, \"text\": <text>} entries — the artefact's own record of what each card is denominated to say."),
                 Arg("card-attr", default="data-card", help="The attribute carrying a card's identity in the artefact (default data-card)."),
                 Arg("population", kind="flag", help="Judge the whole population: presented cards with no denomination are mismatches too."),
             ),

@@ -2,7 +2,7 @@
 
 The check is pinned both ways over throwaway artefacts: a
 population in full correspondence passes; each mismatch shape
-— blank, mismatch, unpresented, undenominated (population
+— blank, mismatch, unpresented, unstated (population
 mode only), duplicate — fails with the card named. The
 extraction pins pin the rendered-text contract: whitespace
 collapsed, block boundaries as word boundaries, script/style
@@ -98,7 +98,7 @@ class CaptionCorrTests(unittest.TestCase):
             "</body>", '<div data-card="stray">Unlisted</div></body>'))
         gated = caption_correspondence(self.page, denom, population=True)
         self.assertEqual(gated.status, "FAIL")
-        self.assertEqual(gated.fields["undenominated"], 1)
+        self.assertEqual(gated.fields["unstated"], 1)
         self.assertEqual(gated.fields["cards"], 4)
 
     def test_duplicate_identity_fails(self):
@@ -154,7 +154,7 @@ class CaptionCorrTests(unittest.TestCase):
         bad = write(self.root, "bad.json", '{"card": "a"}')
         refused = caption_correspondence(self.page, bad)
         self.assertEqual(refused.status, "FAIL")
-        self.assertEqual(refused.fields["error"], "denominations-unreadable")
+        self.assertEqual(refused.fields["error"], "card-texts-unreadable")
 
 
 class DispatchTests(unittest.TestCase):
@@ -178,14 +178,14 @@ class DispatchTests(unittest.TestCase):
             ]))
             code, lines = self.run_cli(
                 ["prove", "caption-correspondence", "--artefact", str(page),
-                 "--denominations", str(denom)])
+                 "--card-texts", str(denom)])
             self.assertEqual(code, 0)
             self.assertTrue(lines[-1].startswith("RESULT PASS"))
             failing = write(root, "fail.json", json.dumps(
                 [{"card": "c", "text": "The caption that should stand here"}]))
             code, lines = self.run_cli(
                 ["prove", "caption-correspondence", "--artefact", str(page),
-                 "--denominations", str(failing), "--population"])
+                 "--card-texts", str(failing), "--population"])
             self.assertEqual(code, 1)
             self.assertTrue(lines[-1].startswith("RESULT FAIL"))
             self.assertIn("blank=1", lines[-1])

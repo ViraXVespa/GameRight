@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 188 commands · sha256: 80d10702db8aca0fa7c19c33ab3bc3826c46001ad1485b325e12a1034e1849f4
+Producer: gameright 0.3.4 · registry: 188 commands · sha256: ce81338b61a21c162372ee40e11812f8db3b06674b6a0bd6a839c19d8bece299
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -195,7 +195,7 @@ Exhaustive rendered-vs-denominated text equality over a built artefact (issue #6
 Arguments:
 
 - `--artefact` (option, str, required) — The built artefact: one HTML file, or a directory whose .html files are all read.
-- `--denominations` (option, str, required) — JSON file: a list of {"card": <id>, "text": <text>} entries — the artefact's own record of what each card is denominated to say.
+- `--card-texts` (option, str, required) — JSON file: a list of {"card": <id>, "text": <text>} entries — the artefact's own record of what each card is denominated to say.
 - `--card-attr` (option, str, default data-card) — The attribute carrying a card's identity in the artefact (default data-card).
 - `--population` (flag) — Judge the whole population: presented cards with no denomination are mismatches too.
 

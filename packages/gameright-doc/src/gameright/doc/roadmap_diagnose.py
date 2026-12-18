@@ -295,7 +295,7 @@ def compose(
     fields = {
         "problems": len(problems),
         "divergence": len(divergence),
-        "denominated": len(derived),
+        "derived": len(derived),
         "regen": len(blind_pending),
     }
     return lines, status, fields
