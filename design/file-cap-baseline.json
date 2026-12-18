@@ -6753,12 +6753,18 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/setup.py",
-    "bytes": 12591,
+    "bytes": 13215,
     "raises": [
       {
         "from": null,
         "to": 12591,
         "reason": "issue #1091: the Postgres journal backend \u2014 journal_postgres and its specimens land, journal.py gains the DSN dispatch, setup denominates the backend choice, the setup command's plumbing and args grow commands.py and definitions.py",
+        "issue": "#1091"
+      },
+      {
+        "from": 12591,
+        "to": 13215,
+        "reason": "issue #1091: the Postgres journal backend \u2014 setup proves the journal opens before laying a deployment down, and its denomination specimens land",
         "issue": "#1091"
       }
     ]
@@ -7485,7 +7491,7 @@
   },
  {
     "component": "signal",
-    "bytes": 623817,
+    "bytes": 625898,
     "raises": [
       {
         "from": null,
@@ -7563,6 +7569,12 @@
         "from": 601885,
         "to": 623817,
         "reason": "issue #1091: the Postgres journal backend \u2014 journal_postgres and its specimens land, journal.py gains the DSN dispatch, setup denominates the backend choice, the setup command's plumbing and args grow commands.py and definitions.py",
+        "issue": "#1091"
+      },
+      {
+        "from": 623817,
+        "to": 625898,
+        "reason": "issue #1091: the Postgres journal backend \u2014 setup proves the journal opens before laying a deployment down, and its denomination specimens land",
         "issue": "#1091"
       }
     ]
