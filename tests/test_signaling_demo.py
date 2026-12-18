@@ -265,7 +265,7 @@ class SignalingPageTests(unittest.TestCase):
 
     def test_page_names_its_unnamed_endpoint_honestly(self):
         page = self._page()
-        self.assertIn("not denominated yet", page)
+        self.assertIn("not named yet", page)
         self.assertIn("Not connected to the live journal yet", page)
 
     def test_page_resolves_state_live_and_names_its_source(self):
