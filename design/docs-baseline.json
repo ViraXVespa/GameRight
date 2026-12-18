@@ -869,7 +869,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 15119,
+    "bytes": 17129,
     "raises": [
       {
         "from": null,
@@ -888,6 +888,12 @@
         "to": 15119,
         "reason": "Issue #1081: docs/signal.md gains the current-work view and movement figures stated form \u2014 the panel's place among the panels, the open set it lists, the counted kinds and the window rule the figures read",
         "issue": "#1081"
+      },
+      {
+        "from": 15119,
+        "to": 17129,
+        "reason": "docs/signal.md growth is the door/job grouping build's denomination: the composition (door first, phase within), the standing-door read, the fit's law for the band labels, and the live limit, stated where the door field's own denomination stands (issue #1162)",
+        "issue": "#1162"
       }
     ]
   },
@@ -1403,7 +1409,7 @@
   },
  {
     "component": "guides",
-    "bytes": 704429,
+    "bytes": 705957,
     "raises": [
       {
         "from": null,
@@ -1662,6 +1668,12 @@
         "to": 704429,
         "reason": "Issue #1081: docs/signal.md gains the current-work view and movement figures stated form \u2014 the panel's place among the panels, the open set it lists, the counted kinds and the window rule the figures read",
         "issue": "#1081"
+      },
+      {
+        "from": 704429,
+        "to": 705957,
+        "reason": "docs/signal.md growth is the door/job grouping build's denomination: the composition (door first, phase within), the standing-door read, the fit's law for the band labels, and the live limit, stated where the door field's own denomination stands (issue #1162)",
+        "issue": "#1162"
       }
     ]
   },
