@@ -77,6 +77,20 @@ class AutoRenderRenderTests(unittest.TestCase):
         self.assertIn("autorender/landing-cure", text)
         self.assertIn("restored by a merge", text)
 
+    def test_autorender_carries_the_workflows_permission(self):
+        text = render_autorender_workflow("9.9.9")
+        # Issue #1185: the render's commit can carry the CI
+        # workflows themselves, and the identity the job
+        # carries may not create or update a workflow file on
+        # any branch without the workflows permission declared
+        # in this block — WDB's autorender died push-failed on
+        # exactly that refusal (GH013), and a retry after the
+        # Author granted workflows to the app failed
+        # identically, because the grant does not reach the
+        # scopes of the token the job itself carries.
+        self.assertIn("  workflows: write", text)
+        self.assertIn("workflows: write (issue #1185)", text)
+
     def test_autorender_render_step_carries_the_gh_token(self):
         text = render_autorender_workflow("9.9.9")
         # Issue #1113: the runner opens the landing-cure pull
