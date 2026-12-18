@@ -69,6 +69,19 @@ _PLACEMENT_MARKER = re.compile(
     r"`([a-z0-9][a-z0-9-]*)` profile"
 )
 
+# A placed typed member's claim of origin (memberplace
+# renders it as an HTML comment in an agent file, and as
+# the provenance sentence in a hook's or mcp server's JSON
+# record): the bundled artefact it renders, its version,
+# and the profile it was placed for. A standing file
+# carrying the claim is a starter placement of that type,
+# wherever it stands (issue #1003).
+_MEMBER_MARKER = re.compile(
+    r"Placed by `gameright setup starter` from the bundled "
+    r"(?:hook|agent|mcp server) `[^`]+` \(v\d+\) for the "
+    r"`([a-z0-9][a-z0-9-]*)` profile"
+)
+
 # How much of a standing file the leftover scan reads: both
 # frame shapes carry their claim of origin and their
 # owner-section marker well inside this bound.
@@ -229,6 +242,56 @@ def _placement_leftover_line(rel: str, profile: str) -> str:
         "placement, or the route its placement takes is no "
         "longer declared. Delete it by hand, or declare it "
         "again. Nothing was written."
+    )
+
+
+def _member_profile(text: str) -> str | None:
+    """The profile a standing placed typed member names as
+    its origin, from its claim of origin — or None when the
+    text is not a typed-member placement."""
+    match = _MEMBER_MARKER.search(text)
+    return match.group(1) if match else None
+
+
+def _standing_member_leftovers(
+    root: Path, expected: dict[str, str]
+) -> list[tuple[str, str]]:
+    """(rel, profile) for every starter-placed typed member
+    standing in the tree that the declaration does not
+    render (issue #1003): a file carrying a typed member's
+    claim of origin — an agent's markdown file, a hook's or
+    mcp server's JSON record — that names a placement the
+    current declaration no longer renders."""
+    leftovers: list[tuple[str, str]] = []
+    for dirpath, filenames in _walk(root):
+        for name in filenames:
+            if not (name.endswith(".md") or name.endswith(".json")):
+                continue
+            path = dirpath / name
+            rel = _rel(root, path)
+            if rel in expected:
+                continue
+            try:
+                head = path.read_bytes()[:_SCAN_BYTES].decode(
+                    "utf-8", errors="ignore"
+                )
+            except OSError:
+                continue
+            profile = _member_profile(head)
+            if profile is not None:
+                leftovers.append((rel, profile))
+    return sorted(leftovers)
+
+
+def _member_leftover_line(rel: str, profile: str) -> str:
+    """The report line for one leftover placed typed member."""
+    return (
+        f"{rel} carries the typed-member placement the starter "
+        f"laid down for the {profile} profile, but the "
+        "declaration renders no such file — the profile, or "
+        "its placement for that member type, is no longer "
+        "declared. Delete it by hand, or declare it again. "
+        "Nothing was written."
     )
 
 

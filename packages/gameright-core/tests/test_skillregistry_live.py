@@ -23,7 +23,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from gameright.core.skillpacks import check_packs, load_packs
+from gameright.core.memberstore import (
+    check_member_accounting,
+    load_member_store,
+)
+from gameright.core.skillpacks import check_packs, check_typed_members, load_packs
 from gameright.core.skillpins import Pin, extract_pins
 from gameright.core.skillregistry import (
     CORPUS_MEASURED,
@@ -95,6 +99,30 @@ EXPECTED_PIN_INVENTORY = {
 }
 
 
+class LiveTypedMemberTests(unittest.TestCase):
+    """The typed members' standing run (issue #1003): the
+    bundled packs' typed members are bundled artefacts of
+    their types, and every bundled typed artefact stands
+    accounted — in a pack, or named in docs/skills.md."""
+
+    def test_the_bundled_packs_typed_members_are_bundled(self):
+        packs = load_packs()
+        artefacts = load_member_store()
+        check_typed_members(packs, artefacts)
+
+    def test_the_typed_store_stands_accounted(self):
+        packs = load_packs()
+        artefacts = load_member_store()
+        doc = (ROOT / "docs" / "skills.md").read_text(encoding="utf-8")
+        lines, failures = check_member_accounting(artefacts, packs, doc)
+        print("\n" + "\n".join(lines))
+        self.assertEqual(failures, [])
+        # Today's accounting, denominated: the plugin pack
+        # carries one artefact of each type, so the store
+        # stands at three, all pack members.
+        self.assertEqual(len(artefacts), 3)
+
+
 class LiveRegistrationTests(unittest.TestCase):
     def test_the_extractor_finds_the_standing_pin_inventory(self):
         _, _, _, _, _, pins = _live_inputs()
@@ -160,10 +188,16 @@ class LiveRegistrationTests(unittest.TestCase):
         # doc-named meanwhile, in #734's lapse form (five
         # corpus-measured and seven doc-named when this
         # change opened; the store stands at twenty-five
-        # skills).
-        self.assertEqual(counts[PACK_MEMBER], 13)
+        # skills), and as #1003's plugin pack — the first
+        # pack to carry typed members — names
+        # install-and-adopt, moving it from the doc-named
+        # standalones to the pack members (thirteen pack
+        # members and twelve doc-named when this change
+        # opened; fourteen and eleven as it lands; the
+        # store stands at twenty-five skills).
+        self.assertEqual(counts[PACK_MEMBER], 14)
         self.assertEqual(counts[CORPUS_MEASURED], 0)
-        self.assertEqual(counts[DOC_STANDALONE], 12)
+        self.assertEqual(counts[DOC_STANDALONE], 11)
         self.assertNotIn(None, counts)
 
 

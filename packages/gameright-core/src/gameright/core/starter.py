@@ -182,6 +182,7 @@ from pathlib import Path
 from . import (
     cisetup,
     enginefact,
+    memberplace,
     platformfact,
     routegen,
     scenarioprofile,
@@ -1933,7 +1934,11 @@ def _route_files(plan: _Plan) -> dict[str, str]:
     adds its placed skills to the set, rendered by skillplace
     from the bundled store: one SKILL.md per bundled skill
     serving the placement's route, in that agent's native
-    form, under the profile's declared skills directory."""
+    form, under the profile's declared skills directory. A
+    profile that declares a typed placement (issue #1003)
+    adds its placed hooks, agents and mcp servers likewise,
+    rendered by memberplace from the bundled typed stores,
+    under the directory it declares for that type."""
     files: dict[str, str] = {}
     for route in plan.routes:
         riders = [p for p in plan.profiles if p.route == route.name]
@@ -1956,6 +1961,7 @@ def _route_files(plan: _Plan) -> dict[str, str]:
             )
         files.update(routegen.incorporation_files(profile))
     files.update(skillplace.all_placements(plan.profiles))
+    files.update(memberplace.all_member_placements(plan.profiles))
     return files
 
 
