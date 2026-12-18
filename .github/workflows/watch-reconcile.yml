@@ -538,15 +538,30 @@ jobs:
               targets = target_prs()
               note(f"event {EVENT_NAME}: evaluating "
                    f"{len(targets)} PR(s): {targets}")
+              failures = []
               for pr in targets:
                   try:
                       evaluate(pr)
                   except Exception as exc:  # one PR never ends the run
+                      failures.append(pr)
                       note(f"{REPO}#{pr}: {exc}")
+              if failures:
+                  # The driver's exit carries its outcome (issue
+                  # #1013, X13): an evaluation that raised is a
+                  # named failure state in the driver's own
+                  # record and a nonzero exit — never a log line
+                  # under a 0, which reads green while the
+                  # reconciler is broken.
+                  note(f"driver outcome: failed — {len(failures)} of "
+                       f"{len(targets)} PR evaluation(s) raised: "
+                       f"{failures}")
+              else:
+                  note(f"driver outcome: ok — {len(targets)} PR "
+                       f"evaluation(s), none raised")
               summary("\n".join(f"- {ln}" for ln in LINES))
               (WORK / "driver.log").write_text("\n".join(LINES) + "\n",
                                                encoding="utf-8")
-              return 0
+              return 1 if failures else 0
 
 
           if __name__ == "__main__":

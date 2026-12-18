@@ -1,0 +1,10 @@
+GameRight
+Copyright (c) 2026 Vira (ViraXVespa)
+
+GameRight is a portable agent coding harness for game
+development: a modular CLI with a generated MCP surface for
+lookup, proof and evidence, and design documentation.
+
+WhatDwellsBelow, DepthDriver, and GameRight are free and open
+source, always. They are supported by donations, not sales —
+see .github/FUNDING.yml in this repository.

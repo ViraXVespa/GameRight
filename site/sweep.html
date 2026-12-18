@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.4 · registry: 172 commands · sha256: 99be13d6225a7d0c88aad22ac741aa01a39a36395b5e1cff09acb54fa93bdd76 -->
+<!-- producer: gameright 0.3.4 · registry: 173 commands · sha256: f08b71817b99094a0383315ec82c33035a67003e2ab9610e70db62abe6aa0746 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -19,6 +19,16 @@
 <p>Describe the sweep phase group and list its commands.</p>
 <p class="label">What it produces</p>
 <p>The sweep department&#x27;s own card: what the group is for and its commands, listed from the same registry the catalog and the MCP surface are generated from.</p>
+<p class="label">Who it is for</p>
+<p class="who">For projects whose public surfaces — issue and PR bodies, comments, committed files — must be cleared of a text class that should never have stood there: the sweep enumerates every hit, excises only the blocks that stand alone, and queues the rest for a human&#x27;s judgement, verifying each edit byte-for-byte.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/sweep.md">the sweep docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-sweep-retire-verify" data-command="sweep retire-verify">
+<h3><code>gameright sweep retire-verify</code></h3>
+<p>Verify worktrees and working directories for retirement (issue #1047): for each named directory, gather the full evidence set — git state (clean/dirty, branch, HEAD), whether its commits stand in the repo&#x27;s main (--main, default main), unpushed commits, open PRs on its branch (through gh), live-process references, and consumer references across the config surfaces --consumer-root names — and render a disposition from the fixed table: safe-to-remove, holds-unmerged-work, or disqualified, with the reason. A directory whose state cannot be read is a hold, never a guess. The verifier only verifies: it removes nothing (the actuator is issue #1048). Origin refs are fetched (metadata only) unless --no-fetch; the process table is read from /proc where it stands, or from --process-table (pid&lt;TAB&gt;cwd&lt;TAB&gt;command line rows) — where no table can be read, every directory holds.</p>
+<p class="label">What it produces</p>
+<p>The retirement verdict over one or more worktrees or working directories: each one&#x27;s full evidence set — git state, its standing in the repo&#x27;s main, unpushed commits, open PRs, live-process references, consumer references across the named config surfaces — rendered as a disposition from a fixed table: safe-to-remove, holds-unmerged-work, or disqualified with the reason. A state that cannot be read is a hold, never a guess; the verifier removes nothing.</p>
 <p class="label">Who it is for</p>
 <p class="who">For projects whose public surfaces — issue and PR bodies, comments, committed files — must be cleared of a text class that should never have stood there: the sweep enumerates every hit, excises only the blocks that stand alone, and queues the rest for a human&#x27;s judgement, verifying each edit byte-for-byte.</p>
 <p class="label">Try it</p>

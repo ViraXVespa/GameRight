@@ -634,6 +634,9 @@
     },
     "sweep surface": {
       "produces": "The sweep of one repo's public surfaces against a pattern corpus: every hit across issue and PR bodies and issue comments, classified by shape — the blocks that stand alone excised and verified byte-for-byte by plan and by read-back, woven clauses and ruling records queued untouched for judgement — plus, with --history, the committed-file hits a local clone's grep finds at the tip and through history, reported and never excised."
+    },
+    "sweep retire-verify": {
+      "produces": "The retirement verdict over one or more worktrees or working directories: each one's full evidence set — git state, its standing in the repo's main, unpushed commits, open PRs, live-process references, consumer references across the named config surfaces — rendered as a disposition from a fixed table: safe-to-remove, holds-unmerged-work, or disqualified with the reason. A state that cannot be read is a hold, never a guess; the verifier removes nothing."
     }
   },
   "status friction-scrape": {

@@ -220,7 +220,7 @@ The shot group was ported into the root distribution from the
 frozen WhatDwellsBelow demo's `tools/shots.py` (and its bake
 check from the demo's bake tooling), then extracted here in step
 5 of the reorganization — same author and owner (Vira X. Vespa),
-MIT licence, same as this repo. The demo keeps its copies,
+Apache-2.0 licence, same as this repo. The demo keeps its copies,
 untouched; these are the copies that move.
 
 What the extraction changed, deliberately:
