@@ -701,7 +701,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 34691,
+    "bytes": 34694,
     "raises": [
       {
         "from": null,
@@ -827,6 +827,12 @@
         "from": 28530,
         "to": 34691,
         "reason": "the scenario census record (issue #945): docs/setup.md gains the census section \u2014 every posture's disposition with its evidence, the form the issue's deliverable takes in the setup doc's own home",
+        "issue": "#945"
+      },
+      {
+        "from": 34691,
+        "to": 34694,
+        "reason": "the census record's currency cure (issue #945): the Windows tail line now names both cures landed (#1093, #1092) where it named #1092 open \u2014 re-banked on the combined tree at the in-PR merge of current main",
         "issue": "#945"
       }
     ]
@@ -1301,7 +1307,7 @@
   },
  {
     "component": "guides",
-    "bytes": 668293,
+    "bytes": 668296,
     "raises": [
       {
         "from": null,
@@ -1452,6 +1458,12 @@
         "to": 668293,
         "reason": "issue #1008: docs/prove.md states the verdict door stamp beside the failure classes",
         "issue": "#1008"
+      },
+      {
+        "from": 668293,
+        "to": 668296,
+        "reason": "the census record's currency cure (issue #945): the Windows tail line now names both cures landed (#1093, #1092) where it named #1092 open \u2014 re-banked on the combined tree at the in-PR merge of current main",
+        "issue": "#945"
       }
     ]
   },
