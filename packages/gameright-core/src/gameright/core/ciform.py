@@ -22,11 +22,16 @@ Two declarations, both the tree's own:
   partner's live main — the same tree a coupled workstation
   judges with — and no job keeps a published-copy route.
   The entry's ``packages`` name the toolsets the tree
-  consumes — the whole of its coupled install — and
-  generation stands each job surface on that list (issue
-  #826): a surface whose check a toolset the declaration
-  does not consume registers is not wired, because the
-  job's own install would not carry the command.
+  consumes, and generation stands each job surface on
+  that list (issue #826): a surface whose check a toolset
+  the declaration does not consume registers is not
+  wired. The install itself no longer stands on that
+  list: the coupling setup derives what it installs from
+  the partner tree's own declaration (issue #1004), so a
+  distribution joining the partner enters every coupled
+  install with no consumer's list changing by hand — the
+  declared list remains the tree's statement of what it
+  consumes, which is what the surface wiring reads.
   The declaration's optional ``[ci]`` table carries the one
   CI fact no other declaration names: ``python``, the
   interpreter version the tree's jobs run (the version its
@@ -99,10 +104,14 @@ class CoupledForm:
     whose version is the tree's because the partner's
     packages release together;
     ``packages`` the declared packages' distribution
-    names — the toolsets the tree's coupled install
-    carries, the list generation stands each job surface
-    on (issue #826);
-    ``python`` the interpreter version the jobs run.
+    names — the toolsets the tree declares it consumes,
+    the list generation stands each job surface on
+    (issue #826);
+    ``python`` the interpreter version the jobs run;
+    ``partner_name`` the partner's declared name — the
+    name the install step binds its checkout path to, so
+    a setup pass runs against the one partner it names
+    and speaks only about that tree (issue #1004).
     """
 
     repository: str
@@ -111,6 +120,7 @@ class CoupledForm:
     version_dist: str
     python: str
     packages: frozenset[str] = frozenset()
+    partner_name: str = ""
 
 
 @dataclass(frozen=True)
@@ -243,6 +253,13 @@ def _read_coupling(root: Path) -> tuple[CoupledForm | None, list[str]]:
             "form cannot name the partner's own distribution — "
             "the one its version report stands on."
         )
+    elif not partner_name:
+        problems.append(
+            f"{COUPLING_REL}'s gameright partner declares no "
+            "name, so the coupled CI form cannot name the "
+            "partner its install step binds the checkout path "
+            "to (issue #1004)."
+        )
     slug = _repository_slug(url) if isinstance(url, str) else None
     if isinstance(url, str) and url.strip() and slug is None:
         problems.append(
@@ -296,6 +313,7 @@ def _read_coupling(root: Path) -> tuple[CoupledForm | None, list[str]]:
             version_dist=version_dist,
             python=python,
             packages=declared,
+            partner_name=partner_name,
         ),
         [],
     )
