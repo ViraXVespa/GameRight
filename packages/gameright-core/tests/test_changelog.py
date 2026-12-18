@@ -508,7 +508,13 @@ class CheckChangesetTests(unittest.TestCase):
         )
         self.assertFalse(verdict.ok)
 
-    def test_release_with_wrong_version_fails(self):
+    def test_release_named_above_what_the_pool_derives_ok(self):
+        # Issue #1192: the releaser names the version. The consumed
+        # entry's pool derives 0.2.0, but the release is named 0.3.0 —
+        # heading and package stamp agree on the name, the name is
+        # new, and no derivation is consulted: the release passes.
+        # The suggestion stands as advice (doc changelog next); it
+        # names nothing and gates nothing.
         consumed = entry("0.2.0-context-command.md", ENTRY_MINOR_SHIP)
         verdict = cl.check_changeset(
             changeset(
@@ -518,7 +524,49 @@ class CheckChangesetTests(unittest.TestCase):
                 version_file=cl.Version(0, 3, 0),
             )
         )
+        self.assertTrue(verdict.ok, verdict.problems)
+        self.assertEqual(verdict.mode, "release")
+        self.assertEqual(verdict.version, cl.Version(0, 3, 0))
+
+    def test_release_with_a_stamp_off_the_name_fails(self):
+        # The name's internal consistency is still judged: a package
+        # stamp that disagrees with the release's stated name refuses.
+        consumed = entry("0.2.0-context-command.md", ENTRY_MINOR_SHIP)
+        verdict = cl.check_changeset(
+            changeset(
+                removed=[consumed],
+                changelog_changed=True,
+                new_versions=[cl.Version(0, 3, 0), cl.Version(0, 1, 0)],
+                version_file=cl.Version(0, 2, 0),
+            )
+        )
         self.assertFalse(verdict.ok)
+        self.assertTrue(
+            any("the release is named 0.3.0" in p for p in verdict.problems),
+            verdict.problems,
+        )
+
+    def test_release_reset_disagreeing_with_the_name_fails(self):
+        # A consumed entry's reset declaration is the pool-carried
+        # form of the release's name; a heading that names a
+        # different version contradicts it, and the contradiction
+        # refuses — the name is stated once, or not at all.
+        consumed = entry("0.1.0-gameright-rename.md", ENTRY_RESET)
+        verdict = cl.check_changeset(
+            changeset(
+                base=cl.Version(0, 2, 0),
+                base_versions=[cl.Version(0, 2, 0), cl.Version(0, 1, 0)],
+                removed=[consumed],
+                changelog_changed=True,
+                new_versions=[cl.Version(0, 2, 0), cl.Version(0, 1, 0)],
+                version_file=cl.Version(0, 2, 0),
+            )
+        )
+        self.assertFalse(verdict.ok)
+        self.assertTrue(
+            any("declares a restart to 0.1.0" in p for p in verdict.problems),
+            verdict.problems,
+        )
 
     def test_release_leaving_entries_pending_fails(self):
         consumed = entry("0.2.0-a.md", ENTRY_MINOR_SHIP)
@@ -679,7 +727,9 @@ class CheckChangesetTests(unittest.TestCase):
             )
         )
         self.assertFalse(verdict.ok)
-        self.assertTrue(any("cannot be derived" in p for p in verdict.problems))
+        self.assertTrue(
+            any("restart declarations conflict" in p for p in verdict.problems)
+        )
 
     def test_restart_release_still_consumes_the_whole_pool(self):
         # A restart redraws the version line, so no label reads as
@@ -724,7 +774,9 @@ class AssembleTests(unittest.TestCase):
                     "0.1.1-small-fix.md": ENTRY_PATCH_QUIET,
                 },
             )
-            version, ships, count, _section = cl.assemble(root, "2026-12-07")
+            version, ships, count, _section = cl.assemble(
+                root, "2026-12-07", version=cl.Version(0, 2, 0)
+            )
             self.assertEqual(version, cl.Version(0, 2, 0))
             self.assertTrue(ships)
             self.assertEqual(count, 2)
@@ -759,9 +811,12 @@ class AssembleTests(unittest.TestCase):
                 },
             )
             # The fixture changelog already heads a 0.1.0 section (the
-            # old lineage); a derived release would refuse the version
-            # as taken, but the declared reset restarts the line there.
-            version, _ships, count, _section = cl.assemble(root, "2026-12-07")
+            # old lineage); a fresh name would refuse the version as
+            # taken, but the declared reset restarts the line there —
+            # and the releaser's name agrees with the declaration.
+            version, _ships, count, _section = cl.assemble(
+                root, "2026-12-07", version=cl.Version(0, 1, 0)
+            )
             self.assertEqual(version, cl.Version(0, 1, 0))
             self.assertEqual(count, 2)
             text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
@@ -774,11 +829,60 @@ class AssembleTests(unittest.TestCase):
             init_text = (root / "src" / "wdbtools" / "__init__.py").read_text("utf-8")
             self.assertIn('__version__ = "0.1.0"', init_text)
 
+    def test_assemble_takes_the_releasers_name_over_the_pool(self):
+        # Issue #1192, the assemble half of the specimen pair: the
+        # pool's entries derive 0.2.0, the releaser names 0.3.0, and
+        # the release assembles under the name — section, stamps and
+        # all — with no derivation consulted.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(
+                Path(tmp),
+                {
+                    "0.2.0-context-command.md": ENTRY_MINOR_SHIP,
+                    "0.1.1-small-fix.md": ENTRY_PATCH_QUIET,
+                },
+            )
+            version, _ships, count, section = cl.assemble(
+                root, "2026-12-07", version=cl.Version(0, 3, 0)
+            )
+            self.assertEqual(version, cl.Version(0, 3, 0))
+            self.assertEqual(count, 2)
+            self.assertIn("## [0.3.0] - 2026-12-07", section)
+            text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+            self.assertIn("## [0.3.0] - 2026-12-07", text)
+            self.assertIn(
+                'version = "0.3.0"', (root / "pyproject.toml").read_text("utf-8")
+            )
+
+    def test_assemble_refuses_a_name_the_pool_declares_otherwise(self):
+        # The pool-carried form of the name — a reset declaration —
+        # must agree with the releaser's stated name; a disagreement
+        # refuses before anything is written or deleted.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(
+                Path(tmp),
+                {
+                    "0.2.1-pending-work.md": ENTRY_PATCH_QUIET,
+                    "0.1.0-gameright-rename.md": ENTRY_RESET,
+                },
+            )
+            before = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+            with self.assertRaises(cl.EntryError) as caught:
+                cl.assemble(root, "2026-12-07", version=cl.Version(0, 2, 0))
+            self.assertIn("declares a restart to 0.1.0", str(caught.exception))
+            self.assertIn("named 0.2.0", str(caught.exception))
+            self.assertEqual(
+                (root / "CHANGELOG.md").read_text(encoding="utf-8"), before
+            )
+            self.assertTrue(
+                (root / "changelog" / "unreleased" / "0.1.0-gameright-rename.md").exists()
+            )
+
     def test_assemble_dry_run_writes_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = make_repo(Path(tmp), {"0.1.1-small-fix.md": ENTRY_PATCH_QUIET})
             version, ships, _count, section = cl.assemble(
-                root, "2026-12-07", dry_run=True
+                root, "2026-12-07", version=cl.Version(0, 1, 1), dry_run=True
             )
             self.assertEqual(version, cl.Version(0, 1, 1))
             self.assertFalse(ships)
@@ -790,7 +894,7 @@ class AssembleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = make_repo(Path(tmp))
             with self.assertRaises(cl.EntryError):
-                cl.assemble(root, "2026-12-07")
+                cl.assemble(root, "2026-12-07", version=cl.Version(0, 1, 1))
 
     def test_assemble_with_a_garbage_date_fails_and_writes_nothing(self):
         # The date is written verbatim into the permanent release
@@ -805,7 +909,7 @@ class AssembleTests(unittest.TestCase):
                 )
                 before = (root / "CHANGELOG.md").read_text(encoding="utf-8")
                 with self.assertRaises(cl.EntryError, msg=bad) as caught:
-                    cl.assemble(root, bad)
+                    cl.assemble(root, bad, version=cl.Version(0, 1, 1))
                 self.assertIn("not a YYYY-MM-DD calendar date", str(caught.exception))
                 self.assertEqual(
                     (root / "CHANGELOG.md").read_text(encoding="utf-8"), before
@@ -817,7 +921,9 @@ class AssembleTests(unittest.TestCase):
         # Control: a real calendar date assembles the same repo fine.
         with tempfile.TemporaryDirectory() as tmp:
             root = make_repo(Path(tmp), {"0.1.1-small-fix.md": ENTRY_PATCH_QUIET})
-            version, _ships, _count, section = cl.assemble(root, "2026-02-28")
+            version, _ships, _count, section = cl.assemble(
+                root, "2026-02-28", version=cl.Version(0, 1, 1)
+            )
             self.assertEqual(version, cl.Version(0, 1, 1))
             self.assertIn("## [0.1.1] - 2026-02-28", section)
 
@@ -833,7 +939,9 @@ class AssembleTests(unittest.TestCase):
             (root / "CHANGELOG.md").write_text(
                 BRACKETED_CHANGELOG, encoding="utf-8"
             )
-            version, _ships, _count, _section = cl.assemble(root, "2026-12-08")
+            version, _ships, _count, _section = cl.assemble(
+                root, "2026-12-08", version=cl.Version(0, 3, 1)
+            )
             self.assertEqual(version, cl.Version(0, 3, 1))
             text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
             self.assertLess(
@@ -848,7 +956,7 @@ class AssembleTests(unittest.TestCase):
             broken = "# Changelog\n\n## 1.2\n\nNotes.\n"
             (root / "CHANGELOG.md").write_text(broken, encoding="utf-8")
             with self.assertRaises(cl.EntryError) as caught:
-                cl.assemble(root, "2026-12-08")
+                cl.assemble(root, "2026-12-08", version=cl.Version(0, 1, 1))
             self.assertIn("## 1.2", str(caught.exception))
             self.assertEqual(
                 (root / "CHANGELOG.md").read_text(encoding="utf-8"), broken
@@ -914,7 +1022,9 @@ class StampDiscoveryTests(unittest.TestCase):
             root = make_full_repo(
                 Path(tmp), {"0.1.1-small-fix.md": ENTRY_PATCH_QUIET}
             )
-            version, _ships, _count, _section = cl.assemble(root, "2026-12-07")
+            version, _ships, _count, _section = cl.assemble(
+                root, "2026-12-07", version=cl.Version(0, 1, 1)
+            )
             self.assertEqual(version, cl.Version(0, 1, 1))
             lockstep = cl.version_lockstep(root)
             self.assertEqual(set(lockstep.values()), {cl.Version(0, 1, 1)})
@@ -942,7 +1052,9 @@ class StampDiscoveryTests(unittest.TestCase):
                 'dependencies = ["gameright-alpha==0.1.0", "gameright-beta==0.1.0"]',
             )
             pyproject.write_text(text, encoding="utf-8")
-            version, _ships, _count, _section = cl.assemble(root, "2026-12-07")
+            version, _ships, _count, _section = cl.assemble(
+                root, "2026-12-07", version=cl.Version(0, 1, 1)
+            )
             self.assertEqual(version, cl.Version(0, 1, 1))
             pins = cl.metapackage_pins(root)
             self.assertEqual(
@@ -1024,6 +1136,50 @@ class RealTreeDerivationTests(unittest.TestCase):
 
 
 class HandlerTests(unittest.TestCase):
+    def test_assemble_via_cli_requires_the_releasers_name(self):
+        # Issue #1192: no name, no assembly — the command refuses in
+        # plain words and writes nothing, rather than deriving one.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), {"0.2.0-context-command.md": ENTRY_MINOR_SHIP})
+            stream = io.StringIO()
+            code = cli.main(
+                ["doc", "changelog", "assemble", "--root", str(root)], stream=stream
+            )
+            out = stream.getvalue()
+            self.assertEqual(code, 1)
+            self.assertIn("assemble names its version: --version M.m.p", out)
+            self.assertIn("RESULT FAIL", out)
+            self.assertTrue(
+                (root / "changelog" / "unreleased" / "0.2.0-context-command.md").exists()
+            )
+            self.assertNotIn(
+                "## [0.2.0]", (root / "CHANGELOG.md").read_text(encoding="utf-8")
+            )
+
+    def test_assemble_via_cli_named_above_the_suggestion(self):
+        # The handler half of the specimen pair: the pool derives
+        # 0.2.0, the releaser names 0.3.0, the release assembles as
+        # named — and the suggestion stands on the act's face as
+        # advice, not a stop.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), {"0.2.0-context-command.md": ENTRY_MINOR_SHIP})
+            stream = io.StringIO()
+            code = cli.main(
+                [
+                    "doc", "changelog", "assemble", "--root", str(root),
+                    "--version", "0.3.0",
+                ],
+                stream=stream,
+            )
+            out = stream.getvalue()
+            self.assertEqual(code, 0, out)
+            self.assertIn("assembled 1 entry into CHANGELOG.md as 0.3.0", out)
+            self.assertIn("version: 0.3.0 (named by the releaser)", out)
+            self.assertIn("suggestion: the pending pool's arithmetic proposes 0.2.0", out)
+            self.assertIn("advice only; the release stands as named", out)
+            self.assertIn("RESULT PASS", out)
+            self.assertIn("version=0.3.0", out)
+
     def test_next_via_cli(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = make_repo(Path(tmp), {"0.2.0-context-command.md": ENTRY_MINOR_SHIP})
@@ -1033,7 +1189,11 @@ class HandlerTests(unittest.TestCase):
             )
             out = stream.getvalue()
             self.assertEqual(code, 0)
-            self.assertIn("next version: 0.2.0", out)
+            self.assertIn("suggested next version: 0.2.0", out)
+            self.assertIn(
+                "advice only: the releaser names the version a release takes",
+                out,
+            )
             self.assertIn("RESULT INFO", out)
             self.assertIn("version=0.2.0", out)
             self.assertIn("base_from=changelog", out)
@@ -1053,7 +1213,7 @@ class HandlerTests(unittest.TestCase):
             self.assertEqual(code, 0, out)
             self.assertIn("base: 0.3.0 (from CHANGELOG.md)", out)
             self.assertIn("base_from=changelog", out)
-            self.assertIn("next version: 0.3.1", out)
+            self.assertIn("suggested next version: 0.3.1", out)
 
     def test_next_via_cli_tag_fallback_names_the_tag_in_result(self):
         # A headingless changelog on a tagged repo: the base comes
@@ -1084,7 +1244,7 @@ class HandlerTests(unittest.TestCase):
             out = stream.getvalue()
             self.assertEqual(code, 0, out)
             self.assertIn("base_from=tag", out)
-            self.assertIn("next version: 0.2.1", out)
+            self.assertIn("suggested next version: 0.2.1", out)
 
     def test_next_via_cli_refuses_unparseable_headings(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1282,7 +1442,7 @@ class NonUtf8Tests(unittest.TestCase):
     def test_assemble_with_binary_entry_fails_plainly(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self._repo_with_binary_entry(tmp)
-            code, out = self._run(root, "assemble")
+            code, out = self._run(root, "assemble", "--version", "0.2.0")
             self.assertEqual(code, 1)
             self.assertNotIn("Traceback", out)
             self.assertIn("0.2.0-bin.md", out)
@@ -1302,7 +1462,7 @@ class NonUtf8Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = make_repo(Path(tmp), {"0.2.0-context-command.md": ENTRY_MINOR_SHIP})
             (root / "CHANGELOG.md").write_bytes(b"\xff\xfe")
-            code, out = self._run(root, "assemble")
+            code, out = self._run(root, "assemble", "--version", "0.2.0")
             self.assertEqual(code, 1)
             self.assertNotIn("Traceback", out)
             self.assertIn("CHANGELOG.md is not readable", out)
@@ -1345,7 +1505,9 @@ class NonUtf8Tests(unittest.TestCase):
             root = make_repo(Path(tmp), {"0.2.0-context-command.md": ENTRY_MINOR_SHIP})
             init = root / "src" / "wdbtools" / "__init__.py"
             init.write_bytes(b"\xff\xfe")
-            version, _ships, count, _section = cl.assemble(root, "2026-12-08")
+            version, _ships, count, _section = cl.assemble(
+                root, "2026-12-08", version=cl.Version(0, 2, 0)
+            )
             self.assertEqual(str(version), "0.2.0")
             self.assertEqual(count, 1)
             # The unreadable file is passed by, byte for byte.
@@ -1572,7 +1734,7 @@ class AnchoredNextTests(unittest.TestCase):
             root = make_repo(Path(tmp), {"0.1.1-first.md": ENTRY_PATCH_QUIET})
             code, out = self._next(root)
             self.assertEqual(code, 0, out)
-            self.assertIn("next version: 0.1.1", out)
+            self.assertIn("suggested next version: 0.1.1", out)
             self.assertIn("scope: no base ref stands for this tree", out)
             self.assertIn("the only pool there is to read", out)
             self.assertIn("renumber the chain", out)
@@ -1588,12 +1750,12 @@ class AnchoredNextTests(unittest.TestCase):
             )
             code, out = self._next(root)
             self.assertEqual(code, 0, out)
-            self.assertIn("next version: 0.1.1", out)  # the tree alone
+            self.assertIn("suggested next version: 0.1.1", out)  # the tree alone
             code, out = self._next(root, "--base-ref", "base")
             self.assertEqual(code, 0, out)
             self.assertIn("base: 0.1.0 (from CHANGELOG.md at base)", out)
             self.assertIn("pending entries: 2 (2 at base, 0 in this tree only)", out)
-            self.assertIn("next version: 0.1.2", out)
+            self.assertIn("suggested next version: 0.1.2", out)
             self.assertIn("scope: derived from the pool at base", out)
             self.assertIn("base_ref=base", out)
 
@@ -1606,7 +1768,7 @@ class AnchoredNextTests(unittest.TestCase):
             code, out = self._next(root, "--base-ref", "base")
             self.assertEqual(code, 0, out)
             self.assertIn("pending entries: 3 (2 at base, 1 in this tree only)", out)
-            self.assertIn("next version: 0.1.3", out)
+            self.assertIn("suggested next version: 0.1.3", out)
 
     def test_next_anchored_pooled_derives_from_the_base_pool(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1624,10 +1786,10 @@ class AnchoredNextTests(unittest.TestCase):
             self._git(root, "checkout", "-q", "HEAD~1")
             code, out = self._next(root)
             self.assertEqual(code, 0, out)
-            self.assertIn("next version: 0.1.1", out)  # this tree's patch only
+            self.assertIn("suggested next version: 0.1.1", out)  # this tree's patch only
             code, out = self._next(root, "--base-ref", "base")
             self.assertEqual(code, 0, out)
-            self.assertIn("next version: 0.2.0", out)  # the base's minor governs
+            self.assertIn("suggested next version: 0.2.0", out)  # the base's minor governs
 
     def test_next_base_ref_unreadable_refused_plainly(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1732,8 +1894,8 @@ class DefaultAnchorNextTests(unittest.TestCase):
             code, out = self._run(root, "next")
             self.assertEqual(code, 0, out)
             self.assertIn("base: 0.17.0 (from CHANGELOG.md at origin/main)", out)
-            self.assertIn("next version: 0.17.50", out)
-            self.assertNotIn("next version: 0.3.0", out)
+            self.assertIn("suggested next version: 0.17.50", out)
+            self.assertNotIn("suggested next version: 0.3.0", out)
             self.assertIn("base_ref=origin/main", out)
 
     def test_next_anchors_to_origin_main_without_the_symref(self):
@@ -1741,7 +1903,7 @@ class DefaultAnchorNextTests(unittest.TestCase):
             root = self._witness_repo(tmp, symref=False)
             code, out = self._run(root, "next")
             self.assertEqual(code, 0, out)
-            self.assertIn("next version: 0.17.50", out)
+            self.assertIn("suggested next version: 0.17.50", out)
             self.assertIn("base_ref=origin/main", out)
 
     def test_next_and_check_state_the_same_pending_version(self):
@@ -1762,7 +1924,7 @@ class DefaultAnchorNextTests(unittest.TestCase):
             self.assertIn("version=0.17.51", out)
             code, out = self._run(root, "next")
             self.assertEqual(code, 0, out)
-            self.assertIn("next version: 0.17.51", out)
+            self.assertIn("suggested next version: 0.17.51", out)
 
     def test_next_refuses_when_no_base_can_be_discovered(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1780,6 +1942,7 @@ class DefaultAnchorNextTests(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertNotIn("Traceback", out)
             self.assertNotIn("next version:", out)
+            self.assertNotIn("suggested next version:", out)
             self.assertIn("no base ref could be discovered", out)
             self.assertIn("Refusing to state a version", out)
             self.assertIn("--base-ref <ref>", out)

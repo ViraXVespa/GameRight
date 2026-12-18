@@ -142,7 +142,7 @@ class NameCheckTests(unittest.TestCase):
         )
         self.assertTrue(verdict.ok, verdict.problems)
 
-    def test_sequential_release_takes_the_chain_end(self):
+    def test_sequential_release_named_at_the_chain_end_ok(self):
         consumed = [entry("0.1.1-a.md", PATCH), entry("0.1.2-b.md", PATCH)]
         verdict = cl.check_changeset(
             changeset(
@@ -180,23 +180,32 @@ class MigrationTests(unittest.TestCase):
 
 
 class AssemblyTests(unittest.TestCase):
-    def test_assemble_sequential_takes_the_chain_end(self):
+    def test_assemble_sequential_takes_the_named_version(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = make_repo(
                 Path(tmp), {"0.1.1-a.md": PATCH, "0.1.2-b.md": PATCH}
             )
-            version, _ships, _count, _section = cl.assemble(root, "2026-12-11")
+            version, _ships, _count, _section = cl.assemble(
+                root, "2026-12-11", version=cl.Version(0, 1, 2)
+            )
             self.assertEqual(version, cl.Version(0, 1, 2))
 
-    def test_assemble_pooled_takes_the_largest_bump(self):
+    def test_assemble_pooled_takes_the_named_version_not_the_largest_bump(self):
+        # Issue #1192: a pooled pool's largest bump derives 0.1.1,
+        # but the releaser names 0.2.0 — the release assembles under
+        # the name. The derivation stands as the `next` suggestion,
+        # advice beside the name.
         with tempfile.TemporaryDirectory() as tmp:
             root = make_repo(
                 Path(tmp),
                 {"0.1.1-a.md": PATCH, "0.1.2-b.md": PATCH},
                 mode="mode: pooled\n",
             )
-            version, _ships, _count, _section = cl.assemble(root, "2026-12-11")
-            self.assertEqual(version, cl.Version(0, 1, 1))
+            version, _ships, _count, section = cl.assemble(
+                root, "2026-12-11", version=cl.Version(0, 2, 0)
+            )
+            self.assertEqual(version, cl.Version(0, 2, 0))
+            self.assertIn("## [0.2.0] - 2026-12-11", section)
 
 
 class HandlerTests(unittest.TestCase):
@@ -212,7 +221,7 @@ class HandlerTests(unittest.TestCase):
             out = self._next(root)
             self.assertIn("derivation: sequential", out)
             self.assertIn("derivation=sequential", out)
-            self.assertIn("next version: 0.1.2", out)
+            self.assertIn("suggested next version: 0.1.2", out)
 
     def test_next_in_a_pooled_repo(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -223,7 +232,7 @@ class HandlerTests(unittest.TestCase):
             )
             out = self._next(root)
             self.assertIn("derivation=pooled", out)
-            self.assertIn("next version: 0.1.1", out)
+            self.assertIn("suggested next version: 0.1.1", out)
 
 
 class ScopeNamingTests(unittest.TestCase):

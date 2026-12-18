@@ -377,7 +377,9 @@ consequences for an existing changelog, both verified:
 **The old file's fate under simple adoption: it stays.**
 Nothing rewrites your history. The entry discipline starts
 with the next change; when you cut a release,
-`gameright doc changelog assemble --root .` writes the pending
+`gameright doc changelog assemble --version M.m.p --root .` — the
+version stated by whoever cuts it; the entries feed the changelog
+and derive nothing — writes the pending
 entries into `CHANGELOG.md` as one new `## M.m.p — YYYY-MM-DD`
 section, deletes the entry files, and stamps any version files
 it discovers (a `pyproject.toml` version, a `__version__` in an
@@ -1211,8 +1213,8 @@ so the set cannot pass over an empty tree:
   `gameright doc task check --root .` PASSes,
   `gameright setup ci --check --root .` PASSes against the
   tree and the generating GameRight, and
-  `gameright doc changelog next --root .` derives the
-  tree's base version — the changelog discipline is live,
+  `gameright doc changelog next --root .` reads the
+  tree's base version and its suggestion — the changelog discipline is live,
   not just filed.
 
 **Payoff:** the full savings, on the layout the project

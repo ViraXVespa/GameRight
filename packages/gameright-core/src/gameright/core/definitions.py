@@ -280,13 +280,13 @@ def register(registry: Registry) -> None:
         Command(
             name="changelog",
             group="doc",
-            help="Changelog mechanics: check entries, derive the next version, land a change (assign its entry's number at landing), assemble a release.",
+            help="Changelog mechanics: check entries, suggest the next version, land a change (assign its entry's number at landing), assemble a release under the version the releaser names.",
             handler="gameright.core.changelog:changelog",
             args=(
                 Arg(
                     "action",
                     kind="positional",
-                    help="What to do: check a change set, derive the next version, land a change set, or assemble a release.",
+                    help="What to do: check a change set, print the suggested next version (advice — the releaser names the version), land a change set, or assemble a release.",
                     choices=("check", "next", "assemble", "land"),
                 ),
                 Arg(
@@ -303,11 +303,15 @@ def register(registry: Registry) -> None:
                 ),
                 Arg(
                     "base-ref",
-                    help="Git ref whose pool a derivation reads: the change set is measured against it, its base entries and changelog read from it (check), `next` derives against its pending pool and changelog instead of this tree's alone (next), or `land` assigns and corrects entry names against its live chain (land; required there). Without one, `next` anchors to the base discovered for the tree — the remote's default branch (origin/HEAD, else origin/main) — and refuses when a remote stands but no base can be discovered.",
+                    help="Git ref whose pool a derivation reads: the change set is measured against it, its base entries and changelog read from it (check), `next` suggests against its pending pool and changelog instead of this tree's alone (next), or `land` assigns and corrects entry names against its live chain (land; required there). Without one, `next` anchors to the base discovered for the tree — the remote's default branch (origin/HEAD, else origin/main) — and refuses when a remote stands but no base can be discovered.",
                 ),
                 Arg(
                     "date",
                     help="Release date for the assembled heading, YYYY-MM-DD (assemble only; default: today).",
+                ),
+                Arg(
+                    "version",
+                    help="The version the releaser names for the release (assemble only; required there): the release is assembled under exactly this name — the entry files feed the changelog, and no derivation names or gates the version; `next`'s suggestion stands as advice beside the name.",
                 ),
                 Arg(
                     "dry-run",

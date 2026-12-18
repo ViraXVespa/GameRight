@@ -95,12 +95,16 @@ against it.
 
 ## The release flow
 
-1. **Bump the version line first.** Versions come from the
-   changelog machinery, never from hand-edited version strings:
-   land the change entries, assemble the release with
-   `gameright doc changelog`, merge the release PR, and let the
-   release workflow place the tag. The assembled release stamps
-   all ten distributions to the same new version — they share one
+1. **Name the version first.** The releaser names the version the
+   release takes — never a hand-edited version string, and never
+   a derivation: land the change entries, assemble the release
+   with `gameright doc changelog assemble --version M.m.p`,
+   merge the release PR, and let the
+   release workflow place the tag. `gameright doc changelog next`
+   prints the pending pool's suggestion as advice beside the
+   name; it names nothing and gates nothing. The assembled
+   release stamps
+   all ten distributions to the same named version — they share one
    unified version line, metapackage pins included.
 2. **Dispatch the publish.** On `main`, run the "Publish to PyPI"
    workflow with target `all` (or a single distribution when fixing
