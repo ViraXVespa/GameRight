@@ -180,6 +180,32 @@ class VerifySlice(unittest.TestCase):
         self.assertLess(failures[0]["started_at"],
                         latest["tests"]["started_at"])
 
+    def test_captured_read_derives_mergeable(self):
+        # Issue #939: the captured read carries the PR's
+        # mergeable_state, as a real connector read of a
+        # pull request does, so the verify-and-merge
+        # skill's denominated route — merge only on
+        # pr-verify's MERGEABLE verdict — is attainable
+        # from the capture: the verdict over the fixture's
+        # two sections (the check-runs payload and the
+        # pull-request read it carries) stands mergeable
+        # on the settled green newest cluster. Before the
+        # enrichment the same derivation stood unverified
+        # with mergeability unknown: the capture omitted
+        # the state, and the verdict declines to derive
+        # mergeability from the mergeable boolean.
+        from gameright.core.statusprjudge import judge
+
+        payload = json.loads(
+            (FIXTURE_DIR / "verify" / "check-runs.json").read_text(
+                encoding="utf-8"))
+        verdict = judge(payload, payload["pull_request"], None)
+        self.assertEqual(verdict.status, "PASS")
+        self.assertEqual(verdict.fields["state"], "mergeable")
+        self.assertEqual(verdict.fields["checks"], "green")
+        self.assertEqual(verdict.fields["mergeability"], "mergeable")
+        self.assertEqual(verdict.fields["mergeable_state"], "clean")
+
 
 if __name__ == "__main__":
     unittest.main()

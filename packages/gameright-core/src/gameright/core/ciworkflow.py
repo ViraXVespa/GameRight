@@ -638,12 +638,74 @@ def _gated_job(
     return lines
 
 
-def _fetch_base_step(with_tags: bool) -> list[str]:
+def _merge_base_loop(ref: str, spec_var: str) -> list[str]:
+    # The deepen loop (issue #337): deepen the ref's fetch
+    # and the head together, doubling, until the merge base
+    # between the ref and HEAD is present and unchanged —
+    # the loop, not a number, is the guarantee. `ref` is the
+    # shell word naming the ref ($base for the PR's base
+    # branch, a literal origin/<branch> for an extra branch
+    # the fetch carries); `spec_var` names the shell variable
+    # holding its refspec.
+    return [
+        "depth=32",
+        'prev=""',
+        "while true; do",
+        f'  mb="$(git merge-base "{ref}" HEAD || true)"',
+        '  if [ -n "$mb" ] && [ "$mb" = "$prev" ]; then',
+        "    break",
+        "  fi",
+        '  if [ -z "$mb" ] && [ "$(git rev-parse --is-shallow-repository)" != "true" ]; then',
+        f'    echo "No merge base between {ref} and HEAD even with full history." >&2',
+        "    exit 1",
+        "  fi",
+        '  prev="$mb"',
+        '  if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then',
+        "    depth=$((depth * 2))",
+        f'    git fetch --no-tags --deepen=$depth origin "${spec_var}"',
+        '    git fetch --no-tags --deepen=$depth origin "+$HEAD_REF:refs/remotes/origin/pr-head"',
+        "  fi",
+        "done",
+        f'echo "merge-base {ref}...HEAD = $prev"',
+    ]
+
+
+def _named_ref_branches(*refs: str | None) -> list[str]:
+    """The branches a job's own ref arguments name, in
+    argument order, deduplicated: a ref of the form
+    origin/<branch> names a branch the job's fetch must
+    carry alongside the base branch (issue #977). A ref of
+    any other form names nothing a branch refspec can
+    carry, and stands as it is."""
+    branches: list[str] = []
+    for ref in refs:
+        if ref and ref.startswith("origin/"):
+            branch = ref[len("origin/"):]
+            if branch and branch not in branches:
+                branches.append(branch)
+    return branches
+
+
+def _fetch_base_step(
+    with_tags: bool, extra_branches: tuple[str, ...] = ()
+) -> list[str]:
     # The diff-driven jobs' fetch (issue #337): the checkout is
     # shallow, so the step fetches the PR base branch at depth
     # 32 and deepens both sides, doubling, until the merge base
     # is present and unchanged — the loop, not a number, is the
     # guarantee. The changelog job also fetches the v* tags.
+    #
+    # The extra branches (issue #977): a job whose own command
+    # names a further ref — the prove job's --change-base
+    # origin/main is the standing case — fetches that branch
+    # the same way, under its own deepen loop, so the ref the
+    # command names resolves on every PR the job runs on.
+    # Before this cure the fetch honoured only the base
+    # branch, so on a stacked PR (a base that is not main)
+    # origin/main was never fetched and the prove job failed
+    # on the missing ref, not on the change it judged. The
+    # extra fetch stands down when the PR's base is that
+    # branch: the base fetch already carries it.
     script = [
         'base="origin/$BASE_BRANCH"',
         'spec="+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"',
@@ -653,27 +715,16 @@ def _fetch_base_step(with_tags: bool) -> list[str]:
         script.append(
             'git fetch --no-tags --depth=1 origin "+refs/tags/v*:refs/tags/v*"'
         )
-    script += [
-        "depth=32",
-        'prev=""',
-        "while true; do",
-        '  mb="$(git merge-base "$base" HEAD || true)"',
-        '  if [ -n "$mb" ] && [ "$mb" = "$prev" ]; then',
-        "    break",
-        "  fi",
-        '  if [ -z "$mb" ] && [ "$(git rev-parse --is-shallow-repository)" != "true" ]; then',
-        '    echo "No merge base between $base and HEAD even with full history." >&2',
-        "    exit 1",
-        "  fi",
-        '  prev="$mb"',
-        '  if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then',
-        "    depth=$((depth * 2))",
-        '    git fetch --no-tags --deepen=$depth origin "$spec"',
-        '    git fetch --no-tags --deepen=$depth origin "+$HEAD_REF:refs/remotes/origin/pr-head"',
-        "  fi",
-        "done",
-        'echo "merge-base $base...HEAD = $prev"',
-    ]
+    script += _merge_base_loop("$base", "spec")
+    for branch in extra_branches:
+        ref = f"origin/{branch}"
+        script += [
+            f'if [ "$base" != "{ref}" ]; then',
+            f'  cspec="+refs/heads/{branch}:refs/remotes/origin/{branch}"',
+            '  git fetch --no-tags --depth=32 origin "$cspec"',
+            *("  " + line for line in _merge_base_loop(ref, "cspec")),
+            "fi",
+        ]
     return [
         "      - name: Fetch the base ref for the diff",
         "        env:",
@@ -794,12 +845,24 @@ def _prove_job(
         + (f" --baseline-base {baseline_base}" if baseline_base else "")
         + (f" --change-base {change_base}" if change_base else "")
     )
+    # The fetch carries the branches the prove command's own
+    # ref arguments name (issue #977): the change base, and
+    # the baseline base where one stands, are read by the
+    # run, so the fetch makes them present beside the base
+    # branch — on a stacked PR the base fetch alone leaves
+    # them unfetched and the run fails on the missing ref.
+    fetch = _fetch_base_step(
+        with_tags=False,
+        extra_branches=tuple(
+            _named_ref_branches(change_base, baseline_base)
+        ),
+    )
     if isinstance(form, HomeForm):
         return [
             "  prove:",
             "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
             *_job_setup_steps(form, platform=platform),
-            *_fetch_base_step(with_tags=False),
+            *fetch,
             "      - name: Prove the change set under the tree's ruleset",
             "        env:",
             "          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}",
@@ -809,7 +872,7 @@ def _prove_job(
         "  prove:",
         "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'",
         *_job_setup_steps(platform=platform),
-        *_fetch_base_step(with_tags=False),
+        *fetch,
         "      - name: Prove the change set under the tree's ruleset",
         "        id: published_prove",
         "        continue-on-error: true",

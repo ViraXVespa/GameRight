@@ -123,6 +123,43 @@ class ChangeBaseRenderTests(unittest.TestCase):
         text = render_workflow(["prove"], "9.9.9", change_bases=BASES)
         self.assertIn("--change-base origin/main", job_block(text, "prove"))
 
+    def test_prove_fetch_carries_the_change_base_branch(self):
+        # Issue #977: the prove job's command names
+        # --change-base origin/main, so its fetch makes
+        # origin/main present beside the base branch, under
+        # its own deepen loop — on a stacked PR the base
+        # fetch alone never fetches it, and the job failed
+        # on the missing ref instead of judging the change.
+        # The extra fetch stands down when the PR's base is
+        # that branch: the guard names the base it compares.
+        text = render_workflow(["prove"], "9.9.9", change_bases=BASES)
+        block = job_block(text, "prove")
+        self.assertIn('if [ "$base" != "origin/main" ]; then', block)
+        self.assertIn(
+            'cspec="+refs/heads/main:refs/remotes/origin/main"', block
+        )
+        self.assertIn(
+            'git fetch --no-tags --depth=32 origin "$cspec"', block
+        )
+        self.assertIn('git merge-base "origin/main" HEAD', block)
+        self.assertIn('echo "merge-base origin/main...HEAD = $prev"', block)
+
+    def test_prove_fetch_carries_the_baseline_base_branch(self):
+        # Issue #977, the same read for the baseline base:
+        # a ref the prove command names is a ref its fetch
+        # carries, whichever flag names it.
+        text = render_workflow(["prove"], "9.9.9", baseline_bases=BASES)
+        block = job_block(text, "prove")
+        self.assertIn(
+            'cspec="+refs/heads/main:refs/remotes/origin/main"', block
+        )
+
+    def test_no_declaration_no_extra_fetch(self):
+        # With no ref named, the prove fetch stands exactly
+        # as it stood: the base branch alone, no cspec.
+        text = render_workflow(["prove"], "9.9.9")
+        self.assertNotIn("cspec", job_block(text, "prove"))
+
     def test_prove_job_carries_no_flag_when_refs_differ(self):
         bases = {"file-cap": "origin/main", "docs-size": "origin/release"}
         text = render_workflow(["prove", "file-cap"], "9.9.9", change_bases=bases)

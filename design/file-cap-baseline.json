@@ -403,7 +403,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 63625,
+    "bytes": 66341,
     "raises": [
       {
         "from": 10995,
@@ -545,7 +545,13 @@
       },
       {
         "from": 62131,
-        "to": 63625,
+        "to": 64847,
+        "reason": "issue #977: the prove job's fetch carries the branches its own ref arguments name \u2014 ciworkflow.py grows by the factored merge-base loop and the extra-branch fetch, and the stacked-case witnesses grow test_cibaseline.py past the cap; re-banked on the combined tree at the landing merge",
+        "issue": "#977"
+      },
+      {
+        "from": 64847,
+        "to": 66341,
         "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
         "issue": "#1010"
       }
@@ -2614,6 +2620,18 @@
         "to": 10705,
         "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
         "issue": "#850"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_cibaseline.py",
+    "bytes": 11420,
+    "raises": [
+      {
+        "from": null,
+        "to": 11420,
+        "reason": "issue #977: the prove job's fetch carries the branches its own ref arguments name \u2014 ciworkflow.py grows by the factored merge-base loop and the extra-branch fetch, and the stacked-case witnesses grow test_cibaseline.py past the cap; re-banked on the combined tree at the landing merge",
+        "issue": "#977"
       }
     ]
   },
@@ -4881,7 +4899,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/affectedrun.py",
-    "bytes": 11080,
+    "bytes": 11773,
     "raises": [
       {
         "from": null,
@@ -4897,7 +4915,13 @@
       },
       {
         "from": 10955,
-        "to": 11080,
+        "to": 11648,
+        "reason": "Issue #1011: the unmeasured-state denomination in the affected run (the empty selection's named state, the measured state on a run, and their specimen tests) is this change's own code",
+        "issue": "#1011"
+      },
+      {
+        "from": 11648,
+        "to": 11773,
         "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
         "issue": "#1010"
       }
@@ -6067,7 +6091,7 @@
   },
  {
     "component": "core",
-    "bytes": 4352437,
+    "bytes": 4364852,
     "raises": [
       {
         "from": null,
@@ -6212,6 +6236,18 @@
         "to": 4352437,
         "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
         "issue": "#1047"
+      },
+      {
+        "from": 4352437,
+        "to": 4356938,
+        "reason": "issue #977: the prove job's fetch carries the branches its own ref arguments name \u2014 ciworkflow.py grows by the factored merge-base loop and the extra-branch fetch, and the stacked-case witnesses grow test_cibaseline.py past the cap; re-banked on the combined tree at the landing merge",
+        "issue": "#977"
+      },
+      {
+        "from": 4356938,
+        "to": 4364852,
+        "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "issue": "#1010"
       }
     ]
   },
@@ -6397,7 +6433,7 @@
   },
  {
     "component": "prove",
-    "bytes": 1164390,
+    "bytes": 1166808,
     "raises": [
       {
         "from": null,
@@ -6449,7 +6485,13 @@
       },
       {
         "from": 1163063,
-        "to": 1164390,
+        "to": 1165481,
+        "reason": "Issue #1011: the unmeasured-state denomination in the affected run (the empty selection's named state, the measured state on a run, and their specimen tests) is this change's own code",
+        "issue": "#1011"
+      },
+      {
+        "from": 1165481,
+        "to": 1166808,
         "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
         "issue": "#1010"
       }
