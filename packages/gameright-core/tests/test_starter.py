@@ -177,6 +177,49 @@ class LayDownTests(unittest.TestCase):
         routes_text = (self.root / "design/routes.yaml").read_text(encoding="utf-8")
         self.assertIn("# boot_budgets:", routes_text)
 
+    def test_routes_skeleton_states_its_jobs_in_the_carried_form(self):
+        # Issue #1232: the skeleton writes the map in the carried
+        # form — no bare empty axis. The two frame doors state
+        # their jobs empty with the reason at the entry (the
+        # overview is one body read whole; the topic door is a
+        # frame whose jobs are the owner's to name), and with no
+        # cloud route no charter stands in the tree, so the
+        # standing-jobs section states its reason too.
+        build_starter(self.root)
+        data, problem = read_routes(self.root / "design/routes.yaml")
+        self.assertEqual(problem, "")
+        for door in ("overview", "first-topic"):
+            self.assertIn("jobs", data["doors"][door], door)
+            self.assertEqual(data["doors"][door]["jobs"], {}, door)
+        self.assertEqual(data["worker_jobs"], {})
+        routes_text = (self.root / "design/routes.yaml").read_text(encoding="utf-8")
+        self.assertIn("# jobs: none — one body, read whole", routes_text)
+        self.assertIn("# jobs: none — a frame, not yet a design", routes_text)
+        self.assertIn("# worker_jobs: the standing maintenance jobs stand", routes_text)
+
+    def test_cloud_routes_carry_the_standing_jobs(self):
+        # Issue #1232: when the run lays the constitution down
+        # (the cloud route), the skeleton's worker_jobs section
+        # stands filled from the same source the constitution's
+        # job table renders from — the five standing jobs, each
+        # naming the charter — and the laid-down tree's own
+        # routing check resolves them.
+        build_starter(self.root, routes=["cloud"])
+        data, problem = read_routes(self.root / "design/routes.yaml")
+        self.assertEqual(problem, "")
+        self.assertEqual(
+            data["worker_jobs"],
+            {
+                "size-sweep": "protocol/refactorer.md",
+                "extract": "protocol/refactorer.md",
+                "relocate": "protocol/refactorer.md",
+                "docs-sweep": "protocol/refactorer.md",
+                "warnscan": "protocol/refactorer.md",
+            },
+        )
+        code, out = run_cli(["prove", "load-graph", "--root", str(self.root)])
+        self.assertEqual(code, 0, out)
+
     def test_generated_surfaces_come_from_their_generators(self):
         build_starter(self.root)
         tasks_index = (self.root / "design/tasks/README.md").read_text(encoding="utf-8")
