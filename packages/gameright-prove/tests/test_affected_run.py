@@ -100,6 +100,45 @@ class RunShapeTests(unittest.TestCase):
             [g["suite"] for g in found.fields["run_groups"]], ["tests"]
         )
 
+    def test_empty_selection_run_is_unmeasured_not_pass(self):
+        # Issue #1011: a change selecting no tests produces
+        # the denominated unmeasured state — never the PASS
+        # a measured run earns, and not a FAIL either.
+        found = self.select(["docs/guide.md"], run=True)
+        self.assertEqual(found.status, "INFO")
+        self.assertEqual(found.fields["state"], "unmeasured")
+        self.assertEqual(found.fields["selected"], [])
+        self.assertNotIn("run_exit", found.fields)
+        self.assertTrue(
+            any("unmeasured" in line for line in found.lines), found.lines
+        )
+
+    def test_measured_run_carries_the_measured_state(self):
+        found = self.select(["pkg/core.py"], run=True)
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["state"], "measured")
+        self.assertEqual(found.fields["run_exit"], 0)
+
+    def test_empty_selection_dispatch_result_line_names_the_state(self):
+        # The verdict's fields reach the RESULT line: a
+        # dispatch over a words-only change reads INFO with
+        # state=unmeasured, at the contract's ok exit.
+        import io
+
+        from gameright.core import cli
+
+        with tempfile.TemporaryDirectory() as log_root:
+            stream = io.StringIO()
+            code = cli.main(
+                ["prove", "affected-tests", "--root", str(self.root),
+                 "--files", "docs/guide.md", "--run"],
+                stream=stream, log_root=Path(log_root),
+            )
+        lines = stream.getvalue().splitlines()
+        self.assertEqual(code, 0)
+        self.assertTrue(lines[-1].startswith("RESULT INFO"), lines[-1])
+        self.assertIn("state=unmeasured", lines[-1])
+
     def test_failing_suite_is_named_and_the_other_still_runs(self):
         write(self.root, "more/tests/test_gamma.py",
               "import unittest\n"

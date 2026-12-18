@@ -4821,7 +4821,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/affectedrun.py",
-    "bytes": 10955,
+    "bytes": 11648,
     "raises": [
       {
         "from": null,
@@ -4834,6 +4834,12 @@
         "to": 10955,
         "reason": "the CI runner denomination: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
         "issue": "#946"
+      },
+      {
+        "from": 10955,
+        "to": 11648,
+        "reason": "Issue #1011: the unmeasured-state denomination in the affected run (the empty selection's named state, the measured state on a run, and their specimen tests) is this change's own code",
+        "issue": "#1011"
       }
     ]
   },
@@ -6325,7 +6331,7 @@
   },
  {
     "component": "prove",
-    "bytes": 1163063,
+    "bytes": 1165481,
     "raises": [
       {
         "from": null,
@@ -6374,6 +6380,12 @@
         "to": 1163063,
         "reason": "the #946 witness loop's W2b forms: the docs-size plants take the denominated byte form, the case-variant witness denominated by its filesystem precondition",
         "issue": "#946"
+      },
+      {
+        "from": 1163063,
+        "to": 1165481,
+        "reason": "Issue #1011: the unmeasured-state denomination in the affected run (the empty selection's named state, the measured state on a run, and their specimen tests) is this change's own code",
+        "issue": "#1011"
       }
     ]
   },
