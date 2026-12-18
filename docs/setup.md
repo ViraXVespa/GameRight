@@ -692,6 +692,23 @@ commit, and the chain stops. It refuses, in plain words, over a
 tree with uncommitted changes of its own: its commit holds
 regenerated files and nothing else.
 
+One part of the render the run never delivers itself: the
+workflow files. The platform refuses a push that creates or
+updates a file under `.github/workflows/` unless the pushing
+identity holds the workflows right (the refusal is GH013),
+and that right is an App permission the job's own token can
+never hold — so the run's commit excludes the workflow files,
+a render carrying them lands everything else and names the
+held files in its output (and in the landing-cure pull
+request's body, on that route), and the workflow files move
+by seat-carried regeneration pull requests instead: a worker
+running `gameright setup ci` under an identity that holds
+the right, which is the form every consumer tree's workflow
+files already arrived by. A push that still meets the
+refusal — a route outside the run's split — fails under its
+own named class, `push-refused-workflows`, with the seat
+route named as the cure.
+
 So the pair divides the work: **the PR checks judge the
 authored content; the auto-render owns the derived content's
 freshness**, and the default branch is never behind for longer
