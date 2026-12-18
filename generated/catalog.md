@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 176 commands · sha256: dca0d585e3ca39f300b9f9797f9bb3136e71357a9f14b99435e5a0d9fe01ac35
+Producer: gameright 0.3.4 · registry: 178 commands · sha256: 1759aa22d27fb6e0926042b59c7bec8687784dab99c00105fcf42c2b9866cf76
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1985,6 +1985,29 @@ Arguments:
 Describe the sweep phase group and list its commands.
 
 Arguments: none.
+
+### `gameright sweep retire-act`
+
+Act on the retirement verifier's verdicts (issue #1048): for each named directory, gather the same evidence set and render the same disposition as retire-verify, then hand the verdict — never a bare path — to the actuator. A directory the conjunction passes (safe-to-remove) is removed RECOVERABLY into the trash store (--trash-root, else $GAMERIGHT_TRASH_ROOT, else the house store the standard trash tooling reads): one entry per act with a recorded trash id and an expiry (--expiry-days, default 30), restorable whole by retire-restore until the expiry. Anything else stands, held with its reason. Every act and every hold appends an audit record (what, which evidence, which id) to the store's retire-audit.jsonl. Nothing is ever permanently deleted; expiry ends restorability, not the entry. A run that completes is a PASS however the verdicts fall.
+
+Arguments:
+
+- `paths` (positional, str) — The directories to verify and act on, comma-separated.
+- `--main` (option, str) — The main branch name the merged read judges against (default: main).
+- `--no-fetch` (flag) — Judge against the refs as they stand; fetch nothing.
+- `--consumer-root` (option, str) — Directories whose files are consumer surfaces, comma-separated: config files naming a candidate's path, or records naming it, count as consumer references against it.
+- `--process-table` (option, str) — A process table file (pid<TAB>cwd<TAB>command line, one row per process) to judge live-process references from, for platforms with no readable process table.
+- `--trash-root` (option, str) — The recoverable trash store's root (default: $GAMERIGHT_TRASH_ROOT, else the house trash store).
+- `--expiry-days` (option, int, default 30) — Days an entry stays restorable (default: 30, the house convention). Expiry ends restorability only; it deletes nothing.
+
+### `gameright sweep retire-restore`
+
+Restore one directory trashed by retire-act, whole, by its recorded trash id (issue #1048): the entry returns to its original path and the record is marked restored. Refuses in plain words — and audit-records the refusal — when the id names no standing record, the record is already spent, the entry's expiry has passed (an expired entry stands in the store, unrestorable; expiry deletes nothing), its payload is gone, or the original path stands occupied. The store is --trash-root, else $GAMERIGHT_TRASH_ROOT, else the house trash store.
+
+Arguments:
+
+- `id` (positional, str) — The trash id retire-act recorded for the entry.
+- `--trash-root` (option, str) — The recoverable trash store's root (default: $GAMERIGHT_TRASH_ROOT, else the house trash store).
 
 ### `gameright sweep retire-verify`
 

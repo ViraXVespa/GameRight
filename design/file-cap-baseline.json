@@ -2991,7 +2991,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 18335,
+    "bytes": 18402,
     "raises": [
       {
         "from": 13633,
@@ -3058,6 +3058,12 @@
         "to": 18335,
         "reason": "Issue #1110: the dash-leading value fold's specimens (both halves of the fold pinned over a fake command definition)",
         "issue": "#1110"
+      },
+      {
+        "from": 18335,
+        "to": 18402,
+        "reason": "Issue #1048 pins the new sweep commands in the standing lists: test_cli's core-only count and test_federation's registry lists grow by the two ids",
+        "issue": "#1048"
       }
     ]
   },
@@ -3093,7 +3099,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14159,
+    "bytes": 14247,
     "raises": [
       {
         "from": 12127,
@@ -3298,6 +3304,12 @@
         "to": 14159,
         "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
+      },
+      {
+        "from": 14159,
+        "to": 14247,
+        "reason": "Issue #1048 pins the new sweep commands in the standing lists: test_cli's core-only count and test_federation's registry lists grow by the two ids",
+        "issue": "#1048"
       }
     ]
   },
@@ -6397,7 +6409,7 @@
   },
  {
     "component": "core",
-    "bytes": 4482582,
+    "bytes": 4484218,
     "raises": [
       {
         "from": null,
@@ -6595,6 +6607,12 @@
         "from": 4446165,
         "to": 4482582,
         "reason": "Issue #1048 registers sweep retire-act and retire-restore: core definitions and MCP classification grow, and the core component gains the actuator modules and their suites",
+        "issue": "#1048"
+      },
+      {
+        "from": 4482582,
+        "to": 4484218,
+        "reason": "Issue #1048 pins the new sweep commands in the standing lists: test_cli's core-only count and test_federation's registry lists grow by the two ids",
         "issue": "#1048"
       }
     ]
