@@ -447,9 +447,12 @@ ACCESS: dict[str, object] = {
     # emit appends one record to an emissions file,
     # serve executes the intake server, staffing persists its
     # episode state on every evaluation and appends its firing
-    # to the journal, and token writes when it issues or
+    # to the journal, board-reconcile reads the boards and
+    # writes only under --apply (the discharged labels and the
+    # face records), and token writes when it issues or
     # revokes — list only reads.
     "signal about": "read",
+    "signal board-reconcile": lambda a: bool(_value(a, "apply")),
     "signal census": "read",
     "signal handover": "read",
     "signal metrics": "read",
