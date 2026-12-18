@@ -1,5 +1,773 @@
 [
  {
+    "path": "packages/gameright-core/build/lib/gameright/core/agentroutes.py",
+    "bytes": 10797,
+    "raises": [
+      {
+        "from": null,
+        "to": 10797,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/changelog.py",
+    "bytes": 94222,
+    "raises": [
+      {
+        "from": null,
+        "to": 94222,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/changelogland.py",
+    "bytes": 11392,
+    "raises": [
+      {
+        "from": null,
+        "to": 11392,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/changelogpool.py",
+    "bytes": 16907,
+    "raises": [
+      {
+        "from": null,
+        "to": 16907,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/cideviations.py",
+    "bytes": 19483,
+    "raises": [
+      {
+        "from": null,
+        "to": 19483,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/ciform.py",
+    "bytes": 15312,
+    "raises": [
+      {
+        "from": null,
+        "to": 15312,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/ciprovision.py",
+    "bytes": 18514,
+    "raises": [
+      {
+        "from": null,
+        "to": 18514,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/cisetup.py",
+    "bytes": 123645,
+    "raises": [
+      {
+        "from": null,
+        "to": 123645,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/cisteps.py",
+    "bytes": 14751,
+    "raises": [
+      {
+        "from": null,
+        "to": 14751,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/ciworkflow.py",
+    "bytes": 66341,
+    "raises": [
+      {
+        "from": null,
+        "to": 66341,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/definitions.py",
+    "bytes": 115522,
+    "raises": [
+      {
+        "from": null,
+        "to": 115522,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/deps.py",
+    "bytes": 26534,
+    "raises": [
+      {
+        "from": null,
+        "to": 26534,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowcheck.py",
+    "bytes": 50959,
+    "raises": [
+      {
+        "from": null,
+        "to": 50959,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowprove.py",
+    "bytes": 43957,
+    "raises": [
+      {
+        "from": null,
+        "to": 43957,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowreview.py",
+    "bytes": 33462,
+    "raises": [
+      {
+        "from": null,
+        "to": 33462,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowrun.py",
+    "bytes": 41791,
+    "raises": [
+      {
+        "from": null,
+        "to": 41791,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowsteps.py",
+    "bytes": 44022,
+    "raises": [
+      {
+        "from": null,
+        "to": 44022,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowstops.py",
+    "bytes": 18698,
+    "raises": [
+      {
+        "from": null,
+        "to": 18698,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/found.py",
+    "bytes": 71541,
+    "raises": [
+      {
+        "from": null,
+        "to": 71541,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/generate.py",
+    "bytes": 25798,
+    "raises": [
+      {
+        "from": null,
+        "to": 25798,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/judge.py",
+    "bytes": 10357,
+    "raises": [
+      {
+        "from": null,
+        "to": 10357,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/mcp.py",
+    "bytes": 39915,
+    "raises": [
+      {
+        "from": null,
+        "to": 39915,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/mergeregen.py",
+    "bytes": 31866,
+    "raises": [
+      {
+        "from": null,
+        "to": 31866,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/outputstore.py",
+    "bytes": 11044,
+    "raises": [
+      {
+        "from": null,
+        "to": 11044,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/platformfact.py",
+    "bytes": 13423,
+    "raises": [
+      {
+        "from": null,
+        "to": 13423,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/routedecl.py",
+    "bytes": 15707,
+    "raises": [
+      {
+        "from": null,
+        "to": 15707,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/routedrift.py",
+    "bytes": 16496,
+    "raises": [
+      {
+        "from": null,
+        "to": 16496,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/routegen.py",
+    "bytes": 44127,
+    "raises": [
+      {
+        "from": null,
+        "to": 44127,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/routestanding.py",
+    "bytes": 10142,
+    "raises": [
+      {
+        "from": null,
+        "to": 10142,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/rulings.py",
+    "bytes": 15883,
+    "raises": [
+      {
+        "from": null,
+        "to": 15883,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/scenarioprofile.py",
+    "bytes": 14298,
+    "raises": [
+      {
+        "from": null,
+        "to": 14298,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/session.py",
+    "bytes": 15090,
+    "raises": [
+      {
+        "from": null,
+        "to": 15090,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/setupproof.py",
+    "bytes": 31222,
+    "raises": [
+      {
+        "from": null,
+        "to": 31222,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/skillpacks.py",
+    "bytes": 14868,
+    "raises": [
+      {
+        "from": null,
+        "to": 14868,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/skills.py",
+    "bytes": 20511,
+    "raises": [
+      {
+        "from": null,
+        "to": 20511,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/starter.py",
+    "bytes": 155818,
+    "raises": [
+      {
+        "from": null,
+        "to": 155818,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusactive.py",
+    "bytes": 23910,
+    "raises": [
+      {
+        "from": null,
+        "to": 23910,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusbullets.py",
+    "bytes": 23116,
+    "raises": [
+      {
+        "from": null,
+        "to": 23116,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusclaims.py",
+    "bytes": 44233,
+    "raises": [
+      {
+        "from": null,
+        "to": 44233,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusclaimssweep.py",
+    "bytes": 32188,
+    "raises": [
+      {
+        "from": null,
+        "to": 32188,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusdecisions.py",
+    "bytes": 56803,
+    "raises": [
+      {
+        "from": null,
+        "to": 56803,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusdispatch.py",
+    "bytes": 37889,
+    "raises": [
+      {
+        "from": null,
+        "to": 37889,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusfigures.py",
+    "bytes": 27635,
+    "raises": [
+      {
+        "from": null,
+        "to": 27635,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusflow.py",
+    "bytes": 18713,
+    "raises": [
+      {
+        "from": null,
+        "to": 18713,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusgates.py",
+    "bytes": 19976,
+    "raises": [
+      {
+        "from": null,
+        "to": 19976,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusgauges.py",
+    "bytes": 33479,
+    "raises": [
+      {
+        "from": null,
+        "to": 33479,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusissuesort.py",
+    "bytes": 53654,
+    "raises": [
+      {
+        "from": null,
+        "to": 53654,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statuslanding.py",
+    "bytes": 45601,
+    "raises": [
+      {
+        "from": null,
+        "to": 45601,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusmechanism.py",
+    "bytes": 37714,
+    "raises": [
+      {
+        "from": null,
+        "to": 37714,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusorient.py",
+    "bytes": 29150,
+    "raises": [
+      {
+        "from": null,
+        "to": 29150,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statuspacket.py",
+    "bytes": 149057,
+    "raises": [
+      {
+        "from": null,
+        "to": 149057,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusprjudge.py",
+    "bytes": 13337,
+    "raises": [
+      {
+        "from": null,
+        "to": 13337,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusprsweep.py",
+    "bytes": 30564,
+    "raises": [
+      {
+        "from": null,
+        "to": 30564,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusprverdict.py",
+    "bytes": 16518,
+    "raises": [
+      {
+        "from": null,
+        "to": 16518,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusreceipts.py",
+    "bytes": 25535,
+    "raises": [
+      {
+        "from": null,
+        "to": 25535,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusreport.py",
+    "bytes": 23177,
+    "raises": [
+      {
+        "from": null,
+        "to": 23177,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusrows.py",
+    "bytes": 25732,
+    "raises": [
+      {
+        "from": null,
+        "to": 25732,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusscripture.py",
+    "bytes": 31693,
+    "raises": [
+      {
+        "from": null,
+        "to": 31693,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statussignal.py",
+    "bytes": 13251,
+    "raises": [
+      {
+        "from": null,
+        "to": 13251,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusverify.py",
+    "bytes": 26214,
+    "raises": [
+      {
+        "from": null,
+        "to": 26214,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/watch.py",
+    "bytes": 10245,
+    "raises": [
+      {
+        "from": null,
+        "to": 10245,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/watchact.py",
+    "bytes": 75689,
+    "raises": [
+      {
+        "from": null,
+        "to": 75689,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/watchqueue.py",
+    "bytes": 21410,
+    "raises": [
+      {
+        "from": null,
+        "to": 21410,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/build/lib/gameright/core/watchverdict.py",
+    "bytes": 26453,
+    "raises": [
+      {
+        "from": null,
+        "to": 26453,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/agentroutes.py",
     "bytes": 10797,
     "raises": [
@@ -577,7 +1345,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 111759,
+    "bytes": 115522,
     "raises": [
       {
         "from": 35011,
@@ -932,6 +1700,12 @@
         "to": 111759,
         "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
         "issue": "#1047"
+      },
+      {
+        "from": 111759,
+        "to": 115522,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
       }
     ]
   },
@@ -1141,7 +1915,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 39782,
+    "bytes": 39995,
     "raises": [
       {
         "from": 31698,
@@ -1448,6 +2222,12 @@
         "to": 39782,
         "reason": "Issue #1018: the runtime adapter of record, the live session-file source, their proof file, and the MCP classification entry land in this change \u2014 the growth is the build itself",
         "issue": "#1018"
+      },
+      {
+        "from": 39782,
+        "to": 39995,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
       }
     ]
   },
@@ -1843,7 +2623,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
-    "bytes": 40485,
+    "bytes": 44233,
     "raises": [
       {
         "from": 28601,
@@ -1862,6 +2642,12 @@
         "to": 40485,
         "reason": "Issue #837: the claims-sweep pair, re-derived on the tree merged with origin/main (PRs #909 and #913 landed during the build): the new statusclaimssweep module at family size, the sweep's wiring, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth",
         "issue": "#837"
+      },
+      {
+        "from": 40485,
+        "to": 44233,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
       }
     ]
   },
@@ -1908,6 +2694,18 @@
         "to": 27635,
         "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
         "issue": "#1046"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/src/gameright/core/statusflow.py",
+    "bytes": 18713,
+    "raises": [
+      {
+        "from": null,
+        "to": 18713,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
       }
     ]
   },
@@ -2043,7 +2841,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 145937,
+    "bytes": 149057,
     "raises": [
       {
         "from": 98532,
@@ -2170,6 +2968,12 @@
         "to": 145937,
         "reason": "status figures-check: the about-budget payment \u2014 contract budget constants, the statuspacket ledger paragraph, and the budget pins in the closure, scripture and cli tests",
         "issue": "#1046"
+      },
+      {
+        "from": 145937,
+        "to": 149057,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
       }
     ]
   },
@@ -2246,23 +3050,29 @@
   ]
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/statusreport.py",
-  "bytes": 22570,
-  "raises": [
-   {
-    "from": 22064,
-    "to": 22496,
-    "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
-    "issue": "#566"
-   },
-   {
-    "from": 22496,
-    "to": 22570,
-    "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
-    "issue": "#681"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/statusreport.py",
+    "bytes": 23177,
+    "raises": [
+      {
+        "from": 22064,
+        "to": 22496,
+        "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
+        "issue": "#566"
+      },
+      {
+        "from": 22496,
+        "to": 22570,
+        "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
+        "issue": "#681"
+      },
+      {
+        "from": 22570,
+        "to": 23177,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/src/gameright/core/statusrows.py",
     "bytes": 25732
@@ -2889,7 +3699,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 15079,
+    "bytes": 15132,
     "raises": [
       {
         "from": 13633,
@@ -2944,6 +3754,12 @@
         "to": 15079,
         "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
         "issue": "#1047"
+      },
+      {
+        "from": 15079,
+        "to": 15132,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
       }
     ]
   },
@@ -2979,7 +3795,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14083,
+    "bytes": 14159,
     "raises": [
       {
         "from": 12127,
@@ -3178,6 +3994,12 @@
         "to": 14083,
         "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
         "issue": "#1047"
+      },
+      {
+        "from": 14083,
+        "to": 14159,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
       }
     ]
   },
@@ -3768,6 +4590,18 @@
     ]
   },
  {
+    "path": "packages/gameright-core/tests/test_statusflow.py",
+    "bytes": 13325,
+    "raises": [
+      {
+        "from": null,
+        "to": 13325,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/tests/test_statusgates.py",
     "bytes": 15066
   },
@@ -4029,7 +4863,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statusscripture.py",
-    "bytes": 12356,
+    "bytes": 12432,
     "raises": [
       {
         "from": null,
@@ -4060,6 +4894,12 @@
         "to": 12356,
         "reason": "status figures-check: the about-budget payment \u2014 contract budget constants, the statuspacket ledger paragraph, and the budget pins in the closure, scripture and cli tests",
         "issue": "#1046"
+      },
+      {
+        "from": 12356,
+        "to": 12432,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
       }
     ]
   },
@@ -6235,7 +7075,7 @@
   },
  {
     "component": "core",
-    "bytes": 4385783,
+    "bytes": 7050782,
     "raises": [
       {
         "from": null,
@@ -6414,8 +7254,14 @@
       {
         "from": 4367231,
         "to": 4385783,
-        "reason": "issue #1012: the autorender's protection-aware delivery — the gh runner, the slug and protection reads and the landing-cure delivery in cisetup, the generated workflow's pull-requests permission and form header, and their witnesses",
+        "reason": "issue #1012: the autorender's protection-aware delivery \u2014 the gh runner, the slug and protection reads and the landing-cure delivery in cisetup, the generated workflow's pull-requests permission and form header, and their witnesses",
         "issue": "#1012"
+      },
+      {
+        "from": 4385783,
+        "to": 7050782,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
       }
     ]
   },
@@ -6547,7 +7393,7 @@
   },
  {
     "component": "look",
-    "bytes": 93473,
+    "bytes": 93572,
     "raises": [
       {
         "from": null,
@@ -6572,6 +7418,12 @@
         "to": 93473,
         "reason": "status figures-check: the about-budget payment \u2014 contract budget constants, the statuspacket ledger paragraph, and the budget pins in the closure, scripture and cli tests",
         "issue": "#1046"
+      },
+      {
+        "from": 93473,
+        "to": 93572,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
       }
     ]
   },

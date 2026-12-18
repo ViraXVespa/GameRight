@@ -224,11 +224,19 @@ def _render(
     entries: list[tuple[str, str]],
     bullets: dict[str, list[str]],
     prior: dict[str, dict[str, int]],
+    compose: bool = False,
 ) -> tuple[list[str], str]:
     """(report lines, problem): the template, field by field,
     every field sourced from the packet, the block, or the
     bullets — a field that cannot be sourced is the problem,
-    named, and no line is rendered from a guess."""
+    named, and no line is rendered from a guess.
+
+    ``compose`` is the Status Update flow's form (issue
+    #961): the claims ledger renders by the composition rule
+    — live collisions named, standing history counted, the
+    enumeration left in the ledger's detailed output. The
+    standing ``status report`` renders the ledger's full
+    lines, as it always has."""
     clocks = packet.get("clocks") or {}
     deadline = clocks.get("deadline") or {}
     if deadline.get("state") != "live":
@@ -297,7 +305,13 @@ def _render(
         # The claims ledger's verdicts ride beside them
         # (issue #508): every collision named with both
         # claimants, every lapse flagged, in the same area.
-        lines.extend(statusclaims.section_lines(claims))
+        # Under the flow's composition rule (issue #961) the
+        # ledger renders composed instead: collisions named,
+        # history counted.
+        if compose:
+            lines.extend(statusclaims.section_lines_composed(claims))
+        else:
+            lines.extend(statusclaims.section_lines(claims))
     gauges = packet.get("gauges")
     if gauges:
         # The gauges' verdicts ride beside them (issue
