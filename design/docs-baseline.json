@@ -1529,7 +1529,7 @@
   },
  {
     "component": "guides",
-    "bytes": 729983,
+    "bytes": 730294,
     "raises": [
       {
         "from": null,
@@ -1881,7 +1881,7 @@
       },
       {
         "from": 729325,
-        "to": 729983,
+        "to": 730294,
         "reason": "GR #1238: docs/signal.md names the standing capture command in its pieces",
         "issue": "#1238"
       }

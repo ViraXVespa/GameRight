@@ -5837,7 +5837,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
-    "bytes": 139185,
+    "bytes": 140596,
     "raises": [
       {
         "from": 40614,
@@ -5892,6 +5892,12 @@
         "to": 139185,
         "reason": "issue #924's cure: size-baseline entries are judged and banked against measured sizes; the growth is the fix and its witnesses",
         "issue": "#924"
+      },
+      {
+        "from": 139185,
+        "to": 140596,
+        "reason": "Issue #1243: the growth checks' failure texts rewritten in baselines.py \u2014 the ratchet's closings, the same-act helper, and the header's rewording",
+        "issue": "#1243"
       }
     ]
   },
@@ -6659,7 +6665,7 @@
   },
  {
     "path": "packages/gameright-prove/tests/test_file_cap.py",
-    "bytes": 81094,
+    "bytes": 82540,
     "raises": [
       {
         "from": 59172,
@@ -6696,6 +6702,12 @@
         "to": 81094,
         "reason": "the #946 witness loop's W2b forms: the docs-size plants take the stated byte form, the case-variant witness stated by its filesystem precondition",
         "issue": "#946"
+      },
+      {
+        "from": 81094,
+        "to": 82540,
+        "reason": "Issue #1243: the cure's specimen tests grow test_file_cap.py, and the prove component total carries both growths",
+        "issue": "#1243"
       }
     ]
   },
@@ -7881,7 +7893,7 @@
   },
  {
     "component": "prove",
-    "bytes": 1180558,
+    "bytes": 1183415,
     "raises": [
       {
         "from": null,
@@ -7948,6 +7960,18 @@
         "to": 1180863,
         "reason": "issue #1008: verdict lines carry their door (doorjoin, the CHECK_SYSTEMS table, the umbrella and runner stamps) and its tests",
         "issue": "#1008"
+      },
+      {
+        "from": 1180558,
+        "to": 1181969,
+        "reason": "Issue #1243: the growth checks' failure texts rewritten in baselines.py \u2014 the ratchet's closings, the same-act helper, and the header's rewording",
+        "issue": "#1243"
+      },
+      {
+        "from": 1181969,
+        "to": 1183415,
+        "reason": "Issue #1243: the cure's specimen tests grow test_file_cap.py, and the prove component total carries both growths",
+        "issue": "#1243"
       }
     ]
   },

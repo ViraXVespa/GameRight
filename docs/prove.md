@@ -282,12 +282,17 @@ the verdict stands down. Everything else fails — a file over
 the limit the baseline never recorded (new debt), a recorded
 file that grew past its recorded size (growth on baselined debt
 is new debt), and a recorded entry that no longer stands (its
-file shrank, or vanished), which fails until the baseline is
-re-saved, so the file only ever shrinks. `--save-baseline`
-writes the current standing debt as the baseline; re-saving is
-the deliberate act that banks a shrink or accepts a change,
-never a way to launder growth past review, because the file is
-committed data whose diff is the record. The file is the
+file shrank, or vanished), which fails — the baseline no
+longer records the tree as it stands — so the file only ever
+shrinks. `--save-baseline` writes the current standing debt
+as the baseline; re-saving is the deliberate act that banks
+a shrink or declares growth under the raise discipline
+below, never a way to launder growth past review, because
+the file is committed data whose diff is the record. The
+declaration is a step of the change that causes the growth,
+made in that change's own commits — a check's failure text
+names the undeclared growth as the change's defect, never
+the re-save as the red's remedy (issue #1243). The file is the
 user's record, not the writer's schema: an entry may carry
 extra keys of the user's own (a per-entry `note`, say), and a
 re-save carries every standing entry's extra keys forward
@@ -382,7 +387,8 @@ judged by the same split — a recorded dupe standing at exactly
 its recorded paths is standing debt, a dupe the baseline never
 recorded or a recorded dupe that gained a path is new debt,
 and a recorded dupe whose paths shrank, changed, or resolved
-is stale until the baseline is re-saved. file-cap's baseline
+is stale — the baseline no longer records it as it stands.
+file-cap's baseline
 carries both halves; the Godot toolset's `script-cap` ratchets
 the same way against `design/script-cap-baseline.json`, over
 its oversize scripts and duplicate basenames — its strays are
