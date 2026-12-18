@@ -1073,7 +1073,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 134048,
+    "bytes": 136981,
     "raises": [
       {
         "from": 63392,
@@ -1254,6 +1254,12 @@
         "to": 134048,
         "reason": "Issue #1042: status source-check's docs/status.md section, composed on the tree merged with current main",
         "issue": "#1042"
+      },
+      {
+        "from": 134048,
+        "to": 136981,
+        "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the status doc's claim re-derived against current main",
+        "issue": "#1043"
       }
     ]
   },
@@ -1355,7 +1361,7 @@
   },
  {
     "component": "guides",
-    "bytes": 689510,
+    "bytes": 692443,
     "raises": [
       {
         "from": null,
@@ -1560,6 +1566,12 @@
         "to": 689510,
         "reason": "issue #1044: docs/sweep.md's expectation-checks section and the docs component total, recomposed on the tree merged with current main (the #1045 landing composed in); main's raise chains preserved",
         "issue": "#1044"
+      },
+      {
+        "from": 689510,
+        "to": 692443,
+        "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the status doc's claim re-derived against current main",
+        "issue": "#1043"
       }
     ]
   },
