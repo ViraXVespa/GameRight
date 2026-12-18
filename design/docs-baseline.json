@@ -869,7 +869,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 22732,
+    "bytes": 24792,
     "raises": [
       {
         "from": null,
@@ -905,6 +905,18 @@
         "from": 20431,
         "to": 22732,
         "reason": "the activity poller denomination, GR #1169",
+        "issue": "#1169"
+      },
+      {
+        "from": 20431,
+        "to": 22491,
+        "reason": "docs/signal.md grows by the staffing runner's standing-form denomination (GR #1164): the runner's placement, journal mirror, delivery, and refusal discipline stand recorded beside the derived-signals passage",
+        "issue": "#1164"
+      },
+      {
+        "from": 22732,
+        "to": 24792,
+        "reason": "docs/signal.md",
         "issue": "#1169"
       }
     ]
@@ -1421,7 +1433,7 @@
   },
  {
     "component": "guides",
-    "bytes": 711560,
+    "bytes": 713620,
     "raises": [
       {
         "from": null,
@@ -1697,6 +1709,18 @@
         "from": 709259,
         "to": 711560,
         "reason": "the activity poller denomination, GR #1169",
+        "issue": "#1169"
+      },
+      {
+        "from": 709259,
+        "to": 711319,
+        "reason": "docs/signal.md grows by the staffing runner's standing-form denomination (GR #1164): the runner's placement, journal mirror, delivery, and refusal discipline stand recorded beside the derived-signals passage",
+        "issue": "#1164"
+      },
+      {
+        "from": 711560,
+        "to": 713620,
+        "reason": "docs/signal.md",
         "issue": "#1169"
       }
     ]
