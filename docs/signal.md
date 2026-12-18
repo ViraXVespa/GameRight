@@ -82,9 +82,16 @@ which): a **stated** phase is the worker's own, from its
 standing lifecycle; a **derived** phase is the board's
 coarse read of a worker that stated none, computed from
 what the journal can see — a PR standing in review for the
-work reads `prove`; the worker's own movement on its work
-past its start reads `implement`; a worker that has only
-started reads `gather`. The derivation never names
+work reads `prove`; the worker's own movements past the
+start of its open lifecycle read `implement`; a worker
+that has only started reads `gather`. The implement read's
+evidence is the worker's own record — its activity and
+screen movements, wherever they stand in the fold — and
+not the current item's event list: a worker's movements
+carry tool and screen references, never its item's
+reference, so an item-scoped read sees none of them and
+stood every silent worker at `gather` whatever its work
+(the Author's finding, #1178, cured in that form). The derivation never names
 `understand`: that step is the worker's alone to state,
 and a board that derived it would be claiming a step it
 cannot see. On the board a worker's distance from its desk
@@ -234,6 +241,26 @@ board. Entries stand in the board's identity order —
 desks in their table's order, workers by start then id —
 and the list caps where the Waiting list caps, the rest
 counted on its face.
+
+A worker's standing **tag** — the little label beside its
+node — is the bare number of the reference its record
+carries, `#NNNN` and nothing else (the Author's word,
+#1179: labels are "just being #NNNN labels"). Where no
+reference derives, the tag stands empty: the gap is shown
+as a gap, and no label or title fragment stands in the
+tag's place — the worker's label and its work's title
+stand in its flyout and in its current-work line, where
+prose belongs. A queue job's reference derives from the
+job record's own stated issue where it states one, in the
+same form; the job's title is never mined for one. And
+one piece of queued work is one item however many of the
+queue's surfaces carry it: the feeder's movement and the
+queue poller's catch-up key by different job identifiers,
+and both name the feeder entry the work was staged from,
+so the fold keys a job by its feeder entry where a
+movement carries one — one job, one standing entry, and
+the lane reads it as the tenant it is, never as its own
+staged twin.
 
 The board's **movement figures** (#1081, the same
 direction: "issues per hour/prs per hour. Things like

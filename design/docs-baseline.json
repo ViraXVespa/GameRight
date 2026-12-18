@@ -869,7 +869,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 29685,
+    "bytes": 31128,
     "raises": [
       {
         "from": null,
@@ -915,15 +915,15 @@
       },
       {
         "from": 24792,
-        "to": 27726,
-        "reason": "The page batch's denominations: the bottom panel's re-derived form, the figures' subpanel standing, and the triggers view's reserved place (#1173) recorded in docs/signal.md",
-        "issue": "#1167"
+        "to": 26235,
+        "reason": "docs/signal.md carries the supply batch's denominations: the derived phase's evidence base and the cured prove tie (#1178), the tag's gap form and the feeder-entry job key (#1179) \u2014 the record follows the page",
+        "issue": "#1178"
       },
       {
-        "from": 27726,
-        "to": 29685,
-        "reason": "The stacking law's denomination (GR #1177) recorded in docs/signal.md: the drawn rows, the centering law, the composition with the door-then-phase bands, and the provisional extension past eleven",
-        "issue": "#1177"
+        "from": 26235,
+        "to": 31128,
+        "reason": "The page batch's denominations in docs/signal.md: the bottom panel's re-derived form and the triggers view's reserved place (#1173) under #1167, and the stacking law's denomination (#1177) \u2014 one growth, banked once over the merged tree",
+        "issue": "#1167"
       }
     ]
   },
@@ -1439,7 +1439,7 @@
   },
  {
     "component": "guides",
-    "bytes": 718513,
+    "bytes": 719956,
     "raises": [
       {
         "from": null,
@@ -1725,15 +1725,15 @@
       },
       {
         "from": 713620,
-        "to": 716554,
-        "reason": "The page batch's denominations: the bottom panel's re-derived form, the figures' subpanel standing, and the triggers view's reserved place (#1173) recorded in docs/signal.md",
-        "issue": "#1167"
+        "to": 715063,
+        "reason": "docs/signal.md carries the supply batch's denominations: the derived phase's evidence base and the cured prove tie (#1178), the tag's gap form and the feeder-entry job key (#1179) \u2014 the record follows the page",
+        "issue": "#1178"
       },
       {
-        "from": 716554,
-        "to": 718513,
-        "reason": "The stacking law's denomination (GR #1177) recorded in docs/signal.md: the drawn rows, the centering law, the composition with the door-then-phase bands, and the provisional extension past eleven",
-        "issue": "#1177"
+        "from": 715063,
+        "to": 719956,
+        "reason": "The page batch's denominations in docs/signal.md: the bottom panel's re-derived form and the triggers view's reserved place (#1173) under #1167, and the stacking law's denomination (#1177) \u2014 one growth, banked once over the merged tree",
+        "issue": "#1167"
       }
     ]
   },

@@ -1092,15 +1092,41 @@ class SignalingPageTests(unittest.TestCase):
         # color coded) by the workers"): every worker carries
         # a small standing tag with its issue number only —
         # no repo prefix, the desk's colour carrying the repo.
-        # A worker whose record carries no reference keeps the
-        # face's plain fallback for its tag; the tag never
-        # invents a number.
+        # A worker whose record carries no reference stands
+        # with an empty tag — the gap shown as a gap, never a
+        # label or a title fragment in the tag's place (her
+        # word, #1179: labels are "just being #NNNN labels");
+        # the tag never invents a number.
         page = self._page()
         self.assertIn("function workerTag", page)
         self.assertIn('return m ? "#" + m[1] : "";', page)
         self.assertIn('"tlabel tag"', page)
         self.assertIn(".tlabel.tag {", page)
-        self.assertIn("tagText: tag || face.name", page)
+        self.assertIn("tagText: tag,", page)
+        self.assertNotIn("tagText: tag || face.name", page)
+
+    def test_the_supply_cures_stand_in_the_page(self):
+        # The supply batch (#1178, #1179), in the page's own
+        # forms: the derived phase's implement read takes
+        # its evidence from the worker's own direct record,
+        # not the current item's event list (a worker's
+        # movements never carry its item's ref, so the
+        # item-scoped read stood every worker at gather);
+        # a job item's key is its feeder entry where a
+        # movement carries one, so one work on two of the
+        # queue's surfaces folds once; and a job item
+        # carries the number its refs state outright.
+        page = self._page()
+        self.assertIn("for (const e of w.direct) {", page)
+        self.assertIn('key: "job:" + (r.feeder_entry || r.job_id)',
+                      page)
+        self.assertIn("gpuAlias", page)
+        self.assertIn("inum || null", page)
+        # The prove tie's pattern reaches the page with
+        # its non-digit class intact (the #1178 cure):
+        # halved once more in the template, the class
+        # read as a letter and no titled PR ever tied.
+        self.assertIn("(\\\\D|$)", page)
 
     def test_tap_opens_a_flyout_at_the_node(self):
         # Her direction (#951, 2026-12-17: "When tapping a
