@@ -52,6 +52,7 @@ class FeedRouteTests(unittest.TestCase):
         self.journal = SqliteJournal(self.tmp_path / "journal.db")
         tokens = TokenStore(self.tmp_path / "tokens.json")
         tokens.issue("reader")
+        self.tokens = tokens
         self.server = ThreadingHTTPServer(
             ("127.0.0.1", 0), make_handler(self.journal, tokens, "hook-secret")
         )
@@ -63,8 +64,9 @@ class FeedRouteTests(unittest.TestCase):
         self.journal.close()
         self._tmpdir.cleanup()
 
-    def get_feed(self, forwarded_for=None):
-        request = urllib.request.Request(f"http://127.0.0.1:{self.port}/feed")
+    def get_feed(self, forwarded_for=None, query=""):
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/feed{query}")
         if forwarded_for is not None:
             request.add_header("X-Forwarded-For", forwarded_for)
         with urllib.request.urlopen(request, timeout=10) as response:
@@ -75,11 +77,98 @@ class FeedRouteTests(unittest.TestCase):
         self.journal.append(event("feed:1", now - 60))
         status, headers, body = self.get_feed()  # no Authorization header sent
         self.assertEqual(status, 200)
-        self.assertEqual(set(body), {"envelope", "served_at", "viewers", "events"})
+        self.assertEqual(set(body),
+                         {"envelope", "served_at", "viewers", "latest", "events"})
         self.assertEqual(body["envelope"], "signaling-journal/1")
         self.assertEqual(headers.get("Access-Control-Allow-Origin"), FEED_ORIGIN)
         self.assertEqual(len(body["events"]), 1)
         self.assertEqual(body["events"][0]["source_key"], "feed:1")
+        # The sequence rides every served event, and the
+        # envelope names the journal's head (GR #1223): the
+        # cursor the page's delta gather stands on.
+        self.assertEqual(body["events"][0]["seq"], 1)
+        self.assertEqual(body["latest"], 1)
+
+    def test_feed_limit_serves_the_newest_slice(self):
+        now = time.time()
+        for i in range(5):
+            self.journal.append(event(f"feed:slice:{i}", now - 300 + i * 60))
+        _, _, body = self.get_feed(query="?limit=2")
+        keys = [ev["source_key"] for ev in body["events"]]
+        self.assertEqual(keys, ["feed:slice:3", "feed:slice:4"])
+        self.assertEqual(body["latest"], 5)
+
+    def test_feed_before_seq_walks_the_backfill(self):
+        now = time.time()
+        for i in range(6):
+            self.journal.append(event(f"feed:back:{i}", now - 600 + i * 60))
+        # The newest slice a first paint would take...
+        _, _, first = self.get_feed(query="?limit=2")
+        earliest = min(ev["seq"] for ev in first["events"])
+        # ...and the stage below it: the two newest under it.
+        _, _, stage = self.get_feed(
+            query=f"?before_seq={earliest}&limit=2")
+        keys = [ev["source_key"] for ev in stage["events"]]
+        self.assertEqual(keys, ["feed:back:2", "feed:back:3"])
+        self.assertEqual(stage["latest"], 6)
+
+    def test_feed_from_seq_serves_only_the_delta(self):
+        now = time.time()
+        for i in range(3):
+            self.journal.append(event(f"feed:delta:{i}", now - 300 + i * 60))
+        _, _, body = self.get_feed(query="?from_seq=1")
+        keys = [ev["source_key"] for ev in body["events"]]
+        self.assertEqual(keys, ["feed:delta:1", "feed:delta:2"])
+        _, _, caught_up = self.get_feed(query="?from_seq=3")
+        self.assertEqual(caught_up["events"], [])
+        self.assertEqual(caught_up["latest"], 3)
+
+    def test_feed_delta_stays_inside_the_window(self):
+        now = time.time()
+        self.journal.append(event("feed:delta:old", now - 25 * HOUR))
+        self.journal.append(event("feed:delta:new", now - 60))
+        _, _, body = self.get_feed(query="?from_seq=0")
+        keys = [ev["source_key"] for ev in body["events"]]
+        self.assertEqual(keys, ["feed:delta:new"])
+
+    def test_feed_wait_wakes_on_an_append(self):
+        # The notification form (GR #1223): a delta gather with
+        # a wait stands until the endpoint's next append lands,
+        # then returns with the movement — it does not ride
+        # out the wait, and it does not poll.
+        now = time.time()
+        self.journal.append(event("feed:wait:0", now - 60))
+        token = self.tokens.issue("waiter")
+
+        def append_later():
+            time.sleep(0.5)
+            request = urllib.request.Request(
+                f"http://127.0.0.1:{self.port}/events",
+                data=json.dumps({
+                    "type": "issue.updated",
+                    "source_key": "feed:wait:1",
+                    "occurred_at": time.time(),
+                    "summary": "event feed:wait:1",
+                }).encode("utf-8"),
+                headers={"Authorization": f"Bearer {token}",
+                         "Content-Type": "application/json"},
+                method="POST")
+            with urllib.request.urlopen(request, timeout=10) as response:
+                response.read()
+
+        started = time.time()
+        thread = threading.Thread(target=append_later)
+        thread.start()
+        _, _, body = self.get_feed(query="?from_seq=1&wait=10")
+        elapsed = time.time() - started
+        thread.join()
+        keys = [ev["source_key"] for ev in body["events"]]
+        self.assertEqual(keys, ["feed:wait:1"])
+        self.assertLess(elapsed, 5)
+
+    def test_feed_wait_lapses_quietly(self):
+        _, _, body = self.get_feed(query="?from_seq=0&wait=1")
+        self.assertEqual(body["events"], [])
 
     def test_feed_served_at_is_the_serve_moment(self):
         before = time.time()
