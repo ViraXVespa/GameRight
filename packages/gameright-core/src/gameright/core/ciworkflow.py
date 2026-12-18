@@ -879,7 +879,7 @@ def _prove_job(
         "        env:",
         "          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}",
         *_run_lines(command),
-        *_prove_fallback_step(),
+        *_prove_fallback_step(platform),
     ]
 
 

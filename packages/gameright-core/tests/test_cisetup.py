@@ -652,6 +652,27 @@ class RenderTests(unittest.TestCase):
         other = render_workflow(["changelog", "roadmap"], "9.9.9")
         self.assertNotIn("registry-divergence fallback", other)
 
+    def test_prove_fallback_names_the_windows_venv_layout(self):
+        # Issue #1092: under the Windows runner form the
+        # fallback's venv invocation names the layout a
+        # Windows venv actually lays down — Scripts, not
+        # bin — stated from the tree's recorded platform,
+        # so the second judge can sit on a Windows tree.
+        # The Linux form's script stands byte for byte.
+        text = render_workflow(["prove"], "9.9.9", platform="windows")
+        self.assertIn("windows-latest", text)
+        self.assertIn(
+            '( cd "$src" && "$venv/Scripts/python" -m pip install '
+            './packages/gameright-*/ . )',
+            text,
+        )
+        self.assertIn('"$venv/Scripts/python" -c "$dump"', text)
+        self.assertIn('tree_gameright="$venv/Scripts/gameright"', text)
+        self.assertNotIn('"$venv/bin/', text)
+        linux = render_workflow(["prove"], "9.9.9")
+        self.assertIn('"$venv/bin/python"', linux)
+        self.assertNotIn('"$venv/Scripts/', linux)
+
     def test_job_commands_are_the_real_cli_invocations(self):
         text = render_workflow(ALL_SURFACES, "9.9.9")
         for command in (

@@ -248,6 +248,36 @@ def runner_form(platform: str | None) -> RunnerForm:
     )
 
 
+def venv_program_dir(platform: str | None) -> str:
+    """The directory a venv lays its programs under, for a
+    recorded platform — the layout half of the runner
+    denomination (issue #1092). A venv created on Windows
+    lays its programs under ``Scripts`` (``Scripts\\python.exe``,
+    ``Scripts\\gameright.exe``); a venv created on Linux —
+    and a tree recording no platform, which generates the
+    Linux form — lays them under ``bin``. Stated from the
+    same recorded platform :func:`runner_form` reads, so a
+    generated script's venv invocation is a function of
+    the tree, never of the machine that happens to
+    generate it. A platform with no denominated runner
+    form has no denominated venv layout either, and this
+    refuses it in plain words rather than assuming one."""
+    if platform is None or platform == LINUX:
+        return "bin"
+    if platform == WINDOWS:
+        return "Scripts"
+    raise ValueError(
+        f"the tree records the {platform} platform, and the CI "
+        "generator denominates a venv layout for the linux "
+        "and windows platforms only — a tree on another "
+        "platform generates no CI until its platform's "
+        "runner form is denominated in "
+        "gameright.core.platformfact (issue #946); record "
+        "linux or windows in the platform block if this "
+        "tree's CI is meant to run there"
+    )
+
+
 def split_command(command: str, platform: str | None = None) -> list[str]:
     """Split a declared command line into its argv, by the
     grammar of a platform — the running one when none is
