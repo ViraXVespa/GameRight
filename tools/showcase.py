@@ -2151,9 +2151,9 @@ function setDepth(n, scroll) {
 // at that time; Back unwinds in stages — the first Back
 // shrinks the expanded chart, the second collapses the
 // panel into the selected monitor, which becomes the
-// resting bar's identity. The counters are the open set
-// only, as everywhere on this page: a finished worker
-// dissolved into its work and is never counted.
+// resting bar's identity. The counters are the open set only,
+// as everywhere on this page: a finished worker dissolved
+// into its work and is never counted.
 // Users counts the audience the feed itself counts (the
 // envelope's viewers field): rendered only when the
 // endpoint states it — a page reading an older envelope
@@ -2367,14 +2367,16 @@ function applyPanelState() {
       panelStage > 0 && c.dataset.monitor === selectedMonitor);
   });
 }
-// A tap on a monitor — in the bar's widget or in the
-// panel (§6.2's selection discipline): shut, the tap opens
-// the panel on that monitor; open on another, the
-// selection swaps; open on the selected, it expands to
-// fill the panel. Each opening stage pushes the history
-// stack, so Back unwinds the stages in order; a tap on the
-// expanded monitor, or on the named cell standing in its
-// place in the widget, unwinds a stage the same way.
+// A tap on a monitor in the panel (§6.2's selection
+// discipline): shut, the tap opens the panel on that
+// monitor; open on another, the selection swaps; open on
+// the selected, it expands to fill the panel. Each
+// opening stage pushes the history stack, so Back unwinds
+// the stages in order; a tap on the expanded monitor
+// unwinds a stage the same way. The bottom strip is the
+// other surface of the one Back act (stripTap, below):
+// its taps are not the panel's — the strip's selected
+// cell never expands anything.
 function pushStage() {
   try {
     history.pushState({ sigPanel: panelStage }, "");
@@ -2409,6 +2411,28 @@ function monitorTap(key) {
   }
   applyPanelState();
   if (lastFeed) render(lastFeed);
+}
+// A tap on the bottom strip — the bar's widget cells
+// (the Author's witness finding, #1219, item 10, and her
+// clarification: "The tap should do the same thing as
+// back, btw."): the tap on the strip IS Back — one act
+// with two surfaces, not a separate close behavior. Shut,
+// a strip tap opens the panel on that monitor, as the
+// widget's tap has always done; open, a tap on another
+// monitor's cell swaps the selection; open, a tap on the
+// selected monitor's cell — the named cell standing in
+// the strip, the text at the bottom of the screen —
+// unwinds exactly one stage, the same unwindStage Back
+// itself performs, landing the panel in the same state
+// Back lands it in. It never toggles the monitor and
+// never expands: expansion is the panel monitor's own
+// tap, in the panel.
+function stripTap(key) {
+  if (panelStage > 0 && key === selectedMonitor) {
+    unwindStage();
+    return;
+  }
+  monitorTap(key);
 }
 window.addEventListener("popstate", () => {
   if (panelStage === 0) return;
@@ -2467,7 +2491,7 @@ function renderMonitors(events, feed, now, counts) {
     const mini = el("div", "mchart");
     mini.innerHTML = chartSvg(series[mon.key], mon.key);
     b.appendChild(mini);
-    b.addEventListener("click", () => monitorTap(mon.key));
+    b.addEventListener("click", () => stripTap(mon.key));
     return b;
   }));
   document.getElementById("monitorsrow").replaceChildren(

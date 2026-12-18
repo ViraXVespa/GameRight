@@ -416,37 +416,48 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("+ Workers", page)
 
     def test_the_monitors_stand_in_the_bar_and_the_panel(self):
-        # The monitors in their re-derived form (§6.2,
-        # #1207 — superseding the tiles' subpanel of
-        # #1165's corrected form): three monitors — Users,
-        # Desks, Workers — each a widget in the monitor bar
-        # (the widgets are the controls; there is no
-        # separate Monitors button) and a bordered monitor
-        # in the panel the widgets open, the panel standing
-        # collapsed in the page as generated. The movement
-        # figures stand housed in the panel under the
-        # monitors (#1165's housing, carried into the
-        # derivation), and the triggers view's place stands
-        # last among the panel's sections (§6.6) — a render
-        # hook carrying no placeholder until #1173's own
-        # build fills it. The empty state stands as ever.
+        # The monitors in their cured form (§6.2, #1207, as
+        # corrected by the Author's witness findings,
+        # #1219): the collapsed monitors show the monitors
+        # themselves, not numbers — three monitors — Users,
+        # Desks, Workers — standing in ONE widget in the
+        # monitor bar, each its name over its own small
+        # trace in its own colour, and each a bordered
+        # monitor in the panel the widget opens, where the
+        # counters stand housed. The movement figures stand
+        # housed in the panel under the monitors (#1165's
+        # housing, carried into the derivation), and the
+        # triggers view's place stands last among the
+        # panel's sections (§6.6) — a render hook carrying
+        # no placeholder until #1173's own build fills it.
+        # The empty state stands as ever.
         page = self._page()
         dock = page.split('<div class="stripdock">', 1)[1].split(
             "<script>", 1)[0]
         self.assertIn('<div id="monitorpanel" hidden>', dock)
         panel = dock.split('<div id="monitorpanel" hidden>', 1)[1].split(
-            '<div class="legend"', 1)[0]
+            '<div id="settingspanel"', 1)[0]
         self.assertIn('id="monitorsrow"', panel)
         self.assertIn('id="figstrip"', panel)
         self.assertIn('id="triggerslot"', panel)
         self.assertIn('id="monitorbar"', dock)
+        self.assertIn('id="monitorwidget"', dock)
         self.assertLess(dock.index('id="monitorpanel"'),
-                        dock.index('class="legend"'))
-        self.assertLess(dock.index('class="controlbar"'),
+                        dock.index('id="settingspanel"'))
+        self.assertLess(dock.index('id="settingspanel"'),
                         dock.index('id="monitorbar"'))
+        self.assertLess(dock.index('id="monitorwidget"'),
+                        dock.index('id="settingsbtn"'))
         self.assertIn("function renderMonitors(", page)
         self.assertIn("function renderTriggers(", page)
         self.assertIn(".mwidget {", page)
+        self.assertIn(".mcell {", page)
+        # The bar's cells are built as name over trace —
+        # no counter element is appended in the bar.
+        self.assertIn('b.appendChild(el("span", "mname", mon.name))',
+                      page)
+        self.assertIn('mini.innerHTML = chartSvg(series[mon.key], '
+                      'mon.key)', page)
         self.assertNotIn('id="tilepanel"', page)
         self.assertNotIn('id="monitorstoggle"', page)
         self.assertIn("No one&rsquo;s here!", page)
@@ -796,27 +807,35 @@ class SignalingPageTests(unittest.TestCase):
         self.assertNotIn("Animations: ", page)
 
     def test_the_page_order_is_the_rederived_order(self):
-        # The re-derived order (§6, #1207): the stale banner
-        # directly under the header, before all content;
-        # then the scene — the house at work, drawn; then
-        # the dock along the bottom: the monitor panel, the
-        # legend, the one control row, the settings surface,
-        # the monitor bar. No list sections stand in the
-        # page's order at all — the diary form the interim
-        # page carried (the moves, the current-work list,
-        # Waiting, Landed) is retired whole: movement is
-        # shown in the scene, and what a thing is doing is
-        # read in its flyout. The title stack is one small
-        # line, and the stated form prose stands on the
-        # issue and the plan, not on the page.
+        # The re-derived order (§6, #1207, as corrected by
+        # the Author's witness findings, #1219): no header
+        # stands on the page at all — the feed's status is
+        # a tiny, tappable status indicator in the top
+        # right of the screen, its card carrying the feed
+        # line and the stale warning; then the scene — the
+        # house at work, drawn, the graph key standing in
+        # the scene's own area; then the dock along the
+        # bottom: the monitor panel, the settings surface,
+        # and the bottom UI's exactly one row — the one
+        # monitor widget and the gear. No list sections
+        # stand in the page's order at all — the diary form
+        # the interim page carried (the moves, the
+        # current-work list, Waiting, Landed) is retired
+        # whole: movement is shown in the scene, and what a
+        # thing is doing is read in its flyout.
         page = self._page()
-        self.assertIn('class="titleline"', page)
+        self.assertNotIn("<header", page)
+        self.assertNotIn('class="titleline"', page)
         self.assertNotIn("<h1>", page)
         self.assertNotIn("sig-foot", page)
         self.assertNotIn('id="pulse"', page)
-        self.assertLess(page.index('class="titleline"'),
-                        page.index('id="stale"'))
-        self.assertLess(page.index('id="stale"'),
+        self.assertIn('id="statusbtn"', page)
+        self.assertIn('id="statusdot"', page)
+        pop = page.split('id="statuspop"', 1)[1].split(
+            "</div>", 1)[0]
+        self.assertIn('id="feedline"', pop)
+        self.assertIn('id="stale"', pop)
+        self.assertLess(page.index('id="statusbtn"'),
                         page.index('id="tree"'))
         self.assertLess(page.index('id="tree"'),
                         page.index('class="stripdock"'))
@@ -827,44 +846,47 @@ class SignalingPageTests(unittest.TestCase):
         self.assertNotIn("Latest, in plain words", page)
 
     def test_the_controls_stand_in_the_bottom_strip(self):
-        # The controls in their re-derived form (§6.2/§6.5,
-        # #1207): everything on the page except the scene
-        # fits inside the bottom UI controls. The header
-        # keeps the title and the feed line only; the dock
-        # carries, in order, the monitor panel (collapsed),
-        # the legend, the one control row — the depth bar
-        # and the Settings act — the settings surface, and
-        # the monitor bar. Every control stands under the
-        # form rule: a button names its act (Settings), and
-        # state shows in the control's own form — no
+        # The controls in their cured form (§6.2/§6.5,
+        # #1207, as corrected by the Author's witness
+        # findings, #1219): everything on the page except
+        # the scene fits inside the bottom UI controls, and
+        # the bottom UI is exactly ONE row — the one
+        # monitor widget and the settings gear; the graph
+        # key does not go there (it stands in the scene).
+        # The dock carries, in order, the monitor panel
+        # (collapsed), the settings surface, and the one
+        # row. The gear houses the animations AND depth
+        # settings: both stand in its surface. Every
+        # control stands under the form rule: a button
+        # names its act (the gear, by its icon), and state
+        # shows in the control's own form — no
         # state-sentence stands on any button, no Monitors
-        # toggle exists (the widgets are the controls), and
-        # no livestream control stands in it (#1168).
+        # toggle exists (the widget is the control), and no
+        # livestream control stands in it (#1168). No
+        # header stands on the page: the status indicator
+        # floats at the top right.
         page = self._page()
-        head = page.split('<header class="sig-head">', 1)[1].split(
-            "</header>", 1)[0]
-        self.assertIn('class="titleline"', head)
-        self.assertIn('id="feedline"', head)
-        self.assertNotIn("controlbar", head)
-        self.assertNotIn("depthbar", head)
-        self.assertNotIn('id="settingsbtn"', head)
+        self.assertNotIn("<header", page)
+        self.assertIn('id="statusbtn"', page)
         dock = page.split('<div class="stripdock">', 1)[1].split(
             "<script>", 1)[0]
         self.assertIn('id="monitorpanel"', dock)
-        self.assertIn('class="legend"', dock)
-        self.assertIn('class="controlbar"', dock)
+        self.assertNotIn('class="legend"', dock)
+        self.assertNotIn('class="controlbar"', dock)
         self.assertLess(dock.index('id="monitorpanel"'),
-                        dock.index('class="legend"'))
-        self.assertLess(dock.index('class="legend"'),
-                        dock.index('class="controlbar"'))
-        self.assertLess(dock.index('class="controlbar"'),
                         dock.index('id="settingspanel"'))
         self.assertLess(dock.index('id="settingspanel"'),
                         dock.index('id="monitorbar"'))
-        self.assertIn('class="depthbar"', dock)
-        self.assertIn(
-            '<button type="button" id="settingsbtn" '
-            'class="setbtn">Settings</button>', dock)
+        bar = dock.split('id="monitorbar"', 1)[1]
+        self.assertIn('id="monitorwidget"', bar)
+        self.assertIn('id="settingsbtn"', bar)
+        self.assertLess(bar.index('id="monitorwidget"'),
+                        bar.index('id="settingsbtn"'))
+        settings = dock.split('id="settingspanel"', 1)[1].split(
+            'id="monitorbar"', 1)[0]
+        self.assertIn('id="animswitch"', settings)
+        self.assertIn('class="depthbar"', settings)
+        self.assertIn('aria-label="Settings"', dock)
         self.assertNotIn('id="animtoggle"', dock)
         self.assertNotIn('id="monitorstoggle"', dock)
         self.assertNotIn('id="livetoggle"', dock)
@@ -875,20 +897,25 @@ class SignalingPageTests(unittest.TestCase):
         # The layout is d3-hierarchy's tidy tree (#951):
         # vendored and pinned in-tree, inlined by the
         # generator — the page loads nothing from anywhere.
-        # The tidy tree gives the columns form: the desks in
-        # a row, each desk's workers stacked down its own
-        # column, no links crossed by construction. The room
+        # The tidy tree gives the desks their spread: the
+        # desks in a row, horizontally oriented, each
+        # desk's workers arranged under it by the stacking
+        # law, no links crossed by construction. The room
         # policy is the fit (the Author's finding of
         # 2026-12-17: "You had to scroll to see this but
-        # somehow didn't figure out that's unacceptable."):
-        # the whole tree is scaled into the
-        # tree's area by the fit transform and the tree box
-        # holds nothing to scroll, in either direction, at
-        # any density; the fit is a view transform over the
-        # layout, never a re-layout, and past its legibility
-        # floor what thins is stated in the page
-        # (detailFor), never a place. The rendering grammar,
-        # the fold, and the flyouts stay the page's own.
+        # somehow didn't figure out that's unacceptable.",
+        # as corrected by her witness findings, #1219): the
+        # whole tree is scaled into the tree's area by the
+        # fit transform — in either direction, the scene
+        # filling its area, anchored at the top so the
+        # Orchestrator stands at the top of the page — and
+        # the tree box holds nothing to scroll, in either
+        # direction, at any density; the fit is a view
+        # transform over the layout, never a re-layout, and
+        # past its legibility floor what thins is stated in
+        # the page (detailFor), never a place. The rendering
+        # grammar, the fold, and the flyouts stay the
+        # page's own.
         page = self._page()
         self.assertIn("d3js.org/d3-hierarchy", page)
         self.assertIn("d3.hierarchy(", page)
@@ -901,9 +928,9 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn(".treefit {", page)
         # The scene's box is the column's flexible main
         # area (§6.10, #1207): it takes the height the
-        # page leaves between the header and the dock in
-        # both states of the panel, and the fit is
-        # measured against the box that stands (treeArea).
+        # page leaves above the dock in both states of the
+        # panel, and the fit is measured against the box
+        # that stands (treeArea).
         self.assertIn(".tree {\n  flex: 1 1 auto; min-height: 0;"
                       " position: relative; overflow: hidden;",
                       page)
@@ -1006,46 +1033,62 @@ class SignalingPageTests(unittest.TestCase):
         self.assertLess(panel.index('id="monitorsrow"'),
                         panel.index('id="figstrip"'))
 
-    def test_the_stacking_law_arranges_each_group(self):
+    def test_the_stacking_law_arranges_the_whole_sequence(self):
         # Her rendering (#1177, 2026-12-18: "Here's a vague
         # rendering of how the workers should stack
-        # depending on their count"): a group of workers —
-        # one band of the standing composition, door first
-        # then phase — arranges in its place by the
-        # drawing's rows for its count, each row centered
-        # on the column's axis. The composition decides who
-        # stands in which group and in what order; the law
-        # arranges them there, and neither overrides the
-        # other. The drawn table stands in the page: the
-        # taper at 10, the taper with its last row doubled
-        # at 11, the pair at 2, balanced rows between.
+        # depending on their count"): a desk's whole banded
+        # sequence — every worker under the desk, in the
+        # composition's order, door first then phase —
+        # arranges in its place by the drawing's rows for
+        # its whole count, each row centered on the desk's
+        # axis. The composition decides the order the
+        # sequence stands in; the law arranges the whole
+        # count there, and neither overrides the other.
+        # Every entry carries the sequence's own cell — one
+        # cell per sequence, never a band's — so the pitch
+        # walk reads rows within the sequence alone. The
+        # drawn table stands in the page: the taper at 10,
+        # the taper with its last row doubled at 11, the
+        # pair at 2, balanced rows between.
         page = self._page()
         self.assertIn("function stackRowsFor", page)
         self.assertIn("if (count === 10) return [4, 3, 2, 1];", page)
         self.assertIn("if (count === 11) return [4, 3, 2, 2];", page)
         self.assertIn("if (count === 2) return [1, 1];", page)
+        self.assertIn("stackRowsFor(entries.length)", page)
+        self.assertIn('entries[k].stackCell = "seq:" +', page)
         self.assertIn("nd.stackCell = en.stackCell;", page)
         self.assertIn("(c - (width - 1) / 2) * STACK_STEP", page)
         self.assertIn("p.stackCell === c.stackCell &&", page)
 
-    def test_orientation_is_columns(self):
+    def test_orientation_is_desks_in_a_row(self):
         # Her clarification (#951, 2026-12-17: "Workers...
-        # Vertically stacked... Multiple columns."): the
-        # desks spread in a row under the root and each
-        # desk's workers stack vertically down that desk's
-        # own column — the tidy tree fed the columns as
-        # chains (toLayout), its spread computed by the
-        # library and the stack's pitch by the page
-        # (chainDrop). The forms this supersedes: the
-        # horizontal fan (workers in a row beneath each
-        # desk) and, before it, the spine — every worker in
-        # one column regardless of desk, which was her
-        # original complaint.
+        # Vertically stacked... Multiple columns."), as
+        # corrected by her witness findings (#1219: "no one
+        # said the desks all had to be vertically aligned;
+        # just horizontally oriented"): the desks spread in
+        # a row under the root — horizontally oriented, not
+        # forced into one vertical alignment — and each
+        # desk's workers arrange under their own desk by
+        # the stacking law. The tidy tree is fed the spread
+        # as chains (toLayout), its spread computed by the
+        # library and the rows' pitch by the page
+        # (chainDrop); the chain is a layout device only —
+        # the links run from each worker to its own desk
+        # (#1219: "You have the workers wired to each other
+        # instead of their desks"). The forms this
+        # supersedes: the columns form's single vertical
+        # line per desk, the horizontal fan before it, and,
+        # before that, the spine — every worker in one
+        # column regardless of desk, which was her original
+        # complaint.
         page = self._page()
         self.assertIn("d3.tree().nodeSize([SLOT_W, ROW_PITCH])", page)
-        self.assertIn("Multiple columns", page)
+        self.assertIn("horizontally oriented", page)
         self.assertIn("function toLayout", page)
         self.assertIn("function chainDrop", page)
+        self.assertIn('n.kind === "worker" ? deskParent : realParent',
+                      page)
         self.assertNotIn("fan out", page)
         self.assertNotIn("LEVEL_H", page)
         self.assertNotIn("columnX", page)
