@@ -1073,7 +1073,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 127606,
+    "bytes": 130539,
     "raises": [
       {
         "from": 63392,
@@ -1242,6 +1242,12 @@
         "to": 127606,
         "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
+      },
+      {
+        "from": 127606,
+        "to": 130539,
+        "reason": "Issue #1043: the dispatch-time gate-check section in the status doc",
+        "issue": "#1043"
       }
     ]
   },
@@ -1331,7 +1337,7 @@
   },
  {
     "component": "guides",
-    "bytes": 680016,
+    "bytes": 682949,
     "raises": [
       {
         "from": null,
@@ -1512,6 +1518,12 @@
         "to": 680016,
         "reason": "Issue #1005: the gdtoolkit pair's denomination paragraph in docs/godot.md (the godot-qa kit section), re-banked on the tree merged with current main",
         "issue": "#1005"
+      },
+      {
+        "from": 680016,
+        "to": 682949,
+        "reason": "Issue #1043: the dispatch-time gate-check section in the status doc",
+        "issue": "#1043"
       }
     ]
   },
