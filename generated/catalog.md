@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 179 commands · sha256: 0f3dbf6f0b369f93ac8b4fd68f7266ceac30b0e29854f56a1b94c045fe09ef84
+Producer: gameright 0.3.4 · registry: 180 commands · sha256: c700ac4e4b6da7b0e61c3879e2fa81d564f7a2d130d595cacadcf99e81449300
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1765,6 +1765,15 @@ Arguments:
 - `--registry` (option, str) — The approval-gates registry to consult, named directly: overrides the configured gates: path and the gates.md default, and the config is not loaded at all.
 - `--mode` (option, str) — The gate's mode for this run: shadow (advise, pass either way) or binding (the printed text is the signal; a refusal fails). Wins over the configured signal: mode; undeclared everywhere, the run is shadow.
 
+### `gameright status source-check`
+
+Verify a decision document's checkable factual claims against their live sources: the claims (--claims PATH), one per line in their denominated forms — a PyPI package's existence and version (and the family under its stem), a domain's registration state read by RDAP, a GitHub handle's existence, a count re-run under the method the claim itself states, a quotation read at its source — each reported verified, refuted (with the deciding read), or unverifiable (with its reason). Reads only.
+
+Arguments:
+
+- `--claims` (option, str) — The document's checkable claims, one per line in their denominated forms ('pypi: package = <name>, version = <v>', 'domain: name = <domain>, state = registered', 'count: value = <n>, roots = <path> ...', 'quote: source = <path>, text = <span>', and the rest of the classes docs/status.md denominates). A line in no denominated form is a malformed claim, named with its line.
+- `--document` (option, str) — The decision document the claims were drawn from: named in the run's provenance, not itself read for claims.
+
 ### `gameright status verify-check`
 
 Verify the evidence records behind map-moving claims in the named sources: each claim must carry its evidence block; a re-readable substrate is re-read and compared, an unreadable one leaves it unresolved. No claims: unverified, never a vacuous pass. Reads only.
@@ -2032,7 +2041,7 @@ Arguments:
 
 ### `gameright sweep surface`
 
-Sweep one repo's public surfaces for a banned text class named by a pattern corpus (--patterns FILE: one literal pattern per line, each tagged by class — `grant` for an invocation of the class, `record` for a ruling record or provenance recital). Enumerates every hit across issue and PR bodies and issue comments through the GitHub API, classifies each hit by shape, and excises the one mechanical shape — a grant hit standing alone, its whole paragraph or heading section the banned material and nothing else — verifying the plan byte-for-byte outside the excised spans before it writes and the written body byte-for-byte by read-back after; any verification failure is a hard stop and nothing further is applied. Woven clauses and every record hit are edited not at all: they stand in the printed judgement queue for a hand to judge. Edits are silent — the tool posts nothing about a removal. With --history, committed files are enumerated too, at the tip and through history, by grepping a local clone (--clone DIR) — never code search, which is blind to committed files; history hits are reported, never excised (rewriting history is its own act). --dry-run plans and verifies every excision and writes nothing; --log FILE appends the per-item log (item, class, action, verified) as JSON lines.
+Sweep one repo's public surfaces for a banned text class named by a pattern corpus (--patterns FILE: one literal pattern per line, each tagged by class — `grant` for an invocation of the class, `record` for a ruling record or provenance recital). Enumerates every hit across issue and PR bodies and issue comments through the GitHub API, classifies each hit by shape, and excises the one mechanical shape — a grant hit standing alone, its whole paragraph or heading section the banned material and nothing else — verifying the plan byte-for-byte outside the excised spans before it writes and the written body byte-for-byte by read-back after; any verification failure is a hard stop and nothing further is applied. Woven clauses and every record hit are edited not at all: they stand in the printed judgement queue for a hand to judge. A corpus may also carry a class line (`class<TAB>credential-shaped`) enabling the shipped credential-shaped class (issue #999): named and off by default, enabled only by that authored line in the corpus, carrying its own pattern matcher fenced from the corpus's literals — its matches on the same surfaces file as credential-shaped leads for review under the class's own denomination, never excised and never merged into the corpus's findings, each lead naming the item, the shape and the line with the match masked to its head and length. Edits are silent — the tool posts nothing about a removal. With --history, committed files are enumerated too, at the tip and through history, by grepping a local clone (--clone DIR) — never code search, which is blind to committed files; history hits are reported, never excised (rewriting history is its own act). --dry-run plans and verifies every excision and writes nothing; --log FILE appends the per-item log (item, class, action, verified) as JSON lines.
 
 Arguments:
 

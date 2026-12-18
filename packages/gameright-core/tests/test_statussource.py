@@ -20,6 +20,7 @@ over a temporary tree and reads the tree back
 byte-for-byte: the check writes nothing.
 """
 import hashlib
+import io
 import json
 import sys
 import tempfile
@@ -31,7 +32,9 @@ from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from gameright.core import statussource
+from gameright.core import definitions, statussource
+from gameright.core.contract import Reporter
+from gameright.core.registry import Context, Registry
 from gameright.core.statussource import (
     Read,
     parse_claims,
@@ -419,6 +422,26 @@ class HandlerTests(unittest.TestCase):
         self.assertEqual(status, "FAIL")
         self.assertEqual(fields["error"], "no-claims")
         self.assertIn("name the claims", ctx.out[0])
+
+    def test_the_command_dispatches_under_its_registered_id(self):
+        registry = Registry()
+        definitions.register(registry)
+        command = registry.get("status", "source-check")
+        self.assertEqual(command.id, "status source-check")
+        with tempfile.TemporaryDirectory() as tmp:
+            claims = Path(tmp) / "claims.txt"
+            claims.write_text("count: value = 5\n", encoding="utf-8")
+            stream = io.StringIO()
+            out = Reporter(stream)
+            args = SimpleNamespace(claims=str(claims), document="")
+            ctx = Context(command, args, out, registry)
+            status, fields = source_check(ctx)
+        self.assertEqual(status, "FAIL")
+        self.assertEqual(fields["state"], "unverifiable")
+        self.assertTrue(
+            any("no method stated" in line for line in out.buffered),
+            out.buffered,
+        )
 
     def test_the_handler_runs_the_local_classes(self):
         with tempfile.TemporaryDirectory() as tmp:
