@@ -75,7 +75,9 @@ gameright doc routes --reach local --code propose \
 
 A project declares the routes its agents use in
 `design/routes.yaml`, under the boot section — the same
-file that already declares the tree's navigation. A preset
+file whose doors carry the tree's jobs, each job naming a
+part of its door's system and the doc that carries it, with
+`door.job` the address the tools resolve. A preset
 is an empty entry under its name; a custom route declares
 its four values; a name must be a slug (lowercase words
 joined by dashes):

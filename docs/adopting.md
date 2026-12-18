@@ -443,6 +443,10 @@ questions, as prompts — the starter invents no project
 content); the `design/routes.yaml` skeleton (boot / requires /
 indexes / doors / gates / recipes / worker jobs / skills /
 human / exemptions / conflicts / boot maxima / fetch bans —
+its doors state their jobs in the carried form, filled where
+a door's doc divides into parts and stated empty with their
+reason where it does not, and the standing jobs stand in its
+worker jobs section when the run lays their charter down;
 the three buckets ship empty, and `prove load-graph` enforces
 each one, plus the `boot_budgets` byte budgets, as soon as a
 tree declares it);
@@ -450,10 +454,11 @@ one first-topic door (`design/first-topic.md`, renamed by the
 `--topic` flag); the code map and tunables starter surfaces;
 the refs and benchmarks conventions; and the core protocol
 docs — `protocol/README.md` (the index), agent-protocol,
-work-cycle, handoff, prove, tools, doc-library, release,
-refactorer. Two of the core's files are the operating layer:
-`protocol/refactorer.md`, the Refactorer constitution — the
-chartered cutter role (builders never measure), its job
+work-cycle, handoff, prove, tools, doc-library, release.
+Two files are the operating layer: `protocol/refactorer.md`,
+the Refactorer constitution — laid down when the run
+declares the cloud route, whose maintenance charter it is —
+the chartered cutter role (builders never measure), its job
 table stated as goal statements with the serving tools
 named, in prose and as a machine-readable data block, and
 the per-job report format — and `design/prove_rules.yaml`,
@@ -524,13 +529,22 @@ view. The à-la-carte surfaces below remain the way in for a
 repo that wants one surface at a time.
 
 **Routing — `design/routes.yaml`.** The doors `gameright look
-route` reads and `gameright prove load-graph` checks. The
-format is plain nested maps, two-space indents:
+route` reads and `gameright prove load-graph` checks. Every
+door carries its jobs: a job names a part of the door's
+system and the doc that carries that part — the door's own
+doc, or the part's own file — and `door.job` is the address
+the tools resolve: the lookups, the context packets and the
+prove selection key on it. The format is plain nested maps,
+two-space indents:
 
 ```yaml
 doors:
   gameplay:
     file: design/gameplay.md
+    read_when: "quest structure, combat, progression"
+    jobs:
+      quests: design/gameplay-quests.md
+      combat: design/gameplay.md
 ```
 
 The rule load-graph enforces, both ways: every `design/*.md`
@@ -550,9 +564,23 @@ Give each doc a door, as the example project did for its map:
 doors:
   gameplay:
     file: design/gameplay.md
+    read_when: "quest structure, combat, progression"
+    jobs:
+      quests: design/gameplay-quests.md
+      combat: design/gameplay.md
   map:
     file: design/code-map.md
+    read_when: "finding which files a system owns"
+    # jobs: none — one index, read whole — its rows are the
+    # systems themselves, not parts of a design.
+    jobs: {}
 ```
+
+A door whose doc is one indivisible body states `jobs: {}`
+with its reason at its entry, as the map door does above,
+rather than inventing parts. The standing maintenance jobs
+are no door's: they stand in the file's `worker_jobs`
+section, each naming its charter doc.
 
 Adding a doc by hand is that transaction every time — the
 file with its prescribed header, the door, and the row in the
