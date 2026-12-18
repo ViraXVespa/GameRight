@@ -259,6 +259,7 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
                     view = (f"trigger-{i + 1:02d}-"
                             f"{slugify(name)}")
                     dest = staging / f"{view}.png"
+                    tall = False
                     for attempt in range(3):
                         try:
                             page.evaluate(
@@ -289,26 +290,83 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
                             # mis-frames the deeper
                             # cards — its clip and the
                             # panel's scroll disagree.
-                            # The card's own on-screen
-                            # rectangle is the truth:
-                            # shoot the viewport and
-                            # crop to it.
-                            rect = page.evaluate(
-                                "i => { const r = document"
-                                ".querySelectorAll("
-                                "'#triggerslot .trigger')"
-                                "[i].getBoundingClientRect"
-                                "(); return [r.left, r.top,"
-                                " r.right, r.bottom]; }", i)
-                            whole = staging / ".card.png"
-                            page.screenshot(path=str(whole))
+                            # A card's capture is its
+                            # own rectangle cut where
+                            # the panel's window cuts
+                            # it: shoot the viewport
+                            # and crop to the card's
+                            # rectangle intersected
+                            # with the window's. A card
+                            # taller than the window —
+                            # two stand in the census —
+                            # is taken in two slices,
+                            # its head, then scrolled
+                            # to its tail.
                             from PIL import Image
-                            with Image.open(whole) as img:
-                                box = tuple(
-                                    int(round(v * dsf))
-                                    for v in rect)
-                                img.crop(box).save(dest)
-                            whole.unlink()
+
+                            def slice_at(mode):
+                                page.evaluate(
+                                    "(a) => { const c = "
+                                    "document.query"
+                                    "SelectorAll("
+                                    "'#triggerslot "
+                                    ".trigger')[a[0]]; "
+                                    "const w = c.closest"
+                                    "('.panelscroll'); "
+                                    "const cr = c."
+                                    "getBoundingClient"
+                                    "Rect(); const wr = "
+                                    "w.getBoundingClient"
+                                    "Rect(); w.scrollTop"
+                                    " += a[1] === 'head' ?"
+                                    " cr.top - wr.top : "
+                                    "cr.bottom - wr."
+                                    "bottom; }",
+                                    [i, mode])
+                                page.wait_for_timeout(200)
+                                rect = page.evaluate(
+                                    "i => { const c = "
+                                    "document.query"
+                                    "SelectorAll("
+                                    "'#triggerslot "
+                                    ".trigger')[i]; "
+                                    "const r = c."
+                                    "getBoundingClient"
+                                    "Rect(); const w = "
+                                    "c.closest("
+                                    "'.panelscroll')"
+                                    ".getBoundingClient"
+                                    "Rect(); return "
+                                    "[Math.max(r.left, "
+                                    "w.left), Math.max("
+                                    "r.top, w.top), "
+                                    "Math.min(r.right, "
+                                    "w.right), Math.min"
+                                    "(r.bottom, w.bottom)"
+                                    ", r.height, w."
+                                    "height]; }", i)
+                                whole = (staging /
+                                         ".card.png")
+                                page.screenshot(
+                                    path=str(whole))
+                                with Image.open(
+                                        whole) as img:
+                                    box = tuple(
+                                        int(round(
+                                            v * dsf))
+                                        for v in
+                                        rect[:4])
+                                    img.crop(box).save(
+                                        dest if mode ==
+                                        "head" else
+                                        staging /
+                                        f"{view}-end.png")
+                                whole.unlink()
+                                return rect[4] > rect[5]
+
+                            tall = slice_at("head")
+                            if tall:
+                                slice_at("tail")
                             break
                         except Exception:
                             if attempt == 2:
@@ -323,6 +381,14 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
                         "view": view, "file": dest.name,
                         "bytes": dest.stat().st_size,
                         "note": f"trigger card: {name}"})
+                    if tall:
+                        tail = staging / f"{view}-end.png"
+                        rows.append({
+                            "view": f"{view}-end",
+                            "file": tail.name,
+                            "bytes": tail.stat().st_size,
+                            "note": f"trigger card: {name} "
+                                    "(tail)"})
 
                 # A monitor's tap selects it; the tap on
                 # the selected monitor expands it. The
