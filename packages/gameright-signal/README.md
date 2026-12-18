@@ -75,7 +75,9 @@ gameright signal setup --root <deployment-dir> \
     [--tz America/Chicago] [--flag-receiver <desk>]
 ```
 
-This writes the journal (`journal.db`, SQLite), the token file
+This writes the journal (`journal.db`, SQLite — or Postgres,
+where `--journal-backend postgres` declares it; see the Postgres
+backend section below), the token file
 (`tokens.json`, hashes only, mode 0600), the command inbox and
 `deployment.json` (repos watched, endpoint host/port, webhook
 secret); prints each agent's publish token **once** — store each
@@ -239,6 +241,68 @@ settlement record on #952):
   tail-window read, beside its token-gated `GET /tail` pull
   and the unauthenticated `GET /health`. The literal serving
   URL is deployment setup (the Funnel route), shadow-run work.
+
+## The Postgres backend (GR #1091): the store as a setup choice
+
+The settlement above stands: **SQLite is the journal's default
+store**, and a deployment that declares nothing else has exactly
+the journal it has today. Postgres is the optional setup for a
+host that already runs it — the Author's direction (2026-12-17):
+"we can make the postgres an optional setup and leave our SQLite
+implementation as an option."
+
+**The denomination is the journal reference itself.** Wherever a
+deployment names its journal — `deployment.json`'s `journal`
+entry, or `--journal` — a filesystem path names the file stores
+(SQLite by suffix, JSONL otherwise) and a Postgres DSN — a
+`postgres://` URI, or a keyword conninfo (`host=… dbname=…`) —
+names the Postgres store (`gameright.signal.journal_postgres`).
+Setup denominates it directly:
+
+```
+gameright signal setup --root <dir> --journal-backend postgres \
+    --journal-dsn postgres://user:pass@host:5432/dbname
+```
+
+The DSN may instead come from the `GAMERIGHT_JOURNAL_DSN`
+environment variable, so it need not ride a command line. It is
+written to `deployment.json` — the deployment's own private
+configuration, where its webhook secret already stands — and is
+never printed: setup's output shows the DSN with its password
+masked. The driver is psycopg 3, an optional extra
+(`pip install 'gameright-signal[postgres]'`); the package imports
+and runs without it, and opening a DSN without the driver names
+the cure.
+
+**The backend's reason is push.** A Postgres append issues a
+`NOTIFY` on the journal's channel (`gameright_journal`) inside
+the append transaction, so listeners wake exactly when the row
+commits — never before. The payload is a compact JSON object
+naming the appended row: `{"seq", "event_id", "type"}`. A
+consumer subscribes with the store's `subscribe()` and reads
+from the seq it holds, instead of polling. Under SQLite nothing
+changes: the tailer, the pollers, and the page's feed reads poll
+as they stand, and the sustained-condition signals keep their
+durations under either backend — those holds are policy, not
+detection delay.
+
+**One contract, two proofs.** The Postgres store implements the
+journal interface whole — append-only, append idempotent on the
+dedupe key, the same chain hash over the same canonical
+envelopes, so a history verifies identically under either
+backend. The #983 discipline carries over in Postgres form: the
+dedupe check, the chain head's re-read and the insert run in one
+transaction, appends serialized across processes by a
+transaction-scoped advisory lock. The contract specimens
+(`tests/test_journal_postgres.py`) run against a real server
+wherever `GAMERIGHT_TEST_POSTGRES_DSN` names one the run may
+create a scratch database on — append/read/tail/count, dedupe,
+tamper evidence, chain parity with SQLite over the same history,
+concurrent instances, and the NOTIFY proof (an append notifies;
+a duplicate does not). **Board CI carries no Postgres today**, so
+there the specimens skip with the reason named; the standing
+witness is the proof run against the deployment host's own
+PostgreSQL 15, recorded on #1091.
 
 ## The GPU queue adapter (Beat 2, tranche 2)
 
