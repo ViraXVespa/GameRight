@@ -1009,6 +1009,43 @@ body {
    five-line column that swells the panel. */
 #figstrip { margin-top: 6px; flex-wrap: wrap; }
 #figstrip .widget { flex: 1 1 30%; }
+/* The work-in-hand tiles (the Author's witness finding,
+   item 11 on #1219): the panel's own section for the
+   scene's tiles, standing after the figures and before
+   the triggers slot (§6.6's last place stands). A tile is
+   a worker's item in hand as a card — its number, its
+   title, its PR/CI state in words with the node's own
+   mark colours — and a tap opens the worker's flyout, the
+   same detail the scene's tap opens. */
+.tileshead { font-size: 11px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--dim);
+  margin: 10px 2px 5px; }
+.tiles { display: flex; flex-direction: column; gap: 5px; }
+.tile { display: flex; align-items: center; gap: 8px;
+  width: 100%; text-align: left; cursor: pointer;
+  background: var(--card); color: var(--ink); font: inherit;
+  border: 1px solid var(--line); border-radius: 8px;
+  padding: 6px 8px; }
+.tile .tdot { flex: 0 0 auto; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--wc, var(--idle)); }
+.tile .tmain { flex: 1 1 auto; min-width: 0; }
+.tile .tref { font-weight: 600; font-size: 13px; }
+.tile .ttitle { display: block; font-size: 12px;
+  color: var(--dim); white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; }
+.tile .tby { display: block; font-size: 11px; color: var(--dim); }
+.tile .tchip { flex: 0 0 auto; font-size: 11px;
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 2px 7px; white-space: nowrap; }
+.tile .tchip.ci-green { color: var(--move);
+  border-color: var(--move); }
+.tile .tchip.ci-red { color: var(--blocked);
+  border-color: var(--blocked); }
+.tile .tchip.ci-running { color: var(--wait);
+  border-color: var(--wait); }
+.tile .tchip.ci-none { color: var(--dim); }
+.tilesempty { font-size: 12px; color: var(--dim);
+  margin: 2px; }
 .widget {
   flex: 1 1 0; min-width: 0; background: var(--card);
   border: 1px solid var(--line); border-top: 3px solid var(--wc, var(--line));
@@ -1142,6 +1179,7 @@ agent(s) to begin!</p>
 <div class="monitorsrow" id="monitorsrow"></div>
 <div class="strip" id="figstrip" role="group"
   aria-label="Movement figures" hidden></div>
+<div id="tilesslot"></div>
 <div id="triggerslot"></div>
 </div>
 <div id="settingspanel" hidden>
@@ -2506,6 +2544,63 @@ function renderMonitors(events, feed, now, counts) {
   applyPanelState();
 }
 
+// The work-in-hand tiles (the Author's witness finding,
+// item 11 on #1219: "make sure the issue/pr tiles are
+// accessible from one of those bottom menu things"). The
+// derivation stands on the issue's face: the tiles live in
+// the panel as their own section — after the figures,
+// before the triggers slot, whose last place §6.6 fixes —
+// one tile per standing worker, carrying the worker's item
+// in hand (its number and title), its head PR's state in
+// words with the node's own mark class (prMarkClass — the
+// same state the scene's disc shows), and the worker's
+// name and desk. A tap opens the worker's flyout — the
+// same detail the scene's tap on that worker opens — so
+// the detail is reachable without returning to the scene.
+// Rendered from the laid-out nodes (nodeById stands by the
+// time render calls this, after the tree), so a tile and
+// its node can never disagree about the work.
+function renderTiles(now) {
+  const slot = document.getElementById("tilesslot");
+  const workers = [];
+  for (const n of nodeById.values()) {
+    if (n.kind === "worker") workers.push(n);
+  }
+  const head = el("div", "tileshead", "The work in hand");
+  if (!workers.length) {
+    slot.replaceChildren(head,
+      el("div", "tilesempty", "No work in hand."));
+    return;
+  }
+  const tiles = el("div", "tiles");
+  for (const n of workers) {
+    const item = (n.w.items || []).find(i => i.kind === "issue") ||
+      (n.w.items || [])[0] || null;
+    const pr = (n.prs || [])[0] || null;
+    const tile = el("button", "tile");
+    tile.type = "button";
+    tile.style.setProperty("--wc", workerColor(n));
+    tile.appendChild(el("span", "tdot"));
+    const main = el("span", "tmain");
+    const ref = item ? (item.repo.split("/").pop() + " #" +
+      item.number) : n.w.name;
+    main.appendChild(el("span", "tref", ref));
+    if (item && item.title) {
+      main.appendChild(el("span", "ttitle", item.title));
+    }
+    main.appendChild(el("span", "tby",
+      n.w.name + " · " + n.desk.name));
+    tile.appendChild(main);
+    const chipText = !pr ? "No PR yet" :
+      "PR #" + pr.number + " · " + (pr.prState || "in review");
+    tile.appendChild(el("span",
+      "tchip " + prMarkClass(pr), chipText));
+    tile.addEventListener("click", () => showPanel(n, now));
+    tiles.appendChild(tile);
+  }
+  slot.replaceChildren(head, tiles);
+}
+
 
 function render(feed) {
   lastFeed = feed;
@@ -2571,6 +2666,9 @@ function render(feed) {
     { desks: standingDesks, workers: workerTotal });
   // The tree — the page's main area now.
   renderTree(folded, deskItems, events, now);
+  // The panel's tiles render from the laid-out nodes, so
+  // they follow the tree (item 11 on #1219).
+  renderTiles(now);
   // The empty state follows presence, as the tree does: the
   // house reads empty when no desk stands with work in hand
   // and the channel carries nothing — settled history alone

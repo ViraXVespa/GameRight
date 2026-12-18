@@ -440,6 +440,24 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn('id="monitorsrow"', panel)
         self.assertIn('id="figstrip"', panel)
         self.assertIn('id="triggerslot"', panel)
+        # The work-in-hand tiles (item 11 on #1219) stand
+        # as the panel's own section: after the figures,
+        # before the triggers slot, whose last place §6.6
+        # fixes. A tile carries its worker's item and its
+        # head PR's state in the node's own mark class,
+        # and its tap opens the worker's flyout — the
+        # detail reachable without returning to the scene.
+        self.assertIn('id="tilesslot"', panel)
+        self.assertLess(panel.index('id="figstrip"'),
+                        panel.index('id="tilesslot"'))
+        self.assertLess(panel.index('id="tilesslot"'),
+                        panel.index('id="triggerslot"'))
+        self.assertIn("function renderTiles(now)", page)
+        tiles = page.split("function renderTiles(now)", 1)[1]
+        tiles = tiles.split("\n}\n", 1)[0]
+        self.assertIn('"The work in hand"', tiles)
+        self.assertIn("prMarkClass(pr)", tiles)
+        self.assertIn("showPanel(n, now)", tiles)
         self.assertIn('id="monitorbar"', dock)
         self.assertIn('id="monitorwidget"', dock)
         self.assertLess(dock.index('id="monitorpanel"'),
