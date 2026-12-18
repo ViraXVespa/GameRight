@@ -695,7 +695,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 34691,
+    "bytes": 34694,
     "raises": [
       {
         "from": null,
@@ -821,6 +821,12 @@
         "from": 28530,
         "to": 34691,
         "reason": "the scenario census record (issue #945): docs/setup.md gains the census section \u2014 every posture's disposition with its evidence, the form the issue's deliverable takes in the setup doc's own home",
+        "issue": "#945"
+      },
+      {
+        "from": 34691,
+        "to": 34694,
+        "reason": "the census record's currency cure (issue #945): the Windows tail line now names both cures landed (#1093, #1092) where it named #1092 open \u2014 the wording change moves the file's size by its own length",
         "issue": "#945"
       }
     ]
@@ -1295,7 +1301,7 @@
   },
  {
     "component": "guides",
-    "bytes": 667209,
+    "bytes": 667212,
     "raises": [
       {
         "from": null,
@@ -1439,6 +1445,12 @@
         "from": 661048,
         "to": 667209,
         "reason": "the scenario census record (issue #945): docs/setup.md gains the census section \u2014 every posture's disposition with its evidence, the form the issue's deliverable takes in the setup doc's own home",
+        "issue": "#945"
+      },
+      {
+        "from": 667209,
+        "to": 667212,
+        "reason": "the census record's currency cure (issue #945): the Windows tail line now names both cures landed (#1093, #1092) where it named #1092 open \u2014 the wording change moves the file's size by its own length",
         "issue": "#945"
       }
     ]
