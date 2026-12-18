@@ -6493,7 +6493,7 @@
   },
  {
     "component": "core",
-    "bytes": 4573818,
+    "bytes": 4574973,
     "raises": [
       {
         "from": null,
@@ -6709,6 +6709,12 @@
         "from": 4509976,
         "to": 4573818,
         "reason": "Issue #998: the declared MCP provider build \u2014 seven new core modules (mcpdecl, mcpderive, mcpdeclfind, mcpdeclwrite, mcpclient, mcpproxy, mcpproviders) and their suites, the doc mcp-providers definition, the server's route-aware posture, and the registry's fold-in; the figure composed on the merged tree over #999's raise",
+        "issue": "#998"
+      },
+      {
+        "from": 4573818,
+        "to": 4574973,
+        "reason": "Issue #998 in-PR cure: discovery passes a spec-less stub toolset by (mcpdeclfind's anchor walk catches the unanchorable module) and its specimen joins test_mcpproviders \u2014 the board's prove-suite read named the crash the local suites could not reach",
         "issue": "#998"
       }
     ]

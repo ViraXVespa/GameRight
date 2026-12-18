@@ -214,5 +214,29 @@ class EnumerateTests(unittest.TestCase):
         self.assertIn("never enumerated", text)
 
 
+class UnanchorableToolsetDiscovery(unittest.TestCase):
+    """A spec-less stub standing in for a toolset module (the
+    shape a test suite's fake entry point takes) anchors to no
+    package directory: discovery passes it by instead of failing
+    the registry load over it."""
+
+    def test_a_specless_stub_module_is_passed_by(self):
+        import types
+
+        stub = types.ModuleType("fake_toolset")
+        stub.__spec__ = None
+        ep = SimpleNamespace(
+            module="fake_toolset.commands", name="fake", dist=None
+        )
+        with mock.patch.dict(sys.modules, {"fake_toolset": stub}):
+            with mock.patch(
+                "importlib.metadata.entry_points", return_value=[ep]
+            ):
+                sources = mcpdeclfind.declaration_sources()
+        self.assertEqual(
+            [owner for owner, _path in sources if owner == "fake"], []
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

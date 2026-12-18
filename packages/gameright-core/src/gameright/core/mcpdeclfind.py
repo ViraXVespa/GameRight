@@ -29,7 +29,11 @@ def _anchor_declaration(module: str) -> Path | None:
             candidate = files(package) / "data" / DECLARATION_NAME
             if candidate.is_file():
                 return Path(str(candidate))
-        except (ImportError, TypeError, ValueError):
+        except (AttributeError, ImportError, TypeError, ValueError):
+            # A module that cannot be anchored to a package
+            # directory — a spec-less stub standing in for a
+            # toolset, say — bundles no declaration; the walk
+            # passes it by rather than failing the registry.
             continue
     return None
 
