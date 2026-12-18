@@ -571,7 +571,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 111759,
+    "bytes": 115522,
     "raises": [
       {
         "from": 35011,
@@ -926,6 +926,12 @@
         "to": 111759,
         "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
         "issue": "#1047"
+      },
+      {
+        "from": 111759,
+        "to": 115522,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
       }
     ]
   },
@@ -1135,7 +1141,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 39702,
+    "bytes": 39915,
     "raises": [
       {
         "from": 31698,
@@ -1436,6 +1442,12 @@
         "to": 39702,
         "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
         "issue": "#1056"
+      },
+      {
+        "from": 39702,
+        "to": 39915,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
       }
     ]
   },
@@ -1831,7 +1843,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
-    "bytes": 40485,
+    "bytes": 44233,
     "raises": [
       {
         "from": 28601,
@@ -1850,6 +1862,12 @@
         "to": 40485,
         "reason": "Issue #837: the claims-sweep pair, re-derived on the tree merged with origin/main (PRs #909 and #913 landed during the build): the new statusclaimssweep module at family size, the sweep's wiring, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth",
         "issue": "#837"
+      },
+      {
+        "from": 40485,
+        "to": 44233,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
       }
     ]
   },
@@ -1896,6 +1914,18 @@
         "to": 27635,
         "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
         "issue": "#1046"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/src/gameright/core/statusflow.py",
+    "bytes": 18713,
+    "raises": [
+      {
+        "from": null,
+        "to": 18713,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
       }
     ]
   },
@@ -2031,7 +2061,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 145937,
+    "bytes": 149057,
     "raises": [
       {
         "from": 98532,
@@ -2158,6 +2188,12 @@
         "to": 145937,
         "reason": "status figures-check: the about-budget payment \u2014 contract budget constants, the statuspacket ledger paragraph, and the budget pins in the closure, scripture and cli tests",
         "issue": "#1046"
+      },
+      {
+        "from": 145937,
+        "to": 149057,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
       }
     ]
   },
@@ -2234,23 +2270,29 @@
   ]
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/statusreport.py",
-  "bytes": 22570,
-  "raises": [
-   {
-    "from": 22064,
-    "to": 22496,
-    "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
-    "issue": "#566"
-   },
-   {
-    "from": 22496,
-    "to": 22570,
-    "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
-    "issue": "#681"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/statusreport.py",
+    "bytes": 23177,
+    "raises": [
+      {
+        "from": 22064,
+        "to": 22496,
+        "reason": "Issue #566: the tool section's plumbing grows statuspacket/statusreport, and the six status suites' harnesses gain the PyPI-seam fixture so no test touches the network",
+        "issue": "#566"
+      },
+      {
+        "from": 22496,
+        "to": 22570,
+        "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
+        "issue": "#681"
+      },
+      {
+        "from": 22570,
+        "to": 23177,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/src/gameright/core/statusrows.py",
     "bytes": 25732
@@ -2865,7 +2907,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 15079,
+    "bytes": 15132,
     "raises": [
       {
         "from": 13633,
@@ -2920,6 +2962,12 @@
         "to": 15079,
         "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
         "issue": "#1047"
+      },
+      {
+        "from": 15079,
+        "to": 15132,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
       }
     ]
   },
@@ -2955,7 +3003,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14083,
+    "bytes": 14159,
     "raises": [
       {
         "from": 12127,
@@ -3154,6 +3202,12 @@
         "to": 14083,
         "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
         "issue": "#1047"
+      },
+      {
+        "from": 14083,
+        "to": 14159,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
       }
     ]
   },
@@ -3740,6 +3794,18 @@
         "to": 14786,
         "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
         "issue": "#1046"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_statusflow.py",
+    "bytes": 13325,
+    "raises": [
+      {
+        "from": null,
+        "to": 13325,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
       }
     ]
   },
@@ -6169,7 +6235,7 @@
   },
  {
     "component": "core",
-    "bytes": 4367151,
+    "bytes": 4410955,
     "raises": [
       {
         "from": null,
@@ -6338,6 +6404,12 @@
         "to": 4367151,
         "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
         "issue": "#1056"
+      },
+      {
+        "from": 4367151,
+        "to": 4410955,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
       }
     ]
   },
@@ -6469,7 +6541,7 @@
   },
  {
     "component": "look",
-    "bytes": 93473,
+    "bytes": 93572,
     "raises": [
       {
         "from": null,
@@ -6494,6 +6566,12 @@
         "to": 93473,
         "reason": "status figures-check: the about-budget payment \u2014 contract budget constants, the statuspacket ledger paragraph, and the budget pins in the closure, scripture and cli tests",
         "issue": "#1046"
+      },
+      {
+        "from": 93473,
+        "to": 93572,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
       }
     ]
   },

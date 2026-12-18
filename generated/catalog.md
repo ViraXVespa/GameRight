@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 173 commands · sha256: f08b71817b99094a0383315ec82c33035a67003e2ab9610e70db62abe6aa0746
+Producer: gameright 0.3.4 · registry: 175 commands · sha256: a03a2895fa97e824a3c3c0ba5c93d6d5b2da342f478e01064b8216d2b82f138b
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1555,6 +1555,17 @@ Arguments:
 - `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool and read source. An unconfigured name watches the default pool.
 - `--repo` (option, str, repeatable) — Watch this repo (owner/name) instead of the configured pool; repeatable.
 
+### `gameright status generate`
+
+The Status Update flow's second request (issue #961): compose the report from populate's staging file and the caller's notables file (JSON, per-repo separated) and write it as an editable file under status-flow/. Moves no watermark.
+
+Arguments:
+
+- `--root` (option, str) — The watching tree: holds the status-flow/ staging file populate wrote (default: the project tree the working directory is in).
+- `--requester` (option, str) — Who is asking (default: 'default'): names the staging file to compose from — staging-<requester>.json, populated for that same requester.
+- `--notables` (option, str) — The caller's notables file: JSON, {"repos": {"owner/name": ["<bullet>", ...]}} — the notable work per repo, written from the PR report files populate produced. Without it the report composes with no Notable Work sections.
+- `--out` (option, str) — Where the composed report is written (default: status-flow/report-<requester>.md in the watching tree).
+
 ### `gameright status issue-event`
 
 Handle one board event (GITHUB_EVENT_PATH / GITHUB_EVENT_NAME): an issue opened or edited, or a comment created, gets the sorter's per-issue pass; anything else is ignored, its reason named. Settings: .github/issue-sort.yml; acts through the GitHub API (GITHUB_TOKEN).
@@ -1644,6 +1655,19 @@ Arguments:
 - `--mode` (option, str) — Output mode for this run, overriding the profile's: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.
 - `--read` (option, str) — Roadmap read source for this run, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub, so a stale or missing local checkout cannot freeze the numbers.
 - `--dry-run` (flag) — Build the packet and print the summary, but write nothing: no packet file, no watermark movement.
+
+### `gameright status populate`
+
+The Status Update flow's first request (issue #961): perform the packet read, advance the watermarks to each repo's read finish, and write the staging file plus one PR report file per tracked repo under status-flow/.
+
+Arguments:
+
+- `--root` (option, str) — The watching tree: holds design/status.yaml, the watermark state, and the status-flow/ output (default: the project tree the working directory is in).
+- `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool, its deadlines, and its checkpoint path — and its own watermarks, so one agent's pull never consumes another's delta. An unconfigured name watches the default pool under its own watermarks.
+- `--repo` (option, str, repeatable) — Watch this repo (owner/name) instead of the configured pool; repeatable.
+- `--mode` (option, str) — Output mode for the generated packet, overriding the profile's: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.
+- `--read` (option, str) — Roadmap read source for the generated packet, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub.
+- `--dry-run` (flag) — Build the staging and print the summary, but write nothing: no flow files, no watermark movement.
 
 ### `gameright status pr-sweep`
 

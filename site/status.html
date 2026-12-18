@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.4 · registry: 173 commands · sha256: f08b71817b99094a0383315ec82c33035a67003e2ab9610e70db62abe6aa0746 -->
+<!-- producer: gameright 0.3.4 · registry: 175 commands · sha256: a03a2895fa97e824a3c3c0ba5c93d6d5b2da342f478e01064b8216d2b82f138b -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -215,6 +215,16 @@ RESULT INFO group=status</pre>
 <p class="label">Try it</p>
 <p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
 </article>
+<article class="card" id="cmd-status-generate" data-command="status generate">
+<h3><code>gameright status generate</code></h3>
+<p>The Status Update flow&#x27;s second request (issue #961): compose the report from populate&#x27;s staging file and the caller&#x27;s notables file (JSON, per-repo separated) and write it as an editable file under status-flow/. Moves no watermark.</p>
+<p class="label">What it produces</p>
+<p>The finished status report as an editable file under status-flow/, composed from populate&#x27;s staging file and the caller&#x27;s per-repo notables file under the composition rule — live state in the report, standing history as counts — ready for the caller to edit and return verbatim. No watermark moves.</p>
+<p class="label">Who it is for</p>
+<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
 <article class="card" id="cmd-status-issue-event" data-command="status issue-event">
 <h3><code>gameright status issue-event</code></h3>
 <p>Handle one board event (GITHUB_EVENT_PATH / GITHUB_EVENT_NAME): an issue opened or edited, or a comment created, gets the sorter&#x27;s per-issue pass; anything else is ignored, its reason named. Settings: .github/issue-sort.yml; acts through the GitHub API (GITHUB_TOKEN).</p>
@@ -296,6 +306,16 @@ ViraXVespa/WhatDwellsBelow: 0 new issue(s), 0 closed, 22 open; 0 PR(s) merged, 0
 packet written to /tmp/status-capture/status-packet.json; watermarks advanced for 3 of 3 repo(s).
 RESULT PASS requester=default repos=3 read=3 failed=0 mode=rolling packet=/tmp/status-capture/status-packet.json advanced=3</pre>
 <p class="who">Real output, captured from an actual run (see tools/showcase/README.md for how captures are made).</p>
+<p class="label">Who it is for</p>
+<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-status-populate" data-command="status populate">
+<h3><code>gameright status populate</code></h3>
+<p>The Status Update flow&#x27;s first request (issue #961): perform the packet read, advance the watermarks to each repo&#x27;s read finish, and write the staging file plus one PR report file per tracked repo under status-flow/.</p>
+<p class="label">What it produces</p>
+<p>The Status Update flow&#x27;s fixed window: a staging file under status-flow/ (the packet, the checkpoint&#x27;s Active Work entries, the roadmap memory the window opened from) and one PR report file per tracked repo naming the PRs merged inside the window — the watermarks advanced to each repo&#x27;s read finish, so the next window opens where this read&#x27;s coverage ended.</p>
 <p class="label">Who it is for</p>
 <p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
 <p class="label">Try it</p>
