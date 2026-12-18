@@ -3326,7 +3326,16 @@ def build_packet(
             # stamp is the probes' finish (issue #961): they
             # verified coverage up to that instant.
             section, issue_states = reused
-            finish_by_repo[repo] = _read_finish(now)
+            finish = _read_finish(now)
+            finish_by_repo[repo] = finish
+            if isinstance(section.get("window"), dict):
+                # The reused section's window is this run's
+                # (the reuse's own denomination), and its
+                # close is this run's finish — the watermark
+                # and the window must agree, or the span
+                # between them is covered by neither window
+                # and the tiling breaks on the reuse path.
+                section["window"]["until"] = _iso(finish)
             read_ok.append(repo)
             states_by_repo[repo] = issue_states
             reused_repos.append(repo)
