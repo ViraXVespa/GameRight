@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 184 commands · sha256: c87a1ee2a7663fc3500a21f390d7979e48c7df5f2c3b22c0551250ce4d8a70cb
+Producer: gameright 0.3.4 · registry: 185 commands · sha256: c0fe303bc04bcc13269af38f1417ae82f51f0e71d5f92ec3d61322cd01e49a4f
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1564,18 +1564,6 @@ Arguments:
 - `--record` (option, str, repeatable) — A disposition to record in the consumed set: HEADING — NOTE, the heading verbatim from the pool. Repeatable. With --run, the run is the consume act and no pending read prints.
 - `--run` (option, str) — The consume act's run label: the state file's new section heading (e.g. "2026-12-15 scrape (append trigger)"). Required with --record.
 
-### `gameright status gate-check`
-
-The dispatch-time consultation of the approval-gates registry (issue #1043): read the registry (--registry, the gates: path, or gates.md) fresh and judge one act, stated in denominated scope terms (--term, repeatable; --act names it for the record), against it. A standing gate whose Scope field's terms meet the act's blocks, named with its release condition; a gate whose coverage the terms cannot settle stands in the residue, named for a person's call (INFO, state=residue — neither blocked nor cleared); a released gate over the act's ground is named as a fact. An act stating no terms is refused, and an unread registry is unverified, never a clearance. The check releases nothing, edits nothing, and dispatches nothing. Reads only.
-
-Arguments:
-
-- `--root` (option, str) — The watching tree: holds design/status.yaml (default: the project tree the working directory is in). Unused when --registry names the registry directly.
-- `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its gates: path wins over the top-level one. Unused when --registry names the registry directly.
-- `--registry` (option, str) — The approval-gates registry to consult, named directly: overrides the configured gates: path and the gates.md default, and the config is not loaded at all.
-- `--act` (option, str) — The act about to be dispatched, named in one line for the record (its scope is stated by --term; this line denominates nothing).
-- `--term` (option, str, repeatable) — One denominated scope term of the act (repeatable): matched exactly — case-folded, whitespace squeezed — against each gate's Scope field terms. At least one term is required; an act stating no terms cannot be checked.
-
 ### `gameright status gates-check`
 
 Verify the Author's approval-gates registry: the registry (--registry, the gates: path, or gates.md) read fresh. Every entry must carry its held work, its gate and a state; a RELEASED gate must cite its releasing event. An unread registry is unverified. Reads only.
@@ -2045,6 +2033,15 @@ Describe the sweep phase group and list its commands.
 
 Arguments: none.
 
+### `gameright sweep read-back`
+
+Verify one published surface against the intended text (issue #1044): fetch the surface (--surface FILE or URL — a repo file, a wiki page, a store page) and diff it line by line against the intended text (--intended FILE, the staging copy the edit was made from). The comparison is literal — universal newlines, whitespace significant, a trailing final newline not itself a line. An exact read-back is a PASS; every differing line is reported with its number and both readings, every line standing in one text with no counterpart in the other is named, and the run is a FAIL: a landing is not verified until its surface reads back as intended. A surface that cannot be fetched is named in the report and the run fails unverified. Read-only — nothing is edited or written; an intended text that cannot be read or stands empty is refused in plain words before any fetch.
+
+Arguments:
+
+- `--surface` (option, str) — The published surface to verify: a file path, or an http(s) URL.
+- `--intended` (option, str) — The intended text: the staging copy the edit was made from.
+
 ### `gameright sweep retire-act`
 
 Act on the retirement verifier's verdicts (issue #1048): for each named directory, gather the same evidence set and render the same disposition as retire-verify, then hand the verdict — never a bare path — to the actuator. A directory the conjunction passes (safe-to-remove) is removed RECOVERABLY into the trash store (--trash-root, else $GAMERIGHT_TRASH_ROOT, else the house store the standard trash tooling reads): one entry per act with a recorded trash id and an expiry (--expiry-days, default 30), restorable whole by retire-restore until the expiry. Anything else stands, held with its reason. Every act and every hold appends an audit record (what, which evidence, which id) to the store's retire-audit.jsonl. Nothing is ever permanently deleted; expiry ends restorability, not the entry. A run that completes is a PASS however the verdicts fall.
@@ -2079,6 +2076,15 @@ Arguments:
 - `--no-fetch` (flag) — Judge against the refs as they stand; fetch nothing.
 - `--consumer-root` (option, str) — Directories whose files are consumer surfaces, comma-separated: config files naming a candidate's path, or records naming it, count as consumer references against it.
 - `--process-table` (option, str) — A process table file (pid<TAB>cwd<TAB>command line, one row per process) to judge live-process references from, for platforms with no readable process table.
+
+### `gameright sweep stale`
+
+Sweep named surfaces for retired terms (issue #1044): the retired-terms list (--terms FILE — one term per line, verbatim; blank lines declare nothing and a term listed twice is one term; matching is literal and case-sensitive, the list carrying its variants explicitly, in the pattern corpus's discipline) against every named surface (--surface FILE or URL, repeatable — repo files, wiki pages, fetched public pages). Every standing occurrence is reported with its surface and line; a clean set is a PASS, any standing occurrence a FAIL. A surface that cannot be fetched is named in the report, the rest complete, and the run fails — an unchecked surface stands unverified. An empty terms list, or no surface named, refuses the run in plain words before any fetch. Read-only: the sweep reports, and fixing a surface is the caller's act on the report.
+
+Arguments:
+
+- `--terms` (option, str) — The retired-terms list: one term per line, verbatim.
+- `--surface` (option, str, repeatable) — A surface to sweep: a file path, or an http(s) URL. Repeatable.
 
 ### `gameright sweep surface`
 
