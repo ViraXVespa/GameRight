@@ -509,7 +509,7 @@ def render_site(
 # renders current state only — never the stream. The tree build
 # (2026-12-17, the Author's denomination on #951) then replaced
 # the card view with the tree the reference she sent denominates:
-# Main Chat at the root, desks as coloured squares under it,
+# The Orchestrator at the root, desks as coloured squares under it,
 # workers as triangles in shades of their desk's colour, laid
 # out by the parentage the journal carries — no parent beyond
 # the desk is carried, so three levels is the honest depth.
@@ -527,7 +527,7 @@ def render_site(
 # lines name the work — repo, number, short title. The verifier
 # stands in the legend with no node under it: the journal
 # carries no verification movement to denominate one. Depth
-# levels Main Chat / +Desks / +Workers govern how much of the
+# levels Orchestrator / +Desks / +Workers govern how much of the
 # tree stands. The working state animates (her direction,
 # 2026-12-17, superseding the earlier animations-off note for
 # this surface): a worker in hand breathes for the whole time
@@ -732,7 +732,7 @@ SIGNALING_BODY = """\
 <p class="titleline">Who&rsquo;s doing what, right now.</p>
 <div class="controlbar">
 <div class="depthbar" role="group" aria-label="Depth">
-<button type="button" data-depth="1">Main Chat</button>
+<button type="button" data-depth="1">Orchestrator</button>
 <button type="button" data-depth="2">+ Desks</button>
 <button type="button" data-depth="3" class="on">+ Workers</button>
 </div>
@@ -764,7 +764,7 @@ journal yet.</p>
 </main>
 <div class="stripdock">
 <div class="legend" aria-label="Legend">
-<span><span class="sw root"></span>Main Chat</span>
+<span><span class="sw root"></span>Orchestrator</span>
 <span><span class="sw desk"></span>Desk</span>
 <span><span class="sw wrkr"></span>Worker</span>
 </div>
@@ -872,7 +872,7 @@ function tsMs(v) {
 // takes a spare hue by hash, so a new desk appears coloured, not
 // broken. Workers wear shades of their desk's colour.
 const DESK_TABLE = [
-  [/main/i, "Main Chat", 45, 72, 46, "circle"],
+  [/orchestrator|main/i, "Orchestrator", 45, 72, 46, "circle"],
   [/depthdriver|\\bhq\\b/i, "DepthDriver HQ", 18, 82, 46, "square"],
   [/gameright/i, "GameRight desk", 152, 52, 40, "square"],
   [/whatdwellsbelow|wdb/i, "WhatDwellsBelow hub", 252, 45, 62, "square"],
@@ -1559,7 +1559,9 @@ function render(feed) {
 
 // ------------------------------------------------------------------
 // The tree (#951). Parentage as denominated: the root is the
-// orchestrator desk (Main Chat); desks hang under it; a desk's
+// Orchestrator (the role, not a product name — the Author's
+// ruling, 2026-12-17: "That should be Orchestrator or something
+// not Muse specific."); desks hang under it; a desk's
 // workers hang under the desk. No event carries a parent beyond
 // the desk, so three levels is the honest depth. A worker node
 // stands only while its work is in hand (the open set); a
@@ -1596,7 +1598,7 @@ function svgEl(tag, attrs) {
 }
 function mainDeskOf(desks) {
   for (const d of desks.values()) {
-    if (d.style.label === "Main Chat") return d;
+    if (d.style.label === "Orchestrator") return d;
   }
   return null;
 }
@@ -1646,7 +1648,7 @@ function buildTree(folded, deskItems, settlingKeys) {
   const { desks } = folded;
   const byId = new Map();
   const mainDesk = mainDeskOf(desks);
-  const root = { id: "root", kind: "root", label: "Main Chat",
+  const root = { id: "root", kind: "root", label: "Orchestrator",
     desk: mainDesk,
     deskItems: mainDesk ? (deskItems.get(mainDesk.name) || []) : [],
     children: [] };
@@ -1909,7 +1911,7 @@ function renderTree(folded, deskItems, events, now) {
   const { width, height } = layoutTree(root, treeWidth);
   const svg = svgEl("svg", { viewBox: "0 0 " + width + " " + height,
     role: "img",
-    "aria-label": "The house as a tree: Main Chat, its desks, and their workers" });
+    "aria-label": "The house as a tree: the Orchestrator, its desks, and their workers" });
   (function edges(n) {
     for (const c of n.children) {
       svg.appendChild(svgEl("path", { "class": "tedge",
@@ -1972,7 +1974,7 @@ function pulseNewEvents(events, byId) {
     if (e.worker && desk) {
       target = byId.get("worker:" + desk + "|" + e.worker) || null;
     }
-    if (!target && desk && desk !== "Main Chat") {
+    if (!target && desk && desk !== "Orchestrator") {
       target = byId.get("desk:" + desk) || null;
     }
     if (!target) continue;
