@@ -58,19 +58,30 @@ def _fetch(url: str) -> bytes:
     """One GET through the standard library, which
     honours the host's proxy configuration. A proxied
     read can drop mid-body (the feed is ten megabytes
-    through a funnel); the GET is idempotent, so a
-    dropped read is retried whole, three attempts in
-    all, before the failure is the caller's."""
+    through a funnel, and a drop can land kilobytes
+    short of whole); a dropped read resumes from the
+    bytes already held, by range, six attempts in all,
+    before the failure is the caller's."""
+    import http.client
+
+    held = b""
     last: Exception | None = None
-    for _ in range(3):
+    for _ in range(6):
         try:
-            req = urllib.request.Request(
-                url, headers={
-                    "User-Agent":
-                    "gameright-signal capture-review"})
+            headers = {"User-Agent":
+                       "gameright-signal capture-review"}
+            if held:
+                headers["Range"] = f"bytes={len(held)}-"
+            req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(
                     req, timeout=90) as resp:
-                return resp.read()
+                body = resp.read()
+            if held and resp.status == 200:
+                held = b""  # the range went unhonoured
+            return held + body
+        except http.client.IncompleteRead as exc:
+            held += exc.partial or b""
+            last = exc
         except Exception as exc:  # a dropped read retries
             last = exc
     raise last if last is not None else RuntimeError(
