@@ -881,7 +881,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 31128,
+    "bytes": 32751,
     "raises": [
       {
         "from": null,
@@ -936,6 +936,12 @@
         "to": 31128,
         "reason": "The page batch's denominations in docs/signal.md: the bottom panel's re-derived form and the triggers view's reserved place (#1173) under #1167, and the stacking law's denomination (#1177) \u2014 one growth, banked once over the merged tree",
         "issue": "#1167"
+      },
+      {
+        "from": 31128,
+        "to": 32751,
+        "reason": "docs/signal.md gains the triage-flag emission denomination (issue #1183); the guides component total moves with it",
+        "issue": "#1183"
       }
     ]
   },
@@ -1457,7 +1463,7 @@
   },
  {
     "component": "guides",
-    "bytes": 719956,
+    "bytes": 721579,
     "raises": [
       {
         "from": null,
@@ -1752,6 +1758,12 @@
         "to": 719956,
         "reason": "The page batch's denominations in docs/signal.md: the bottom panel's re-derived form and the triggers view's reserved place (#1173) under #1167, and the stacking law's denomination (#1177) \u2014 one growth, banked once over the merged tree",
         "issue": "#1167"
+      },
+      {
+        "from": 719956,
+        "to": 721579,
+        "reason": "docs/signal.md gains the triage-flag emission denomination (issue #1183); the guides component total moves with it",
+        "issue": "#1183"
       }
     ]
   },
