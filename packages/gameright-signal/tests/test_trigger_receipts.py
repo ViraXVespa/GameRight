@@ -1,0 +1,164 @@
+"""The webhook intake's own firings (GR #1173, the triggers
+census): a delivery the intake refuses — a signature that does
+not verify, a payload that does not parse — and a delivery
+that maps to no event leave a ``trigger.fired`` receipt in the
+journal, so a refusal is a visible state and not a silence. A
+delivered delivery's payload events are its firing's evidence
+and earn no receipt. Refused receipts latch per reason for an
+hour: an unverified caller can flood the endpoint, but it
+cannot flood the journal — the flood reads as one standing
+refusal, and the count of suppressed refusals rides the next
+receipt's detail.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import sys
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from gameright.signal.journal import SqliteJournal  # noqa: E402
+from gameright.signal.publish import make_handler  # noqa: E402
+from gameright.signal.tokens import TokenStore  # noqa: E402
+
+SECRET = "hook-secret"
+REPO = "ViraXVespa/GameRight"
+
+
+def sign(body: bytes) -> str:
+    return "sha256=" + hmac.new(
+        SECRET.encode("utf-8"), body, hashlib.sha256).hexdigest()
+
+
+def issue_opened_body() -> bytes:
+    return json.dumps({
+        "action": "opened",
+        "repository": {"full_name": REPO},
+        "issue": {"number": 5, "title": "a thing",
+                  "created_at": "2026-12-18T10:00:00Z",
+                  "updated_at": "2026-12-18T10:00:00Z",
+                  "labels": [], "assignees": []},
+    }).encode("utf-8")
+
+
+class WebhookReceiptTests(unittest.TestCase):
+    def setUp(self):
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self.tmp_path = Path(self._tmpdir.name)
+        self.journal = SqliteJournal(self.tmp_path / "journal.db")
+        tokens = TokenStore(self.tmp_path / "tokens.json")
+        tokens.issue("reader")
+        self.server = ThreadingHTTPServer(
+            ("127.0.0.1", 0), make_handler(self.journal, tokens, SECRET)
+        )
+        self.port = self.server.server_address[1]
+        threading.Thread(target=self.server.serve_forever,
+                         daemon=True).start()
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.journal.close()
+        self._tmpdir.cleanup()
+
+    def post(self, body: bytes, signature: str | None,
+             event: str = "issues", delivery: str = ""):
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/webhooks/github",
+            data=body, method="POST")
+        if signature is not None:
+            request.add_header("X-Hub-Signature-256", signature)
+        request.add_header("X-GitHub-Event", event)
+        if delivery:
+            request.add_header("X-GitHub-Delivery", delivery)
+        try:
+            with urllib.request.urlopen(request, timeout=10) as response:
+                return response.status, json.loads(response.read())
+        except urllib.error.HTTPError as err:
+            return err.code, json.loads(err.read())
+
+    def events(self):
+        read = self.journal.read(from_seq=1)
+        return [ev for _, ev in read.events]
+
+    def receipts(self):
+        return [ev for ev in self.events()
+                if ev.type == "trigger.fired"]
+
+    def test_a_delivered_delivery_earns_no_receipt(self):
+        status, _ = self.post(issue_opened_body(),
+                              sign(issue_opened_body()))
+        self.assertEqual(status, 200)
+        self.assertEqual([ev.type for ev in self.events()],
+                         ["issue.opened"])
+        self.assertEqual(self.receipts(), [])
+
+    def test_a_bad_signature_is_refused_and_journaled(self):
+        status, _ = self.post(issue_opened_body(), "sha256=deadbeef")
+        self.assertEqual(status, 401)
+        receipts = self.receipts()
+        self.assertEqual(len(receipts), 1)
+        receipt = receipts[0]
+        self.assertEqual(receipt.provenance, "reported")
+        self.assertEqual(receipt.ingress, "github-webhook")
+        self.assertEqual(receipt.refs["trigger"], "webhook")
+        self.assertEqual(receipt.refs["outcome"], "refused")
+        # An unverified delivery carries no trusted repo.
+        self.assertEqual(receipt.repo, "")
+
+    def test_refusals_latch_inside_the_hour(self):
+        for _ in range(3):
+            status, _ = self.post(issue_opened_body(), "sha256=deadbeef")
+            self.assertEqual(status, 401)
+        self.assertEqual(len(self.receipts()), 1,
+                         "a flood of refusals reads as one standing "
+                         "refusal in the journal, not a flood")
+
+    def test_an_unparseable_payload_is_refused_and_journaled(self):
+        body = b"{not json"
+        status, _ = self.post(body, sign(body))
+        self.assertEqual(status, 400)
+        receipts = self.receipts()
+        self.assertEqual(len(receipts), 1)
+        self.assertEqual(receipts[0].refs["outcome"], "refused")
+        self.assertIn("did not parse", receipts[0].refs["detail"])
+
+    def test_a_delivery_carrying_no_event_leaves_its_trace(self):
+        body = json.dumps({
+            "action": "edited",
+            "repository": {"full_name": REPO},
+            "issue": {"number": 5, "title": "a thing",
+                      "labels": [], "assignees": []},
+        }).encode("utf-8")
+        status, payload = self.post(body, sign(body),
+                                    delivery="delivery-1")
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["appended"], 0)
+        receipts = self.receipts()
+        self.assertEqual(len(receipts), 1)
+        self.assertEqual(receipts[0].refs["outcome"], "quiet")
+        self.assertEqual(receipts[0].repo, REPO)
+
+    def test_the_same_quiet_delivery_redelivered_dedupes(self):
+        body = json.dumps({
+            "action": "edited",
+            "repository": {"full_name": REPO},
+            "issue": {"number": 5, "title": "a thing",
+                      "labels": [], "assignees": []},
+        }).encode("utf-8")
+        self.post(body, sign(body), delivery="delivery-1")
+        self.post(body, sign(body), delivery="delivery-1")
+        self.assertEqual(len(self.receipts()), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

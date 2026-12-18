@@ -173,9 +173,13 @@ an export. These tests pin the promises the page now makes:
   (no Monitors button stands anywhere), opening the
   panel that carries their bordered monitors, their
   charts, and the movement figures housed under them;
-  the triggers view's place stands last among the
-  panel's sections (§6.6), carried unbuilt for #1173's
-  own act, no placeholder on the page for it. Every
+  the triggers view stands last among the
+  panel's sections (§6.6; #1173): every named trigger
+  in the chain with its last firing, its cadence, and
+  its state, folded from the journal's `trigger.fired`
+  events and the payload evidence the census names —
+  a trigger with no firing reads as never fired, not
+  as absent. Every
   control stands under the form rule: a button names
   its act, state shows in the control's own form, and
   settings live in the settings surface — the animations
@@ -427,10 +431,10 @@ class SignalingPageTests(unittest.TestCase):
         # counters stand housed. The movement figures stand
         # housed in the panel under the monitors (#1165's
         # housing, carried into the derivation), and the
-        # triggers view's place stands last among the
-        # panel's sections (§6.6) — a render hook carrying
-        # no placeholder until #1173's own build fills it.
-        # The empty state stands as ever.
+        # triggers view stands last among the panel's
+        # sections (§6.6; #1173 filled the place its
+        # predecessor carried as a render hook). The empty
+        # state stands as ever.
         page = self._page()
         dock = page.split('<div class="stripdock">', 1)[1].split(
             "<script>", 1)[0]
@@ -1420,6 +1424,69 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn('directed ? "The Author"', page)
         self.assertIn(".traveler.direction { border-left-color: var(--live); }",
                       page)
+
+    def test_the_triggers_view_stands_on_the_census(self):
+        # The triggers view (§6.6; #1173): the census table
+        # stands in the page in census order — every named
+        # trigger in the chain, the three webhook rows
+        # first — and the fold reads the journal's
+        # `trigger.fired` events (the type normalized:
+        # "trigger fired") beside the payload evidence the
+        # census names. The census itself stands in
+        # docs/signal.md and on #1173's face.
+        page = self._page()
+        self.assertIn("const TRIGGERS = [", page)
+        keys = ["webhook", "queue-poller", "runtime-poller",
+                "script-reader", "safety-pass",
+                "activity-poller", "staffing-runner",
+                "staffing-listener", "emit-route",
+                "board-reconciler", "warden", "boot-recovery",
+                "router-timers", "postgres-notify",
+                "router-listen"]
+        positions = []
+        for key in keys:
+            needle = f'key: "{key}"'
+            self.assertIn(needle, page)
+            positions.append(page.index(needle))
+        self.assertEqual(positions, sorted(positions),
+                         "the census table stands in census order")
+        for repo in ("GameRight", "DepthDriver",
+                     "WhatDwellsBelow"):
+            self.assertIn(f'repo: "{repo}"', page)
+            self.assertIn(f"GitHub webhook — {repo}", page)
+        self.assertIn('normType(e.type) === "trigger fired"', page)
+        self.assertIn('e.ingress === "github-webhook"', page)
+        self.assertIn('e.provenance === "reported"', page)
+        self.assertIn("function triggerFiring(", page)
+        self.assertIn("function triggerSection(", page)
+
+    def test_the_triggers_view_states_are_three_visible_states(self):
+        # A firing, a silence, and a failure are three
+        # different visible states (§6.6): a cyclic row
+        # stands, goes stale past its trace span, and a
+        # refused or failed outcome stands as the row's
+        # state until a later firing clears it; a trigger
+        # with no firing yet reads as never fired, not as
+        # absent. The view authors nothing — it folds the
+        # feed as served into the slot, last among the
+        # panel's sections.
+        page = self._page()
+        self.assertIn('state = "never fired"', page)
+        self.assertIn('"no firing recorded"', page)
+        self.assertIn('state = "stale"', page)
+        self.assertIn('state = "standing"', page)
+        self.assertIn('f.outcome === "refused"', page)
+        self.assertIn('f.outcome === "failed"', page)
+        self.assertIn("row.staleAfter * 1000", page)
+        self.assertIn('"last firing " + ago(f.at, now)', page)
+        self.assertIn('el("div", "trigtitle", "Triggers")', page)
+        self.assertIn(".triggers { display: grid;", page)
+        self.assertIn(".tstate.refused, .tstate.failed", page)
+        # The slot is filled by the render, never emptied
+        # into a placeholder: the stub form stands nowhere.
+        self.assertNotIn(
+            'getElementById("triggerslot").replaceChildren();\n}',
+            page)
 
 
 if __name__ == "__main__":

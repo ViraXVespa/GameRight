@@ -6879,7 +6879,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 14616,
+    "bytes": 22335,
     "raises": [
       {
         "from": null,
@@ -6916,6 +6916,12 @@
         "to": 14644,
         "reason": "The door supply (issue #1157): the door field across the signal envelope, worker record, emit wrapper, runtime adapter, publish serve form and definitions, with its specimens.",
         "issue": "#1157"
+      },
+      {
+        "from": 14616,
+        "to": 22335,
+        "reason": "the triggers view's supply: the webhook intake's own receipts in publish.py and their specimens (GR #1173)",
+        "issue": "#1173"
       }
     ]
   },
@@ -7191,7 +7197,7 @@
   },
  {
     "path": "packages/gameright-signal/tests/test_setup_publish.py",
-    "bytes": 10842,
+    "bytes": 11568,
     "raises": [
       {
         "from": null,
@@ -7204,6 +7210,12 @@
         "to": 10842,
         "reason": "The naming cure lands on main (GR #957, the sweep on GR #951): the flag-receiver witness's event ref follows the rename (principal_flag for author_flag) \u2014 the cure's own conforming line in the endpoint's test file.",
         "issue": "#957"
+      },
+      {
+        "from": 10842,
+        "to": 11568,
+        "reason": "the endpoint specimen's cure: test_setup_publish.py carries the refusal's receipt in its assertions (GR #1173)",
+        "issue": "#1173"
       }
     ]
   },
@@ -7839,7 +7851,7 @@
   },
  {
     "component": "signal",
-    "bytes": 700587,
+    "bytes": 715391,
     "raises": [
       {
         "from": null,
@@ -7948,6 +7960,18 @@
         "to": 700587,
         "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
         "issue": "#1181"
+      },
+      {
+        "from": 700587,
+        "to": 714665,
+        "reason": "the triggers view's supply: the webhook intake's own receipts in publish.py and their specimens (GR #1173)",
+        "issue": "#1173"
+      },
+      {
+        "from": 714665,
+        "to": 715391,
+        "reason": "the endpoint specimen's cure: test_setup_publish.py carries the refusal's receipt in its assertions (GR #1173)",
+        "issue": "#1173"
       }
     ]
   }
