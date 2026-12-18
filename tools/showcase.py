@@ -507,8 +507,8 @@ def render_site(
 # point, so #962 rebuilt the rendering around the fold: the
 # journal folds per item, per worker, per desk, and the page
 # renders current state only — never the stream. The tree build
-# (2026-12-17, the Author's denomination on #951) then replaced
-# the card view with the tree the reference she sent denominates:
+# (2026-12-17, the Author's stated direction on #951) then replaced
+# the card view with the tree the reference she sent specifies:
 # The Orchestrator at the root, desks as coloured squares under it,
 # workers as triangles in shades of their desk's colour, laid
 # out by the parentage the journal carries — no parent beyond
@@ -530,8 +530,8 @@ def render_site(
 # unacceptable."): a fit transform scales the tree whole into
 # the tree's area at once, so the tree never scrolls in
 # either direction; past the fit's legibility floor the
-# tree's prose-like detail thins in a denominated order
-# (layoutTree's denomination) rather than the tree ever
+# tree's prose-like detail thins in a stated order
+# (layoutTree's stated order) rather than the tree ever
 # scrolling or a place ever moving. A worker
 # stands only while its work is in hand, its state from its
 # own lifecycle alone; a desk stands only while it has work
@@ -541,7 +541,7 @@ def render_site(
 # repo, number, short title. The verifier stands removed
 # from the legend until verification movement earns its slot
 # back: the journal carries no verification movement to
-# denominate one. Depth levels Orchestrator / +Desks /
+# name one from. Depth levels Orchestrator / +Desks /
 # +Workers govern how much of the tree stands. The working
 # state animates (her direction, 2026-12-17, superseding the
 # earlier animations-off note for this surface): a worker in
@@ -567,7 +567,7 @@ def render_site(
 # or a worker-start event in the journal), and anything else reads
 # "elapsed unknown" rather than a fabricated number.
 #
-# Viewer lines (issue #951, the Author's denomination and her
+# Viewer lines (issue #951, the Author's direction and her
 # rendering term, 2026-12-17): an item may carry a line of at
 # most 15 words in plain language for an outside viewer —
 # authored by the worker doing the work on its own emission, or
@@ -577,12 +577,12 @@ def render_site(
 # inline on the item's standing line, visible at first paint —
 # "the idea is that it's something people can watch" — never
 # only behind a tap. The in-hand line itself keeps its own
-# denomination (repo, number, short title — nothing else); the
+# stated form (repo, number, short title — nothing else); the
 # viewer line stands as its own sentence beside it.
 
 # The §3.6 envelope the journal's endpoint serves and the page
 # folds. The generator no longer reads a journal — the tuple
-# stands here as the contract's denomination in the codebase,
+# stands here as the contract's stated form in the codebase,
 # and the demo's tests pin the page's feed shape against it.
 # `line` is the envelope's own field (the authored viewer line);
 # `line_source` is the derivation's, served beside the envelope
@@ -827,7 +827,7 @@ journal yet.</p>
 <!--D3-HIERARCHY-->
 <script>
 "use strict";
-// The fold is the demo's denomination of the signal catalogue
+// The fold is the demo's stated form of the signal catalogue
 // (plan §5) over the §3.6 envelope: the journal folds per item,
 // per worker, per desk, and the page renders the fold — never the
 // stream. Type strings arrive in either spelling the house uses
@@ -851,7 +851,7 @@ const TERMINAL = new Set(["pr merged", "pr closed", "worker finished",
   "job finished", "job failed", "issue closed"]);
 // Comment-class events are traffic, not state (#951 D2): they
 // move no item into hand, hold none there, and form no line.
-// An item's standing state is denominated by its latest
+// An item's standing state is stated by its latest
 // work-state event — everything that is not a comment.
 const COMMENTS = new Set(["comment created", "author commented",
   "principal commented"]);
@@ -882,7 +882,7 @@ const OWNER = "ViraXVespa";
 // serving endpoint at view time — never an export. The endpoint
 // URL is the §13 settlement's to name (the read contract stands
 // on #952's face); this constant is the one line that changes
-// when the settlement lands. Empty means not denominated yet,
+// when the settlement lands. Empty means not named yet,
 // and the page renders that state honestly rather than falling
 // back to a lagging feed.
 const JOURNAL_URL = "https://vincentv-laptop.tail34b98c.ts.net/feed";
@@ -917,7 +917,7 @@ function tsMs(v) {
   return Number.isNaN(ms) ? 0 : ms;
 }
 
-// Desk colours: the house's desks, denominated. Similar colours
+// Desk colours: the house's desks, named. Similar colours
 // are separated around the wheel; a desk the table does not know
 // takes a spare hue by hash, so a new desk appears coloured, not
 // broken. Workers wear shades of their desk's colour.
@@ -991,9 +991,9 @@ function el(tag, cls, text) {
   return node;
 }
 // Which desk owns which repo's work, in the envelope's desk
-// denominations — the same names the desks' own emissions and
+// names — the same names the desks' own emissions and
 // the queue's stamps carry in sub_contact. GitHub movement
-// names a repo, not a desk; this table is the denomination
+// names a repo, not a desk; this table is the naming
 // that resolves it (#951: the third movement kind).
 const REPO_DESKS = {
   "DepthDriver": "DepthDriver HQ",
@@ -1008,7 +1008,7 @@ function repoDesk(repo) {
   return REPO_DESKS[shortRepo(repo)] || null;
 }
 // The desk an event's movement belongs to, or null where
-// nothing denominates one: the event's own sub_contact first,
+// nothing names one: the event's own sub_contact first,
 // then the repo its refs or its repo field names. A worker's
 // name is never a desk — a seat the movement cannot place
 // stands unattributed, not promoted into a desk of its own.
@@ -1198,7 +1198,7 @@ function fold(events) {
         else if (pn === "pr closed") item.prState = "closed";
       }
       // The item's viewer line (#951): the newest movement that
-      // carries one denominates it, with that movement's
+      // carries one states it, with that movement's
       // provenance — an authored line from the worker's own
       // emission, or the derivation's extraction. Events arrive
       // in the order they happened, so a later lined movement
@@ -1218,8 +1218,8 @@ function fold(events) {
         item.worker = e.worker;
       }
       // A held item's desk follows its holder: an event that
-      // carries a worker denominates the desk with it, and
-      // workerless movement (a comment on the issue) denominates
+      // carries a worker names the desk with it, and
+      // workerless movement (a comment on the issue) names
       // only an item nobody holds — it does not re-home the
       // worker standing on it.
       if (desk && (e.worker || !item.worker)) item.desk = desk;
@@ -1380,7 +1380,7 @@ function shortTitle(s) {
 }
 
 // A worker's current item is the one its open lifecycle
-// denominates — the item of its unmatched started, or its open
+// names — the item of its unmatched started, or its open
 // queue job. Nothing else attaches: traffic on an item's refs
 // is not the worker's movement (#951 D1, the board-notification
 // revival).
@@ -1394,7 +1394,7 @@ function workerState(w) {
   // A queue worker's state is its job's own lifecycle; a
   // desk-emitted worker's state is "working" while its started
   // stands unmatched. An item's later traffic — comments above
-  // all — denominates neither (#951 D1).
+  // all — states neither (#951 D1).
   if (cur && cur.kind === "job") {
     const cls = stateClass(cur) || "move";
     return { cls: cls === "terminal" ? "move" : cls,
@@ -1425,7 +1425,7 @@ function workerStart(w) {
 }
 
 // The issue reference a worker's own record carries (#951):
-// the item its open lifecycle denominates, else the newest
+// the item its open lifecycle names, else the newest
 // reference its own movements carry — a desk-emitted lifecycle
 // names its issue in refs, and that is the record's own word
 // for the work. Nothing is mined from summaries to make one,
@@ -1452,7 +1452,7 @@ function workerRef(w) {
 // because the desk's colour already carries which repo. A
 // worker whose record carries no reference returns "" here
 // and keeps the face's plain fallback for its tag (the
-// face cure's denomination: its own label, else the work's
+// face cure's stated form: its own label, else the work's
 // title, else the plain word) — the tag never invents a
 // number the record does not carry.
 function workerTag(w) {
@@ -1460,7 +1460,7 @@ function workerTag(w) {
   return m ? "#" + m[1] : "";
 }
 
-// A worker's face, denominated in human terms (#951): the
+// A worker's face, stated in human terms (#951): the
 // desk, the work label, the viewer line, and the current
 // activity. The name is the worker's own label where its
 // started movement carries one; else the title of the work in
@@ -1523,7 +1523,7 @@ function setDepth(n, scroll) {
 // heading). A line the journal's derivation extracted stands
 // in that section only if it is plain: no git sha standing as
 // a word, no bare issue number at its head, and none of the
-// house's machinery terms — the stated list below, denominated
+// house's machinery terms — the stated list below, drawn
 // from the specimen lines the finding carried (the feeder and
 // its staging, the chain's bookkeeping, the full-discover
 // batches, the claims cap, the successor record, the byte-
@@ -1584,7 +1584,7 @@ function render(feed) {
   const folded = fold(events);
   const { items, desks } = folded;
   lastItems = items;
-  // Counters — the monitors. The workers count denominates
+  // Counters — the monitors. The workers count names
   // seats with work in hand — the open set — because they are
   // the only workers on the page: a finished worker dissolved
   // into the work it did and stands nowhere here (#951, as
@@ -1650,7 +1650,7 @@ function render(feed) {
     })];
   // Viewers — the feed's own count of pollers inside the last
   // minute (the envelope's viewers field, #951). Rendered only
-  // when the endpoint denominates it: a page reading an older
+  // when the endpoint states it: a page reading an older
   // envelope shows no fabricated audience.
   if (typeof feed.viewers === "number") {
     stripRow.push(widget("Viewers", feed.viewers, "#e88bb0"));
@@ -1750,7 +1750,7 @@ function render(feed) {
 }
 
 // ------------------------------------------------------------------
-// The tree (#951). Parentage as denominated: the root is the
+// The tree (#951). Parentage as stated: the root is the
 // Orchestrator (the role, not a product name — the Author's
 // ruling, 2026-12-17: "That should be Orchestrator or something
 // not Muse specific."); desks hang under it; a desk's
@@ -1841,7 +1841,7 @@ function startThenId(a, b) {
   return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
 }
 // A desk's open-work accounting: its open workers' states plus
-// its own unheld items' standing states — comments denominate
+// its own unheld items' standing states — comments state
 // neither (#951 D1/D2).
 function deskOpenState(d, ownItems) {
   let mv = 0, wt = 0, bk = 0;
@@ -1877,7 +1877,7 @@ function itemOpen(item) {
 // it — the workers' rule (a finished worker dissolves into
 // the work it did), extended to the desks themselves. The
 // repo-to-desk attribution is not in question: repos and
-// desks are separated by denomination (REPO_DESKS, the desk
+// desks are separated by the naming table (REPO_DESKS, the desk
 // table) and that stands; only the presence rule changes.
 function deskStands(d, ownItems) {
   if (d.workers.some(w => w.open)) return true;
@@ -2230,7 +2230,7 @@ function layoutTree(root) {
     })(laid);
   })();
   // The pitch walk: each node's y is its parent's plus the
-  // drop the pair denominates. Links are collected along the
+  // drop the pair states. Links are collected along the
   // chain in the same walk — each standing node links from
   // its nearest standing ancestor, a placeholder never a
   // link's end, so the column's line runs unbroken from its
@@ -2271,7 +2271,7 @@ function layoutTree(root) {
 }
 // The drop between a node and the next in its chain, by the
 // pair's kinds: what stands between the two places — a
-// desk's name and face lines, a wrapped label — denominates
+// desk's name and face lines, a wrapped label — sets
 // the room, and a plain worker's pitch is the tightest.
 function chainDrop(p, c) {
   if (p.kind === "root") return ROOT_DROP;
@@ -2333,12 +2333,12 @@ function bottomExt(n) {
 // strip), measured from the page's own elements, floored at
 // FIT_AREA_MIN — below the floor the area does not grow into
 // a scroll; the tree shrinks further instead. That is the
-// trade the fit denominates, and its legibility floor is
+// trade the fit states, and its legibility floor is
 // FIT_FLOOR: the scale at which the smallest standing marks
 // (the tag's text, the indicator disc) reach the edge of
 // readable. Past it the fit still holds — the whole tree
 // on the screen outranks any single mark — and what thins
-// is denominated in detailFor's order, never a node's place:
+// is stated in detailFor's order, never a node's place:
 // degradation draws less, it never re-lays out.
 const FIT_AREA_MIN = 240, FIT_FLOOR = 0.3;
 let treeFit = { s: 1, tx: 0, ty: 0 };
@@ -2363,7 +2363,7 @@ function computeFit(w, h, aw, ah) {
   return { s, tx: (aw - w * s) / 2, ty: (ah - h * s) / 2 };
 }
 // What thins as the fit deepens, in order (the floor's
-// denomination): first the prose-like extras — a desk's face
+// stated order): first the prose-like extras — a desk's face
 // lines and the GPU labels' second line, the longest text on
 // the tree, at 0.62 — then the fallback name tags' length
 // at 0.45. A desk's and the root's names, the workers'
@@ -2397,7 +2397,7 @@ function edgeColour(n) {
 // expansion at all."): the state stands on the node itself,
 // at a glance — a small disc on the triangle's lower-right
 // shoulder, beside the tag, readable with no tap, hover, or
-// expansion. The denomination:
+// expansion. The stated form:
 // - no PR tied to the work: a hollow grey ring — no PR yet,
 //   as its own plain mark, never a blank to interpret;
 // - a PR standing merged: a green disc with a white tick;
@@ -2410,7 +2410,7 @@ function edgeColour(n) {
 //   white exclamation — the red names itself by glyph as
 //   well as colour, so it reads at a glance, colour-blind
 //   or not.
-// The disc denominates the worker's head PR — the newest
+// The disc names the worker's head PR — the newest
 // the journal ties to the work, the same PR that rides the
 // pop-up's meta line. The detail (the failing checks named,
 // the PR list, the line) stands one tap away in the flyout;
@@ -2689,7 +2689,7 @@ function renderTree(folded, deskItems, events, now) {
 // its source (the worker's desk; the Orchestrator for a
 // desk's own movement) along the direct path between the two
 // nodes' places, so the routing is visible as movement: who
-// sent what to whom. The denomination: the travel takes
+// sent what to whom. The stated form: the travel takes
 // POPUP_TRAVEL_MS on the compositor's properties (transform
 // and opacity only — no per-frame layout), the text then
 // stands at the worker for POPUP_HOLD_MS, and fades over
@@ -2707,7 +2707,7 @@ function renderTree(folded, deskItems, events, now) {
 // The pop-up's text supply joins the deployment-local
 // activity file at exactly this function: that file (an
 // agent-mediated poll of the runtime's activity records,
-// denominated on #951) carries per-agent title and status
+// recorded on #951) carries per-agent title and status
 // keyed by agent id, and where it names a worker, its title
 // and status take the place of the supply above — the join
 // is popupTextFor, and no other code changes.
@@ -2726,12 +2726,12 @@ function popupTextFor(e, node, folded) {
     // repeating the issue #"): the text is the update's own
     // content — the worker's authored line, else its work
     // label, else its current activity in the journal's own
-    // words (the activity supply denominated at this join),
+    // words (the activity supply named at this join),
     // else the movement's own summary. The bare reference is
     // never the text: the reference is the standing tag's
     // job now. A movement whose richest content IS the
     // reference alone has nothing to say here yet and shows
-    // nothing — the gap stands denominated on #951 (the
+    // nothing — the gap stands recorded on #951 (the
     // deployment-local activity file's per-agent title and
     // status, joined at this function, is what fills it),
     // rather than the number being papered over as a message.
@@ -2928,7 +2928,7 @@ function gpuPanelBody(n, now) {
   // what class, what stands staged behind the tenant, and —
   // at rest — what the journal itself says about the rest.
   // The journal carries no wait identity for a rest: that is
-  // a denominated supply gap, recorded on #951, and the panel
+  // a named supply gap, recorded on #951, and the panel
   // says so rather than inventing a name for the wait.
   if (g.tenant) {
     box.appendChild(el("p", "counts",
@@ -3028,7 +3028,7 @@ function workerPanelBody(n, now) {
   const box = el("div");
   const w = n.w;
   const face = workerFace(w);
-  // The card denominates in human terms (#951): the desk, the
+  // The card speaks in human terms (#951): the desk, the
   // viewer line, the current activity, and the work in hand —
   // in plain words throughout. An absence stands as a plain
   // state or as the activity that exists; the house's own
@@ -3322,12 +3322,12 @@ animBtn.addEventListener("click", () => {
 
 function load() {
   if (!JOURNAL_URL) {
-    // The endpoint is not denominated yet: the page says so,
+    // The endpoint is not named yet: the page says so,
     // plainly, and renders the empty house — it does not fall
     // back to an export to look alive.
     render({ envelope: "signaling-journal/1", served_at: null, events: [] });
     document.getElementById("feedline").textContent =
-      "The live journal endpoint is not denominated yet — the §13 " +
+      "The live journal endpoint is not named yet — the §13 " +
       "settlement names it, and this page lights up when it stands.";
     const stale = document.getElementById("stale");
     stale.hidden = false;
@@ -3339,7 +3339,7 @@ function load() {
     .then(resp => { if (!resp.ok) throw new Error(resp.status); return resp.json(); })
     .then(data => {
       if (!data || !Array.isArray(data.events) || !data.served_at) {
-        throw new Error("the journal's answer is not the denominated feed shape");
+        throw new Error("the journal's answer is not in the feed shape the contract states");
       }
       render(data);
     })

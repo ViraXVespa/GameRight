@@ -136,7 +136,7 @@ The demo is one more file in the generator's render map:
   then the page renders its not-connected state rather than
   falling back to a lagging feed). The answer it folds is
   `{envelope, served_at, events}` — events in the plan's §3.6
-  envelope, denominated in the generator as `ENVELOPE_FIELDS`.
+  envelope, stated in the generator as `ENVELOPE_FIELDS`.
   The fold is per item, per worker, per desk (an item's position
   is its latest movement; an item stands with the worker of its
   latest claim); each shown ref's current state resolves live
