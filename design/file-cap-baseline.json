@@ -3285,7 +3285,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14387,
+    "bytes": 14455,
     "raises": [
       {
         "from": 12127,
@@ -3514,6 +3514,12 @@
         "to": 14387,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 14387,
+        "to": 14455,
+        "reason": "issue #1044: the copied pins move for the two new sweep commands \u2014 the core-only command count and surface lists in test_cli and test_federation, and the sweep group's registered set in test_sweepapi",
+        "issue": "#1044"
       }
     ]
   },
@@ -6703,7 +6709,7 @@
   },
  {
     "component": "core",
-    "bytes": 4733000,
+    "bytes": 4733102,
     "raises": [
       {
         "from": null,
@@ -6955,6 +6961,12 @@
         "from": 4705205,
         "to": 4733000,
         "reason": "issue #1044: the sweep family's expectation checks, recomposed on the tree merged with current main (the #1042 and #1043 landings composed in): the sweepcheck core and sweepverify handlers, their command definitions and MCP classification, the specimen suite, and the docs/sweep.md section",
+        "issue": "#1044"
+      },
+      {
+        "from": 4733000,
+        "to": 4733102,
+        "reason": "issue #1044: the copied pins move for the two new sweep commands \u2014 the core-only command count and surface lists in test_cli and test_federation, and the sweep group's registered set in test_sweepapi",
         "issue": "#1044"
       }
     ]
