@@ -66,8 +66,9 @@ from pathlib import Path
 # that the baseline never recorded (new debt), a recorded file that
 # GREW past its recorded size (new debt on old debt), and a recorded
 # entry that no longer stands — its file shrank under the cap,
-# shrank but still stands over it, or vanished — which fails with
-# the re-save remedy, so the baseline only ever shrinks
+# shrank but still stands over it, or vanished — which fails,
+# the baseline no longer recording the tree as it stands, so
+# the baseline only ever shrinks
 # (shrink-only: the doc-dupes allow file's stale-entry rule, the
 # warnscan baseline's ratchet, one shape). No baseline file, no
 # ratchet: the checks behave exactly as they did before it existed.
@@ -584,6 +585,37 @@ def _baseline_fields(
     }
 
 
+def _debt_closing_lines(*, growth: bool, shrink: bool) -> list[str]:
+    """The closing lines of a baseline report that found debt
+    (issue #1243): the red stated as the change's defect, and
+    the same-act accommodation named as the build's step —
+    never a cure prescribed for the red. A failure text that
+    hands the reader the remedy teaches curing after red;
+    the declaration belongs to the act that causes the
+    growth, in the same commits, re-checked against current
+    main before the change is pushed (the dispatch skill's
+    same-act rule, in the check's own words)."""
+    lines: list[str] = []
+    if growth:
+        lines.append(
+            "The baseline is the standing debt, not a pardon: the "
+            "growth above stands undeclared in this change. Growth "
+            "is declared in the act that causes it, as one of the "
+            "change's own steps — the baseline re-saved with the "
+            "raise pair (--allow-raise \"<reason>\" --raise-issue "
+            "#<issue>), and the growth checks re-run against "
+            "current main before the change is pushed"
+        )
+    if shrink:
+        lines.append(
+            "A shrink stands unbanked: it is banked by the change "
+            "that made it, as one of that change's own steps, or "
+            "at landing, where the baseline is re-derived from "
+            "the landed tree"
+        )
+    return lines
+
+
 def _baseline_lines(
     check: str,
     rel: str,
@@ -623,12 +655,9 @@ def _baseline_lines(
                 f"STALE\t{path} — the baseline records {recorded} bytes, "
                 "the file is gone"
             )
-    if new or grown or stale:
-        lines.append(
-            "The baseline is the standing debt, not a pardon: pay the "
-            "new debt down, or — after a deliberate change — re-save "
-            f"it with: gameright prove {check} --save-baseline {rel}"
-        )
+    lines += _debt_closing_lines(
+        growth=bool(new or grown), shrink=bool(stale)
+    )
     return lines
 
 
@@ -918,12 +947,9 @@ def _dupe_baseline_lines(
             f"DUPE-STALE\t{base}\t— the baseline records "
             f"{' | '.join(seen)}, the dupe now stands at {now_desc}"
         )
-    if new or grown or stale:
-        lines.append(
-            "The baseline is the standing debt, not a pardon: pay the "
-            "new debt down, or — after a deliberate change — re-save "
-            f"it with: gameright prove {check} --save-baseline {rel}"
-        )
+    lines += _debt_closing_lines(
+        growth=bool(new or grown), shrink=bool(stale)
+    )
     return lines
 
 
@@ -1072,12 +1098,9 @@ def _component_baseline_lines(
             f"COMPONENT-STALE\t{name} — the baseline records "
             f"{banked} bytes, the component now stands at {now_desc}"
         )
-    if new or grown or stale:
-        lines.append(
-            "The baseline is the standing debt, not a pardon: pay the "
-            "new debt down, or — after a deliberate change — re-save "
-            f"it with: gameright prove {check} --save-baseline {rel}"
-        )
+    lines += _debt_closing_lines(
+        growth=bool(new or grown), shrink=bool(stale)
+    )
     return lines
 
 
@@ -2335,12 +2358,15 @@ def _change_baseline_lines(
             )
     if new or grown:
         lines.append(
-            "The change is judged on its own debt: pay the new "
-            "debt down, or declare it in this change — re-save "
-            f"the baseline with: gameright prove {check} "
-            f"--save-baseline {rel} --allow-raise \"<reason>\" "
-            "--raise-issue #<issue> — so the claim stands in "
-            "the change and the landing honours it"
+            "The change is judged on its own debt: the growth "
+            "above stands undeclared in this change. Growth is "
+            "declared in the act that causes it, as one of the "
+            "change's own steps — the baseline re-saved with "
+            "the raise pair (--allow-raise \"<reason>\" "
+            "--raise-issue #<issue>), and the growth checks "
+            "re-run against current main before the change is "
+            "pushed — so the claim stands in the change and "
+            "the landing honours it"
         )
     return lines
 
@@ -2387,12 +2413,15 @@ def _change_dupe_baseline_lines(
         )
     if new or grown:
         lines.append(
-            "The change is judged on its own debt: resolve the "
-            "duplicate, or declare it in this change — re-save "
-            f"the baseline with: gameright prove {check} "
-            f"--save-baseline {rel} --allow-raise \"<reason>\" "
-            "--raise-issue #<issue> — so the claim stands in "
-            "the change and the landing honours it"
+            "The change is judged on its own debt: the duplicate "
+            "above stands undeclared in this change. A duplicate "
+            "is declared in the act that causes it, as one of the "
+            "change's own steps — the baseline re-saved with "
+            "the raise pair (--allow-raise \"<reason>\" "
+            "--raise-issue #<issue>), and the growth checks "
+            "re-run against current main before the change is "
+            "pushed — so the claim stands in the change and "
+            "the landing honours it"
         )
     return lines
 
@@ -2437,13 +2466,15 @@ def _change_component_baseline_lines(
         )
     if new or grown:
         lines.append(
-            "The change is judged on its own debt: bring the "
-            "subsystem's total down, or declare it in this "
-            "change — re-save the baseline with: gameright "
-            f"prove {check} --save-baseline {rel} "
-            "--allow-raise \"<reason>\" --raise-issue "
-            "#<issue> — so the claim stands in the change and "
-            "the landing honours it"
+            "The change is judged on its own debt: the "
+            "subsystem's total above stands undeclared in this "
+            "change. Growth is declared in the act that causes "
+            "it, as one of the change's own steps — the baseline "
+            "re-saved with the raise pair (--allow-raise "
+            "\"<reason>\" --raise-issue #<issue>), and the "
+            "growth checks re-run against current main before "
+            "the change is pushed — so the claim stands in "
+            "the change and the landing honours it"
         )
     return lines
 
