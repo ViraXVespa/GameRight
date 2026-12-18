@@ -30,9 +30,8 @@ The joints the issue left open, decided here:
 - **The target.** The Author's screen target, 720x1600
   device px: a 360x800 viewport at DPR 2.
   ``--target`` names another device size and ``--dpr``
-  another ratio; the device size must divide by the
-  ratio exactly, so a capture's pixels are the
-  target's, not a rounding of them.
+  another ratio; the size must divide by the ratio
+  exactly, so a capture's pixels are the target's.
 - **The set.** In order: the scene at its three
   standing depths (``scene-depth3/2/1``), a worker's
   flyout, the panel standing, every census trigger's
@@ -41,10 +40,10 @@ The joints the issue left open, decided here:
   run's frames are its states, not its motion.
 - **The page.** The published page by default;
   ``--url`` names another; ``--root`` serves a local
-  tree's ``site/`` and captures its signaling page —
-  against the same live feed the page itself reads.
-  Sets land in ``~/workspace/gameright-chat`` unless
-  ``--out`` names another.
+  tree's ``site/`` — against the same live feed the
+  page itself reads. Sets land in
+  ``~/workspace/gameright-chat`` unless ``--out``
+  names another.
 - **The engine.** Headless Chromium through
   Playwright — an optional extra (``capture``),
   declared in its deps.toml; without it, or without
