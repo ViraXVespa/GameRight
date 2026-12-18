@@ -127,6 +127,15 @@ def publish_cmd(ctx) -> tuple[str, dict]:
     ))
 
 
+def emit_cmd(ctx) -> tuple[str, dict]:
+    """The dispatch/finish wrapper (§3.3; issue #1018): append
+    one emission record to the deployment's emissions file.
+    The wrapper's own module (``emit``) carries the act."""
+    from .emit import run_emit
+
+    return _emit(ctx, run_emit(ctx.args))
+
+
 def tail_cmd(ctx) -> tuple[str, dict]:
     journal, _config = _journal_for(ctx)
     from_seq = int(getattr(ctx.args, "from_seq", 1) or 1)

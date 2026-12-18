@@ -1271,7 +1271,7 @@
   },
  {
     "component": "guides",
-    "bytes": 653936,
+    "bytes": 655138,
     "raises": [
       {
         "from": null,
@@ -1386,6 +1386,12 @@
         "to": 653936,
         "reason": "Issue #1004's build: docs/setup.md's coupled-form passage grew by this change's measured bytes; the raise is this landing's own measured growth.",
         "issue": "#1004"
+      },
+      {
+        "from": 653936,
+        "to": 655138,
+        "reason": "Issue #1018: docs/signal.md names the shipped runtime path \u2014 the emit wrapper in the console block, the runtime adapter in the source list, the stand-up step in setup",
+        "issue": "#1018"
       }
     ]
   },

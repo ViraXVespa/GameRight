@@ -420,6 +420,7 @@ ACCESS: dict[str, object] = {
     # tail, census, metrics, handover) resolve live or read the
     # journal and write nothing; setup lays down a deployment,
     # publish appends to a journal (or posts to an endpoint),
+    # emit appends one record to an emissions file,
     # serve executes the intake server, staffing persists its
     # episode state on every evaluation and appends its firing
     # to the journal, and token writes when it issues or
@@ -429,6 +430,7 @@ ACCESS: dict[str, object] = {
     "signal handover": "read",
     "signal metrics": "read",
     "signal tail": "read",
+    "signal emit": "write",
     "signal publish": "write",
     "signal staffing": "write",
     "signal serve": "write",

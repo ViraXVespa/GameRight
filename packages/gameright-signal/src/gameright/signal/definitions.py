@@ -69,6 +69,25 @@ def register(registry: Registry) -> None:
         ),
     ))
     registry.register(_cmd(
+        "emit",
+        "The dispatch/finish wrapper: append one worker emission record to a deployment's emissions file, for the runtime adapter's intake.",
+        "emit_cmd",
+        args=(
+            Arg("kind", kind="positional", help="started | finished — the wrapper act being reported."),
+            Arg("worker", help="The worker's id."),
+            Arg("issue", help="The work's anchor, e.g. GameRight#951 (carried as the record's issue_ref)."),
+            Arg("desk", help="The emitting desk's board name (the envelope's sub_contact)."),
+            Arg("line", help="The worker's own viewer line: plain language, at most 15 words, required — refused without one, never trimmed."),
+            Arg("label", help="The worker's work label, its own words for the work in its hands (started only)."),
+            Arg("parent", help="The worker that spawned this one, where the record knows it."),
+            Arg("proof", help="The finish's proof reference (finished only)."),
+            Arg("started-at", type="float", help="The start's epoch moment (finished: the start it closes; default: now)."),
+            Arg("finished-at", type="float", help="The finish's epoch moment (finished only; default: now)."),
+            Arg("file", help="The emissions file to append to."),
+            Arg("deployment", help="Deployment directory (the emissions file is its emissions.jsonl)."),
+        ),
+    ))
+    registry.register(_cmd(
         "tail",
         "Read the journal: events in order, dead letters named, the chain verified.",
         "tail_cmd",
