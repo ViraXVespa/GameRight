@@ -988,7 +988,7 @@
       {
         "from": 37780,
         "to": 38727,
-        "reason": "docs/signal.md records the triggers' place in the graph beside the panel view's place \u2014 the representation GR #1233 lands",
+        "reason": "docs/signal.md's triggers-in-the-graph passage (GR #1233) grows the guides total by its 947 bytes, standing on the total the merged main records \u2014 the releaser-names-the-version banking (GR #1192) included; the growth is this change's own, declared in this change",
         "issue": "#1233"
       }
     ]
@@ -1851,20 +1851,14 @@
       },
       {
         "from": 727602,
-        "to": 728549,
-        "reason": "docs/signal.md records the triggers' place in the graph beside the panel view's place \u2014 the representation GR #1233 lands",
-        "issue": "#1233"
-      },
-      {
-        "from": 727602,
         "to": 728067,
         "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text. Re-banked on the composed tree after the #1173, #1181 and #1207-figures landings.",
         "issue": "#1192"
       },
       {
-        "from": 728549,
+        "from": 728067,
         "to": 729014,
-        "reason": "the merge composes two banked landings' guide growth on the one tree: the releaser-names-the-version manuals growth (GR #1192, merged) and docs/signal.md's triggers-in-the-graph passage (GR #1233); the component total is their union, each file's own raise standing on its entry",
+        "reason": "docs/signal.md's triggers-in-the-graph passage (GR #1233) grows the guides total by its 947 bytes, standing on the total the merged main records \u2014 the releaser-names-the-version banking (GR #1192) included; the growth is this change's own, declared in this change",
         "issue": "#1233"
       }
     ]
