@@ -899,7 +899,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 33694,
+    "bytes": 37482,
     "raises": [
       {
         "from": null,
@@ -966,6 +966,12 @@
         "to": 33694,
         "reason": "the guides grow by the grouping axis's denomination in docs/signal.md: the reconciler's grouping flag forms and their place in the triggers census",
         "issue": "#1181"
+      },
+      {
+        "from": 33694,
+        "to": 37482,
+        "reason": "the triggers census written whole in docs/signal.md (GR #1173)",
+        "issue": "#1173"
       }
     ]
   },
@@ -1493,7 +1499,7 @@
   },
  {
     "component": "guides",
-    "bytes": 723516,
+    "bytes": 727304,
     "raises": [
       {
         "from": null,
@@ -1812,6 +1818,12 @@
         "to": 723516,
         "reason": "the guides grow by the grouping axis's denomination in docs/signal.md: the reconciler's grouping flag forms and their place in the triggers census",
         "issue": "#1181"
+      },
+      {
+        "from": 723516,
+        "to": 727304,
+        "reason": "the triggers census written whole in docs/signal.md (GR #1173)",
+        "issue": "#1173"
       }
     ]
   },
