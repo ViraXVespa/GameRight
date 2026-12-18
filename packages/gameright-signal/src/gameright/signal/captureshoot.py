@@ -98,18 +98,27 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
                     device_scale_factor=dsf)
                 page = context.new_page()
                 try:
-                    page.goto(url, wait_until="load",
-                              timeout=60000)
+                    try:
+                        page.goto(url, wait_until="load",
+                                  timeout=60000)
+                    except Exception:
+                        # A proxy tunnel can refuse a first
+                        # attempt and carry the second; the
+                        # page is the subject, not the
+                        # tunnel, so one retry stands before
+                        # any refusal is named.
+                        page.goto(url, wait_until="load",
+                                  timeout=60000)
                     page.wait_for_function(
                         "document.querySelectorAll("
                         "'#tree [data-node]').length > 0 || "
                         "!document.getElementById('empty')"
-                        ".hidden", timeout=30000)
+                        ".hidden", timeout=90000)
                 except Exception as exc:
                     raise ShootError(
                         "the page stood without its scene "
                         f"at {url} — no node and no empty "
-                        "marker inside 30 s, so there is "
+                        "marker inside 90 s, so there is "
                         "no standing page to capture "
                         f"({exc.__class__.__name__}).") from exc
                 page.wait_for_timeout(settle_ms)
