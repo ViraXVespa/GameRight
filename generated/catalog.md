@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 182 commands · sha256: 96b68f0cd2f90bc399d7b8238ea94dd665b677d08939e8453643a6306b9532d2
+Producer: gameright 0.3.4 · registry: 184 commands · sha256: 526690d0c455a1cdde9a9e079ea569be3f8432ef7053d91259f481973ca1a64a
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2024,6 +2024,15 @@ Describe the sweep phase group and list its commands.
 
 Arguments: none.
 
+### `gameright sweep read-back`
+
+Verify one published surface against the intended text (issue #1044): fetch the surface (--surface FILE or URL — a repo file, a wiki page, a store page) and diff it line by line against the intended text (--intended FILE, the staging copy the edit was made from). The comparison is literal — universal newlines, whitespace significant, a trailing final newline not itself a line. An exact read-back is a PASS; every differing line is reported with its number and both readings, every line standing in one text with no counterpart in the other is named, and the run is a FAIL: a landing is not verified until its surface reads back as intended. A surface that cannot be fetched is named in the report and the run fails unverified. Read-only — nothing is edited or written; an intended text that cannot be read or stands empty is refused in plain words before any fetch.
+
+Arguments:
+
+- `--surface` (option, str) — The published surface to verify: a file path, or an http(s) URL.
+- `--intended` (option, str) — The intended text: the staging copy the edit was made from.
+
 ### `gameright sweep retire-act`
 
 Act on the retirement verifier's verdicts (issue #1048): for each named directory, gather the same evidence set and render the same disposition as retire-verify, then hand the verdict — never a bare path — to the actuator. A directory the conjunction passes (safe-to-remove) is removed RECOVERABLY into the trash store (--trash-root, else $GAMERIGHT_TRASH_ROOT, else the house store the standard trash tooling reads): one entry per act with a recorded trash id and an expiry (--expiry-days, default 30), restorable whole by retire-restore until the expiry. Anything else stands, held with its reason. Every act and every hold appends an audit record (what, which evidence, which id) to the store's retire-audit.jsonl. Nothing is ever permanently deleted; expiry ends restorability, not the entry. A run that completes is a PASS however the verdicts fall.
@@ -2058,6 +2067,15 @@ Arguments:
 - `--no-fetch` (flag) — Judge against the refs as they stand; fetch nothing.
 - `--consumer-root` (option, str) — Directories whose files are consumer surfaces, comma-separated: config files naming a candidate's path, or records naming it, count as consumer references against it.
 - `--process-table` (option, str) — A process table file (pid<TAB>cwd<TAB>command line, one row per process) to judge live-process references from, for platforms with no readable process table.
+
+### `gameright sweep stale`
+
+Sweep named surfaces for retired terms (issue #1044): the retired-terms list (--terms FILE — one term per line, verbatim; blank lines declare nothing and a term listed twice is one term; matching is literal and case-sensitive, the list carrying its variants explicitly, in the pattern corpus's discipline) against every named surface (--surface FILE or URL, repeatable — repo files, wiki pages, fetched public pages). Every standing occurrence is reported with its surface and line; a clean set is a PASS, any standing occurrence a FAIL. A surface that cannot be fetched is named in the report, the rest complete, and the run fails — an unchecked surface stands unverified. An empty terms list, or no surface named, refuses the run in plain words before any fetch. Read-only: the sweep reports, and fixing a surface is the caller's act on the report.
+
+Arguments:
+
+- `--terms` (option, str) — The retired-terms list: one term per line, verbatim.
+- `--surface` (option, str, repeatable) — A surface to sweep: a file path, or an http(s) URL. Repeatable.
 
 ### `gameright sweep surface`
 
