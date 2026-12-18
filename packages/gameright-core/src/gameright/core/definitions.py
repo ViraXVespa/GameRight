@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``doc mcp-providers``, ``setup ci``, ``setup merge-driver``, ``setup starter``, ``status packet``, ``status report``, ``status populate``, ``status generate``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status claims-sweep``, ``status claims-event``, ``status issue-sort``, ``status issue-event``, ``status issue-route``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status gate-check``, ``status figures-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status pr-sweep``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``, ``sweep retire-verify``, ``sweep retire-act``, ``sweep retire-restore``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``doc mcp-providers``, ``setup ci``, ``setup merge-driver``, ``setup starter``, ``status packet``, ``status report``, ``status populate``, ``status generate``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status claims-sweep``, ``status claims-event``, ``status issue-sort``, ``status issue-event``, ``status issue-route``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status gate-check``, ``status figures-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status landing-receipt``, ``status pr-sweep``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``, ``sweep retire-verify``, ``sweep retire-act``, ``sweep retire-restore``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -701,6 +701,25 @@ def register(registry: Registry) -> None:
                 Arg(
                     "issue-read",
                     help="A file holding the closing issue's read (JSON), judged only when the PR read stands merged: the landing's issue half. Without it that half stands unread, named on the verdict.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="landing-receipt",
+            group="status",
+            help="Assemble the standard landing receipt for one PR or a set (issue #1041) from live reads through gh: the PR read, its head's whole check-runs read, one read per issue the PR's record links, and the head branch's standing — composed with pr-verify's own verdict over the same reads, every fact traced to its read and a fact no read settles named unsettled. Judges nothing, writes nothing. Reads only.",
+            handler="gameright.core.statusprreceipt:landing_receipt",
+            args=(
+                Arg(
+                    "pr",
+                    many=True,
+                    help="A PR to receipt: NNN (its repo is --repo's) or OWNER/REPO#NNN; repeatable — a set assembles one receipt per PR in one run.",
+                ),
+                Arg(
+                    "repo",
+                    help="The repo (OWNER/REPO) a bare --pr number belongs to. A --pr in OWNER/REPO#NNN form names its own repo and wins.",
                 ),
             ),
         )

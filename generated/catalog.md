@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 182 commands · sha256: 82b633fb432ea51f98f7e726756177354328da2ae469b317ab1674f8c4b48f3e
+Producer: gameright 0.3.4 · registry: 182 commands · sha256: 96b68f0cd2f90bc399d7b8238ea94dd665b677d08939e8453643a6306b9532d2
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1564,18 +1564,6 @@ Arguments:
 - `--record` (option, str, repeatable) — A disposition to record in the consumed set: HEADING — NOTE, the heading verbatim from the pool. Repeatable. With --run, the run is the consume act and no pending read prints.
 - `--run` (option, str) — The consume act's run label: the state file's new section heading (e.g. "2026-12-15 scrape (append trigger)"). Required with --record.
 
-### `gameright status gate-check`
-
-The dispatch-time consultation of the approval-gates registry (issue #1043): read the registry (--registry, the gates: path, or gates.md) fresh and judge one act, stated in denominated scope terms (--term, repeatable; --act names it for the record), against it. A standing gate whose Scope field's terms meet the act's blocks, named with its release condition; a gate whose coverage the terms cannot settle stands in the residue, named for a person's call (INFO, state=residue — neither blocked nor cleared); a released gate over the act's ground is named as a fact. An act stating no terms is refused, and an unread registry is unverified, never a clearance. The check releases nothing, edits nothing, and dispatches nothing. Reads only.
-
-Arguments:
-
-- `--root` (option, str) — The watching tree: holds design/status.yaml (default: the project tree the working directory is in). Unused when --registry names the registry directly.
-- `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its gates: path wins over the top-level one. Unused when --registry names the registry directly.
-- `--registry` (option, str) — The approval-gates registry to consult, named directly: overrides the configured gates: path and the gates.md default, and the config is not loaded at all.
-- `--act` (option, str) — The act about to be dispatched, named in one line for the record (its scope is stated by --term; this line denominates nothing).
-- `--term` (option, str, repeatable) — One denominated scope term of the act (repeatable): matched exactly — case-folded, whitespace squeezed — against each gate's Scope field terms. At least one term is required; an act stating no terms cannot be checked.
-
 ### `gameright status gates-check`
 
 Verify the Author's approval-gates registry: the registry (--registry, the gates: path, or gates.md) read fresh. Every entry must carry its held work, its gate and a state; a RELEASED gate must cite its releasing event. An unread registry is unverified. Reads only.
@@ -1660,6 +1648,15 @@ Arguments:
 - `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its landing: path wins over the top-level one. Unused when --config names the declaration directly.
 - `--config` (option, str) — The landing declaration to run, named directly: overrides the configured landing: path and the design/landing.yaml default, and the status config is not loaded at all.
 - `--issue` (option, int) — The issue this build lands: the gate also reads the tree's roadmap (design/roadmap.yaml) for the issue's coverage and prints a warning — never a miss — when no roadmap item cites it, or when the citing item's stored status is planned over a build that exists. Without it, no issue read runs and the verdict is unchanged.
+
+### `gameright status landing-receipt`
+
+Assemble the standard landing receipt for one PR or a set (issue #1041) from live reads through gh: the PR read, its head's whole check-runs read, one read per issue the PR's record links, and the head branch's standing — composed with pr-verify's own verdict over the same reads, every fact traced to its read and a fact no read settles named unsettled. Judges nothing, writes nothing. Reads only.
+
+Arguments:
+
+- `--pr` (option, str, repeatable) — A PR to receipt: NNN (its repo is --repo's) or OWNER/REPO#NNN; repeatable — a set assembles one receipt per PR in one run.
+- `--repo` (option, str) — The repo (OWNER/REPO) a bare --pr number belongs to. A --pr in OWNER/REPO#NNN form names its own repo and wins.
 
 ### `gameright status mechanism-check`
 

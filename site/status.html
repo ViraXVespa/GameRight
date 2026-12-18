@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.4 · registry: 182 commands · sha256: 82b633fb432ea51f98f7e726756177354328da2ae469b317ab1674f8c4b48f3e -->
+<!-- producer: gameright 0.3.4 · registry: 182 commands · sha256: 96b68f0cd2f90bc399d7b8238ea94dd665b677d08939e8453643a6306b9532d2 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -195,16 +195,6 @@ RESULT INFO group=status</pre>
 <p class="label">Try it</p>
 <p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
 </article>
-<article class="card" id="cmd-status-gate-check" data-command="status gate-check">
-<h3><code>gameright status gate-check</code></h3>
-<p>The dispatch-time consultation of the approval-gates registry (issue #1043): read the registry (--registry, the gates: path, or gates.md) fresh and judge one act, stated in denominated scope terms (--term, repeatable; --act names it for the record), against it. A standing gate whose Scope field&#x27;s terms meet the act&#x27;s blocks, named with its release condition; a gate whose coverage the terms cannot settle stands in the residue, named for a person&#x27;s call (INFO, state=residue — neither blocked nor cleared); a released gate over the act&#x27;s ground is named as a fact. An act stating no terms is refused, and an unread registry is unverified, never a clearance. The check releases nothing, edits nothing, and dispatches nothing. Reads only.</p>
-<p class="label">What it produces</p>
-<p>The dispatch-time consultation of the approval-gates registry (issue #1043): the registry (named by --registry, by design/status.yaml&#x27;s gates: path, or gates.md at the watching tree&#x27;s root) is read fresh and never edited, and one act — stated in denominated scope terms (--term, repeatable; --act names it for the record) — is judged against it. A gate denominates its scope with an optional Scope field on its entry, terms match exactly over their normalized forms, and the verdict is one of four states: blocked (a standing gate whose scope meets the act&#x27;s terms, named with its release condition; the run fails), clear (no standing gate covers and no residue stands; the dispatch proceeds), residue (no gate covers deterministically, but a candidate whose coverage the terms cannot settle — a gate carrying no Scope field, a covering gate carrying a cited Override, a gate whose state cannot be consulted, or a release cited by no event — stands named for a person&#x27;s call; INFO, neither blocked nor cleared), or unverified (the registry unread or parsed to no entries; never a clearance). A released gate over the act&#x27;s ground is named as a fact and blocks nothing, and an act stating no terms is refused. The check releases nothing, edits nothing, and dispatches nothing itself; it writes nothing and moves no watermark.</p>
-<p class="label">Who it is for</p>
-<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
-<p class="label">Try it</p>
-<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
-</article>
 <article class="card" id="cmd-status-gates-check" data-command="status gates-check">
 <h3><code>gameright status gates-check</code></h3>
 <p>Verify the Author&#x27;s approval-gates registry: the registry (--registry, the gates: path, or gates.md) read fresh. Every entry must carry its held work, its gate and a state; a RELEASED gate must cite its releasing event. An unread registry is unverified. Reads only.</p>
@@ -280,6 +270,16 @@ RESULT INFO group=status</pre>
 <p>Run the tree&#x27;s checks before a PR opens: PASS, or MISS with the fix verbatim. The set is the tree&#x27;s declaration (--config, the landing: path, or design/landing.yaml); what cannot run is named unrunnable, never skipped. --issue adds the roadmap-coverage warning.</p>
 <p class="label">What it produces</p>
 <p>The done-before-open verdict over the tree&#x27;s own declared landing checks: the declaration (--config, the landing: path in design/status.yaml, or design/landing.yaml) names each preventable check&#x27;s command and the fix its miss prints, every entry runs in declaration order, and the verdict is PASS, or MISS with each miss&#x27;s fix printed verbatim beside the bounded tail of its output. An entry that cannot run is named unrunnable, never skipped; a malformed declaration runs nothing; no declaration anywhere is unverified, never a pass. Test suites are excluded by design and the verdict says so on its face. The gate writes nothing itself, and it is a local CLI surface — MCP dispatch refuses it outright, because it executes config-declared commands.</p>
+<p class="label">Who it is for</p>
+<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-status-landing-receipt" data-command="status landing-receipt">
+<h3><code>gameright status landing-receipt</code></h3>
+<p>Assemble the standard landing receipt for one PR or a set (issue #1041) from live reads through gh: the PR read, its head&#x27;s whole check-runs read, one read per issue the PR&#x27;s record links, and the head branch&#x27;s standing — composed with pr-verify&#x27;s own verdict over the same reads, every fact traced to its read and a fact no read settles named unsettled. Judges nothing, writes nothing. Reads only.</p>
+<p class="label">What it produces</p>
+<p>The standard landing receipt for one pull request or a set, assembled fresh from live reads taken through gh in the run: the PR read (its state, its merge instant and merge commit), the head&#x27;s whole check-runs read judged by pr-verify&#x27;s own derivation — the verdict printed in its own words, contested clusters and projection losses standing as it names them — one read per issue the PR&#x27;s record links (a closing keyword beside a reference, or the standalone Refs line), each closure state stated from its own read, and the head branch&#x27;s standing on its home repo. Every fact traces to a read taken in the run; a fact no read could settle — a check read short of its own total count, an issue read that could not be taken, a branch read answering neither standing nor gone — stands named unsettled in the receipt, never smoothed over, and a PR whose own read cannot be taken is refused in plain words in its receipt&#x27;s place. The command judges nothing and writes nothing.</p>
 <p class="label">Who it is for</p>
 <p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
 <p class="label">Try it</p>

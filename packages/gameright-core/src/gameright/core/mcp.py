@@ -371,6 +371,7 @@ ACCESS: dict[str, object] = {
     "status friction-scrape": lambda a: bool(a.get("record")) or _flag(a, "record_fired"),
     "status verify-check": "read",
     "status pr-verify": "read",  # judges saved connector reads; writes nothing
+    "status landing-receipt": "read",  # assembles receipts from live gh reads; writes nothing
     "status pr-sweep": "write",  # acts on the swept repo: comments and labels
     "status packet": lambda a: not _flag(a, "dry_run"),
     "status report": "write",
