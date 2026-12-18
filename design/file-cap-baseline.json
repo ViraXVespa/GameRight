@@ -1500,6 +1500,18 @@
     ]
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/memberstore.py",
+    "bytes": 12977,
+    "raises": [
+      {
+        "from": null,
+        "to": 12977,
+        "reason": "issue #1003: typed pack members \u2014 the memberstore and memberplace modules, the pack grammar's typed membership and anatomy refusals, the typed placement facts and their drift read, and their suites",
+        "issue": "#1003"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/mergeregen.py",
     "bytes": 31866,
     "raises": [
@@ -1561,7 +1573,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/routedecl.py",
-    "bytes": 15707,
+    "bytes": 20201,
     "raises": [
       {
         "from": null,
@@ -1574,12 +1586,18 @@
         "to": 15707,
         "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the declaration reader gains the skills fact — the placement record, its validation in plain words, and the fact's place in the profile grammar beside the operator fact",
         "issue": "#947"
+      },
+      {
+        "from": 15707,
+        "to": 20201,
+        "reason": "issue #1003: typed pack members \u2014 the memberstore and memberplace modules, the pack grammar's typed membership and anatomy refusals, the typed placement facts and their drift read, and their suites",
+        "issue": "#1003"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/routedrift.py",
-    "bytes": 16496,
+    "bytes": 17297,
     "raises": [
       {
         "from": null,
@@ -1598,12 +1616,18 @@
         "to": 16496,
         "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the drift read judges placed skills — a stale or edited placement as drifted, a missing one by name, a removed profile's placements as leftovers",
         "issue": "#947"
+      },
+      {
+        "from": 16496,
+        "to": 17297,
+        "reason": "issue #1003: typed pack members \u2014 the memberstore and memberplace modules, the pack grammar's typed membership and anatomy refusals, the typed placement facts and their drift read, and their suites",
+        "issue": "#1003"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/routegen.py",
-    "bytes": 44127,
+    "bytes": 44219,
     "raises": [
       {
         "from": null,
@@ -1622,18 +1646,30 @@
         "to": 44127,
         "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the shipped examples gain skills placements and the claude profile, the declaration writer renders the skills fact, and the profile setup doc gains the placed-skills section",
         "issue": "#947"
+      },
+      {
+        "from": 44127,
+        "to": 44219,
+        "reason": "issue #1003: typed pack members \u2014 the memberstore and memberplace modules, the pack grammar's typed membership and anatomy refusals, the typed placement facts and their drift read, and their suites",
+        "issue": "#1003"
       }
     ]
   },
  {
     "path": "packages/gameright-core/src/gameright/core/routestanding.py",
-    "bytes": 10142,
+    "bytes": 12622,
     "raises": [
       {
         "from": null,
         "to": 10142,
         "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
         "issue": "#946"
+      },
+      {
+        "from": 10142,
+        "to": 12622,
+        "reason": "issue #1003: typed pack members \u2014 the memberstore and memberplace modules, the pack grammar's typed membership and anatomy refusals, the typed placement facts and their drift read, and their suites",
+        "issue": "#1003"
       }
     ]
   },
@@ -1710,17 +1746,35 @@
     ]
   },
  {
-  "path": "packages/gameright-core/src/gameright/core/skillpacks.py",
-  "bytes": 14868,
-  "raises": [
-   {
-    "from": null,
-    "to": 14868,
-    "reason": "merge-in of origin/main (PR #740) into the pack-configuration branch: shared files carry both landings' growth; this change's share is the pack mechanism's",
-    "issue": "#713"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/skillpackload.py",
+    "bytes": 13672,
+    "raises": [
+      {
+        "from": null,
+        "to": 13672,
+        "reason": "issue #1003: typed pack members \u2014 the memberstore and memberplace modules, the pack grammar's typed membership and anatomy refusals, the typed placement facts and their drift read, and their suites",
+        "issue": "#1003"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/src/gameright/core/skillpacks.py",
+    "bytes": 21678,
+    "raises": [
+      {
+        "from": null,
+        "to": 14868,
+        "reason": "merge-in of origin/main (PR #740) into the pack-configuration branch: shared files carry both landings' growth; this change's share is the pack mechanism's",
+        "issue": "#713"
+      },
+      {
+        "from": 14868,
+        "to": 21678,
+        "reason": "issue #1003: typed pack members \u2014 the memberstore and memberplace modules, the pack grammar's typed membership and anatomy refusals, the typed placement facts and their drift read, and their suites",
+        "issue": "#1003"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/src/gameright/core/skills.py",
     "bytes": 20511,
@@ -1765,7 +1819,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 155818,
+    "bytes": 156132,
     "raises": [
       {
         "from": 110355,
@@ -1874,6 +1928,12 @@
         "to": 155818,
         "reason": "the joint-1 witness cures: first-recording re-denomination, frame heads read by lines, and their tests, issue #946",
         "issue": "#946"
+      },
+      {
+        "from": 155818,
+        "to": 156132,
+        "reason": "issue #1003: typed pack members \u2014 the memberstore and memberplace modules, the pack grammar's typed membership and anatomy refusals, the typed placement facts and their drift read, and their suites",
+        "issue": "#1003"
       }
     ]
   },
@@ -3598,6 +3658,18 @@
         "to": 10893,
         "reason": "issue #744 adds the output store module and its tests (both over the file cap by design of their subject), grows the contract with the stored presentation, and registers the look output command",
         "issue": "#744"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_packmembers.py",
+    "bytes": 17491,
+    "raises": [
+      {
+        "from": null,
+        "to": 17491,
+        "reason": "issue #1003: typed pack members \u2014 the memberstore and memberplace modules, the pack grammar's typed membership and anatomy refusals, the typed placement facts and their drift read, and their suites",
+        "issue": "#1003"
       }
     ]
   },
@@ -6445,7 +6517,7 @@
   },
  {
     "component": "core",
-    "bytes": 4490409,
+    "bytes": 4548824,
     "raises": [
       {
         "from": null,
@@ -6650,6 +6722,12 @@
         "to": 4490409,
         "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
         "issue": "#1048"
+      },
+      {
+        "from": 4490409,
+        "to": 4548824,
+        "reason": "issue #1003: typed pack members \u2014 the memberstore and memberplace modules, the pack grammar's typed membership and anatomy refusals, the typed placement facts and their drift read, and their suites",
+        "issue": "#1003"
       }
     ]
   },

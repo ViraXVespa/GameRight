@@ -39,9 +39,18 @@ fragment merged into the router file's starter section),
 and ``skills`` (its skills placement, issue #947: the
 directory the starter lays the bundled skills down under
 for this profile's agent, in the placement form it names).
-The facts live here because design/routes.yaml is the one
-declaration home — the generation (routegen.py) reads
-them from here and keeps no second copy.
+Three further facts denominate the typed pack members'
+placements (issue #1003): ``hooks``, ``agents`` and
+``mcp`` — each the directory the starter lays that type's
+bundled artefacts down under for this profile, in the
+placement form it names (``gameright.core.memberplace``
+renders them). A profile receives a type's placements
+only when its declaration carries that type's fact —
+placement is declared, never inferred, for typed members
+exactly as for skills. The facts live here because
+design/routes.yaml is the one declaration home — the
+generation (routegen.py) reads them from here and keeps
+no second copy.
 
 One fact is not about the agent but about who the profile's
 files address (issue #950): ``operator`` — ``agent`` (the
@@ -106,6 +115,39 @@ class SkillsPlacement:
 OPERATORS = ("agent", "human")
 
 
+# The closed vocabularies of typed-member placement forms
+# (issue #1003): the shapes memberplace renders a bundled
+# hook, agent or mcp artefact into at a profile's declared
+# directory for that type. One member each today — the
+# folder form: one file per artefact under the directory
+# (a JSON record per hook or server, an agent file per
+# agent). A future shape whose convention genuinely
+# differs joins the vocabulary as a second form; an
+# unknown form is refused below, in plain words.
+HOOK_FORMS = ("folder",)
+AGENT_FORMS = ("folder",)
+MCP_FORMS = ("folder",)
+
+# The typed placement facts: fact key -> (member type, the
+# forms its placement may name, the words its refusals use).
+TYPED_PLACEMENT_FACTS = {
+    "hooks": ("hook", HOOK_FORMS),
+    "agents": ("agent", AGENT_FORMS),
+    "mcp": ("mcp", MCP_FORMS),
+}
+
+
+@dataclass(frozen=True)
+class TypedPlacement:
+    """A profile's placement declaration for one typed
+    member type (issue #1003): where the starter lays the
+    bundled artefacts of that type for this profile's
+    agent, and in what form."""
+
+    dir: str
+    form: str = "folder"
+
+
 @dataclass(frozen=True)
 class Profile:
     name: str
@@ -128,6 +170,14 @@ class Profile:
     # or "human" — see OPERATORS. Last, so the facts tuple
     # _profile_facts returns keeps its S2 order before it.
     operator: str = "agent"
+    # The typed-member placements (issue #1003): where the
+    # starter lays the bundled hooks, agents and mcp
+    # artefacts for this profile, or None per type — a
+    # profile receives a type's placements only when its
+    # declaration carries that type's fact.
+    hooks: TypedPlacement | None = None
+    agents: TypedPlacement | None = None
+    mcp: TypedPlacement | None = None
 
     @property
     def human(self) -> bool:
@@ -139,6 +189,7 @@ class Profile:
 # profile entry may carry beside `route` and the four axes.
 FACT_KEYS = (
     "boot", "files", "allow", "ask", "addendum", "skills", "operator",
+    "hooks", "agents", "mcp",
 )
 
 
@@ -242,6 +293,65 @@ def _skills_fact(name: str, entry: dict) -> SkillsPlacement | None:
     return SkillsPlacement(directory, form, route)
 
 
+def _typed_fact(name: str, entry: dict, key: str) -> TypedPlacement | None:
+    """A profile entry's placement fact for one typed
+    member type (issue #1003), validated. Absent, the
+    profile receives none of that type's placements:
+    placement is declared, never inferred from the agent's
+    brand — the skills placement's discipline, per type."""
+    member_type, forms = TYPED_PLACEMENT_FACTS[key]
+    raw = entry.get(key)
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise RouteError(
+            f"profile {name!r}: {key} must be a mapping — dir, "
+            f"and optionally form; it is {_shape(raw)}"
+        )
+    for sub in raw:
+        if sub not in ("dir", "form"):
+            raise RouteError(
+                f"profile {name!r}: the {key} placement carries "
+                f"{sub!r}, which is not part of it — a placement "
+                "names dir, and may name form"
+            )
+    directory = raw.get("dir")
+    if not isinstance(directory, str) or not directory.strip():
+        raise RouteError(
+            f"profile {name!r}: the {key} placement must name "
+            f"its dir — the tree-relative directory the bundled "
+            f"{member_type} artefacts are laid down under for "
+            "this profile's agent"
+        )
+    bad = (
+        directory.startswith("/")
+        or directory.endswith("/")
+        or ".." in directory.split("/")
+        or ":" in directory
+        or "\\" in directory
+        or "//" in directory
+        or directory[0] in "[{'\"#"
+    )
+    if bad:
+        raise RouteError(
+            f"profile {name!r} declares the {key} placement "
+            f"directory {directory!r}, which is not a plain "
+            "tree-relative directory path (no leading slash, "
+            "no trailing slash, no '..', no drive tricks) — "
+            "placements are written under exactly this directory"
+        )
+    form = raw.get("form", "folder")
+    if form not in forms:
+        raise RouteError(
+            f"profile {name!r}: the {key} placement form "
+            f"{form!r} is not a form the starter renders — the "
+            f"forms are {', '.join(forms)}, one file per "
+            f"bundled {member_type} artefact under the "
+            "declared directory"
+        )
+    return TypedPlacement(directory, form)
+
+
 def _profile_facts(name: str, entry: dict):
     """A profile entry's generation facts, validated."""
     operator = entry.get("operator", "agent")
@@ -301,6 +411,9 @@ def _profile_facts(name: str, entry: dict):
         boot, tuple(files), lists["allow"], lists["ask"], addendum,
         _skills_fact(name, entry),
         operator,
+        _typed_fact(name, entry, "hooks"),
+        _typed_fact(name, entry, "agents"),
+        _typed_fact(name, entry, "mcp"),
     )
 
 
@@ -383,7 +496,7 @@ def declared_routes(data: dict) -> tuple[list[Route], list[Profile]]:
                     "part of a profile declaration: a profile names a "
                     "route (or declares its own four capabilities), "
                     "and may carry the facts boot, files, allow, ask, "
-                    "addendum, skills and operator"
+                    "addendum, skills, operator, hooks, agents and mcp"
                 )
         facts = _profile_facts(name, entry)
         if "route" in entry:

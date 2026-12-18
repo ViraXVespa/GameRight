@@ -30,15 +30,28 @@ renders the assembled text through the same operator
 rendering the plain print applies (skills.py's preface and
 substitutions) — the assembly and its load record are
 untouched; only the voice of the serving changes.
+
+Typed members (issue #1003) ride the same surface: the
+pack's list denominates every typed member — its type, its
+artefact's version, its configuration state — and a named
+print serves the member's declared artefact whole, the
+library form (a typed member's usable form is its
+placement, rendered by ``gameright.core.memberplace``,
+not a print). A member disabled whole by the pack's
+configuration does not load: it stands in the list
+denominated as disabled, and a named print of it refuses,
+naming the configuration.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 
+from gameright.core.memberstore import Artefact, load_member_store
 from gameright.core.skillpacks import (
     MemberConfig,
     Pack,
     check_packs,
+    check_typed_members,
     config_words,
     load_packs,
     split_steps,
@@ -84,6 +97,12 @@ def assemble(
     """
     base = next(skill for skill in skills if skill.name == member)
     config = pack.configs.get(member)
+    if config is not None and config.whole_disabled:
+        raise SkillError(
+            f"{pack.name}: member {member!r} is disabled whole by "
+            "the pack's configuration — it does not load under "
+            "this pack"
+        )
     form = resolve_form(
         member, config.route if config else None, skills, variants
     )
@@ -145,6 +164,27 @@ def _load_record_line(assembled: Assembled) -> str:
     )
 
 
+def _typed_record_lines(
+    pack: Pack, artefact: Artefact
+) -> tuple[str, str]:
+    """One typed member's load record as two printed lines:
+    the denomination, then the line its type denominates."""
+    config = pack.configs.get(artefact.name)
+    words = config_words(config)
+    state = "configuration: " + "; ".join(words) if words else "unmodified"
+    head = (
+        f"{artefact.name} (v{artefact.version}) — "
+        f"{artefact.type} member — {state}"
+    )
+    if artefact.type == "hook":
+        detail = f"  fires on: {artefact.event} — {artefact.summary}"
+    elif artefact.type == "agent":
+        detail = f"  brief: {artefact.summary}"
+    else:  # mcp
+        detail = f"  transport: {artefact.transport} — {artefact.summary}"
+    return head, detail
+
+
 def pack_skills(ctx, pack_name: str) -> tuple[str, dict]:
     """The ``--pack`` half of ``gameright doc skills``.
 
@@ -170,9 +210,12 @@ def pack_skills(ctx, pack_name: str) -> tuple[str, dict]:
     try:
         packs = load_packs()
         check_packs(packs, skills, variants)
+        artefacts = load_member_store()
+        check_typed_members(packs, artefacts)
     except SkillError as exc:
         ctx.out.line(f"The bundled skill packs are unreadable: {exc}")
         return "FAIL", {"error": "packs-unreadable"}
+    artefact_of = {(a.type, a.name): a for a in artefacts}
     pack = next((p for p in packs if p.name == pack_name), None)
     if pack is None:
         names = ", ".join(p.name for p in packs) or "none"
@@ -187,32 +230,81 @@ def pack_skills(ctx, pack_name: str) -> tuple[str, dict]:
         ctx.out.line(f"Pack {pack.name} (v{pack.version}) — {pack.summary}")
         ctx.out.line("Members, in load order, and how each loads:")
         loaded = []
+        configured = 0
         for member in pack.members:
+            config = pack.configs.get(member)
+            if config is not None and config.whole_disabled:
+                base = next(s for s in skills if s.name == member)
+                ctx.out.line(
+                    f"{base.name} (v{base.version}) — skill member — "
+                    "configuration: member disabled"
+                )
+                ctx.out.line(f"  applies when: {base.applies_when}")
+                configured += 1
+                continue
             try:
                 assembled = assemble(pack, member, skills, variants)
             except SkillError as exc:
                 ctx.out.line(f"The pack does not load: {exc}")
                 return "FAIL", {"error": "pack-unloadable", "pack": pack.name}
             loaded.append(assembled)
+            if assembled.configured:
+                configured += 1
             ctx.out.line(_load_record_line(assembled))
             ctx.out.line(f"  applies when: {assembled.base.applies_when}")
+        for member_type, member_name in pack.typed_members:
+            artefact = artefact_of[(member_type, member_name)]
+            head, detail = _typed_record_lines(pack, artefact)
+            ctx.out.line(head)
+            ctx.out.line(detail)
+            config = pack.configs.get(member_name)
+            if config is not None and config.modifies:
+                configured += 1
         fields: dict = {
             "pack": pack.name,
             "pack_version": pack.version,
-            "members": len(loaded),
-            "configured": sum(1 for a in loaded if a.configured),
+            "members": len(pack.members),
+            "typed_members": len(pack.typed_members),
+            "configured": configured,
         }
         if human:
             fields["operator"] = "human"
         return "PASS", fields
-    if name not in pack.members:
+    member_kind = pack.member_type(name)
+    if member_kind is None:
         ctx.out.line(
             f"{name!r} is not a member of the {pack.name} pack. Its "
-            f"members are: {', '.join(pack.members)}. Ask for one of "
-            "those under this pack, or without --pack for the skill "
-            "as it stands alone."
+            f"members are: {', '.join(pack.all_member_names())}. Ask "
+            "for one of those under this pack, or without --pack "
+            "for the skill as it stands alone."
         )
         return "FAIL", {"error": "not-a-member", "pack": pack.name, "skill": name}
+    if member_kind != "skill":
+        artefact = artefact_of[(member_kind, name)]
+        config = pack.configs.get(name)
+        if config is not None and config.whole_disabled:
+            ctx.out.line(
+                f"{name!r} is a member of the {pack.name} pack, "
+                "disabled whole by the pack's configuration — it "
+                "does not load under this pack. Ask for the pack's "
+                "member list, or for this member in a pack that "
+                "does not disable it."
+            )
+            return "FAIL", {
+                "error": "member-disabled",
+                "pack": pack.name,
+                "member": name,
+                "member_type": member_kind,
+            }
+        ctx.out.extend(artefact.text.splitlines())
+        return "PASS", {
+            "member": name,
+            "member_type": member_kind,
+            "version": artefact.version,
+            "pack": pack.name,
+            "pack_version": pack.version,
+            "configured": False,
+        }
     try:
         assembled = assemble(pack, name, skills, variants)
     except SkillError as exc:
