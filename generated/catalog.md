@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 183 commands · sha256: ec512cd2e1c723cbda58446e8169674214aa75b32876e54098059aad24837d89
+Producer: gameright 0.3.4 · registry: 184 commands · sha256: 3df601015496f858a704bdca8263ff40031374a5df6a2b787225cc23645f3c2b
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1747,6 +1747,19 @@ Arguments:
 - `--repo` (option, str, repeatable) — The board whose window the draft answers for (owner/name); repeatable.
 - `--window` (option, str) — The window's opening instant (ISO; a landing at exactly this instant is in the window). A desk's receipts cron passes its last successful send.
 - `--until` (option, str) — The window's closing instant (ISO, inclusive; default: the run's instant).
+
+### `gameright status record-append`
+
+Append a dated entry to an agent record file and maintain its index (issue #1049): the entry (--title under the calendar date of --at, an ISO 8601 instant) is filed as a block in the file's standing format and its line written or refreshed in the index — a separate file (INDEX.md beside the record by default) or a section of the record itself, the format denominated by --config (a TOML file: heading and index_line templates, one index placement), never by code. Append-only and safe to re-run: an entry is its date and title, a standing block is never rewritten, a standing index line is refreshed in place, and a target whose standing form the format cannot match is refused in plain words, its bytes untouched.
+
+Arguments:
+
+- `--file` (option, str) — The record file the entry is appended to; created when it does not stand, in a directory that does.
+- `--title` (option, str) — The entry's title: with the --at date, the entry's whole identity — a re-run under the same pair appends nothing.
+- `--entry` (option, str) — The entry's text, filed exactly as handed (taken line-wise, edge blank lines trimmed). Name it once: this or --entry-file.
+- `--entry-file` (option, str) — A file holding the entry's text; the other form of --entry.
+- `--at` (option, str) — The entry's timestamp, an ISO 8601 instant; its calendar date, read in its own offset, dates the entry (default: the current UTC instant).
+- `--config` (option, str) — The record file's format config (TOML): heading and index_line templates naming {date} and {title} (either also {timestamp}), and at most one of index_file / index_heading. No config stands on the denominated defaults.
 
 ### `gameright status report`
 

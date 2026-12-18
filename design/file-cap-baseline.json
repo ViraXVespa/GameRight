@@ -3171,7 +3171,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 18542,
+    "bytes": 18594,
     "raises": [
       {
         "from": 13633,
@@ -3250,6 +3250,12 @@
         "to": 18542,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 18542,
+        "to": 18594,
+        "reason": "issue #1049: the pin moves in test_cli.py and test_federation.py grow the core component by the record-append entries' weight",
+        "issue": "#1049"
       }
     ]
   },
@@ -3285,7 +3291,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14387,
+    "bytes": 14435,
     "raises": [
       {
         "from": 12127,
@@ -3514,6 +3520,12 @@
         "to": 14387,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 14387,
+        "to": 14435,
+        "reason": "issue #1049: the pin moves in test_cli.py and test_federation.py grow the core component by the record-append entries' weight",
+        "issue": "#1049"
       }
     ]
   },
@@ -6697,7 +6709,7 @@
   },
  {
     "component": "core",
-    "bytes": 4729946,
+    "bytes": 4730046,
     "raises": [
       {
         "from": null,
@@ -6949,6 +6961,12 @@
         "from": 4705205,
         "to": 4729946,
         "reason": "issue #1049: the dated-entry append tool \u2014 statusrecord.py and statusrecordform.py land, definitions.py and mcp.py grow by the command's registration and classification, and test_statusrecord.py carries its specimens",
+        "issue": "#1049"
+      },
+      {
+        "from": 4729946,
+        "to": 4730046,
+        "reason": "issue #1049: the pin moves in test_cli.py and test_federation.py grow the core component by the record-append entries' weight",
         "issue": "#1049"
       }
     ]
