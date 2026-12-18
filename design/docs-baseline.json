@@ -1186,7 +1186,7 @@
       {
         "from": 124203,
         "to": 127606,
-        "reason": "GR #961: re-banked on the merged main after the second rebase",
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
       }
     ]
@@ -1396,7 +1396,7 @@
       {
         "from": 653936,
         "to": 657339,
-        "reason": "GR #961: re-banked on the merged main after the second rebase",
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
         "issue": "#961"
       }
     ]
