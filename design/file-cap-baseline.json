@@ -1183,7 +1183,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 40244,
+    "bytes": 40299,
     "raises": [
       {
         "from": 31698,
@@ -1502,6 +1502,12 @@
         "to": 40244,
         "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
         "issue": "#1048"
+      },
+      {
+        "from": 40244,
+        "to": 40299,
+        "reason": "Issue #1005: the MCP classification rows for prove format / prove style in core/mcp.py (the classification the board's test_mcp requires of every command)",
+        "issue": "#1005"
       }
     ]
   },
@@ -6565,7 +6571,7 @@
   },
  {
     "component": "core",
-    "bytes": 4568391,
+    "bytes": 4568446,
     "raises": [
       {
         "from": null,
@@ -6782,6 +6788,12 @@
         "to": 4568391,
         "reason": "issue #1003: typed pack members \u2014 the memberstore and memberplace modules, the pack grammar's typed membership and anatomy refusals, the typed placement facts and their drift read, and their suites",
         "issue": "#1003"
+      },
+      {
+        "from": 4568391,
+        "to": 4568446,
+        "reason": "Issue #1005: the MCP classification rows for prove format / prove style in core/mcp.py (the classification the board's test_mcp requires of every command)",
+        "issue": "#1005"
       }
     ]
   },
