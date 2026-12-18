@@ -84,7 +84,7 @@
       {
         "from": 94211,
         "to": 100119,
-        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them.",
+        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them. Banked on the composed tree after the 0.3.5 release and the day's landings merged in.",
         "issue": "#1192"
       }
     ]
@@ -132,7 +132,7 @@
       {
         "from": 16907,
         "to": 17231,
-        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them.",
+        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them. Banked on the composed tree after the 0.3.5 release and the day's landings merged in.",
         "issue": "#1192"
       }
     ]
@@ -1080,7 +1080,7 @@
       {
         "from": 130583,
         "to": 131043,
-        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them.",
+        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them. Banked on the composed tree after the 0.3.5 release and the day's landings merged in.",
         "issue": "#1192"
       }
     ]
@@ -2136,7 +2136,7 @@
       {
         "from": 159231,
         "to": 159582,
-        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them.",
+        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them. Banked on the composed tree after the 0.3.5 release and the day's landings merged in.",
         "issue": "#1192"
       }
     ]
@@ -3034,7 +3034,7 @@
       {
         "from": 93919,
         "to": 101633,
-        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them.",
+        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them. Banked on the composed tree after the 0.3.5 release and the day's landings merged in.",
         "issue": "#1192"
       }
     ]
@@ -3136,7 +3136,7 @@
       {
         "from": 10705,
         "to": 11176,
-        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them.",
+        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them. Banked on the composed tree after the 0.3.5 release and the day's landings merged in.",
         "issue": "#1192"
       }
     ]
@@ -4024,7 +4024,7 @@
       {
         "from": 19190,
         "to": 19326,
-        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them.",
+        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them. Banked on the composed tree after the 0.3.5 release and the day's landings merged in.",
         "issue": "#1192"
       }
     ]
@@ -6783,7 +6783,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 18207,
+    "bytes": 22517,
     "raises": [
       {
         "from": null,
@@ -6814,6 +6814,12 @@
         "to": 18207,
         "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
         "issue": "#1091"
+      },
+      {
+        "from": 18207,
+        "to": 22517,
+        "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
+        "issue": "#1183"
       }
     ]
   },
@@ -6831,13 +6837,19 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 10214,
+    "bytes": 10968,
     "raises": [
       {
         "from": null,
         "to": 10214,
         "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
         "issue": "#1091"
+      },
+      {
+        "from": 10214,
+        "to": 10968,
+        "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
+        "issue": "#1183"
       }
     ]
   },
@@ -6957,7 +6969,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/router.py",
-    "bytes": 40619,
+    "bytes": 40645,
     "raises": [
       {
         "from": null,
@@ -6976,6 +6988,12 @@
         "to": 40621,
         "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
         "issue": "#1056"
+      },
+      {
+        "from": 40619,
+        "to": 40645,
+        "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
+        "issue": "#1183"
       }
     ]
   },
@@ -7532,7 +7550,7 @@
       {
         "from": 4873167,
         "to": 4888531,
-        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them.",
+        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them. Banked on the composed tree after the 0.3.5 release and the day's landings merged in.",
         "issue": "#1192"
       }
     ]
@@ -7833,7 +7851,7 @@
   },
  {
     "component": "signal",
-    "bytes": 659456,
+    "bytes": 679102,
     "raises": [
       {
         "from": null,
@@ -7930,6 +7948,12 @@
         "to": 659456,
         "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
         "issue": "#1091"
+      },
+      {
+        "from": 659456,
+        "to": 679102,
+        "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
+        "issue": "#1183"
       }
     ]
   }

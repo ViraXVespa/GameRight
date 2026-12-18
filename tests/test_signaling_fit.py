@@ -8,9 +8,10 @@ column, the GPU branch) stands on the screen at once, scaled
 by a view transform, and the tree region never scrolls in
 either direction. That promise is proven here by rendering
 the generated page in a real browser at a phone's size
-(360x740) against a live-shaped set — several desks, a tall
-column, the GPU branch standing — and asserting the
-rendered facts:
+(360x800 CSS px — 720x1600 device px at DPR 2, the
+Author's screen target) against a live-shaped set —
+several desks, a tall column, the GPU branch standing —
+and asserting the rendered facts:
 
 - the tree region's scroll size does not exceed its client
   size in either axis (test_tree_region_never_scrolls_at_
@@ -21,7 +22,10 @@ rendered facts:
   and recomputes smaller when the set grows, and again when
   the viewport changes — the places never move, the view
   transform does;
-- the moves stand above the tree (the re-derived order);
+- the page itself never widens or lengthens past the
+  viewport — no list sections stand in the page's order
+  at all (the re-derived §6, #1207): the header, the
+  scene, and the dock are the whole page;
 - the flyout opens at its node under the fitted coordinates
   and stays inside the viewport;
 - the GUIP phase bands order a desk's column in the loop's
@@ -31,20 +35,22 @@ rendered facts:
   phase with the kind of read it is, stated or derived
   (issue #1079);
 - the controls stand in the bottom panel's dock — the
-  subpanel, the legend's chips, and the one control bar
-  after the re-derivation — and work from there: the
-  depth bar changes the depth, the toggle stills the
-  motion, the subpanel's control expands and collapses
-  the tiles — while the header carries none of them and
-  the fit still holds (issue #1080: everything except
-  the main panel inside the bottom UI controls, the
-  Author's spec; re-derived by #1167);
+  monitor panel, the legend's chips, the one control
+  row, the settings surface, and the monitor bar, in
+  the re-derived order — and work from there: the depth
+  bar changes the depth, the settings switch wakes the
+  motion the page loads without, the monitor widgets
+  open and stage the panel — while the header carries
+  none of them and the fit still holds (issue #1080:
+  everything except the main panel inside the bottom
+  UI controls, the Author's spec; re-derived by #1167
+  and founded again by #1207);
 - the dock's own width at the Author's screen target
   (720x1600 device pixels, rendered at a device pixel
   ratio of 2 — a 360x800 CSS viewport, captures at
   device pixels and layout measured in CSS pixels):
   every control in the bar stands inside the viewport's
-  width, in both states of the subpanel. The bar's five
+  width, in both states of the panel. The bar's five
   controls carry a min-content floor wider than the
   phone; the assertion stands as the re-founded
   build's requirement (issue #1196) — the interim page
@@ -53,26 +59,29 @@ rendered facts:
   row at phone width, the toggles sharing the row
   under it) stands denominated on the issue's face as
   the rebuild's input;
-- no tile row stands on the page's standing surface at
-  phone size (the page batch, 2026-12-18 — her finding
-  #1165: "There shouldn't be any tiles", corrected the
-  same day: the tiles live in an expandable subpanel
-  control at the bottom of the screen): the subpanel
-  stands collapsed on load over a moving feed and over
-  an empty journal alike, both tile rows housed in it;
-  the reader's act on its control expands it — the rows
-  stand, the counts exact — and collapses it again, and
-  the fit holds in both states of the panel;
+- the monitor panel stands collapsed on load at phone
+  size (the re-derived §6.2, #1207 — on the ground of
+  her finding #1165, "There shouldn't be any tiles"):
+  the bar's widgets stand with the counts exact, the
+  panel shut; the reader's tap on a widget opens the
+  panel on that monitor, a tap on another swaps the
+  selection, a tap on the selected expands it — the
+  chart labelled, the scrub reading the count at the
+  dragged moment — and Back unwinds the stages in
+  order, collapsing the panel into the selected
+  monitor's widget, which becomes the resting bar's
+  identity; the fit holds in every state of the panel;
 - the movement figures state the journal's own rates
   exactly, over the stated window: the last hour's
   counts where the hour moved, the last day's rates
   where it did not, and no figures at all over an empty
   journal (issue #1081);
-- the current-work panel lists the open set in its plain
-  lines — a lined worker by its own line, a line-less
-  worker by the reference its record carries, a finished
-  worker nowhere — each entry naming its desk and phase
-  (issue #1081);
+- the current work stands in the scene and its flyouts
+  (#1081's direction in §6.3's form): the open set as
+  nodes — a lined worker's flyout carrying its own
+  line, a line-less worker's the reference its record
+  carries, each naming its desk and phase — and a
+  finished worker nowhere, on no node and in no list;
 - the door bands group a desk's workers by their standing
   door — composing with the phase bands (door first, phase
   distance within the door's band), a door-less worker
@@ -94,10 +103,11 @@ rendered facts:
   her route alone — the page opened with the `livestream`
   query parameter — a direction recorded before that
   load is never retro-shown, and a direction recorded
-  after it stands in the moves in its own mark, its meta
-  naming who was directed and at what — and the fit still
-  holds with the mode on (issue #1082, as re-routed by
-  #1168);
+  after it travels to its recipient in the scene in its
+  own mark, its meta naming the Author as its source —
+  directions are never collected into a list — and the
+  fit still holds with the mode on (issue #1082, as
+  re-routed by #1168 and re-founded by #1207);
 - the derived phase reads the worker's own movement: a
   silent worker with its own movements past its start
   stands implement, one that has only started stands
@@ -110,8 +120,8 @@ rendered facts:
   gap as a gap, never a title fragment in the tag's
   place; and one feeder entry standing on two of the
   queue's surfaces folds into one job — one tenant, no
-  staged twin, one entry in the current-work list
-  (issue #1179).
+  staged twin, the work's title standing once on the
+  graph (issue #1179).
 
 The suite runs wherever a browser stands — this machine
 included. Where none stands it skips, with the reason on
@@ -546,7 +556,7 @@ class SignalingFitTests(unittest.TestCase):
         cls._browser.close()
         cls._pw.stop()
 
-    def _open(self, feed_holder: dict, width: int = 360, height: int = 740,
+    def _open(self, feed_holder: dict, width: int = 360, height: int = 800,
               url: str | None = None, dsf: float | None = None):
         page_kwargs: dict = {"viewport": {"width": width,
                                            "height": height}}
@@ -597,13 +607,12 @@ class SignalingFitTests(unittest.TestCase):
               outside++;
             }
           }
-          const moves = document.getElementById('moves-wrap');
           return {
             scrollW: box.scrollWidth, clientW: box.clientWidth,
             scrollH: box.scrollHeight, clientH: box.clientHeight,
             scale: treeFit.s, nodes: nodes.length, outside,
-            movesAboveTree: moves.hidden ||
-              moves.getBoundingClientRect().bottom <= br.top + 1.5
+            docW: document.documentElement.scrollWidth,
+            winW: window.innerWidth
           };
         }""")
 
@@ -617,7 +626,7 @@ class SignalingFitTests(unittest.TestCase):
             self.assertLessEqual(facts["scrollH"], facts["clientH"])
             self.assertEqual(facts["outside"], 0)
             self.assertLess(facts["scale"], 1)
-            self.assertTrue(facts["movesAboveTree"])
+            self.assertLessEqual(facts["docW"], facts["winW"] + 1.5)
         finally:
             page.close()
 
@@ -784,16 +793,10 @@ class SignalingFitTests(unittest.TestCase):
         try:
             facts = page.evaluate("""() => {
               const title = "DD #2340 corpus v2 re-standing";
-              const rows = [...document.querySelectorAll(
-                '#working li')].map(li => li.textContent);
               const titled = [...document.querySelectorAll(
                 '#tree [data-node]')].filter(n =>
                   n.textContent.includes(title));
               return {
-                rows,
-                refRows: rows.filter(r =>
-                  r.includes("DepthDriver #2340")),
-                titleRows: rows.filter(r => r.includes(title)),
                 titled: titled.map(n =>
                   n.getAttribute('data-node')),
                 tenants: document.querySelectorAll(
@@ -809,15 +812,10 @@ class SignalingFitTests(unittest.TestCase):
             # One feeder entry is one work (#1179): the
             # feeder's read and the poller's catch-up fold
             # into a single job — the lane's tenant, with no
-            # staged twin of itself behind it — and the
-            # current-work list carries the work once, in
-            # its standing form (the reference its record
-            # carries), under the one worker the merged
-            # record names; the work's full title stands
-            # only on the tenant's node.
-            self.assertEqual(len(facts["rows"]), 1)
-            self.assertEqual(len(facts["refRows"]), 1)
-            self.assertEqual(facts["titleRows"], [])
+            # staged twin of itself behind it — under the
+            # one worker the merged record names; the work's
+            # full title stands only on the tenant's node,
+            # once on the whole graph.
             self.assertEqual(facts["tenants"], 1)
             self.assertEqual(facts["staged"], 0)
             self.assertEqual(len(facts["titled"]), 1)
@@ -1096,35 +1094,50 @@ class SignalingFitTests(unittest.TestCase):
                   bar.getBoundingClientRect().top >=
                     legend.getBoundingClientRect().top - 1.5,
                 dockBottom: dock.getBoundingClientRect().bottom,
-                depth: document.getElementById('main').className
+                depth: document.getElementById('main').className,
+                stilledOnLoad:
+                  document.body.classList.contains('noanim'),
+                switchOnLoad:
+                  document.getElementById('animswitch').checked
               };
               dock.querySelector('[data-depth="1"]').click();
               const afterDepth =
                 document.getElementById('main').className;
-              const anim = document.getElementById('animtoggle');
-              anim.click();
-              return { ...before, afterDepth,
+              document.getElementById('settingsbtn').click();
+              const settingsOpen =
+                !document.getElementById('settingspanel').hidden;
+              const sw = document.getElementById('animswitch');
+              sw.click();
+              return { ...before, afterDepth, settingsOpen,
                 noanim: document.body.classList.contains('noanim'),
-                animText: anim.textContent };
+                switchOn: sw.checked };
             }""")
             # The controls stand in the dock, not the header —
             # and the dock carries nothing else (the
-            # re-derivation, #1167): the tiles' subpanel
-            # (collapsed), the legend's chips, then the one
-            # control bar, with the dock standing at the
-            # viewport's bottom. They work from there:
-            # the depth bar re-depths the scene, the toggle
-            # stills it.
+            # re-derived §6.2/§6.5, #1207): the monitor
+            # panel (collapsed), the legend's chips, the one
+            # control row, the settings surface, and the
+            # monitor bar, with the dock standing at the
+            # viewport's bottom. They work from there: the
+            # depth bar re-depths the scene, and the settings
+            # surface's switch wakes the motion — the page
+            # loads stilled, animations-off the working
+            # state (§6.7), the switch off with it, its own
+            # form showing its state.
             self.assertFalse(facts["inHeader"])
             self.assertTrue(facts["inDock"])
             self.assertEqual(facts["dockChildren"],
-                             ["tilepanel", "legend", "controlbar"])
+                             ["monitorpanel", "legend", "controlbar",
+                              "settingspanel", "monitorbar"])
             self.assertTrue(facts["legendAboveBar"])
-            self.assertLessEqual(facts["dockBottom"], 740 + 1.5)
+            self.assertLessEqual(facts["dockBottom"], 800 + 1.5)
             self.assertIn("depth-3", facts["depth"])
             self.assertIn("depth-1", facts["afterDepth"])
-            self.assertTrue(facts["noanim"])
-            self.assertEqual(facts["animText"], "Animations: off")
+            self.assertTrue(facts["stilledOnLoad"])
+            self.assertFalse(facts["switchOnLoad"])
+            self.assertTrue(facts["settingsOpen"])
+            self.assertFalse(facts["noanim"])
+            self.assertTrue(facts["switchOn"])
             # And the fit still holds with the controls in
             # the dock: the tree region does not scroll and
             # every node stands inside it.
@@ -1163,8 +1176,8 @@ class SignalingFitTests(unittest.TestCase):
         # width: the dock does not overflow itself, the
         # page does not widen past the viewport, and every
         # control's box stands inside the width — in the
-        # subpanel's standing (collapsed) state and in its
-        # expanded state alike.
+        # panel's standing (collapsed) state and in its
+        # open state alike.
         #
         # The specimen stands as the re-founded build's
         # requirement (the desk's routing, 2026-12-18):
@@ -1178,7 +1191,14 @@ class SignalingFitTests(unittest.TestCase):
         # measured whole at the target) stands
         # denominated on #1196's face as the rebuild's
         # input, held with the rest of the bottom panel's
-        # form for the re-derived plan to govern.
+        # form for the re-derived plan to govern. The
+        # re-founded build's form (§6.2/§6.5, #1207): the
+        # dock's rows give at phone width — the control
+        # row carries the depth bar and the Settings act,
+        # the monitor bar its own row of three widgets —
+        # and the controls this specimen measures are the
+        # dock's whole standing set: the control row's
+        # buttons and the monitor bar's widgets.
         holder = {"feed": live_shaped_feed()}
         page = self._open(holder, width=360, height=800, dsf=2)
         try:
@@ -1186,7 +1206,7 @@ class SignalingFitTests(unittest.TestCase):
                 return page.evaluate("""() => {
                   const dock = document.querySelector('.stripdock');
                   const controls = [...dock.querySelectorAll(
-                    '.controlbar button')];
+                    '.controlbar button, .monitorbar .mwidget')];
                   return {
                     dpr: window.devicePixelRatio,
                     dockScrollW: dock.scrollWidth,
@@ -1203,7 +1223,7 @@ class SignalingFitTests(unittest.TestCase):
 
             for state in ("standing", "expanded"):
                 if state == "expanded":
-                    page.click("#monitorstoggle")
+                    page.click('.mwidget[data-monitor="desks"]')
                     # The panel's opening re-fits the tree;
                     # its transition settles before any box
                     # is measured.
@@ -1213,7 +1233,7 @@ class SignalingFitTests(unittest.TestCase):
                 self.assertLessEqual(facts["dockScrollW"],
                                      facts["dockClientW"] + 1.5)
                 self.assertLessEqual(facts["docScrollW"], 360 + 1.5)
-                self.assertEqual(len(facts["edges"]), 5)
+                self.assertEqual(len(facts["edges"]), 7)
                 for edge in facts["edges"]:
                     self.assertGreaterEqual(edge["left"], -1.5,
                                             edge["label"])
@@ -1232,27 +1252,30 @@ class SignalingFitTests(unittest.TestCase):
     def test_livestream_mode_is_set_by_her_route_alone(self):
         holder = {"feed": directed_feed()}
 
-        def moves_facts(page) -> dict:
+        def traveller_facts(page) -> dict:
             return page.evaluate("""() => {
-              const items = [...document.querySelectorAll('#moves li')];
+              const items = [...document.querySelectorAll(
+                '#tree .traveler')];
               return {
-                texts: items.map(li => li.textContent),
-                directions: items.filter(li =>
-                  li.classList.contains('direction')).length,
+                texts: items.map(t => t.textContent),
+                directions: items.filter(t =>
+                  t.classList.contains('direction')).length,
                 hasToggle: !!document.getElementById('livetoggle'),
+                hasMoves: !!document.getElementById('moves'),
                 liveOn
               };
             }""")
 
         # A visitor's page: no livestream control stands
         # anywhere on it (her finding, #1168), the mode
-        # stands off, and the direction the journal already
-        # carries stands nowhere — though the worker's own
-        # line stands in the moves as ever.
+        # stands off, no list stands to carry a direction
+        # in (§6.3, #1207), and the direction the journal
+        # already carries stands nowhere.
         page = self._open(holder)
         try:
-            facts = moves_facts(page)
+            facts = traveller_facts(page)
             self.assertFalse(facts["hasToggle"])
+            self.assertFalse(facts["hasMoves"])
             self.assertFalse(facts["liveOn"])
             self.assertEqual(facts["directions"], 0)
             self.assertFalse(
@@ -1268,20 +1291,21 @@ class SignalingFitTests(unittest.TestCase):
         page = self._open(
             holder, url="http://signaling.test/?livestream=1")
         try:
-            facts = moves_facts(page)
+            facts = traveller_facts(page)
             self.assertFalse(facts["hasToggle"])
+            self.assertFalse(facts["hasMoves"])
             self.assertTrue(facts["liveOn"])
             self.assertEqual(facts["directions"], 0)
             self.assertFalse(
                 any("rename chain" in t for t in facts["texts"]))
-            # A direction recorded after the load stands in
-            # the moves on the next read: its own mark, its
-            # authored summary as its line, its meta naming
-            # who was directed and at what. (The beat between
-            # the load and the record is the record's own:
-            # the journal stamps whole seconds, the route
-            # stamps its moment finer, and a direction is
-            # live only from the load onward.)
+            # A direction recorded after the load travels to
+            # its recipient on the next read: in its own
+            # mark, its authored line as its text, its meta
+            # naming the Author as its source. (The beat
+            # between the load and the record is the record's
+            # own: the journal stamps whole seconds, the
+            # route stamps its moment finer, and a direction
+            # is live only from the load onward.)
             page.wait_for_timeout(1200)
             now = int(time.time())
             feed = directed_feed()
@@ -1298,17 +1322,14 @@ class SignalingFitTests(unittest.TestCase):
             holder["feed"] = feed
             page.evaluate("load()")
             page.wait_for_function(
-                "document.querySelectorAll('#moves li.direction')"
+                "document.querySelectorAll('#tree .traveler.direction')"
                 ".length === 1", timeout=15000)
-            facts = moves_facts(page)
+            facts = traveller_facts(page)
             self.assertEqual(facts["directions"], 1)
             carried = [t for t in facts["texts"]
                        if "Pause the sweep work" in t]
             self.assertEqual(len(carried), 1)
-            self.assertIn("Author's direction", carried[0])
-            self.assertIn(
-                "The Author directed GameRight desk at GameRight#1082",
-                carried[0])
+            self.assertIn("The Author", carried[0])
             # And the fit still holds with the mode on: the
             # tree region does not scroll and every node
             # stands inside it.
@@ -1341,7 +1362,7 @@ class SignalingFitTests(unittest.TestCase):
             self.assertGreaterEqual(facts["panelLeft"], 0)
             self.assertLessEqual(facts["panelRight"], 360)
             self.assertGreaterEqual(facts["panelTop"], 0)
-            self.assertLessEqual(facts["panelBottom"], 740)
+            self.assertLessEqual(facts["panelBottom"], 800)
             # The panel stands beside the node it was tapped
             # on, under the fitted coordinates — not at the
             # page's origin or its unfitted place.
@@ -1350,42 +1371,52 @@ class SignalingFitTests(unittest.TestCase):
         finally:
             page.close()
 
-    def test_the_current_work_panel_lists_the_open_set(self):
+    def test_the_current_work_stands_in_the_scene_and_its_flyouts(self):
         holder = {"feed": working_shaped_feed()}
         page = self._open(holder)
         try:
             facts = page.evaluate("""() => {
-              const rows = [...document.querySelectorAll(
-                '#working li')].map(li => li.textContent);
+              const panel = document.getElementById('nodepanel');
+              const tap = (sel) => {
+                const g = document.querySelector(sel);
+                g.dispatchEvent(new MouseEvent('click',
+                  {bubbles: true}));
+                return panel.textContent;
+              };
               return {
-                hidden: document.getElementById('working-wrap')
-                  .hidden,
-                rows,
+                hasList: !!document.getElementById('working'),
+                linedNode: !!document.querySelector(
+                  '[data-node="worker:GameRight|w-lined"]'),
+                plainNode: !!document.querySelector(
+                  '[data-node="worker:DepthDriver HQ|w-plain"]'),
                 doneNode: !!document.querySelector(
-                  '[data-node="worker:GameRight|w-done"]')
+                  '[data-node="worker:GameRight|w-done"]'),
+                lined: tap('[data-node="worker:GameRight|w-lined"]'),
+                plain: tap(
+                  '[data-node="worker:DepthDriver HQ|w-plain"]')
               };
             }""")
-            # The panel stands, listing the open set only:
+            # The open set stands in the scene (§6.3, #1207),
+            # and each worker's work is read in its flyout:
             # the lined worker by its own line, the line-less
             # worker by the reference its record carries, each
-            # entry naming its desk and phase — and the
-            # finished worker nowhere, neither in the list
-            # nor on the tree.
-            self.assertFalse(facts["hidden"])
-            self.assertEqual(len(facts["rows"]), 2)
-            lined = [r for r in facts["rows"]
-                     if "Building the current-work view" in r]
-            self.assertEqual(len(lined), 1)
-            self.assertIn("GameRight desk", lined[0])
-            self.assertIn("Prove", lined[0])
-            plain = [r for r in facts["rows"]
-                     if "DepthDriver #2401" in r]
-            self.assertEqual(len(plain), 1)
-            self.assertIn("DepthDriver HQ", plain[0])
-            self.assertIn("Gather", plain[0])
-            self.assertFalse(any("#1079" in r for r in facts["rows"]))
+            # flyout naming its desk and phase — and the
+            # finished worker nowhere, on no node and in no
+            # list, no list standing at all.
+            self.assertFalse(facts["hasList"])
+            self.assertTrue(facts["linedNode"])
+            self.assertTrue(facts["plainNode"])
             self.assertFalse(facts["doneNode"])
-            # And the fit still holds with the panel standing:
+            self.assertIn("Building the current-work view",
+                          facts["lined"])
+            self.assertIn("GameRight", facts["lined"])
+            self.assertIn("Prove", facts["lined"])
+            self.assertIn("stated by the worker", facts["lined"])
+            self.assertIn("DepthDriver #2401", facts["plain"])
+            self.assertIn("DepthDriver HQ", facts["plain"])
+            self.assertIn("Gather", facts["plain"])
+            self.assertNotIn("#1079", facts["lined"])
+            # And the fit still holds with the flyout standing:
             # the tree region does not scroll and every node
             # stands inside it.
             fit = self._fit_facts(page)
@@ -1397,65 +1428,126 @@ class SignalingFitTests(unittest.TestCase):
 
     def _panel_facts(self, page) -> dict:
         return page.evaluate("""() => {
-          const panel = document.getElementById('tilepanel');
-          const btn = document.getElementById('monitorstoggle');
+          const panel = document.getElementById('monitorpanel');
           const visible = e => !!e && e.getBoundingClientRect().height > 0;
+          const counts = {};
+          for (const w of document.querySelectorAll(
+              '.monitorbar .mwidget')) {
+            counts[w.dataset.monitor] =
+              w.querySelector('b').textContent;
+          }
+          const sel = document.querySelector('.monitor.selected');
+          const exp = document.querySelector('.monitor.expanded');
+          const named = document.querySelector('.mwidget.named');
+          const ident = document.querySelector('.mwidget.identity');
           return {
             panelHidden: panel.hidden,
             panelVisible: visible(panel),
-            stripVisible: visible(document.getElementById('strip')),
-            widgets: document.querySelectorAll(
-              '#tilepanel .widget').length,
-            btnText: btn.textContent,
-            btnPressed: btn.getAttribute('aria-pressed')
+            counts,
+            figures: document.querySelectorAll(
+              '#figstrip .widget').length,
+            figuresVisible: visible(
+              document.getElementById('figstrip')),
+            selected: sel ? sel.dataset.monitor : null,
+            expanded: exp ? exp.dataset.monitor : null,
+            named: named ? named.dataset.monitor : null,
+            identity: ident ? ident.dataset.monitor : null
           };
         }""")
 
-    def test_the_tiles_stand_behind_the_subpanels_control(self):
+    def test_the_monitor_panel_stages_by_tap_and_back(self):
         holder = {"feed": figures_hour_feed()}
         page = self._open(holder)
         try:
-            # Her corrected finding (#1165) in a real browser
-            # over a feed whose movement fills both rows: the
-            # subpanel stands collapsed on load — no tile row
-            # stands on the page's standing surface — and the
-            # fit holds with the panel collapsed.
+            # The re-derived panel (§6.2, #1207) in a real
+            # browser over a feed with movement in it: the
+            # panel stands collapsed on load — the bar's
+            # widgets stand with the counts exact over this
+            # feed (one desk standing, two workers open of
+            # the three who started, the feed's one viewer)
+            # — and the fit holds with the panel collapsed.
             facts = self._panel_facts(page)
             self.assertTrue(facts["panelHidden"])
             self.assertFalse(facts["panelVisible"])
-            self.assertFalse(facts["stripVisible"])
-            self.assertEqual(facts["btnText"], "Monitors: off")
-            self.assertEqual(facts["btnPressed"], "false")
+            self.assertEqual(facts["counts"],
+                             {"users": "1", "desks": "1",
+                              "workers": "2"})
             fit = self._fit_facts(page)
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
             self.assertLessEqual(fit["scrollH"], fit["clientH"])
             self.assertEqual(fit["outside"], 0)
-            # The reader's act expands it: both rows stand —
-            # six monitors over this feed (the envelope
-            # states its viewers) and the five figures — and
-            # the tree re-fits to the area the expanded panel
-            # leaves: the fit holds with the panel open too.
-            page.click("#monitorstoggle")
+            # The widget is the control: tapping Desks opens
+            # the panel on Desks — its slot in the bar
+            # carrying its name alone — with the movement
+            # figures housed under the monitors, and the
+            # tree re-fits to the area the open panel leaves.
+            page.click('.mwidget[data-monitor="desks"]')
             page.wait_for_timeout(700)
             facts = self._panel_facts(page)
             self.assertFalse(facts["panelHidden"])
             self.assertTrue(facts["panelVisible"])
-            self.assertTrue(facts["stripVisible"])
-            self.assertEqual(facts["widgets"], 11)
-            self.assertEqual(facts["btnText"], "Monitors: on")
-            self.assertEqual(facts["btnPressed"], "true")
+            self.assertEqual(facts["selected"], "desks")
+            self.assertEqual(facts["named"], "desks")
+            self.assertEqual(facts["figures"], 5)
+            self.assertTrue(facts["figuresVisible"])
             fit = self._fit_facts(page)
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
             self.assertLessEqual(fit["scrollH"], fit["clientH"])
             self.assertEqual(fit["outside"], 0)
-            # And the control collapses it again, back to the
-            # standing surface the page loads with.
-            page.click("#monitorstoggle")
+            # Tapping another monitor swaps the selection by
+            # background; tapping the selected monitor
+            # expands it to fill the whole panel.
+            page.click('.mwidget[data-monitor="workers"]')
+            page.wait_for_timeout(300)
+            facts = self._panel_facts(page)
+            self.assertEqual(facts["selected"], "workers")
+            self.assertEqual(facts["expanded"], None)
+            page.click('.mwidget[data-monitor="workers"]')
+            page.wait_for_timeout(700)
+            facts = self._panel_facts(page)
+            self.assertEqual(facts["expanded"], "workers")
+            fit = self._fit_facts(page)
+            self.assertLessEqual(fit["scrollW"], fit["clientW"])
+            self.assertLessEqual(fit["scrollH"], fit["clientH"])
+            self.assertEqual(fit["outside"], 0)
+            # The scrub: a thumb-drag on the expanded chart
+            # reads the count at the dragged moment — the
+            # tooltip follows the thumb and names the value.
+            chart = page.query_selector(
+                '.monitor.expanded .mchart')
+            box = chart.bounding_box()
+            page.mouse.move(box["x"] + box["width"] * 0.25,
+                            box["y"] + box["height"] / 2)
+            page.mouse.down()
+            page.mouse.move(box["x"] + box["width"] * 0.75,
+                            box["y"] + box["height"] / 2,
+                            steps=5)
+            tip = page.evaluate(
+                "document.querySelector('.monitor.expanded "
+                ".mtooltip')?.textContent || ''")
+            self.assertIn("Worker", tip)
+            page.mouse.up()
+            # Back unwinds in stages: the first Back shrinks
+            # the expanded chart, the panel standing open on
+            # Workers still.
+            page.go_back()
+            page.wait_for_timeout(700)
+            facts = self._panel_facts(page)
+            self.assertEqual(facts["expanded"], None)
+            self.assertFalse(facts["panelHidden"])
+            self.assertEqual(facts["selected"], "workers")
+            # The second Back collapses the panel into the
+            # selected monitor's widget, which becomes the
+            # resting bar's identity.
+            page.go_back()
             page.wait_for_timeout(700)
             facts = self._panel_facts(page)
             self.assertTrue(facts["panelHidden"])
-            self.assertFalse(facts["panelVisible"])
-            self.assertEqual(facts["btnText"], "Monitors: off")
+            self.assertEqual(facts["identity"], "workers")
+            fit = self._fit_facts(page)
+            self.assertLessEqual(fit["scrollW"], fit["clientW"])
+            self.assertLessEqual(fit["scrollH"], fit["clientH"])
+            self.assertEqual(fit["outside"], 0)
         finally:
             page.close()
 
@@ -1509,7 +1601,7 @@ class SignalingFitTests(unittest.TestCase):
                            "served_at": int(time.time()),
                            "viewers": 0}}
         page = self._browser.new_page(
-            viewport={"width": 360, "height": 740})
+            viewport={"width": 360, "height": 800})
         page.route("**/*", lambda r: r.abort())
 
         def feed_route(route):
@@ -1524,23 +1616,31 @@ class SignalingFitTests(unittest.TestCase):
                 "document.getElementById('feedline').textContent"
                 ".indexOf('empty') >= 0", timeout=15000)
             facts = page.evaluate("""() => ({
-              panelHidden: document.getElementById('tilepanel')
+              panelHidden: document.getElementById('monitorpanel')
                 .hidden,
               figHidden: document.getElementById('figstrip').hidden,
               figCount: document.querySelectorAll(
                 '#figstrip .widget').length,
-              workHidden: document.getElementById('working-wrap')
-                .hidden
+              emptyShown: !document.getElementById('empty').hidden,
+              treeNodes: document.querySelectorAll(
+                '#tree [data-node]').length,
+              barCounts: [...document.querySelectorAll(
+                '.monitorbar .mwidget b')].map(b => b.textContent)
             })""")
-            # An empty journal states no figures and lists no
-            # current work: the rows stand hidden rather than
-            # reading a stillness into silence — and the
-            # tiles' subpanel stands collapsed over it, as it
-            # stands on every load (#1165's corrected form).
+            # An empty journal states no figures: the rows
+            # stand hidden rather than reading a stillness
+            # into silence. The scene stands in its resting
+            # state (§6.1): no node stands — presence is
+            # earned by the first signal — and the empty
+            # text stands over it; the monitor panel stands
+            # collapsed over it, as it stands on every load,
+            # and the bar's counters read the empty house.
             self.assertTrue(facts["panelHidden"])
             self.assertTrue(facts["figHidden"])
             self.assertEqual(facts["figCount"], 0)
-            self.assertTrue(facts["workHidden"])
+            self.assertTrue(facts["emptyShown"])
+            self.assertEqual(facts["treeNodes"], 0)
+            self.assertEqual(facts["barCounts"], ["0", "0", "0"])
         finally:
             page.close()
 

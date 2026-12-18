@@ -26,17 +26,26 @@ name: Watch reconcile
 # reads them.
 #
 # THE INSTALL. The machinery this workflow runs is the
-# published build: `pip install gameright==0.3.4`, whose
-# metapackage pins carry the whole watch family. This form
-# superseded the source pin (a checkout of this repo's tree
-# at a frozen ref) when 0.3.3 published, on the update path
-# the pin's own header described (issue #887); the named
-# version moved to 0.3.4 when that release published, on
-# this same path — 0.3.4 carries the baselines-save fix
-# (issue #924) the reconcile act's own landing re-derivation
-# exercises. Update path: when a later release carries
-# watch-family changes this workflow needs, bump the named
-# version to that release.
+# published build, and no version literal stands in this
+# file (issue #1194): a run resolves the latest published
+# version at run time — by the registry's version metadata,
+# the cheap read, never the package — and installs that
+# build into the run's own environment. The environment
+# rides the Actions cache across runs, in the state
+# cache's own form, and carries a record of the version it
+# holds: a run whose resolved version matches the record
+# proceeds on the cached environment and pays the metadata
+# read, not a download; a run whose version has moved
+# installs the new build and updates the record. The
+# record is one datum with two jobs — the next run's
+# comparison and this run's provenance: the version the
+# run resolved and ran is named in its log, its step
+# summary and its artefacts, so the known-build property
+# the old pin claimed reads from the run's record, not
+# from a file's claim. The pin this form replaces was the
+# pin abolition's last holdout — the source pin's successor
+# (issue #887), hand-moved at every release; the release
+# procedure carries no pin move from here.
 #
 # LOOP ANALYSIS (why this cannot chase its own tail):
 # - The act pushes the reconciled head with this run's
@@ -143,9 +152,70 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install the watcher machinery from the published build
+      - name: Resolve the latest published build
+        id: published
         run: |
-          python -m pip install --quiet gameright==0.3.4
+          # The cheap read: the registry's version metadata
+          # for the metapackage, not the package — the read
+          # the suite's own install-check performs through
+          # its PyPI seam, carried here in bare form because
+          # the machinery it resolves is not installed yet.
+          version="$(python3 - <<'PY'
+          import json, urllib.request
+          with urllib.request.urlopen(
+                  "https://pypi.org/pypi/gameright/json",
+                  timeout=60) as fh:
+              print(json.load(fh)["info"]["version"])
+          PY
+          )"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "the latest published build: gameright $version"
+
+      - name: Restore the cached install environment
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/watch-actions/venv
+          key: watch-env-${{ github.run_id }}
+          restore-keys: |
+            watch-env-
+
+      - name: Install the watcher machinery from the published build
+        env:
+          LATEST_PUBLISHED: ${{ steps.published.outputs.version }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/watch-actions"
+          venv="$RUNNER_TEMP/watch-actions/venv"
+          record="$venv/gameright-version.txt"
+          cached=""
+          if [ -f "$record" ]; then
+            cached="$(cat "$record")"
+          fi
+          if [ -n "$cached" ] && [ "$cached" = "$LATEST_PUBLISHED" ] \
+              && "$venv/bin/gameright" watch about >/dev/null 2>&1; then
+            # The published build has not moved, and the
+            # cached environment answers: the run proceeds
+            # on it — the metadata read above is all it
+            # pays, not a download. (The probe is the
+            # self-healing half: a restored environment
+            # whose binary does not answer falls through to
+            # the install instead of failing the run later.)
+            echo "install: gameright $cached stands in the cached environment; the published build has not moved — no download."
+          else
+            rm -rf "$venv"
+            python3 -m venv "$venv"
+            "$venv/bin/python" -m pip install --quiet "gameright==$LATEST_PUBLISHED"
+            printf '%s\n' "$LATEST_PUBLISHED" > "$record"
+            echo "install: gameright $LATEST_PUBLISHED installed (the cached environment recorded ${cached:-no build})."
+          fi
+          # The run's record of the build it resolved and
+          # runs — one datum, both jobs: the artefact below
+          # and the step summary carry it here; the cached
+          # environment's copy is the next run's comparison.
+          printf 'gameright %s\n' "$(cat "$record")" \
+            > "$RUNNER_TEMP/watch-actions/build.txt"
+          echo "- watch machinery: gameright $(cat "$record")" \
+            >> "$GITHUB_STEP_SUMMARY"
+          echo "$venv/bin" >> "$GITHUB_PATH"
           # The install proof names the family and touches
           # no state: a state read here would print the
           # pre-restore file (always empty at this point in
@@ -153,7 +223,7 @@ jobs:
           # the log — the form's first live misreading came
           # from exactly that line. Registrations are
           # established by the driver, in-run, below.
-          gameright watch about
+          "$venv/bin/gameright" watch about
 
       - name: Restore the watch state
         uses: actions/cache/restore@v4
@@ -584,6 +654,7 @@ jobs:
             ${{ runner.temp }}/watch-actions/events.jsonl
             ${{ runner.temp }}/watch-actions/driver.log
             ${{ runner.temp }}/watch-actions/state.json
+            ${{ runner.temp }}/watch-actions/build.txt
           if-no-files-found: ignore
 
       - name: Save the watch state
@@ -592,3 +663,10 @@ jobs:
         with:
           path: ${{ runner.temp }}/watch-actions/state.json
           key: watch-state-${{ github.run_id }}
+
+      - name: Save the cached install environment
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/watch-actions/venv
+          key: watch-env-${{ github.run_id }}

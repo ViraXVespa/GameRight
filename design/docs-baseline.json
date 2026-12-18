@@ -1,7 +1,7 @@
 [
  {
     "path": "CHANGELOG.md",
-    "bytes": 722251,
+    "bytes": 846406,
     "raises": [
       {
         "from": 454098,
@@ -32,6 +32,18 @@
         "to": 722547,
         "reason": "The 0.3.4 release section assembled into CHANGELOG.md: 8 entries under the new heading \u2014 the release's own growth, declared in the release change",
         "issue": "#910"
+      },
+      {
+        "from": 722251,
+        "to": 845537,
+        "reason": "The 0.3.5 release assembles 132 changelog entries into CHANGELOG.md (issue #1139); the growth is the release's own record.",
+        "issue": "#1139"
+      },
+      {
+        "from": 845537,
+        "to": 846406,
+        "reason": "The 0.3.5 release section grows by the dock-width specimen entry consumed from PR #1202 (issue #1139); the growth is the release's own record.",
+        "issue": "#1139"
       }
     ]
   },
@@ -887,7 +899,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 31128,
+    "bytes": 32751,
     "raises": [
       {
         "from": null,
@@ -942,6 +954,12 @@
         "to": 31128,
         "reason": "The page batch's denominations in docs/signal.md: the bottom panel's re-derived form and the triggers view's reserved place (#1173) under #1167, and the stacking law's denomination (#1177) \u2014 one growth, banked once over the merged tree",
         "issue": "#1167"
+      },
+      {
+        "from": 31128,
+        "to": 32751,
+        "reason": "docs/signal.md gains the triage-flag emission denomination (issue #1183); the guides component total moves with it",
+        "issue": "#1183"
       }
     ]
   },
@@ -1373,7 +1391,7 @@
   },
  {
     "path": "docs/watch.md",
-    "bytes": 21987,
+    "bytes": 22065,
     "raises": [
       {
         "from": null,
@@ -1434,6 +1452,12 @@
         "to": 21997,
         "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
         "issue": "#745"
+      },
+      {
+        "from": 21987,
+        "to": 22065,
+        "reason": "Issue #1194: docs/watch.md's Actions-form paragraph states the install's true form \u2014 the latest published build resolved at run time, cache-checked, its version recorded \u2014 in place of the stale source-pin sentence it carried.",
+        "issue": "#1194"
       }
     ]
   },
@@ -1463,7 +1487,7 @@
   },
  {
     "component": "guides",
-    "bytes": 720872,
+    "bytes": 722573,
     "raises": [
       {
         "from": null,
@@ -1764,6 +1788,18 @@
         "to": 720872,
         "reason": "GR #1185: docs/setup.md's auto-render section denominates the workflow files' seat route and the named GH013 refusal class",
         "issue": "#1185"
+      },
+      {
+        "from": 720872,
+        "to": 722495,
+        "reason": "docs/signal.md gains the triage-flag emission denomination (issue #1183); the guides component total moves with it",
+        "issue": "#1183"
+      },
+      {
+        "from": 722495,
+        "to": 722573,
+        "reason": "Issue #1194: docs/watch.md's Actions-form paragraph states the install's true form \u2014 the latest published build resolved at run time, cache-checked, its version recorded \u2014 in place of the stale source-pin sentence it carried.",
+        "issue": "#1194"
       }
     ]
   },

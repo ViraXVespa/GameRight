@@ -16,6 +16,1966 @@ are documented in `changelog/README.md`; the tooling is
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-12-18
+
+### Added
+
+- The activity poller (issue #1169): the app screen's text
+  joins the signaling board's workers. A poll of the
+  runtime's activity records, on a stated five-minute
+  cadence, carries each standing worker's newest action
+  title into the journal as a worker screen event, and the
+  board's pop-up supply takes that text up where it stands
+  fresh — within fifteen minutes of the page's render
+  clock — in the place of its fallback supplies, never in
+  the place of a worker's authored line. The worker's
+  flyout carries the screen text as its own line beside
+  the authored line and the journal's activity, and stale
+  screen text ages out rather than standing as current.
+  The carriage and its terms stand stated in the
+  signal design document.
+
+- gameright-signal gains the board-state reconciler (issue
+  #1140): `gameright signal board-reconcile` reads the named
+  repos' boards — the open set's labels, faces, and native
+  blocked-by links — and computes the reconcile set and the flag
+  set, so triage state is maintained by a mechanism instead of
+  decaying between audits. The reconcile set is the mechanically
+  certain case: a `blocked` label whose native blockers have all
+  closed and whose face names no other bar, in the bar-reading
+  the module states. The flag set is the judgment residue:
+  a `blocked` label with no link and no bar named, a spent link
+  whose face's stated bar has moved on, and a filing carrying no
+  triage state past a 24-hour grace window. Computing and
+  applying are separate acts — without `--apply` the run only
+  reports; under `--apply` the discharged labels are removed
+  with the act recorded on each face, and the flags are posted,
+  each carrying a fingerprint of the state it was computed from
+  so a re-run never re-posts a standing flag. The wake sources
+  (a cadence, issue-close events) are the deployment's concern;
+  the core is a pure function of the board read.
+
+- The consolidated credits (docs/credits.md) gain the prior art
+  of the 2026-12-17 novelty audits: every project the audits
+  studied and the gap analysis deduced from, thanked in the one
+  credits surface — Ruler, rulesync, creed, Cursor rules, Agent
+  Skills, SkillsBench, Beads, Symphony, projen, Copier,
+  mcp-plugin-gateway, FastMCP, RTK/context-mode, Aider's repo
+  map, Serena, the repo packers, the PHPStan/Psalm baselines,
+  Test Impact Analysis, trufflehog/gitleaks, BFG/filter-repo,
+  woke/alex/Vale, Godot-MCP, gdtoolkit, GUT/gdUnit4, visual
+  regression, ffmpeg chromakey, sfxr/jsfxr/ZzFX, itch butler,
+  Easy Ship, and Claude Code plugins (issue #1006). The wiki's
+  Credits page is a pointer to this file, on the Author's
+  single-source-of-truth ruling.
+
+- The signaling board gains its current-work view and its
+  movement figures (issue #1081, the Author's direction:
+  "There's no way to view what's currently being worked on.
+  That should fit in those panels as well... Along with
+  other things like issues per hour/prs per hour. Things
+  like that.").
+
+  The current-work view stands with the board's panels,
+  first among them — directly under the tree, above Waiting
+  and Landed in the last hour. It lists each open worker's
+  work in its plain line: the worker's own viewer line
+  where one stands, else the reference its record carries,
+  else the face's plain fallback — each entry naming its
+  worker's desk and phase. The open set is the whole list:
+  a finished worker dissolved into the work it did and
+  stands nowhere in the view, as nowhere on the board.
+
+  The movement figures stand in the bottom strip as their
+  own row of monitors: rates the journal states from its
+  own events and nothing else — issues opened, PRs opened,
+  PRs merged (landings), workers started, workers finished,
+  per hour. The window is stated, never silently
+  chosen: the figures read the last hour, or, when the hour
+  holds no counted movement at all, the last day for the
+  whole row together, every figure's label naming its
+  window; a rate over the day is the day's count divided by
+  its hours, stated to one decimal where it is not whole.
+  An empty journal states no figures at all. The
+  stated form stands in docs/signal.md. Neither surface
+  adds an emission or a field — both are reads of the
+  journal as it stands.
+
+- Declared MCP providers (issue #998): a toolset may declare an MCP
+  server as one of its command providers in its bundled
+  data/mcp-providers.toml (endpoint and transport in the declaration).
+  The new `doc mcp-providers` command lists the declarations,
+  enumerates a declared server's tools into the registry's record
+  (the declaration file's machine-kept tail — name, access class,
+  schema fingerprint, derived arguments; a tool whose schema does
+  not map is recorded refused, with its reason), and checks the
+  record against the server's live tool list, naming every drift.
+  Stated tools stand in the registry as ordinary commands:
+  calls route to the declared server and return under the output
+  contract, with the recorded access class governing the MCP
+  server's read-only posture. A provider that cannot be reached, a
+  tool no longer served, and a schema changed since declaration
+  each refuse in named states; a server no toolset declares is
+  refused by name on every act — federation by registration,
+  extended to MCP servers that register.
+
+- The fit suite gains the dock-width specimen
+  (issue #1196): the signaling board's dock asserted
+  at the Author's screen target — 720x1600 device
+  pixels, rendered at a device pixel ratio of 2, a
+  360x800 CSS viewport, captures at device pixels and
+  layout measured in CSS pixels. The control bar's
+  five controls carry a min-content floor of 442 CSS
+  px against that 360 CSS px viewport — the Monitors
+  toggle's right edge off the phone's right edge —
+  and the specimen asserts the dock's own width, the
+  page's width, and every control's box inside the
+  viewport, in both states of the tiles' subpanel.
+  It stands as the re-founded page build's
+  requirement: the interim page fails it by the
+  recorded measurement wherever a browser stands,
+  and the bar form that met it in the seat stands
+  named on the issue's face as the rebuild's
+  input.
+
+- The board draws the door/job groupings (issue #1162). A
+  desk's workers stand banded by their standing door — the
+  dispatch batch its desk stated on the worker's lifecycle
+  emissions (the `door` field, issue #1157) — a labelled
+  sub-band per door in the desk's own column, its workers
+  under their line, the door's name in plain words as the
+  dispatching desk stated it. The composition is
+  stated in docs/signal.md: door first (a door's place
+  derives from its earliest standing worker's standing
+  order, its name breaking a tie), the GUIP phase distance
+  within the door's band, the slots ordering within a
+  phase, and workers carrying no door ungrouped after the
+  named doors. A worker's standing door is the door stated
+  on its open lifecycle — the newest statement standing,
+  in the phase field's own form; there is no derived door.
+  Grouping is per desk: two desks may carry doors of the
+  same name, and each desk's band is its own. The band's
+  label stands in layout room of its own at the band's
+  head and thins with the desk face lines in the fit's
+  order, while the banding itself stands at every scale;
+  a grouped worker's flyout names its door.
+
+  This is the step the door/job step stated on
+  #1080's landing record: the journal carried no door, so
+  the board drew no groupings rather than inventing them,
+  and the supply (#1157) cured the gap. One standing is
+  named plainly: live workers carry doors only after the
+  deployment's package upgrade in the release flow
+  (#1139), so until then the live columns stand ungrouped
+  and the groupings stand proven on specimens — the fit
+  suite's real-browser specimens over journals carrying
+  doors, unweakened and green whole.
+
+- Workers carry their door (issue #1157). The signal envelope
+  gains an optional `door` field — the dispatch batch the
+  work belongs to, the batch's own name as the dispatching
+  desk states it — stated by the dispatcher on the worker's
+  lifecycle emissions: the dispatch/finish wrapper takes
+  `--door` on both acts, the runtime adapter carries it from
+  the worker record into the event, and the publish endpoint
+  serves it where one stands. A door name is plain words
+  under a stated grammar — at most 120 characters, a single
+  line, no control or format characters — and a name outside
+  it is refused in plain words rather than carried. The
+  field is additive: an emission without one is complete as
+  it stands, nothing infers a batch a desk did not name, and
+  a door-less event canonicalizes exactly as before, so
+  standing journals verify byte-identically.
+
+  This is the supply the door/job step stated on
+  #1080's landing record: the journal carried no door, so the
+  board drew no door/job groupings rather than inventing
+  them. The stated form stands in docs/signal.md in its
+  standing form — the script reader's derivation at the
+  spawn join (a `Door:` line in the brief's opening block,
+  under the label derivations' safety screen) and the two
+  standings named beside it: the live deployment's carry
+  rides its package upgrade in the release flow (#1139), as
+  the phase field's carry does, and the board's grouping
+  build stages against this supply as its own step.
+
+- The tree's engine is a declared fact (issue #949, from the
+  scenario census on #945): `gameright setup starter
+  --engine <engine>` records it in SETUP_NOTES.md as a
+  machine-kept block between the gameright-engine markers —
+  godot, other, or none — beside the scenario block and in
+  the platform fact's form (enginefact.py). The surfaces
+  whose behaviour differs by engine read the fact back
+  through enginefact.tree_engine — the recorded fact when
+  one stands, the tree-content detection (a project.godot
+  at the root) when none does, so a tree with no engine
+  block behaves exactly as before. The Godot surfaces'
+  no-project refusals (the shot preflight, the godot
+  gates) now name a declared engine as their reason, and
+  name the disagreement when a tree declares godot with
+  no project.godot standing. A block naming no stated
+  engine refuses in plain words at every reader.
+  docs/setup.md states the fact beside the scenario
+  profiles.
+
+- `gameright status figures-check` joins the status check
+  family (issue #1046): a record-check that verifies a
+  filing's claimed counts against the source record files
+  they claim about. Given source records, it extracts the
+  counts they actually contain — a JSON registry's entry
+  counts, per-entry record counts and totals over entries;
+  a markdown table's row count and numeric column sums; a
+  stated verdict line's labelled count, with a
+  headline checked against its own parenthesized
+  components — and prints each figure with the file and
+  line or key path it came from. With `--claims`, each
+  claimed figure is printed beside the extracted one and
+  disagreements are flagged (a claim-mismatch, an unmatched
+  claim, an ambiguous claim, a headline's self-disagreement,
+  a malformed claim line); the check reports counts and
+  does not price them. It is standalone and read-only like
+  receipts-check and gates-check — no config is loaded, the
+  sources are re-read fresh on every run, nothing is
+  written — and an unread or figureless source leaves the
+  run unverified, never a vacuous pass. The extraction
+  grammar and the verdict states are stated in
+  docs/status.md.
+
+- The donation surfaces (GameRight's share of the license
+  recommendation's §4 set, commissioned 2026-12-17): the repo
+  gains `.github/FUNDING.yml` carrying the standard `github:`
+  field for ViraXVespa — inert until she enrolls in GitHub
+  Sponsors, correct the moment she does, and naming no other
+  rail. Every distribution's `[project.urls]` gains the
+  matching `Funding` project URL
+  (`https://github.com/sponsors/ViraXVespa`), in the same
+  uniform form the Homepage / Repository / Issues lines
+  already stand in across the metapackage and the nine
+  toolset pyprojects, so the funding line is wherever a user
+  lands. The URL is metadata only: it changes no behaviour
+  and reaches PyPI when the next release stamps.
+
+- `gameright status gate-check` (issue #1043): the
+  dispatch-time consultation of the approval-gates
+  registry. `gates-check` verifies the registry's shape
+  and `dispatch-check` compares a dispatch entry's named
+  gates against it; neither answers whether a registered
+  gate covers an act that has not named its gates yet.
+  gate-check reads the same registry fresh and judges one
+  act, stated in stated scope terms (`--term`,
+  repeatable), against it: a gate states its scope
+  with an optional `**Scope:**` field, terms match exactly
+  over their normalized forms, a covering standing gate
+  blocks and names its release condition, a released gate
+  over the act's ground is named as a fact, and a gate
+  whose coverage the terms cannot settle stands in the
+  residue — INFO, `state=residue`, neither blocked nor
+  cleared — named for a person's call. An act stating no
+  terms is refused and an unread registry is unverified,
+  never a clearance. The check releases nothing, edits
+  nothing, and dispatches nothing itself.
+
+- The godot toolset gains the hygiene kit's other half in the
+  deps form (issue #1005): gdformat and gdlint are declared as
+  external programs in the toolset's deps.toml, and two thin
+  read-only checks stand over them under the output contract —
+  `gameright prove format` (every .gd in the tree against
+  gdformat's --check reading; a file it would reformat files as
+  a finding, a file it cannot parse files as UNREADABLE with
+  the parser's complaint) and `gameright prove style`
+  (gdlint's findings, each row carrying the file, line, rule
+  and the program's words). Nothing is reimplemented in-tree
+  and there is no fixing form: reformatting a tree stays the
+  author's act, run through gdformat itself. A machine without
+  gdtoolkit gets the deps machinery's named state from either
+  check — declared, not installed, reported as an INFO —
+  never a crash and never a silent pass.
+
+- Workers signal their GUIP phase (issue #1079). The signal
+  envelope gains an optional `phase` field — one of gather,
+  understand, implement, prove — stated by the worker itself
+  on its lifecycle emissions: the dispatch/finish wrapper
+  takes `--phase` on both acts, the runtime adapter carries
+  it from the worker record into the event, and the publish
+  endpoint serves it where one stands. The field is additive:
+  an emission without one is complete as it stands, a phase
+  outside the four steps is refused in plain words at every
+  door, and a phase-less event canonicalizes exactly as
+  before, so standing journals verify byte-identically.
+
+  The signaling board reads the phase two ways, named apart:
+  a stated phase is the worker's own; where none stands, the
+  page derives a coarse read from the standing work — a PR
+  in review reads prove, the worker's own movement past its
+  start reads implement, a worker that has only started
+  reads gather — and the derivation never names understand,
+  the step only the worker can state. On the page a worker's
+  distance down its desk's column reads its phase (Gather
+  nearest the desk, Prove farthest, banded in the layout's
+  slot walk), the working breathe quickens and deepens per
+  phase and thins to the one standing motion under a deep
+  fit, and the worker's flyout names its phase and the kind
+  of read it is.
+
+- The heavy-job queue (issue #1083): `tools/heavy-queue.py`
+  gives agent seats sharing one CPU a capped local queue for
+  heavy runs, in the GPU queue's established shape — submit /
+  wait / status, one JSON record per job, wait exit codes
+  carrying the job's own outcome. A job carries its class
+  (suite, release-check, fingerprint-run, media; an unknown
+  class refuses at submit, naming the value); admission is
+  strict submission order across doors under a cap stated in
+  a settings file in the queue's home (the consumer's own:
+  --home, GAMERIGHT_HEAVY_QUEUE_HOME, or ~/.gameright/
+  heavy-queue/). The discipline is the toggleable setting
+  that file states — enforcement on or off and the cap,
+  read at submit and stamped once onto each job's record;
+  with enforcement off a job is recorded and runs at once,
+  and status states the setting on its face in both
+  positions. A settings file that cannot be read, or carries
+  insane values, reads UNKNOWN and refuses submits. Jobs run
+  detached, each writing its own record, under an on-demand
+  runner; a running record whose process is gone is named
+  orphaned on its record, never left holding a cap slot
+  silently.
+
+- The human-operator voice (issue #950): a route profile gains
+  the `operator` fact — `agent` by default, `human` when the
+  operator of the profile's share of the tree is a person
+  working by hand. A human profile's generated surfaces render
+  in operator voice from the same declaration as the agent
+  forms: an operator doc (`protocol/operator-<name>.md`, the
+  route's steps in second person with the profile's facts as
+  the operator's own) in place of the agent setup doc, a router
+  row naming the human, operator wording in the profile's
+  incorporation frames, the fact recorded in the declaration
+  so the drift check judges the operator doc like every other
+  generated surface. A shipped `human-operator` example profile
+  rides the local route. `gameright doc skills` gains
+  `--operator human`: the same skill rendered for a person —
+  operator-voice framing, a generated preface on a named print,
+  and the defined substitution for phrases that address an
+  agent as such ("The agent's part is" becomes "Your part
+  is") — on the plain print and the pack print alike. Stored
+  skill files are never edited for it, and `--operator agent`
+  (the default) prints exactly what the command has always
+  printed.
+
+- `gameright status landing-receipt` (issue #1041): the standard landing receipt, assembled from live reads through gh — the PR read, its head's whole check-runs read, one read per issue the PR's record links (a closing keyword beside a reference, or the standalone Refs line), and the head branch's standing — composed with pr-verify's own verdict over the same reads, contested clusters and projection losses named in the verdict's own terms. A PR or a set assembles in one run; every fact traces to a read taken in the run, a fact no read could settle stands named unsettled in the receipt, and a PR whose own read cannot be taken is refused in plain words. The command judges nothing and writes nothing; over MCP it classifies as a read.
+
+- The landing-procedure runner (issue #1039):
+  tools/landing-run.py executes the stated landing
+  happy path as one script — the pr-verify reads in the
+  settled-cluster form, polled until settled, the merge
+  made in the merge-commit form on a settled green, and
+  the board's own read-back of the landing. In its
+  release form it continues: the tag created on the
+  merge commit and read back, the Publish workflow
+  dispatched on main and watched to its conclusion
+  (only a run its own dispatch created counts), every
+  distribution the tree declares read back on PyPI at
+  the version, the GitHub Release object created on the
+  tag, and the merge commit's checks re-read to
+  pr-verify's landing verdict. The first check that
+  fails stops the run and signals with the evidence it
+  read; nothing past that step is moved, and the
+  judgment residue stays the desk's.
+
+- The signaling page gains livestream mode (issue #1082):
+  off by default, the Author's switch alone, her direction
+  carried as events in summary form. The switch stands in the
+  bottom strip's dock beside the animations toggle, off on
+  every load; it is a viewing control of her own page,
+  stated as exactly that and as no kind of access
+  control — no other surface turns it on, no event or default
+  does. While the mode stands on, the page carries her
+  direction in the moves: each direction event stands in its
+  own colour and mark, its summary as its line, its meta
+  naming who she directed — the desk by the name the house
+  record carries, never a raw worker identifier — and at
+  what. A direction event stands only where its moment is at
+  or after the switch was thrown in that viewing: direction
+  recorded while the mode stood off is never retro-shown,
+  and with the mode off no direction event and no placeholder
+  for one stands anywhere on the page. A fresh direction
+  travels to its recipient on the tree as it arrives, under
+  the same live gate, in the direction's own mark.
+
+  The event stands stated in the signal envelope as the
+  type `principal.directed`: the directed party (the desk in
+  `sub_contact`, the worker in `worker`, where the direction
+  was aimed at one), the work's reference in `refs`, and the
+  summary in the event's `line` — plain language, at most 15
+  words, authored by the receiving desk at the act of
+  receiving, never raw chat text and never extracted by a
+  model. The envelope refuses a direction event naming no
+  directed party, carrying no work reference, or carrying no
+  authored summary, in plain words at every door. Recording
+  is not gated by the mode: a direction is recorded when it
+  is received, whether or not any page watches — the journal
+  is the house's record, and the switch gates only the
+  page's carrying. The routes stand in the shipped form:
+  `gameright signal publish` takes the direction's fields
+  (--desk, --worker, --issue-ref, beside the standing
+  --issue/--pr), and the deriver in
+  `gameright.signal.direction` builds the event for any
+  ingress — the desk-side emit form and the runtime poller's
+  carry stand in the deployment beside the tree, in the
+  family's form.
+
+  The stated form stands in docs/signal.md in its standing
+  form, with the one standing named beside it: the live
+  deployment's carry rides its package upgrade in the
+  release flow (#1139), as the phase and door fields' carry
+  does — until then the deployment's poller holds each
+  directed record, logged, the record standing in its
+  emissions file. Direction events fold into no item's
+  state: the fold skips them whole, and the page's current-
+  work view, waiting set, and movement figures read movement
+  alone.
+
+- Native skill placement (issue #947): a route profile gains
+  the `skills` fact — the tree-relative directory its agent
+  reads skills from natively, the placement form, and
+  optionally the route whose forms the placements take. The
+  starter renders every bundled skill serving that route
+  into the declared directory, one folder per skill holding
+  a `SKILL.md` in the agents' shared skill format (name and
+  description frontmatter, the title and procedure as the
+  body), generated from the one packaged source with a
+  provenance comment naming the skill, its version, the
+  form taken and the profile. Route variants place as the
+  placement route's own form of the skill; a profile whose
+  placement takes another route's forms names that route in
+  the fact. The shipped examples place skills for
+  grok-build (`.grok/skills`), grok-bot (`.agents/skills`)
+  and opencode (`.opencode/skills`), and a `claude` example
+  profile joins them (`.claude/skills`, its frame at
+  `CLAUDE.md`). Placements follow the profile lifecycle:
+  only declared profiles receive them, the drift check reads
+  a stale or hand-edited placement as drifted and a removed
+  profile's placements as leftovers named with their
+  profile, and re-running the starter re-lays them like any
+  generated surface. Two profiles never share one skills
+  directory — the starter refuses the join in plain words.
+  `gameright doc skills` stands as the print form.
+
+- Offline is a named posture (issue #948, from the scenario
+  census on #945). The degradation already existed per
+  surface — the packet's published figure at `unknown`,
+  setup install's chain ending at "no source", the board
+  gauges at unmeasured — and now the condition behind it is
+  detected once and named: reachability.py takes one
+  memoised probe per process (PyPI's host, the published
+  reads' shared host), and a surface that degrades because
+  the probe says unreachable names the posture as the
+  shared cause, in shared words — the packet's tool section
+  carries `posture: offline` and its sentence names it,
+  setup install's no-source verdict names it, and a board
+  gauge's unanswered problem names it. A read that fails
+  for another reason names no posture. No new degradation
+  machinery: the degradations stand as they were, with
+  their one cause stated. docs/status.md states the
+  posture where the tool section is documented.
+
+- gameright-signal gains the pool-staffing signal (issue #1056):
+  `gameright signal staffing` evaluates, per pool declared in the
+  record, whether the open worker set folded from the journal
+  stands below the pool's standing order while buildable work —
+  open, carrying no wait label, unclaimed in the board's own
+  grammar — stands unstaffed on the pool's boards. A condition
+  that holds past the pool's hold (ten minutes by default) fires
+  once per episode: a journal event naming the buildable heads,
+  and the router's signal of the same kind to the owning desk and
+  the orchestrator. The episode then latches until the condition
+  clears. The signal names the gap and the heads; the staffing
+  choice stays the desk's judgment. Its episode and latching
+  terms are stated in the module so the sustained-condition
+  primitive (issue #1045) can adopt them.
+
+- The signal journal gains Postgres as an optional backend (issue
+  #1091): the store becomes a setup choice, stated by the
+  journal reference itself — a `postgres://` DSN wherever a
+  deployment names its journal opens the Postgres store, while
+  SQLite stands as the default, unchanged in every particular.
+  The Postgres store implements the journal contract whole
+  (append-only, idempotent on the dedupe key, the same chain hash,
+  so a history verifies identically under either backend) and its
+  appends NOTIFY on the journal's channel, so a consumer LISTENs
+  through the store's `subscribe()` instead of polling. Setup
+  states the choice (`--journal-backend postgres`, the DSN
+  from `--journal-dsn` or the GAMERIGHT_JOURNAL_DSN environment
+  variable, never printed); the psycopg driver ships as the
+  package's optional `postgres` extra. The stated form reads
+  both DSN forms — a `postgres://` URI or a keyword conninfo —
+  and the setup display mask redacts a password in either form.
+
+- The receipts collector-composer (issue #1038):
+  tools/receipts-collect.py mechanizes the desk's
+  collecting act — it reads the stored watermark,
+  enumerates the board's merges in the gate's own window
+  through the same `gh` seam, appends a mechanical entry
+  in the standing form for any merge the pending file
+  does not name (enumeration first, `PR #NNN (merge
+  <sha>)`, the gloss still owed by the landing's seat),
+  runs the shipped receipts gate over the file, and on
+  its PASS composes the batch text ready to send. A
+  board that cannot be read stops the run before
+  anything is written; a gate that does not pass
+  composes nothing and the verdict stands as the
+  finding. `--verify-only` gates the pending file
+  exactly as it stands. The send itself, and the
+  watermark's move when it lands, stay the agent's.
+
+- The status family gains the dated-entry append,
+  `gameright status record-append` (issue #1049): given
+  an entry's text and its timestamp, the command
+  appends the entry as a dated block to a markdown
+  record file and writes or refreshes the entry's line
+  in that file's index. An entry is its title under
+  the calendar date of its timestamp — that pair is
+  its whole identity, derived from the inputs on every
+  run, so re-running with the same entry appends
+  nothing and says so. The block and index formats
+  are configuration (a TOML file stating the
+  heading and index-line templates and the index's
+  placement — a separate file, INDEX.md by default,
+  or a section of the record itself), never code; a
+  standing block is never rewritten, a standing index
+  line is refreshed in place, and a target whose
+  standing form the format cannot match is refused in
+  plain words, its bytes untouched. The judgment
+  around an entry stays with the agent; the tool
+  covers only the mechanics.
+
+- The retirement pair is whole: `sweep retire-act` actuates
+  the verdicts `sweep retire-verify` renders (issue #1048).
+  For each named directory it gathers the verifier's own
+  evidence set, renders the verdict through the same fixed
+  table, and hands the verdict — never a bare path — to the
+  actuator: a directory the conjunction passes is removed
+  recoverably into a trash store in the house convention's
+  shape (one entry per act, a recorded trash id, a 30-day
+  expiry by default), and `sweep retire-restore` returns an
+  entry whole by its id until the expiry. Anything the
+  conjunction has not passed stands, held with its reason;
+  every act and every hold appends an audit record — what,
+  which evidence, which id — to the store's log. Nothing
+  is permanently deleted anywhere in the mechanism: expiry
+  ends restorability, never the entry.
+
+- The roadmap gains the signaling pillar (issue #1182):
+  P5 Signaling stands in design/roadmap.yaml with
+  forty-seven items — the signaling family's bodies of
+  work, from the core build and the deployment through
+  the diagnostic page and its supply to the router, the
+  claims and watch machinery, and the shadow run — each
+  item citing its issue, so the status flow's roadmap
+  read derives the family's state from the board: the
+  landed work reads done, the standing work reads
+  standing. The render is refreshed: ROADMAP.md and the
+  README progress block carry the pillar, and the
+  family's issues carry the pillar:P5 label tie.
+
+- The sweep group gains the retirement verifier (issue
+  #1047): `gameright sweep retire-verify DIR[,DIR...]`
+  gathers a worktree's or working directory's full evidence
+  set — git state (clean/dirty, branch, HEAD), whether its
+  commits stand in the repo's main, unpushed commits, open
+  PRs on its branch through the gh seam, live-process
+  references from the platform's process table (or a
+  supplied one), and consumer references across the config
+  surfaces the caller names — and renders a disposition
+  from a fixed table: safe-to-remove, holds-unmerged-work,
+  or disqualified with the reason. A directory whose state
+  cannot be read is a hold, never a guess. The verifier
+  only verifies — it removes nothing; the removal act is
+  the actuator's (issue #1048), gated on this table. The
+  kernel carries the stated forms the Cutter desk's
+  library cleanup proved over several hundred directories
+  (word-boundary and path-shaped consumer matching,
+  contamination-controlled process reads, unreadable =
+  hold), with one stated split: non-git content the
+  kernel cannot verify is held, its kind recorded as
+  evidence — eligibility over kinds is the actuator
+  layer's policy, not evidence.
+
+- gameright-signal is registered in the governance system (issue #1007): its code-map row, its door in design/routes.yaml (over docs/signal.md, joined to the row), its file-cap component with its files stated into the baselines, and its root package-guard test in the form the other eight distributions carry. The landing also closes the routing gap the registration exposed: `gameright doc code-map check` now fails an UNMAPPED script whose folder no row claims — the class the landing sync can never derive, which previously passed as a regeneration note at PR time and stood at INFO at landing, so a whole distribution could land invisible to the map. Unmapped scripts in claimed folders and MISSING findings remain regeneration notes, as issue #734 settled.
+
+- The worker-runtime path ships whole (issue #1018). The runtime
+  adapter of record now stands in its own module
+  (`gameright.signal.runtimeadapter`, landed from PR #967's
+  preserved branch): the reported seam, the emission-log intake,
+  and the observed cross-check — the observed finish, the
+  catch-up chain, and the vanished worker's heartbeat-missed
+  derivation the spine's interim deriver did not carry — and the
+  interim in `adapters` retires onto it. A worker record now
+  carries its `parent`, and every lifecycle deriver carries it
+  into the event's refs, so the delegation tree reads from the
+  journal at its true depth. The dispatch/finish wrapper ships
+  as a command beside `signal publish`: `gameright signal emit
+  started|finished` appends one emission record, in the adapter's
+  contract shape, to a deployment's emissions file, carrying the
+  worker's own viewer line as part of the act — required on both
+  acts, refused over the 15-word limit, never trimmed. And the
+  live file-backed runtime source ships as
+  `gameright.signal.runtime_source.SessionFilesSource`: the
+  runtime's own session files (one folder per agent under a
+  configured root) read into worker records — parentage joined
+  from the parents' spawn outputs with forked context excluded
+  by the invariant stamp, finishes stated from the parents'
+  completion handoffs, work labels derived at the join from each
+  worker's own brief under the reader's rule (clause cut, the
+  credential screen, refused never trimmed), per-file cursors
+  (byte offset and high-water seq) as the read's frontier. The
+  setup steps now stand the whole runtime path up from the
+  package's own routes. The movement suite's runtime leg runs
+  against the adapter of record in
+  `tests/test_movement_suite_ofrecord.py`, its acceptance shape
+  from PR #972's preserved branch. A deployment stands the
+  runtime path up from the package alone; the house deployment's
+  local forms remain its own until it adopts the shipped ones.
+
+- The signaling journal's §13 settlement gains its confirming
+  measurement (GR #969): the harness
+  (`tests/measure_s13_settlement.py`) that re-measured the store
+  and the publish endpoint's authentication with the adapters'
+  real event shapes at a year's stated volume, and the
+  README's settlement record corrected and completed by its
+  results — the store confirmed on its curve, the JSONL store's
+  rejection confirmed, the authentication confirmed as built and
+  as attacked, live reads measured against the Author's bar, and
+  the hash-chain defect the measurement found (GR #983, cured in
+  the serving route's landing) named on the record. The serving
+  route the measurement stated has since landed; this entry
+  is the measurement's own record, not a behavior change.
+
+- The signal deployment-update script (issue #1040):
+  tools/signal-update.py carries the gpu-host
+  endpoint's update as one act — the journal verified
+  in the endpoint's own terms (`signal tail`'s chain
+  line) before anything is touched; the serve task
+  stopped and the health port read back silent before
+  the reinstall (the standing Windows lesson); the
+  deployment tree pulled to origin/main with its head
+  read back; core+signal reinstalled into the
+  deployment venv with the installed version read back;
+  the endpoint restarted under its supervision and its
+  health read back; and the journal verified again,
+  its count standing at or above the before count. Any
+  check that disagrees stops the run and signals with
+  the evidence it read; nothing past that step is
+  moved, and no rollback is improvised.
+
+- The signaling core stands in the tree (issue #952, under the signaling umbrella): the excludable gameright-signal module — the append-only event journal in its settled SQLite store with the movement envelope, the GitHub adapter of record (webhook-first, polling as reconciliation), the GPU queue adapter, the worker runtime adapter, the router in its notify-only form, the reconciler with the lost-waits census as its standing measurement, the shipped setup surface (the system stands up from the package's own routes alone, proved by a seat that did not write the instructions), and the efficiency instrumentation the later benchmark will read. The journal store and publish-endpoint authentication stand settled by prototype measurement on the issue's face; the store serves live reads to the demo surface from the same endpoint the webhook intake appends to. Core does not depend on the module: an install without it has no signal group.
+
+  The two adapters of record land inside this same change, as their own records declared they would. The GitHub adapter (issue #957, executing the desk's Tranche 2 ruling on #952): `gameright.signal.githubadapter` — webhook-first intake with polling as the reconciliation fallback, conformed to the spine's records and the face's stated vocabulary (the ci.red / ci.green split, the principal's comment as its own event type — `principal.commented`, the role named rather than the person, the principal's identity carried as deployment configuration (`principal_login` / `principal_persons`, no person default) — claim.released, ISO-stamped source keys, a conflicted PR's zero-CI case carried in its refs). The GPU queue adapter (issue #952, Tranche 2): `gameright.signal.queue_adapter` — the queue's movement read as envelope events (job queued / started / finished / failed / repeating, and the two tenant conditions: idle, and busy only with verification while productive work waits), with the desk's file-size ruling executed at its landing: the module split at its joints (read model, live source, poll-differ) as part of the act's conformance tranche.
+
+- The generated site gains the signaling demo (issue #953) under
+  `site/signaling/`: a simple Pages surface rendering the
+  signaling journal's live movements across DepthDriver,
+  WhatDwellsBelow and GameRight — what is moving, where, and what
+  is waiting, with waiting rendered apart from moving and every
+  shown ref's state resolved live from GitHub at render time. The
+  page and its feed are generated by `tools/showcase.py` from the
+  journal export of record (`tools/showcase/signaling-journal.jsonl`,
+  one event per line in the signaling plan's §3.6 envelope), which
+  `tools/signaling_demo_feed.py` builds from live GitHub reads
+  until the prototype's own journal (issue #952) exports its
+  stream. It is a demo surface, not the plan's §6 overview, which
+  stays scrapped.
+
+- The signaling module gains its serving route (GR #986, the §13 settlement's named remainder): a public GET /feed on the publish endpoint answering the read contract — the signaling-journal/1 envelope with served_at stamped at serve time and the last 24 hours of events in occurred_at order, CORS naming the demo's origin — served by the journal's new tail-window read, whose widening tail pages keep the read's cost on the window rather than the journal. The same landing cures GR #983: the SQLite journal's append now re-reads the chain head inside an IMMEDIATE write transaction, so two writer instances on one journal serialize and chain correctly instead of forking the hash chain (the JSONL store already re-derived its head per append; both stores now carry the interleave witness).
+
+- The signaling board gains viewer lines (issue #951, the
+  Author's stated form): a line of at most 15 words in plain
+  language for an outside viewer, carried on the items the feed
+  serves and rendered inline on the item's face on the signaling
+  page — visible at first paint, because it is something people
+  can watch. The line's first source is its author: the worker
+  doing the work writes the line at the moment of movement, as a
+  field on the emission it already sends — the envelope's new
+  `line` field, carried by `gameright signal publish --line` and
+  by the runtime adapter's worker lifecycle. The envelope holds
+  the words verbatim and refuses a line over the limit rather
+  than trimming it, and its canonical form omits the field when
+  no line was authored, so a standing journal's history verifies
+  byte-identically. Where no line was authored, the serving
+  routes derive one at serve time from the text the event itself
+  carries: its markdown heading, else its bold lead, else its
+  first sentence, cut at a clause boundary to fit — every word
+  the source's own, no model anywhere in the path. The served
+  item names the line's provenance beside it (`line_source`:
+  `authored` or `extracted`), so a fallback line is never dressed
+  up as an authored one; a source that cannot cut clean inside
+  the limit — its first clause alone over fifteen words, or no
+  boundary to land on — yields no line at all.
+
+- The signaling feed gains a viewer count (issue #951, the
+  Author's ask: a live number of people viewing the page). The
+  publish endpoint's GET /feed envelope now carries `viewers`:
+  the distinct viewer identities that have read the feed inside
+  the trailing 60 seconds, the current read included. A static
+  page holds no standing connections to count, so the number
+  states pollers of the feed inside a minute — an identity
+  is the source address the transport forwards (the first
+  X-Forwarded-For entry when a proxy set one, else the peer
+  address), measured against the live deployment before the
+  stated form was written: the Funnel sets the header with the
+  source address its ingress saw, and the peer behind it is the
+  proxy's own loopback, so everyone behind one forwarded address
+  collapses into one identity. The count is computed in process
+  beside the handler and only the count is served — identities
+  are never recorded or returned. The signaling page renders the
+  field as a Viewers monitor in its monitors row, and only when
+  the envelope carries it, so a page reading an endpoint that
+  does not state the count shows no fabricated audience.
+
+- `gameright status source-check` joins the status check
+  family (issue #1042): a read-only check that verifies a
+  decision document's checkable factual claims against
+  their live sources and reports each claim at its stated
+  strength — verified, refuted (with the live read that
+  decides it), or unverifiable (with its reason). The
+  claims are handed to the check in a claims file, one per
+  line in their stated forms: a PyPI package's
+  existence and current version, and the family under its
+  stem; a domain's registration state read by RDAP (the
+  registration read, never a DNS-delegation read spent as
+  one); a GitHub handle's existence read from the account
+  record itself; a count re-run under the method the
+  claim itself states (its roots, globs, and kind), where
+  a count naming no method is unverifiable, not wrong;
+  and a quotation read at its source file and compared.
+  Both type cases are the rename assessment review's: a
+  file count of 768 its stated method corrected to 1,515,
+  and a .com reported clear on a delegation read that an
+  RDAP read showed registered. A line in no stated
+  form is a malformed claim, named with its line; a
+  claims file that cannot be read, or one carrying no
+  claims, leaves the run unverifiable, never a vacuous
+  pass. The check judges no argument and repairs
+  nothing — its output is a per-claim statement, not
+  a verdict on the document. Like figures-check it is
+  standalone and read-only: no config is loaded, the
+  live sources are re-read fresh on every run (one read
+  per source, no retries), and nothing is written. The
+  claim grammar and the outcome states are stated
+  in docs/status.md.
+
+- The source-control posture (issue #944): one project-level
+  setting in the `gameright-scenario` block of SETUP_NOTES.md
+  carries `source_control` — `github`, `local-git` or `none`,
+  defaulting to `github` — and `read_only`, recorded and
+  changed by `gameright setup starter --source-control` /
+  `--read-only`. Every governed surface reads it. Under
+  `local-git` the GitHub surfaces (the claims, issue and PR
+  sweeps and events, the claim, the active and decisions
+  checks, the surface sweep, the reconcile act, `setup ci`,
+  the roadmap's board actions) stand down by name — a
+  plain-words statement of the posture and what it disables,
+  never a failure or a fabricated local answer — local
+  surfaces keep working, the changelog states why its
+  compare links are absent when the origin is not
+  github.com, and the status packet's repo pool accepts
+  path-only entries whose board-derived sections read
+  unmeasured-by-posture. Under `none` the git-purpose
+  surfaces stand down by name as well (`look changed`, the
+  lint moves, the merge driver, `flow prove`,
+  affected-tests, the baselines landing, the changelog
+  landing, the auto-render) and git plumbing degrades as it
+  does on an unversioned tree. Under `read_only` the acting
+  surfaces take their read form or stand down by name, and
+  the packet runs as a dry run and says so. The shipped
+  instructions move with the setting: the skill-serving
+  surfaces head a governed skill (`verify-and-merge`,
+  `scope-work-item`, and `write-changelog-entry`'s landing
+  step, packs through their members) with the stand-down
+  notice under the states that disable its acts. The
+  governed-surface census the setting stands on is recorded
+  on issue #944.
+
+- The pool-staffing signal gains its standing cadence
+  (issue #1164). The signal stood built since #1056 as a
+  command nobody ran — its stated form left the cadence to
+  "the deployment that runs it", and no deployment ran it.
+  The house deployment now carries a supervised staffing
+  runner beside its other pollers: one evaluation every five
+  minutes, the pools record written from the principal's
+  standing orders, a firing's journal event and router
+  signals delivered through the deployment's own routes and
+  each verified by reading it back. The runner's standing
+  form — its placement, its journal mirror, its refusal
+  discipline — is stated in docs/signal.md.
+
+- `gameright status populate` and `gameright status generate`:
+  the Status Update flow in the Author's two-request form.
+  Populate performs the packet read (the report's cross-checks
+  riding, from inputs validated first), advances the
+  watermarks, and writes the staging file plus one PR report
+  file per tracked repo under `status-flow/`; generate
+  composes the report from the staging file and the caller's
+  machine-readable, per-repo notables file and writes it as a
+  file the caller edits and returns verbatim, moving no
+  watermark. The composed report follows the composition
+  rule: live state in the report, standing history as counts
+  (the claims ledger renders composed — collisions named,
+  lapsed/released/malformed counted, the enumeration in
+  `status claims-check`).
+
+  The stamp rule, as the Author amended it: each repo's
+  watermark now advances to the instant its own read
+  finished, not the run's start, so consecutive windows tile
+  exactly and the since-last-report clock measures from the
+  previous read's finish. The status about budget rises by
+  the two entries' weight (38 lines / 12288 bytes).
+
+- The sweep family gains its expectation checks (issue #1044):
+  `sweep read-back` fetches one published surface — a file, or a
+  page by its URL — and diffs it line by line against the intended
+  text, reporting every differing line with its number and both
+  readings; an exact read-back is the PASS that closes the loop on
+  a landed edit. `sweep stale` sweeps named surfaces against a
+  declared retired-terms list (one term per line, verbatim, literal
+  and case-sensitive in the pattern corpus's discipline) and
+  reports every standing occurrence with its surface and line, so
+  a retirement takes effect everywhere it is run. Both are
+  read-only and share one fetch-compare-report core: an
+  unfetchable surface is a named state in the report while the
+  rest complete, and empty inputs refuse in plain words before
+  any fetch.
+
+- gameright-signal gains the sustained-condition primitive
+  (issue #1045): a condition a consumer states — a name, a
+  kind, and a hold in seconds — fires once per episode, at the
+  first sample where the condition has stood continuously for
+  the hold, carrying the deciding sample's evidence whole, and
+  then latches until the condition clears. The primitive owns
+  only the timing and latching arithmetic over the samples and
+  times it is handed; it reads nothing and watches nothing —
+  the consumer's cadence calls it, and a firing is a payload
+  the caller answers, never an actuation. The pool-staffing
+  signal's episode arithmetic, stated in its module for
+  this adoption, now delegates to the primitive; its behaviour
+  is unchanged.
+
+- The surface sweep gains its shipped credential-shaped
+  class (issue #999), in the fenced opt-in form the issue's
+  stated form records. A corpus may carry a class line —
+  `class	credential-shaped` — enabling the class: an
+  authored act recorded where the corpus is recorded,
+  exactly as a corpus entry is, and the class is off
+  without it. The class carries its own matcher
+  (`sweepcred`), fenced from the prose corpus both ways —
+  no corpus entry enters its shapes, none of its shapes
+  enters the corpus, and the prose matcher stays literal
+  and untouched. Its shapes are the established secret
+  formats of the prior art: provider key and token
+  prefixes, a private key's header line, a JSON web
+  token's segments, a keyword-anchored credential
+  assignment, and a high-entropy run above 4.5 bits per
+  character — a bar hex can never clear, so commit SHAs
+  are not leads. Matches file as credential-shaped leads
+  under the class's own stated form: a lead for review,
+  never a verdict that a secret stands there, never
+  excised, never merged into the corpus's findings, and
+  masked to the match's head and length so the sweep
+  copies no secret-shaped string into its output or log.
+
+- Packs grow typed members (issue #1003): a pack's members
+  now carry a type — skill, hook, agent or mcp — each with
+  its stated form written in docs/skills.md. The header's
+  Hooks, Agents and Mcp lines name the typed members; the
+  three typed stores (data/hooks, data/agents,
+  data/mcp-servers) hold their declared artefacts;
+  registration accounting states every bundled
+  artefact as a pack member or a doc-named standalone; and
+  a profile's hooks, agents and mcp placement facts lay the
+  artefacts down in the folder form each type states.
+  Whole-member Disable (Disable: all) reaches every type;
+  the step-shaped forms (Route, Disable by step, Replace)
+  stay skills-only and refuse in plain words when addressed
+  to a typed member. One bundled pack carries the form
+  whole: plugin — the install-and-adopt skill, the
+  check-before-push hook, the landing-reviewer agent and
+  the gameright MCP server, shipped as one unit.
+
+- Prove verdicts carry their door, and the root suite stands
+  claimed (issue #1008). Every verdict line in the prove
+  umbrella's report — a check's, a case's — now carries the
+  owning door the tree's routes state, beside its failure
+  classes: the row→door join in design/routes.yaml (a door's
+  `systems:` list) read over the check's implementing system
+  or the case's covers, stamped at emission, so a report
+  routes a verdict from the verdict's own fields instead of
+  joining check → package → door by hand. A verdict whose row
+  the join does not govern carries no door — never a guessed
+  one. And the root suite (the tests at the tree's root) is
+  claimed as a suite in the code map's own form: a `root
+  suite` row ticking `tests/` in design/code-map.md, standing
+  deliberately doorless in design/routes.yaml — the whole
+  tree's guard layer, governed by no single door's manual.
+
+- Windows platform support begins (issue #946): the platform
+  is now a stated property of the product, held in one
+  module (`gameright.core.platformfact`). Detection names
+  the running platform (windows / linux / macos); the
+  sibling-executable resolution the MCP verify, the watch
+  acts and the wheel smoke use names `gameright.exe` on
+  Windows instead of a file that does not exist there; and
+  a tree's SETUP_NOTES.md gains a machine-kept platform
+  block beside the scenario block — recorded by the starter
+  at lay-down, and on an existing tree by the starter's
+  block-keeping act — which the generated CI's runner
+  stated form will read. The module also carries the one
+  command-line split every declared-command surface will
+  read: POSIX shlex off Windows, the Windows argv grammar
+  on it, so a declared command's backslash paths survive.
+
+### Changed
+
+- The auto-render's delivery gains its protection-aware form (issue #1012, decided on the issue's face with the per-repo run evidence): where the default branch is protected, the regenerated commit is delivered as a landing-cure pull request from the standing `autorender/landing-cure` branch instead of dying on the refused push; the direct push stands where the branch allows it, a protection-refused push falls back to the same route, and a cure that cannot stand its pull request fails under the stated name `pr-open-failed`. The generated workflow carries `pull-requests: write` and names the form in its header.
+
+- The benchmark certification of the published 0.3.4 build (issue
+  #910, the second pass of the release–benchmark–fix loop) lands
+  its rows: 57 pack rows (the three composite fixtures in all arms
+  at n=3, and the singles arm) and 42 skills rows (seven
+  operations in both arms at n=3), all recorded through the
+  standing recorders against gameright 0.3.4 installed from PyPI,
+  with the summaries re-rendered. 74 of the pass's 78 run attempts
+  stopped under an execution-risk notice that prohibited the
+  briefed act itself; each stopped attempt stands on its row,
+  graded 0, never re-dispatched. Four runs completed at full
+  marks. The pass filed no new defects; the owed rb-1 re-run
+  proof did not re-earn, every composite attempt having stopped
+  before any work, and stands owed on #910's face.
+
+- The benchmark certification of the published 0.3.4 build (issue
+  #910, the third pass of the release–benchmark–fix loop) lands its
+  rows: 78 pack rows (the three composite fixtures in all arms at
+  n=3, the singles arm, and the in-pass chain off the completed
+  gather trees) and 42 skills rows (seven operations in both arms
+  at n=3), all recorded through the standing recorders against
+  gameright 0.3.4 installed from PyPI, with the summaries
+  re-rendered. The pass ran under the desk's recorded review of
+  the measurement acts on #910: 96 of 99 attempts completed; three
+  stopped on the execution-risk notice's own ask-and-wait terms
+  against that review and stand on their rows, never
+  re-dispatched. The pass filed no new defects. The rb-1 re-run
+  proof owed on #817 re-earned — the raise banked in all nine
+  full-flow composites — and the stated add-prove-case cells
+  for #925 completed in both skills arms.
+
+- The benchmark procedure gains the rules the coverage audit
+  (issue #942, phase 1) found missing, written into the
+  procedure texts (benchmarks/README.md and docs/skills.md).
+  A certification pass now certifies only if at least 90% of
+  its stated attempts stand measured — completed or
+  failed on the work, stopped attempts not counted — the bar
+  stated from the passes' own record (the 0.3.3 pass
+  measured 92.6% of its attempts, the third pass 97.5%, the
+  unmeasured second pass 6.7%), and the loop's closing
+  conditions count measurement, not only defects. A ground
+  truth counts only when its stated end state has been
+  reference-run by a hand other than its author's and
+  reproduced, or corrected on its face with the evidence —
+  the corpus tuning pass's standard (issue #938) made
+  standing. The corpora's cell matrices are stated with
+  their standing exceptions named (no without-pack control
+  under any modified pack configuration; the prove corpus's
+  without-skills solo cells empty; four skills operations'
+  arm counts unbalanced; the main suite's owed Microverse and
+  MCP cells). An operation with no fixture and ground truth
+  in custody reads unmeasured in every summary, and the
+  skills summary's rendered face now states the custody
+  distinction where its coverage and runs sections meet. Each
+  summary's header, through its generator, now carries its
+  corpus's claim scope — the fabricated-shape corpora's
+  figures measure trees like their fixtures; the main suite's
+  subjects are real trees — and the pack summary carries the
+  standing annotation that the 2026-12-17 (0.3.4) pass's lc-3
+  grades rest on a substituted basis, with the full
+  annotation standing in benchmarks/README.md and on the
+  ground truth's own face. The recorder and schema machinery
+  (the audit's F3, F5, F6, F8) is staged on issue #942 behind
+  the efficiency loop's measurement phase and is not in this
+  change.
+
+- The claims protocol's label is now a pair (issue #1184): `gameright status claim` applies `active` alongside `claimed` — the board's face for work live now, standing where the board is read — and the release removes both when no live claim remains. The claims sweep reconciles the pair: a live hold missing either label gets it applied, and either label standing with no live hold comes off, on open and closed issues alike. The sweep's settings (`.github/claims-sweep.yml`) gain the second key, `active_label` (default `active`, the protocol's word), beside `label`.
+
+- The corpus tuning pass (issue #938) lands its record on the
+  benchmark corpus's own faces: every graded item in the three
+  pack ground truths now carries a stated-form note from its
+  reference run against the published 0.3.4 — all 59 items
+  independently executed and reproduced as stated, the
+  pass-3 lc-3 substitution recorded on the full-flow ground
+  truth's face with the verbatim standard standing, and the
+  pr-verify/capture route fact recorded on the landing vm-1
+  note (filed as issue #939). Three fixture README prose
+  statements that misstated the shipped product's behaviour
+  (the landing gate's start count, the full-flow code-map
+  check's start read, the prove weather entry's treatment by
+  a save) are corrected to the behaviour the reference runs
+  observed.
+
+- The signaling board's controls move into the bottom strip
+  (issue #1080). The depth bar and the animations toggle —
+  the page's standing controls — now stand in the bottom
+  dock under the monitors, as the strip's chrome: everything
+  on the page except the main panel lives inside the bottom
+  UI controls, and the header keeps the title and the feed
+  line only. Nothing the controls do changes; only their
+  place. The fit is unmoved — the tree's area is measured
+  against the header and the dock as they stand, and the
+  controls' height passes from the one measure to the other.
+
+  The step's other half is a statement, recorded in
+  docs/signal.md: the journal carries no door for a worker —
+  no field, no reference, no brief line states the
+  dispatch batch a worker was sent in — so the board draws
+  no door/job groupings rather than inventing them. The
+  cure is named there as a supply: the dispatching desk
+  stating the door on the worker's lifecycle emissions, in
+  the phase field's form, for the grouping build to stage
+  against when it stands.
+
+- Code identifiers take plain names (issue #1051): every
+  symbol in the packages and the test suites that carried
+  the retired word family is renamed for what the thing
+  does — `RunnerForm` and `runner_form` for a platform's
+  generated-CI form, `count_checks` for the check-runs
+  counts, `_set_stdio_utf8`, `_load_record_line`, the
+  roadmap's `_derived` family for the class its derivation
+  sets apart, and `_read_card_texts` for the caption check's
+  file read, with the test classes, helpers and test methods
+  that name them renamed to match. No command, flag or
+  behavior changes; the registry stamp stands unchanged.
+  Names that are also format keys — the caption check's
+  file argument and its result fields, the roadmap check's
+  result field — keep their standing spelling here and are
+  named on the issue for the stored-formats rename that
+  owns them.
+
+- Stored formats take plain names (issue #1052): the names
+  the code-identifiers rename left standing because they
+  are format keys move here, with every reader in the same
+  act and no compatibility shim. The caption check's file
+  argument is `--card-texts`; its result fields are
+  `card_texts` (the file's path) and `stated` (the count of
+  cards the file states), and a presented card the file
+  does not state is now the `unstated` finding. The roadmap
+  check's and diagnose's result field for the count of
+  items whose standing state is derived rather than stored
+  is `derived`. The design baselines' recorded reasons —
+  the stored record of why each banked entry stands — are
+  rewritten in plain words in place, every figure, chain
+  and reference unchanged; the generated registry surfaces
+  are regenerated by their owning command, so the catalog's
+  caption entry names the new argument.
+
+- The benchmark corpus takes plain words (issue #1053):
+  each pack's ground truth keyed its stated-form record
+  under the old key name; the key is now `stated_form_notes`,
+  every in-file reference follows, and the notes' text —
+  with the packs' builders, fixture READMEs, the corpus
+  README, and the runner code — is rewritten in plain
+  words, facts, figures, and issue references kept exactly.
+  The pack recorder's compare act prints the conjunction
+  read under that name. The recorded results rows
+  (`packs.jsonl`, `skills.jsonl`, `skills-coverage.jsonl`)
+  stand as written — measurements of runs already taken —
+  as the issue's named exception; the two rendered
+  summaries are regenerated from those rows by their
+  recorders and carry the new wording with no figure moved.
+  No benchmark ran in this act; the corpus's builders and
+  fixture tests are its proof.
+
+- The prose takes plain words (issue #1055), the rename
+  chain's last act: the docs, the design records, the
+  changelog fragments and the assembled changelog, and
+  the text inside the code — docstrings, comments, help
+  text, and printed messages — are rewritten sentence by
+  sentence in plain words, the word each sentence means,
+  with printed messages keeping their meaning exactly.
+  The roadmap's `ahead:` justification text takes the
+  term the stored-formats act set, the stated evidence.
+  The generated catalog and the roadmap render are
+  regenerated from the renamed sources and read as
+  wording-only diffs, and the published site regenerates
+  with them, clearing the nine catalog-sourced lines the
+  public-site act named as this act's residue. The tree
+  now reads zero for the banned family outside the
+  recorded benchmark results rows, which stand as
+  written under the corpus act's named exception.
+  Identifiers the later builds had written in the
+  family's words since the identifiers act closed — an
+  MCP derivation function, fourteen test names, and two
+  short-form locals — are renamed in the same act, as
+  the fresh census filed on the issue records.
+
+- The public site takes plain words (issue #1054): the
+  wording is renamed in the sources — `tools/showcase.py`
+  (the signaling page's embedded text and the generator's
+  comments) and `tools/showcase/framing.json` (the framing
+  lines the department pages render) — and the site is
+  regenerated through the showcase build, never hand-edited
+  on the generated pages. Facts, figures, and structure
+  stand; the demo suite's one assertion pinning the old
+  endpoint wording moves with the surface it reads. Nine
+  lines on the department pages are rendered verbatim from
+  the generated catalog, whose source is the command help
+  text in the packages' definitions — that prose is the
+  prose act's ground (#1055), and those lines clear when
+  it lands and the catalog and site regenerate.
+
+- The public site's plain-words act completes (issue
+  #1054): the GUIP-phase build (issue #1079, PR #1153)
+  landed on main while the rename's PR stood in CI and
+  carried four new lines of the banned family in the
+  showcase generator's comments; those four lines are
+  renamed here and the signaling page regenerated, so
+  the landed tree reads zero for the family across
+  `tools/showcase*` and the signaling page, with only
+  the nine catalog-sourced lines the prose act owns
+  (#1055) standing on the department pages.
+
+- The PR sweep's cure axis gains its third trigger (issue #1009): a non-draft head judged settled-red under the union verdict whose head commit is older than the cure window is named cure-ready, the naming carrying the standing failures by name. Red in motion stays the merge gate's business — the block leg is unchanged, and an unsettled read (runs still in flight) is a wait, never a stall — but a red head standing unmoved past the cure window is a stall nobody was chartered to name: the merge gate speaks only at a merge attempt, and the sweep's own history on PRs #967/#972 (settled-red for ~5 hours, judged "clean" by the one sweep pass that ran, disposed only when the Author asked) is the specimen the stated form answers. The generated sweep workflow's header states the widened cure axis, and the tree's own copy is regenerated to match.
+
+- The read-only posture's classification stands whole (issue
+  #1123): every command in the registry is classified under
+  `read_only: true` — reads (the MCP classification's own read
+  set, taken mechanically), acts with a read form (the form
+  runs, and the run says so on its face), and acts with no read
+  form (they stand down by name in the posture's standing
+  words). A gate at dispatch — the layer the CLI and the MCP
+  server both pass through — forces each read form's
+  arguments and re-judges the call, so no acting surface
+  writes on a read-only tree by accident of never having been
+  asked; the surfaces wired in their handlers under #944 keep
+  their own words, and the starter's lay-down stands down
+  while its posture-naming runs remain the change act. The
+  agreement between the two classifications is a standing
+  check, and a completeness read pins the table against the
+  registry. The agreement sweep also cured four places where
+  the MCP classification misread its own surfaces: baselines'
+  `--save` and board-reconcile's `--apply` (flags read as
+  option values, so the predicates never fired), the
+  changelog's `land` action (a writing action the predicate
+  omitted), and the roadmap's `diagnose --fix` (now counted
+  writing there, and standing down in the roadmap's own
+  dispatch).
+
+- GameRight is relicensed: the MIT license is replaced by the Apache License 2.0, and the repo gains a NOTICE file carrying the copyright line, what the product is, and the donations pointer — the same instrument as DepthDriver and WhatDwellsBelow, one license across the family. Every distribution's package metadata names Apache-2.0 in step. The change applies to versions from the release that carries it forward; grants on already-released versions stand as they were made.
+
+- The signaling page's root reads Orchestrator — the role, not a
+  product name (the Author's ruling, 2026-12-17: "Main Chat isn't
+  even right... That should be Orchestrator or something not Muse
+  specific."). The desk table, the legend, the depth
+  control, and the root node's own label all carry the new name; the
+  table's pattern still matches the name the standing journal
+  carries, so history renders under the same root. The demo suite's
+  pins read in the new name, composed with the Verifier removal:
+  the legend reads Orchestrator, Desk, Worker.
+
+- The signaling demo's movement vocabulary follows the naming
+  cure (issue #957, recorded on #951): the journal type
+  `vira.commented` is renamed `principal.commented` in the
+  signaling build, and the demo page's state maps — in the
+  generator (`tools/showcase.py`) and the generated page
+  (`site/signaling/`) — now carry the type's rendered label as
+  "principal commented", so the principal's comments still read
+  as moving work when the renamed type reaches the journal. The
+  router's signal for the same movement ("author commented")
+  is unchanged.
+
+- The GPU queue adapter's deployment facts become deployment
+  configuration (issue #956, the house-ism sweep's queue cure):
+  `gameright.signal.queue_model.QueueConfig` now declares the
+  queue host, the queue directory, and the ssh client config
+  the live source reads (no house machine or path ships as a
+  default; an unconfigured live source fails as a read error);
+  the repo-to-coordinator mapping the envelope's sub_contact
+  carries; the staged registry's surface name (generic default:
+  the dispatch registry); and the verification markers — the
+  run shapes a deployment counts as verification — beside the
+  field-first class rule. Behaviour for a deployment configured
+  with its own facts is unchanged, live-verified against the
+  real queue. It ships with the signaling act's landing change,
+  not on its own.
+
+- The signaling demo page's JOURNAL_URL now names the house
+  deployment's live feed — the endpoint stood up on the gpu-host
+  under the §13 settlement (issue #951) — so the page fetches the
+  journal at view time instead of standing in its not-connected
+  state (issue #962's connect act, configuration only).
+
+- The signaling demo under `site/signaling/` is reworked (issue
+  #962). #953 shipped that home as a movement feed fed by a
+  committed journal export; the Author's verdict was that a feed
+  shows the plumbing, not the work, and her correction of
+  2026-12-17 re-based the board's data path on the live journal.
+  The page now renders the house at work: the desks, each by its
+  own stated colour, and under each desk its workers
+  visualized on the work in their hands — moving, waiting,
+  blocked, and idle legible at a glance, in shades of their
+  desk's colour — with the depth levels of her design record
+  (Main Chat / +Desks / +Workers), monitor counters, a pulse
+  strip, waiting positions under their own names (an unclaimed
+  issue reads "unclaimed"), and landings of the last hour. The
+  fold is current state only: an item's position is its latest
+  movement, and an item stands with the worker of its latest
+  claim. The page is a static shell that fetches the journal's
+  serving endpoint at view time — the endpoint URL is the §13
+  settlement's to name, and until it lands the page renders its
+  not-connected state rather than falling back to a lagging
+  feed; a served feed older than a minute wears the stale
+  banner, the freshness bar being seconds. The export apparatus
+  that fed the old page — its builder, the committed journal
+  export, and the generated movements feed — is removed. Every shown ref's state still resolves live from
+  GitHub at render time, and elapsed time counts only from a
+  sourced start.
+
+- The signaling page's main area is now the tree the Author's
+  stated form commissioned (issue #951, on her writeup and the
+  tree reference she sent): Main Chat at the root, the desks as
+  coloured squares under it, each desk's workers as triangles in
+  shades of their desk — laid out by the parentage the journal's
+  movement carries, which names no parent beyond the desk, so
+  the tree's honest depth is three levels. No node wears a
+  label; tapping one opens its panel — its name, its state, its
+  counters, and the work in its hands. Motion follows the
+  reference's grammar only: a node pops in at its first signal, a
+  pulse travels the connector movement crosses, a finish shows
+  the settled white core for one render — and the settings
+  control stills all of it, the animations-off tree being the
+  working state. The read model replaces the fold's on the three
+  defects the live page showed: a worker's state derives from
+  its own lifecycle events only, never from traffic on its
+  issue's refs (the board-notification revival); comment-class
+  events are traffic, not state, and form no in-hand lines — an
+  item's standing state is its latest work-state event; and an
+  in-hand line names the work — repo, number, short title — and
+  nothing else, its title standing empty until the live GitHub
+  resolution supplies it rather than borrowing an event's
+  summary. A worker stands only while its work is in hand — a
+  started lifecycle its finished has not matched, a queue job
+  still open — and on finishing dissolves into the work it did;
+  the standing counts state that open set alone. The
+  verifier's pink stands in the legend with no node under it:
+  the journal carries no verification movement yet, so the
+  dashed link is drawn nowhere rather than faked.
+
+- The signaling page's tree fits the viewport whole and stands in the columns form. The desks spread in a row under the Orchestrator and each desk's workers stack down its own column, laid out by the vendored tidy tree fed the columns as chains; a fit transform scales the whole tree into its area at once, recomputed at every render, so the tree never scrolls in either direction at any density — past the fit's legibility floor the tree's prose-like detail thins in a stated order rather than anything scrolling or a place moving, and the flyout anchors at its node under the fitted coordinates. The page's order is the re-derived order: the stale banner under the header, the moves (the signals themselves, in words) above the tree, and Waiting above Landed in the last hour. The fit is proven by a script: tests/test_signaling_fit.py renders the page at 360x740 against a live-shaped set and asserts the tree region's scroll size never exceeds the viewport.
+
+- The signaling page's tree turns horizontal (issue #951): the
+  desks spread in a row under the Orchestrator and each desk's
+  workers fan out in a row beneath their desk, laid out by the
+  vendored tidy tree at scale 1 — the tree grows rightward and
+  downward and the page scrolls to it, where the column form
+  before it stacked every desk on a spine and every worker in
+  one column. Every worker now carries two standing marks: a
+  little #NNNN tag (the issue number only — the desk's colour
+  carries the repo; the face's plain fallback where the record
+  carries no reference) and a PR/CI indicator that needs no
+  expansion — a green tick, amber pause bars while CI runs, a
+  red exclamation for red CI or a pull request closed
+  unmerged, a hollow ring for no PR yet. The travelling pop-up
+  carries the message's own content — the authored line, the
+  work label, the current activity, the movement's own
+  summary — never the bare issue reference repeated; a
+  movement whose richest content is the reference alone shows
+  nothing, the gap stated on the issue. Tapping a node
+  opens its information in a flyout anchored at the node,
+  clamped inside the screen — no scrolling to see it. And a
+  desk now stands only while it has work in hand, as a worker
+  does: open workers, or desk-level items still open; settled
+  movement folds away and the desk with it, and a desk
+  standing on desk-level work alone shows that work on its
+  face in the tree.
+
+- The signaling page's fold now resolves a desk's in-hand state
+  from all three movement kinds (issue #951, the usefulness
+  increment the Author's verdict commissioned — "I see you, but
+  I don't see much useful information, yet."): the worker
+  lifecycles a desk emits, the queue jobs it owns, and its
+  repos' GitHub movement, resolved to the repo's owning desk
+  through the page's stated table. The fold reads the
+  envelope's refs as the dict the journal's adapters serve —
+  an issue or PR by number, a worker emission's issue_ref, a
+  queue job by its job_id — where it once read a list shape the
+  journal never served, so no item ever formed from the live
+  feed; it reads past the queue channel's prefix to the
+  movement's own name; a held item's desk follows its holder;
+  and a worker's name is never promoted into a desk — movement
+  nothing states stands under Waiting, unattributed. A
+  desk whose work arrives as GitHub movement now shows it in
+  hand instead of reading idle over a busy house.
+
+- The signaling board's surface now follows the Author's
+  design read (issue #951). The tree leads: first paint at
+  phone size is the tree under one small title line, the
+  monitors stand as compact colour-differentiated widgets in
+  a strip along the bottom (Desks, Workers, Moving, Waiting,
+  Viewers, and the GPU channel's state, with the legend's
+  colour chips riding with the strip), the freshness lines
+  compress to one quiet line, and the stated form prose
+  stands on the issue and the plan rather than the page —
+  below the strip, the recent movement stands in viewer
+  lines, or nothing. The tree's placement is d3-hierarchy's
+  (3.0.1, vendored and pinned in-tree under tools/vendor/ and
+  inlined by the generator; no CDN, the page stays one
+  self-contained file) — the library does placement only,
+  while the shapes, the motion, the fold, and the panels
+  stay the page's own. A worker's face states in human
+  terms: the envelope accepts a work label (`label`) on an
+  event — the worker's own words for its work, carried on
+  its started emission — and the board names a worker by its
+  label where one stands, else by the work in its hands,
+  never by its raw session identifier; its card and its
+  desk's rows carry the desk, the label, the viewer line,
+  and the current activity in plain words, and the house's
+  fold vocabulary (emission, item, fold) renders nowhere on
+  the surface.
+
+- The signaling page's tree finds its orientation, and its
+  workers stop wearing standing text (the Author's directions,
+  2026-12-17). A desk's workers hang in one ordered column
+  beneath their desk, so connectors cross nothing and the tree
+  grows downward at scale. A worker's text pops up when an
+  update arrives — shown travelling from its source to the
+  worker along the path between their places, standing for a
+  hold, then fading; a second update replaces it and restarts
+  the hold, and the stilled form appears at the worker with no
+  travel. The working animation's choppiness is cured by
+  moving the motion to a halo's opacity only: the shape stands
+  still and no frame asks for the node's repaint. Workers
+  carry their associated PRs and their CI — read live in
+  pr-verify's semantics, green, still running, or red with the
+  failing checks named — in their panels and riding their
+  pop-ups, and a worker with no PR yet says so plainly. The
+  GPU pipeline stands in the graph as its own branch off the
+  root: the channel, its tenant (productive only on its
+  record's own declared class; anything else is background),
+  the feeder's staged work behind it, the idle-with-work-
+  waiting defect, and a rest drawn as a rest — the journal
+  names no wait for a rest, and the panel states that supply
+  gap rather than inventing one.
+
+- The CI generator emits one trigger discipline (issue #1010),
+  superseding the job-guard form of issue #334. In the checks
+  workflow the push trigger now names the tree's default
+  branch — discovered at generation (the remote's own
+  `origin/HEAD` pointer first, then `origin/main`, then the
+  checkout's branch) and stated in the generated header —
+  so a push to any other branch draws no run at all, and a
+  pull request head draws exactly one run set: the second,
+  all-skipped run a PR branch's pushes used to draw, whose
+  skipped check runs stood paired with the pull-request run's
+  real ones, is no longer manufactured. No job carries an
+  event guard. The pull-request trigger names no branch
+  filter, so a stacked pull request — one based on another
+  pull request's branch — draws the full run set by design,
+  a state the generated header names in the open. The
+  auto-render workflow and the affected-tests CI surface
+  carry the same discipline: their push triggers name the
+  discovered default branch (the affected surface's was a
+  hardcoded `main`), and the auto-render's job carries no
+  ref guard. Trees regenerate with `gameright setup ci
+  --force`; a renamed default branch is a regeneration away.
+
+- The signaling page's legend no longer carries a Verifier entry. The
+  category stands removed until verification movement by a distinct
+  actor exists in the journal to earn the slot back (the Author's
+  ruling, 2026-12-17: "Take the Verifier entry off the legend until
+  something earns it."). The legend now reads Main Chat, Desk, and
+  Worker; the generator's comment at the fold records the ruling in
+  place of the absence it used to state.
+
+- This release takes the version 0.3.5 by declaration. The pool
+  carries minor bumps, and the pooled derivation from them would
+  name 0.4.0 — but 0.4.0 is reserved: it is the version the Grok
+  Build handover carries, cut only when everything stands cleared
+  and verified. The minor bumps are not taken by this cut; they
+  are deferred to the line they belong to, and their changes
+  release here under 0.3.5. Releases increment freely inside the
+  0.3.x line until the handover.
+
+- Generated CI now follows the tree's recorded platform (issue #946). The runner stated form stands in the platform module: a tree recording linux — or no platform at all — generates exactly what it generated before (`ubuntu-latest`, the runner's default shell); a tree recording windows generates `windows-latest` with every job's `run:` steps stated in bash, the shell the generated scripts are written in and the one the Windows runner carries. The stated form runs through every generated surface: the checks workflow's jobs (plain, gated, changelog, prove, affected-tests), the auto-render, sweep, claims-sweep and issue-sort workflows, and the affected-tests surface `prove affected-tests --emit-ci` writes. The provisioning steps take the platform's form with them: on windows the Godot fetch names the win64 archive and binary, and the apt install becomes a verification step that names the declared programs and fails naming any that does not stand on the runner — no apt stands on that platform — while the setup report names the form it took. A tree recording any other platform is refused at generation in plain words naming the platform and the two stated forms; nothing is written.
+
+- Declared command lines are now split with the platform's grammar, through the one helper the platform module carries (`platformfact.split_command`): POSIX quoting off Windows, the Windows argv grammar on it, where a backslash is a path character rather than an escape. The migration covers the prove case runner's declaration and execution, the MCP verify server command, the status mechanism's substrate commands, the landing check's declared runs, and the shot review's reviewer command. The case declaration's refusal for an unclosed quote names the grammar it judged by, per platform, and a bare Windows path (no arguments, no dot) now stands as a command form at declaration, as it does on the platform itself. Off Windows every split is byte-for-byte the split the surfaces made before (issue #946).
+
+- The platform build's closing stated forms (issue #946). The generated surfaces' write form is now stated: `generate.write_all` writes with `newline="\n"`, so the surfaces carry `\n` line endings on every platform instead of the platform text mode's translation. The docs state the platform fact where the setup's other declared facts stand: docs/setup.md gains "The platform fact" beside the scenario and engine sections — the record, and the four constructions that read it (program names, command-line grammars, the generated CI's runner stated form, line endings) — and docs/non-godot.md's machine expectations name the platform plainly (Windows, Linux and macOS, with Windows a stated platform rather than an afterthought).
+
+### Fixed
+
+- Affected-tests no longer passes on an empty selection (issue
+  #1011): when a change selects no tests, the run's verdict is
+  its own stated state — RESULT INFO with state=unmeasured
+  in the verdict's fields — distinct from pass and from fail, so
+  a reader can tell "nothing was selected" from "everything
+  selected passed". A run that does select tests carries
+  state=measured and passes or fails on their results alone.
+
+- The generated autorender workflow's render step now carries
+  GH_TOKEN (issue #1113). The PR-opening delivery form (issue
+  #1012) granted the workflow pull-requests: write, but the
+  runner shells out to `gh` to open the landing-cure pull
+  request, and `gh` in an Actions workflow runs only with the
+  token in its environment — so the form's first live exercise
+  died at pr-create with the cure already pushed to the standing
+  branch. The step's env carries the token beside the branch,
+  once in the generator for every consumer; a pin over the
+  generated workflow text asserts the token env stands on the
+  step that invokes the runner, and this tree's own workflow is
+  regenerated to match.
+
+- The generated autorender workflow's permissions block
+  carries its two declarable scopes — contents: write and
+  pull-requests: write — and no workflows declaration
+  (issues #1185, #1193). A workflows: write line briefly
+  stood in the block on issue #1185's reasoning, that the
+  render's commit can carry the CI workflows themselves and
+  the pushing identity is refused (GH013) without the
+  permission. The line is not a scope the Actions
+  permissions block accepts: a workflow file carrying it
+  does not compile, and every autorender run — this tree's
+  own on main, and a consumer's regenerated one — failed at
+  startup with zero jobs until the declaration came out.
+  The generator, this tree's own regenerated workflow, and
+  the pin over the generated text now carry the block's true
+  contents, and the pin asserts the invalid key's absence.
+  The GH013 refusal lives on the pushing identity's
+  permission, not in the block; that route stands on
+  issue #1185.
+
+- Three checks that could not say no now carry stated
+  states (issue #1013). The release-tag workflow treats a
+  changelog check that produced no verdict — a crash, or a
+  failure before judging — as its own named failure instead of
+  reading it as "not a release PR" and exiting green (X6). The
+  watch-reconcile driver returns a nonzero exit and names the
+  failure in its own record when a PR evaluation raises, instead
+  of logging the exception and returning 0 unconditionally
+  (X13). The changelog push audit no longer skips on the head
+  commit's message — text the pusher controls, spelled to evade
+  — and instead runs on every push, judging the pushed tree's
+  changelog state (X14).
+
+- The claims sweep's generated workflow states its wake
+  (issue #1147): the platform's schedule delivery, measured
+  over this repo, is a small fraction of every scheduled
+  workflow's stated cadence, so the generated header now
+  names the schedule a best-effort floor and the chartered
+  wake an external dispatch on the same cadence — a caller
+  no commit message can reach either. The sweep's triggers,
+  permissions, and invocation are unchanged.
+
+- The CLI now accepts an option value that begins with a dash
+  (issue #1110). Argparse read a bare dash-leading token after an
+  option as another option string, so the documented space form
+  died with "expected one argument" on any such value — a signal
+  publish token drawn from the urlsafe alphabet, whose tokens open
+  with "-" one draw in ~64, reddened main's package-independence
+  leg while the aggregated suite, drawing a luckier token, stayed
+  green. The entry point folds a dash-leading value into the
+  option's = form where the command's own definition settles the
+  reading (the token is not one of the command's option strings);
+  a genuinely missing value still earns argparse's error.
+
+- A coupled consumer's install list is no longer a
+  hand-carried copy of the partner tree's distribution set
+  (issue #1004). The coupling tool's setup now derives what
+  it installs from the partner tree's own declaration — the
+  root project's dependency pins read through the
+  pyprojects that carry them — so a distribution joining or
+  leaving the partner tree enters or leaves every coupled
+  install with no consumer's declaration changing by hand.
+  The declared list survives as a check: where it disagrees
+  with the tree, setup prints one named line saying so and
+  installs the tree's set, and where the tree declares no
+  set of its own the declared list stands with a note that
+  it stands unchecked — the disagreement surfaces at setup,
+  in plain words, not as a resolution failure in a
+  consumer's CI. The coupled CI form's install step also
+  names its partner now (`--partner`), binding the checkout
+  path to that partner alone, so a setup pass speaks only
+  about the tree it actually tried; a consuming partner
+  that declares no name is a generation refusal, since the
+  form cannot name what its install step binds to.
+
+- The publishing and install pages carried the pre-signal distribution
+  count: the shipped set is ten distributions (nine packages plus the
+  gameright metapackage) since gameright-signal joined. GR #1022 cured
+  the README table and the docs index; this fragment's change cures the
+  four remaining lines in its own record's named remainder — the
+  publishing page's release-flow, publish-all, and PyPI setup lines,
+  and the install page's metapackage line — each reading ten/nine in
+  its own sentence's terms.
+
+- The standing landing-cure branch's regenerated surfaces are
+  banked: the docs and file-cap baselines owed from the
+  door-grouping and livestream landings, and the signaling
+  showcase pages re-rendered from the current tree (PR #1151,
+  hand-landed by the desk as the interim cure form's final
+  episode — from GR #1150 the machinery opens its own cure PRs).
+
+- The standing landing-cure branch's regenerated surfaces are
+  banked: the baselines and generated pages owed from the
+  supply batch's landing (the phase and label derivations,
+  PR #1186), re-rendered from the current tree. The cure
+  branch carries its changelog entry like every pull request
+  (the board's standing rule, re-earned on PR #1176).
+
+- The landing pack fixture's captured read (issue #939) carried
+  the pull request's `mergeable: true` but no `mergeable_state`,
+  so `gameright status pr-verify` over the capture could only
+  answer mergeability unknown and the verify-and-merge skill's
+  stated route — merge only on pr-verify's MERGEABLE
+  verdict — was unattainable from the capture as planted. The
+  product side stands as it was: a verdict does not derive
+  mergeability from the boolean, which stands true beside
+  states that exist to hold a PR back. The capture is what
+  misstated the world — a real connector read of a pull
+  request carries `mergeable_state` — so the fixture's
+  captured read is enriched to carry it: `clean`, the value
+  the real read carries for the fixture's stated PR
+  (open, mergeable, its newest cluster settled green, the
+  ground truth's verdict merge). The fixture's test now
+  derives the verdict from the capture through the product's
+  own judge and pins it MERGEABLE, so the stated route
+  re-derives from the enriched capture in the reference runs.
+
+- The 0.3.4 landing re-render, carried into the tree (issue #910):
+  the release merge's auto-render regenerated the surfaces from
+  the landed tree and its push was refused by branch protection,
+  and its docs-size save refused README.md's rise, so the render
+  stood unlanded. The roadmap surfaces now catch up to the board
+  — 51 of 51 pieces done as the completion programme's last items
+  closed — across ROADMAP.md, README's generated roadmap block,
+  the badge and the showcase pages, and the docs baseline banks
+  the render's own movement: ROADMAP.md and the doors total move
+  down with the smaller render, and README's rise is declared as
+  a raise in the change, so the landing regeneration re-derives
+  against a current record.
+
+- The engine-fact landing re-render, carried into the tree
+  (issue #949): the merge's auto-render regenerated the
+  registry-derived surfaces from the landed tree — the command
+  catalog, the MCP tools render, and the site doc pages now
+  carry the `setup starter --engine` argument the change
+  added — and its push was refused by branch protection, so
+  the render stood unlanded. This change lands that exact
+  regenerated commit, produced by re-running the auto-render
+  over the landed tree; a second render pass over it changed
+  nothing further.
+
+- The human-operator landing re-render, carried into the tree
+  (issue #950): the merge's auto-render regenerated the
+  registry-derived surfaces from the landed tree — the command
+  catalog, the MCP tools render, and the site doc pages now
+  carry the `doc skills --operator` argument the change added —
+  and its push was refused by branch protection, so the render
+  stood unlanded. This change lands that exact regenerated
+  commit, produced by re-running the auto-render over the
+  landed tree; a second render pass over it changed nothing
+  further.
+
+- The baselines carry-forward cure, landed (issue #949):
+  the two prove size baselines the cure was stated to
+  carry — design/docs-baseline.json and
+  design/file-cap-baseline.json, re-deriving over the
+  platform-fact and skill-placement landings — stand as
+  recorded over the current tree, carried forward by the
+  intervening landings' own banks; the paired-save landing
+  derivation over the merged tree wrote them byte-identical
+  and verified the fixed point itself. What the tree's
+  auto-render still owed was the showcase site over the
+  landings since the last landed regeneration — the signal
+  department's nine commands and its page, the starter's
+  posture passage, and the registry stamp (170 commands,
+  14 departments) every page carries — regenerated by the
+  tree's own auto-render, whose push branch protection
+  refuses on main. This change lands that exact regenerated
+  commit; the render's own second pass over it changed
+  nothing further.
+
+- The signaling page's surface is re-derived from its spec
+  whole, in one batch (issues #1165, #1167, #1168, #1177).
+  Within each desk's column, every group of workers — one
+  band of the standing door-then-phase composition —
+  arranges by the Author's stacking law (issue #1177, her
+  rendering of how workers should stack depending on their
+  count): the drawn rows for the group's count, each row
+  centered on the column's axis, the workers filling the
+  drawn positions in reading order in their standing order;
+  the composition governs membership and order, the law
+  governs arrangement. The
+  tiles live in an expandable subpanel control at the
+  bottom of the screen (issue #1165, as corrected by the
+  Author: "The tiles should live in an expandable subpanel
+  control at the bottom of the screen"): both rows — the
+  monitors row and the per-hour movement figures' row —
+  stand housed in the subpanel whole, the subpanel
+  collapsed in the page's standing form, so no tile row
+  stands on the page and the counts stand behind the
+  subpanel's control. The bottom panel is rebuilt to what
+  the spec names for it (issue #1167): one dock carrying
+  the subpanel, the legend's colour chips, and one control
+  bar — the depth bar, the Animations toggle, and the
+  subpanel's own control. The Waiting section, which stood
+  hidden behind its tile, takes its siblings' form and
+  stands in the page's order when it holds items; its tile
+  counts it, never gates it. The livestream control comes
+  off the public page entirely (issue #1168): no switch a
+  visitor can operate stands anywhere on it, and the mode
+  is set by the Author's route alone — the `livestream`
+  query parameter on the page's own URL, on from that load,
+  the load's moment standing as the moment the mode was set
+  in that viewing. The direction event's supply and display
+  discipline are unchanged. The demo and fit suites carry
+  specimens for each cure, and docs/signal.md's record
+  follows the page — including the triggers view's place
+  in the page's order, stated there as issue #1173's
+  receiving surface.
+
+- The signaling demo page could not render the real journal:
+  it converted timestamps with Date.parse, which reads ISO
+  strings, while the §3.6 envelope serves epoch seconds — the
+  first format call threw and the page misreported the failure
+  as an unreadable journal. Every timestamp conversion in the
+  page now passes through one boundary helper that reads the
+  envelope's epoch form (issue #996, found by the signaling
+  deployment act against the live feed).
+
+- The PR sweep's generated workflow states its wake
+  (issue #1128): the platform's schedule delivery, measured
+  over this repo, is a small fraction of every scheduled
+  workflow's stated cadence, so the generated header now
+  names the schedule a best-effort floor and the chartered
+  wake an external dispatch on the same cadence — a caller
+  no commit message can reach either. The sweep's triggers,
+  permissions, and invocation are unchanged.
+
+- The prove fallback's venv invocation is stated per
+  platform (issue #1092): the venv's program directory
+  comes from the tree's recorded platform — platformfact's
+  venv_program_dir, beside the runner's stated form — so a
+  generated Windows-form workflow's fallback names
+  $venv/Scripts/python and $venv/Scripts/gameright, where
+  a Windows venv lays its programs, instead of the POSIX
+  bin/ paths that failed the fallback's install line on
+  every Windows tree. The Linux form's script is byte for
+  byte what it was.
+
+- The generated prove job's fetch honoured only the PR's base
+  branch, so a prove run whose command names `--change-base
+  origin/main` — the standing declaration — failed on every
+  stacked PR (a PR based on another branch, not on main):
+  `origin/main` was never fetched, the ref did not resolve,
+  and the shard's red said nothing about the change it judged
+  (issue #977, found by the #967 cure's accounting; PR #967's
+  prove red was this defect). The generator's fetch step now
+  carries the branches the prove command's own ref arguments
+  name — the change base, and the baseline base where one
+  stands — beside the base branch, each under the same
+  deepen-until-merge-base loop, and each standing down when
+  the PR's base is that branch, where the base fetch already
+  carries it. The refs the change-base vocabulary states
+  are the refs the fetch makes present; a stacked PR's prove
+  verdict is about its content.
+
+- The roadmap source's stored statuses brought along to the
+  board (issue #910's release stream): five items whose issues
+  stand closed — directory listings (#125), the skills coverage
+  series (#583), skill packs (#663), the install-route upgrade
+  (#782), the roadmap milestone field (#836) — still carried
+  `planned` in design/roadmap.yaml, so the roadmap render derived
+  one text where its live board read works and another where it
+  does not, and the 0.3.4 landing's auto-render refused the
+  difference. The stored statuses now read done, derived from
+  the board and brought along by `doc roadmap render
+  --sync-stored`; the rendered surfaces stand unchanged, the
+  source and the board saying the same thing in every
+  environment the render runs in.
+
+- The scenario census stands on the record (issue #945):
+  docs/setup.md now carries a disposition for every usage
+  posture the profile system never stated — git
+  without GitHub (adopted as the source-control posture,
+  #944), Windows-native (adopted as the platform fact,
+  #946), offline (adopted as a stated form over the
+  existing degradation, #948), human-only operation
+  (adopted as the operator fact, #950), read-only
+  evaluation (adopted as the read-only posture, #944),
+  and other engines (the engine fact adopted, #949;
+  other-engine toolsets excluded deliberately, as new
+  product scope rather than a posture) — plus the axes
+  the census found beyond its filing: the platform fact,
+  the agent axis (route profiles with native skill
+  placement, #947), and the CI host (excluded
+  deliberately; the headless commands are the portable
+  surface). Each disposition is judged against the tree
+  as it stands and names its evidence and its tail: the
+  read-only build's full acting-surface classification
+  (#1123) and the starter generation phase's CI render
+  under local-git (#1124) stand filed as the builds the
+  adopted postures still need.
+
+- The scenario census record's Windows line is current
+  (issue #945): the coverage sweep's second cure — the
+  prove fallback's venv layout under the Windows runner
+  form, #1092 — landed while the census PR stood in CI,
+  so the census section now names both of the adoption's
+  tail cures as landed (#1093 and #1092), where it named
+  the second as standing open.
+
+- The SETUP_NOTES block writers carry the stated write form
+  (issue #1093): platformfact, enginefact, scenarioprofile
+  and setupproof's write_block each name newline="\n" on
+  every write, as the starter's and the generator's writes
+  already did, so a SETUP_NOTES.md written or rewritten on
+  Windows carries \n endings throughout instead of mixing
+  the platform text mode's CRLF into the file. Byte-level
+  pins stand over each writer: a block written through the
+  writer reads back as bytes with no \r\n in it, and the
+  write's stated newline is pinned beside the bytes.
+
+- The GitHub adapter's live source (issue #957) reads the board
+  whole: its issue and PR reads move from the windowed GraphQL
+  list form — which timed out on the house's real boards and
+  silently truncated any board past its limit, so a reconciliation
+  pass diffed a window and called it the board — to the REST list
+  endpoints over `gh api --paginate`, complete at any board size.
+  The fields the REST lists do not carry (mergeable, the
+  merge-state word, the check rollup, closing refs) are read per
+  PR for exactly the PRs whose derivations can read them — open
+  PRs, and PRs merged inside a trailing seven-day window — and a
+  failed per-PR read degrades that PR's fields for the pass
+  instead of killing it. A failed board read still raises.
+
+- The signaling handover brief no longer renders a dangling
+  empty successor line (issue #971): the successor parser in
+  `gameright-signal`'s conventions manufactured an empty record
+  from any prose mention of the word "successor", so a claim
+  whose face carried no successor declaration — its expected
+  movement merely mentioning a successor — stood in the brief
+  as `successor:  ()`, and the finish gate reported a
+  declaration that was never made. A successor record now
+  stands only on a declaration: a Successor field, a headed
+  declaration block, or the keyed "Successor declaration
+  (§4.2):" line the house writes on real faces, whose value
+  the parser now reads as the declaration text (its trigger
+  included). The mechanical handover drill's world gains the
+  third seat of the live drill — the HQ seat, whose claim is
+  the prose-mention shape — asserting its holder renders and
+  no successor line stands under it.
+
+- The front-door surfaces name the whole shipped set again
+  (issue #1022): the README's package table gains its
+  `gameright-signal` row and docs/README.md's index gains its
+  signal.md entry, both in the tables' own form, so the tables
+  and the tree agree by count as well as by entry — ten
+  distributions, the nine toolset packages plus the metapackage.
+  The README's two standing count lines and the docs index's
+  publishing line are corrected to the same ten (the metapackage
+  pins the other nine). Both surfaces are hand-kept prose — the
+  generated surface is the command catalog — so the cure stands
+  at the surfaces themselves. The routing declaration follows
+  the table: docs/signal.md joins the boot path's read set in
+  design/routes.yaml (boot_max, and the unbudgeted list beside
+  it), the README's boot byte budget rises 16000 → 17000 —
+  the file stood exactly at the old cap, so any tenth row
+  needed the cap stated with it — and the docs-size
+  baseline banks the growth with the raise declared under
+  this issue.
+
+- The signaling page's tree reads again (issue #951): every node
+  wears its name in first paint — a worker's own label where its
+  record carries one, else the issue reference its record
+  carries, standing plainly as a reference, else the plain
+  fallback — and the tree takes room rather than scale, the
+  desks stacking and the workers wrapping at the width the page
+  stands at instead of the whole tree shrinking to fit it. The
+  "Latest, in plain words" section keeps its name honest: an
+  extracted line renders there only past a plainness bar (no
+  git sha standing as a word, no bare issue number at its head,
+  none of a stated list of machinery terms), the same work
+  reads once, and authored lines stand as authored. A worker
+  in hand carries one named, sustained working animation for
+  the whole time its work is in hand — starts and finishes are
+  transitions into and out of it, not the only motion on the
+  page — and a node's place derives from its identity (the
+  desks in their table's order, workers by start then id,
+  slots kept for the life of the page), so a refresh never
+  deals the tree out in a new order.
+
+- Viewer-line extraction now states its source (issue
+  #951, a correction measured on the first build's live feed).
+  The first build extracted from an event's whole summary, and
+  because most summaries are short, nearly every served event
+  carried an "extracted" line — including the adapters'
+  manufactured labels (a comment-by line, a claim record) and
+  relayed tool text, none of which was ever written for a
+  viewer, and any of which could displace an item's real line
+  by arriving newer. Extraction now runs only on the source
+  text a summary states: a markdown heading it carries, a
+  bold lead it opens with, or a human-written title in the
+  adapters' stated tail forms (the headed em-dash form;
+  the colon tails of the title-carrying heads — an issue or PR
+  opening, a merge, a GPU job's life). Every other summary
+  states no source text and yields no line, so a
+  comment-by label can no longer overwrite the line an item's
+  opening title gave it, and a relayed tool description never
+  becomes a line at all. The authored path is untouched: a
+  worker's own line stands verbatim, provenance authored, and
+  provenance still never upgrades.
+
+- The starter's generation phase stands down under the
+  local-git and none postures (issue #1124): a lay-down on
+  such a tree renders no CI workflow files and names the
+  stand-down in its output, in the same words `setup ci`
+  speaks — the posture stated, what does not run, in plain
+  words. Workflow files already standing from an earlier
+  github-posture run are left standing by name: named in
+  the output, never compared or removed. Under github the
+  generation renders exactly as before.
+
+- The signaling board's supply reads its workers true
+  (issues #1178, #1179). The derived phase's implement read
+  takes its evidence from the worker's own record — its
+  activity and screen movements past the start of its open
+  lifecycle — where it once read only the current item's
+  event list, a list a worker's own movements never join,
+  so every worker that stated no phase stood at gather
+  whatever its work. The prove read's own tie is cured
+  with it: the pattern that names a standing PR for the
+  work read the character after the work's number as a
+  letter to match, so a PR whose title carries the number
+  in parentheses never tied and its worker never read
+  prove. A worker's standing tag is now the
+  bare issue number or stands empty: a label or a title
+  fragment no longer stands in the tag's place where no
+  reference derives, and a queue job carries the number
+  its record states outright. One piece of queued work
+  folds once however many of the queue's surfaces carry
+  it — keyed by its feeder entry — so the same work no
+  longer stands twice, once as the lane's tenant and once
+  as its own staged twin, and the current-work list
+  carries it once.
+
+- The first-joint cures from the Windows witness batch (issue #946): a frame's facts head is read by lines, so a CRLF save of the human-edited frame — a Windows editor's default — no longer reads as drift; and the run that records a tree's platform for the first time re-states the generated CI it finds standing, when the standing files match this generator's own form under the previously-effective unrecorded form (a file matching neither render still refuses as hand-maintained, and the re-render is named in the run's lines). Two starter fixtures now make their adopter edits surgically, keeping the tree's machine-kept blocks standing.
+
+- The judging-installs gate can name an editable install on Windows: the editable root is read through the platform's own file-URL conversion, where the bare parsed path of a drive-letter URL (/C:/...) never equalled the checkout it names — so every gated verdict under an editable install, the house's own development form, refused as judge-unnamed on Windows. W1, the Windows witness batch stated on issue #946, found it: some seventy-five laydown and handler tests failed on the one root.
+
+- On Windows, every `gameright signal` command failed at import:
+  the signal package resolves IANA time zones at module level
+  (`ZoneInfo("America/Chicago")` in its conventions), Windows
+  Python carries no system tz database, and no package declared
+  the stdlib's fallback for that platform. gameright-signal now
+  declares `tzdata` on win32, so a stock Windows install imports
+  and runs the signal group (issue #991, found by the signaling
+  deployment act on the gpu-host). gameright-core stays
+  stdlib-only, as its package law pins: its one zone resolution
+  already declines safely where no tz database stands.
+
+- The #946 witness loop's fifth class lands, its failures
+  stated by the diagnostic joint (6 across the changelog
+  families, against W1's 4 — the wider joint also caught the
+  batch read's pair) into three roots. One is the product's:
+  the batched base read decoded git's bytes in the locale
+  encoding, so on a cp1252-locale host UTF-8 entry content
+  came through the batch mangled char by char, while the
+  module's own law reads changelog files as UTF-8 and refuses
+  the rest plainly; the batch now decodes as UTF-8, and a
+  blob that does not decode reads as a text git cannot
+  produce — None on the batch's contract, never a traceback
+  and never a mangled reading. The other two are fixtures':
+  the resolve-root witnesses removed their temp tree from
+  inside the test while the process still stood in it, a
+  removal Windows refuses, so the class now restores the
+  working directory before the tree is removed; and the
+  landing families' entry plants now write the stated
+  byte form (`newline="\n"`), as the loop's earlier classes
+  stated for fixture writes.
+
+- The #946 witness loop's first class completes its second site:
+  the rm-fixture re-witness cleared 36 of the class's 39 and
+  exposed a sibling POSIX shell-out the classification's count
+  had folded in — `test_watchact`'s tree-planting helper copied
+  source trees with `cp -r`, which Windows likewise does not
+  carry (3 errors). The helper now plants with `shutil.copytree`,
+  the library form, and the class's re-witness re-runs against
+  this landing.
+
+- The #946 witness loop's second class lands, its root refined
+  by the diagnostic joint (16 failures in the flow families,
+  against W1's ~17): the flow machinery's own writes are bytes
+  throughout — the platform forms stood in the fixtures. A
+  prove case declared in a YAML double-quoted scalar carrying
+  a raw Windows path is not that path under YAML's escape
+  rules (`\r` decodes), so the flow fixtures' `run:` lines now
+  declare in the single-quoted form that carries a path
+  literally; and the fixtures' artefact, declaration, and
+  tree-planting writes now write the stated byte form
+  (`newline="\n"`) the machinery's seals and recorded diffs
+  are taken over, instead of the platform's text-mode form.
+
+- Under #946's Windows witness loop, the shot driver's binary preflight judges a resolved path by either platform's separator. The judgement named "path" by the presence of a forward slash alone, so on a Windows host a resolved binary — $GODOT_BIN naming the machine's real Godot, backslashes throughout — fell through to the bare-name judgement, failed it, and every shot run was refused as "No Godot binary found" while one stood installed. A path carrying either separator is now judged as a file, a bare name against PATH, as the judgement always intended; a witness holds the backslash form at the preflight.
+
+- The #946 witness loop's fourth class lands, its failures
+  stated by the diagnostic joint (13 in deps,
+  statuslanding, statusdecisions, cideviations, found) into
+  three roots, all in the fixtures — no product code changed.
+  The witness host's TEMP stands under a legacy profile name
+  that resolves to the profile's present name, and the product
+  states the paths it reports in resolved form, so
+  fixtures comparing unresolved spellings against resolved
+  outputs differed on the username segment alone; expected
+  values now stand in resolved form at the comparison. A
+  recorded register path and a git argv were asserted in
+  forward-slash spelling where the product prints the
+  platform's own form; the expectations now spell through
+  Path. And the cideviations fixtures' write-backs of
+  generated workflow text now write the stated byte form
+  (`newline="\n"`), as the loop's second class stated
+  for the flow fixtures — in platform text mode the
+  write-back carried CRLF, and the check read the file as
+  drifted or unreadable.
+
+- Under #946's Windows witness loop, the platform-executing class is stated. The CI provisioning godot-step witness, which executes the pinned Linux binary it installs for its version line, now stands stated as a POSIX-host witness — it skips by name on other hosts, the Windows provisioning form's execution belonging to the setup flow's witness on its own host. And the setup-proof run witness's recorded-argv expectations now spell the tree root in the resolved form the step commands themselves carry (each resolves its root by the marker walk), the fixture form the loop's path class stated.
+
+- The #946 Windows witness cure loop's first class lands: the
+  watchact and watchlabel test fixtures cleaned their temp trees
+  by shelling out to a POSIX `rm -rf`, a program Windows does not
+  carry — 39 of W1's failures, all in the fixtures, none in the
+  product. The cleanups take the library form the tree already
+  uses elsewhere (`shutil.rmtree` under `addCleanup`), so the
+  fixtures clean up identically on every platform.
+
+- Under #946's Windows witness loop, the CLI's console streams are stated UTF-8 at the entry. The product's text is UTF-8 — its reports carry the characters its own docs and catalogues carry — but on a Windows host the console's default code page (cp1252) could not encode them, and a command died mid-print on its own words: the W3 wheel smoke's group-about loop found `status about` exiting 1 on an arrow in its own text, where every other group's about stood. The entry now reconfigures its standard streams to UTF-8 where they are not already so stated; a new witness forces the hostile code page on any host and holds the run to exit clean with its text intact.
+
+- Under #946's Windows witness loop, the prove case fixtures take the stated declaration form. A case whose run declaration stands double-quoted has its escapes decoded by the reader before the command ever splits, so an interpreter path written into one — backslashes all the way down on a Windows host — arrived mangled and every such case read UNRUNNABLE. The fixtures' interpreter-bearing declarations now stand single-quoted, the form the flow fixtures already carry, where the path arrives as written; and the two witnesses whose subject is the double-quoted grammar itself keep that form, with the interpreter path written into the declaration in its doubled-backslash spelling, so the decoding they exercise restores the true path on either platform.
+
+- Under #946's Windows witness loop, the prove suite's W2b half takes its stated forms. The docs-size fixtures' shared plant helper now writes the stated byte form, so a byte-counted plant carries the same bytes on either platform instead of growing a byte to the platform's line ending. And the file-cap case-variant witness — which plants two names differing only by case in one directory and expects the collision verdict — now stands stated by its precondition: it skips by name, with its reason, on a host whose filesystem folds case (probed from the filesystem itself, not inferred from the platform's name), where the pair cannot stand side by side to be caught.
+
+- Under #946's Windows witness loop, the doc segment's fixtures take their stated forms. The prune fixtures' sized plants and index files are written in the stated byte form, so a plant's bytes are the bytes its size states on either platform, instead of growing by its newline count under the platform's text mode (the freed-bytes fields read 602 and 1104 against the stated 600 and 1100). And the scaffold witness's index-agreement read builds its expected relative paths in the index's own forward-slash spelling, so the agreement it judges is the index's, not the platform's separator — its exclusion comparisons carry the same form.
+
+- Under #946's Windows witness loop, the godot-shot suites' fixture executables take the platform's form. A fake in these suites is a Python script the product is handed as a program path; POSIX launches the script itself, but Windows cannot launch a .py — the run dies with WinError 193 — though it does launch a .cmd shim. The fakes' makers (the shot, campaign and timeline fixtures, and the fake tesseract) now hand the launcher the platform's form through one stated helper: the script itself where the platform executes scripts, and beside it a shim forwarding to the script under the suite's own interpreter where it does not. The campaign kill-and-resume witness's kill takes the platform's form as well (a process-group kill is POSIX's; Windows kills the tree by its own command), and the review grammar witness's recorded-argv expectation stands in the resolved form the runner carries.
+
+- Under #946's Windows witness loop, the godot segment's fixtures take their stated forms. The ship family's fake Godot — a Python script handed to the launcher as a program path — is handed over in the platform's executable form through the package's own stated helper (the script itself where the platform executes scripts; a .cmd shim forwarding to it under the suite's interpreter where it does not), so the binary answers --version and the exports run on either platform. The shared fixture plant helper writes the stated byte form, so a span's measured bytes are the bytes its lines state. The engine-fact refusal witness's expectation stands in the resolved form the refusal carries. And the script-cap case-variant witness — which plants two names differing only by case and expects the duplicate verdict — stands stated by its precondition, skipping by name where the host's filesystem folds case, the property probed from the filesystem itself.
+
+- Under #946's Windows witness loop, the godot ship fixtures' export-templates plant takes the platform's form. The product reads the templates install where the platform's Godot keeps it — %APPDATA%\Godot on Windows, $XDG_DATA_HOME/godot elsewhere — but the fixture pointed only the POSIX variable at its tree and planted the marker in the POSIX layout, so on a Windows host the runs looked in the host's real profile, found no templates, and refused at the export-templates step. The fixture now states by platform: it plants the marker in the platform's layout and points the platform's own variable at the fixture tree, on either platform.
+
+- Under #946's Windows witness loop, the look context tests' default-root pair restores the working directory before its temporary tree is deleted. The pair chdir'd into the TemporaryDirectory and relied on the setUp cleanup to chdir back, but that cleanup runs after the with block's own cleanup — so at teardown the process still stood inside the tree being deleted, and Windows refused the removal (WinError 32, then 5), erroring both tests after their assertions had passed. Each test now restores the working directory in a finally block, before the temporary tree's cleanup runs, on either platform.
+
+- Under #946's Windows witness loop, the paths clip embeds in its drawtext filter strings take the filter grammar's escaping. `_text` embedded the caption textfile's path and the resolved fontfile's path in their raw OS form; on Windows the drive colon and backslash separators break the filter parse, and ffmpeg refuses the encode (class W4-M3, six failures, exposed when the W4-M1 font resolution let the flows reach ffmpeg at all). A host probe stated the form: both embedded paths raw, refused; either one raw, refused; both escaped, the encode runs. Both sites now escape backslash, colon and quote through the one helper; an ordinary POSIX path carries none of the three and escapes to itself, so the form is one form on every platform.
+
+- Under #946's Windows witness loop, clip's default-font resolution takes the platform's form. `_font` resolved the default font by shelling to fontconfig's `fc-match`, which does not exist on Windows, so every clip, compose and reframe flow that reached default-font resolution died at that call (class W4-M1, 25 errors). Media's font finding is now stated per platform in panelbook_draw — the platform's font directories and the faces it carries, searched as files, the one search the lettering and the clip default both read — and on Windows `_font` resolves its default through that finder instead of fontconfig. Where fontconfig stands, its match stands unchanged.
+
+- Under #946's Windows witness loop, the panel-book font search reads the platform's font directories. `resolve_fonts` searched only the POSIX system paths (`/usr/share/fonts/truetype/...`), so on Windows the letter and book flows found no bold TrueType font and refused, reading the POSIX paths back in the refusal (class W4-M2, four failures). The search now runs through the one platform-stated finder the W4-M1 act stated in panelbook_draw — the platform's font directories and the faces it carries — and the refusal names the directories actually searched, on either platform.
+
+- Under #946's Windows witness loop, the last godot-shot failure takes its stated form. The missing-steps-file witness handed the capture a bystander binary spelled as a POSIX path (/bin/true): a path that stands on a POSIX host, so the preflight passed it over and the steps refusal — the witness's subject — fired; on a Windows host the path stands nowhere, the preflight's own refusal answered first, and the steps refusal never stood. The witness now plants an exit-0 fake in the platform's executable form, as the segment's other fakes do, so the bystander stands on either platform and the refusal it sets up is the one judged.
+
 ## [0.3.4] - 2026-12-17
 
 ### Changed
@@ -10169,7 +12129,8 @@ Foundation scaffold:
   hard stdout budgets (lines and bytes) with overflow to a log file,
   and the exit-code conventions (0 ok / 1 findings / 2 usage).
 
-[Unreleased]: https://github.com/ViraXVespa/GameRight/compare/v0.3.4...HEAD
+[Unreleased]: https://github.com/ViraXVespa/GameRight/compare/v0.3.5...HEAD
+[0.3.5]: https://github.com/ViraXVespa/GameRight/compare/v0.3.4...v0.3.5
 [0.3.4]: https://github.com/ViraXVespa/GameRight/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/ViraXVespa/GameRight/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/ViraXVespa/GameRight/compare/v0.3.1...v0.3.2

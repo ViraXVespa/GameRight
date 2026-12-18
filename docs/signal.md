@@ -555,6 +555,35 @@ stands, and the denomination claims none.
   are separate acts; without `--apply` the run only reports,
   and a flag is never re-posted while the state it was
   computed from stands unchanged.
+- **The reconciler's flags as journal events** (#1183): a
+  flag raised on a face arrived nowhere as a signal, so
+  triage decay stayed silent until the Author's eyeball
+  found it. Under `--apply` with a journal named, each flag
+  an apply run raises is also written into the signal
+  journal as an event at the moment it is raised — type
+  `triage.flagged`, the flag's kind, board, issue, and
+  evidence carried whole — and routed to the board's owning
+  desk and the orchestrator through the deployment's inbox
+  of record, the interim form until the board-event router
+  (#1172) succeeds it. A standing flag fires once per
+  episode, latched silent until it clears and recurs — the
+  staffing signal's latch discipline, through the
+  sustained-condition primitive — under a latch record
+  persisted beside the journal. Emission is an act of the
+  apply run: a report run raises nothing anywhere. A board
+  whose owning desk no record denominates still journals
+  its flags and routes them to the orchestrator alone, and
+  the run names the board as desk-unnamed; a desk is never
+  guessed. The flags stand in the triggers view's census
+  (#1173) as a named trigger source, beside the other
+  firings. The house deployment's standing run is a VM-side
+  runner in the staffing runner's form — board reads native
+  through the VM's `gh`, firings appended through the
+  deployment's publish route and delivered to the inbox of
+  record over the SSH file route, written to a durable
+  outbox before delivery and verified by read-back — on a
+  thirty-minute cadence the latch keeps silent when nothing
+  changes.
 
 ## The conventions
 

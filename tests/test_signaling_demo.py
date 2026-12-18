@@ -21,8 +21,10 @@ an export. These tests pin the promises the page now makes:
 - the fold is in the page: desks by their stated colours,
   workers in shades of their desk's colour, the depth levels
   (Orchestrator / +Desks / +Workers), the Author's
-  empty state, waiting as its own section apart from moving,
-  live resolution from GitHub at render with its source named,
+  empty state, waiting folded as its own state apart from
+  moving and standing on faces — its desk's, and the
+  Orchestrator's for work no desk owns — live resolution
+  from GitHub at render with its source named,
   and times computed in the Author's timezone;
 - the tree is the page's main area (the Author's stated form,
   2026-12-17): the root, the desks, and their workers laid out
@@ -43,8 +45,9 @@ an export. These tests pin the promises the page now makes:
   a stated order rather than anything scrolling or a
   place moving (the fit is proven by a script, not an
   eyeball — tests/test_signaling_fit.py renders the page
-  at 360x740 against a live-shaped set and asserts the
-  tree region's scroll size never exceeds the viewport);
+  at 360x800 CSS px (720x1600 device px at DPR 2, the
+  Author's target) against a live-shaped set and asserts
+  the tree region's scroll size never exceeds the viewport);
   a
   worker stands only while its work is in hand — its state
   from its own lifecycle alone, comment traffic forming no
@@ -53,11 +56,12 @@ an export. These tests pin the promises the page now makes:
   it has work in hand — open workers, or desk-level items
   still open — and a desk standing on desk-level work alone
   shows that work on its face;
-- the "Latest, in plain words" section keeps its name honest
-  (her witness finding, 2026-12-17): an extracted line renders
-  there only past the plainness bar — no shas, no bare leading
-  numbers, none of the stated machinery terms — the same work
-  reads once, and authored lines stand as authored;
+- lines travel with their workers (§6.3, #1207): the
+  "Latest, in plain words" diary is retired whole — a
+  worker's line is never collected into a feed of its
+  own; it travels with the worker in the scene and stands
+  in its flyout, authored lines standing as authored and
+  the line's provenance carried in the feed;
 - a worker in hand animates for the whole time its work is in
   hand (her direction, 2026-12-17): one named working state,
   sustained and calm, with starts and finishes as transitions
@@ -78,16 +82,16 @@ an export. These tests pin the promises the page now makes:
   character, which the fit thins past its band like the
   other prose-like detail; the flyout names the phase and
   the kind of read it is;
-- the current-work view stands on the page (#1081, the
-  Author's direction: "There's no way to view what's
-  currently being worked on..."): a panel with the
-  panels, first among them, listing each open worker's
-  work in its plain line — the worker's own viewer line,
-  else the reference its record carries, else the face's
-  plain fallback — each entry naming its desk and phase,
-  the open set only. The movement figures of the same
-  direction stand as a tile row in the tiles' subpanel
-  (the page batch, #1165/#1167, below);
+- the current work stands in the scene (#1081's
+  direction — "There's no way to view what's currently
+  being worked on..." — in §6.3's form, #1207): the open
+  set as nodes, each worker's work read in its flyout —
+  the worker's own viewer line, its desk, its phase named
+  with the kind of read it is, its door where one was
+  stated — the open set only, a finished worker standing
+  nowhere. The movement figures of the same direction
+  stand housed in the monitor panel under the monitors
+  (§6.2, below);
 - the door/job groupings stand on the page (#1162, the
   step #1080's landing record denominated once the supply
   #1157 stood): a desk's workers banded by their standing
@@ -146,40 +150,37 @@ an export. These tests pin the promises the page now makes:
   same day): the desks in their table's order, workers by
   start then id, slots kept for the life of the page — a
   refresh never deals the tree out in a new order;
-- an item's viewer line (issue #951) renders inline on the
-  item's standing line, visible at first paint — the Author's
-  rendering term: it is something people can watch, never a
-  detail hidden behind a tap;
-- the page's order is the re-derived order (the Author's
-  questions, 2026-12-17: "So... Why aren't the signal
-  things up at the top?" — and the desk's re-derivation
-  that followed): the stale banner directly under the
-  header, then the moves — the signals themselves, in
-  words — then the tree, then Waiting above Landed in the
-  last hour (what is not moving outranks the hour's proof
-  index), and the bottom panel along the bottom; the
-  freshness lines compress to one quiet line, and the
-  stated form prose stands on the issue and the plan
-  rather than the page;
-- the bottom panel carries only what the spec names
-  (the page batch, 2026-12-18 — her findings: "There
-  shouldn't be any tiles", #1165, corrected the same day
-  to "The tiles should live in an expandable subpanel
-  control at the bottom of the screen"; "the bottom
-  pannel has 19 UI items, none of which are where they
-  belong", #1167; "a visible livestream button... other
-  people can turn on livestream mode instead of just me",
-  #1168): no tile row stands on the page's standing
-  surface — both rows, the monitors row and the movement
-  figures' row, live in the tiles' subpanel, collapsed
-  in the page as generated — and the dock holds the
-  subpanel, the legend's colour chips, and one control
-  bar: the depth bar, the Animations toggle, and the
-  subpanel's own control, each where the spec puts it.
-  The Waiting section, which stood hidden behind its
-  tile, stands in the page's order when it holds items
-  and stands absent when it holds none, as its sibling
-  sections do, and its tile counts it, never gates it.
+- an item's viewer line (issue #951) stands on the item's
+  face — in its flyout, and travelling with its worker in
+  the scene (§6.3's travelling text) — the Author's
+  rendering term: it is something people can watch;
+- the page's order is the re-derived order (§6, #1207):
+  the stale banner directly under the header, then the
+  scene, then the dock along the bottom — the monitor
+  panel, the legend, the one control row, the settings
+  surface, the monitor bar; no list sections stand in the
+  order at all; the freshness lines compress to one quiet
+  line, and the stated form prose stands on the issue
+  and the plan rather than the page;
+- the dock carries only what the spec names (§6.2/§6.5,
+  #1207 — on the ground of her findings: "There shouldn't
+  be any tiles", #1165; "the bottom pannel has 19 UI
+  items, none of which are where they belong", #1167;
+  "a visible livestream button... other people can turn
+  on livestream mode instead of just me", #1168): the
+  monitors — Users, Desks, Workers — stand as widgets in
+  the monitor bar, the widgets themselves the controls
+  (no Monitors button stands anywhere), opening the
+  panel that carries their bordered monitors, their
+  charts, and the movement figures housed under them;
+  the triggers view's place stands last among the
+  panel's sections (§6.6), carried unbuilt for #1173's
+  own act, no placeholder on the page for it. Every
+  control stands under the form rule: a button names
+  its act, state shows in the control's own form, and
+  settings live in the settings surface — the animations
+  switch among them, the page loading stilled, since
+  animations-off is the working state (§6.7).
   Livestream mode is set by her route alone — the
   `livestream` query parameter on the page's own URL —
   and no control on the page turns it on or off; the
@@ -346,37 +347,54 @@ class SignalingPageTests(unittest.TestCase):
             "is seconds (the Author's correction, 2026-12-17)",
         )
 
-    def test_waiting_is_its_own_section_apart_from_moving(self):
+    def test_waiting_folds_and_stands_at_the_orchestrators_place(self):
+        # Waiting is a fold state, not a section (the
+        # re-derived §6, #1207): the fold's WAITING set
+        # stands apart from its MOVING set in the page's
+        # own accounting, and waiting work stands where
+        # the spec puts it — on its desk's face, and, for
+        # work no desk owns, at the Orchestrator's place:
+        # the root's face and flyout carry the deskless
+        # items (deskItemsOf's null key), never a list of
+        # their own.
         page = self._page()
         self.assertIn('id="tree"', page)
-        self.assertIn('id="waiting"', page)
         self.assertIn("WAITING", page)
         self.assertIn("MOVING", page)
-        self.assertIn("POSITION_WORDS", page)
-        self.assertIn('"unclaimed"', page)
+        self.assertIn("function deskItemsOf", page)
+        self.assertIn("deskItems.get(null)", page)
+        self.assertIn("rootItems.filter(itemOpen)", page)
+        self.assertNotIn('id="waiting"', page)
+        self.assertNotIn('id="waiting-wrap"', page)
 
     def test_times_are_computed_in_the_authors_timezone(self):
         page = self._page()
         self.assertIn("America/Chicago", page)
 
     def test_page_is_not_the_scrapped_overview(self):
+        # The scrapped overview's furniture stays scrapped.
+        # "Scene" is not among the forbidden words: it is
+        # the re-derived §6's own word for the main area
+        # (§6.3, #1207), and the page carries it as such.
         page = self._page().lower()
-        for forbidden in ("mascot", "slot grid", "scene"):
+        for forbidden in ("mascot", "slot grid"):
             self.assertNotIn(forbidden, page)
 
     def test_viewer_lines_live_on_the_items_face(self):
         # The Author's rendering term (#951, 2026-12-17): the
-        # viewer line renders inline on the item's standing line,
-        # visible at first paint — never only behind a tap. The
-        # fold carries the newest lined movement's line onto the
-        # item, and the standing item line renders it.
+        # viewer line is something people can watch — it
+        # stands on the item's face: in the flyout that
+        # carries the item, and travelling with its worker
+        # in the scene (§6.3, #1207). The fold carries the
+        # newest lined movement's line onto the item, and
+        # the face renders it.
         page = self._page()
         self.assertIn("item.line = e.line", page)
         self.assertIn("e.line_source", page)
         self.assertIn("function viewerLineEl(item)", page)
         self.assertIn('el("span", "vline", item.line)', page)
         self.assertIn(".vline {", page)
-        # The standing item line (waiting / landed) renders it.
+        # The desk's flyout renders the item's line.
         self.assertIn("if (vline) li.appendChild(vline);", page)
 
     def test_page_renders_desks_and_workers_by_colour(self):
@@ -397,44 +415,59 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("+ Desks", page)
         self.assertIn("+ Workers", page)
 
-    def test_the_tiles_live_in_the_subpanel(self):
-        # Her finding (#1165, 2026-12-18: "There shouldn't
-        # be any tiles"), corrected by the Author the same
-        # day: "It's not entirely accurate to say they
-        # should be removed. The tiles should live in an
-        # expandable subpanel control at the bottom of the
-        # screen." Both tile rows — the monitors row (Desks
-        # / Workers / Moving / Waiting / Viewers / GPU) and
-        # the movement figures' row — stand housed in the
-        # subpanel whole, and the subpanel stands collapsed
-        # in the page as generated: no tile row stands on
-        # the page's standing surface, and the counts stand
-        # behind the subpanel's control, expanded by the
-        # reader's act. The empty state stands as ever.
+    def test_the_monitors_stand_in_the_bar_and_the_panel(self):
+        # The monitors in their re-derived form (§6.2,
+        # #1207 — superseding the tiles' subpanel of
+        # #1165's corrected form): three monitors — Users,
+        # Desks, Workers — each a widget in the monitor bar
+        # (the widgets are the controls; there is no
+        # separate Monitors button) and a bordered monitor
+        # in the panel the widgets open, the panel standing
+        # collapsed in the page as generated. The movement
+        # figures stand housed in the panel under the
+        # monitors (#1165's housing, carried into the
+        # derivation), and the triggers view's place stands
+        # last among the panel's sections (§6.6) — a render
+        # hook carrying no placeholder until #1173's own
+        # build fills it. The empty state stands as ever.
         page = self._page()
         dock = page.split('<div class="stripdock">', 1)[1].split(
             "<script>", 1)[0]
-        self.assertIn('<div id="tilepanel" hidden>', dock)
-        panel = dock.split('<div id="tilepanel" hidden>', 1)[1].split(
+        self.assertIn('<div id="monitorpanel" hidden>', dock)
+        panel = dock.split('<div id="monitorpanel" hidden>', 1)[1].split(
             '<div class="legend"', 1)[0]
-        self.assertIn('id="strip"', panel)
+        self.assertIn('id="monitorsrow"', panel)
         self.assertIn('id="figstrip"', panel)
-        self.assertIn("function widget(", page)
-        self.assertIn(".widget {", page)
+        self.assertIn('id="triggerslot"', panel)
+        self.assertIn('id="monitorbar"', dock)
+        self.assertLess(dock.index('id="monitorpanel"'),
+                        dock.index('class="legend"'))
+        self.assertLess(dock.index('class="controlbar"'),
+                        dock.index('id="monitorbar"'))
+        self.assertIn("function renderMonitors(", page)
+        self.assertIn("function renderTriggers(", page)
+        self.assertIn(".mwidget {", page)
+        self.assertNotIn('id="tilepanel"', page)
+        self.assertNotIn('id="monitorstoggle"', page)
         self.assertIn("No one&rsquo;s here!", page)
         self.assertIn("Connect your", page)
 
-    def test_the_viewers_tile_stands_in_the_subpanel(self):
+    def test_the_users_monitor_counts_the_feeds_viewers(self):
         # The viewer count (#951) stands in the envelope
         # the endpoint serves — the count of pollers inside
-        # the last minute — and the page renders it as a
-        # Viewers tile in the monitors row, inside the
-        # subpanel (#1165's corrected form): rendered only
-        # when the endpoint states it, so a page reading an
-        # older envelope shows no fabricated audience.
+        # the last minute — and the page renders it as the
+        # Users monitor's count (§6.2, #1207): rendered
+        # only when the endpoint states it, so a page
+        # reading an older envelope shows the monitor
+        # inactive rather than a fabricated audience. Its
+        # chart traces the counts this viewing has itself
+        # observed at each serving.
         page = self._page()
         self.assertIn('typeof feed.viewers === "number"', page)
-        self.assertIn('widget("Viewers", feed.viewers', page)
+        self.assertIn(
+            'users: typeof feed.viewers === "number" '
+            '? feed.viewers : null', page)
+        self.assertIn("viewerSamples", page)
 
     def test_page_folds_and_states_the_fold(self):
         page = self._page()
@@ -653,25 +686,27 @@ class SignalingPageTests(unittest.TestCase):
         self.assertNotIn(
             "tsMs(b.last || 0) - tsMs(a.last || 0)", page)
 
-    def test_the_plain_words_section_keeps_its_bar(self):
-        # Her witness finding (#951, 2026-12-17): the section
-        # named "Latest, in plain words" carried raw titles
-        # and run summaries. An extracted line renders there
-        # only past the bar — no sha standing as a word, no
-        # bare leading number, none of the stated machinery
-        # terms — the same work reads once, and an authored
-        # line stands as authored: the bar governs the
-        # extraction fallback, never the worker's own words.
+    def test_lines_travel_with_their_workers_not_into_a_feed(self):
+        # The plain-words section is retired whole (§6.3,
+        # #1207): no diary of lines stands on the page, so
+        # no plainness bar stands over a list — a worker's
+        # line travels with the worker in the scene and
+        # stands in its flyout, down the pop-up supply's
+        # own order (the authored line first, never the
+        # bare reference), its provenance carried in the
+        # feed. Her witness finding (#951, 2026-12-17) was
+        # against the section; the section is gone, and the
+        # machinery that filtered for it goes with it.
         page = self._page()
-        self.assertIn("const PLAIN_BAR_TERMS", page)
-        for term in ("feeder", "staged", "chain", "discover",
-                     "claims cap", "successor", "first seen", "bom"):
-            self.assertIn('"' + term + '"', page)
-        self.assertIn("function plainEnough", page)
-        self.assertIn("function lineKey", page)
-        self.assertIn(
-            'e.line_source !== "authored" && !plainEnough(e.line)',
-            page)
+        self.assertNotIn("Latest, in plain words", page)
+        self.assertNotIn('id="moves"', page)
+        self.assertNotIn("const PLAIN_BAR_TERMS", page)
+        self.assertNotIn("function plainEnough", page)
+        self.assertNotIn("function lineKey", page)
+        self.assertIn("function showTravelers", page)
+        self.assertIn("function popupTextFor", page)
+        self.assertIn('let text = e.line || "";', page)
+        self.assertIn("e.line_source", page)
 
     def test_workers_stand_only_while_their_work_is_in_hand(self):
         # The corrected count stated form (#951): a worker is
@@ -741,29 +776,39 @@ class SignalingPageTests(unittest.TestCase):
     def test_motion_is_the_references_grammar_and_can_be_stilled(self):
         # Pops on arrival, text travelling along the path to
         # its recipient, the settled core at a finish — and
-        # the settings control stills all of it: the
-        # animations-off state is the same tree, static (the
-        # working state).
+        # the page loads stilled: animations-off is the
+        # working state (the re-derived §6.7, #1207), every
+        # element standing and checkable with the motion
+        # layer down. The motion is switched on from the
+        # settings surface, by a switch whose own form
+        # shows its state (§6.5's form rule) — never by a
+        # button carrying a state-sentence.
         page = self._page()
-        self.assertIn('id="animtoggle"', page)
+        self.assertIn('id="settingspanel"', page)
+        self.assertIn('id="animswitch"', page)
+        self.assertIn('role="switch"', page)
+        self.assertIn("let animOn = false;", page)
         self.assertIn("noanim", page)
         self.assertIn("showTravelers", page)
         self.assertIn("travel-layer", page)
         self.assertIn('g.classList.add("pop")', page)
+        self.assertNotIn('id="animtoggle"', page)
+        self.assertNotIn("Animations: ", page)
 
     def test_the_page_order_is_the_rederived_order(self):
-        # The re-derived order (#951, the Author's questions
-        # of 2026-12-17 — "So... Why aren't the signal things
-        # up at the top?" — and the re-derivation that
-        # followed): the stale banner directly under the
-        # header, before all content; then the moves — the
-        # signals themselves, in words; then the tree; then
-        # the panels in the page's tense order — the
-        # current-work view first (the present), then
-        # Waiting above Landed in the last hour; the bottom
-        # panel along the bottom. The title stack is one
-        # small line, and the stated form prose stands on
-        # the issue and the plan, not on the page.
+        # The re-derived order (§6, #1207): the stale banner
+        # directly under the header, before all content;
+        # then the scene — the house at work, drawn; then
+        # the dock along the bottom: the monitor panel, the
+        # legend, the one control row, the settings surface,
+        # the monitor bar. No list sections stand in the
+        # page's order at all — the diary form the interim
+        # page carried (the moves, the current-work list,
+        # Waiting, Landed) is retired whole: movement is
+        # shown in the scene, and what a thing is doing is
+        # read in its flyout. The title stack is one small
+        # line, and the stated form prose stands on the
+        # issue and the plan, not on the page.
         page = self._page()
         self.assertIn('class="titleline"', page)
         self.assertNotIn("<h1>", page)
@@ -772,35 +817,29 @@ class SignalingPageTests(unittest.TestCase):
         self.assertLess(page.index('class="titleline"'),
                         page.index('id="stale"'))
         self.assertLess(page.index('id="stale"'),
-                        page.index('id="moves-wrap"'))
-        self.assertLess(page.index('id="moves-wrap"'),
                         page.index('id="tree"'))
         self.assertLess(page.index('id="tree"'),
-                        page.index('id="working-wrap"'))
-        self.assertLess(page.index('id="working-wrap"'),
-                        page.index('id="waiting-wrap"'))
-        self.assertLess(page.index('id="waiting-wrap"'),
-                        page.index('id="landed-wrap"'))
-        self.assertLess(page.index('id="landed-wrap"'),
                         page.index('class="stripdock"'))
-        self.assertIn("Latest, in plain words", page)
+        self.assertNotIn('id="moves-wrap"', page)
+        self.assertNotIn('id="working-wrap"', page)
+        self.assertNotIn('id="waiting-wrap"', page)
+        self.assertNotIn('id="landed-wrap"', page)
+        self.assertNotIn("Latest, in plain words", page)
 
     def test_the_controls_stand_in_the_bottom_strip(self):
-        # The door/job step (#1080) put the controls in the
-        # bottom strip's dock; the re-derivation (#1167)
-        # made them the dock's whole standing content, with
-        # the legend's chips. The Author's spec — everything
-        # on the page except the main panel fits inside the
-        # bottom UI controls — and the re-derived order
-        # (#951) stated the depth buttons and the animations
-        # toggle as that strip's chrome. The header keeps
-        # the title and the feed line only; the dock carries
-        # the tiles' subpanel (collapsed), the legend, then
-        # the one control bar — the depth bar, the Animations
-        # toggle, and the subpanel's own control — and no
-        # livestream control stands in it (#1165, #1167,
-        # #1168). Nothing the controls do changes — only
-        # their company.
+        # The controls in their re-derived form (§6.2/§6.5,
+        # #1207): everything on the page except the scene
+        # fits inside the bottom UI controls. The header
+        # keeps the title and the feed line only; the dock
+        # carries, in order, the monitor panel (collapsed),
+        # the legend, the one control row — the depth bar
+        # and the Settings act — the settings surface, and
+        # the monitor bar. Every control stands under the
+        # form rule: a button names its act (Settings), and
+        # state shows in the control's own form — no
+        # state-sentence stands on any button, no Monitors
+        # toggle exists (the widgets are the controls), and
+        # no livestream control stands in it (#1168).
         page = self._page()
         head = page.split('<header class="sig-head">', 1)[1].split(
             "</header>", 1)[0]
@@ -808,24 +847,29 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn('id="feedline"', head)
         self.assertNotIn("controlbar", head)
         self.assertNotIn("depthbar", head)
-        self.assertNotIn('id="animtoggle"', head)
+        self.assertNotIn('id="settingsbtn"', head)
         dock = page.split('<div class="stripdock">', 1)[1].split(
             "<script>", 1)[0]
-        self.assertIn('id="tilepanel"', dock)
+        self.assertIn('id="monitorpanel"', dock)
         self.assertIn('class="legend"', dock)
         self.assertIn('class="controlbar"', dock)
-        self.assertLess(dock.index('id="tilepanel"'),
+        self.assertLess(dock.index('id="monitorpanel"'),
                         dock.index('class="legend"'))
         self.assertLess(dock.index('class="legend"'),
                         dock.index('class="controlbar"'))
+        self.assertLess(dock.index('class="controlbar"'),
+                        dock.index('id="settingspanel"'))
+        self.assertLess(dock.index('id="settingspanel"'),
+                        dock.index('id="monitorbar"'))
         self.assertIn('class="depthbar"', dock)
-        self.assertIn('id="animtoggle"', dock)
-        self.assertIn('id="monitorstoggle"', dock)
         self.assertIn(
-            '<button type="button" id="monitorstoggle" '
-            'class="animbtn" aria-pressed="false">'
-            'Monitors: off</button>', dock)
+            '<button type="button" id="settingsbtn" '
+            'class="setbtn">Settings</button>', dock)
+        self.assertNotIn('id="animtoggle"', dock)
+        self.assertNotIn('id="monitorstoggle"', dock)
         self.assertNotIn('id="livetoggle"', dock)
+        self.assertNotIn("Monitors: ", page)
+        self.assertNotIn("Animations: ", page)
 
     def test_the_layout_library_stands_and_the_tree_fits(self):
         # The layout is d3-hierarchy's tidy tree (#951):
@@ -855,8 +899,15 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("FIT_FLOOR = 0.3", page)
         self.assertIn('id="treefit"', page)
         self.assertIn(".treefit {", page)
-        self.assertIn(".tree { margin: 6px 0 2px; position: relative;"
-                      " overflow: hidden;", page)
+        # The scene's box is the column's flexible main
+        # area (§6.10, #1207): it takes the height the
+        # page leaves between the header and the dock in
+        # both states of the panel, and the fit is
+        # measured against the box that stands (treeArea).
+        self.assertIn(".tree {\n  flex: 1 1 auto; min-height: 0;"
+                      " position: relative; overflow: hidden;",
+                      page)
+        self.assertIn("box.clientHeight", page)
         self.assertNotIn("overflow-x: auto; }\n.tree svg", page)
         self.assertNotIn(
             ".tree svg { display: block; width: 100%; height: auto; }",
@@ -882,63 +933,56 @@ class SignalingPageTests(unittest.TestCase):
         self.assertNotIn("its emission", page)
         self.assertNotIn("label: w.name", page)
 
-    def test_the_waiting_list_stands_in_the_pages_order(self):
-        # The Waiting section stood hidden behind its tile
-        # until the batch — the list opened only from the
-        # Waiting widget's tap, so the section the
-        # re-derived order places between Working now and
-        # Landed stood nowhere until a tile was tapped.
-        # With the tiles out (#1165) the section takes its
-        # siblings' form (the re-derivation, #1167): it
-        # stands when it holds items and stands absent when
-        # it holds none, exactly as Working now and Landed
-        # do — no widget, no open state, no tap between the
-        # reader and the list.
+    def test_waiting_stands_on_faces_not_in_a_list(self):
+        # Waiting work stands where the work stands (§6.3,
+        # #1207): on its desk's face in the scene and in
+        # the desk's flyout, and at the Orchestrator's
+        # place for work no desk owns — never in a list
+        # section of its own, behind no widget, no open
+        # state, no tap between the reader and the work.
         page = self._page()
-        self.assertIn('id="waiting-wrap" hidden', page)
-        self.assertIn(
-            'document.getElementById("waiting-wrap").hidden =\n'
-            '    waitingItems.length === 0;', page)
+        self.assertNotIn('id="waiting-wrap"', page)
         self.assertNotIn("waitingOpen", page)
+        self.assertIn("openItems: ownItems.filter(itemOpen)", page)
+        self.assertIn("rootItems.filter(itemOpen)", page)
+        self.assertIn("function deskPanelBody", page)
 
-    def test_the_current_work_panel_stands_with_the_panels(self):
+    def test_the_current_work_stands_in_the_scene_and_its_flyouts(self):
         # Her direction (#1081, 2026-12-17 16:09 CST):
         # "There's no way to view what's currently being
         # worked on. That should fit in those panels as
-        # well..." The panel stands with the panels — first
-        # among them, directly under the tree — and lists
-        # the open set only: each open worker's work in its
-        # plain line, down the face's own fallback chain
-        # (the worker's viewer line; where none stands, the
-        # reference its record carries; where neither, the
-        # plain fallback), each entry naming its worker's
-        # desk and phase, capped where the Waiting list
-        # caps, the rest counted on its face.
+        # well..." — in the re-derived form (§6.3, #1207)
+        # the current work stands in the scene itself: the
+        # open set as nodes, each worker's work read in its
+        # flyout — the worker's own viewer line, its desk,
+        # its phase named with the kind of read it is, its
+        # door where one was stated — and a finished worker
+        # stands nowhere: dissolved into its work, in no
+        # list and on no node.
         page = self._page()
-        self.assertIn('id="working-wrap" hidden', page)
-        self.assertIn("<h2>Working now</h2>", page)
-        self.assertIn('id="working"', page)
-        self.assertIn("function workLineFor", page)
-        self.assertIn("face.line || face.ref || face.name", page)
-        self.assertIn('" · " + PHASE_WORDS[ph.phase]', page)
+        self.assertNotIn('id="working-wrap"', page)
+        self.assertNotIn("function workLineFor", page)
+        self.assertIn("function workerPanelBody", page)
         self.assertIn("d.workers.filter(w => w.open)", page)
-        self.assertIn(
-            "workingWrap.hidden = openWorkers.length === 0", page)
-        self.assertIn("openWorkers.slice(0, 12)", page)
-        self.assertIn(
-            '" more at work — the earliest started are shown"', page)
+        self.assertIn('if (face.line) box.appendChild('
+                      'el("span", "vline", face.line));', page)
+        self.assertIn('"Phase: " + PHASE_WORDS[ph.phase]', page)
+        self.assertIn('" — stated by the worker"', page)
+        self.assertIn('"Door: " + door', page)
+        self.assertIn('"Now: " + face.activity', page)
 
     def test_the_movement_figures_read_the_journal_only(self):
         # Her direction (#1081): "issues per hour/prs per
-        # hour. Things like that." The figures stand in the
-        # tiles' subpanel as their own row of monitors
-        # (#1165's corrected form), and they are rates the
-        # journal states from its own events — the counted
-        # kinds stated in the page, the window stated (the
-        # last hour; the last day for the whole row when the
-        # hour holds no counted movement), every figure's
-        # label naming its window, and an empty journal
-        # stating no figures at all.
+        # hour. Things like that." The figures stand housed
+        # in the monitor panel under the monitors (§6.2,
+        # #1207 — #1165's housing carried into the
+        # derivation), and they are rates the journal states
+        # from its own events — the counted kinds stated in
+        # the page, the window stated (the last hour; the
+        # last day for the whole row when the hour holds no
+        # counted movement), every figure's label naming
+        # its window, and an empty journal stating no
+        # figures at all.
         page = self._page()
         self.assertIn('id="figstrip"', page)
         self.assertIn("function movementFigures", page)
@@ -957,9 +1001,9 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn('" · last day"', page)
         self.assertIn("if (!events.length) return [];", page)
         self.assertIn("figstrip.hidden = figures.length === 0", page)
-        panel = page.split('<div id="tilepanel" hidden>', 1)[1].split(
+        panel = page.split('<div id="monitorpanel" hidden>', 1)[1].split(
             '<div class="legend"', 1)[0]
-        self.assertLess(panel.index('id="strip"'),
+        self.assertLess(panel.index('id="monitorsrow"'),
                         panel.index('id="figstrip"'))
 
     def test_the_stacking_law_arranges_each_group(self):
@@ -1071,8 +1115,8 @@ class SignalingPageTests(unittest.TestCase):
         # desk stands only while it has an open worker or
         # desk-level items still open (an unmerged PR, an open
         # issue its movement opened); settled movement folds
-        # away and the desk with it. The Desks monitor in
-        # the subpanel counts standing desks. A desk
+        # away and the desk with it. The Desks monitor
+        # counts standing desks (§6.2, #1207). A desk
         # standing on desk-level work alone shows that work
         # on its face in the tree, in the item's own short
         # form — not only in its flyout.
@@ -1084,7 +1128,9 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("openItems: ownItems.filter(itemOpen)", page)
         self.assertIn("function itemShortForm", page)
         self.assertIn('"tlabel deskitem"', page)
-        self.assertIn("widget(\"Desks\", standingDesks", page)
+        self.assertIn("{ desks: standingDesks, workers: workerTotal }",
+                      page)
+        self.assertIn("desks: counts.desks", page)
 
     def test_workers_carry_a_number_tag(self):
         # Her direction (#951, 2026-12-17: "can we get little
@@ -1277,29 +1323,25 @@ class SignalingPageTests(unittest.TestCase):
             page)
         self.assertIn("it folds into no item's", page)
 
-    def test_the_moves_carry_direction_only_live_and_marked(self):
-        # While the mode stands on, the page carries her
-        # direction in the moves (#1082): a direction event
-        # stands only where its moment is at or after the
-        # mode was set in this viewing — direction
-        # recorded while the mode stood off is never
-        # retro-shown — each on its own identity (the line
-        # dedup that reads repeated work once does not fold
-        # two directions into one), in its own colour and
-        # mark, its authored summary as its line, its meta
-        # naming who was directed and at what. Off, none
-        # stand and no placeholder stands for them.
+    def test_direction_is_never_collected_into_a_list(self):
+        # Direction stands nowhere as a list (§6.3, #1207):
+        # the moves section that carried it is retired, and
+        # with it the list's own machinery — no direction
+        # rows, no direction tag, no meta built for a list.
+        # What survives is the traveller alone, under the
+        # mode's live gate (test_a_direction_travels_only_
+        # under_the_mode carries its pins): a direction
+        # travels to its recipient as it arrives, or it
+        # stands nowhere on the page at all.
         page = self._page()
+        self.assertNotIn('id="moves"', page)
+        self.assertNotIn("dirtag", page)
+        self.assertNotIn("function directionMeta", page)
+        self.assertNotIn("The Author directed ", page)
+        self.assertIn('t.classList.add("direction")', page)
         self.assertIn(
-            "if (!liveOn || tsMs(e.occurred_at) < liveSince) continue;",
+            ".traveler.direction { border-left-color: var(--live); }",
             page)
-        self.assertIn('"direction:" + (e.event_id || e.occurred_at)', page)
-        self.assertIn('li.className = "direction";', page)
-        self.assertIn('"dirtag", "Author\'s direction"', page)
-        self.assertIn("function directionMeta(e, now)", page)
-        self.assertIn('"The Author directed " + who', page)
-        self.assertIn(".lines li.direction { border-left-color: var(--live); }",
-                      page)
         self.assertIn("--live: #e88bb0;", page)
 
     def test_a_direction_travels_only_under_the_mode(self):
