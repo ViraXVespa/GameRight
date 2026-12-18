@@ -601,7 +601,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 118757,
+    "bytes": 120227,
     "raises": [
       {
         "from": 35011,
@@ -968,6 +968,12 @@
         "to": 118757,
         "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
         "issue": "#1048"
+      },
+      {
+        "from": 118757,
+        "to": 120227,
+        "reason": "Issue #998: the doc mcp-providers command definition \u2014 the declared MCP providers' list, enumerate and check acts",
+        "issue": "#998"
       }
     ]
   },
@@ -1177,7 +1183,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 40244,
+    "bytes": 40960,
     "raises": [
       {
         "from": 31698,
@@ -1496,6 +1502,12 @@
         "to": 40244,
         "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
         "issue": "#1048"
+      },
+      {
+        "from": 40244,
+        "to": 40960,
+        "reason": "Issue #998: the MCP server's route-aware posture for denominated MCP tools (the recorded access class governs beside the ACCESS table) and the doc mcp-providers classification",
+        "issue": "#998"
       }
     ]
   },
@@ -3111,7 +3123,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14247,
+    "bytes": 14289,
     "raises": [
       {
         "from": 12127,
@@ -3322,6 +3334,12 @@
         "to": 14247,
         "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
         "issue": "#1048"
+      },
+      {
+        "from": 14247,
+        "to": 14289,
+        "reason": "Issue #998: the core-only and provider-merge command pin lists gain doc mcp-providers",
+        "issue": "#998"
       }
     ]
   },
@@ -6421,7 +6439,7 @@
   },
  {
     "component": "core",
-    "bytes": 4490409,
+    "bytes": 4554251,
     "raises": [
       {
         "from": null,
@@ -6626,6 +6644,12 @@
         "to": 4490409,
         "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
         "issue": "#1048"
+      },
+      {
+        "from": 4490409,
+        "to": 4554251,
+        "reason": "Issue #998: the declared MCP provider build \u2014 seven new core modules (mcpdecl, mcpderive, mcpdeclfind, mcpdeclwrite, mcpclient, mcpproxy, mcpproviders) and their suites, the doc mcp-providers definition, the server's route-aware posture, and the registry's fold-in",
+        "issue": "#998"
       }
     ]
   },
