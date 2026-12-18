@@ -541,7 +541,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 110458,
+    "bytes": 111759,
     "raises": [
       {
         "from": 35011,
@@ -887,8 +887,14 @@
       },
       {
         "from": 108583,
-        "to": 110458,
-        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section; combined baseline re-derived on the merged tree, main's raise chains preserved, this change's raises appended",
+        "to": 109884,
+        "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
+        "issue": "#1046"
+      },
+      {
+        "from": 109884,
+        "to": 111759,
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
         "issue": "#1047"
       }
     ]
@@ -1099,7 +1105,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 39371,
+    "bytes": 39563,
     "raises": [
       {
         "from": 31698,
@@ -1385,8 +1391,14 @@
       },
       {
         "from": 39097,
-        "to": 39371,
-        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section; combined baseline re-derived on the merged tree, main's raise chains preserved, this change's raises appended",
+        "to": 39289,
+        "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
+        "issue": "#1046"
+      },
+      {
+        "from": 39289,
+        "to": 39563,
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
         "issue": "#1047"
       }
     ]
@@ -1840,6 +1852,18 @@
     "bytes": 37889
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/statusfigures.py",
+    "bytes": 27635,
+    "raises": [
+      {
+        "from": null,
+        "to": 27635,
+        "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
+        "issue": "#1046"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/statusgates.py",
     "bytes": 19976
   },
@@ -1971,7 +1995,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 145330,
+    "bytes": 145937,
     "raises": [
       {
         "from": 98532,
@@ -2092,6 +2116,12 @@
         "to": 145330,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 145330,
+        "to": 145937,
+        "reason": "status figures-check: the about-budget payment \u2014 contract budget constants, the statuspacket ledger paragraph, and the budget pins in the closure, scripture and cli tests",
+        "issue": "#1046"
       }
     ]
   },
@@ -2757,7 +2787,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 14983,
+    "bytes": 15079,
     "raises": [
       {
         "from": 13633,
@@ -2800,6 +2830,18 @@
         "to": 14983,
         "reason": "the #946 witness loop's W3 find: the CLI's console streams denominated UTF-8 at the entry, with its hostile-code-page witness",
         "issue": "#946"
+      },
+      {
+        "from": 14983,
+        "to": 15028,
+        "reason": "status figures-check: the about-budget payment \u2014 contract budget constants, the statuspacket ledger paragraph, and the budget pins in the closure, scripture and cli tests",
+        "issue": "#1046"
+      },
+      {
+        "from": 15028,
+        "to": 15079,
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
+        "issue": "#1047"
       }
     ]
   },
@@ -2835,7 +2877,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14035,
+    "bytes": 14083,
     "raises": [
       {
         "from": 12127,
@@ -3025,8 +3067,14 @@
       },
       {
         "from": 13989,
-        "to": 14035,
-        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section; combined baseline re-derived on the merged tree, main's raise chains preserved, this change's raises appended",
+        "to": 14037,
+        "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
+        "issue": "#1046"
+      },
+      {
+        "from": 14037,
+        "to": 14083,
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
         "issue": "#1047"
       }
     ]
@@ -3606,6 +3654,18 @@
     "bytes": 20851
   },
  {
+    "path": "packages/gameright-core/tests/test_statusfigures.py",
+    "bytes": 14786,
+    "raises": [
+      {
+        "from": null,
+        "to": 14786,
+        "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
+        "issue": "#1046"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/tests/test_statusgates.py",
     "bytes": 15066
   },
@@ -3867,7 +3927,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statusscripture.py",
-    "bytes": 12291,
+    "bytes": 12356,
     "raises": [
       {
         "from": null,
@@ -3892,6 +3952,12 @@
         "to": 12291,
         "reason": "the about-budget payment's pin growth in the two test files (issue #841)",
         "issue": "#841"
+      },
+      {
+        "from": 12291,
+        "to": 12356,
+        "reason": "status figures-check: the about-budget payment \u2014 contract budget constants, the statuspacket ledger paragraph, and the budget pins in the closure, scripture and cli tests",
+        "issue": "#1046"
       }
     ]
   },
@@ -3910,7 +3976,7 @@
       {
         "from": null,
         "to": 14970,
-        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section; combined baseline re-derived on the merged tree, main's raise chains preserved, this change's raises appended",
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
         "issue": "#1047"
       }
     ]
@@ -4721,7 +4787,7 @@
   },
  {
     "path": "packages/gameright-media/src/gameright/media/clip.py",
-    "bytes": 50875,
+    "bytes": 51631,
     "raises": [
       {
         "from": 50019,
@@ -4733,6 +4799,12 @@
         "from": 50030,
         "to": 50875,
         "reason": "the #946 witness loop's W4 tail, class W4-M1: media's font finding denominated per platform in panelbook_draw, and clip's default-font resolution reads it on Windows",
+        "issue": "#946"
+      },
+      {
+        "from": 50875,
+        "to": 51631,
+        "reason": "the #946 witness loop's W4 tail, class W4-M3: clip's filter-embedded paths take the filter grammar's escaping",
         "issue": "#946"
       }
     ]
@@ -5965,7 +6037,7 @@
   },
  {
     "component": "core",
-    "bytes": 4307498,
+    "bytes": 4352437,
     "raises": [
       {
         "from": null,
@@ -6095,8 +6167,20 @@
       },
       {
         "from": 4263637,
-        "to": 4307498,
-        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section; combined baseline re-derived on the merged tree, main's raise chains preserved, this change's raises appended",
+        "to": 4307729,
+        "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
+        "issue": "#1046"
+      },
+      {
+        "from": 4307729,
+        "to": 4308525,
+        "reason": "status figures-check: the about-budget payment \u2014 contract budget constants, the statuspacket ledger paragraph, and the budget pins in the closure, scripture and cli tests",
+        "issue": "#1046"
+      },
+      {
+        "from": 4308525,
+        "to": 4352437,
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
         "issue": "#1047"
       }
     ]
@@ -6229,7 +6313,7 @@
   },
  {
     "component": "look",
-    "bytes": 93416,
+    "bytes": 93473,
     "raises": [
       {
         "from": null,
@@ -6248,12 +6332,18 @@
         "to": 93416,
         "reason": "the #946 witness loop's W4 tail, class W4-L1: the look default-root pair restores the working directory before the temporary tree is deleted",
         "issue": "#946"
+      },
+      {
+        "from": 93416,
+        "to": 93473,
+        "reason": "status figures-check: the about-budget payment \u2014 contract budget constants, the statuspacket ledger paragraph, and the budget pins in the closure, scripture and cli tests",
+        "issue": "#1046"
       }
     ]
   },
  {
     "component": "media",
-    "bytes": 501316,
+    "bytes": 501924,
     "raises": [
       {
         "from": null,
@@ -6265,6 +6355,12 @@
         "from": 498475,
         "to": 501316,
         "reason": "the #946 witness loop's W4 tail, class W4-M1: media's font finding denominated per platform in panelbook_draw, and clip's default-font resolution reads it on Windows",
+        "issue": "#946"
+      },
+      {
+        "from": 501316,
+        "to": 502072,
+        "reason": "the #946 witness loop's W4 tail, class W4-M3: clip's filter-embedded paths take the filter grammar's escaping",
         "issue": "#946"
       }
     ]
@@ -6325,7 +6421,7 @@
   },
  {
     "component": "signal",
-    "bytes": 443725,
+    "bytes": 450123,
     "raises": [
       {
         "from": null,
@@ -6362,6 +6458,12 @@
         "to": 443725,
         "reason": "GR #971: the successor parser's cure \u2014 a prose mention no longer manufactures a successor record, and the keyed Successor declaration line is read as the declaration text; conventions.py crosses the per-file cap on that substance, and the signal component grows by the cure and its drill/conventions tests",
         "issue": "#971"
+      },
+      {
+        "from": 443725,
+        "to": 450123,
+        "reason": "The GitHub adapter's live-source cure (issue #957): the board reads move to the REST paginated transport with the per-PR enrichment read and its boundary specimens, and the check-rollup vocabulary splits into github_checks.py at the file cap \u2014 the cure's own code and witnesses in the adapter's live source",
+        "issue": "#957"
       }
     ]
   }

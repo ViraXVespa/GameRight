@@ -37,11 +37,13 @@ EXIT_USAGE = 2
 # directory's claims-sweep pair (issue #837) spent the last of the about
 # output's folds; then by three entries' weight (32 to 35 lines, 9216
 # to 10240 bytes), when the board-organization actors (issue #841)
-# spent the same folds' remainder — each raise is recorded in the
-# about_lines ledger in statuspacket.py, and the pins that copied the
-# numbers moved with it, named in their comments.
-DEFAULT_MAX_LINES = 35
-DEFAULT_MAX_BYTES = 10240
+# spent the same folds' remainder; then by one entry's weight (35 to
+# 36 lines, 10240 to 11264 bytes), when figures-check (issue #1046)
+# landed with the folds standing spent — each raise is recorded in
+# the about_lines ledger in statuspacket.py, and the pins that copied
+# the numbers moved with it, named in their comments.
+DEFAULT_MAX_LINES = 36
+DEFAULT_MAX_BYTES = 11264
 
 
 def exit_for(status: str) -> int:

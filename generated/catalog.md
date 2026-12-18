@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.4 · registry: 171 commands · sha256: 97f412ee3fc4167d10093be6fec57573db966d61597b7c3fb10c69e7f9d5b16c
+Producer: gameright 0.3.4 · registry: 172 commands · sha256: 17fd8d774bf0b02aaf628857630af03851e126c4c569a1218aec1d4ef67bd72d
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1512,6 +1512,15 @@ Arguments:
 - `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its dispatch: and gates: paths win over the top-level ones.
 - `--store` (option, str) — The dispatch store directory to verify, named directly: overrides the configured dispatch: path and the dispatch.d default.
 - `--registry` (option, str) — The approval-gates registry the gates half compares against, named directly: overrides the configured gates: path and the gates.md default.
+
+### `gameright status figures-check`
+
+Verify a filing's claimed counts against the record files they claim about: the counts the sources (--source PATH, repeatable) actually contain — a registry's entries and totals, a table's rows and column sums, a verdict line's labelled count — each with its file and line, the claimed figures (--claims PATH) beside them, disagreements flagged. An unread or figureless source is unverified. Reads only.
+
+Arguments:
+
+- `--source` (option, str, repeatable) — A source record file whose figures the run extracts: a JSON registry or a markdown record (tables, verdict lines); repeatable.
+- `--claims` (option, str) — The filing's claimed figures, one per line as '<name> = <figure>' (or '<file> :: <name> = <figure>' naming the figure in one source): each is printed beside the extracted figure it names, and disagreements are flagged. Without it, the run prints the extracted figures alone.
 
 ### `gameright status friction-scrape`
 

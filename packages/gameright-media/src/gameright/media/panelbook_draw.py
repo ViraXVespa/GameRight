@@ -125,18 +125,13 @@ def resolve_fonts(bold: str = "", italic: str = "") -> Fonts:
                 raise ClipError(f"the {which} font {path} is not a file. "
                                 "Nothing was written.")
             return path
-        for folder in _FONT_DIRS:
-            for name in _FONT_FILES[which]:
-                path = Path(folder) / name
-                if path.is_file():
-                    return path
-        return None
+        return find_font(which)
 
     bold_path = find("bold", bold)
     if bold_path is None:
         raise ClipError(
             "no bold TrueType font was found (looked in "
-            + ", ".join(_FONT_DIRS)
+            + ", ".join(str(folder) for folder in _font_dirs())
             + "); pass --font with the font file to letter with. "
               "Nothing was written.")
     return Fonts(bold_path, find("italic", italic), find("regular", ""))

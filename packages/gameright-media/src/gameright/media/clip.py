@@ -303,6 +303,21 @@ def _font(font: str) -> str:
     return p.stdout.strip() if p.returncode == 0 else ""
 
 
+def _filter_path(path) -> str:
+    """A path embedded in an ffmpeg filter string, in the
+    filter grammar's escaping (issue #946, class W4-M3):
+    backslash, colon and quote escaped, so the embedded
+    value parses as one value. A Windows path — a drive
+    colon, backslash separators — refuses the parse in its
+    raw form (the host probe: both embedded paths raw,
+    ffmpeg refuses; both escaped, the encode runs; either
+    one raw breaks it on its own). An ordinary POSIX path
+    carries none of the three characters and escapes to
+    itself, so the form is one form on every platform."""
+    return (str(path).replace("\\", "\\\\")
+            .replace(":", "\\:").replace("'", "\\'"))
+
+
 def _text(text: str, h: int, pos: str, font: str, x: str = "(w-text_w)/2",
           enable: str = "", tmp: Path | None = None, idx: int = 0) -> str:
     """drawtext over a dark box; the text goes through a file so quotes and
@@ -316,7 +331,9 @@ def _text(text: str, h: int, pos: str, font: str, x: str = "(w-text_w)/2",
     return (
         "drawtext=textfile='%s':%sfontsize=%d:fontcolor=white:box=1:"
         "boxcolor=black@0.55:boxborderw=%d:x=%s:y=%s%s"
-        % (tf, ("fontfile='%s':" % ff) if ff else "", size, size // 3, x, y,
+        % (_filter_path(tf),
+           ("fontfile='%s':" % _filter_path(ff)) if ff else "",
+           size, size // 3, x, y,
            (":enable='%s'" % enable) if enable else "")
     )
 

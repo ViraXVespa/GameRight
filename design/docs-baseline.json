@@ -1007,7 +1007,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 121387,
+    "bytes": 124203,
     "raises": [
       {
         "from": 63392,
@@ -1164,6 +1164,12 @@
         "to": 121387,
         "reason": "the offline posture: docs/status.md states the posture at the packet's tool section",
         "issue": "#948"
+      },
+      {
+        "from": 121387,
+        "to": 124203,
+        "reason": "status figures-check: the figures-check section in docs/status.md",
+        "issue": "#1046"
       }
     ]
   },
@@ -1253,7 +1259,7 @@
   },
  {
     "component": "guides",
-    "bytes": 650243,
+    "bytes": 653059,
     "raises": [
       {
         "from": null,
@@ -1347,8 +1353,14 @@
       },
       {
         "from": 647361,
-        "to": 650243,
-        "reason": "Issue #1047: the retirement verifier \u2014 retireverify/retirecollect/retirewatch/sweepretire modules, their specimen suite, the sweep registration in definitions/mcp, and the docs/sweep.md section; combined baseline re-derived on the merged tree, main's raise chains preserved, this change's raises appended",
+        "to": 650172,
+        "reason": "status figures-check: the figures-check section in docs/status.md",
+        "issue": "#1046"
+      },
+      {
+        "from": 650172,
+        "to": 653059,
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
         "issue": "#1047"
       }
     ]

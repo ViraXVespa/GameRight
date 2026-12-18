@@ -1374,6 +1374,19 @@ def about_lines() -> list[str]:
     9848 bytes as they land), and the pins that
     copied the budget's numbers move with it,
     named in their own comments.
+    The line and bytes ``figures-check``'s entry
+    costs (issue #1046) are paid the same way, the
+    folds standing spent: the entry stands in
+    compressed form (the manual carries the check's
+    full account), and the remainder comes from the
+    contract's budget itself —
+    ``DEFAULT_MAX_LINES`` rises 35 to 36 and
+    ``DEFAULT_MAX_BYTES`` 10240 to 11264 in
+    gameright.core.contract, by the entry's measured
+    weight (one line, the about standing at 36
+    lines / 10289 bytes as it lands), and the pins
+    that copied the budget's numbers move with it,
+    named in their own comments.
     The budget is spent deliberately, never silently."""
     return [
         *CONFIG_EXAMPLE.splitlines(),
