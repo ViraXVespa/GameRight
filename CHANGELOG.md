@@ -119,6 +119,25 @@ are documented in `changelog/README.md`; the tooling is
   refused by name on every act — federation by registration,
   extended to MCP servers that register.
 
+- The fit suite gains the dock-width specimen
+  (issue #1196): the signaling board's dock asserted
+  at the Author's screen target — 720x1600 device
+  pixels, rendered at a device pixel ratio of 2, a
+  360x800 CSS viewport, captures at device pixels and
+  layout measured in CSS pixels. The control bar's
+  five controls carry a min-content floor of 442 CSS
+  px against that 360 CSS px viewport — the Monitors
+  toggle's right edge off the phone's right edge —
+  and the specimen asserts the dock's own width, the
+  page's width, and every control's box inside the
+  viewport, in both states of the tiles' subpanel.
+  It stands as the re-founded page build's
+  requirement: the interim page fails it by the
+  recorded measurement wherever a browser stands,
+  and the bar form that met it in the seat stands
+  named on the issue's face as the rebuild's
+  input.
+
 - The board draws the door/job groupings (issue #1162). A
   desk's workers stand banded by their standing door — the
   dispatch batch its desk stated on the worker's lifecycle
