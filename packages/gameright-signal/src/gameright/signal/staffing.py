@@ -48,26 +48,25 @@ module denominates no pool, order, or board of its own:
   started event's issue ref) is staffed, not buildable-standing-
   unstaffed, and is not named.
 
-The episode and latching terms — stated here so the
-sustained-condition primitive (issue #1045) can adopt them,
-this build landing first:
+The episode and latching terms stand in the
+sustained-condition primitive (``sustained.py``, issue
+#1045), which this evaluation delegates to: an episode is a
+maximal run of evaluations in which the condition stands
+continuously, the signal fires once per episode when the
+condition has held for the pool's hold, and the episode then
+latches until an evaluation finds the condition not standing.
+What stands here is this signal's own denomination of them:
 
 - The **condition** stands for a pool when its open set is
   below its order AND at least one buildable head stands
   unstaffed.
-- An **episode** is a maximal run of evaluations in which the
-  condition stands continuously. The episode's clock starts at
-  the first evaluation that finds it standing.
-- The signal **fires once per episode**, when the condition
-  has held for the pool's **hold** (default
-  ``DEFAULT_HOLD_SECONDS`` — ten minutes: a finish→successor
-  handoff completes in seconds to minutes, so ten minutes
-  separates a handoff from a gap; the caught failure stood for
-  hours). After firing, the episode is **latched** — silent
-  while the condition stands — until an evaluation finds the
-  condition not standing, which closes the episode and resets
-  the latch. The latch's record is the state file; losing it
-  re-opens episodes, and that is stated rather than hidden.
+- The pool's **hold** defaults to ``DEFAULT_HOLD_SECONDS``
+  — ten minutes: a finish→successor handoff completes in
+  seconds to minutes, so ten minutes separates a handoff from
+  a gap; the caught failure stood for hours. The latch's
+  record is the state file the command persists beside the
+  journal; losing it re-opens episodes, as the primitive
+  states.
 - A **firing** appends one journal event (type
   ``staffing.understaffed``, provenance ``derived``, ingress
   ``staffing``) carrying the evidence — the pool, the open
@@ -91,6 +90,7 @@ from .conventions import WAIT_LABELS
 from .envelope import Event, make_event
 from .router import ORCHESTRATOR, Signal
 from .sources import IssueRecord
+from .sustained import Condition, Firing, Sample, observe
 
 #: The hold's default, in seconds (the denomination stands in
 #: this module's docstring; a pool's record may override it).
@@ -273,30 +273,33 @@ class StaffingReport:
     signals: list[Signal] = field(default_factory=list)
 
 
-def _fire(pool: Pool, reading: PoolReading, since: float, now: float) -> tuple[Event, list[Signal]]:
-    heads = reading.head_refs
+def _fire(pool: Pool, firing: Firing) -> tuple[Event, list[Signal]]:
+    """This signal's firing form, built from the primitive's
+    firing payload: the journal event and the router's signals
+    carry the deciding evaluation's evidence, with the
+    episode's start the primitive denominates."""
+    heads = firing.evidence["heads"]
     named = ", ".join(heads[:3]) + (f", +{len(heads) - 3} more" if len(heads) > 3 else "")
     summary = (
-        f"{pool.name}: {reading.open_count} of {pool.order} standing, "
+        f"{pool.name}: {firing.evidence['open']} of {pool.order} standing, "
         f"{len(heads)} buildable head{'s' if len(heads) != 1 else ''} unstaffed — {named}"
     )
-    evidence = {
-        "pool": pool.record_dict(), "open": reading.open_count,
-        "order": pool.order, "since": since, "heads": heads,
-    }
+    evidence = {**firing.evidence, "since": firing.since}
     refs = {
-        "pool": pool.name, "desk": pool.desk, "open": reading.open_count,
+        "pool": pool.name, "desk": pool.desk, "open": firing.evidence["open"],
         "order": pool.order, "heads": heads,
     }
     event = make_event(
-        KIND, occurred_at=now, observed_at=now, provenance="derived",
-        source_key=f"staffing:{pool.name}:{since:.3f}",
+        KIND, occurred_at=firing.fired_at, observed_at=firing.fired_at,
+        provenance="derived",
+        source_key=f"staffing:{pool.name}:{firing.since:.3f}",
         source_record=evidence, ingress="staffing", sub_contact=pool.desk,
         summary=summary, refs=refs,
     )
     signals = [
         Signal(kind=KIND, receiver=receiver, summary=summary, refs=dict(refs),
-               event_type=KIND, occurred_at=now, signaled_at=now)
+               event_type=KIND, occurred_at=firing.fired_at,
+               signaled_at=firing.fired_at)
         for receiver in (pool.desk, ORCHESTRATOR)
     ]
     return event, signals
@@ -320,27 +323,26 @@ def evaluate(pools: list[Pool], events: list[Event], github,
         heads = buildable_heads(github, pool, staffed)
         reading = PoolReading(pool=pool, open_count=len(members), heads=heads)
         reading.condition = reading.open_count < pool.order and bool(heads)
-        prior = state.get(pool.name) or {}
-        since = prior.get("since")
-        fired = bool(prior.get("fired"))
-        if reading.condition:
-            if since is None:
-                since, fired = now, False
-            reading.since = since
-            if fired:
-                reading.action = "latched"
-            elif now - since >= pool.hold_seconds:
-                event, signals = _fire(pool, reading, since, now)
-                report.events.append(event)
-                report.signals.extend(signals)
-                reading.action = "fired"
-                fired = True
-            else:
-                reading.action = "holding"
-        else:
-            since, fired = None, False
-            reading.action = "silent"
-        reading.since = since if reading.condition else None
-        next_state[pool.name] = {"since": since, "fired": fired}
+        # The episode arithmetic is the sustained-condition
+        # primitive's (sustained.py): this evaluation denominates
+        # the pool's condition and hands it one sample per
+        # evaluation, the sample's evidence being this reading's
+        # own facts.
+        evidence = {
+            "pool": pool.record_dict(), "open": reading.open_count,
+            "order": pool.order, "heads": reading.head_refs,
+        }
+        obs = observe(
+            Condition(name=pool.name, kind=KIND, hold_seconds=pool.hold_seconds),
+            state.get(pool.name),
+            Sample(standing=reading.condition, at=now, evidence=evidence),
+        )
+        reading.action = obs.action
+        reading.since = obs.since
+        if obs.firing is not None:
+            event, signals = _fire(pool, obs.firing)
+            report.events.append(event)
+            report.signals.extend(signals)
+        next_state[pool.name] = obs.state
         report.readings.append(reading)
     return report, next_state

@@ -104,6 +104,18 @@ for joins in the feed, never for a viewer's eye.
   waits, signal coverage, and coordination cost per landing —
   the instrumentation an efficiency benchmark reads, built in
   from the start rather than bolted on.
+- **Derived signals** evaluate a condition read from the
+  records on a caller's cadence — the pool-staffing signal
+  fires when a pool's open worker set stands below its
+  standing order while buildable work stands unstaffed. Their
+  episode arithmetic is one **sustained-condition primitive**:
+  a condition denominated with a hold fires once per episode,
+  at the first read where the condition has stood continuously
+  for the hold, carrying that read's evidence, and then
+  latches until the condition clears. The primitive owns only
+  the timing and latching; the watching stays the caller's,
+  and a firing is a payload the caller answers — it actuates
+  nothing.
 
 ## The conventions
 

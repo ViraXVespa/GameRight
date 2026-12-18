@@ -1264,7 +1264,7 @@
       {
         "from": null,
         "to": 13429,
-        "reason": "issue #1044: the sweep family's expectation checks, recomposed on the tree merged with current main (the #1042 and #1043 landings composed in): the sweepcheck core and sweepverify handlers, their command definitions and MCP classification, the specimen suite, and the docs/sweep.md section",
+        "reason": "issue #1044: docs/sweep.md's expectation-checks section and the docs component total, recomposed on the tree merged with current main (the #1045 landing composed in); main's raise chains preserved",
         "issue": "#1044"
       }
     ]
@@ -1355,7 +1355,7 @@
   },
  {
     "component": "guides",
-    "bytes": 688835,
+    "bytes": 689510,
     "raises": [
       {
         "from": null,
@@ -1551,8 +1551,14 @@
       },
       {
         "from": 686458,
-        "to": 688835,
-        "reason": "issue #1044: the sweep family's expectation checks, recomposed on the tree merged with current main (the #1042 and #1043 landings composed in): the sweepcheck core and sweepverify handlers, their command definitions and MCP classification, the specimen suite, and the docs/sweep.md section",
+        "to": 687133,
+        "reason": "Issue #1045: docs/signal.md denominates the sustained-condition primitive beside the derived signals it generalizes",
+        "issue": "#1045"
+      },
+      {
+        "from": 687133,
+        "to": 689510,
+        "reason": "issue #1044: docs/sweep.md's expectation-checks section and the docs component total, recomposed on the tree merged with current main (the #1045 landing composed in); main's raise chains preserved",
         "issue": "#1044"
       }
     ]
