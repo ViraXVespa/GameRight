@@ -23,7 +23,13 @@ rendered facts:
   transform does;
 - the moves stand above the tree (the re-derived order);
 - the flyout opens at its node under the fitted coordinates
-  and stays inside the viewport.
+  and stays inside the viewport;
+- the GUIP phase bands order a desk's column in the loop's
+  order — a stated phase and a derived one standing in the
+  same band, a later band below an earlier whatever the
+  start order was — and the flyout names each worker's
+  phase with the kind of read it is, stated or derived
+  (issue #1079).
 
 The suite runs wherever a browser stands — this machine
 included. Where none stands it skips, with the reason on
@@ -53,13 +59,36 @@ CORS = {"access-control-allow-origin": "*"}
 
 
 def _worker(desk: str, wid: str, ref: str, at: int,
-            line: str | None = None) -> dict:
+            line: str | None = None, phase: str | None = None) -> dict:
     e = {"type": "worker started", "occurred_at": at,
          "sub_contact": desk, "worker": wid, "refs": {"issue_ref": ref}}
     if line:
         e["line"] = line
         e["line_source"] = "authored"
+    if phase:
+        e["phase"] = phase
     return e
+
+
+def phase_shaped_feed() -> dict:
+    """One desk, three standing workers (#1079): the earliest
+    starter states prove, the latest states gather, and the
+    middle one states nothing — so start order alone would
+    stand them prove, silent, gather, and only the phase
+    bands stand them in the loop's order: the silent worker
+    (derived gather) and the gather worker above the prove
+    worker, however late each of them started."""
+    now = int(time.time())
+    events = [
+        _worker("GameRight", "w-prove", "GameRight#1101",
+                now - 3000, phase="prove"),
+        _worker("GameRight", "w-silent", "GameRight#1102",
+                now - 2400),
+        _worker("GameRight", "w-gather", "GameRight#1103",
+                now - 1800, phase="gather"),
+    ]
+    events.sort(key=lambda e: e["occurred_at"])
+    return {"events": events, "served_at": now, "viewers": 1}
 
 
 def live_shaped_feed(tall: int = 14) -> dict:
@@ -250,6 +279,65 @@ class SignalingFitTests(unittest.TestCase):
             self.assertLessEqual(turned["scrollW"], turned["clientW"])
             self.assertLessEqual(turned["scrollH"], turned["clientH"])
             self.assertEqual(turned["outside"], 0)
+        finally:
+            page.close()
+
+    def test_phase_bands_order_the_column(self):
+        holder = {"feed": phase_shaped_feed()}
+        page = self._open(holder)
+        try:
+            facts = page.evaluate("""() => {
+              const out = {};
+              for (const id of ["w-silent", "w-gather", "w-prove"]) {
+                const g = document.querySelector(
+                  '[data-node="worker:GameRight|' + id + '"]');
+                out[id] = {
+                  top: g.getBoundingClientRect().top,
+                  phase: g.getAttribute("data-phase"),
+                  source: g.getAttribute("data-phase-source")
+                };
+              }
+              return out;
+            }""")
+            # The bands stand in the loop's order down the
+            # column: both gather workers (one stated, one
+            # derived) above the prove worker, though the
+            # prove worker started first and the gather worker
+            # last — within the band, start order holds.
+            self.assertLess(facts["w-silent"]["top"], facts["w-gather"]["top"])
+            self.assertLess(facts["w-gather"]["top"], facts["w-prove"]["top"])
+            self.assertEqual(facts["w-prove"]["phase"], "prove")
+            self.assertEqual(facts["w-prove"]["source"], "stated")
+            self.assertEqual(facts["w-gather"]["phase"], "gather")
+            self.assertEqual(facts["w-gather"]["source"], "stated")
+            # The silent worker's phase is the page's derived
+            # read, named as its own kind — never a statement,
+            # and never Understand.
+            self.assertEqual(facts["w-silent"]["phase"], "gather")
+            self.assertEqual(facts["w-silent"]["source"], "derived")
+        finally:
+            page.close()
+
+    def test_the_flyout_names_the_phase_and_its_kind(self):
+        holder = {"feed": phase_shaped_feed()}
+        page = self._open(holder)
+        try:
+            text = page.evaluate("""() => {
+              const g = document.querySelector(
+                '[data-node="worker:GameRight|w-prove"]');
+              g.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+              return document.getElementById('nodepanel').textContent;
+            }""")
+            self.assertIn("Phase: Prove — stated by the worker", text)
+            text = page.evaluate("""() => {
+              const g = document.querySelector(
+                '[data-node="worker:GameRight|w-silent"]');
+              g.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+              return document.getElementById('nodepanel').textContent;
+            }""")
+            self.assertIn(
+                "Phase: Gather — the page's read of its standing work",
+                text)
         finally:
             page.close()
 

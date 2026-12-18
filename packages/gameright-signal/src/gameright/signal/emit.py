@@ -20,6 +20,14 @@ deployment form denominated it under #951: required on both
 acts, at most the envelope's limit, refused over it and never
 trimmed — an emission without its line is incomplete, and the
 refusal names what is missing or the count it carries.
+
+The worker's GUIP phase (#1079) is the act's optional half:
+stated with ``--phase`` where the worker knows the step it
+stands in — the started states the step it takes the work up
+in, a finished the step the work ended in — and refused in
+plain words where the named step is not one of the loop's
+four. An emission without one is complete as it stands; the
+wrapper states nothing on a silent worker's behalf.
 """
 
 from __future__ import annotations
@@ -31,7 +39,7 @@ from pathlib import Path
 
 from gameright.core.found import Found
 
-from .envelope import LINE_WORD_LIMIT, line_word_count
+from .envelope import LINE_WORD_LIMIT, PHASES, line_word_count
 from .sources import WorkerRecord
 
 
@@ -54,6 +62,13 @@ def run_emit(args) -> Found:
                    "line in plain words (at most "
                    f"{LINE_WORD_LIMIT}) and emit again."],
             status="FAIL", fields={"ok": False, "reason": "no viewer line"})
+    phase = str(getattr(args, "phase", "") or "")
+    if phase and phase not in PHASES:
+        return Found(
+            lines=[f"refused: a worker's phase is one of "
+                   f"{', '.join(PHASES)}; this one names {phase!r}. State "
+                   "the step the work stands in, or state none."],
+            status="FAIL", fields={"ok": False, "reason": "phase not denominated", "phase": phase})
     words = line_word_count(line)
     if words > LINE_WORD_LIMIT:
         return Found(
@@ -86,6 +101,7 @@ def run_emit(args) -> Found:
         finished_at=finished_at,
         line=line,
         label=str(getattr(args, "label", "") or "") if kind == "started" else "",
+        phase=phase,
         parent=str(getattr(args, "parent", "") or ""),
     )
     record = {"act": kind, "worker": worker.record_dict(),

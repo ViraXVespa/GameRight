@@ -179,6 +179,7 @@ class RuntimeAdapter:
             summary=f"Worker {worker.worker_id} started ({worker.issue_ref})",
             line=worker.line,
             label=worker.label,
+            phase=worker.phase,
         )
         self._derived.add(event.dedupe_key)
         return event
@@ -193,6 +194,7 @@ class RuntimeAdapter:
             refs={"issue_ref": worker.issue_ref, "proof_ref": proof_ref, "parent": worker.parent},
             summary=f"Worker {worker.worker_id} finished",
             line=worker.line,
+            phase=worker.phase,
         )
         self._derived.add(event.dedupe_key)
         self._finish_derived.add(worker.worker_id)
@@ -261,6 +263,7 @@ class RuntimeAdapter:
             summary=f"Worker {worker.worker_id} started (observed)",
             line=worker.line,
             label=worker.label,
+            phase=worker.phase,
         )
         self._derived.add(event.dedupe_key)
         return event
@@ -275,6 +278,7 @@ class RuntimeAdapter:
             refs={"issue_ref": worker.issue_ref, "proof_ref": "", "parent": worker.parent},
             summary=f"Worker {worker.worker_id} finished (observed)",
             line=worker.line,
+            phase=worker.phase,
         )
         self._derived.add(event.dedupe_key)
         return event

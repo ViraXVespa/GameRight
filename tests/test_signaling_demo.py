@@ -66,6 +66,18 @@ an export. These tests pin the promises the page now makes:
   opacity only (her choppiness cure, the same day): the shape
   stands still and no per-frame layout or paint of the node
   is asked for;
+- a worker's GUIP phase stands on the page (her direction,
+  #1079): the four steps denominated in the loop's order, a
+  stated phase folded from the lifecycle movements that
+  carry one, a derived phase read coarsely from the standing
+  work where none was stated — and the derivation never
+  names Understand, the step only the worker can state.
+  The phase reads as distance down the desk's column
+  (Gather nearest, Prove farthest, banded in the layout's
+  slot walk) and as the working breathe's per-phase
+  character, which the fit thins past its band like the
+  other prose-like detail; the flyout names the phase and
+  the kind of read it is;
 - orientation is the columns form (her clarification,
   2026-12-17: "Workers... Vertically stacked... Multiple
   columns."): the desks spread in a row under the root and
@@ -192,6 +204,7 @@ class SignalingShellTests(unittest.TestCase):
                 "line",
                 "line_source",
                 "label",
+                "phase",
             ),
         )
 
@@ -453,6 +466,66 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn('(working ? " working" : "")', page)
         self.assertIn("halo.style.animationDelay", page)
         self.assertNotIn("workbreathe", page)
+
+    def test_the_guip_phase_step_stands_on_the_page(self):
+        # Her direction (#1079, 2026-12-17): "we should have
+        # them signal their GUIP state and we can give them
+        # different working animations." The page denominates
+        # the four steps in the loop's own order, the fold
+        # carries a stated phase from the lifecycle movements
+        # that carry one (a movement stating none displaces
+        # nothing), and a standing worker's phase reads as
+        # one of two kinds — stated or derived — named apart
+        # wherever the read stands.
+        page = self._page()
+        self.assertIn(
+            'const PHASES = ["gather", "understand", "implement", "prove"]',
+            page)
+        self.assertIn("function workerPhase(w, items)", page)
+        self.assertIn('source: "stated"', page)
+        self.assertIn('source: "derived"', page)
+        self.assertIn("w.statedPhase = lc.phase", page)
+        self.assertIn("PHASES.indexOf(e.phase) >= 0 ? e.phase", page)
+        self.assertIn('"Phase: " + PHASE_WORDS[ph.phase]', page)
+        self.assertIn('" — stated by the worker"', page)
+        self.assertIn('" — the page\'s read of its standing work"', page)
+
+    def test_the_derivation_never_names_understand(self):
+        # The derivation's limit (#1079): Understand is the
+        # worker's alone to state — a board that derived it
+        # would be claiming a step it cannot see. The derived
+        # returns inside workerPhase name prove, implement,
+        # and gather only.
+        page = self._page()
+        start = page.index("function workerPhase(w, items)")
+        end = page.index("\n}\n", start)
+        body = page[start:end]
+        self.assertNotIn('"understand"', body)
+        self.assertIn('phase: "prove", source: "derived"', body)
+        self.assertIn('phase: "implement", source: "derived"', body)
+        self.assertIn('phase: "gather", source: "derived"', body)
+
+    def test_phase_reads_as_distance_and_per_phase_motion(self):
+        # Distance and motion (#1079): a worker's distance
+        # down its desk's column reads its phase — the
+        # layout's slot walk stands its entries banded by
+        # phase, the slots ordering within a band — and the
+        # working breathe carries a per-phase character,
+        # quickening and deepening down the loop, which the
+        # fit's thinning takes past its band like the other
+        # prose-like detail while the motion itself stands.
+        page = self._page()
+        self.assertIn("entries.sort((a, b) => a.band - b.band);", page)
+        self.assertIn("bandOfNode", page)
+        self.assertIn(".tnode.working.phase-gather .workhalo", page)
+        self.assertIn(".tnode.working.phase-understand .workhalo", page)
+        self.assertIn(".tnode.working.phase-prove .workhalo", page)
+        self.assertIn("@keyframes workpulse-gather", page)
+        self.assertIn("@keyframes workpulse-understand", page)
+        self.assertIn("@keyframes workpulse-prove", page)
+        self.assertIn("phaseMotion: s >= 0.45", page)
+        self.assertIn('setAttribute("data-phase", n.phase)', page)
+        self.assertIn('setAttribute("data-phase-source", n.phaseSource || "")', page)
 
     def test_positions_derive_from_identity_not_arrival(self):
         # Her finding (#951, 2026-12-17): nodes swapped

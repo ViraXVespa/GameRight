@@ -547,6 +547,18 @@ def render_site(
 # earlier animations-off note for this surface): a worker in
 # hand breathes for the whole time its work is in hand, and
 # the settings control still offers the same tree, static.
+# The GUIP step (#1079, her direction of the same day —
+# "we should have them signal their GUIP state and we can
+# give them different working animations") then landed on
+# that form: a worker's distance down its desk's column
+# reads its phase (Gather nearest the desk, Prove farthest,
+# banded in the layout's slot walk), its breathe quickens
+# and deepens as the loop advances, and its flyout names
+# the phase and the kind of read it is — the worker's own
+# statement where its lifecycle carries one, the page's
+# coarse derivation where none stands, the derivation
+# never naming Understand (docs/signal.md denominates the
+# field and the derivation both).
 #
 # The page consumes journal events in the plan §3.6 envelope and
 # nothing else; the envelope is the contract between this page and
@@ -586,7 +598,10 @@ def render_site(
 # and the demo's tests pin the page's feed shape against it.
 # `line` is the envelope's own field (the authored viewer line);
 # `line_source` is the derivation's, served beside the envelope
-# on each item (issue #951).
+# on each item (issue #951). `phase` is the envelope's own
+# field too (issue #1079): the worker's stated GUIP step,
+# served on the lifecycle movements that carry one and absent
+# where none was stated.
 ENVELOPE_FIELDS = (
     "event_id",
     "type",
@@ -603,6 +618,7 @@ ENVELOPE_FIELDS = (
     "line",
     "line_source",
     "label",
+    "phase",
 )
 
 
@@ -699,6 +715,12 @@ h2 {
 .tnode.blocked .shape { stroke: var(--blocked); stroke-width: 2; }
 .tnode.working .workhalo { animation: workpulse 2.4s ease-in-out infinite; will-change: opacity; }
 @keyframes workpulse { 0%, 100% { opacity: .08; } 50% { opacity: .6; } }
+.tnode.working.phase-gather .workhalo { animation-name: workpulse-gather; animation-duration: 5.4s; }
+.tnode.working.phase-understand .workhalo { animation-name: workpulse-understand; animation-duration: 4.2s; }
+.tnode.working.phase-prove .workhalo { animation-name: workpulse-prove; animation-duration: 1.5s; }
+@keyframes workpulse-gather { 0%, 100% { opacity: .08; } 50% { opacity: .3; } }
+@keyframes workpulse-understand { 0%, 100% { opacity: .08; } 50% { opacity: .42; } }
+@keyframes workpulse-prove { 0%, 100% { opacity: .08; } 50% { opacity: .75; } }
 .tnode.pop { animation: popfade .45s ease-out; }
 @keyframes popfade { 0% { opacity: 0; } 100% { opacity: 1; } }
 .travel-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -947,6 +969,23 @@ function deskStyle(name) {
 }
 const SHADE_STEPS = [58, 42, 68, 32, 50, 74];
 
+// The GUIP phases (issue #1079, the Author's direction of
+// 2026-12-17: "we should have them signal their GUIP state
+// and we can give them different working animations"): the
+// steps of the house's work loop, in the loop's own order —
+// the order the distance bands read. A worker's phase is
+// its own signal where its lifecycle states one (the
+// envelope's `phase` field, docs/signal.md); where none
+// stands stated, the board derives a coarse read from what
+// the journal can see (workerPhase) and names the read as
+// its own — the two kinds are never dressed as each other,
+// and the derivation never names "understand": that step is
+// the worker's alone to state.
+const PHASES = ["gather", "understand", "implement", "prove"];
+const PHASE_BAND = { gather: 0, understand: 1, implement: 2, prove: 3 };
+const PHASE_WORDS = { gather: "Gather", understand: "Understand",
+  implement: "Implement", prove: "Prove" };
+
 function normType(t) {
   const n = String(t || "").toLowerCase().replace(/[._]+/g, " ").trim();
   // The queue's events name their channel ("gpu job started");
@@ -1129,7 +1168,7 @@ function fold(events) {
     if (!workers.has(key)) {
       const w = { key, desk: deskName, name: workerName, items: [],
         direct: [], last: null, shade: 0, lifecycles: new Map(),
-        open: false, openItem: null };
+        open: false, openItem: null, statedPhase: "" };
       workers.set(key, w);
       deskOf(deskName).workers.push(w);
     }
@@ -1237,9 +1276,15 @@ function fold(events) {
         const lk = ref ? ref.key : "";
         const prev = w.lifecycles.get(lk);
         if (!prev || tsMs(e.occurred_at) >= prev.at) {
+          // A lifecycle movement may state the worker's GUIP
+          // phase (#1079): the newest statement on the
+          // lifecycle stands; a movement that states none
+          // displaces nothing — silence is not a phase.
           w.lifecycles.set(lk, { last: n, at: tsMs(e.occurred_at),
             startedAt: n === "worker started" ? tsMs(e.occurred_at)
-              : (prev ? prev.startedAt : null) });
+              : (prev ? prev.startedAt : null),
+            phase: PHASES.indexOf(e.phase) >= 0 ? e.phase
+              : (prev ? prev.phase : "") });
         }
       }
     }
@@ -1260,10 +1305,17 @@ function fold(events) {
   // counted, listed, or drawn: it dissolved into the work it
   // did, which the items carry.
   for (const w of workers.values()) {
-    let openItem = null, openAt = -1;
+    let openItem = null, openAt = -1, phaseAt = -1;
     for (const [lk, lc] of w.lifecycles) {
       if (lc.last !== "worker started") continue;
       w.open = true;
+      // The worker's stated phase (#1079): the newest phase
+      // statement standing on an open lifecycle. A phase on a
+      // closed lifecycle is history, not a standing signal.
+      if (lc.phase && lc.at >= phaseAt) {
+        phaseAt = lc.at;
+        w.statedPhase = lc.phase;
+      }
       const it = items.get(lk) || null;
       if (it && tsMs(it.latest.occurred_at) >= openAt) {
         openAt = tsMs(it.latest.occurred_at); openItem = it;
@@ -1363,6 +1415,43 @@ function workerPrs(w, items) {
   out.sort((a, b) => tsMs(b.latest.occurred_at) -
     tsMs(a.latest.occurred_at));
   return out.slice(0, 3);
+}
+
+// A standing worker's phase, and which kind of read it is
+// (#1079; the denomination stands in docs/signal.md):
+// - stated: the worker's own phase statement on its open
+//   lifecycle — the signal the Author directed, carried
+//   verbatim, never second-guessed by the board;
+// - derived: the board's coarse read of a worker that
+//   stated none, from what the journal can see — a PR
+//   standing in review for the work reads prove; the
+//   worker's own movement on its work past its start reads
+//   implement; a worker that has only started reads gather.
+// The derivation never names understand — that step is the
+// worker's alone to state, and a read that claimed it would
+// be the house claiming a step it cannot see. A worker that
+// is not standing (its work settled) carries no phase: the
+// read returns null and the column places it by the middle
+// band for its one settle render, a placement, not a claim.
+function workerPhase(w, items) {
+  if (w.statedPhase) return { phase: w.statedPhase, source: "stated" };
+  if (!w.open) return null;
+  for (const pr of workerPrs(w, items)) {
+    if (pr.prState !== "merged" && pr.prState !== "closed") {
+      return { phase: "prove", source: "derived" };
+    }
+  }
+  const cur = workerCurrent(w);
+  const start = workerStart(w);
+  if (cur && start !== null) {
+    for (const e of cur.events) {
+      if (e.worker === w.name && tsMs(e.occurred_at) > start &&
+          normType(e.type) !== "worker started") {
+        return { phase: "implement", source: "derived" };
+      }
+    }
+  }
+  return { phase: "gather", source: "derived" };
 }
 
 // An item's standing state: its latest work-state event's
@@ -1818,13 +1907,16 @@ function mainDeskOf(desks) {
   }
   return null;
 }
-// A worker's standing order within its desk (#951, the
+// A worker's standing order within its phase band (#951, the
 // Author's finding of 2026-12-17: nodes swapped positions
 // seemingly at random between refreshes): its start, then
 // its id — a place derived from the worker's identity, never
 // from when its latest movement happened to land, so a
-// refresh cannot deal the tree out in a new order. The desks
-// stand in their table's order for the same reason.
+// refresh cannot deal the tree out in a new order. The bands
+// themselves stand in the loop's order above this one
+// (#1079: buildTree's visibleWorkers, layoutTree's slot
+// walk). The desks stand in their table's order for the
+// same reason.
 function workerSortStart(w) {
   let start = null;
   for (const lc of w.lifecycles.values()) {
@@ -1907,12 +1999,25 @@ function buildTree(folded, deskItems, settlingKeys) {
   byId.set(root.id, root);
   function visibleWorkers(d) {
     if (depthLevel < 3) return [];
+    // A worker's place in its desk's column reads its phase
+    // (#1079): the bands stand in the loop's order — Gather
+    // nearest the desk, Prove farthest — and within a band
+    // the standing order (start, then id) holds, so a place
+    // still derives from identity, never from arrival. The
+    // layout's slot walk reads the same bands (layoutTree).
+    const phases = new Map();
+    const bandOf = w => {
+      const p = phases.get(w.key);
+      return p ? PHASE_BAND[p.phase] : PHASE_BAND.implement;
+    };
     return d.workers
       .filter(w => w.open || settlingKeys.has(w.key))
-      .sort((a, b) => startThenId(a, b))
+      .map(w => { phases.set(w.key, workerPhase(w, folded.items)); return w; })
+      .sort((a, b) => (bandOf(a) - bandOf(b)) || startThenId(a, b))
       .map(w => {
         const face = workerFace(w);
         const tag = workerTag(w);
+        const ph = phases.get(w.key);
         const n = { id: "worker:" + w.key, kind: "worker",
           label: face.label || face.ref || face.name,
           labelKind: face.label ? "label"
@@ -1920,6 +2025,8 @@ function buildTree(folded, deskItems, settlingKeys) {
             : face.name === "Worker" ? "plain" : "label",
           tag, tagText: tag || face.name,
           prs: workerPrs(w, folded.items),
+          phase: ph ? ph.phase : "",
+          phaseSource: ph ? ph.source : "",
           w, desk: d,
           settling: settlingKeys.has(w.key) && !w.open,
           children: [] };
@@ -2100,12 +2207,20 @@ function layoutTree(root) {
   // slot under its parent or the next at the end; a leaver's
   // slot stands empty in its desk's column — the column keeps
   // its depth — rather than dealing every worker after it a
-  // new place. The chain is fed the slots in their order: an
-  // empty slot below a desk's highest occupied one enters the
-  // chain as a placeholder link, drawn as nothing, so each
-  // standing worker lands at its slot's place in the column.
-  // Memory of a worker the tree no longer carries is pruned,
-  // so its slot frees for a later joiner.
+  // new place. Memory of a worker the tree no longer carries
+  // is pruned, so its slot frees for a later joiner.
+  //
+  // The chain is fed the slots banded by phase (#1079): a
+  // worker's distance from its desk reads its GUIP phase, so
+  // the column stands in the loop's order — Gather nearest
+  // the desk, Prove farthest — and the slots order the
+  // workers within each band, which is where their stability
+  // now lives: a worker's place moves when its phase does,
+  // and that movement means the step it crossed; within a
+  // band nothing re-deals. An empty slot stands in the band
+  // of the standing worker above it (or below it, where none
+  // stands above), so a gap widens its own band's stretch
+  // and no other.
   const presentIds = new Set();
   (function collect(n) {
     if (n.kind === "worker") presentIds.add(n.id);
@@ -2132,11 +2247,32 @@ function layoutTree(root) {
       const bySlot = new Map(
         workers.map(w => [slotMemory.get(w.id), w]));
       const maxSlot = Math.max(...bySlot.keys());
-      const seq = [];
+      const bandOfNode = nd => PHASE_BAND[nd.phase] !== undefined
+        ? PHASE_BAND[nd.phase] : PHASE_BAND.implement;
+      const entries = [];
       for (let s = 0; s <= maxSlot; s++) {
-        seq.push(bySlot.get(s) ||
-          { placeholder: true, kind: "slot", children: [] });
+        const nd = bySlot.get(s);
+        entries.push({ slot: s, node: nd || null,
+          band: nd ? bandOfNode(nd) : null });
       }
+      // An empty slot's band is its neighbours': the nearest
+      // standing worker above it, else the nearest below.
+      for (let i = 0; i < entries.length; i++) {
+        if (entries[i].band !== null) continue;
+        let band = null;
+        for (let j = i - 1; j >= 0 && band === null; j--) {
+          band = entries[j].band;
+        }
+        for (let j = i + 1; j < entries.length && band === null; j++) {
+          band = entries[j].band;
+        }
+        entries[i].band = band === null ? PHASE_BAND.implement : band;
+      }
+      // The band sort is stable: within a band the entries
+      // stand in slot order, exactly as the slots denominate.
+      entries.sort((a, b) => a.band - b.band);
+      const seq = entries.map(en => en.node ||
+        { placeholder: true, kind: "slot", children: [] });
       let placed = false;
       const next = [];
       for (const c of n.children) {
@@ -2342,7 +2478,8 @@ function bottomExt(n) {
 // degradation draws less, it never re-lays out.
 const FIT_AREA_MIN = 240, FIT_FLOOR = 0.3;
 let treeFit = { s: 1, tx: 0, ty: 0 };
-let fitDetail = { deskItems: true, gpuSecondLine: true, tagChars: 22 };
+let fitDetail = { deskItems: true, gpuSecondLine: true, tagChars: 22,
+  phaseMotion: true };
 function treeArea() {
   const box = document.getElementById("tree");
   const head = document.querySelector(".sig-head");
@@ -2366,16 +2503,20 @@ function computeFit(w, h, aw, ah) {
 // denomination): first the prose-like extras — a desk's face
 // lines and the GPU labels' second line, the longest text on
 // the tree, at 0.62 — then the fallback name tags' length
-// at 0.45. A desk's and the root's names, the workers'
-// number tags, and the PR/CI discs stand at every scale:
-// they are the tree's identity and state, the glanceable
-// core, and are never the trade. All of it stands whole in
-// the flyout at any scale.
+// at 0.45, and with them the working motion's per-phase
+// character (#1079): past 0.45 every working halo breathes
+// the one standing motion, the phase's own rate and depth
+// being prose-like detail of the same kind. A desk's and
+// the root's names, the workers' number tags, and the PR/CI
+// discs stand at every scale: they are the tree's identity
+// and state, the glanceable core, and are never the trade.
+// All of it stands whole in the flyout at any scale.
 function detailFor(s) {
   return {
     deskItems: s >= 0.62,
     gpuSecondLine: s >= 0.62,
-    tagChars: s >= 0.45 ? 22 : 10
+    tagChars: s >= 0.45 ? 22 : 10,
+    phaseMotion: s >= 0.45
   };
 }
 function edgeId(id) {
@@ -2451,17 +2592,34 @@ function nodeGroup(n) {
   // time the work is in hand, calm at a glance among many.
   // Starts pop into it and finishes settle out of it; the
   // blips are transitions now, not the only motion on the
-  // page. The phase step she directed for later differentiates
-  // this one named state. Its phase derives from the worker's
-  // own identity, so no two neighbours breathe in lockstep
-  // and a refresh restarts nothing.
+  // page. Its phase derives from the worker's own identity,
+  // so no two neighbours breathe in lockstep and a refresh
+  // restarts nothing.
+  //
+  // The phase step (#1079, her direction of the same day)
+  // differentiates the one named state: the breathe quickens
+  // and deepens as the loop advances — Gather slowest and
+  // shallowest, then Understand, Implement at the standing
+  // rate, Prove quickest and deepest — the rates and peaks
+  // denominated in the stylesheet beside the standing
+  // workpulse. The character is detail of the fit's kind:
+  // under a deep fit (detailFor's phaseMotion) every working
+  // halo breathes the one standing motion again. The node
+  // carries its phase and the read's kind as data attributes
+  // — the same facts its flyout names in plain words.
   const working = n.kind === "worker" && n.w.open &&
     st.cls === "move";
+  const phaseCls = working && n.phase && fitDetail.phaseMotion
+    ? " phase-" + n.phase : "";
   const g = svgEl("g", {
     "class": "tnode" + (st.cls === "blocked" ? " blocked" : "") +
-      (working ? " working" : ""),
+      (working ? " working" : "") + phaseCls,
     "data-node": n.id, tabindex: "0", role: "button",
     "aria-label": n.label + " — " + st.word });
+  if (n.kind === "worker" && n.phase) {
+    g.setAttribute("data-phase", n.phase);
+    g.setAttribute("data-phase-source", n.phaseSource || "");
+  }
   const title = svgEl("title", {});
   title.textContent = n.label;
   g.appendChild(title);
@@ -3040,6 +3198,20 @@ function workerPanelBody(n, now) {
       ? (start ? " · at work for " + span(start, now) : "")
       : " · finished" + (w.last
         ? " — last movement " + ago(w.last, now) : ""))));
+  // The worker's GUIP phase (#1079), named with the kind of
+  // read it is: the worker's own statement, or the page's
+  // coarse read of its standing work — the two are never
+  // dressed as each other, here or anywhere on the page.
+  if (w.open) {
+    const ph = workerPhase(w, lastItems);
+    if (ph) {
+      box.appendChild(el("p", "counts",
+        "Phase: " + PHASE_WORDS[ph.phase] +
+        (ph.source === "stated"
+          ? " — stated by the worker"
+          : " — the page's read of its standing work")));
+    }
+  }
   if (face.line) box.appendChild(el("span", "vline", face.line));
   if (face.activity) {
     box.appendChild(el("p", "activity", "Now: " + face.activity));
