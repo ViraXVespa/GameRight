@@ -1237,7 +1237,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 41714,
+    "bytes": 41901,
     "raises": [
       {
         "from": 31698,
@@ -1598,6 +1598,12 @@
         "to": 41714,
         "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
         "issue": "#1049"
+      },
+      {
+        "from": 41714,
+        "to": 41901,
+        "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
+        "issue": "#1140"
       }
     ]
   },
@@ -6560,8 +6566,20 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/boardstate.py",
+    "bytes": 17141,
+    "raises": [
+      {
+        "from": null,
+        "to": 17141,
+        "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
+        "issue": "#1140"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 14165,
+    "bytes": 16056,
     "raises": [
       {
         "from": null,
@@ -6574,6 +6592,12 @@
         "to": 14165,
         "reason": "Issue #1018: the runtime adapter of record, the live session-file source, their proof file, and the MCP classification entry land in this change \u2014 the growth is the build itself",
         "issue": "#1018"
+      },
+      {
+        "from": 14165,
+        "to": 16056,
+        "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
+        "issue": "#1140"
       }
     ]
   },
@@ -6746,6 +6770,18 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/tests/test_boardstate.py",
+    "bytes": 12237,
+    "raises": [
+      {
+        "from": null,
+        "to": 12237,
+        "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
+        "issue": "#1140"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/tests/test_feed_route.py",
     "bytes": 10928,
     "raises": [
@@ -6855,7 +6891,7 @@
   },
  {
     "component": "core",
-    "bytes": 4794296,
+    "bytes": 4794483,
     "raises": [
       {
         "from": null,
@@ -7126,6 +7162,12 @@
         "to": 4794296,
         "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
         "issue": "#1049"
+      },
+      {
+        "from": 4794296,
+        "to": 4794483,
+        "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
+        "issue": "#1140"
       }
     ]
   },
@@ -7419,7 +7461,7 @@
   },
  {
     "component": "signal",
-    "bytes": 568435,
+    "bytes": 601885,
     "raises": [
       {
         "from": null,
@@ -7486,6 +7528,12 @@
         "to": 568435,
         "reason": "Issue #1045: the sustained-condition primitive \u2014 the new sustained.py module and its specimens, the staffing evaluation's delegation to it, and the signal component's growth by exactly this change",
         "issue": "#1045"
+      },
+      {
+        "from": 568435,
+        "to": 601885,
+        "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
+        "issue": "#1140"
       }
     ]
   }

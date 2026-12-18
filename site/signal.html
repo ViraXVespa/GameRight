@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.4 · registry: 186 commands · sha256: 9816070a8b518510c4ddf4c02be649cc788a34add772386018c42eabdcf3dfa3 -->
+<!-- producer: gameright 0.3.4 · registry: 188 commands · sha256: 80d10702db8aca0fa7c19c33ab3bc3826c46001ad1485b325e12a1034e1849f4 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -19,6 +19,16 @@
 <p>Describe the signal phase group and list its commands.</p>
 <p class="label">What it produces</p>
 <p>The signal department&#x27;s own card: what the group is for and its commands, listed from the same registry the catalog and the MCP surface are generated from.</p>
+<p class="label">Who it is for</p>
+<p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-signal</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md">the signal docs</a> · <a href="https://pypi.org/project/gameright-signal/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-signal-board-reconcile" data-command="signal board-reconcile">
+<h3><code>gameright signal board-reconcile</code></h3>
+<p>The board-state reconciler (issue #1140): one run over the named repos&#x27; boards — the reconcile set (blocked labels whose bars have discharged) and the flag set (judgment cases), reported; under --apply, acted and posted.</p>
+<p class="label">What it produces</p>
+<p>The board-state reconciler&#x27;s one run over the named repos&#x27; boards: the reconcile set — blocked labels whose native blockers have all closed and whose faces name no other bar — and the flag set (a blocked label with no link and no bar named, a spent link whose stated bar has moved on, a filing with no triage state past the grace window), reported, and under --apply acted and posted.</p>
 <p class="label">Who it is for</p>
 <p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
 <p class="label">Try it</p>

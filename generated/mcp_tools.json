@@ -1,8 +1,8 @@
 {
   "producer": {
     "gameright": "0.3.4",
-    "commands": 187,
-    "registry_sha256": "c9ae3188f781024a5068bd56978ad19af6c5e7862e11724a677cba8d92328ddf"
+    "commands": 188,
+    "registry_sha256": "80d10702db8aca0fa7c19c33ab3bc3826c46001ad1485b325e12a1034e1849f4"
   },
   "tools": [
     {
@@ -417,7 +417,7 @@
     },
     {
       "name": "gameright_signal",
-      "description": "Movement signaling: the append-only journal over the systems of record, its adapters, router, reconciler and measures. An excludable module \u2014 adopted per repo, never required by core.\n\nOne root for the signal commands: call it with `op` set to a command name and that command's arguments beside it. `gameright_server` op `orient` serves any op's full input schema.\n\nOperations:\n- about \u2014 Describe the signal phase group and list its commands.\n- census \u2014 The lost-waits census over the named repos' live boards.\n- emit \u2014 The dispatch/finish wrapper: append one worker emission record to a deployment's emissions file, for the runtime adapter's intake.\n- handover \u2014 Generate a seat's handover brief from the records alone.\n- metrics \u2014 The four measures over a deployment's journal and signal record (latency, lost waits, coverage, cost per landing).\n- publish \u2014 Publish one movement event \u2014 to a deployment endpoint (--url + --token) or straight into a journal.\n- serve \u2014 Run a deployment's publish endpoint and GitHub webhook receiver.\n- setup \u2014 Stand up a signaling deployment from the package's own routes (with no --root: print the steps).\n- staffing \u2014 The pool-staffing signal (issue #1056): one evaluation \u2014 fire when a pool's open worker set stands below its standing order with buildable work unstaffed.\n- tail \u2014 Read the journal: events in order, dead letters named, the chain verified.\n- token \u2014 Manage per-agent publish tokens: issue (shown once), revoke, list.",
+      "description": "Movement signaling: the append-only journal over the systems of record, its adapters, router, reconciler and measures. An excludable module \u2014 adopted per repo, never required by core.\n\nOne root for the signal commands: call it with `op` set to a command name and that command's arguments beside it. `gameright_server` op `orient` serves any op's full input schema.\n\nOperations:\n- about \u2014 Describe the signal phase group and list its commands.\n- board-reconcile \u2014 The board-state reconciler (issue #1140): one run over the named repos' boards \u2014 the reconcile set (blocked labels whose bars have discharged) and the flag set (judgment cases), reported; under --apply, acted and posted.\n- census \u2014 The lost-waits census over the named repos' live boards.\n- emit \u2014 The dispatch/finish wrapper: append one worker emission record to a deployment's emissions file, for the runtime adapter's intake.\n- handover \u2014 Generate a seat's handover brief from the records alone.\n- metrics \u2014 The four measures over a deployment's journal and signal record (latency, lost waits, coverage, cost per landing).\n- publish \u2014 Publish one movement event \u2014 to a deployment endpoint (--url + --token) or straight into a journal.\n- serve \u2014 Run a deployment's publish endpoint and GitHub webhook receiver.\n- setup \u2014 Stand up a signaling deployment from the package's own routes (with no --root: print the steps).\n- staffing \u2014 The pool-staffing signal (issue #1056): one evaluation \u2014 fire when a pool's open worker set stands below its standing order with buildable work unstaffed.\n- tail \u2014 Read the journal: events in order, dead letters named, the chain verified.\n- token \u2014 Manage per-agent publish tokens: issue (shown once), revoke, list.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -425,6 +425,7 @@
             "type": "string",
             "enum": [
               "about",
+              "board-reconcile",
               "census",
               "emit",
               "handover",
