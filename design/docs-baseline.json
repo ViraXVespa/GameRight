@@ -701,7 +701,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 28530,
+    "bytes": 34691,
     "raises": [
       {
         "from": null,
@@ -822,6 +822,12 @@
         "to": 28530,
         "reason": "issue #1012: the autorender passages in docs/core.md and docs/setup.md state the protection-aware delivery form in place of the plain push",
         "issue": "#1012"
+      },
+      {
+        "from": 28530,
+        "to": 34691,
+        "reason": "the scenario census record (issue #945): docs/setup.md gains the census section \u2014 every posture's disposition with its evidence, the form the issue's deliverable takes in the setup doc's own home",
+        "issue": "#945"
       }
     ]
   },
@@ -1295,7 +1301,7 @@
   },
  {
     "component": "guides",
-    "bytes": 662132,
+    "bytes": 668293,
     "raises": [
       {
         "from": null,
@@ -1437,7 +1443,13 @@
       },
       {
         "from": 661048,
-        "to": 662132,
+        "to": 667209,
+        "reason": "the scenario census record (issue #945): docs/setup.md gains the census section \u2014 every posture's disposition with its evidence, the form the issue's deliverable takes in the setup doc's own home",
+        "issue": "#945"
+      },
+      {
+        "from": 667209,
+        "to": 668293,
         "reason": "issue #1008: docs/prove.md states the verdict door stamp beside the failure classes",
         "issue": "#1008"
       }
