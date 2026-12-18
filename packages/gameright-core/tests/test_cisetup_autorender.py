@@ -86,10 +86,24 @@ class AutoRenderRenderTests(unittest.TestCase):
         # autorender on main, and a consumer's regenerated one,
         # at startup with zero jobs). The block carries exactly
         # the two scopes it can declare; the GH013 refusal on
-        # workflow-carrying commits is answered on the pushing
-        # identity, not in this block (issue #1185).
+        # workflow-carrying commits is answered in the runner
+        # (the push-set split), not in this block (issue #1185).
         self.assertIn("permissions:\n  contents: write\n  pull-requests: write\n", text)
         self.assertNotIn("workflows: write", text)
+
+    def test_autorender_header_denominates_the_seat_route(self):
+        text = render_autorender_workflow("9.9.9")
+        # Issue #1185 (re-derived): the generated header
+        # denominates the workflow files' route where a
+        # consumer reads the form — a run never pushes a
+        # workflow file itself (GH013: the workflows right is
+        # an App permission the job's token can never hold),
+        # and workflow files move by seat-carried regeneration
+        # pull requests.
+        self.assertIn("# Workflow files (issue #1185)", text)
+        self.assertIn("a run never pushes a", text)
+        self.assertIn("seat-carried", text)
+        self.assertIn("regeneration pull requests instead.", text)
 
     def test_autorender_render_step_carries_the_gh_token(self):
         text = render_autorender_workflow("9.9.9")

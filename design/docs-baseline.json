@@ -731,7 +731,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 36554,
+    "bytes": 37470,
     "raises": [
       {
         "from": null,
@@ -876,6 +876,12 @@
         "to": 36660,
         "reason": "the read-only classification passage in the posture section: the three classes, where the record stands, the dispatch gate, and the completeness read (issue #1123)",
         "issue": "#1123"
+      },
+      {
+        "from": 36554,
+        "to": 37470,
+        "reason": "GR #1185: docs/setup.md's auto-render section denominates the workflow files' seat route and the named GH013 refusal class",
+        "issue": "#1185"
       }
     ]
   },
@@ -1463,7 +1469,7 @@
   },
  {
     "component": "guides",
-    "bytes": 720034,
+    "bytes": 720950,
     "raises": [
       {
         "from": null,
@@ -1761,7 +1767,13 @@
       },
       {
         "from": 719956,
-        "to": 720034,
+        "to": 720872,
+        "reason": "GR #1185: docs/setup.md's auto-render section denominates the workflow files' seat route and the named GH013 refusal class",
+        "issue": "#1185"
+      },
+      {
+        "from": 720872,
+        "to": 720950,
         "reason": "Issue #1194: docs/watch.md's Actions-form paragraph states the install's true form \u2014 the latest published build resolved at run time, cache-checked, its version recorded \u2014 in place of the stale source-pin sentence it carried.",
         "issue": "#1194"
       }

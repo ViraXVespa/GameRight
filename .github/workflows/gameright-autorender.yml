@@ -43,6 +43,15 @@
 # carries GH_TOKEN for that pull request (issue #1113):
 # the runner makes it through `gh`, which requires the
 # token in its environment.
+#
+# Workflow files (issue #1185): a run never pushes a
+# file under .github/workflows/ itself — the platform
+# refuses a workflow-file push from the job's own token
+# (GH013: the workflows right is an App permission that
+# token can never hold). A render that changes workflow
+# files lands everything else and names the held files
+# in its output; workflow files move by seat-carried
+# regeneration pull requests instead.
 name: GameRight auto-render
 
 on:
