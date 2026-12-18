@@ -600,6 +600,18 @@
     ]
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/contract.py",
+    "bytes": 10093,
+    "raises": [
+      {
+        "from": null,
+        "to": 10093,
+        "reason": "issue #1049: the about-budget payment for record-append's entry \u2014 contract.py's budget raise and statuspacket.py's ledger paragraph grow both files, and the copied pins in test_statusclosure.py and test_statusscripture.py move with them",
+        "issue": "#1049"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
     "bytes": 128289,
     "raises": [
@@ -2265,7 +2277,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 150413,
+    "bytes": 151048,
     "raises": [
       {
         "from": 98532,
@@ -2410,6 +2422,12 @@
         "to": 150413,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 150413,
+        "to": 151048,
+        "reason": "issue #1049: the about-budget payment for record-append's entry \u2014 contract.py's budget raise and statuspacket.py's ledger paragraph grow both files, and the copied pins in test_statusclosure.py and test_statusscripture.py move with them",
+        "issue": "#1049"
       }
     ]
   },
@@ -4142,6 +4160,18 @@
     ]
   },
  {
+    "path": "packages/gameright-core/tests/test_statusclosure.py",
+    "bytes": 10018,
+    "raises": [
+      {
+        "from": null,
+        "to": 10018,
+        "reason": "issue #1049: the about-budget payment for record-append's entry \u2014 contract.py's budget raise and statuspacket.py's ledger paragraph grow both files, and the copied pins in test_statusclosure.py and test_statusscripture.py move with them",
+        "issue": "#1049"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/tests/test_statusdecisions.py",
     "bytes": 21507,
     "raises": [
@@ -4443,7 +4473,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statusscripture.py",
-    "bytes": 12542,
+    "bytes": 12608,
     "raises": [
       {
         "from": null,
@@ -4492,6 +4522,12 @@
         "to": 12542,
         "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
         "issue": "#1042"
+      },
+      {
+        "from": 12542,
+        "to": 12608,
+        "reason": "issue #1049: the about-budget payment for record-append's entry \u2014 contract.py's budget raise and statuspacket.py's ledger paragraph grow both files, and the copied pins in test_statusclosure.py and test_statusscripture.py move with them",
+        "issue": "#1049"
       }
     ]
   },
@@ -6739,7 +6775,7 @@
   },
  {
     "component": "core",
-    "bytes": 4758053,
+    "bytes": 4758984,
     "raises": [
       {
         "from": null,
@@ -7003,6 +7039,12 @@
         "from": 4733102,
         "to": 4758053,
         "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with the surface-check pair \u2014 statusrecord.py and statusrecordform.py land, definitions.py and mcp.py grow by the registration and classification, the moved pins grow test_cli.py and test_federation.py, and test_statusrecord.py carries its specimens",
+        "issue": "#1049"
+      },
+      {
+        "from": 4758053,
+        "to": 4758984,
+        "reason": "issue #1049: the about-budget payment for record-append's entry \u2014 contract.py's budget raise and statuspacket.py's ledger paragraph grow both files, and the copied pins in test_statusclosure.py and test_statusscripture.py move with them",
         "issue": "#1049"
       }
     ]

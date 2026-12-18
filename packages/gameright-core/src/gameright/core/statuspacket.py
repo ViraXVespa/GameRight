@@ -1435,6 +1435,20 @@ def about_lines() -> list[str]:
     raise, landed the same night, stands), and the
     pins that copied the budget's numbers move with
     it, named in their own comments.
+    The line and bytes ``record-append``'s entry
+    costs (issue #1049) are paid the same way, the
+    folds standing spent: the entry stands in
+    compressed form (the manual carries the tool's
+    full account), and the remainder comes from the
+    contract's budget itself —
+    ``DEFAULT_MAX_LINES`` rises 40 to 41 and
+    ``DEFAULT_MAX_BYTES`` 14336 to 15360 in
+    gameright.core.contract, by the entry's measured
+    weight (one line, 751 bytes of entry text, the
+    about standing at 41 lines / 12517 bytes as it
+    lands), and the pins that copied the budget's
+    numbers move with it, named in their own
+    comments.
     The budget is spent deliberately, never silently."""
     return [
         *CONFIG_EXAMPLE.splitlines(),
