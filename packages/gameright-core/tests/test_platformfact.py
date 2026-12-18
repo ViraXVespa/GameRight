@@ -148,6 +148,32 @@ class RunnerFormTests(unittest.TestCase):
         self.assertIn("windows", str(caught.exception))
 
 
+class VenvProgramDirTests(unittest.TestCase):
+    """Issue #1092: the venv layout is stated from the same
+    recorded platform as the runner form — Scripts on
+    Windows, bin on Linux and for a tree recording no
+    platform, and a plain-words refusal for a platform
+    with no denominated form."""
+
+    def test_linux_and_no_platform_take_bin(self):
+        for platform in (None, "linux"):
+            self.assertEqual(
+                platformfact.venv_program_dir(platform), "bin"
+            )
+
+    def test_windows_takes_scripts(self):
+        self.assertEqual(
+            platformfact.venv_program_dir("windows"), "Scripts"
+        )
+
+    def test_an_unnamed_platform_refuses_in_plain_words(self):
+        with self.assertRaises(ValueError) as caught:
+            platformfact.venv_program_dir("macos")
+        self.assertIn("macos", str(caught.exception))
+        self.assertIn("linux", str(caught.exception))
+        self.assertIn("windows", str(caught.exception))
+
+
 @requires_full_surface
 class StarterRecordTests(unittest.TestCase):
     def test_fresh_laydown_records_the_detected_platform(self):

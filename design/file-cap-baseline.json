@@ -193,7 +193,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 133251,
+    "bytes": 133766,
     "raises": [
       {
         "from": 36981,
@@ -378,14 +378,20 @@
       {
         "from": 120541,
         "to": 123645,
-        "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "reason": "issue #1010: the one trigger discipline — the default-branch discovery and its threading in cisetup, the trigger denomination and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
         "issue": "#1010"
       },
       {
         "from": 123645,
         "to": 133259,
-        "reason": "issue #1012: the autorender's protection-aware delivery \u2014 the gh runner, the slug and protection reads and the landing-cure delivery in cisetup, the generated workflow's pull-requests permission and form header, and their witnesses",
+        "reason": "issue #1012: the autorender's protection-aware delivery — the gh runner, the slug and protection reads and the landing-cure delivery in cisetup, the generated workflow's pull-requests permission and form header, and their witnesses",
         "issue": "#1012"
+      },
+      {
+        "from": 133259,
+        "to": 133766,
+        "reason": "Issue #1113: the autorender workflow's render step carries GH_TOKEN in the generator, with the pin over the generated text standing on the step that invokes the runner",
+        "issue": "#1113"
       }
     ]
   },
@@ -421,7 +427,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 66341,
+    "bytes": 66349,
     "raises": [
       {
         "from": 10995,
@@ -960,7 +966,7 @@
       {
         "from": 115522,
         "to": 118757,
-        "reason": "Issue #1048 registers sweep retire-act and retire-restore: core definitions and MCP classification grow, and the core component gains the actuator modules and their suites",
+        "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
         "issue": "#1048"
       }
     ]
@@ -1488,7 +1494,7 @@
       {
         "from": 39995,
         "to": 40244,
-        "reason": "Issue #1048 registers sweep retire-act and retire-restore: core definitions and MCP classification grow, and the core component gains the actuator modules and their suites",
+        "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
         "issue": "#1048"
       }
     ]
@@ -1525,7 +1531,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/platformfact.py",
-    "bytes": 13429,
+    "bytes": 14829,
     "raises": [
       {
         "from": null,
@@ -2853,7 +2859,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 54977,
+    "bytes": 56004,
     "raises": [
       {
         "from": 34002,
@@ -2925,7 +2931,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_cisetup_autorender.py",
-    "bytes": 12992,
+    "bytes": 14478,
     "raises": [
       {
         "from": null,
@@ -2950,6 +2956,12 @@
         "to": 12992,
         "reason": "issue #1012: the autorender's protection-aware delivery — the gh runner, the slug and protection reads and the landing-cure delivery in cisetup, the generated workflow's pull-requests permission and form header, and their witnesses",
         "issue": "#1012"
+      },
+      {
+        "from": 12992,
+        "to": 14478,
+        "reason": "Issue #1113: the autorender workflow's render step carries GH_TOKEN in the generator, with the pin over the generated text standing on the step that invokes the runner",
+        "issue": "#1113"
       }
     ]
   },
@@ -3062,7 +3074,7 @@
       {
         "from": 18335,
         "to": 18402,
-        "reason": "Issue #1048 pins the new sweep commands in the standing lists: test_cli's core-only count and test_federation's registry lists grow by the two ids",
+        "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
         "issue": "#1048"
       }
     ]
@@ -3308,7 +3320,7 @@
       {
         "from": 14159,
         "to": 14247,
-        "reason": "Issue #1048 pins the new sweep commands in the standing lists: test_cli's core-only count and test_federation's registry lists grow by the two ids",
+        "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
         "issue": "#1048"
       }
     ]
@@ -3591,7 +3603,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_platformfact.py",
-    "bytes": 11703,
+    "bytes": 12685,
     "raises": [
       {
         "from": null,
@@ -6409,7 +6421,7 @@
   },
  {
     "component": "core",
-    "bytes": 4484218,
+    "bytes": 4490409,
     "raises": [
       {
         "from": null,
@@ -6605,14 +6617,14 @@
       },
       {
         "from": 4446165,
-        "to": 4482582,
-        "reason": "Issue #1048 registers sweep retire-act and retire-restore: core definitions and MCP classification grow, and the core component gains the actuator modules and their suites",
-        "issue": "#1048"
+        "to": 4448166,
+        "reason": "Issue #1113 at landing: the #1092 and #1113 claims composed on the merged tree; the core component total re-derived from the combined tree's measurements",
+        "issue": "#1113"
       },
       {
-        "from": 4482582,
-        "to": 4484218,
-        "reason": "Issue #1048 pins the new sweep commands in the standing lists: test_cli's core-only count and test_federation's registry lists grow by the two ids",
+        "from": 4448166,
+        "to": 4490409,
+        "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
         "issue": "#1048"
       }
     ]
