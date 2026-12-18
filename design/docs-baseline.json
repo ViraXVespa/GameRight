@@ -497,7 +497,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 59774,
+    "bytes": 60858,
     "raises": [
       {
         "from": 22672,
@@ -642,6 +642,12 @@
         "to": 59774,
         "reason": "docs/prove.md states the affected selection's scope and run shape as landed",
         "issue": "#914"
+      },
+      {
+        "from": 59774,
+        "to": 60858,
+        "reason": "issue #1008: docs/prove.md states the verdict door stamp beside the failure classes",
+        "issue": "#1008"
       }
     ]
   },
@@ -1295,7 +1301,7 @@
   },
  {
     "component": "guides",
-    "bytes": 667209,
+    "bytes": 668293,
     "raises": [
       {
         "from": null,
@@ -1440,6 +1446,12 @@
         "to": 667209,
         "reason": "the scenario census record (issue #945): docs/setup.md gains the census section \u2014 every posture's disposition with its evidence, the form the issue's deliverable takes in the setup doc's own home",
         "issue": "#945"
+      },
+      {
+        "from": 667209,
+        "to": 668293,
+        "reason": "issue #1008: docs/prove.md states the verdict door stamp beside the failure classes",
+        "issue": "#1008"
       }
     ]
   },
