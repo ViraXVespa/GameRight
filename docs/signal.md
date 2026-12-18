@@ -104,22 +104,22 @@ to draw them from (#1080). What the record carries for a
 worker is its desk, the issue its dispatch anchored on
 (`refs.issue_ref` — its job), its label, its phase, and the
 agent that spawned it; no event field, no reference, and no
-brief line in the dispatch form denominates the batch a
+brief line in the dispatch form states the batch a
 worker was dispatched in, and grouping by the one dispatch
 fact the record does carry — the issue — groups nothing:
-across the live journal at the read that denominated this,
+across the live journal at the read that recorded this,
 exactly one issue had ever carried more than one worker,
 and it carried them in sequence, never standing together.
 A grouping drawn from that would be a display invention,
 and the Author's direction is the opposite: the groupings
 are the dispatch structure's own lines, or they are not
-drawn. The cure is a supply, denominated here so the
+drawn. The cure is a supply, stated here so the
 grouping build can stage against it when it stands: the
 dispatching desk states the door on the worker's lifecycle
 emissions — an optional `door` field, in the `phase`
 field's form, stated by the dispatcher and never inferred
 — carried by the dispatch wrapper and derived by the
-script reader at the spawn join where the brief denominates
+script reader at the spawn join where the brief states
 one. Until that supply stands, a desk's workers stand
 ungrouped in its column, each under its own number tag:
 the absence is the record's, stated, not papered over.

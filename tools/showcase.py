@@ -3479,7 +3479,7 @@ function resolveLive(items, folded) {
 // The controls stand in the bottom strip's dock (#1080, the
 // door/job step): the Author's spec puts everything except
 // the main panel inside the bottom UI controls, and the
-// re-derived order (#951) denominated the depth buttons and
+// re-derived order (#951) stated the depth buttons and
 // the animations toggle as that strip's chrome. They stand
 // under the monitors in the dock; the header keeps the title
 // and the feed line only. Nothing the controls do changes —

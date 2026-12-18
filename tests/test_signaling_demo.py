@@ -674,7 +674,7 @@ class SignalingPageTests(unittest.TestCase):
         # bottom strip's chrome. The Author's spec — everything
         # on the page except the main panel fits inside the
         # bottom UI controls — and the re-derived order (#951)
-        # denominated the depth buttons and the animations
+        # stated the depth buttons and the animations
         # toggle as that strip's chrome, their move riding
         # this step. They stand in the dock under the monitors;
         # the header keeps the title and the feed line only.
