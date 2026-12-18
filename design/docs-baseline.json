@@ -545,7 +545,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 60801,
+    "bytes": 61112,
     "raises": [
       {
         "from": 22672,
@@ -696,6 +696,12 @@
         "to": 60858,
         "reason": "issue #1008: docs/prove.md states the verdict door stamp beside the failure classes",
         "issue": "#1008"
+      },
+      {
+        "from": 60801,
+        "to": 61112,
+        "reason": "Issue #1243: the prove manual's ratchet passages reworded to match the checks' new failure texts",
+        "issue": "#1243"
       }
     ]
   },
@@ -748,7 +754,7 @@
       {
         "from": 12994,
         "to": 13104,
-        "reason": "Issue #1232: the starter carries the whole map \u2014 the adoption docs state the carried form (docs/adopting.md's routing examples carry jobs and the address, its starter passage and constitution clause corrected; docs/routes.md names the address)",
+        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1243 and #1244 landings",
         "issue": "#1232"
       }
     ]
@@ -1523,7 +1529,7 @@
   },
  {
     "component": "guides",
-    "bytes": 730415,
+    "bytes": 730726,
     "raises": [
       {
         "from": null,
@@ -1869,8 +1875,14 @@
       },
       {
         "from": 729014,
-        "to": 730415,
-        "reason": "Issue #1232: the starter carries the whole map \u2014 the adoption docs state the carried form (docs/adopting.md's routing examples carry jobs and the address, its starter passage and constitution clause corrected; docs/routes.md names the address)",
+        "to": 729325,
+        "reason": "Issue #1243: the prove manual's ratchet passages reworded to match the checks' new failure texts",
+        "issue": "#1243"
+      },
+      {
+        "from": 729325,
+        "to": 730726,
+        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1243 and #1244 landings",
         "issue": "#1232"
       }
     ]
@@ -1900,7 +1912,7 @@
       {
         "from": 109002,
         "to": 110293,
-        "reason": "Issue #1232: the starter carries the whole map \u2014 the adoption docs state the carried form (docs/adopting.md's routing examples carry jobs and the address, its starter passage and constitution clause corrected; docs/routes.md names the address)",
+        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1243 and #1244 landings",
         "issue": "#1232"
       }
     ]
