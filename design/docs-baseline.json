@@ -1,7 +1,7 @@
 [
  {
     "path": "CHANGELOG.md",
-    "bytes": 868778,
+    "bytes": 870822,
     "raises": [
       {
         "from": 454098,
@@ -55,6 +55,12 @@
         "from": 867906,
         "to": 868778,
         "reason": "the 0.3.6 section takes up the trigger-routing entry (issue #1246) that landed on main after the assembly \u2014 the release leaves no entries pending, so its text joins the section and the changelog grows by it",
+        "issue": "#1255"
+      },
+      {
+        "from": 868778,
+        "to": 870822,
+        "reason": "the 0.3.6 section takes up two more entries that landed on main after the assembly (Batch C's lane labels and light cards, the auto-render's one-board passes) \u2014 the release leaves no entries pending, so their text joins the section and the changelog grows by it",
         "issue": "#1255"
       }
     ]
