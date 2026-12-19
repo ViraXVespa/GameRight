@@ -971,13 +971,18 @@ def long_series(ordered: list[dict], now_ms: float,
 
 def point_counts(ordered: list[dict], t_ms: float) -> dict:
     """The scrub's exact read: the counts as they stood at
-    one moment, folded from the journal at that moment."""
+    one moment, folded from the journal at that moment.
+    The read's shape is the two figures it has always
+    carried — the standing desks and the desk workers;
+    the record's counts carry the job holders beside
+    them, and the point read is not that record."""
     fold = Fold()
     for e in ordered:
         if ts_ms(e.get("occurred_at")) <= t_ms:
             fold.add(e)
     fold.finish()
-    return fold.counts()
+    counts = fold.counts()
+    return {"desks": counts["desks"], "workers": counts["workers"]}
 
 
 # ------------------------------------------------------------------
