@@ -100,6 +100,19 @@ committed files compared against the settled render, in
 CI's generated-surfaces job and by hand alike. The read
 authors nothing — the judged tree is never written, and
 the scratch worktrees are removed in the act.
+
+The read also takes a change set (``--diff``, issue
+#1399): handed the pull request's diff, it renders only
+the surfaces the change triggers — the hook's own
+triggering discipline, the same declarations read the
+same way — and names every surface it did not render as
+not triggered, with the rule stated. A change can only
+stale a surface whose declared inputs or outputs it
+touches, so the scoped read judges everything the change
+could have moved; the surfaces it skips stand exactly as
+their last triggered verification left them, and the
+unscoped read stands unchanged as the form a push, a
+manual run, and any caller without a diff receives.
 """
 from __future__ import annotations
 
@@ -120,6 +133,7 @@ from .cisetup import (
     render_invocation,
     render_toolset,
 )
+from .changelog import parse_diff
 from .found import Found, _git, _missing_root, _root, git_stand_down
 from .mergeregen import GeneratedSurface, _pattern_matches, surface_generated
 
@@ -923,10 +937,41 @@ def commit_render_run(root: Path) -> Found:
     )
 
 
-def verify_generated(root: Path) -> Found:
+def _triggered_surfaces(
+    top: Path, declared: dict[str, GeneratedSurface], changed: list[str]
+) -> list[str]:
+    """The surfaces a change set triggers, by the hook's
+    own discipline (issue #1399): a surface stands
+    triggered when a changed path stands in its declared
+    inputs or outputs — the baselines surface by its own
+    rule, as in :func:`commit_render_run`. The verify
+    read's scoping reads the declarations exactly as the
+    commit-time act does, so the two never disagree about
+    what a change touches."""
+    triggered: list[str] = []
+    for key, surface in declared.items():
+        if key == "baselines":
+            if _baselines_triggered(top, changed):
+                triggered.append(key)
+        elif any(_touches(surface, rel) for rel in changed):
+            triggered.append(key)
+    return triggered
+
+
+def verify_generated(root: Path, changed: list[str] | None = None) -> Found:
     """The verify-only read over every generated surface
     (issue #1307): the committed files, checked against
     their sources, authoring nothing.
+
+    With ``changed`` — a change set's paths, the scoped
+    form (issue #1399) — the read renders only the
+    surfaces the change triggers (:func:`_triggered_surfaces`)
+    and names the rest as not triggered: a change can only
+    stale a surface whose declared inputs or outputs it
+    touches, so what the scoped read skips stands exactly
+    as its last triggered verification left it. Without a
+    change set the read stands as it always has, over
+    every declared surface.
 
     For each surface the merge driver declares — the
     hook's own set, read through
@@ -1031,6 +1076,18 @@ def verify_generated(root: Path) -> Found:
             else:
                 kept[key] = surface
         declared = kept
+
+    # The scoped form (issue #1399): handed a change set,
+    # the read renders only the surfaces the change
+    # triggers and names the rest as not triggered — a
+    # surface the change cannot have staled stands as its
+    # last triggered verification left it, and the read
+    # says so rather than passing over it in silence.
+    untriggered: list[str] = []
+    if changed is not None:
+        triggered = _triggered_surfaces(top, declared, changed)
+        untriggered = [key for key in declared if key not in triggered]
+        declared = {key: declared[key] for key in triggered}
 
     board_dir = tempfile.TemporaryDirectory(prefix="gameright-verify-board-")
     board_snapshot = (
@@ -1176,6 +1233,14 @@ def verify_generated(root: Path) -> Found:
             "set (its retirement is graded on issue #1231) and "
             "was not rendered."
         )
+    for key in untriggered:
+        lines.append(
+            f"not triggered: the {key} surface — this change "
+            "touches none of its declared inputs or outputs, "
+            "so the scoped read did not render it (issue "
+            "#1399); its committed copy stands as its last "
+            "triggered verification left it."
+        )
     verified = [key for key in declared if key not in stale]
     if stale:
         for key, paths in stale.items():
@@ -1201,13 +1266,24 @@ def verify_generated(root: Path) -> Found:
                 "files": ",".join(
                     path for paths in stale.values() for path in paths
                 ),
+                "untriggered": ",".join(untriggered),
             },
         )
-    lines.append(
-        "Every declared generated surface's committed files "
-        "match their settled render. Nothing was written to "
-        "the judged tree; the scratch worktrees were removed."
-    )
+    if changed is not None:
+        lines.append(
+            "Every generated surface this change touches has "
+            "its committed files matching its settled render; "
+            "the surfaces it does not touch stand named above "
+            "as not triggered, unverified by this read by "
+            "rule. Nothing was written to the judged tree; "
+            "the scratch worktrees were removed."
+        )
+    else:
+        lines.append(
+            "Every declared generated surface's committed files "
+            "match their settled render. Nothing was written to "
+            "the judged tree; the scratch worktrees were removed."
+        )
     return Found(
         lines=lines,
         status="PASS",
@@ -1215,6 +1291,7 @@ def verify_generated(root: Path) -> Found:
             "verified": len(verified),
             "surfaces": ",".join(verified),
             "stale": "",
+            "untriggered": ",".join(untriggered),
         },
     )
 
@@ -1254,6 +1331,45 @@ def hooks(ctx) -> tuple[str, dict]:
     return found.status, dict(found.fields)
 
 
+def _diff_paths(diff: str) -> tuple[list[str], Found | None]:
+    """The change set a ``--diff`` file names: (paths,
+    problem). The file holds ``git diff --name-status``
+    output — the dialect the changelog check consumes,
+    parsed by its parser, so a rename names both its
+    paths. A file that cannot be read, or one that names
+    no path, is a refusal in plain words, never a scoped
+    read over nothing: a scoped verification that judged
+    no surface because its diff was empty would pass in
+    silence (issue #1399)."""
+    try:
+        text = Path(diff).read_text(encoding="utf-8-sig")
+    except OSError as exc:
+        return [], Found(
+            lines=[
+                f"The diff file {diff} could not be read "
+                f"({exc}), so no change set stands for the "
+                "scoped read to judge against. Nothing was "
+                "verified."
+            ],
+            status="FAIL",
+            fields={"error": "diff-unreadable", "diff": diff},
+        )
+    paths = sorted({path for _status, path in parse_diff(text)})
+    if not paths:
+        return [], Found(
+            lines=[
+                f"The diff file {diff} names no changed "
+                "path, so a scoped read over it would judge "
+                "nothing and pass in silence. Nothing was "
+                "verified: name the change set the read "
+                "scopes to, or run the unscoped read."
+            ],
+            status="FAIL",
+            fields={"error": "diff-names-nothing", "diff": diff},
+        )
+    return paths, None
+
+
 def verify(ctx) -> tuple[str, dict]:
     """Handler for ``gameright setup verify``."""
     root = _root(ctx)
@@ -1266,7 +1382,14 @@ def verify(ctx) -> tuple[str, dict]:
     if down is not None:
         ctx.out.extend(down.lines)
         return down.status, dict(down.fields)
-    found = verify_generated(root)
+    changed: list[str] | None = None
+    diff = getattr(ctx.args, "diff", None) or None
+    if diff is not None:
+        changed, problem = _diff_paths(diff)
+        if problem is not None:
+            ctx.out.extend(problem.lines)
+            return problem.status, dict(problem.fields)
+    found = verify_generated(root, changed)
     ctx.out.extend(found.lines)
     return found.status, dict(found.fields)
 
