@@ -97,6 +97,12 @@ files:
     kind: check
     role: "GR #1334's build checked against the simulated runs' 16 preserve items: 8 carried as specified, one cured in the build, the rest carried with named narrowings or standing elsewhere by name; the three disagreements each have their side taken."
     source: "GameRight desk record: gameright-chat/1334-runs-check-2026-12-19.md"
+  - file: 13-grok-bot-outside-review.md
+    id: grok-bot-outside-review
+    date: "2026-12-19"
+    kind: outside-review
+    role: "Grok Bot's independent outside review of the 12-file packet: plain-English summary, root-cause check, 7 open gaps (including PR #1379's own CI failure, the pc-offload split, the misdescribed coverage checklist, two missing Author rulings, and the unlanded comment-spam fixes), and prioritized recommendations."
+    source: "Grok Bot outside review, 2026-12-19 (commissioned by the Author)"
 pending:
   - item: "GR #1334 landing record"
     would_be_file: "12-gr1334-landing-record.md"
