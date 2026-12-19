@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.8 · registry: 197 commands · sha256: f0c0dd901caf745e160af0dcce0a2f66b8c5b6c3aab4df312d7db0c295deb5b9
+Producer: gameright 0.3.9 · registry: 197 commands · sha256: f0c0dd901caf745e160af0dcce0a2f66b8c5b6c3aab4df312d7db0c295deb5b9
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
