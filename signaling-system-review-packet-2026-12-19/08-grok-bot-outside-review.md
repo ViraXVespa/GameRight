@@ -230,7 +230,37 @@ observed movement.
    Grok's ingress stamped, and that its GitHub movement shows through
    point 2. Neither point has been exercised by Grok yet.
 
-## 6. Limits of this review
+## 6. Making Grok Bot reporting near-compulsory
+
+Even without runtime lifecycle hooks, reporting for real work can be made
+essentially compulsory (roughly 95%+) by combining three levers, while
+staying honest about the one ceiling that remains:
+
+- **GameRight MCP (strongest lever for tool calls):** Every GameRight MCP
+  tool call Grok Bot makes can publish a signal server-side as a side
+  effect, with zero extra step for the agent. Mutating or slice-scoped
+  MCP calls can require a task or slice ID so work flowing through the
+  MCP cannot happen silently.
+- **Local scripts and git hooks on Grok Bot's computer (strongest lever
+  for CLI and git work):** Repo-tracked git hooks (`post-commit`,
+  `pre-push`, configured via `core.hooksPath`) and `gameright` CLI
+  entry/exit wrappers (`slice start`, `slice finish`, etc.) can
+  auto-publish whenever Grok Bot commits, pushes, or runs GameRight
+  tools. A lightweight local script can also emit a heartbeat while a
+  slice is active; keeping those hooks and scripts in the repo or in
+  durable workspace storage avoids losing them when the box is refreshed.
+- **Protocol tweaks and house-side stall timers:** Fold publishing into
+  the existing start/finish commands instead of making it a separate
+  command to remember, and pair it with a house-side stall timer so any
+  started item that goes quiet past its window is flagged automatically.
+- **The honest ceiling (no agent runtime hooks):** Grok Bot does not have
+  Muse-style lifecycle hooks (`PreToolUse`, `PostToolUse`, `Stop`), so
+  this still cannot automatically catch a turn that never touches the
+  GameRight MCP, CLI, or git, nor an abrupt mid-turn crash or weekly
+  usage cutoff. Those two cases still rely on the stall timer and GitHub
+  intake.
+
+## 7. Limits of this review
 
 - Nothing was published, so the write path was not exercised by Grok
   Bot. The read path was.
