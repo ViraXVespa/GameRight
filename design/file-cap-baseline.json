@@ -7012,6 +7012,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/src/gameright/signal/assigner.py",
+    "bytes": 19377,
+    "raises": [
+      {
+        "from": null,
+        "to": 19377,
+        "reason": "the shadow assigner's module joins the signal package (assigner.py) and the signal component grows by it",
+        "issue": "#1187"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/boardstate.py",
     "bytes": 32648,
     "raises": [
@@ -8537,7 +8549,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1076819,
+    "bytes": 1106082,
     "raises": [
       {
         "from": null,
@@ -8742,6 +8754,12 @@
         "to": 1076819,
         "reason": "GR #1346: the health form \u2014 the incremental chain frontier in the three journal stores, the endpoint's health route and serving pump in publish.py, the frontier specimens, and the two standing endpoint tests re-shaped to the health contract the issue settles",
         "issue": "#1346"
+      },
+      {
+        "from": 1076819,
+        "to": 1106082,
+        "reason": "the shadow assigner's module joins the signal package (assigner.py) and the signal component grows by it",
+        "issue": "#1187"
       }
     ]
   }
