@@ -6,7 +6,11 @@ One small HTTP service, standard library only:
   the caller's per-agent bearer token; the authenticated agent
   becomes the event's ``ingress`` (a publisher cannot claim another
   agent's name), the server stamps ``observed_at`` from its own
-  clock, and the event is appended to the journal.
+  clock, and the event is appended to the journal. An event
+  naming a worker but no desk (``sub_contact``) is stamped with
+  the authenticated agent's name as its desk: presence is
+  automatic (GR #1323), and a publisher's workers stand on the
+  board without any desk declaration on the publisher's part.
 - ``POST /webhooks/github`` — the observed path's front door.
   Authenticated by the delivery's HMAC-SHA256 signature against the
   deployment's webhook secret; the payload maps through the GitHub
@@ -95,7 +99,12 @@ One small HTTP service, standard library only:
   as 97 computed points at 15-minute spacing, points and
   counts only, no event payload. ``?at=T`` (epoch seconds)
   serves the counts as they stood at one moment — the scrub's
-  exact read. The Users series reads the endpoint's own read
+  exact read. Every state answer carries ``view_scope``: the
+  deployment's opt-in view scoping (GR #1323) — the desk
+  names a viewer may narrow its view to, or null for the
+  standing default, the whole house. The record is served
+  whole either way; the scope is the viewer's to honor, and
+  it never gates what stands present. The Users series reads the endpoint's own read
   samples: every /feed and /state read notes its viewer count
   with its moment, and a series point carries the last sample
   at or before it (the long answer names the first retained
@@ -299,8 +308,19 @@ class ViewerWindow:
                        if now - at < self._window)
 
 
-def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: AdapterConfig | None = None):
+def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: AdapterConfig | None = None,
+                 view_scope: tuple[str, ...] | None = None):
     config = config or AdapterConfig()
+    # The opt-in view scope (GR #1323): the desk names a
+    # viewer may scope its view to, as the deployment
+    # declares them — carried on the state form's answers
+    # as ``view_scope`` for the viewer to honor. None (the
+    # standing default, and the form when no deployment
+    # declares one) is the whole house: every desk, every
+    # worker. The scope narrows the view only — the record
+    # itself is served whole, never filtered; scoping
+    # hides, it never gates presence.
+    view_scope = tuple(view_scope) if view_scope else None
     viewers = ViewerWindow()
     refusals = RefusalLatch()
     # The append signal (GR #1223): every append this endpoint
@@ -633,6 +653,16 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 data.setdefault("source_hash", "")
                 data["ingress"] = agent
                 data["observed_at"] = time.time()
+                # Presence is automatic (GR #1323): an event
+                # naming a worker but no desk stands under
+                # its publisher's own name — the token's
+                # agent identity is the emission's desk name
+                # until a deployment names it otherwise. A
+                # publisher never has to declare a desk for
+                # its workers to stand on the board, and an
+                # event carrying a desk keeps its own.
+                if data.get("worker") and not data.get("sub_contact"):
+                    data["sub_contact"] = agent
                 try:
                     event = Event.from_dict(data)
                 except Exception as exc:  # a malformed event is refused, never half-appended
@@ -1046,6 +1076,8 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     urllib.parse.urlparse(self.path).query)
                 payload = self._state(query, served_at)
                 payload["viewers"] = watching
+                payload["view_scope"] = (
+                    list(view_scope) if view_scope else None)
                 self._send(200, payload, cors_origin=FEED_ORIGIN)
                 return
             if self.path == "/feed" or self.path.startswith("/feed?"):
@@ -1148,10 +1180,13 @@ def _initial_pump(journal, stop: threading.Event) -> None:
 
 
 def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, port: int,
-          config: AdapterConfig | None = None) -> None:
+          config: AdapterConfig | None = None,
+          view_scope: tuple[str, ...] | None = None) -> None:
     journal = open_journal(journal_path)
     tokens = TokenStore(tokens_path)
-    server = ThreadingHTTPServer((host, port), make_handler(journal, tokens, webhook_secret, config))
+    server = ThreadingHTTPServer(
+        (host, port),
+        make_handler(journal, tokens, webhook_secret, config, view_scope))
     stop = threading.Event()
     pump = threading.Thread(
         target=_verification_pump, args=(journal, stop),

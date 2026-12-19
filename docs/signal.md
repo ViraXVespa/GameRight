@@ -42,6 +42,30 @@ sit:
   configuration — so it serves the desks a deployment's own
   host dispatches, and no one else.
 
+## Presence is automatic
+
+A desk stands on the board by being in the chain — there is
+no enrolment or provisioning step for it to miss. Each door
+into the journal guarantees a desk name for the worker
+activity it carries: the endpoint stamps a worker event
+that names no desk with its publisher's own agent name;
+the runtime's observed path reads a worker's desk from its
+lineage root, where a deployment's declared map names it
+where it speaks and the lineage's own presence key — its
+root's agent id — stands where the map is silent. A desk
+the fold has never seen draws under its own name with a
+spare shade: presence first, naming as a convenience over
+it.
+
+What configuration may do is the reverse direction. A
+deployment may declare a **view scope** (`view_scope` in
+its configuration): the desk names a viewer may narrow
+its view to. The state form's answers carry the scope for
+the viewer to honor; undeclared, the view is the whole
+house — every desk, every worker, at all times. Scoping
+hides; it never gates presence, and the record itself is
+served whole either way.
+
 ## The journal is the record
 
 Every movement lands in an **append-only, hash-chained journal**
