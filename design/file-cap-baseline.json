@@ -13,7 +13,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/changelog.py",
-    "bytes": 104792,
+    "bytes": 118405,
     "raises": [
       {
         "from": 43454,
@@ -92,6 +92,12 @@
         "to": 104792,
         "reason": "The changelog pair (issues #1216 and #1212), landed on the merged tree: the change check reads the tree's entries declaration and idles its entry requirement in a tree standing off, and the release scope names a named release's ship: no leftovers held \u2014 the scope judge's partition, the verdict's held count and names, the handler's notes and result fields; the files stand as composed with the version-naming build (#1192) at the landing merge.",
         "issue": "#1216"
+      },
+      {
+        "from": 104792,
+        "to": 118405,
+        "reason": "The reserved-version guard in changelog.py and its specimens in test_changelog.py (issue #1327)",
+        "issue": "#1327"
       }
     ]
   },
@@ -3047,7 +3053,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_changelog.py",
-    "bytes": 108465,
+    "bytes": 115490,
     "raises": [
       {
         "from": 61772,
@@ -3096,6 +3102,12 @@
         "to": 108465,
         "reason": "The changelog pair (issues #1216 and #1212), landed on the merged tree: the change check reads the tree's entries declaration and idles its entry requirement in a tree standing off, and the release scope names a named release's ship: no leftovers held \u2014 the scope judge's partition, the verdict's held count and names, the handler's notes and result fields; the files stand as composed with the version-naming build (#1192) at the landing merge.",
         "issue": "#1216"
+      },
+      {
+        "from": 108465,
+        "to": 115490,
+        "reason": "The reserved-version guard in changelog.py and its specimens in test_changelog.py (issue #1327)",
+        "issue": "#1327"
       }
     ]
   },
@@ -7739,7 +7751,7 @@
   },
   {
     "component": "core",
-    "bytes": 4941134,
+    "bytes": 4961772,
     "raises": [
       {
         "from": null,
@@ -8136,6 +8148,12 @@
         "to": 5014096,
         "reason": "the roadmap-currency check (roadmapcheck) and its tests join gameright-signal",
         "issue": "#1293"
+      },
+      {
+        "from": 4941134,
+        "to": 4961772,
+        "reason": "The reserved-version guard in changelog.py and its specimens in test_changelog.py (issue #1327)",
+        "issue": "#1327"
       }
     ]
   },
