@@ -38,7 +38,7 @@ def unnamed(number: int, repo: str = R) -> BoardIssue:
     and empty, no bar named on the face."""
     return BoardIssue(
         repo=repo, number=number, title=f"Specimen {number}",
-        labels=("blocked",), body="A specimen face naming no bar.",
+        labels=("blocked",), body="A specimen face naming no bar.\n\n## Acceptance\n\nThe specimen's stated act stands read back.",
         created_at=NOW - 10 * DAY, blocked_by=(),
     )
 
@@ -138,7 +138,7 @@ def umbrella(number: int, repo: str = R, **kw) -> BoardIssue:
     milestone, so it draws no flag of its own."""
     kw.setdefault("title", f"Umbrella {number}")
     kw.setdefault("labels", ("priority:high",))
-    kw.setdefault("body", "The family's umbrella.")
+    kw.setdefault("body", "The family's umbrella.\n\n## Acceptance\n\nThe specimen's stated act stands read back.")
     kw.setdefault("created_at", NOW - 10 * DAY)
     kw.setdefault("blocked_by", ())
     kw.setdefault("parent", ())
@@ -153,7 +153,7 @@ def bare_family(number: int, repo: str = R, **kw) -> BoardIssue:
     standing bare on the milestone axis."""
     kw.setdefault("title", f"Specimen {number}")
     kw.setdefault("labels", ("priority:high",))
-    kw.setdefault("body", "A specimen face, filed under its umbrella.")
+    kw.setdefault("body", "A specimen face, filed under its umbrella.\n\n## Acceptance\n\nThe specimen's stated act stands read back.")
     kw.setdefault("created_at", NOW - 10 * DAY)
     kw.setdefault("blocked_by", ())
     kw.setdefault("parent", (900,))
@@ -278,3 +278,56 @@ class JournalReadBack(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FilingEmission(unittest.TestCase):
+    """The filing kind (issue #1413) fires through the same
+    emission form: a headless filing's flag is a
+    triage.flagged episode like any other, and it reads back
+    from the journal itself."""
+
+    def headless(self, number: int) -> BoardIssue:
+        return BoardIssue(
+            repo=R, number=number, title=f"Specimen {number}",
+            labels=("priority:low",), body="## The ask\n\nNo head stands.",
+            created_at=NOW - 10 * DAY, blocked_by=(),
+        )
+
+    def test_a_headless_filing_fires_the_filing_kind(self):
+        plan = plan_for(self.headless(43))
+        self.assertEqual([f.form for f in plan.flags],
+                         ["filing-no-acceptance"])
+        emission, _state = emit_flags(plan, {}, NOW, DESKS)
+        self.assertEqual(len(emission.events), 1)
+        event = emission.events[0]
+        self.assertEqual(event.type, KIND)
+        self.assertEqual(event.refs["flag"], "filing-no-acceptance")
+        self.assertEqual(emission.fired, [f"{R}#43:filing-no-acceptance"])
+        self.assertEqual(flag_key(plan.flags[0]),
+                         f"{R}#43:filing-no-acceptance")
+
+    def test_a_filing_firing_reads_back_from_the_journal_itself(self):
+        plan = plan_for(self.headless(43))
+        emission, _state = emit_flags(plan, {}, NOW, DESKS)
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = open_journal(str(Path(tmp) / "journal.jsonl"))
+            for event in emission.events:
+                journal.append(event)
+            read = journal.read()
+            journal.close()
+        carried = [ev for _seq, ev in read.events if ev.type == KIND]
+        self.assertEqual(len(carried), 1)
+        self.assertEqual(carried[0].refs["issue"], 43)
+        self.assertEqual(carried[0].refs["flag"], "filing-no-acceptance")
+
+    def test_the_head_standing_closes_the_episode(self):
+        plan = plan_for(self.headless(43))
+        _first, state = emit_flags(plan, {}, NOW, DESKS)
+        cured_issue = self.headless(43)
+        cured_issue.body += ("\n\n## Acceptance\n\n"
+                             "The stated act stands read back.")
+        cleared_run, state = emit_flags(
+            plan_for(cured_issue), state, NOW + 1800.0, DESKS)
+        self.assertEqual(cleared_run.cleared,
+                         [f"{R}#43:filing-no-acceptance"])
+        self.assertEqual(state, {})
