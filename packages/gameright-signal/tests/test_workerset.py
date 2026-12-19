@@ -1,0 +1,214 @@
+"""The standing worker-set check (issue #1285): the
+comparison's three divergence classes, the canonical join,
+the grace, and the emission's episode discipline — proven
+against staged sets, in the triage flags' standing form.
+
+The journal half is proven as the board flags' is: a firing
+appended into a real journal and read back from the journal
+itself.
+"""
+
+from __future__ import annotations
+
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from gameright.signal.flagemit import KIND  # noqa: E402
+from gameright.signal.journal import open_journal  # noqa: E402
+from gameright.signal.router import ORCHESTRATOR  # noqa: E402
+from gameright.signal.sources import WorkerRecord  # noqa: E402
+from gameright.signal.workerset import (  # noqa: E402
+    GRACE_SECONDS, SEAT_DUPLICATED, SEAT_NO_RECORD, STANDING_NO_SEAT,
+    LiveSeat, StandingWorker, canonical_ids, compare, emit_worker_flags,
+    flag_key, live_from_workers, standing_from_record,
+)
+
+NOW = 1_800_000_000.0
+HOUR = 3600.0
+
+FULL = "c793378f-1fd9-4a17-b044-42102efe7b93"
+SHORT = "c793378f"
+OTHER = "24a61c82-29c3-4c7c-b302-2a056596ba5b"
+THIRD = "0b2c22b2-1111-4222-8333-444455556666"
+
+
+def standing(name, desk="GameRight", last=NOW - 2 * HOUR, lifecycles=1):
+    return StandingWorker(name=name, desk=desk, open_item="GameRight#1",
+                          last=last, lifecycles=lifecycles)
+
+
+def live(worker_id, desk="GameRight", started_at=NOW - 2 * HOUR):
+    return LiveSeat(worker_id=worker_id, desk=desk, started_at=started_at)
+
+
+class CanonicalJoin(unittest.TestCase):
+    def test_short_and_full_join_on_the_shortest(self):
+        canon = canonical_ids([FULL, SHORT])
+        self.assertEqual(canon[FULL], SHORT)
+        self.assertEqual(canon[SHORT], SHORT)
+
+    def test_unrelated_ids_stand_apart(self):
+        canon = canonical_ids([FULL, OTHER])
+        self.assertEqual(canon[FULL], FULL)
+        self.assertEqual(canon[OTHER], OTHER)
+
+    def test_a_lone_full_form_is_its_own_canonical(self):
+        self.assertEqual(canonical_ids([FULL])[FULL], FULL)
+
+
+class Comparison(unittest.TestCase):
+    def test_a_converged_set_diverges_nowhere(self):
+        divs = compare([standing(SHORT)], [live(FULL)], NOW)
+        self.assertEqual(divs, [])
+
+    def test_standing_with_no_live_seat_flags(self):
+        divs = compare([standing(SHORT)], [], NOW)
+        self.assertEqual([d.form for d in divs], [STANDING_NO_SEAT])
+        self.assertEqual(divs[0].canonical, SHORT)
+        self.assertEqual(divs[0].desk, "GameRight")
+
+    def test_a_fresh_standing_record_is_within_grace(self):
+        divs = compare([standing(SHORT, last=NOW - 60.0)], [], NOW)
+        self.assertEqual(divs, [])
+
+    def test_a_live_seat_with_no_record_flags(self):
+        divs = compare([], [live(FULL)], NOW)
+        self.assertEqual([d.form for d in divs], [SEAT_NO_RECORD])
+        self.assertEqual(divs[0].canonical, FULL)
+
+    def test_a_just_spawned_seat_is_within_grace(self):
+        divs = compare([], [live(FULL, started_at=NOW - 30.0)], NOW)
+        self.assertEqual(divs, [])
+
+    def test_a_seat_standing_twice_flags_duplicated(self):
+        divs = compare(
+            [standing(SHORT), standing(FULL)], [live(FULL)], NOW)
+        self.assertEqual([d.form for d in divs], [SEAT_DUPLICATED])
+        self.assertEqual(divs[0].canonical, SHORT)
+        self.assertEqual(divs[0].evidence["forms"], [SHORT, FULL])
+
+    def test_a_duplicated_unlived_seat_flags_both_classes(self):
+        divs = compare([standing(SHORT), standing(FULL)], [], NOW)
+        self.assertEqual({d.form for d in divs},
+                         {SEAT_DUPLICATED, STANDING_NO_SEAT})
+
+    def test_grace_is_the_stated_constant(self):
+        self.assertEqual(GRACE_SECONDS, 600.0)
+        divs = compare([standing(SHORT, last=NOW - GRACE_SECONDS - 1.0)],
+                       [], NOW)
+        self.assertEqual([d.form for d in divs], [STANDING_NO_SEAT])
+
+
+class RecordAdapters(unittest.TestCase):
+    def test_standing_from_record_takes_seat_form_only(self):
+        record = {"workers": {
+            "GameRight|" + SHORT: {
+                "name": SHORT, "desk": "GameRight", "open": True,
+                "openItem": "GameRight#1", "last": NOW - HOUR,
+                "lifecycles": {"GameRight#1": {"last": "worker started"}},
+            },
+            "DepthDriver HQ|gpu-feeder": {
+                "name": "gpu-feeder", "desk": "DepthDriver HQ",
+                "open": True, "openItem": "job:1", "last": NOW - HOUR,
+                "lifecycles": {},
+            },
+            "GameRight|" + OTHER: {
+                "name": OTHER, "desk": "GameRight", "open": False,
+                "openItem": None, "last": NOW - HOUR,
+                "lifecycles": {"GameRight#2": {"last": "worker started"}},
+            },
+        }}
+        out = standing_from_record(record)
+        self.assertEqual([w.name for w in out], [SHORT])
+        self.assertEqual(out[0].lifecycles, 1)
+
+    def test_live_from_workers_takes_running_seats(self):
+        records = [
+            WorkerRecord(worker_id=FULL, sub_contact="GameRight",
+                         state="running", started_at=NOW - HOUR,
+                         last_heartbeat=NOW - 60.0),
+            WorkerRecord(worker_id=OTHER, sub_contact="GameRight",
+                         state="finished", started_at=NOW - HOUR,
+                         last_heartbeat=NOW - 60.0),
+        ]
+        out = live_from_workers(records, NOW)
+        self.assertEqual([s.worker_id for s in out], [FULL])
+
+    def test_live_from_workers_drops_the_heartbeat_missed(self):
+        # A running record whose heartbeat stands older than
+        # its declared interval is dead by the runtime
+        # adapter's derivation — a seat whose parent died
+        # with it leaves exactly this shape, and it is no
+        # live seat.
+        records = [
+            WorkerRecord(worker_id=FULL, sub_contact="GameRight",
+                         state="running", started_at=NOW - 30 * HOUR,
+                         last_heartbeat=NOW - 30 * HOUR),
+            WorkerRecord(worker_id=OTHER, sub_contact="GameRight",
+                         state="running", started_at=NOW - HOUR,
+                         last_heartbeat=NOW - 30.0),
+        ]
+        out = live_from_workers(records, NOW)
+        self.assertEqual([s.worker_id for s in out], [OTHER])
+
+
+class Emission(unittest.TestCase):
+    def divergence(self):
+        return compare([standing(SHORT)], [], NOW)[0]
+
+    def test_first_sight_fires_in_the_triage_flag_form(self):
+        div = self.divergence()
+        emission, _state = emit_worker_flags([div], {}, NOW)
+        self.assertEqual(len(emission.events), 1)
+        event = emission.events[0]
+        self.assertEqual(event.type, KIND)
+        self.assertEqual(event.type, "triage.flagged")
+        self.assertEqual(event.provenance, "derived")
+        self.assertEqual(event.ingress, "reconciler")
+        self.assertEqual(event.sub_contact, "GameRight")
+        self.assertEqual(event.refs["worker"], SHORT)
+        self.assertEqual(event.refs["flag"], STANDING_NO_SEAT)
+        self.assertEqual(event.refs["class"], STANDING_NO_SEAT)
+        self.assertEqual(event.refs["desk"], "GameRight")
+        self.assertTrue(event.source_key.startswith(
+            f"triage-flag:worker:{SHORT}:{STANDING_NO_SEAT}:"))
+        receivers = [s.receiver for s in emission.signals]
+        self.assertEqual(receivers, ["GameRight", ORCHESTRATOR])
+        self.assertTrue(all(s.kind == KIND for s in emission.signals))
+        self.assertEqual(emission.fired, [flag_key(div)])
+
+    def test_a_standing_episode_latches_then_clears(self):
+        div = self.divergence()
+        _e1, state = emit_worker_flags([div], {}, NOW)
+        emission, state = emit_worker_flags([div], state, NOW + 1800.0)
+        self.assertEqual(emission.events, [])
+        self.assertEqual(emission.latched, [flag_key(div)])
+        emission, state = emit_worker_flags([], state, NOW + 3600.0)
+        self.assertEqual(emission.cleared, [flag_key(div)])
+        self.assertEqual(state, {})
+        # A recurrence is a new episode and fires again.
+        emission, _state = emit_worker_flags([div], state, NOW + 5400.0)
+        self.assertEqual(emission.fired, [flag_key(div)])
+
+    def test_the_firing_reads_back_from_a_real_journal(self):
+        div = self.divergence()
+        emission, _state = emit_worker_flags([div], {}, NOW)
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = open_journal(str(Path(tmp) / "journal.db"))
+            for event in emission.events:
+                journal.append(event)
+            tail = journal.tail(10).events
+            self.assertEqual(len(tail), 1)
+            _seq, read = tail[0]
+            self.assertEqual(read.type, "triage.flagged")
+            self.assertEqual(read.source_key,
+                             emission.events[0].source_key)
+            self.assertEqual(read.refs["flag"], STANDING_NO_SEAT)
+
+
+if __name__ == "__main__":
+    unittest.main()

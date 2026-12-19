@@ -68,6 +68,7 @@ distributions are published on PyPI.
 | `gameright-signal` | generic | The excludable movement-signaling module: an append-only journal of movement events over the systems of record, the router that turns movement into signals, and the reconciler that checks the journal against the sources | [docs/signal.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md) |
 | `gameright-godot` | Godot | The Godot halves of look and prove, the runtime gates, the lint writers, the ship group (release exports: Pages and itch.io targets), and the godot-qa kit, folded in | [docs/godot.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md) |
 | `gameright-godot-shot` | Godot | Screenshots and image evidence through the shot protocol | [docs/godot-shot.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md) |
+| `gameright-signal` | generic | The excludable signaling module: an append-only journal of movement over the systems of record, the router that turns movement into signals, and the reconciler that checks the journal against the sources — adopt it per repo or leave it out entire; `gameright-core` never imports it | [docs/signal.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md) |
 | `gameright` (metapackage) | — | Installs every toolset at the unified version; a pure metapackage — pins only, no code of its own | — |
 
 Installing only gameright-core gives a working CLI carrying core's

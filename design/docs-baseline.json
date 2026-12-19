@@ -79,7 +79,7 @@
   },
  {
     "path": "README.md",
-    "bytes": 16382,
+    "bytes": 16786,
     "raises": [
       {
         "from": 13434,
@@ -164,6 +164,12 @@
         "to": 16382,
         "reason": "the #1213 landing closed its roadmap items; the roadmap re-render on the composed tree grows README.md's rendered block by one byte (102 -> 104 of 134 done at the landing, 105 with #1231's closing) \u2014 the growth is the landing's own, recorded at its landing cure",
         "issue": "#1213"
+      },
+      {
+        "from": 16382,
+        "to": 16786,
+        "reason": "README gains the gameright-signal toolsets row (GR #1317), restoring the row the #1022 landing recorded and a later re-cut lost; the assembly paragraph stands on the wiki Home \u2014 the README's boot budget (17,000, 618 of headroom) does not carry its 820 bytes alongside the row, and the budget is not raised to fit copy",
+        "issue": "#1317"
       }
     ]
   },
@@ -1613,7 +1619,7 @@
   },
  {
     "component": "doors",
-    "bytes": 71697,
+    "bytes": 72101,
     "raises": [
       {
         "from": null,
@@ -1644,6 +1650,12 @@
         "to": 71762,
         "reason": "the #1213 landing closed its roadmap items; the roadmap re-render on the composed tree grows README.md's rendered block by one byte (102 -> 104 of 134 done at the landing, 105 with #1231's closing) \u2014 the growth is the landing's own, recorded at its landing cure",
         "issue": "#1213"
+      },
+      {
+        "from": 71697,
+        "to": 72101,
+        "reason": "README gains the gameright-signal toolsets row (GR #1317), restoring the row the #1022 landing recorded and a later re-cut lost; the assembly paragraph stands on the wiki Home \u2014 the README's boot budget (17,000, 618 of headroom) does not carry its 820 bytes alongside the row, and the budget is not raised to fit copy",
+        "issue": "#1317"
       }
     ]
   },

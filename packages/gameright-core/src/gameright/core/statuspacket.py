@@ -1993,57 +1993,56 @@ def _derivation_words(derivation: dict) -> str:
     ) + reuse
 
 
-def roadmap_summary(
-    text: str,
-    today: date,
-    issue_states: dict[int, str] | None = None,
-    stamp: dict | None = None,
-    head: dict | None = None,
+def _roadmap_group_field(
+    lines: list[str], i: int, content: str, cur_group: dict | None
+) -> tuple[int, str]:
+    key, sep, value = content.partition(":")
+    key = key.strip()
+    if not sep or key not in _ROADMAP_GROUP_KEYS:
+        return i + 1, (
+            f"line {i + 1}: a group field is one of "
+            f"{', '.join(sorted(_ROADMAP_GROUP_KEYS))}, not {content!r}"
+        )
+    text, nxt, problem = _summary_value(lines, i, value, 4)
+    if problem:
+        return nxt, problem
+    if key == "stretch" and cur_group is not None:
+        cur_group["stretch"] = text
+    return nxt, ""
+
+
+def _roadmap_item_field(
+    lines: list[str], i: int, content: str, cur_item: dict | None
+) -> tuple[int, str]:
+    key, sep, value = content.partition(":")
+    key = key.strip()
+    if not sep or key not in _ROADMAP_ITEM_KEYS:
+        return i + 1, (
+            f"line {i + 1}: an item field is one of "
+            f"{', '.join(sorted(_ROADMAP_ITEM_KEYS))}, not {content!r}"
+        )
+    text, nxt, problem = _summary_value(lines, i, value, 4)
+    if problem:
+        return nxt, problem
+    if key in (
+        "id", "title", "status", "milestone", "pillar",
+        "stretch", "issue", "manual", "want", "ahead",
+    ) and cur_item is not None:
+        cur_item[key] = text
+    return nxt, ""
+
+
+def _parse_roadmap_subset(
+    lines: list[str],
 ) -> tuple[dict | None, str]:
-    """(section, problem) for one roadmap source's text.
-
-    The counting mirrors the roadmap model: an item's group is its
-    ``pillar:`` in pillar mode, its ``milestone:`` otherwise; an
-    item is stretch when it or its group is marked; the counted
-    total is the plan (assigned, non-stretch), with stretch joining
-    once every plan item is done (the stretch phase); pen items
-    never count.
-
-    The states counted are DERIVED, like the model's (#260,
-    #264): an item citing issues takes its state from
-    ``issue_states`` — the run's own live read of the repo's
-    issues, {number: state} — a ``manual:`` item keeps its
-    declared (stored) state, and an item citing nothing has
-    nothing to derive. A cited item carrying ``ahead:`` stated
-    evidence whose stored status stands ahead of the board's
-    derivation keeps its stored status (#757) and is named in
-    the derivation entry's ``ahead`` list rather than
-    ``changed``; a stored ``done`` is never honored over an
-    open cited issue. The section then carries a ``derivation``
-    entry: ``{"state": "live", "changed": [...]}`` naming the
-    items whose derived state differs from the stored fallback,
-    or ``{"state": "source-state", "reason": ...}`` when the
-    derivation could not run — no board read stands behind the
-    summary (``issue_states`` is None, the checkout transport),
-    or a cited issue is missing from the read (a partial read is
-    no read: the whole derivation degrades, never half of it).
-    A roadmap citing no issues carries no ``derivation`` entry —
-    there is nothing to derive and nothing to confess, exactly
-    as the doc surfaces print no derivation line for one.
-
-    A caller standing on a stored run stamp (issue #875) passes
-    it as ``stamp`` with the source identity it read the text
-    at as ``head``: when the stamp's head and its citation
-    fingerprint — each cited number's state in the board read,
-    or *uncovered* — both match this run's, the stamped per-item
-    outcomes and derivation entry are applied and the entry
-    names the reuse (``reused_stamp``), instead of the
-    derivation running again over identical inputs. Either way,
-    when ``head`` is given the section carries a ``stamp``
-    entry — the head, the fingerprint, the per-item outcomes,
-    and whether they were reused — for the caller to persist
-    as the repo's new stamp."""
-    lines = text.split("\n")
+    """(parsed, problem): the summary reader's subset scan of a
+    roadmap source, shared by every consumer of the mirror — the
+    summary's counting (``roadmap_summary``) and the per-item
+    derivation read (``roadmap_item_states``) walk the same
+    parse, so the two can never disagree about what the source
+    says. ``parsed`` carries the mode, the dates, the groups and
+    the items, each item a dict over the mirror's field set with
+    ``status`` defaulted to ``planned``."""
     mode_value = ""
     start_s = ""
     deadline_s = ""
@@ -2052,39 +2051,6 @@ def roadmap_summary(
     section: str | None = None
     cur_group: dict | None = None
     cur_item: dict | None = None
-
-    def group_field(i: int, content: str) -> tuple[int, str]:
-        key, sep, value = content.partition(":")
-        key = key.strip()
-        if not sep or key not in _ROADMAP_GROUP_KEYS:
-            return i + 1, (
-                f"line {i + 1}: a group field is one of "
-                f"{', '.join(sorted(_ROADMAP_GROUP_KEYS))}, not {content!r}"
-            )
-        text, nxt, problem = _summary_value(lines, i, value, 4)
-        if problem:
-            return nxt, problem
-        if key == "stretch" and cur_group is not None:
-            cur_group["stretch"] = text
-        return nxt, ""
-
-    def item_field(i: int, content: str) -> tuple[int, str]:
-        key, sep, value = content.partition(":")
-        key = key.strip()
-        if not sep or key not in _ROADMAP_ITEM_KEYS:
-            return i + 1, (
-                f"line {i + 1}: an item field is one of "
-                f"{', '.join(sorted(_ROADMAP_ITEM_KEYS))}, not {content!r}"
-            )
-        text, nxt, problem = _summary_value(lines, i, value, 4)
-        if problem:
-            return nxt, problem
-        if key in (
-            "id", "title", "status", "milestone", "pillar",
-            "stretch", "issue", "manual", "want", "ahead",
-        ) and cur_item is not None:
-            cur_item[key] = text
-        return nxt, ""
 
     i = 0
     while i < len(lines):
@@ -2140,7 +2106,7 @@ def roadmap_summary(
                     i += 1
                 continue
             if indent == 4 and cur_group is not None:
-                nxt, problem = group_field(i, stripped)
+                nxt, problem = _roadmap_group_field(lines, i, stripped, cur_group)
                 if problem:
                     return None, problem
                 i = nxt
@@ -2156,7 +2122,7 @@ def roadmap_summary(
                 items.append(cur_item)
                 rest = stripped[1:].strip()
                 if rest:
-                    nxt, problem = item_field(i, rest)
+                    nxt, problem = _roadmap_item_field(lines, i, rest, cur_item)
                     if problem:
                         return None, problem
                     i = nxt
@@ -2164,7 +2130,7 @@ def roadmap_summary(
                     i += 1
                 continue
             if indent == 4 and cur_item is not None:
-                nxt, problem = item_field(i, stripped)
+                nxt, problem = _roadmap_item_field(lines, i, stripped, cur_item)
                 if problem:
                     return None, problem
                 i = nxt
@@ -2180,6 +2146,157 @@ def roadmap_summary(
                 date.fromisoformat(value)
             except ValueError:
                 return None, f"`{label}:` is {value!r}; not a real calendar date"
+
+    return {
+        "mode": mode_value, "start": start_s, "deadline": deadline_s,
+        "groups": groups, "items": items,
+    }, ""
+
+
+def roadmap_item_states(
+    text: str,
+    issue_states: dict[int, str] | None = None,
+) -> tuple[dict | None, str]:
+    """(read, problem): the per-item derivation read over one
+    roadmap source — the cured reader's derivation (#260, #757,
+    #1276) stated per item instead of folded into a summary's
+    counts, for a consumer that must name the items themselves
+    (the roadmap-currency check, issue #1293).
+
+    The read mirrors ``roadmap_summary``'s derivation exactly —
+    the same parse (``_parse_roadmap_subset``), the same citation
+    collection (``_citations``), the same board rule
+    (``_derived_status``) and the same ahead discipline
+    (``_stands_ahead``) — so a divergence this read names is the
+    divergence the packet's own derivation would name, never a
+    second opinion. Each item's record carries its ``id``,
+    ``title`` and group, its ``stored`` status, the board's
+    derived status as ``board`` (None when the item cites
+    nothing — there is nothing to derive), whether it stands
+    ahead on its ``ahead:`` stated evidence, the state the
+    surfaces carry as ``carried`` (the stored status for an
+    ahead item, the board's derivation otherwise), and its
+    ``citations``.
+
+    The derivation degrades whole, as the summary's does: when
+    no board read stands behind the read (``issue_states`` is
+    None) or the read cannot cover a cited issue, the read
+    stands ``live: False`` with the reason named and no item
+    carries a derived state — a partial read is no read. A
+    roadmap citing no issues is live by construction."""
+    parsed, problem = _parse_roadmap_subset(text.split("\n"))
+    if problem:
+        return None, problem
+    items = parsed["items"]
+    mode = "pillars" if parsed["mode"] == "pillars" else "milestones"
+    group_key = "pillar" if mode == "pillars" else "milestone"
+    cited = [(it, _citations(it)) for it in items]
+    cited = [(it, nums) for it, nums in cited if nums]
+
+    live = True
+    reason = ""
+    if cited and issue_states is None:
+        live = False
+        reason = (
+            "no board read stands behind the read — the item "
+            "states are the source's stored statuses, underived"
+        )
+    elif cited:
+        missing = [
+            (it, [n for n in nums if n not in issue_states])
+            for it, nums in cited
+        ]
+        missing = [(it, nums) for it, nums in missing if nums]
+        if missing:
+            names = ", ".join(
+                f"item {it['id']} (issue "
+                f"{', '.join(str(n) for n in nums)})"
+                for it, nums in missing
+            )
+            live = False
+            reason = (
+                f"the issue(s) cited by {names} could not be "
+                "read in the board read — a partial read is "
+                "no read"
+            )
+
+    records: list[dict] = []
+    cited_by_item = {id(it): nums for it, nums in cited}
+    for it in items:
+        nums = cited_by_item.get(id(it), [])
+        board = None
+        ahead = False
+        if live and nums:
+            board = _derived_status([issue_states[n] for n in nums])
+            ahead = _stands_ahead(it, board)
+        carried = it["status"] if (board is None or ahead) else board
+        records.append({
+            "id": it["id"], "title": it["title"],
+            "group": it[group_key], "stored": it["status"],
+            "board": board, "ahead": ahead, "carried": carried,
+            "citations": nums,
+        })
+    return {"live": live, "reason": reason, "items": records}, ""
+
+
+def roadmap_summary(
+    text: str,
+    today: date,
+    issue_states: dict[int, str] | None = None,
+    stamp: dict | None = None,
+    head: dict | None = None,
+) -> tuple[dict | None, str]:
+    """(section, problem) for one roadmap source's text.
+
+    The counting mirrors the roadmap model: an item's group is its
+    ``pillar:`` in pillar mode, its ``milestone:`` otherwise; an
+    item is stretch when it or its group is marked; the counted
+    total is the plan (assigned, non-stretch), with stretch joining
+    once every plan item is done (the stretch phase); pen items
+    never count.
+
+    The states counted are DERIVED, like the model's (#260,
+    #264): an item citing issues takes its state from
+    ``issue_states`` — the run's own live read of the repo's
+    issues, {number: state} — a ``manual:`` item keeps its
+    declared (stored) state, and an item citing nothing has
+    nothing to derive. A cited item carrying ``ahead:`` stated
+    evidence whose stored status stands ahead of the board's
+    derivation keeps its stored status (#757) and is named in
+    the derivation entry's ``ahead`` list rather than
+    ``changed``; a stored ``done`` is never honored over an
+    open cited issue. The section then carries a ``derivation``
+    entry: ``{"state": "live", "changed": [...]}`` naming the
+    items whose derived state differs from the stored fallback,
+    or ``{"state": "source-state", "reason": ...}`` when the
+    derivation could not run — no board read stands behind the
+    summary (``issue_states`` is None, the checkout transport),
+    or a cited issue is missing from the read (a partial read is
+    no read: the whole derivation degrades, never half of it).
+    A roadmap citing no issues carries no ``derivation`` entry —
+    there is nothing to derive and nothing to confess, exactly
+    as the doc surfaces print no derivation line for one.
+
+    A caller standing on a stored run stamp (issue #875) passes
+    it as ``stamp`` with the source identity it read the text
+    at as ``head``: when the stamp's head and its citation
+    fingerprint — each cited number's state in the board read,
+    or *uncovered* — both match this run's, the stamped per-item
+    outcomes and derivation entry are applied and the entry
+    names the reuse (``reused_stamp``), instead of the
+    derivation running again over identical inputs. Either way,
+    when ``head`` is given the section carries a ``stamp``
+    entry — the head, the fingerprint, the per-item outcomes,
+    and whether they were reused — for the caller to persist
+    as the repo's new stamp."""
+    parsed, problem = _parse_roadmap_subset(text.split("\n"))
+    if problem:
+        return None, problem
+    mode_value = parsed["mode"]
+    start_s = parsed["start"]
+    deadline_s = parsed["deadline"]
+    groups = parsed["groups"]
+    items = parsed["items"]
 
     # Derivation, before any counting: cited items take their
     # state from the board read; the rest keep the stored state
