@@ -1031,7 +1031,7 @@
  },
  {
   "path": "docs/signal.md",
-  "bytes": 55759,
+  "bytes": 56358,
   "raises": [
    {
     "from": null,
@@ -1176,6 +1176,12 @@
     "to": 55759,
     "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's own banked baseline after the PR #1395 merge",
     "issue": "#1389"
+   },
+   {
+    "from": 55759,
+    "to": 56358,
+    "reason": "docs-size",
+    "issue": "#1400"
    }
   ]
  },
@@ -1751,7 +1757,7 @@
  },
  {
   "component": "guides",
-  "bytes": 770040,
+  "bytes": 770639,
   "raises": [
    {
     "from": null,
@@ -2208,6 +2214,12 @@
     "to": 770040,
     "reason": "docs-size",
     "issue": "#1388"
+   },
+   {
+    "from": 770040,
+    "to": 770639,
+    "reason": "docs-size",
+    "issue": "#1400"
    }
   ]
  },
