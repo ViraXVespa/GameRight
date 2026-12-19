@@ -1265,7 +1265,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 139668,
+    "bytes": 142016,
     "raises": [
       {
         "from": 63392,
@@ -1458,6 +1458,12 @@
         "to": 139771,
         "reason": "issue #1049: the dated-entry append stated in docs/status.md, composed on the tree merged with gate-check",
         "issue": "#1049"
+      },
+      {
+        "from": 139668,
+        "to": 142016,
+        "reason": "the status packet's door axis account in the status manual (issue #1228)",
+        "issue": "#1228"
       }
     ]
   },
@@ -1571,7 +1577,7 @@
   },
  {
     "component": "guides",
-    "bytes": 736464,
+    "bytes": 738812,
     "raises": [
       {
         "from": null,
@@ -1950,6 +1956,12 @@
         "to": 736464,
         "reason": "Issue #1227 (plan step 7): the prove manual's verdict passage now states the whole door.job address and the selection by address",
         "issue": "#1227"
+      },
+      {
+        "from": 736464,
+        "to": 738812,
+        "reason": "the status packet's door axis account in the status manual (issue #1228)",
+        "issue": "#1228"
       }
     ]
   },
