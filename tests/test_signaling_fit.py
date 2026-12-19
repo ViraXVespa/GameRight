@@ -103,16 +103,18 @@ and asserting the rendered facts:
   in the sequence's order, the composition (door, then
   phase) deciding that order; and the fit holds at the
   widest cluster;
-- livestream mode stands off by default and no control
-  on the page can turn it on (her finding #1168); set by
-  her route alone — the page opened with the `livestream`
-  query parameter — a direction recorded before that
-  load is never retro-shown, and a direction recorded
-  after it travels to its recipient in the scene in its
-  own mark, its meta naming the Author as its source —
-  directions are never collected into a list — and the
-  fit still holds with the mode on (issue #1082, as
-  re-routed by #1168 and re-founded by #1207);
+- livestream mode stands off by default; set by a local
+  toggle alone — the switch in the settings surface, its
+  state held in the browser's own storage (#1400; the
+  public switch was her finding #1168, and the query
+  parameter its cure set enables nothing) — a direction
+  recorded before the mode was set in the viewing is
+  never retro-shown, and a direction recorded after it
+  travels to its recipient in the scene in its own mark,
+  its meta naming the Author as its source — directions
+  are never collected into a list — and the fit still
+  holds with the mode on (issue #1082, as re-founded by
+  #1207 and re-gated by #1400);
 - the derived phase reads the worker's own movement: a
   silent worker with its own movements past its start
   stands implement, one that has only started stands
@@ -436,7 +438,7 @@ def directed_feed() -> dict:
     desk at this very work two minutes ago — recorded
     before any viewing, while the mode stands off, so it
     stands nowhere on the page, and setting the mode by
-    her route (#1168) does not retro-show it."""
+    the local toggle (#1400) does not retro-show it."""
     now = int(time.time())
     events = [
         _worker("GameRight", "w-standing", "GameRight#1082",
@@ -2124,7 +2126,7 @@ class SignalingFitTests(unittest.TestCase):
         finally:
             page.close()
 
-    def test_livestream_mode_is_set_by_her_route_alone(self):
+    def test_livestream_mode_is_set_by_the_local_toggle_alone(self):
         holder = {"feed": directed_feed()}
 
         def traveller_facts(page) -> dict:
@@ -2136,17 +2138,42 @@ class SignalingFitTests(unittest.TestCase):
                 directions: items.filter(t =>
                   t.classList.contains('direction')).length,
                 hasToggle: !!document.getElementById('livetoggle'),
+                hasSwitch: !!document.getElementById('liveswitch'),
                 hasMoves: !!document.getElementById('moves'),
+                stored: window.localStorage.getItem(
+                  'signal-livestream'),
                 liveOn
               };
             }""")
 
-        # A visitor's page: no livestream control stands
-        # anywhere on it (her finding, #1168), the mode
-        # stands off, no list stands to carry a direction
-        # in (§6.3, #1207), and the direction the journal
-        # already carries stands nowhere.
-        page = self._open(holder)
+        # A visitor's page: no livestream switch stands in
+        # the page's standing chrome (her finding, #1168 —
+        # the old dock switch's id stands nowhere), the one
+        # toggle stands in the settings surface, the mode
+        # stands off with cold storage, no list stands to
+        # carry a direction in (§6.3, #1207), and the
+        # direction the journal already carries stands
+        # nowhere.
+        page = self._open(holder, url="http://signaling.test/")
+        try:
+            facts = traveller_facts(page)
+            self.assertFalse(facts["hasToggle"])
+            self.assertTrue(facts["hasSwitch"])
+            self.assertFalse(facts["hasMoves"])
+            self.assertIsNone(facts["stored"])
+            self.assertFalse(facts["liveOn"])
+            self.assertEqual(facts["directions"], 0)
+            self.assertFalse(
+                any("rename chain" in t for t in facts["texts"]))
+        finally:
+            page.close()
+
+        # The parameter enables nothing (#1400): the page
+        # opened with `livestream` on its URL and cold
+        # storage stands exactly as a page without it —
+        # mode off, the recorded direction nowhere.
+        page = self._open(
+            holder, url="http://signaling.test/?livestream=1")
         try:
             facts = traveller_facts(page)
             self.assertFalse(facts["hasToggle"])
@@ -2155,32 +2182,29 @@ class SignalingFitTests(unittest.TestCase):
             self.assertEqual(facts["directions"], 0)
             self.assertFalse(
                 any("rename chain" in t for t in facts["texts"]))
-        finally:
-            page.close()
-
-        # Her route: the page opened with the `livestream`
-        # parameter on its URL. The mode stands on from
-        # that load — and the direction recorded before the
-        # load is not retro-shown: the mode is a livestream,
-        # not an archive.
-        page = self._open(
-            holder, url="http://signaling.test/?livestream=1")
-        try:
+            # Her toggle, thrown in this browser alone: the
+            # settings surface's switch. The mode stands on
+            # from the throw, its state held in this
+            # browser's own storage — and the direction
+            # recorded before the throw is not retro-shown:
+            # the mode is a livestream, not an archive.
+            page.click("#settingsbtn")
+            page.check("#liveswitch")
             facts = traveller_facts(page)
-            self.assertFalse(facts["hasToggle"])
-            self.assertFalse(facts["hasMoves"])
             self.assertTrue(facts["liveOn"])
+            self.assertEqual(facts["stored"], "on")
             self.assertEqual(facts["directions"], 0)
             self.assertFalse(
                 any("rename chain" in t for t in facts["texts"]))
-            # A direction recorded after the load travels to
-            # its recipient on the next read: in its own
+            # A direction recorded after the throw travels
+            # to its recipient on the next read: in its own
             # mark, its authored line as its text, its meta
             # naming the Author as its source. (The beat
-            # between the load and the record is the record's
-            # own: the journal stamps whole seconds, the
-            # route stamps its moment finer, and a direction
-            # is live only from the load onward.)
+            # between the throw and the record is the
+            # record's own: the journal stamps whole
+            # seconds, the toggle stamps its moment finer,
+            # and a direction is live only from the throw
+            # onward.)
             page.wait_for_timeout(1200)
             now = int(time.time())
             feed = directed_feed()
@@ -2215,11 +2239,26 @@ class SignalingFitTests(unittest.TestCase):
         finally:
             page.close()
 
+        # A second browser stands unaffected: the toggle's
+        # state is held in the first browser's own storage,
+        # and a fresh browser — cold storage, same URL —
+        # opens with the mode off.
+        page = self._open(holder, url="http://signaling.test/")
+        try:
+            facts = traveller_facts(page)
+            self.assertIsNone(facts["stored"])
+            self.assertFalse(facts["liveOn"])
+            self.assertEqual(facts["directions"], 0)
+        finally:
+            page.close()
+
     def test_a_facepalm_travels_only_under_the_mode(self):
         # The facepalm (#1377) rides the livestream gate on
-        # the direction's own terms: off, it stands nowhere;
-        # on her route, a marker recorded before the load is
-        # not retro-shown, and a fresh one travels to the
+        # the direction's own terms, under the corrected
+        # gate (#1400): off, it stands nowhere; the
+        # `livestream` parameter enables nothing; under the
+        # local toggle, a marker recorded before the throw
+        # is not retro-shown, and a fresh one travels to the
         # desk it landed on as it arrives — in its own
         # colour, its mechanical summary as its text, its
         # meta naming the Author as its source.
@@ -2228,6 +2267,18 @@ class SignalingFitTests(unittest.TestCase):
             feed["events"] = [
                 e for e in feed["events"]
                 if e["type"] != "principal.directed"]
+            now = int(time.time())
+            feed["events"].append({
+                "type": "principal.facepalm",
+                "event_id": "fp-old", "occurred_at": now - 120,
+                "provenance": "observed",
+                "ingress": "orchestrator",
+                "sub_contact": "GameRight",
+                "refs": {"chat": "chat-gr",
+                         "message": "msg-old",
+                         "form": "reaction"},
+                "summary": "The Author 🤦 in GameRight"})
+            feed["events"].sort(key=lambda e: e["occurred_at"])
             return feed
 
         def fresh_facepalm(now):
@@ -2255,7 +2306,7 @@ class SignalingFitTests(unittest.TestCase):
             }""")
 
         holder = {"feed": facepalm_feed()}
-        page = self._open(holder)
+        page = self._open(holder, url="http://signaling.test/")
         try:
             facts = traveller_facts(page)
             self.assertFalse(facts["liveOn"])
@@ -2266,6 +2317,14 @@ class SignalingFitTests(unittest.TestCase):
         page = self._open(
             holder, url="http://signaling.test/?livestream=1")
         try:
+            facts = traveller_facts(page)
+            self.assertFalse(facts["liveOn"])
+            self.assertEqual(facts["facepalms"], 0)
+            # The local toggle thrown: the mode stands on,
+            # and the marker recorded before the throw is
+            # not retro-shown.
+            page.click("#settingsbtn")
+            page.check("#liveswitch")
             facts = traveller_facts(page)
             self.assertTrue(facts["liveOn"])
             self.assertEqual(facts["facepalms"], 0)
