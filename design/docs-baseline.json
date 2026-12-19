@@ -73,7 +73,7 @@
   },
  {
     "path": "README.md",
-    "bytes": 16441,
+    "bytes": 16442,
     "raises": [
       {
         "from": 13434,
@@ -152,12 +152,18 @@
         "to": 16441,
         "reason": "Release 0.3.7 (issue #1291): the assembled 0.3.7 section grows CHANGELOG.md and the version stamp grows README.md; the growth is the release's own, declared in the release's act",
         "issue": "#1291"
+      },
+      {
+        "from": 16441,
+        "to": 16442,
+        "reason": "the #1213 landing closed its roadmap items; the roadmap re-render on the composed tree grows README.md's rendered block by one byte (102 -> 104 of 134 done) \u2014 the growth is the landing's own, recorded at its landing cure",
+        "issue": "#1213"
       }
     ]
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 44934,
+    "bytes": 44901,
     "raises": [
       {
         "from": null,
@@ -1595,7 +1601,7 @@
   },
  {
     "component": "doors",
-    "bytes": 71821,
+    "bytes": 71789,
     "raises": [
       {
         "from": null,
