@@ -1637,7 +1637,7 @@
   },
  {
     "component": "doors",
-    "bytes": 72214,
+    "bytes": 72417,
     "raises": [
       {
         "from": null,
@@ -1680,12 +1680,18 @@
         "to": 72214,
         "reason": "the roadmap's assignment item carries the standing-order record's citation, growing ROADMAP.md and the doors component by the clause",
         "issue": "#1187"
+      },
+      {
+        "from": 72214,
+        "to": 72417,
+        "reason": "the slice manual, docs/slice.md, joins the docs (issue #1334)",
+        "issue": "#1334"
       }
     ]
   },
  {
     "component": "guides",
-    "bytes": 747196,
+    "bytes": 754071,
     "raises": [
       {
         "from": null,
@@ -2106,6 +2112,12 @@
         "to": 747196,
         "reason": "The reserved-version guard's documented form in docs/core.md (issue #1327)",
         "issue": "#1327"
+      },
+      {
+        "from": 747196,
+        "to": 754071,
+        "reason": "the slice manual, docs/slice.md, joins the docs (issue #1334)",
+        "issue": "#1334"
       }
     ]
   },
