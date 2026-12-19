@@ -391,7 +391,18 @@ FACTS_AND_WALKS: tuple[str, ...] = (
         ref_title text,
         label text, phase text, door text)
     LANGUAGE sql STABLE AS $$
-        WITH ids AS (
+        WITH base AS MATERIALIZED (
+            -- The window's envelopes, parsed once (GR
+            -- #1300): every derivation below reads this
+            -- materialization instead of re-reading and
+            -- re-parsing the stored text per derivation.
+            SELECT e.seq AS seq,
+                   e.occurred_at AS occurred_at,
+                   e.envelope::jsonb AS env
+            FROM events e
+            WHERE e.occurred_at >= p_since AND e.seq <= p_max_seq
+        ),
+        ids AS MATERIALIZED (
             -- The window's worker ids, for the canonical
             -- join (GR #1282): a seat stands under two forms
             -- — the short id its desk's emissions carry and
@@ -402,22 +413,19 @@ FACTS_AND_WALKS: tuple[str, ...] = (
             -- lands on the short record dissolves the seat
             -- the full record still shows standing.
             SELECT DISTINCT env->>'worker' AS w
-            FROM events e
-            CROSS JOIN LATERAL (SELECT e.envelope::jsonb AS env) x
-            WHERE e.occurred_at >= p_since AND e.seq <= p_max_seq
-              AND nullif(env->>'worker', '') IS NOT NULL
+            FROM base
+            WHERE nullif(env->>'worker', '') IS NOT NULL
         ),
-        canon AS (
+        canon AS MATERIALIZED (
             SELECT a.w AS w,
                    (SELECT b.w FROM ids b
                     WHERE a.w LIKE b.w || '%'
                     ORDER BY length(b.w), b.w LIMIT 1) AS canonical
             FROM ids a
         )
-        SELECT e.seq, e.occurred_at,
+        SELECT b.seq, b.occurred_at,
             env->>'type', signal_norm_type(env->>'type'),
-            (SELECT canonical FROM canon
-             WHERE canon.w = env->>'worker'),
+            canon.canonical,
             nullif(env->>'sub_contact', ''),
             CASE
                 WHEN nullif(env->>'sub_contact', '') IS NOT NULL
@@ -442,12 +450,157 @@ FACTS_AND_WALKS: tuple[str, ...] = (
             ref->>'title',
             nullif(env->>'label', ''), nullif(env->>'phase', ''),
             nullif(env->>'door', '')
-        FROM events e
-        CROSS JOIN LATERAL (SELECT e.envelope::jsonb AS env) x
-        CROSS JOIN LATERAL (SELECT signal_item_ref(x.env) AS ref) y
-        CROSS JOIN LATERAL (SELECT signal_line(x.env) AS sl) z
-        WHERE e.occurred_at >= p_since AND e.seq <= p_max_seq
+        FROM base b
+        CROSS JOIN LATERAL (
+            -- The item reference, computed only where a
+            -- reference can stand (GR #1300): with none of
+            -- its keys in refs, the derivation is null by
+            -- its own branches.
+            SELECT CASE WHEN coalesce(env->'refs', '{}'::jsonb)
+                              ?| ARRAY['job_id', 'issue_ref',
+                                       'pr', 'issue']
+                        THEN signal_item_ref(env) END AS ref) y
+        CROSS JOIN LATERAL (
+            -- The served line, computed only where a line
+            -- can stand (GR #1300): an authored line, or a
+            -- summary in one of the source-text shapes the
+            -- line derivation reads — a heading line, a
+            -- bold lead, an item lead, a job lead, or an
+            -- item-keyed colon lead. Every other summary's
+            -- line is null by the derivation's own branches.
+            SELECT CASE WHEN env->>'line' IS NOT NULL
+                          OR env->>'summary' ~ '(?m)^\\s*#{1,6}\\s'
+                          OR env->>'summary' ~ '^\\s*\\*\\*'
+                          OR env->>'summary'
+                              ~ '^\\s*(Issue|PR) #[0-9]+ '
+                          OR env->>'summary' ~ '^\\s*GPU job \\w+'
+                          OR env->>'summary'
+                              ~ '^\\s*[^ ]+#[0-9]+ [^:]+: '
+                        THEN signal_line(env) END AS sl) z
+        LEFT JOIN canon ON canon.w = env->>'worker'
     $$
+    """,
+
+    # ------------------------------------------------------
+    # The staged derivations (GR #1300): the window's facts
+    # and walks, materialized once per (head, window) in
+    # session temp tables. The first consumer to arrive at
+    # a head stages them; every other consumer of the same
+    # call reads the staged rows instead of re-deriving —
+    # one facts pass, one lifecycle walk, one item walk,
+    # one GPU walk per record, however many reads the
+    # record's assembly makes. A later call at another head
+    # or window re-stages. The tables are the session's
+    # own, so concurrent readers on other sessions stage
+    # their own.
+    #
+    # The staged family is volatile by necessity (GR
+    # #1300): a STABLE function's statements read under
+    # its caller's snapshot — for the record call, a
+    # snapshot taken before the stage stood — so a STABLE
+    # consumer reads the staged tables as empty on the
+    # first call of a session and correct on the second.
+    # Volatile statements take a fresh snapshot each, and
+    # see the stage their own call stood up.
+    # ------------------------------------------------------
+    """
+    CREATE OR REPLACE FUNCTION signal_stage(
+        p_max_seq bigint, p_since double precision)
+    RETURNS void LANGUAGE plpgsql AS $$
+    DECLARE
+        staged boolean := false;
+        ev_r record;
+        lc_state jsonb := '{}'::jsonb;
+        lc_res jsonb;
+        it_state jsonb := NULL;
+        it_key text := NULL;
+        gpu_state jsonb :=
+            '{"jobs":{},"order":[],"alias":{},"idle":null}'::jsonb;
+    BEGIN
+        -- The existence read stands alone, ahead of the
+        -- keyed read: a statement that names the table is
+        -- planned whole, so the guarded form would fail its
+        -- plan on a session that has not staged yet.
+        IF to_regclass('sv_stage_key') IS NOT NULL THEN
+            SELECT EXISTS (SELECT 1 FROM sv_stage_key
+                           WHERE max_seq = p_max_seq
+                             AND since = p_since) INTO staged;
+        END IF;
+        IF staged THEN
+            RETURN;
+        END IF;
+        DROP TABLE IF EXISTS sv_facts;
+        DROP TABLE IF EXISTS sv_lc_steps;
+        DROP TABLE IF EXISTS sv_item_steps;
+        DROP TABLE IF EXISTS sv_gpu_state;
+        DROP TABLE IF EXISTS sv_stage_key;
+        CREATE TEMP TABLE sv_stage_key AS
+            SELECT p_max_seq AS max_seq, p_since AS since;
+        CREATE TEMP TABLE sv_facts AS
+            SELECT * FROM signal_facts(p_max_seq, p_since);
+        -- The walks, as loops over the staged facts (GR
+        -- #1300): the recursive-CTE form rescanned its
+        -- whole event CTE on every step — quadratic in the
+        -- walk's length. A loop over the ordered rows
+        -- carries the fold's state from step to step
+        -- directly, one step call per event.
+        CREATE TEMP TABLE sv_lc_ev AS
+            SELECT f.*, f.desk || '|' || f.worker AS wkey,
+                   row_number() OVER (
+                       ORDER BY f.desk, f.worker,
+                                f.occurred_at, f.seq) AS rn
+            FROM sv_facts f
+            WHERE f.worker IS NOT NULL AND f.desk IS NOT NULL
+              AND f.ntype IN ('worker started',
+                              'worker finished');
+        CREATE TEMP TABLE sv_lc_steps (
+            worker_key text, desk text, worker text,
+            seq bigint, occurred_at double precision,
+            state jsonb, open_after int);
+        FOR ev_r IN SELECT * FROM sv_lc_ev ORDER BY rn LOOP
+            lc_res := signal_lifecycle_step(
+                lc_state, ev_r.wkey, ev_r.item_key, ev_r.ntype,
+                ev_r.occurred_at * 1000.0, ev_r.phase, ev_r.door);
+            lc_state := lc_res->'state';
+            INSERT INTO sv_lc_steps VALUES (
+                ev_r.wkey, ev_r.desk, ev_r.worker, ev_r.seq,
+                ev_r.occurred_at, lc_res->'state',
+                (lc_res->>'open')::int);
+        END LOOP;
+        DROP TABLE sv_lc_ev;
+        CREATE TEMP TABLE sv_item_ev AS
+            SELECT f.*, row_number() OVER (
+                ORDER BY f.item_key, f.occurred_at, f.seq) AS rn
+            FROM sv_facts f
+            WHERE f.item_key IS NOT NULL
+              AND f.ntype <> 'principal directed';
+        CREATE TEMP TABLE sv_item_steps (
+            item_key text, seq bigint,
+            occurred_at double precision, state jsonb);
+        FOR ev_r IN SELECT * FROM sv_item_ev ORDER BY rn LOOP
+            it_state := signal_item_step(
+                CASE WHEN it_key = ev_r.item_key
+                     THEN it_state ELSE NULL END, ev_r);
+            it_key := ev_r.item_key;
+            INSERT INTO sv_item_steps VALUES (
+                ev_r.item_key, ev_r.seq, ev_r.occurred_at,
+                it_state);
+        END LOOP;
+        DROP TABLE sv_item_ev;
+        CREATE TEMP TABLE sv_gpu_ev AS
+            SELECT f.*, row_number() OVER (
+                ORDER BY f.occurred_at, f.seq) AS rn
+            FROM sv_facts f
+            WHERE replace(f.etype, '_', '.') LIKE 'gpu.%';
+        FOR ev_r IN SELECT * FROM sv_gpu_ev ORDER BY rn LOOP
+            gpu_state := signal_gpu_step(
+                gpu_state, ev_r.etype, ev_r.ntype,
+                ev_r.occurred_at, ev_r.summary, ev_r.refs);
+        END LOOP;
+        DROP TABLE sv_gpu_ev;
+        CREATE TEMP TABLE sv_gpu_state AS
+            SELECT gpu_state AS state;
+    END $$
     """,
     # ------------------------------------------------------
     # The lifecycle walk (#1222): one step per lifecycle
@@ -537,32 +690,11 @@ FACTS_AND_WALKS: tuple[str, ...] = (
     RETURNS TABLE(worker_key text, desk text, worker text,
                   seq bigint, occurred_at double precision,
                   state jsonb, open_after int)
-    LANGUAGE sql STABLE AS $$
-        WITH RECURSIVE ev AS (
-            SELECT f.*, f.desk || '|' || f.worker AS wkey,
-                   row_number() OVER (
-                       ORDER BY f.desk, f.worker, f.occurred_at, f.seq) AS rn
-            FROM signal_facts(p_max_seq, p_since) f
-            WHERE f.worker IS NOT NULL AND f.desk IS NOT NULL
-              AND f.ntype IN ('worker started', 'worker finished')
-        ),
-        walk AS (
-            SELECT rn, wkey, desk, worker, seq, occurred_at,
-                   signal_lifecycle_step(
-                       '{}'::jsonb, wkey, item_key, ntype,
-                       occurred_at * 1000.0, phase, door) AS res
-            FROM ev WHERE rn = 1
-            UNION ALL
-            SELECT e.rn, e.wkey, e.desk, e.worker, e.seq, e.occurred_at,
-                   signal_lifecycle_step(
-                       w.res->'state', e.wkey, e.item_key, e.ntype,
-                       e.occurred_at * 1000.0, e.phase, e.door)
-            FROM walk w JOIN ev e ON e.rn = w.rn + 1
-        )
-        SELECT wkey, desk, worker, seq, occurred_at,
-               res->'state', (res->>'open')::int
-        FROM walk
-    $$
+    LANGUAGE plpgsql AS $$
+    BEGIN
+        PERFORM signal_stage(p_max_seq, p_since);
+        RETURN QUERY SELECT * FROM sv_lc_steps;
+    END $$
     """,
     # ------------------------------------------------------
     # The GPU walk (#1179): the channel's jobs, keyed by
@@ -682,27 +814,11 @@ FACTS_AND_WALKS: tuple[str, ...] = (
     """
     CREATE OR REPLACE FUNCTION signal_gpu_state(
         p_max_seq bigint, p_since double precision)
-    RETURNS jsonb LANGUAGE sql STABLE AS $$
-        WITH RECURSIVE ev AS (
-            SELECT f.*, row_number() OVER (ORDER BY f.occurred_at, f.seq) AS rn
-            FROM signal_facts(p_max_seq, p_since) f
-            WHERE replace(f.etype, '_', '.') LIKE 'gpu.%'
-        ),
-        walk AS (
-            SELECT rn, signal_gpu_step(
-                       '{"jobs":{},"order":[],"alias":{},"idle":null}'::jsonb,
-                       etype, ntype, occurred_at, summary, refs) AS state
-            FROM ev WHERE rn = 1
-            UNION ALL
-            SELECT e.rn, signal_gpu_step(
-                       w.state, e.etype, e.ntype, e.occurred_at,
-                       e.summary, e.refs)
-            FROM walk w JOIN ev e ON e.rn = w.rn + 1
-        )
-        SELECT coalesce(
-            (SELECT state FROM walk ORDER BY rn DESC LIMIT 1),
-            '{"jobs":{},"order":[],"alias":{},"idle":null}'::jsonb)
-    $$
+    RETURNS jsonb LANGUAGE plpgsql AS $$
+    BEGIN
+        PERFORM signal_stage(p_max_seq, p_since);
+        RETURN (SELECT state FROM sv_gpu_state);
+    END $$
     """,
     # ------------------------------------------------------
     # The channel's standing read, assembled from the walk's
@@ -712,7 +828,7 @@ FACTS_AND_WALKS: tuple[str, ...] = (
     """
     CREATE OR REPLACE FUNCTION signal_gpu_record(
         p_max_seq bigint, p_since double precision)
-    RETURNS jsonb LANGUAGE plpgsql STABLE AS $$
+    RETURNS jsonb LANGUAGE plpgsql AS $$
     DECLARE
         st jsonb := signal_gpu_state(p_max_seq, p_since);
         jobs jsonb := st->'jobs';
@@ -856,27 +972,11 @@ ITEMS_AND_FIGURES: tuple[str, ...] = (
         p_max_seq bigint, p_since double precision)
     RETURNS TABLE(item_key text, seq bigint,
                   occurred_at double precision, state jsonb)
-    LANGUAGE sql STABLE AS $$
-        WITH RECURSIVE ev AS (
-            SELECT f.*, row_number() OVER (
-                ORDER BY f.item_key, f.occurred_at, f.seq) AS rn
-            FROM signal_facts(p_max_seq, p_since) f
-            WHERE f.item_key IS NOT NULL
-              AND f.ntype <> 'principal directed'
-        ),
-        walk AS (
-            SELECT rn, item_key, seq, occurred_at,
-                   signal_item_step(NULL, ev) AS state
-            FROM ev WHERE rn = 1
-            UNION ALL
-            SELECT e.rn, e.item_key, e.seq, e.occurred_at,
-                   signal_item_step(
-                       CASE WHEN w.item_key = e.item_key
-                            THEN w.state ELSE NULL END, e)
-            FROM walk w JOIN ev e ON e.rn = w.rn + 1
-        )
-        SELECT item_key, seq, occurred_at, state FROM walk
-    $$
+    LANGUAGE plpgsql AS $$
+    BEGIN
+        PERFORM signal_stage(p_max_seq, p_since);
+        RETURN QUERY SELECT * FROM sv_item_steps;
+    END $$
     """,
     # ------------------------------------------------------
     # The movement figures (#1081): per counted kind, the
@@ -887,7 +987,11 @@ ITEMS_AND_FIGURES: tuple[str, ...] = (
     CREATE OR REPLACE FUNCTION signal_figures(
         p_max_seq bigint, p_since double precision,
         p_now double precision)
-    RETURNS jsonb LANGUAGE sql STABLE AS $$
+    RETURNS jsonb LANGUAGE plpgsql AS $$
+    DECLARE
+        result jsonb;
+    BEGIN
+        PERFORM signal_stage(p_max_seq, p_since);
         SELECT jsonb_build_object(
             'types', '[["issue opened"],["pr opened"],["pr merged"],'
                      '["worker started"],["worker finished"]]'::jsonb,
@@ -913,8 +1017,10 @@ ITEMS_AND_FIGURES: tuple[str, ...] = (
                                  AND p_now - occurred_at <= 86400),
                 count(*) FILTER (WHERE ntype = 'worker finished'
                                  AND p_now - occurred_at <= 86400)))
-        FROM signal_facts(p_max_seq, p_since)
-    $$
+        INTO result
+        FROM sv_facts;
+        RETURN result;
+    END $$
     """,
 )
 
@@ -923,7 +1029,7 @@ SUBJECTS: tuple[str, ...] = (
     """
     CREATE OR REPLACE FUNCTION signal_subjects(
         p_max_seq bigint, p_since double precision)
-    RETURNS jsonb LANGUAGE plpgsql STABLE AS $$
+    RETURNS jsonb LANGUAGE plpgsql AS $$
     DECLARE
         f record;
         wacc jsonb := '{}'::jsonb;      -- worker accumulators
@@ -951,106 +1057,186 @@ SUBJECTS: tuple[str, ...] = (
         lc_map jsonb; lc_ord jsonb;
         idx int; dlast jsonb; style jsonb; wh jsonb;
     BEGIN
-        -- Pass 1: the direct lists, the faces, the desks'
-        -- last moments, and the triggers' evidence — one
-        -- pass in the fold's order, as Fold.add reads them.
-        FOR f IN
-            SELECT * FROM signal_facts(p_max_seq, p_since)
-            ORDER BY occurred_at, seq
-        LOOP
-            at_ms := f.occurred_at * 1000.0;
-            -- The triggers' evidence rides every event.
-            IF f.ntype = 'trigger fired'
-               AND coalesce(f.refs->>'trigger', '') <> '' THEN
-                fired := fired || jsonb_build_object(
-                    'key', f.refs->>'trigger',
-                    'repo', coalesce(f.repo_env, ''),
-                    'at', f.occurred_at,
-                    'outcome', coalesce(f.refs->>'outcome', 'delivered'),
-                    'detail', coalesce(f.refs->>'detail', ''));
-            END IF;
-            IF f.ingress = 'github-webhook' AND at_ms <> 0 THEN
-                key := signal_short_repo(coalesce(f.repo_env, ''));
-                cur := webhooks->key;
-                IF cur IS NULL OR at_ms >= (cur->>'ms')::double precision THEN
-                    webhooks := jsonb_set(webhooks, ARRAY[key],
-                        jsonb_build_object('at', f.occurred_at,
-                                           'ms', at_ms));
-                END IF;
-            END IF;
-            IF f.provenance = 'reported' AND at_ms <> 0 THEN
-                IF reported = 'null'::jsonb
-                   OR at_ms >= (reported->>'ms')::double precision THEN
-                    reported := jsonb_build_object(
-                        'at', f.occurred_at, 'ms', at_ms);
-                END IF;
-            END IF;
-            IF f.ntype = 'principal directed' THEN
-                CONTINUE;
-            END IF;
-            IF f.desk IS NOT NULL THEN
-                cur := dacc->f.desk;
-                IF cur IS NULL
-                   OR f.occurred_at > (cur->>'last')::double precision THEN
-                    dacc := jsonb_set(dacc, ARRAY[f.desk],
-                        jsonb_build_object('last', f.occurred_at));
-                END IF;
-            END IF;
-            IF f.worker IS NULL OR f.desk IS NULL THEN
-                CONTINUE;
-            END IF;
-            key := f.desk || '|' || f.worker;
-            cur := wacc->key;
-            IF cur IS NULL THEN
-                cur := jsonb_build_object(
-                    'desk', f.desk, 'name', f.worker,
-                    'last', NULL, 'label', '', 'line', '',
-                    'activity', '', 'screen', '', 'screenStatus', '',
-                    'screenAt', 0, 'lastMove', NULL, 'lastMoveMs', 0,
-                    'scanRef', '', 'direct', '[]'::jsonb,
-                    'items', '[]'::jsonb);
-                worder := worder || to_jsonb(key);
-            END IF;
-            IF cur->'last' = 'null'::jsonb OR cur->'last' IS NULL
-               OR f.occurred_at > (cur->>'last')::double precision THEN
-                cur := jsonb_set(cur, '{last}', to_jsonb(f.occurred_at));
-            END IF;
-            IF f.label IS NOT NULL
-               AND trim(f.label) !~* '^TASK\\s*\\([^)]*\\)\\s*:?\\s*$' THEN
-                cur := jsonb_set(cur, '{label}', to_jsonb(f.label));
-            END IF;
-            IF f.served_line IS NOT NULL AND f.served_line <> '' THEN
-                cur := jsonb_set(cur, '{line}', to_jsonb(f.served_line));
-            END IF;
-            IF at_ms > (cur->>'lastMoveMs')::double precision THEN
-                cur := jsonb_set(cur, '{lastMoveMs}', to_jsonb(at_ms));
-                cur := jsonb_set(cur, '{lastMove}',
-                                 to_jsonb(f.occurred_at));
-            END IF;
-            IF f.ntype = 'worker activity'
-               AND trim(coalesce(f.summary, '')) <> 'nothing_to_do' THEN
-                cur := jsonb_set(cur, '{activity}',
-                                 to_jsonb(coalesce(f.summary, '')));
-            END IF;
-            IF f.ntype = 'worker screen' THEN
-                cur := jsonb_set(cur, '{screen}',
-                                 to_jsonb(coalesce(f.summary, '')));
-                cur := jsonb_set(cur, '{screenStatus}', to_jsonb(
-                    coalesce(f.refs->>'screen_status', '')));
-                cur := jsonb_set(cur, '{screenAt}', to_jsonb(at_ms));
-            END IF;
-            IF f.item_key IS NOT NULL AND f.item_kind <> 'job'
-               AND coalesce(f.item_repo, '') <> ''
-               AND f.item_number IS NOT NULL THEN
-                cur := jsonb_set(cur, '{scanRef}', to_jsonb(
-                    f.item_repo || ' #'
-                    || signal_num_text(to_jsonb(f.item_number))));
-            END IF;
-            cur := jsonb_set(cur, '{direct}',
-                (cur->'direct') || jsonb_build_object(
-                    'at', at_ms, 'n', f.ntype));
-            wacc := jsonb_set(wacc, ARRAY[key], cur);
-        END LOOP;
+        -- Pass 1 (GR #1300, set-based): the direct lists,
+        -- the faces, the desks' last moments, and the
+        -- triggers' evidence, read off the staged facts in
+        -- grouped passes. Each value is the fold's own:
+        -- the latest qualifying event's, in the fold's
+        -- order (occurred_at, then seq), or an aggregate
+        -- over the worker's events. The per-event form
+        -- this replaces copied the whole accumulator on
+        -- every event — quadratic at the live journal's
+        -- scale; this form costs a handful of sorts over
+        -- the staged facts, once.
+        PERFORM signal_stage(p_max_seq, p_since);
+
+        SELECT coalesce(jsonb_agg(x ORDER BY occurred_at, seq),
+                        '[]'::jsonb)
+            INTO fired
+        FROM (
+            SELECT jsonb_build_object(
+                       'key', refs->>'trigger',
+                       'repo', coalesce(repo_env, ''),
+                       'at', occurred_at,
+                       'outcome', coalesce(refs->>'outcome',
+                                           'delivered'),
+                       'detail', coalesce(refs->>'detail', '')) AS x,
+                   occurred_at, seq
+            FROM sv_facts
+            WHERE ntype = 'trigger fired'
+              AND coalesce(refs->>'trigger', '') <> ''
+        ) t;
+
+        SELECT coalesce(jsonb_object_agg(wh_key, wh_val),
+                        '{}'::jsonb)
+            INTO webhooks
+        FROM (
+            SELECT DISTINCT ON (k)
+                   k AS wh_key,
+                   jsonb_build_object(
+                       'at', occurred_at,
+                       'ms', occurred_at * 1000.0) AS wh_val
+            FROM (
+                SELECT signal_short_repo(
+                           coalesce(repo_env, '')) AS k,
+                       occurred_at, seq
+                FROM sv_facts
+                WHERE ingress = 'github-webhook'
+                  AND occurred_at <> 0
+            ) s
+            ORDER BY k, occurred_at DESC, seq DESC
+        ) t;
+
+        SELECT coalesce(
+                   (SELECT jsonb_build_object(
+                               'at', occurred_at,
+                               'ms', occurred_at * 1000.0)
+                    FROM sv_facts
+                    WHERE provenance = 'reported'
+                      AND occurred_at <> 0
+                    ORDER BY occurred_at DESC, seq DESC
+                    LIMIT 1),
+                   'null'::jsonb)
+            INTO reported;
+
+        SELECT coalesce(jsonb_object_agg(desk, dval),
+                        '{}'::jsonb)
+            INTO dacc
+        FROM (
+            SELECT desk,
+                   jsonb_build_object(
+                       'last', max(occurred_at)) AS dval
+            FROM sv_facts
+            WHERE desk IS NOT NULL
+              AND ntype <> 'principal directed'
+            GROUP BY desk
+        ) t;
+
+        WITH wf AS (
+            SELECT *, desk || '|' || worker AS wkey,
+                   occurred_at * 1000.0 AS event_ms
+            FROM sv_facts
+            WHERE worker IS NOT NULL AND desk IS NOT NULL
+        ),
+        agg AS (
+            SELECT wkey, desk, worker,
+                   max(occurred_at) AS last_at,
+                   max(event_ms) AS last_move_ms,
+                   (array_agg(seq ORDER BY occurred_at, seq))[1]
+                       AS first_seq,
+                   min(occurred_at) AS first_at
+            FROM wf
+            GROUP BY wkey, desk, worker
+        ),
+        label_pick AS (
+            SELECT DISTINCT ON (wkey) wkey, label AS v
+            FROM wf
+            WHERE label IS NOT NULL
+              AND trim(label)
+                  !~* '^TASK\\s*\\([^)]*\\)\\s*:?\\s*$'
+            ORDER BY wkey, occurred_at DESC, seq DESC
+        ),
+        line_pick AS (
+            SELECT DISTINCT ON (wkey) wkey, served_line AS v
+            FROM wf
+            WHERE served_line IS NOT NULL AND served_line <> ''
+            ORDER BY wkey, occurred_at DESC, seq DESC
+        ),
+        activity_pick AS (
+            SELECT DISTINCT ON (wkey)
+                   wkey, coalesce(summary, '') AS v
+            FROM wf
+            WHERE ntype = 'worker activity'
+              AND trim(coalesce(summary, ''))
+                  <> 'nothing_to_do'
+            ORDER BY wkey, occurred_at DESC, seq DESC
+        ),
+        screen_pick AS (
+            SELECT DISTINCT ON (wkey)
+                   wkey,
+                   coalesce(summary, '') AS s_screen,
+                   coalesce(refs->>'screen_status', '')
+                       AS s_status,
+                   event_ms AS s_at
+            FROM wf
+            WHERE ntype = 'worker screen'
+            ORDER BY wkey, occurred_at DESC, seq DESC
+        ),
+        scan_pick AS (
+            SELECT DISTINCT ON (wkey)
+                   wkey,
+                   item_repo || ' #'
+                       || signal_num_text(
+                              to_jsonb(item_number)) AS v
+            FROM wf
+            WHERE item_key IS NOT NULL
+              AND item_kind <> 'job'
+              AND coalesce(item_repo, '') <> ''
+              AND item_number IS NOT NULL
+            ORDER BY wkey, occurred_at DESC, seq DESC
+        ),
+        direct_agg AS (
+            SELECT wkey,
+                   jsonb_agg(jsonb_build_object(
+                                 'at', event_ms, 'n', ntype)
+                             ORDER BY occurred_at, seq)
+                       AS direct
+            FROM wf
+            GROUP BY wkey
+        ),
+        built AS (
+            SELECT a.wkey,
+                   jsonb_build_object(
+                       'desk', a.desk, 'name', a.worker,
+                       'last', a.last_at,
+                       'label', coalesce(lp.v, ''),
+                       'line', coalesce(lnp.v, ''),
+                       'activity', coalesce(ap.v, ''),
+                       'screen', coalesce(sp.s_screen, ''),
+                       'screenStatus',
+                           coalesce(sp.s_status, ''),
+                       'screenAt', coalesce(sp.s_at, 0),
+                       'lastMove', a.last_at,
+                       'lastMoveMs', a.last_move_ms,
+                       'scanRef', coalesce(scp.v, ''),
+                       'direct', da.direct,
+                       'items', '[]'::jsonb) AS acc,
+                   a.first_at, a.first_seq
+            FROM agg a
+            LEFT JOIN label_pick lp ON lp.wkey = a.wkey
+            LEFT JOIN line_pick lnp ON lnp.wkey = a.wkey
+            LEFT JOIN activity_pick ap ON ap.wkey = a.wkey
+            LEFT JOIN screen_pick sp ON sp.wkey = a.wkey
+            LEFT JOIN scan_pick scp ON scp.wkey = a.wkey
+            JOIN direct_agg da ON da.wkey = a.wkey
+        )
+        SELECT coalesce(jsonb_object_agg(wkey, acc),
+                        '{}'::jsonb),
+               coalesce(jsonb_agg(to_jsonb(wkey)
+                                  ORDER BY first_at, first_seq),
+                        '[]'::jsonb)
+            INTO wacc, worder
+        FROM built;
 
         -- The lifecycles' final states, from the walk.
         FOR f IN
@@ -1356,6 +1542,7 @@ SERIES_AND_VIEW: tuple[str, ...] = (
         s record; smp jsonb;
         users_val int; dcount int; wcount int;
     BEGIN
+        PERFORM signal_stage(p_max_seq, p_since);
         SELECT max(x) INTO max_moment FROM unnest(p_moments) AS x;
         DROP TABLE IF EXISTS sv_steps;
         DROP TABLE IF EXISTS sv_lc;
@@ -1462,7 +1649,18 @@ SERIES_AND_VIEW: tuple[str, ...] = (
     CREATE OR REPLACE FUNCTION signal_record(
         p_max_seq bigint, p_since double precision,
         p_now double precision, p_samples jsonb)
-    RETURNS jsonb LANGUAGE sql AS $$
+    RETURNS jsonb LANGUAGE plpgsql AS $$
+    DECLARE
+        result jsonb;
+    BEGIN
+        -- The stage stands as this function's own first
+        -- statement: the assembly's reads below, and the
+        -- consumers', read the staged rows a statement
+        -- later — never inside the statement whose calls
+        -- staged them, where rows written mid-statement
+        -- are invisible to that statement's other reads
+        -- (GR #1300).
+        PERFORM signal_stage(p_max_seq, p_since);
         SELECT signal_subjects(p_max_seq, p_since)
                || jsonb_build_object(
                    'figures', signal_figures(
@@ -1472,7 +1670,9 @@ SERIES_AND_VIEW: tuple[str, ...] = (
                        ARRAY(SELECT p_now - 600.0 + i * 15.0
                              FROM generate_series(0, 40) AS i),
                        p_samples))
-    $$
+            INTO result;
+        RETURN result;
+    END $$
     """,
     """
     CREATE OR REPLACE FUNCTION signal_long_series(
