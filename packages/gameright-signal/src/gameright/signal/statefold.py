@@ -197,11 +197,11 @@ _DESK_TABLE = (
     (re.compile(r"orchestrator|main", re.IGNORECASE),
      "Orchestrator", 45, 72, 46, "circle"),
     (re.compile(r"depthdriver|\bhq\b", re.IGNORECASE),
-     "DepthDriver HQ", 18, 82, 46, "square"),
+     "DepthDriver", 18, 82, 46, "square"),
     (re.compile(r"gameright", re.IGNORECASE),
-     "GameRight desk", 152, 52, 40, "square"),
+     "GameRight", 152, 52, 40, "square"),
     (re.compile(r"whatdwellsbelow|wdb", re.IGNORECASE),
-     "WhatDwellsBelow hub", 252, 45, 62, "square"),
+     "WhatDwellsBelow", 252, 45, 62, "square"),
     (re.compile(r"market", re.IGNORECASE),
      "Marketing", 332, 52, 52, "square"),
     (re.compile(r"critic", re.IGNORECASE),
@@ -216,10 +216,33 @@ _SHADE_STEPS = (58, 42, 68, 32, 50, 74)
 _PHASES = ("gather", "understand", "implement", "prove")
 
 _REPO_DESKS = {
-    "DepthDriver": "DepthDriver HQ",
+    "DepthDriver": "DepthDriver",
     "GameRight": "GameRight",
-    "WhatDwellsBelow": "WDB hub",
+    "WhatDwellsBelow": "WhatDwellsBelow",
 }
+
+#: The desk names the record carried before the naming rule
+#: (GR #1367): the desks' names are their repos' names, and
+#: "HQ"/"hub" retire. The journal is append-only — historical
+#: events keep the stamps their sources wrote — so the fold
+#: reads a retired stamp as the standing name, and one desk
+#: never stands as two. "Orchestrator" is the same seam from
+#: the other side: the root's desk is Main Chat, and an
+#: emission keyed by the root's role name folds to it.
+_DESK_ALIASES = {
+    "DepthDriver HQ": "DepthDriver",
+    "WDB hub": "WhatDwellsBelow",
+    "WhatDwellsBelow hub": "WhatDwellsBelow",
+    "Orchestrator": "Main Chat",
+}
+
+
+def desk_name(name):
+    """A desk name as the fold keeps it: a retired stamp
+    read as its standing name, any other name as written."""
+    if not name:
+        return name
+    return _DESK_ALIASES.get(name, name)
 
 
 def desk_style(name: str) -> dict:
@@ -316,9 +339,11 @@ def item_title(e: dict) -> str:
 
 def desk_for(e: dict, ref: dict | None):
     """The page's deskFor: the event's own sub_contact first,
-    then the repo its refs or its repo field names."""
+    then the repo its refs or its repo field names. A stamp
+    in a retired name reads as the standing name (GR #1367),
+    so history and fresh emissions keep one desk."""
     if e.get("sub_contact"):
-        return e["sub_contact"]
+        return desk_name(e["sub_contact"])
     if ref and ref.get("repo"):
         return _repo_desk(ref["repo"])
     if e.get("repo"):

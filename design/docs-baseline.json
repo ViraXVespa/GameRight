@@ -1190,6 +1190,12 @@
         "issue": "#1323"
       },
       {
+        "from": 57446,
+        "to": 57849,
+        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+        "issue": "#1413"
+      },
+      {
         "from": 56358,
         "to": 58727,
         "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation",
@@ -1200,12 +1206,6 @@
         "to": 59815,
         "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation (worker and GPU halves)",
         "issue": "#1419"
-      },
-      {
-        "from": 57446,
-        "to": 57849,
-        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
-        "issue": "#1413"
       },
       {
         "from": 59815,
@@ -2270,6 +2270,12 @@
         "issue": "#1323"
       },
       {
+        "from": 779750,
+        "to": 780867,
+        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+        "issue": "#1413"
+      },
+      {
         "from": 778662,
         "to": 781031,
         "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation",
@@ -2280,12 +2286,6 @@
         "to": 782119,
         "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation (worker and GPU halves)",
         "issue": "#1419"
-      },
-      {
-        "from": 779750,
-        "to": 780867,
-        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
-        "issue": "#1413"
       },
       {
         "from": 782119,
