@@ -7925,7 +7925,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 21046,
+    "bytes": 21091,
     "raises": [
       {
         "from": null,
@@ -7942,6 +7942,12 @@
       {
         "from": 15533,
         "to": 21046,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
+      },
+      {
+        "from": 21046,
+        "to": 21091,
         "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
         "issue": "#1365"
       }
@@ -8741,7 +8747,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1185229,
+    "bytes": 1185274,
     "raises": [
       {
         "from": null,
@@ -8986,6 +8992,12 @@
       {
         "from": 1174745,
         "to": 1185229,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
+      },
+      {
+        "from": 1185229,
+        "to": 1185274,
         "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
         "issue": "#1365"
       }

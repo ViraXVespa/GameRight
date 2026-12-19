@@ -283,7 +283,8 @@ class FacepalmFoldTests(unittest.TestCase):
         self.assertEqual(rec["workers"], {})
         self.assertEqual(rec["items"], {})
         self.assertEqual(rec["counts"],
-                         {"desks": 0, "workers": 0, "jobHolders": 0})
+                         {"desks": 0, "workers": 0, "jobHolders": 0,
+                          "workersStale": 0})
 
     def test_a_facepalm_moves_no_standing_desk(self):
         started = ev("worker.started", NOW - 600, worker="w1",
