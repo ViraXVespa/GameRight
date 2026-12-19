@@ -634,6 +634,84 @@ act on a schedule, because the record's inspection
 surface is agent-mediated — no script-shaped read route
 stands, and the denomination claims none.
 
+The board is served its **standing state**, not the whole
+journal (#1260, from the Author's question of 2026-12-18:
+"Why do you need all of the events?" — and her diagnosis:
+the monitor widgets were set for forever instead of the
+past ten minutes or so, until expanded). Everything the
+page renders is current state — the latest standing record
+per subject — or a bounded aggregate: the movement
+figures' hour and day, the monitors' series. So the fold
+runs on the journal's host (`gameright.signal.statefold`:
+the page's own fold, ported — the same lifecycle matching,
+GPU aliasing, desk naming and open set), and `GET /state`
+serves its output as one compact record: the standing
+items, the open set of workers with their standing
+records, the desks, the GPU tenant and staged jobs, the
+triggers' latest records, the figures' counts, and the
+monitors' default series. The page's first answer is that
+record — sized by the subjects standing in the window,
+not by the window's events — and the scene paints
+complete from it; no backfill stands behind the paint.
+The monitors' default window is the **last 10 minutes**:
+41 computed points at 15-second spacing. Expansion
+reaches the standing 24-hour window on demand as 97
+computed points at 15-minute spacing (`?series=long`),
+and the scrub's exact read is a point query (`?at=T`):
+points and counts, never events. Staying current costs a
+**patch** (`?from_seq=N`, with the standing long-poll
+wait): the subjects whose standing record changed since
+the reader's cursor, the removals, the fresh aggregates,
+and the transient movements themselves — the only events
+the state life ever carries, riding in for the travellers
+and the settle render. A cursor the host cannot honor —
+ahead of the head, or older than the window's first
+standing sequence — is answered with a fresh full record
+under `reset`, never a wrong patch. The Users series
+reads the endpoint's own read samples: every public read
+notes its viewer count with its moment, and a series
+point carries the last sample at or before it; the long
+answer names the first retained sample's moment
+(`users_from`), so a span the samples do not reach reads
+as what it is. A parity fixture stands in the suites
+holding the host fold and the page's event fold to the
+same output on the same corpus, view by view, so a
+divergence between them fails loudly instead of
+drifting.
+
+On the Postgres backend — the deployment's — the state
+is computed **at the journal, as an SQL view** (the
+Author, 2026-12-18: "You should have an SQL view that
+gets everything it needs as the first call."). The
+`signal_state` view and its functions
+(`gameright.signal.stateview`, versioned with the package
+and applied when a Postgres journal opens) return the
+standing state whole in one statement — the record and
+the head it stands at together — and the endpoint serves
+the view's rows as its first call, so on refresh the
+page stands complete from that call and nothing arrives
+in phases behind it. The patch's other side is the same
+journal's subjects function at the reader's cursor; the
+expansion and the scrub are its series and point
+functions; the viewer samples stand in the journal's own
+table, noted by the endpoint on each read. The fold
+remains the parity fixture's judge and the serving form
+on the local backends (SQLite / JSONL), where no SQL
+view stands: a second fixture holds the view's record
+and the fold's record to the same output on the same
+corpus, field by field. Worker identity in the view is
+**canonical** (#1282): a seat's records join on the
+shortest prefix-related id standing in the window — the
+short form its desk's emissions carry and the full UUID
+the reader observes are one worker — so a finished
+landing on either form dissolves the seat.
+
+The legacy whole-feed life remains as the
+page's read of an endpoint that does not yet serve the
+state form, in Batch A's staged/delta form (#1223); the
+state life takes effect on the live page when the
+deployment next upgrades onto a release carrying it.
+
 ## The pieces
 
 - **Adapters** translate each source's movement into envelope

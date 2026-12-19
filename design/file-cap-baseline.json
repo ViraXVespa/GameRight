@@ -7150,8 +7150,20 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
+    "bytes": 14776,
+    "raises": [
+      {
+        "from": null,
+        "to": 14776,
+        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
+        "issue": "#1260"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 27134,
+    "bytes": 43327,
     "raises": [
       {
         "from": null,
@@ -7200,6 +7212,18 @@
         "to": 27134,
         "reason": "Batch A: the feed's staged forms and the page's derivations (issues #1223, #1222)",
         "issue": "#1223"
+      },
+      {
+        "from": 27134,
+        "to": 36698,
+        "reason": "the state fold and its route join the signal package",
+        "issue": "#1260"
+      },
+      {
+        "from": 36698,
+        "to": 43327,
+        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
+        "issue": "#1260"
       }
     ]
   },
@@ -7338,6 +7362,30 @@
         "to": 14995,
         "reason": "Issue #1045: the sustained-condition primitive \u2014 the new sustained.py module and its specimens, the staffing evaluation's delegation to it, and the signal component's growth by exactly this change",
         "issue": "#1045"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
+    "bytes": 41796,
+    "raises": [
+      {
+        "from": null,
+        "to": 41796,
+        "reason": "the state fold and its route join the signal package",
+        "issue": "#1260"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
+    "bytes": 69551,
+    "raises": [
+      {
+        "from": null,
+        "to": 69551,
+        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
+        "issue": "#1260"
       }
     ]
   },
@@ -7512,6 +7560,24 @@
         "to": 12212,
         "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
         "issue": "#1056"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/tests/test_stateview.py",
+    "bytes": 14494,
+    "raises": [
+      {
+        "from": null,
+        "to": 14477,
+        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
+        "issue": "#1260"
+      },
+      {
+        "from": 14477,
+        "to": 14494,
+        "reason": "the claim-check cure's rewording grows the state-view suite by its lines (GR #1260)",
+        "issue": "#1260"
       }
     ]
   },
@@ -8213,7 +8279,7 @@
   },
  {
     "component": "signal",
-    "bytes": 754923,
+    "bytes": 916265,
     "raises": [
       {
         "from": null,
@@ -8346,6 +8412,24 @@
         "to": 754923,
         "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
         "issue": "#1238"
+      },
+      {
+        "from": 754923,
+        "to": 820778,
+        "reason": "the state fold and its route join the signal package",
+        "issue": "#1260"
+      },
+      {
+        "from": 820778,
+        "to": 916248,
+        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
+        "issue": "#1260"
+      },
+      {
+        "from": 916248,
+        "to": 916265,
+        "reason": "the claim-check cure's rewording grows the state-view suite by its lines (GR #1260)",
+        "issue": "#1260"
       }
     ]
   }
