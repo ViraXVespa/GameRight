@@ -16,6 +16,205 @@ are documented in `changelog/README.md`; the tooling is
 
 ## [Unreleased]
 
+## [0.3.6] - 2026-12-19
+
+### Added
+
+- `gameright signal capture-review` (issue #1238): the signaling page's review captures stand as one command instead of a hand-written script per seat per occasion. One run photographs the page's named views — the scene at its three depths, a worker's flyout, the panel standing, every census trigger's card, the panel expanded — at the Author's screen target (720x1600 device px), and files them as one set under the review folder, each capture stamped with the build it is of and a manifest naming what the set holds. The set discipline is the media group's build review set's, adopted: staged beside its folder and swapped in whole only when complete, so a failed run leaves the last good set untouched, and a sha stamp is verified against the tree that bears it. The engine waits on the page's own standing signals rather than network idle — the settle the generic capture step's budget timed out on — and drives headless Chromium through Playwright, an optional extra of the signal package (`capture`) declared in its deps.toml; without it the command refuses in plain words and every other signal command is unaffected.
+
+- The board-state reconciler's checks extend to grouping (issue #1181): the board read now carries each open issue's milestone and parent (the sub-issues read, in the blocked-by read's form), and the flag set gains two forms beside the standing kinds. `grouping-no-milestone` flags an issue standing in a family — a sub-issue of an open umbrella, an umbrella itself, or a carrier of the board's grouping labels (the `task:` family on this board, the `row:` family on DepthDriver) — while carrying no milestone; `grouping-no-task` flags a family member carrying its milestone but no grouping label where its family carries grouping. The umbrella itself stands exempt from the second form (it is the family); the grouping judgment shares the untriaged-filing grace window; parentage is claimed only on a read that stands. The new kinds fire through the flag emission (#1183) as `triage.flagged` episodes in the same latch discipline, their evidence — the issue's labels, milestone, and parent as read — committed in the event's source hash, and they stand in the triggers view's census (#1173) as named trigger sources. The reconciler flags the bare family; it does not assign its grouping.
+
+- The map carries its job half (issue #1201, the course-correction plan's steps 2, 4 and 5). `design/routes.yaml` stands filled: every door carries `jobs:` — 103 jobs across 24 doors, each naming a real part of its door's system and the doc that carries that part (the door's own manual, or the standing part-manual where the tree keeps that part as its own file), so `door.job` resolves in the tools that read the map: `gameright look route --job status.watch` prints the watcher's card, where yesterday every door's card read job (none). Two doors state `jobs: {}` with their reason at their entries — adding-a-command (one procedure, taken whole) and conventions (one body of standing rules, read whole) — rather than inventing parts. The five standing maintenance sweeps (size-sweep, extract, relocate, docs-sweep, warnscan) stand in the map as the `worker_jobs` section, named by their function, each naming its charter doc; the doors header's deferral to that table is rewritten to state the carried form. The map stands current: the eight undoored manuals in `docs/` are dispositioned — closing-checks under the setup door, watch and sweep under the status door, the keyer's two constants records under the img door, skills and agent-routes given doors of their own — and credits.md stands named in the doors header as the one page in `docs/` that is not a manual: a human page, kin to the README.
+
+- The signaling page re-founded (issue #1207): the interim
+  card page is replaced by the page the re-derived plan
+  (§6) specifies, built animations-off first — the
+  animations-off state is the working state (§6.7), and
+  the page loads stilled. The resting state (§6.1) stands
+  empty until the deployment's first signal earns the
+  Orchestrator's presence. The monitors (§6.2) are three —
+  Users, Desks, Workers — each a widget in the monitor bar
+  and a bordered monitor in the panel the widgets open:
+  the widgets are the controls, the selected monitor's
+  colour themes the panel, tapping the selected monitor
+  expands it to fill the panel with its chart labelled, a
+  thumb-drag on the expanded chart scrubs time with a
+  tooltip telling the value at that time, and Back unwinds
+  the stages in order, collapsing the panel into the
+  selected monitor's widget, which becomes the resting
+  bar's identity. The counters are the open set only. The
+  list sections the interim page carried (the moves diary,
+  the current-work list, Waiting, Landed) are retired
+  whole: movement is shown in the scene (§6.3), waiting
+  work stands on its desk's face and at the Orchestrator's
+  place, lines travel with their workers, and current work
+  is read in the nodes' flyouts. Every control stands
+  under the form rule (§6.5): a button names its act,
+  state shows in the control's own form, and the
+  animations setting lives in a settings surface as a
+  switch. The triggers view's place stands last among the
+  panel's sections (§6.6), carried unbuilt for its own act
+  (#1173) — no placeholder stands on the page for it. The
+  fit is measured at the Author's target — 720x1600 device
+  pixels at DPR 2, a 360x800 CSS viewport — and holds in
+  both states of the panel (§6.10): the panel's form and
+  the scene's fit are one surface, the scene's box measured
+  whole. The dock specimen of #1196 passes on this page:
+  every control stands inside the phone's width.
+
+- The board-state reconciler's flags are signals now (issue
+  #1183): under `gameright signal board-reconcile --apply` with
+  a journal named (--deployment or --journal), every flag the
+  run raises is written into the signal journal as a
+  `triage.flagged` event at the moment it is raised — the
+  flag's kind, the board, the issue, and the evidence carried
+  whole — and routed to the board's owning desk and the
+  orchestrator through the deployment's inbox of record, the
+  interim route until the board-event router (#1172) succeeds
+  it. A standing flag fires once per episode and stands
+  latched silent until it clears and recurs, in the staffing
+  signal's latch discipline through the sustained-condition
+  primitive, under a latch record persisted beside the
+  journal. The owning desk is denominated per board by a
+  record the run reads (--desks, or the deployment's
+  board_desks); a board no record denominates still journals
+  its flags, routes them to the orchestrator alone, and is
+  named desk-unnamed by the run — a desk is never guessed.
+  Emission is an act of the apply run alone: a report run
+  raises nothing anywhere, and an apply run without a journal
+  named behaves exactly as before. The flag kinds carried at
+  landing are the reconciler's standing set (#1140's);
+  the grouping flags of #1181 join the emitters when that
+  build lands.
+
+- The changelog entry requirement is a per-repo choice now
+  (issue #1216): a declaration file of its own in the changelog
+  folder, `changelog/entries`, in the mode declaration's grammar —
+  `entries: on` keeps the standing refusal (a change set without
+  its entry is refused), `entries: off` records a tree whose
+  changes carry no entries, and the change check reads the
+  declaration at run time and idles its entry requirement there.
+  No file stands on, so every existing tree keeps today's
+  behavior; a malformed declaration is a problem, never a silent
+  fall back. The toggle governs the entry requirement only — a
+  release and a pool assignment judge as themselves in either
+  state. And the release check names held entries (issue #1212):
+  under a named release — a `reset:` at or above the standing
+  base, the form a releaser-named version takes — a leftover
+  entry carrying `ship: no` is held, excluded from the
+  no-pending rule and named as held in the release's read, while
+  an unshipped `ship: yes` leftover still blocks. The partition
+  is scoped to that branch: a derived release judges `ship: no`
+  leftovers as it always has, and a restart that redraws the
+  version line still consumes the whole pool.
+
+- The signal page's triggers view (issue #1173) stands in
+  its §6.6 place, last among the panel's sections: every
+  named trigger in the signaling chain — the three repo
+  webhooks, the queue, runtime and activity pollers, the
+  script reader, the safety pass, the staffing runner,
+  the emit route, the board reconciler, the warden, the
+  boot recovery, and the named rows whose engines land
+  with their own builds — with its last firing, its
+  cadence, and its state, folded from the journal as it
+  stands. A trigger's firing is a `trigger.fired` journal
+  event, failures and refusals included; the webhook
+  intake journals its own receipts for refused and
+  no-event deliveries, latched so a flood of refusals
+  reads as one standing refusal. A trigger with no
+  firing yet reads as never fired, not as absent. The
+  census stands in docs/signal.md.
+
+### Changed
+
+- The auto-render's delivery no longer pushes workflow files (issue #1185, re-derived on the issue's face after the Author's challenge to the App-identity route). A push that creates or updates a file under `.github/workflows/` is refused (GH013) unless the pushing identity holds the workflows right, and the job's own token can never hold it — so the run's commit now excludes the workflow files on both delivery forms, a render carrying them lands everything else and names the held files in its output and in the landing-cure pull request's body, and the workflow files move by seat-carried regeneration pull requests, the form every consumer tree's workflow files already arrived by. A push that still meets the refusal fails under its own named class, `push-refused-workflows`, beside the protection refusal, with the seat route named as the cure. The generated auto-render workflow's header and the setup docs denominate the route.
+
+- The Pages (showcase) workflow fires on push to main (issue #1244). Merging a page change now takes the site live with no hand dispatch in between; workflow_dispatch stands as the manual fallback. The deploy's form is unchanged — it still regenerates the site from the checked-out tree and verifies the regeneration before upload — and the workflow's header states the new trigger form in place of the manual-only one it carried since the site's origin setup.
+
+- The growth checks' failure texts no longer prescribe the cure (issue #1243). The size ratchet behind docs-size, file-cap and script-cap closed its reports by handing the reader the re-save command as the red's remedy — a text that teaches curing growth after a red, and whose bare form the never-up discipline would itself refuse. Both report shapes (the standing form's three closings and the change form's three) now state the red as the change's defect — growth standing undeclared in the change — and name the same-act accommodation as the build's step: the declaration made in the act that causes the growth, in the same commits, with the growth checks re-run against current main before the change is pushed. The prove manual's ratchet passages are reworded to match, and the ratchet module's own header no longer calls the re-save the failure's remedy.
+
+- The releaser names the version (issue #1192, the Author's ruling: "Simplify it — the releaser names the version; the fragments only feed the changelog."). `doc changelog assemble` now takes the version as a required named input (`--version M.m.p`) and assembles the release under exactly that name — no name, no assembly — and the release check judges a release by its stated name's internal consistency (the heading and the package stamps agree, the name is new to the record, a `reset:` declaration among the consumed entries agrees with it), never by the pool's arithmetic. The entry files only feed the changelog: their bumps no longer sum into any version decision. The pool's arithmetic stands in one place, as advice — `doc changelog next` prints the suggested next version, labelled as advice that names nothing and gates nothing, and an assemble whose name departs from the suggestion states the suggestion on its face as advice while the release stands as named. Numbering takes the demo's shape: a human line of patches and minor steps, named as they come, the one big step chosen when the thing changes state. The changelog scheme's docs, the publishing procedure, and the starter's laid-down texts state the named form.
+
+- The signaling page's data path is staged and delta-driven (issues #1223 and #1222, Batch A). The feed endpoint serves each event's journal sequence and the head sequence in its envelope, and gains three staged forms: the newest slice (`?limit=`), backfill stages below a sequence (`?before_seq=&limit=`), and the delta after a cursor (`?from_seq=`), whose `&wait=` form returns the moment the endpoint's next append lands — the notification waking the gather. The page paints from the first slice, backfills the window behind the paint, and from then on applies only the events since its cursor; against an endpoint that does not yet serve the sequence it falls back to the whole-feed read, whole. The page's worker derivations are cured in the same act: a worker's lifecycle closes across the journal's started/finished forms, a duplicate started no longer restarts its at-work clock, the card's movement reads the worker's own record, internal turn-states never stand as a worker's current act, and a brief's scaffolding never stands as a worker's name — on the page's face, and in the script reader's label derivation upstream.
+
+- The starter carries the whole map (issue #1232, the course-correction plan's step 3). `gameright setup starter`'s routes skeleton is written in the carried form: every door states its jobs — the two frame doors the skeleton lays down state theirs empty with the reason at the entry (the overview is one body, read whole, its questions answered in place; the topic door is a frame whose jobs are the owner's to name as the design takes shape), under a doors header stating the law a job answers to (a job names a part of the door's system and the doc that carries that part; `door.job` is the address the tools resolve) — and the standing jobs stand in the skeleton's `worker_jobs` section when their charter is laid down with the run: a run declaring the cloud route writes the five standing jobs (size-sweep, extract, relocate, docs-sweep, warnscan), each naming `protocol/refactorer.md`, rendered from the same job table the constitution's own tables render from, so the map and the charter cannot disagree. A run with no cloud route lays no constitution down, so the section states its reason at its entry instead of standing silently empty, and declares no doc the tree does not carry. The starter's charter text states the same form, and the adoption docs are corrected to it: `docs/adopting.md`'s routing examples carry jobs and the address, its starter passage states the skeleton's jobs form, and its constitution clause names the cloud route's lay-down rather than the unconditional core; `docs/routes.md` names the address where it names the file.
+
+- The signaling page's scene now carries the triggers as points in its graph (issue #1233, in the Author's form: "Like... More points in the graph."). A triggers branch stands off the root in the GPU lane's own form — a head point and one point per censused trigger from #1173's census, chained down the branch's column — integrated into the main area, present without opening the panel. Each point's state is folded from the journal by the same state function the panel's triggers view uses, read in the scene's language: firing filled in the working green, latched in the branch's hue, quiet a hollow ring in the branch's hue, stale a hollow amber ring, refused and failed in the defect red, never fired a hollow grey ring; a point's name stands beneath it and a tap opens its flyout with its last firing and cadence. The panel's triggers section stands untouched as the detail view.
+
+- The watch-reconcile workflow's published-build install
+  carries no version literal (issue #1194): a run resolves
+  the latest published build at run time — by the registry's
+  version metadata, compared against the cached
+  environment's recorded version — installs only when the
+  two differ, and records the build it ran in its own
+  output. No step of a release bumps an install literal
+  again.
+
+- The signaling page cured on the Author's witness findings
+  (issue #1219): the collapsed monitors show the monitors
+  themselves — each its name over its own small trace, in
+  its own colour — never their counters, and the three
+  monitors stand in ONE widget in the bar, the counters
+  housed in the panel the widget opens. A settings button
+  with a gear icon stands in the same row and houses the
+  animations and depth settings. The bottom UI is exactly
+  one row, and the graph key stands in the scene, not the
+  bar. The desks are horizontally oriented — spread in a
+  row, not forced into one vertical alignment — each desk's
+  workers arranged under it by the stacking law over the
+  whole banded sequence. Workers are wired to their desks:
+  each worker's link runs to its own desk, never to the
+  worker the layout chained it behind. The header is a
+  tiny, tappable status indicator in the top right of the
+  screen, its dot carrying the feed's state, its card
+  stating the state in words. And the fit uses the screen:
+  the scene scales to fill its area in either direction and
+  anchors at the top, the Orchestrator standing at the top
+  of the page. A tap on the selected monitor's cell in the
+  bottom strip is Back — one act with two surfaces,
+  unwinding the panel one stage, never re-toggling the
+  monitor. The issue/PR tiles stand in the panel as their
+  own section — "The work in hand", after the figures and
+  before the triggers slot — one tile per standing worker
+  carrying its item's number and title and its head PR's
+  state in the node's own mark form; a tap on a tile opens
+  the worker's flyout, the detail reachable without
+  returning to the scene.
+
+- This release takes the version 0.3.6 by declaration. The pool
+  carries minor bumps, and the pooled derivation from them would
+  name 0.4.0 — but 0.4.0 is reserved: it is the version the Grok
+  Build handover carries, cut only when everything stands cleared
+  and verified. The minor bumps are not taken by this cut; they
+  are deferred to the line they belong to, and their changes
+  release here under 0.3.6. Releases increment freely inside the
+  0.3.x line until the handover.
+
+- The regenerated surfaces the auto-render committed for the
+  day's landings stand current: the signaling page's committed
+  copy now carries the witness cure (issue #1219) as merged —
+  the monitors shown in one widget, the gear in the one-row
+  bar, the status indicator, the work-in-hand tiles — with
+  the triggers view (issue #1173) composed into the same page;
+  the roadmap render, the README and badge, the docs catalog
+  and the site pages refreshed from their sources in the
+  same act.
+
+### Fixed
+
+- The change judgement no longer taxes a claim for the base's own movement (issue #1243). Judged against a moving ref (this tree declares change-base: origin/main for docs-size, file-cap and script-cap), a claim covered only where its raise records chained from the base entry's value as it stood when the check ran — so a sibling landing's banked raise broke an honest claim's chain, and the append-only leg taxed the claim for records the base gained after the claim was written: a red the PR did not cause. The judgement is now scoped to the change's own moves: a claim's added records cover where they chain continuously from any waypoint of the entry's own recorded history to the claimed value, and the append-only leg judges the claim against the records that stood at the merge base of the change and the ref — a record that stood there and is missing from the claim remains the pardon problem, and where no merge base can be read the strict rule stands. The standing base check is untouched, and the landing derivation still re-derives the baseline from the landed tree against the union of claims.
+
+- The re-founded page's figures row at phone width (issue
+  #1207, the landing's own capture read): the five movement
+  figures stood in one row at the panel's width, and each
+  figure's label — its name and its window — wrapped into a
+  five-line column that swelled the panel. The row now
+  wraps, five tiles at a third of the panel each, so a
+  label stands in two lines at most and the panel keeps
+  its form at the Author's target.
+
+- Landing cure for the map landing (PR #1237, issue #1201): the regenerated showcase surfaces under `site/` re-rendered on the merged tree — the registry hash and the changelog command's help text as the current definitions state them — carried in the auto-render's landing-cure PR #1240, with this entry supplied by hand in the cure's own commit, as the cure-PR form requires.
+
 ## [0.3.5] - 2026-12-18
 
 ### Added
@@ -12129,7 +12328,8 @@ Foundation scaffold:
   hard stdout budgets (lines and bytes) with overflow to a log file,
   and the exit-code conventions (0 ok / 1 findings / 2 usage).
 
-[Unreleased]: https://github.com/ViraXVespa/GameRight/compare/v0.3.5...HEAD
+[Unreleased]: https://github.com/ViraXVespa/GameRight/compare/v0.3.6...HEAD
+[0.3.6]: https://github.com/ViraXVespa/GameRight/compare/v0.3.5...v0.3.6
 [0.3.5]: https://github.com/ViraXVespa/GameRight/compare/v0.3.4...v0.3.5
 [0.3.4]: https://github.com/ViraXVespa/GameRight/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/ViraXVespa/GameRight/compare/v0.3.2...v0.3.3
