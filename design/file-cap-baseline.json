@@ -7210,6 +7210,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/src/gameright/signal/landingcheck.py",
+    "bytes": 13474,
+    "raises": [
+      {
+        "from": null,
+        "to": 13474,
+        "reason": "GR #1329: the landing-completeness check module \u2014 a new shipped module in gameright-signal, the reconciler class the issue commissions",
+        "issue": "#1329"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
     "bytes": 43327,
     "raises": [
@@ -8471,7 +8483,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1029101,
+    "bytes": 1050060,
     "raises": [
       {
         "from": null,
@@ -8664,6 +8676,12 @@
         "to": 1029101,
         "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
         "issue": "#1230"
+      },
+      {
+        "from": 1029101,
+        "to": 1050060,
+        "reason": "GR #1329: the landing-completeness check module \u2014 a new shipped module in gameright-signal, the reconciler class the issue commissions",
+        "issue": "#1329"
       }
     ]
   }
