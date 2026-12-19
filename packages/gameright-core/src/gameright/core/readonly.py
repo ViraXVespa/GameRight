@@ -230,12 +230,14 @@ CLASS: dict[str, Entry] = {
     "doc roadmap": _handler(STAND_DOWN),
     "doc task": _form(_DRY, _ACTION_DRY_FORM),
     "doc tunable": _form(_DRY, _ACTION_DRY_FORM),
-    # setup — ci's read form is its drift check, merge-driver's
-    # its listing, proof's its unrecorded read. The starter is
+    # setup — ci's read form is its drift check, hooks' its
+    # hook check, merge-driver's its listing, proof's its
+    # unrecorded read. The starter is
     # wired in its handler (see the module docstring): its
     # classify and check forms read, a posture-naming run is
     # the change act, any other lay-down stands down.
     "setup ci": _form((("check", True),), "the drift check"),
+    "setup hooks": _form((("check", True),), "the hook check"),
     "setup merge-driver": _form((("list", True),), "the driver listing"),
     "setup proof": _form(
         (("record", False), ("run", False)), "the proof read, unrecorded"

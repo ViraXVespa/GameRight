@@ -289,12 +289,18 @@
   },
  {
     "path": "packages/gameright-core/build/lib/gameright/core/mcp.py",
-    "bytes": 42083,
+    "bytes": 42252,
     "raises": [
       {
         "from": null,
         "to": 42083,
         "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "issue": "#1213"
+      },
+      {
+        "from": 42083,
+        "to": 42252,
+        "reason": "the classification entries for setup hooks in mcp and readonly (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -349,12 +355,18 @@
   },
  {
     "path": "packages/gameright-core/build/lib/gameright/core/readonly.py",
-    "bytes": 20697,
+    "bytes": 20790,
     "raises": [
       {
         "from": null,
         "to": 20697,
         "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "issue": "#1213"
+      },
+      {
+        "from": 20697,
+        "to": 20790,
+        "reason": "the classification entries for setup hooks in mcp and readonly (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -2233,7 +2245,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 42083,
+    "bytes": 42252,
     "raises": [
       {
         "from": 31698,
@@ -2612,6 +2624,12 @@
         "to": 42083,
         "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
         "issue": "#1238"
+      },
+      {
+        "from": 42083,
+        "to": 42252,
+        "reason": "the classification entries for setup hooks in mcp and readonly (issue #1213)",
+        "issue": "#1213"
       }
     ]
   },
@@ -2689,7 +2707,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/readonly.py",
-    "bytes": 20697,
+    "bytes": 20790,
     "raises": [
       {
         "from": null,
@@ -2702,6 +2720,12 @@
         "to": 20697,
         "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
         "issue": "#1238"
+      },
+      {
+        "from": 20697,
+        "to": 20790,
+        "reason": "the classification entries for setup hooks in mcp and readonly (issue #1213)",
+        "issue": "#1213"
       }
     ]
   },
@@ -5123,13 +5147,19 @@
   },
  {
     "path": "packages/gameright-core/tests/test_readonly.py",
-    "bytes": 19144,
+    "bytes": 19186,
     "raises": [
       {
         "from": null,
         "to": 19150,
         "reason": "the read-only classification: readonly.py states the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
         "issue": "#1123"
+      },
+      {
+        "from": 19144,
+        "to": 19186,
+        "reason": "the classification entries for setup hooks in mcp and readonly (issue #1213)",
+        "issue": "#1213"
       }
     ]
   },
@@ -8435,7 +8465,7 @@
   },
  {
     "component": "core",
-    "bytes": 7945021,
+    "bytes": 7945587,
     "raises": [
       {
         "from": null,
@@ -8801,6 +8831,12 @@
         "from": 7944611,
         "to": 7945021,
         "reason": "the landing cure's core-only fixture and command-surface pins in the commitrender tests (issue #1213)",
+        "issue": "#1213"
+      },
+      {
+        "from": 7945021,
+        "to": 7945587,
+        "reason": "the classification entries for setup hooks in mcp and readonly (issue #1213)",
         "issue": "#1213"
       }
     ]
