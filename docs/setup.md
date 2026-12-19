@@ -269,6 +269,31 @@ sorter) read their API host from `GITHUB_API_URL`,
 default `https://api.github.com`, while the `gh`-seam
 surfaces inherit the host `gh` is configured for.
 
+### A setting in the same block: the Understand web search
+
+The block also carries the tree's settings (issue
+#1439) — named true/false values that govern bundled
+texts rather than commands, recorded and changed the
+same way, by a starter run naming the setting's flag.
+The first is `understand_web_search` (default `false`,
+changed by `--understand-web-search true|false`): it
+governs the Understand step's language. On, an
+Understand facing ground it is uncertain of — a
+mechanism or failure class not yet solved, a cause not
+established, an approach with no named precedent —
+searches the web for prior art as part of the step,
+before any design hardens; the search's returns join
+the step's inputs as collection, and the weighing
+stays in the step. Off, the step's text carries no
+such move. The setting shapes the text by rendering
+it: every serve of a governed text under the tree
+reads the one form the recorded value shapes, with no
+conditional branch and no second file — the mechanism
+stands in [the skills manual](skills.md#settings-a-text-that-renders-from-the-trees-record).
+A tree recording nothing behaves under the stated
+default, and a value outside true/false is refused in
+plain words, on the block's discipline.
+
 ## The platform fact: the platform the tree serves
 
 Beside the scenario and the engine, a tree carries its

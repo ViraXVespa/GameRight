@@ -31,6 +31,15 @@ rendering the plain print applies (skills.py's preface and
 substitutions) — the assembly and its load record are
 untouched; only the voice of the serving changes.
 
+Under a tree's recorded settings (issue #1439), a
+governed member's form is rendered by
+``gameright.core.skillsettings`` before the pack's
+configuration applies — the configuration's step numbers
+address the rendered text, the text the load serves —
+and the load record names the render beside the
+configuration, in the list line and the named print's
+fields.
+
 Typed members (issue #1003) ride the same surface: the
 pack's list states every typed member — its type, its
 artefact's version, its configuration state — and a named
@@ -46,6 +55,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from gameright.core import skillsettings
 from gameright.core.memberstore import Artefact, load_member_store
 from gameright.core.skillpacks import (
     MemberConfig,
@@ -78,6 +88,7 @@ class Assembled:
     form: Skill
     config: MemberConfig | None
     text: str
+    applied_settings: tuple = ()
 
     @property
     def configured(self) -> bool:
@@ -89,11 +100,16 @@ def assemble(
     member: str,
     skills: list[Skill],
     variants: dict[tuple[str, str], Skill],
+    values: dict[str, bool] | None = None,
 ) -> Assembled:
     """A member's assembled text under the pack's configuration.
 
     The store and the pack are validated first (``load_store``,
     ``check_packs``); this applies the configuration whole.
+    Under a tree's recorded setting ``values`` (issue #1439),
+    the settings render resolves the form's text first — the
+    pack's configuration then applies to the rendered text,
+    its step numbers addressing the text the load serves.
     """
     base = next(skill for skill in skills if skill.name == member)
     config = pack.configs.get(member)
@@ -106,9 +122,13 @@ def assemble(
     form = resolve_form(
         member, config.route if config else None, skills, variants
     )
+    text = form.text
+    applied: list = []
+    if values is not None:
+        text, applied = skillsettings.render_text(form.text, values)
     if config is None or not config.modifies:
-        return Assembled(pack, base, form, config, form.text)
-    head, preamble, steps = split_steps(form.text)
+        return Assembled(pack, base, form, config, text, tuple(applied))
+    head, preamble, steps = split_steps(text)
     replaced = dict(config.replaced)
     out_steps: list[list[str]] = []
     for number, block in enumerate(steps, start=1):
@@ -136,7 +156,7 @@ def assemble(
     lines = head + [config_line] + preamble
     for block in out_steps:
         lines += block
-    text = "\n".join(lines) + ("\n" if form.text.endswith("\n") else "")
+    text = "\n".join(lines) + ("\n" if text.endswith("\n") else "")
     size = len(text.encode("utf-8"))
     if size > MAX_SKILL_BYTES or len(lines) > MAX_SKILL_LINES:
         raise SkillError(
@@ -149,19 +169,22 @@ def assemble(
     from gameright.core.skillguard import check_text_refused_routes
 
     check_text_refused_routes(text, f"{member} (pack {pack.name})")
-    return Assembled(pack, base, form, config, text)
+    return Assembled(pack, base, form, config, text, tuple(applied))
 
 
-def _load_record_line(assembled: Assembled) -> str:
+def _load_record_line(assembled: Assembled, settings_words: str = "") -> str:
     """One member's load record as a printed line."""
     form = assembled.form
     shape = f"the {form.form_route} variant form" if form.form_route else "base form"
     words = config_words(assembled.config)
     state = "configuration: " + "; ".join(words) if words else "unmodified"
-    return (
+    line = (
         f"{assembled.base.name} (v{assembled.base.version}) — "
         f"form: {shape} — {state}"
     )
+    if settings_words:
+        line += f" — settings: {settings_words}"
+    return line
 
 
 def _typed_record_lines(
@@ -226,6 +249,34 @@ def pack_skills(ctx, pack_name: str) -> tuple[str, dict]:
         return "FAIL", {"error": "unknown-pack", "pack": pack_name}
     human = str(getattr(ctx.args, "operator", "") or "") == "human"
     name = str(getattr(ctx.args, "name", "") or "")
+    # The settings render (issue #1439): where any member's
+    # form is a governed text, the load runs under the
+    # tree's recorded values — read once, before any
+    # member assembles, and a record the reader cannot
+    # read past refuses the load in plain words.
+    values: dict | None = None
+    root = None
+    governed = any(
+        "gameright-setting:" in skill.text for skill in skills
+    ) or any(
+        "gameright-setting:" in skill.text for skill in variants.values()
+    )
+    if governed and pack.members:
+        from gameright.core.found import _root
+
+        root = _root(ctx)
+        values, problem = skillsettings.setting_values(root)
+        if problem is not None:
+            ctx.out.line(problem)
+            return "FAIL", {"error": "settings-unreadable", "pack": pack.name}
+
+    def settings_words(assembled: Assembled) -> str:
+        if not assembled.applied_settings or root is None:
+            return ""
+        return skillsettings.render_record(
+            root, list(assembled.applied_settings)
+        )
+
     if not name:
         ctx.out.line(f"Pack {pack.name} (v{pack.version}) — {pack.summary}")
         ctx.out.line("Members, in load order, and how each loads:")
@@ -243,14 +294,14 @@ def pack_skills(ctx, pack_name: str) -> tuple[str, dict]:
                 configured += 1
                 continue
             try:
-                assembled = assemble(pack, member, skills, variants)
+                assembled = assemble(pack, member, skills, variants, values)
             except SkillError as exc:
                 ctx.out.line(f"The pack does not load: {exc}")
                 return "FAIL", {"error": "pack-unloadable", "pack": pack.name}
             loaded.append(assembled)
             if assembled.configured:
                 configured += 1
-            ctx.out.line(_load_record_line(assembled))
+            ctx.out.line(_load_record_line(assembled, settings_words(assembled)))
             ctx.out.line(f"  applies when: {assembled.base.applies_when}")
         for member_type, member_name in pack.typed_members:
             artefact = artefact_of[(member_type, member_name)]
@@ -306,7 +357,7 @@ def pack_skills(ctx, pack_name: str) -> tuple[str, dict]:
             "configured": False,
         }
     try:
-        assembled = assemble(pack, name, skills, variants)
+        assembled = assemble(pack, name, skills, variants, values)
     except SkillError as exc:
         ctx.out.line(f"The pack does not load: {exc}")
         return "FAIL", {"error": "pack-unloadable", "pack": pack.name}
@@ -333,6 +384,8 @@ def pack_skills(ctx, pack_name: str) -> tuple[str, dict]:
         "form": "variant" if assembled.form.form_route else "base",
         "configured": assembled.configured,
     }
+    if assembled.applied_settings:
+        fields["settings"] = settings_words(assembled)
     if human:
         fields["operator"] = "human"
     if assembled.form.form_route:

@@ -65,6 +65,9 @@ not overrule the store.
 """
 from __future__ import annotations
 
+from dataclasses import replace
+
+from . import skillsettings
 from .routedecl import Profile
 from .skills import Skill, load_store, resolve_form
 
@@ -107,9 +110,23 @@ def _body(skill: Skill) -> str:
     return "\n".join([lines[0], "", *rest]).rstrip()
 
 
-def render_placement(form_skill: Skill, profile_name: str) -> str:
+def render_placement(
+    form_skill: Skill,
+    profile_name: str,
+    values: dict[str, bool] | None = None,
+) -> str:
     """One placed SKILL.md, rendered from one form of one
-    bundled skill for one profile."""
+    bundled skill for one profile. Under a tree's
+    recorded setting ``values`` (issue #1439), a governed
+    skill's placed text is the settings render of its
+    form — the placed file carries the one unconditional
+    text its tree's values shape, as every serve does."""
+    if values is not None:
+        rendered, _applied = skillsettings.render_text(
+            form_skill.text, values
+        )
+        if rendered != form_skill.text:
+            form_skill = replace(form_skill, text=rendered)
     form_word = form_skill.form_route or "base"
     provenance = (
         f"<!-- Placed by `gameright setup starter` from the "
@@ -145,6 +162,7 @@ def placements_for(
     profile: Profile,
     skills: list[Skill],
     variants: dict[tuple[str, str], Skill],
+    values: dict[str, bool] | None = None,
 ) -> dict[str, str]:
     """Every placement one profile's declaration renders:
     ``<dir>/<skill>/SKILL.md`` for each bundled skill
@@ -163,12 +181,13 @@ def placements_for(
             else base
         )
         rel = f"{profile.skills.dir}/{base.name}/SKILL.md"
-        placed[rel] = render_placement(form, profile.name)
+        placed[rel] = render_placement(form, profile.name, values)
     return placed
 
 
 def _merged(
     profiles: list[Profile],
+    values: dict[str, bool] | None = None,
 ) -> tuple[dict[str, str], dict[str, tuple[str, str]]]:
     """All profiles' placements, merged, with each path's
     origin (profile, skill). Two profiles rendering one
@@ -180,7 +199,9 @@ def _merged(
     merged: dict[str, str] = {}
     origins: dict[str, tuple[str, str]] = {}
     for profile in profiles:
-        for rel, text in placements_for(profile, skills, variants).items():
+        for rel, text in placements_for(
+            profile, skills, variants, values
+        ).items():
             if rel in merged and merged[rel] != text:
                 raise PlacementError(
                     f"the {origins[rel][0]} and {profile.name} "
@@ -197,19 +218,23 @@ def _merged(
     return merged, origins
 
 
-def all_placements(profiles: list[Profile]) -> dict[str, str]:
+def all_placements(
+    profiles: list[Profile],
+    values: dict[str, bool] | None = None,
+) -> dict[str, str]:
     """Every placement the given profiles render, merged —
     the starter's rendered set. Raises SkillError when the
     bundled store is unreadable, PlacementError on a
     conflicting path."""
-    merged, _origins = _merged(profiles)
+    merged, _origins = _merged(profiles, values)
     return merged
 
 
 def placement_origins(
     profiles: list[Profile],
+    values: dict[str, bool] | None = None,
 ) -> dict[str, tuple[str, str]]:
     """Each placement path's origin — (profile, skill) —
     for the drift check's account of what renders it."""
-    _merged_placements, origins = _merged(profiles)
+    _merged_placements, origins = _merged(profiles, values)
     return origins

@@ -599,12 +599,45 @@ class RecordSchemaTests(unittest.TestCase):
                 self.assertIn(key, assignment)
             # The record round-trips as JSON (it did — it was
             # read back), and the language text in it is the
-            # bundled file's, byte for byte.
+            # bundled file's text as rendered under the
+            # tree's recorded settings (issue #1439): this
+            # tree records none, so the render is the stated
+            # default's form — the governed step stands out,
+            # no marker stands in.
+            from gameright.core import skillsettings
+
             bundled = (
                 Path(flowsteps.__file__).parent / "data" / "skills"
                 / "flow-understand.md"
             ).read_text(encoding="utf-8-sig")
-            self.assertEqual(assignment["language_text"], bundled)
+            expected, _applied = skillsettings.render_text(
+                bundled, {"understand_web_search": False})
+            self.assertEqual(assignment["language_text"], expected)
+            self.assertNotIn("gameright-setting",
+                             assignment["language_text"])
+
+    def test_the_assignment_renders_the_tree_recorded_setting(self):
+        # Issue #1439: a tree recording the Understand
+        # web-search setting on hands its session the
+        # language with the search step standing in it.
+        from gameright.core import scenarioprofile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = write_tree(Path(tmp), ASSEMBLY)
+            block = scenarioprofile.render_block(
+                None, "2026-12-19",
+                scenarioprofile.Posture(
+                    "github", False,
+                    understand_web_search=True))
+            (root / "SETUP_NOTES.md").write_text(
+                "# Setup notes\n\n" + block + "\n",
+                encoding="utf-8")
+            run_gather(root)
+            run_step(root, "understand")
+            entry = entry_of(root, "understand")
+            text = entry["assignment"]["language_text"]
+            self.assertIn("run a web search for prior art", text)
+            self.assertNotIn("gameright-setting", text)
 
 
 SYMPTOM_PACKET = (

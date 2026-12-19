@@ -269,6 +269,97 @@ class HandlerTests(unittest.TestCase):
         self.assertEqual(status, "FAIL")
         self.assertEqual(fields["error"], "unknown-skill")
         self.assertIn("oversized-files", "\n".join(out.buffered))
+class SettingsRenderTests(unittest.TestCase):
+    """Issue #1439: a governed skill prints in the one
+    unconditional form the tree's recorded settings shape —
+    the specimen reads the value back in both positions
+    through the product, and a tree whose block cannot be
+    read is refused rather than served a guessed form."""
+
+    def _ctx_at(self, root, name="flow-understand", pack=None):
+        registry = load_registry()
+        command = registry.get("doc", "skills")
+        out = Reporter(io.StringIO())
+        args = SimpleNamespace(
+            name=name, route=None, pack=pack, root=str(root))
+        return Context(command, args, out, registry), out
+
+    def _tree(self, value):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        if value is not None:
+            from gameright.core import scenarioprofile
+
+            block = scenarioprofile.render_block(
+                "shared", "2026-12-19",
+                scenarioprofile.Posture(
+                    "github", False,
+                    understand_web_search=value))
+            (root / "SETUP_NOTES.md").write_text(
+                "# Setup notes\n\n" + block + "\n",
+                encoding="utf-8")
+        return root
+
+    def test_the_setting_on_serves_the_search_step(self):
+        ctx, out = self._ctx_at(self._tree(True))
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        body = "\n".join(out.buffered)
+        self.assertIn("run a web search for prior art", body)
+        self.assertNotIn("gameright-setting", body)
+        self.assertEqual(
+            fields["settings"],
+            "understand_web_search on (recorded)")
+
+    def test_the_setting_off_serves_no_search_step(self):
+        ctx, out = self._ctx_at(self._tree(False))
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        body = "\n".join(out.buffered)
+        self.assertNotIn("prior art", body)
+        self.assertNotIn("gameright-setting", body)
+        self.assertIn("4. With gather off", body)
+        self.assertEqual(
+            fields["settings"],
+            "understand_web_search off (recorded)")
+
+    def test_an_unrecorded_setting_serves_the_default(self):
+        ctx, out = self._ctx_at(self._tree(None))
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        body = "\n".join(out.buffered)
+        self.assertNotIn("prior art", body)
+        self.assertEqual(
+            fields["settings"],
+            "understand_web_search off (default)")
+
+    def test_an_unreadable_block_refuses_the_serve(self):
+        root = self._tree(True)
+        notes = root / "SETUP_NOTES.md"
+        notes.write_text(
+            notes.read_text(encoding="utf-8").replace(
+                "understand_web_search: true",
+                "understand_web_search: sometimes"),
+            encoding="utf-8")
+        ctx, out = self._ctx_at(root)
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "FAIL")
+        self.assertEqual(fields["error"], "settings-unreadable")
+
+    def test_a_pack_print_renders_under_the_tree(self):
+        ctx, out = self._ctx_at(
+            self._tree(True), pack="full-flow")
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        body = "\n".join(out.buffered)
+        self.assertIn("run a web search for prior art", body)
+        self.assertNotIn("gameright-setting", body)
+        self.assertEqual(
+            fields["settings"],
+            "understand_web_search on (recorded)")
+
+
 class OptionalPositionalTests(unittest.TestCase):
     def test_the_skills_positional_parses_bare_and_named(self):
         parser = build_parser(load_registry())
