@@ -88,6 +88,10 @@ Generic tooling (any project):
   movement-signaling module — the append-only journal of
   movement events over the systems of record, the router that
   turns movement into signals, and the reconciler.
+- [slice.md](slice.md) — the worker protocol in
+  `gameright-core`: a slice's session-plan card seeded from
+  the carried map, its tool-maintained context index, and
+  the packet built from the index.
 
 Godot-specific tooling:
 
