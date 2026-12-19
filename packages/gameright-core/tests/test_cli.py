@@ -247,11 +247,11 @@ class PartialInstallTests(unittest.TestCase):
             line = self.group_line(lines, group)
             self.assertIn("not installed", line, line)
             self.assertIn(f"pip install {dist}", line, line)
-        for group in ("prove", "doc", "setup", "status", "flow", "watch"):
+        for group in ("prove", "doc", "setup", "status", "flow", "watch", "slice"):
             self.assertNotIn("not installed", self.group_line(lines, group))
         # The core-only command count, hand-moved as the surface
-        # grows: 78 since setup verify (issue #1307) landed; 76 since status record-append (issue #1049) landed on the tree merged with gate-check; 75 since gate-check (issue #1043) landed on the combined tree; 74 since the sweep pair (issue #1044) landed; 72 since status source-check (issue #1042) and status landing-receipt (issue #1041) landed; 70 since doc mcp-providers (issue #998) landed; 69 since sweep retire-act and retire-restore (issue #1048) landed; 67 since the Status Update flow (issue #961) landed; 65 since sweep retire-verify (issue #1047) landed; 64 since figures-check (issue #1046) landed; 63 since the claims-sweep pair (issue #837), the merge driver (issue #840) and the board-organization actors (issue #841) landed.
-        self.assertEqual(lines[-1], "RESULT INFO commands=78")
+        # grows: 84 since the slice group (issue #1334) landed; 78 since setup verify (issue #1307) landed; 76 since status record-append (issue #1049) landed on the tree merged with gate-check; 75 since gate-check (issue #1043) landed on the combined tree; 74 since the sweep pair (issue #1044) landed; 72 since status source-check (issue #1042) and status landing-receipt (issue #1041) landed; 70 since doc mcp-providers (issue #998) landed; 69 since sweep retire-act and retire-restore (issue #1048) landed; 67 since the Status Update flow (issue #961) landed; 65 since sweep retire-verify (issue #1047) landed; 64 since figures-check (issue #1046) landed; 63 since the claims-sweep pair (issue #837), the merge driver (issue #840) and the board-organization actors (issue #841) landed.
+        self.assertEqual(lines[-1], "RESULT INFO commands=84")
 
     def test_core_only_missing_group_bare(self):
         code, lines = self.run_with([], ["look"])
@@ -298,7 +298,7 @@ class PartialInstallTests(unittest.TestCase):
     def test_generic_only_menu_marks_only_the_absent_groups(self):
         code, lines = self.run_with(GENERIC_PROVIDERS, [])
         self.assertEqual(code, 0)
-        for group in ("look", "prove", "doc", "setup", "status"):
+        for group in ("look", "prove", "doc", "setup", "status", "slice"):
             self.assertNotIn("not installed", self.group_line(lines, group))
         for group, dist in (
             ("lint", "gameright-godot"),

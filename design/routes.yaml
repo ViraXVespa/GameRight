@@ -203,6 +203,16 @@ doors:
       router: docs/signal.md
       reconciler: docs/signal.md
       measures: docs/signal.md
+  slice:
+    file: docs/slice.md
+    read_when: the slice worker protocol — session-plan cards, the context index, or the packet
+    systems: [gameright-core]
+    jobs:
+      open: docs/slice.md
+      start: docs/slice.md
+      plan: docs/slice.md
+      adjust: docs/slice.md
+      expand: docs/slice.md
   godot-ship:
     file: docs/godot-ship.md
     read_when: the ship group, web export, or post-export stamping

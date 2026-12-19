@@ -516,6 +516,24 @@
     "signal token": {
       "produces": "The deployment's per-agent publish tokens, managed: one issued (shown once, stored only as its hash), one revoked, or the agents on file listed."
     },
+    "slice about": {
+      "produces": "The slice department's own card: what the group is for and its commands, listed from the same registry the catalog and the MCP surface are generated from."
+    },
+    "slice adjust": {
+      "produces": "The adjusted session-plan index, and the delta rows that log each change in the same step (_logs/gather/delta.jsonl) — this command is the index's only writer, and the Approach head's only sanctioned one. Every refusal is named in full: an Approach that is empty, over 4000 characters or carries a ## heading; an Approach without its --weighing while the card's identity carries decides: yes (the far-side costs priced, the presumptions named, what would change the choice); a candidate with no condition. A --dry-run applies the ops in memory and writes neither card nor delta rows."
+    },
+    "slice expand": {
+      "produces": "The context packet built from the session-plan index and nothing else: the kept heads first (the Approach leading), the identity, core bodies pasted whole inside the budget, then the candidates with their conditions and the route card. A body past the budget is listed with the --only that opens it, never silently dropped; an item that no longer resolves stands in the packet as UNRESOLVED and fails the run. --check resolves every item and writes nothing; where the card's identity names a flow run, the packet cites that run record's step states as the Latest results' standing source."
+    },
+    "slice open": {
+      "produces": "A worktree for one door.job, ready to work in: git worktree add on the slice's branch (slice/<area>, or --branch), the session-plan card seeded in the new worktree from the carried map, the packet written beside it (session-context.md), and both names recorded in the repo's .git/info/exclude — no tracked file edited. The address is judged against the map before anything is created; a gather halt standing in the source tree refuses the launch, naming its reason."
+    },
+    "slice plan": {
+      "produces": "session-plan.md, seeded mechanically from the carried map (design/routes.yaml + design/code-map.md): the identity, the job doc and the door's key files as core, the door doc and the files the job doc names as candidates with their conditions, and the route card — an index, never a paste. The address is resolved against the map before writing and the written card is read back and judged against it: an undeclared door, a job the door does not carry, or a missing door/job doc refuses the seed, naming each miss. --refresh re-seeds the index and replays the logged adjustments; the kept heads above the marker are never dropped."
+    },
+    "slice start": {
+      "produces": "The door card that opens a slice inside a worktree: session-plan.md seeded from the carried map when it is missing — the same seed as slice plan. When a card already stands, the card's standing law (its header block) and its identity, printed, and nothing written: the standing card is the session's state, and resuming reads it rather than re-seeding over it."
+    },
     "status about": {
       "examples": [
         "status-about"
@@ -767,6 +785,12 @@
       "situation": 3,
       "who": "For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it."
     },
+    "slice": {
+      "docs": "docs/slice.md",
+      "package": "gameright-core",
+      "situation": 1,
+      "who": "For agents starting a piece of work in a tree that carries the map: one door.job's work stands on a session-plan card seeded from the tree's own routes and code map before the work begins — kept heads the session writes its state into, over a context index only the tools maintain — and the context packet is built from that index on demand, bounded by construction, instead of the tree re-read whole every session."
+    },
     "status": {
       "docs": "docs/status.md",
       "package": "gameright-core",
@@ -795,7 +819,8 @@
       "answer": "The agent asks for the one thing it needs instead of reading the tree: short-output lookup commands return a declaration, a route card, a size table — never a file dump — and the context command assembles one bounded packet for an area, from the tree's own routes, code map and docs.",
       "departments": [
         "look",
-        "flow"
+        "flow",
+        "slice"
       ],
       "n": 1,
       "proof": "The design goal, stated as a goal: outputs are short by contract and packets are bounded by construction. A benchmark program is turning the saving into a published number; until it lands, this floor claims the mechanism, not a figure.",
