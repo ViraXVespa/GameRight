@@ -127,6 +127,30 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="hooks",
+            group="setup",
+            help="Generated files, regenerated at commit time (issue #1213): a pre-commit hook regenerates the generated surfaces a commit touches and stages what they change into the commit being made, so the surfaces ride the commit that causes them and no bot authors them after the fact. The surfaces are the merge driver's own declarations (the registry surfaces, the roadmap render, the code-map sync, the size baselines, the CI workflows, a carried showcase site; the benchmark summaries stand outside the set, under their own retirement grade), a surface's inputs are its declared sources and its own outputs, and each triggered surface renders twice through the same dispatch the auto-render and the merge resolver run and must settle. The hook's act refuses a commit — in plain words, naming the paths — whose triggered surfaces' inputs or outputs carry changes standing outside the commit (the renders read the working tree; the baselines derivation measures all of it), and a baselines derivation that measures growth beyond the change's recorded claims refuses the commit in the derivation's own words: a raise still takes its recorded, deliberate act before the commit, never a silent banking by the hook. With no flag, the install: the hook (a generated shim naming the installing interpreter, stamped with its version) is written into this clone's hooks directory — hooks are the clone's own, never committed — and refreshed on every run; an existing hook this tool did not write is never overwritten, and refuses the install in plain words. --check reads the installed hook against a fresh generation (current, missing, drifted or foreign) and writes nothing; --uninstall removes the hook this tool wrote and leaves any other exactly as it stands.",
+            handler="gameright.core.commitrender:hooks",
+            args=(
+                Arg(
+                    "root",
+                    help="Repo tree to act on (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "check",
+                    kind="flag",
+                    help="Drift read only: PASS while the installed hook is what this tree and version would write; write nothing.",
+                ),
+                Arg(
+                    "uninstall",
+                    kind="flag",
+                    help="Remove the pre-commit hook this tool wrote from this clone's hooks directory; a hook it did not write is left exactly as it stands.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="starter",
             group="setup",
             help="Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs, the Refactorer constitution when the cloud route is declared — protocol/refactorer.md, the Cloud route's maintenance charter: the chartered cutter role and its job table of goal statements — and design/prove_rules.yaml, the prove umbrella's default selection declared as data) plus any opt-in modules named with --module and the agent routes and profiles named with --route/--agent (one protocol/route-<route>.md per route, per-profile incorporation files and setup docs, all recorded under the boot section of design/routes.yaml); generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. Two files are create-once — changelog/README.md (the changelog scheme's local record) and SETUP_NOTES.md (the setup's record): written only when absent, and never compared or replaced on any re-run. SETUP_NOTES.md carries machine-kept sections: the proof block between the gameright-proof markers, which `setup proof` maintains; — when a scenario is recorded — the scenario block between the gameright-scenario markers, which the starter maintains when a run names --scenario; and — when an engine is recorded — the engine block between the gameright-engine markers, which the starter maintains when a run names --engine (the tree's declared engine fact: godot, other, or none, read back by the surfaces whose behaviour differs by engine). The scenario block also carries the tree's posture (issue #944) — --source-control (github, local-git or none) and --read-only (true or false) — which the starter maintains when a run names either, and which the governed surfaces read back: under local-git the GitHub surfaces stand down by name while local surfaces keep working, under none the git-purpose surfaces stand down by name too, and under read-only the acting surfaces take their read form or stand down by name. With --scenario <profile>, the run lays the starter down for one of the usage scenario profiles docs/setup.md states (shared: several people and agents work in the repo at once — the coordination machinery; solo: one operator — the lean core): the profile's module set is laid down by default, and the profile is recorded in SETUP_NOTES.md as data that `setup proof`'s closing set and `setup ci`'s check set read back; a recorded profile supplies later runs' defaults until a run names another, and changing it re-opens exactly the setup steps the new profile's set adds or drops. With --classify, print the classification worksheet for an existing corpus instead (writes nothing). With --check, write nothing and read the route drift instead: the generated route surfaces compared against the declaration in design/routes.yaml, each named current, drifted, missing or leftover.",

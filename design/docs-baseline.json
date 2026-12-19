@@ -307,7 +307,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 33745,
+    "bytes": 36334,
     "raises": [
       {
         "from": 15484,
@@ -446,6 +446,12 @@
         "to": 33745,
         "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text. Re-banked on the composed tree after the #1173, #1181 and #1207-figures landings.",
         "issue": "#1192"
+      },
+      {
+        "from": 33745,
+        "to": 36334,
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
+        "issue": "#1213"
       }
     ]
   },
@@ -1619,7 +1625,7 @@
   },
  {
     "component": "guides",
-    "bytes": 744047,
+    "bytes": 746636,
     "raises": [
       {
         "from": null,
@@ -2016,6 +2022,12 @@
         "to": 744047,
         "reason": "the signal door denomination re-stated in the resolved form: the supply paragraph carries the resolution's three outcomes and the reader's derivation in the same form (GR #1229)",
         "issue": "#1229"
+      },
+      {
+        "from": 744047,
+        "to": 746636,
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
+        "issue": "#1213"
       }
     ]
   },
