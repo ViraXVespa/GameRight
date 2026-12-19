@@ -1431,9 +1431,9 @@ function tsMs(v) {
 // broken. Workers wear shades of their desk's colour.
 const DESK_TABLE = [
   [/orchestrator|main/i, "Orchestrator", 45, 72, 46, "circle"],
-  [/depthdriver|\\bhq\\b/i, "DepthDriver HQ", 18, 82, 46, "square"],
-  [/gameright/i, "GameRight desk", 152, 52, 40, "square"],
-  [/whatdwellsbelow|wdb/i, "WhatDwellsBelow hub", 252, 45, 62, "square"],
+  [/depthdriver|\\bhq\\b/i, "DepthDriver", 18, 82, 46, "square"],
+  [/gameright/i, "GameRight", 152, 52, 40, "square"],
+  [/whatdwellsbelow|wdb/i, "WhatDwellsBelow", 252, 45, 62, "square"],
   [/market/i, "Marketing", 332, 52, 52, "square"],
   [/critic/i, "The Critic", 210, 62, 48, "square"],
   [/street/i, "Man on the Street", 220, 10, 62, "square"],
@@ -1521,10 +1521,27 @@ function el(tag, cls, text) {
 // names a repo, not a desk; this table is the naming
 // that resolves it (#951: the third movement kind).
 const REPO_DESKS = {
-  "DepthDriver": "DepthDriver HQ",
+  "DepthDriver": "DepthDriver",
   "GameRight": "GameRight",
-  "WhatDwellsBelow": "WDB hub"
+  "WhatDwellsBelow": "WhatDwellsBelow"
 };
+// The desk names the record carried before the naming rule
+// (#1367): the desks' names are their repos' names, and
+// "HQ"/"hub" retire. The journal is append-only — historical
+// events keep the stamps their sources wrote — so the fold
+// reads a retired stamp as the standing name, and one desk
+// never stands as two. "Orchestrator" is the same seam from
+// the other side: the root's desk is Main Chat, and an
+// emission keyed by the root's role name folds to it.
+const DESK_ALIASES = {
+  "DepthDriver HQ": "DepthDriver",
+  "WDB hub": "WhatDwellsBelow",
+  "WhatDwellsBelow hub": "WhatDwellsBelow",
+  "Orchestrator": "Main Chat"
+};
+function deskName(name) {
+  return DESK_ALIASES[name] || name;
+}
 function shortRepo(repo) {
   const s = String(repo || "");
   return s.indexOf("/") >= 0 ? s.slice(s.lastIndexOf("/") + 1) : s;
@@ -1538,7 +1555,7 @@ function repoDesk(repo) {
 // name is never a desk — a seat the movement cannot place
 // stands unattributed, not promoted into a desk of its own.
 function deskFor(e, ref) {
-  if (e.sub_contact) return e.sub_contact;
+  if (e.sub_contact) return deskName(e.sub_contact);
   if (ref && ref.repo) return repoDesk(ref.repo);
   if (e.repo) return repoDesk(e.repo);
   const iss = (e.refs || {}).issue;
