@@ -24,7 +24,11 @@ The stated form:
   as read, and (issue #1181, whose grouping kinds fire
   through this same form) the issue's milestone and parent
   as read, so a grouping flag's source record carries its
-  grouping evidence whole. The source key is the episode's
+  grouping evidence whole. The narrowed axis (issue #1230)
+  adds the issue's door read to that evidence, where a door
+  read stands: the record as read, the door it resolved to,
+  the exception it named, and the miss it named, so a door
+  flag's source record carries its map evidence whole. The source key is the episode's
   identity (board, issue, form, episode start), so a
   duplicate delivery dedupes in the journal and an episode
   never double-fires.
@@ -122,6 +126,7 @@ def _fire(flag: Flag, desk: str, since: float, fired_at: float) -> tuple[Event, 
     signals, carrying the flag's evidence whole."""
     issue = flag.issue
     summary = f"Triage flag on {issue.ref} [{flag.form}] — {flag.detail}"
+    reading = issue.door_read
     evidence = {
         "board": issue.repo, "issue": issue.number, "title": issue.title,
         "flag": flag.form, "detail": flag.detail, "fingerprint": flag.fingerprint,
@@ -131,6 +136,10 @@ def _fire(flag: Flag, desk: str, since: float, fired_at: float) -> tuple[Event, 
         ],
         "milestone": issue.milestone,
         "parent": (issue.parent[0] if issue.parent else None),
+        "door_record": (list(reading.record) if reading and reading.record else None),
+        "door": (reading.door if reading else None),
+        "door_exception": (reading.exception if reading else None),
+        "door_miss": (list(reading.miss) if reading and reading.miss else None),
         "desk": desk, "since": since,
     }
     refs = {

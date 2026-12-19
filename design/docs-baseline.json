@@ -1001,7 +1001,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 47527,
+    "bytes": 47769,
     "raises": [
       {
         "from": null,
@@ -1110,6 +1110,12 @@
         "to": 47527,
         "reason": "the signal door denomination re-stated in the resolved form: the supply paragraph carries the resolution's three outcomes and the reader's derivation in the same form (GR #1229)",
         "issue": "#1229"
+      },
+      {
+        "from": 47527,
+        "to": 47769,
+        "reason": "docs/signal.md states the grouping axis in its narrowed form",
+        "issue": "#1230"
       }
     ]
   },
@@ -1661,7 +1667,7 @@
   },
  {
     "component": "guides",
-    "bytes": 746335,
+    "bytes": 746577,
     "raises": [
       {
         "from": null,
@@ -2070,6 +2076,12 @@
         "to": 746335,
         "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
         "issue": "#1307"
+      },
+      {
+        "from": 746335,
+        "to": 746577,
+        "reason": "docs/signal.md states the grouping axis in its narrowed form",
+        "issue": "#1230"
       }
     ]
   },

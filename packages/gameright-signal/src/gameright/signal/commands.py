@@ -250,13 +250,25 @@ def board_reconcile_cmd(ctx) -> tuple[str, dict]:
         except Exception:
             return None  # an unread parent: the grouping axis claims no parentage
 
+    def door_of(repo: str, record):
+        try:
+            return acts.door_reading(repo, record)
+        except Exception:
+            return None  # an unread door read: the grouping axis judges no door fact
+
     try:
-        issues = read_board(GhGitHubSource(repos), blocked_by_of, repos, parent_of)
+        issues = read_board(GhGitHubSource(repos), blocked_by_of, repos,
+                            parent_of, door_of)
     except Exception as exc:  # a board that cannot be read is a named unknown, never a zero
         return _emit(ctx, Found(lines=[f"a board read failed: {exc}"],
                                 status="FAIL", fields={"ok": False}))
     plan = reconcile_board(issues, time.time(), grace)
     lines = plan_lines(plan)
+    for repo in repos:
+        note = acts.map_notes.get(repo)
+        if note:
+            lines.append(f"the grouping axis's door read did not stand "
+                         f"for {repo}: {note}")
     fields = {
         "reconciled": len(plan.reconcile), "flagged": len(plan.flags),
         "standing": len(plan.standing), "skipped": len(plan.skipped),

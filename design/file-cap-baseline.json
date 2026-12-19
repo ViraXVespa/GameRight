@@ -7001,7 +7001,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/boardstate.py",
-    "bytes": 26582,
+    "bytes": 32648,
     "raises": [
       {
         "from": null,
@@ -7014,6 +7014,12 @@
         "to": 26582,
         "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
         "issue": "#1181"
+      },
+      {
+        "from": 26582,
+        "to": 32648,
+        "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
+        "issue": "#1230"
       }
     ]
   },
@@ -7031,7 +7037,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 22739,
+    "bytes": 23190,
     "raises": [
       {
         "from": null,
@@ -7074,6 +7080,12 @@
         "to": 22739,
         "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
         "issue": "#1181"
+      },
+      {
+        "from": 22739,
+        "to": 23190,
+        "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
+        "issue": "#1230"
       }
     ]
   },
@@ -7402,6 +7414,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/src/gameright/signal/sources_live.py",
+    "bytes": 12697,
+    "raises": [
+      {
+        "from": null,
+        "to": 12697,
+        "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
+        "issue": "#1230"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/staffing.py",
     "bytes": 14962,
     "raises": [
@@ -7475,7 +7499,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_boardstate.py",
-    "bytes": 18300,
+    "bytes": 26589,
     "raises": [
       {
         "from": null,
@@ -7488,6 +7512,12 @@
         "to": 18300,
         "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
         "issue": "#1181"
+      },
+      {
+        "from": 18300,
+        "to": 26589,
+        "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
+        "issue": "#1230"
       }
     ]
   },
@@ -7523,13 +7553,19 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_flagemit.py",
-    "bytes": 10779,
+    "bytes": 12841,
     "raises": [
       {
         "from": null,
         "to": 10779,
         "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
         "issue": "#1181"
+      },
+      {
+        "from": 10779,
+        "to": 12841,
+        "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
+        "issue": "#1230"
       }
     ]
   },
@@ -8405,7 +8441,7 @@
   },
   {
     "component": "signal",
-    "bytes": 993192,
+    "bytes": 1013407,
     "raises": [
       {
         "from": null,
@@ -8580,6 +8616,12 @@
         "to": 993192,
         "reason": "the roadmap-currency check (roadmapcheck) and its tests join gameright-signal",
         "issue": "#1293"
+      },
+      {
+        "from": 993192,
+        "to": 1013407,
+        "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
+        "issue": "#1230"
       }
     ]
   }
