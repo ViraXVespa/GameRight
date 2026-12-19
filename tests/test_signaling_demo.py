@@ -1180,8 +1180,14 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn('kind: "formation"', page)
         self.assertIn("function toLayout", page)
         self.assertIn("function chainDrop", page)
-        self.assertIn('n.kind === "worker" ? deskParent : realParent',
+        # The link-source rule, as GR #1343 composed it: a
+        # worker links to its desk; a desk-homed trigger
+        # point links to its home desk (n.home); everything
+        # else to its layout parent.
+        self.assertIn('n.kind === "worker" ? deskParent', page)
+        self.assertIn(': n.kind === "trigger" && n.home ? n.home',
                       page)
+        self.assertIn(": realParent;", page)
         self.assertNotIn("separateColumns", page)
         self.assertNotIn("fan out", page)
         self.assertNotIn("LEVEL_H", page)

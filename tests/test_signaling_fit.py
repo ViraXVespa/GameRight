@@ -3327,12 +3327,12 @@ class SignalingFitTests(unittest.TestCase):
                 "GameRight desk")
             self.assertTrue(
                 parent_is("trigger:webhook:DepthDriver",
-                          geo["desks"]["desk:DepthDriver HQ"]),
+                          geo["desks"]["desk:DepthDriver"]),
                 "the DepthDriver webhook hangs off the "
                 "DepthDriver desk")
             self.assertTrue(
                 parent_is("trigger:webhook:WhatDwellsBelow",
-                          geo["desks"]["desk:WDB hub"]),
+                          geo["desks"]["desk:WhatDwellsBelow"]),
                 "the WhatDwellsBelow webhook hangs off the "
                 "WDB desk")
             self.assertTrue(
