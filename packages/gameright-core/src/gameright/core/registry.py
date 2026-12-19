@@ -36,6 +36,7 @@ GROUPS: tuple[tuple[str, str], ...] = (
     ("watch", "The PR watcher: register a PR and receive one event when its CI settles green or red, instead of polling."),
     ("sweep", "Sweep a repo's public surfaces for a banned text class: enumerate the hits, excise the blocks that stand alone, queue the rest for judgement."),
     ("signal", "Movement signaling: the append-only journal over the systems of record, its adapters, router, reconciler and measures. An excludable module — adopted per repo, never required by core."),
+    ("slice", "The worker protocol: a slice's session-plan card seeded from the carried map, its tool-maintained context index, and the packet built from the index."),
 )
 
 GROUP_NAMES: tuple[str, ...] = tuple(name for name, _ in GROUPS)
@@ -73,6 +74,7 @@ GROUP_PROVIDERS: dict[str, tuple[str, ...]] = {
     "watch": ("gameright-core",),
     "sweep": ("gameright-core",),
     "signal": ("gameright-signal",),
+    "slice": ("gameright-core",),
 }
 
 
