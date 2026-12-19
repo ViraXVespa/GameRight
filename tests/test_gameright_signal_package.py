@@ -71,7 +71,7 @@ ids = sorted(c.id for c in registry.commands())
 assert ids == [
     "doc changelog", "doc mcp", "doc mcp-providers", "doc mcp-verify", "doc routes", "doc skills", "flow about", "flow check",
     "flow gather", "flow implement", "flow prove", "flow review", "flow steps",
-    "flow understand", "prove deps", "setup about", "setup ci", "setup install-check", "setup merge-driver", "setup proof", "setup starter",
+    "flow understand", "prove deps", "setup about", "setup ci", "setup hooks", "setup install-check", "setup merge-driver", "setup proof", "setup starter",
     "signal about", "signal board-reconcile", "signal capture-review", "signal census", "signal emit", "signal handover", "signal metrics", "signal publish",
     "signal serve", "signal setup", "signal staffing", "signal tail", "signal token",
     "status about",  "status active-check",  "status bullets-gather",  "status claim",  "status claims-check",  "status claims-event",  "status claims-sweep",  "status closure-sweep",
