@@ -7222,77 +7222,89 @@
   ]
  },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-  "bytes": 25787,
-  "raises": [
-   {
-    "from": null,
-    "to": 13866,
-    "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
-    "issue": "#1056"
-   },
-   {
-    "from": 13866,
-    "to": 14165,
-    "reason": "Issue #1018: the runtime adapter of record, the live session-file source, their proof file, and the MCP classification entry land in this change \u2014 the growth is the build itself",
-    "issue": "#1018"
-   },
-   {
-    "from": 14165,
-    "to": 16056,
-    "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
-    "issue": "#1140"
-   },
-   {
-    "from": 16056,
-    "to": 18076,
-    "reason": "the livestream-mode build: the direction event, its deriver, the publish route's direction fields, and their specimens",
-    "issue": "#1082"
-   },
-   {
-    "from": 18061,
-    "to": 18207,
-    "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
-    "issue": "#1091"
-   },
-   {
-    "from": 18207,
-    "to": 22517,
-    "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
-    "issue": "#1183"
-   },
-   {
-    "from": 22517,
-    "to": 22739,
-    "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
-    "issue": "#1181"
-   },
-   {
-    "from": 22739,
-    "to": 23190,
-    "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
-    "issue": "#1230"
-   },
-   {
-    "from": 23190,
-    "to": 23816,
-    "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
-    "issue": "#1368"
-   },
-   {
-    "from": 23816,
-    "to": 25712,
-    "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
-    "issue": "#1377"
-   },
-   {
-    "from": 25712,
-    "to": 25787,
-    "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
-    "issue": "#1413"
-   }
-  ]
- },
+    "path": "packages/gameright-signal/src/gameright/signal/commands.py",
+    "bytes": 25859,
+    "raises": [
+      {
+        "from": null,
+        "to": 13866,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+        "issue": "#1056"
+      },
+      {
+        "from": 13866,
+        "to": 14165,
+        "reason": "Issue #1018: the runtime adapter of record, the live session-file source, their proof file, and the MCP classification entry land in this change \u2014 the growth is the build itself",
+        "issue": "#1018"
+      },
+      {
+        "from": 14165,
+        "to": 16056,
+        "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
+        "issue": "#1140"
+      },
+      {
+        "from": 16056,
+        "to": 18076,
+        "reason": "the livestream-mode build: the direction event, its deriver, the publish route's direction fields, and their specimens",
+        "issue": "#1082"
+      },
+      {
+        "from": 18061,
+        "to": 18207,
+        "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
+        "issue": "#1091"
+      },
+      {
+        "from": 18207,
+        "to": 22517,
+        "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
+        "issue": "#1183"
+      },
+      {
+        "from": 22517,
+        "to": 22739,
+        "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
+        "issue": "#1181"
+      },
+      {
+        "from": 22739,
+        "to": 23190,
+        "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
+        "issue": "#1230"
+      },
+      {
+        "from": 23190,
+        "to": 23816,
+        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+        "issue": "#1368"
+      },
+      {
+        "from": 23816,
+        "to": 25712,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
+      },
+      {
+        "from": 25712,
+        "to": 25787,
+        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+        "issue": "#1413"
+      },
+      {
+        "from": 25712,
+        "to": 25784,
+        "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
+        "issue": "#1323"
+      },
+      {
+        "from": 25787,
+        "to": 25859,
+        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+        "issue": "#1413"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/conventions.py",
   "bytes": 10455,
@@ -7462,83 +7474,89 @@
   ]
  },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-  "bytes": 48697,
-  "raises": [
-   {
-    "from": null,
-    "to": 10391,
-    "reason": "The serving route lands (GR #986): publish.py gains the public feed route and its contract docstring, journal.py gains the tail-window read and the #983 chain cure \u2014 the module's own growth, declared in its landing change.",
-    "issue": "#986"
-   },
-   {
-    "from": 10391,
-    "to": 13500,
-    "reason": "GR #951: the feed envelope's viewer count \u2014 the ViewerWindow counter and its forwarded-identity naming in the signal serving layer (publish.py), and the window's naming tests (test_feed_route.py)",
-    "issue": "#951"
-   },
-   {
-    "from": 13500,
-    "to": 14460,
-    "reason": "Viewer lines (issue #951): the signal envelope's authored line field, the derivation module and its tests, the served item fields, and the vocabulary's documentation",
-    "issue": "#951"
-   },
-   {
-    "from": 14460,
-    "to": 14522,
-    "reason": "The worker's face and the board's top and bottom (issue #951): the label field through the envelope, sources and adapters; the page's rework in the generator (the bottom strip, the worker face, d3-hierarchy layout) with its vendored library; the vocabulary documentation's label paragraph",
-    "issue": "#951"
-   },
-   {
-    "from": 14522,
-    "to": 14584,
-    "reason": "the GUIP phase step: the phase field on the envelope and worker record, its carry through the emit wrapper and runtime adapter, and its specimens",
-    "issue": "#1079"
-   },
-   {
-    "from": 14584,
-    "to": 14644,
-    "reason": "The door supply (issue #1157): the door field across the signal envelope, worker record, emit wrapper, runtime adapter, publish serve form and definitions, with its specimens.",
-    "issue": "#1157"
-   },
-   {
-    "from": 14616,
-    "to": 22335,
-    "reason": "the triggers view's supply: the webhook intake's own receipts in publish.py and their specimens (GR #1173)",
-    "issue": "#1173"
-   },
-   {
-    "from": 22335,
-    "to": 27134,
-    "reason": "Batch A: the feed's staged forms and the page's derivations (issues #1223, #1222)",
-    "issue": "#1223"
-   },
-   {
-    "from": 27134,
-    "to": 36698,
-    "reason": "the state fold and its route join the signal package",
-    "issue": "#1260"
-   },
-   {
-    "from": 36698,
-    "to": 43327,
-    "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
-    "issue": "#1260"
-   },
-   {
-    "from": 43327,
-    "to": 45707,
-    "reason": "GR #1346: the health form \u2014 the incremental chain frontier in the three journal stores, the endpoint's health route and serving pump in publish.py, the frontier specimens, and the two standing endpoint tests re-shaped to the health contract the issue settles",
-    "issue": "#1346"
-   },
-   {
-    "from": 45707,
-    "to": 48697,
-    "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
-    "issue": "#1354"
-   }
-  ]
- },
+    "path": "packages/gameright-signal/src/gameright/signal/publish.py",
+    "bytes": 50667,
+    "raises": [
+      {
+        "from": null,
+        "to": 10391,
+        "reason": "The serving route lands (GR #986): publish.py gains the public feed route and its contract docstring, journal.py gains the tail-window read and the #983 chain cure \u2014 the module's own growth, declared in its landing change.",
+        "issue": "#986"
+      },
+      {
+        "from": 10391,
+        "to": 13500,
+        "reason": "GR #951: the feed envelope's viewer count \u2014 the ViewerWindow counter and its forwarded-identity naming in the signal serving layer (publish.py), and the window's naming tests (test_feed_route.py)",
+        "issue": "#951"
+      },
+      {
+        "from": 13500,
+        "to": 14460,
+        "reason": "Viewer lines (issue #951): the signal envelope's authored line field, the derivation module and its tests, the served item fields, and the vocabulary's documentation",
+        "issue": "#951"
+      },
+      {
+        "from": 14460,
+        "to": 14522,
+        "reason": "The worker's face and the board's top and bottom (issue #951): the label field through the envelope, sources and adapters; the page's rework in the generator (the bottom strip, the worker face, d3-hierarchy layout) with its vendored library; the vocabulary documentation's label paragraph",
+        "issue": "#951"
+      },
+      {
+        "from": 14522,
+        "to": 14584,
+        "reason": "the GUIP phase step: the phase field on the envelope and worker record, its carry through the emit wrapper and runtime adapter, and its specimens",
+        "issue": "#1079"
+      },
+      {
+        "from": 14584,
+        "to": 14644,
+        "reason": "The door supply (issue #1157): the door field across the signal envelope, worker record, emit wrapper, runtime adapter, publish serve form and definitions, with its specimens.",
+        "issue": "#1157"
+      },
+      {
+        "from": 14616,
+        "to": 22335,
+        "reason": "the triggers view's supply: the webhook intake's own receipts in publish.py and their specimens (GR #1173)",
+        "issue": "#1173"
+      },
+      {
+        "from": 22335,
+        "to": 27134,
+        "reason": "Batch A: the feed's staged forms and the page's derivations (issues #1223, #1222)",
+        "issue": "#1223"
+      },
+      {
+        "from": 27134,
+        "to": 36698,
+        "reason": "the state fold and its route join the signal package",
+        "issue": "#1260"
+      },
+      {
+        "from": 36698,
+        "to": 43327,
+        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
+        "issue": "#1260"
+      },
+      {
+        "from": 43327,
+        "to": 45707,
+        "reason": "GR #1346: the health form \u2014 the incremental chain frontier in the three journal stores, the endpoint's health route and serving pump in publish.py, the frontier specimens, and the two standing endpoint tests re-shaped to the health contract the issue settles",
+        "issue": "#1346"
+      },
+      {
+        "from": 45707,
+        "to": 48697,
+        "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
+        "issue": "#1354"
+      },
+      {
+        "from": 48697,
+        "to": 50667,
+        "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
+        "issue": "#1323"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/queue_adapter.py",
   "bytes": 31757,
@@ -7630,17 +7648,23 @@
   ]
  },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/runtime_source.py",
-  "bytes": 17694,
-  "raises": [
-   {
-    "from": null,
-    "to": 17762,
-    "reason": "Issue #1018: the runtime adapter of record, the live session-file source, and the adapter's proof file land as their own modules \u2014 the growth is the build itself, as the queue and GitHub adapters of record stand in this baseline",
-    "issue": "#1018"
-   }
-  ]
- },
+    "path": "packages/gameright-signal/src/gameright/signal/runtime_source.py",
+    "bytes": 18833,
+    "raises": [
+      {
+        "from": null,
+        "to": 17762,
+        "reason": "Issue #1018: the runtime adapter of record, the live session-file source, and the adapter's proof file land as their own modules \u2014 the growth is the build itself, as the queue and GitHub adapters of record stand in this baseline",
+        "issue": "#1018"
+      },
+      {
+        "from": 17694,
+        "to": 18833,
+        "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
+        "issue": "#1323"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/runtimeadapter.py",
   "bytes": 16970,
@@ -8092,35 +8116,53 @@
   ]
  },
  {
-  "path": "packages/gameright-signal/tests/test_statefold.py",
-  "bytes": 21091,
-  "raises": [
-   {
-    "from": null,
-    "to": 14057,
-    "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
-    "issue": "#1354"
-   },
-   {
-    "from": 14057,
-    "to": 15533,
-    "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
-    "issue": "#1377"
-   },
-   {
-    "from": 15533,
-    "to": 21046,
-    "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
-    "issue": "#1365"
-   },
-   {
-    "from": 21046,
-    "to": 21091,
-    "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
-    "issue": "#1365"
-   }
-  ]
- },
+    "path": "packages/gameright-signal/tests/test_state_route.py",
+    "bytes": 11982,
+    "raises": [
+      {
+        "from": null,
+        "to": 11982,
+        "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
+        "issue": "#1323"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/tests/test_statefold.py",
+    "bytes": 22596,
+    "raises": [
+      {
+        "from": null,
+        "to": 14057,
+        "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
+        "issue": "#1354"
+      },
+      {
+        "from": 14057,
+        "to": 15533,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
+      },
+      {
+        "from": 15533,
+        "to": 21046,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
+      },
+      {
+        "from": 21046,
+        "to": 21091,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
+      },
+      {
+        "from": 21091,
+        "to": 22596,
+        "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
+        "issue": "#1323"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/tests/test_stateview.py",
   "bytes": 30037,
@@ -8939,7 +8981,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1224856,
+    "bytes": 1235111,
     "raises": [
       {
         "from": null,
@@ -9202,6 +9244,18 @@
       {
         "from": 1208660,
         "to": 1224856,
+        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+        "issue": "#1413"
+      },
+      {
+        "from": 1208660,
+        "to": 1218915,
+        "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
+        "issue": "#1323"
+      },
+      {
+        "from": 1224856,
+        "to": 1235111,
         "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
         "issue": "#1413"
       }
