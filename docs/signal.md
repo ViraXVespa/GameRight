@@ -1034,6 +1034,48 @@ deployment next upgrades onto a release carrying it.
   outbox before delivery and verified by read-back — on a
   thirty-minute cadence the latch keeps silent when nothing
   changes.
+- **The unclosed-worker cures** (issue #1419): the census
+  on that issue's face counted the finishes that land with
+  no standing start and the finishes that never arrive.
+  Both are journal-visible in the act now, and neither is
+  left to the stale count. A `worker.finished` the publish
+  intake accepts with no standing start under its key —
+  judged against the journal's own lifecycle record, kept
+  by the intake under the fold's matching — is flagged in
+  the act: type `worker.orphan_finish`, provenance
+  `derived`, its refs carrying the worker, the finish's
+  item, the form (`mis-keyed`, where a start stands open
+  under another key; `duplicate`, where the key's lifecycle
+  already finished; `orphan`, where no start stands
+  anywhere), and the finish's journal sequence. The finish
+  itself stands as published; the flag is the visibility,
+  not a refusal. And on the reconciler's cycle, an open
+  desk worker's lifecycle whose item the board shows
+  closed or merged receives its closing derivation: a
+  derived `worker.finished` (provenance `derived`, ingress
+  `reconciler`, `workerclose.py`) keyed to the same item
+  and worker, its source key the lifecycle's identity, so
+  the fold closes the record by its own matching and a
+  re-derivation dedupes in the journal. Job holders and
+  ref-less lifecycles are never candidates: a holder's
+  standing comes from queue jobs and stands as designed,
+  and a ref-less lifecycle names no item the board can be
+  asked about. The census's third class — a `gpu.job_queued`
+  the queue never progressed — takes the same derivation
+  judged by the live queue instead of the board: a queued
+  job the queue shows terminal (its staged entry
+  withdrawn, or the job itself in the queue's done) or
+  absent from every queue section receives a derived
+  `gpu.job_finished` on the same cycle, so its holder
+  records dissolve and the channel's staged list carries
+  only live entries. The terminal derivation stands over a
+  visible aging because a withdrawn entry is the queue's
+  positive showing that the job will never run — a
+  terminal fact, not a silence. A dispatched staged entry
+  is neither absent nor terminal (the queue handed the
+  work to a job under another identity and records no
+  link), so it derives nothing and stands named in the
+  census until the queue's record turns or links it.
 - **The review capture** (`signal capture-review`, issue
   #1238) photographs the page itself for review: one run
   takes the page's named views — the scene at its three

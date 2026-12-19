@@ -519,12 +519,17 @@ def render_site(
 # its record carries — standing plainly as the reference it
 # is, never dressed as a label — else the plain fallback the
 # face has always used; a tap opens its flyout at the node.
-# The tree's orientation is the columns form (her
-# clarification, 2026-12-17, superseding the horizontal fan
-# and, before it, the spine's single column): the desks
-# spread in a row under the root and each desk's workers
-# stack down its own column, laid out by the vendored tidy
-# tree fed the columns as chains. And the tree fits the
+# The tree's orientation is the grouped dealing (GR
+# #1350, her direction of 2026-12-19, superseding the
+# columns form's row and, before it, the horizontal fan
+# and the spine's single column): the vendored tidy tree
+# lays out each place's inside — a desk's workers stacked
+# under their own desk by the stacking law, fed to the
+# library as chains — and the layout deals the root's
+# children as blocks into grouped rows, each block offset
+# vertically past the one before it, so the desks stand
+# grouped and offset, never in a horizontally aligned
+# line. And the tree fits the
 # viewport whole (her finding, 2026-12-17: "You had to
 # scroll to see this but somehow didn't figure out that's
 # unacceptable."): a fit transform scales the tree whole into
@@ -1454,6 +1459,12 @@ function deskStyle(name) {
     s: 45, l: 48, shape: "square", ord: DESK_TABLE.length };
 }
 const SHADE_STEPS = [58, 42, 68, 32, 50, 74];
+// A convening's tone (GR #1350): the Orchestrator's own
+// hues — a convening is a house-level place, convened by
+// the house, not a desk and not a desk's colour. Its
+// participants keep their own desks' colours beneath it,
+// which is how the grouping reads as cross-desk.
+const FORMATION_STYLE = { h: 45, s: 72, l: 46 };
 
 // The GUIP phases (issue #1079, the Author's direction of
 // 2026-12-17: "we should have them signal their GUIP state
@@ -3665,14 +3676,16 @@ function render(feed) {
 // reference and never dressed as a label, else the plain
 // fallback. The panel is a flyout anchored at the tapped node
 // (anchorPanel), never a scroll away. Orientation is the
-// columns form (layoutTree): the desks spread in a row
-// under the root and each desk's workers stack down its own
-// column, laid out by d3-hierarchy's tidy tree fed the
-// columns as chains, which crosses no links by
-// construction; and the whole tree is fitted to its
-// area by a view transform (computeFit), so it stands
-// entire on the screen at once and the tree never scrolls
-// in either direction. A node's place derives from its
+// grouped dealing (layoutTree, GR #1350): the tidy tree
+// lays out each place's inside — a desk's workers as a
+// chain in their standing order, arranged by the stacking
+// law — and the layout then deals the root's children as
+// blocks into grouped rows, each block offset vertically
+// past the one before it, so the desks stand grouped and
+// offset, never in a horizontally aligned line; and the
+// whole tree is fitted to its area by a view transform
+// (computeFit), so it stands entire on the screen at once
+// and the tree never scrolls in either direction. A node's place derives from its
 // identity (startThenId, the desks' table order,
 // slotMemory), never from arrival or recomputation, so a
 // refresh cannot deal the tree out in a new order — and a
@@ -3876,13 +3889,103 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       .filter(d => d !== mainDesk)
       .sort((a, b) => (a.style.ord - b.style.ord) ||
         (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    // Every desk's standing worker nodes, the
+    // Orchestrator's own among them, computed once: the
+    // convening read below deals from the same nodes the
+    // desks stand with, so a participant is one node in
+    // one place, never two.
+    const standingNodes = new Map();
+    for (const d of ordered) {
+      standingNodes.set(d, visibleWorkers(d));
+    }
+    if (mainDesk) {
+      standingNodes.set(mainDesk, visibleWorkers(mainDesk));
+    }
+    // Convened groupings (GR #1350, stage 2 of #1336;
+    // the Author's direction: the layout reimagined "to
+    // dynamically accommodate and display something like
+    // a Covening" — a session that convenes participants
+    // from across desks around a proceeding of its own).
+    // The journal names a convening by the shared work:
+    // a proceeding — an item that is not a queue job —
+    // held open at once by standing workers of two or
+    // more desks. While that holding stands, the layout
+    // gives the convening a place of its own and the
+    // participants stand drawn together under it, in
+    // their own desks' colours, the proceeding on its
+    // face; when the holding ends, the convening
+    // dissolves and the participants stand under their
+    // own desks again — the desks' places never depended
+    // on it, and read back as they were. The rule is the
+    // one rule for every convening the journal can name
+    // this way: a Covening is its type case, not a
+    // special case in the code.
+    const convened = new Set();
+    const formations = [];
+    if (depthLevel >= 3) {
+      const holds = new Map();
+      for (const [d, nodes] of standingNodes) {
+        for (const n of nodes) {
+          for (const [lk, lc] of n.w.lifecycles) {
+            if (lc.last !== "worker started" || !lk) continue;
+            const item = folded.items.get(lk);
+            if (!item || item.kind === "job") continue;
+            if (!holds.has(lk)) holds.set(lk, []);
+            holds.get(lk).push({ node: n, desk: d,
+              at: lc.startedAt || lc.at || 0 });
+          }
+        }
+      }
+      const convenings = [];
+      for (const [lk, hs] of holds) {
+        if (new Set(hs.map(h => h.desk.name)).size < 2) {
+          continue;
+        }
+        convenings.push({ key: lk, item: folded.items.get(lk),
+          holds: hs,
+          at: Math.min(...hs.map(h => h.at)) });
+      }
+      convenings.sort((a, b) => (a.at - b.at) ||
+        (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+      for (const cv of convenings) {
+        // A worker stands in one place: where it holds
+        // more than one convening, the earliest-convened
+        // takes it — the convenings stand in that order,
+        // and the item key breaks a tie — and it stands
+        // in the later ones not at all. A convening left
+        // holding fewer than two desks by that dealing
+        // does not stand.
+        const parts = cv.holds
+          .filter(h => !convened.has(h.node.id));
+        const partDesks = [...new Map(
+          parts.map(h => [h.desk.name, h.desk])).values()]
+          .sort((a, b) => (a.style.ord - b.style.ord) ||
+            (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+        if (partDesks.length < 2) continue;
+        parts.sort((a, b) => startThenId(a.node.w, b.node.w));
+        const node = { id: "formation:" + cv.key,
+          kind: "formation",
+          label: itemShortForm(cv.item), item: cv.item,
+          style: FORMATION_STYLE,
+          partDesks: partDesks.map(d =>
+            ({ name: d.name, label: d.style.label })),
+          faceTexts: partDesks.map(d => d.style.label),
+          desk: null, deskItems: [], openItems: [],
+          children: parts.map(h => h.node) };
+        for (const h of parts) convened.add(h.node.id);
+        formations.push(node);
+      }
+    }
     for (const d of ordered) {
       const ownItems = deskItems.get(d.name) || [];
-      const vw = visibleWorkers(d);
+      const vw = (standingNodes.get(d) || [])
+        .filter(n => !convened.has(n.id));
       // Presence (deskStands): a desk whose movement is all
       // settled does not stand. A settling worker — a finish
       // first observed in this render — keeps its desk for
-      // that one render, as the worker itself stands.
+      // that one render, as the worker itself stands. A
+      // desk whose workers all stand convened still stands:
+      // its work is in hand, at the convening.
       if (!deskStands(d, ownItems) && !vw.length) continue;
       const n = { id: "desk:" + d.name, kind: "desk",
         label: d.style.label, desk: d,
@@ -3892,9 +3995,15 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       byId.set(n.id, n);
       root.children.push(n);
     }
+    for (const f of formations) {
+      byId.set(f.id, f);
+      root.children.push(f);
+    }
     root.openItems = rootItems.filter(itemOpen);
     if (mainDesk) {
-      for (const n of visibleWorkers(mainDesk)) root.children.push(n);
+      for (const n of (standingNodes.get(mainDesk) || [])) {
+        if (!convened.has(n.id)) root.children.push(n);
+      }
     }
   }
   // The GPU pipeline's region (#951): the channel is its own
@@ -4009,6 +4118,24 @@ function nodeState(n) {
     if (!n.w.open) return { cls: "idle", word: "finished" };
     return workerState(n.w);
   }
+  if (n.kind === "formation") {
+    // A convening reads its participants as a desk reads
+    // its workers (GR #1350): blocked first, then moving,
+    // then waiting — the convening's state is its
+    // people's, and its word names the convening itself.
+    let mv = 0, wt = 0, bk = 0;
+    for (const c of n.children) {
+      if (c.kind !== "worker") continue;
+      const st = workerState(c.w);
+      if (st.cls === "move") mv += 1;
+      if (st.cls === "wait") wt += 1;
+      if (st.cls === "blocked") bk += 1;
+    }
+    if (bk) return { cls: "blocked", word: "blocked" };
+    if (mv) return { cls: "move", word: "convened" };
+    if (wt) return { cls: "wait", word: "waiting" };
+    return { cls: "idle", word: "convened" };
+  }
   const d = n.desk;
   if (!d) return { cls: "idle", word: "no signal yet" };
   const os = deskOpenState(d, n.deskItems);
@@ -4028,6 +4155,14 @@ const SLOT_W = 104, TOP_PAD = 30,
 const ROOT_DROP = 92, DESK_DROP = 100, ROW_PITCH = 46,
   GPU_DROP = 88, GPU_TENANT_DROP = 66, GPU_ROW_PITCH = 62,
   COL_PAD = 10;
+// The grouped dealing's measures (GR #1350): the air a
+// block's dealing leaves between two blocks standing side
+// by side, the gap between one dealing row and the next,
+// and the vertical offset each block in a row takes past
+// the one before it — half a desk's drop, so a row's
+// blocks read as a grouping at stepped heights, never as
+// a line of tops.
+const BLOCK_PAD = 28, BLOCK_ROW_GAP = 44, BLOCK_STAGGER = 50;
 // A trigger point's pitch down its chain (#1270): the
 // point carries its name and, under it, its routing class
 // in its own line — the label stands taller than the
@@ -4086,36 +4221,45 @@ function stackRowsFor(count) {
 // the place is computed from (the fold, the depth levels, the
 // honest states).
 //
-// Orientation is the desks in a row, each desk's workers
-// stacked under their own desk (#951, the Author's
-// clarification of 2026-12-17: "Workers... Vertically
-// stacked... Multiple columns.", as corrected by her
-// witness findings, #1219: "no one said the desks all had
-// to be vertically aligned; just horizontally oriented"):
-// the desks spread in a row under the Orchestrator —
-// horizontally oriented, not forced into one vertical
-// alignment — and each desk's workers arrange under their
-// own desk by the stacking law. Her original complaint
-// was never the stacking; it was every worker in ONE
-// column regardless of desk (the spine form). The
-// horizontal fan (PR #1105) overcorrected the other way
-// and is superseded, and so is the columns form's reading
-// that chained each desk's workers down a single vertical
-// line: the chain still threads a desk's workers in their
-// standing order — so each desk's subtree is a single leaf
-// path and the library gives the desks their spread and
-// their order (its x), crossing nothing by construction —
-// but the places the chain deals are the stacking grid's,
-// not a line's: the page's own pitch walk (chainDrop)
-// drops nothing within a row and one pitch into the next,
-// so a desk's workers stand in the drawing's rows under
-// their desk. The chain is a layout device only — it is
-// not the lineage: the links the page draws run from each
-// worker to its own desk (her witness findings, #1219:
-// "You have the workers wired to each other instead of
-// their desks"), so a desk reads as one body of work
-// hanging from it, every worker wired home. The GPU
-// branch stands as a column of its own.
+// Orientation is the grouped dealing (GR #1350, stage 2
+// of #1336; the Author's direction of 2026-12-19: "Your
+// current desk layout is a horizontally aligned line.
+// They should be offset vertically so they can be better
+// grouped for visibility."): the desks no longer spread
+// in a row under the Orchestrator. The tidy tree still
+// lays out every place's inside — a desk's workers
+// threaded as a chain in their standing order, arranged
+// by the stacking law, so each place's subtree is a
+// single leaf path whose places the library deals,
+// crossing nothing by construction — and then the
+// layout deals the root's children as BLOCKS into
+// grouped rows (dealBlocks): each block measured whole
+// from its own laid-out subtree, the blocks dealt in
+// their standing order into rows of the square-root
+// count, each block in a row offset down past the one
+// before it by BLOCK_STAGGER, the rows stacked with
+// their own gap, and the Orchestrator centred over the
+// dealing. No two blocks share a top line, in a row or
+// across rows: the offsets only grow in dealing order.
+// A desk and its workers read as a place, the places
+// read as a house at a glance, and the arrangement is
+// computed from what stands — a block arriving or
+// dissolving re-deals the rows, and a block that keeps
+// its row and its place in it keeps its place. Her
+// earlier clarifications stand inside the places,
+// untouched: the workers stacked under their own desk
+// by the stacking law (#951, #1177, #1219), never every
+// worker in one column regardless of desk (the spine
+// form her original complaint named), and the chain a
+// layout device only — the links the page draws run
+// from each worker to its own desk (her witness
+// findings, #1219: "You have the workers wired to each
+// other instead of their desks"), so a desk reads as
+// one body of work hanging from it, every worker wired
+// home. The GPU branch stands as a block of its own,
+// and a convening (buildTree) stands as a block among
+// the desks by the same dealing — no special case in
+// the layout for any block's kind.
 //
 // Within the desk's place, the whole banded sequence
 // arranges by the stacking law (#1177, the Author's
@@ -4205,6 +4349,23 @@ function layoutTree(root) {
   (function slotify(n) {
     const workers = n.children.filter(c => c.kind === "worker");
     if (workers.length) {
+      // A convening's sequence (GR #1350): the
+      // participants stand in their own standing order —
+      // start, then id — across the whole formation.
+      // Their slots are their desks' places, not the
+      // formation's, and their doors and phases are their
+      // homes' composition, not its bands: the
+      // formation's sequence is dealt fresh from identity
+      // at every render, in the one band, under no door's
+      // label, and the stacking law below arranges it as
+      // it arranges any sequence.
+      let entries = null;
+      if (n.kind === "formation") {
+        entries = [...workers]
+          .sort((a, b) => startThenId(a.w, b.w))
+          .map((nd, i) => ({ slot: i, node: nd, band: 0 }));
+      }
+      if (!entries) {
       const used = new Set();
       for (const w of workers) {
         if (slotMemory.has(w.id)) used.add(slotMemory.get(w.id));
@@ -4229,7 +4390,7 @@ function layoutTree(root) {
       const bandOfNode = nd => (nd.doorRank || 0) * 8 +
         (PHASE_BAND[nd.phase] !== undefined
           ? PHASE_BAND[nd.phase] : PHASE_BAND.implement);
-      const entries = [];
+      entries = [];
       for (let s = 0; s <= maxSlot; s++) {
         const nd = bySlot.get(s);
         entries.push({ slot: s, node: nd || null,
@@ -4264,6 +4425,7 @@ function layoutTree(root) {
         const door = en.node.door || "";
         if (door && door !== prevDoor) en.node.doorHead = true;
         prevDoor = door;
+      }
       }
       // The stacking (#1177): the desk's whole banded
       // sequence — every entry under the desk, empty slots
@@ -4312,21 +4474,23 @@ function layoutTree(root) {
       if (!c.placeholder) slotify(c);
     }
   })(root);
-  // The desks' spread, fed to the tidy tree as chains: a
+  // The places' insides, fed to the tidy tree as chains: a
   // node's worker children (its slot sequence, placeholders
   // among them) parent one to the next in their standing
-  // order, so the subtree under a desk is a single leaf path
-  // and the library's leaf spread deals the desks out side
-  // by side — each desk's path one slot wide, in the desks'
-  // table order, the Orchestrator's own workers a path of
-  // their own, the GPU branch likewise (its tenant first,
-  // the staged work chained behind it). Non-worker children
-  // keep their parentage. The chain is a layout device only:
-  // the links the page draws are not the chain — each
-  // worker's link runs to its own desk (the pitch walk
-  // collects them so, #1219). The library's x is the desk's
-  // place in the row; the y is the page's pitch walk over
-  // the chain (chainDrop).
+  // order, so the subtree under a desk — or a convening —
+  // is a single leaf path, one slot wide, and the library
+  // deals each path's internal places, crossing nothing by
+  // construction. The Orchestrator's own workers are a path
+  // of their own, the GPU branch likewise (its tenant
+  // first, the staged work chained behind it). Non-worker
+  // children keep their parentage. The chain is a layout
+  // device only: the links the page draws are not the
+  // chain — each worker's link runs to its own desk, or
+  // to the convening it stands in (the pitch walk collects
+  // them so, #1219). Where a block stands is the dealing's
+  // (dealBlocks, below); the y is the page's pitch walk
+  // over the chain (chainDrop), with the block's dealt
+  // offset added at its head.
   function toLayout(n) {
     const ln = { data: n, kids: [] };
     let chainTail = null;
@@ -4349,74 +4513,96 @@ function layoutTree(root) {
   const hierarchy = d3.hierarchy(toLayout(root), d => d.kids);
   hierarchy.each(h => { h.data.data.depth = h.depth; });
   const laid = d3.tree().nodeSize([SLOT_W, ROW_PITCH])(hierarchy);
-  // The columns' separation: the tidy spread deals the
-  // columns out by slots, but a column's own extent — a
-  // desk's centred name above all — can run wider than its
-  // slot and into its neighbour's name. The layout
-  // guarantees the columns air: neighbouring columns stand
-  // at least their extents and a pad apart, later columns
-  // shifting right to make the room, and each parent then
-  // re-centres over its children as the library centres it.
-  // The shift is a function of the columns' extents alone,
-  // never of arrival, so position stability stands.
-  (function separateColumns() {
-    function leafOf(h) {
-      let n = h;
-      while (n.children && n.children.length) n = n.children[0];
-      return n;
-    }
-    const cols = new Map();
-    laid.each(h => {
-      if (h === laid) return;
-      const leaf = leafOf(h);
-      if (!cols.has(leaf)) cols.set(leaf, { leaf, l: 0, r: 0, nodes: [] });
-      const c = cols.get(leaf);
-      c.nodes.push(h);
-      const n = h.data.data;
-      if (!n.placeholder) {
-        const dx = n.stackDx || 0;
-        c.l = Math.max(c.l, leftExt(n) - dx);
-        c.r = Math.max(c.r, rightExt(n) + dx);
-        if (n.doorHead) {
-          // The band's label stands at its head's own
-          // place — centred on the head, not on the desk's
-          // axis — so its extent is the label's half
-          // measured from the head's offset place.
-          const half = doorLabelHalf(n);
-          c.l = Math.max(c.l, half - dx);
-          c.r = Math.max(c.r, half + dx);
+  // The blocks' dealing (GR #1350): where each of the
+  // root's children stands. The tidy tree has dealt every
+  // block's inside; the dealing now measures each block
+  // whole — its nodes' own extents, a band label's half
+  // measured from its head's offset place, its height
+  // walked by the pitch drops — and deals the blocks, in
+  // their standing order, into rows of the square-root
+  // count: side by side by their measured widths with
+  // BLOCK_PAD of air (the air the columns' separation
+  // used to guarantee after the fact is the dealing's
+  // own, by construction), each block offset down past
+  // the one before it in its row by BLOCK_STAGGER, the
+  // rows stacked with BLOCK_ROW_GAP between them. A
+  // block moves as one rigid body: its internal places
+  // never re-deal. The Orchestrator centres over the
+  // dealt arrangement. Every measure is a function of
+  // the standing blocks' extents and order alone, never
+  // of arrival, so position stability stands: a block
+  // arriving or dissolving re-deals the rows, and a
+  // block that keeps its row and its place in it keeps
+  // its place.
+  (function dealBlocks() {
+    const blocks = (laid.children || []).map(head => {
+      let l = Infinity, r = -Infinity, b = 0;
+      (function measure(h, depth) {
+        const n = h.data.data;
+        if (!n.placeholder) {
+          const dx = n.stackDx || 0;
+          let nl = h.x + dx - leftExt(n);
+          let nr = h.x + dx + rightExt(n);
+          if (n.doorHead) {
+            // The band's label stands at its head's own
+            // place — centred on the head, not on the
+            // desk's axis — so its extent is the label's
+            // half measured from the head's offset place.
+            const half = doorLabelHalf(n);
+            nl = Math.min(nl, h.x + dx - half);
+            nr = Math.max(nr, h.x + dx + half);
+          }
+          if (nl < l) l = nl;
+          if (nr > r) r = nr;
+          const bot = depth + bottomExt(n);
+          if (bot > b) b = bot;
         }
-      }
+        for (const k of h.children || []) {
+          measure(k, depth + chainDrop(n, k.data.data));
+        }
+      })(head, 0);
+      return { head, l, r, w: r - l, h: b, dx: 0, dy: 0 };
     });
-    const ordered = [...cols.values()]
-      .sort((a, b) => a.leaf.x - b.leaf.x);
-    let prev = null;
-    for (const c of ordered) {
-      let delta = 0;
-      if (prev) {
-        const need = prev.leaf.x + prev.r + COL_PAD + c.l;
-        if (c.leaf.x < need) delta = need - c.leaf.x;
-      }
-      if (delta) for (const h of c.nodes) h.x += delta;
-      prev = c;
+    const perRow = Math.max(1,
+      Math.ceil(Math.sqrt(blocks.length)));
+    let rowTop = 0;
+    for (let i = 0; i < blocks.length; i += perRow) {
+      const row = blocks.slice(i, i + perRow);
+      let cursor = 0, rowH = 0;
+      row.forEach((blk, j) => {
+        blk.dx = cursor - blk.l;
+        blk.dy = rowTop + j * BLOCK_STAGGER;
+        cursor += blk.w + BLOCK_PAD;
+        rowH = Math.max(rowH, j * BLOCK_STAGGER + blk.h);
+      });
+      rowTop += rowH + BLOCK_ROW_GAP;
     }
-    (function recentre(h) {
-      const kids = h.children || [];
-      for (const k of kids) recentre(k);
-      if (kids.length) h.x = (kids[0].x + kids[kids.length - 1].x) / 2;
-    })(laid);
+    let totalW = 0;
+    for (const blk of blocks) {
+      totalW = Math.max(totalW, blk.dx + blk.r);
+      (function shiftBlock(h) {
+        h.x += blk.dx;
+        for (const k of h.children || []) shiftBlock(k);
+      })(blk.head);
+      blk.head.blockDy = blk.dy;
+    }
+    laid.x = totalW / 2;
   })();
   // The pitch walk: each node's y is its parent's plus the
-  // drop the pair states. Links are collected in the same
-  // walk — and they are the lineage, not the chain (her
-  // witness findings, #1219): each worker links from its
-  // own desk — the nearest standing ancestor that is not
-  // itself a worker — never from the worker the layout
-  // chained it behind; every other standing node links
-  // from its nearest standing ancestor, and a placeholder
-  // is never a link's end. A desk's links fan from the desk
-  // to its workers, through the empty slots standing among
-  // them.
+  // drop the pair states — and, at a block's head, the
+  // block's dealt offset (dealBlocks), so a block's whole
+  // inside rides its dealing down by the one amount.
+  // Links are collected in the same walk — and they are
+  // the lineage, not the chain (her witness findings,
+  // #1219): each worker links from its own desk — the
+  // nearest standing ancestor that is not itself a
+  // worker, a convening standing in that place for the
+  // workers convened in it — never from the worker the
+  // layout chained it behind; every other standing node
+  // links from its nearest standing ancestor, and a
+  // placeholder is never a link's end. A desk's links fan
+  // from the desk to its workers, through the empty slots
+  // standing among them.
   const edges = [];
   (function place(h, y, realParent, deskParent) {
     const n = h.data.data;
@@ -4432,7 +4618,8 @@ function layoutTree(root) {
       if (n.kind !== "worker") desk = n;
     }
     for (const k of h.children || []) {
-      place(k, y + chainDrop(n, k.data.data), src, desk);
+      place(k, y + chainDrop(n, k.data.data) +
+        (k.blockDy || 0), src, desk);
     }
   })(laid, TOP_PAD, null, null);
   // The layout's extent: every standing node's own extent —
@@ -4472,7 +4659,9 @@ function layoutTree(root) {
 function chainDrop(p, c) {
   let drop;
   if (p.kind === "root") drop = ROOT_DROP;
-  else if (p.kind === "desk") drop = DESK_DROP;
+  else if (p.kind === "desk" || p.kind === "formation") {
+    drop = DESK_DROP;
+  }
   else if (p.kind === "gpu" || p.kind === "triggers") drop = GPU_DROP;
   else if (p.kind === "gpu-tenant" || p.kind === "gpu-held" ||
       p.kind === "gpu-rest") drop = GPU_TENANT_DROP;
@@ -4499,9 +4688,10 @@ function chainDrop(p, c) {
 // the band's head, so the extents below and the drawing
 // read one form. A band head's label is centred at its
 // head's own place, and its half-width counts in the
-// extents from that place (separateColumns, and the placed
-// extent in layoutTree), so the desks separate for it and
-// the fit never clips it.
+// extents from that place (the dealing's measure in
+// dealBlocks, and the placed extent in layoutTree), so
+// the blocks are dealt air for it and the fit never
+// clips it.
 const DOOR_LABEL_CHARS = 20;
 function doorLabelLines(n) {
   return n.doorHead && n.door
@@ -4515,7 +4705,9 @@ function doorLabelHalf(n) {
   return half;
 }
 function leftExt(n) {
-  if (n.kind === "desk") return deskHalf(n);
+  if (n.kind === "desk" || n.kind === "formation") {
+    return deskHalf(n);
+  }
   if (n.kind === "triggers") return 30;
   // A trigger point's label, measured on the rendered
   // page, runs to 100 units at its widest line — and its
@@ -4528,13 +4720,15 @@ function leftExt(n) {
       n.kind === "gpu-rest" || n.kind === "gpu-held") return 62;
   // A worker's own left reach is its halo; a door band's
   // label stands at its head's place, and both extent
-  // passes account it there (separateColumns, and the
-  // placed extent in layoutTree) — not on the worker's own
-  // reach here.
+  // passes account it there (the dealing's measure, and
+  // the placed extent in layoutTree) — not on the
+  // worker's own reach here.
   return 21;
 }
 function rightExt(n) {
-  if (n.kind === "desk") return deskHalf(n);
+  if (n.kind === "desk" || n.kind === "formation") {
+    return deskHalf(n);
+  }
   if (n.kind === "triggers") return 30;
   if (n.kind === "root" || n.kind === "gpu") {
     return 23 + (n.label ? n.label.length * 7.4 : 0);
@@ -4549,15 +4743,23 @@ function rightExt(n) {
 }
 function deskHalf(n) {
   let half = Math.max(16, (n.label ? n.label.length * 7.4 : 0) / 2);
-  for (const item of (n.openItems || []).slice(0, 2)) {
-    half = Math.max(half, itemShortForm(item).length * 3.1);
+  // A convening's face lines are its convening desks'
+  // names (faceTexts), where a desk's are its open items'
+  // short forms — the one measure for both, read from
+  // whichever face the node carries.
+  const texts = n.kind === "formation"
+    ? (n.faceTexts || [])
+    : (n.openItems || []).map(item => itemShortForm(item));
+  for (const t of texts.slice(0, 2)) {
+    half = Math.max(half, t.length * 3.1);
   }
-  if ((n.openItems || []).length > 2) half = Math.max(half, 50);
+  if (texts.length > 2) half = Math.max(half, 50);
   return half;
 }
 function bottomExt(n) {
-  if (n.kind === "desk") {
-    const open = n.openItems || [];
+  if (n.kind === "desk" || n.kind === "formation") {
+    const open = n.kind === "formation"
+      ? (n.faceTexts || []) : (n.openItems || []);
     if (!open.length) return 36;
     const lines = Math.min(open.length, 2) + (open.length > 2 ? 1 : 0);
     return 42 + lines * 13 + 4;
@@ -4694,6 +4896,7 @@ function edgeColour(n) {
     const s = n.style;
     return "hsl(" + s.h + ", " + s.s + "%, " + s.l + "%)";
   }
+  if (n.kind === "formation") return "#ece9e0";
   const s = n.desk.style;
   if (n.kind === "desk") {
     return "hsl(" + s.h + ", " + s.s + "%, " + s.l + "%)";
@@ -4823,6 +5026,16 @@ function nodeGroup(n) {
     shape = svgEl("rect", { "class": "shape",
       x: n.x - 14, y: n.y - 14, width: 28, height: 28, rx: 4,
       fill: "hsl(" + s.h + ", " + s.s + "%, " + s.l + "%)" });
+  } else if (n.kind === "formation") {
+    // A convening's place (GR #1350): a desk-sized square
+    // in the Orchestrator's treatment — dark, light-edged —
+    // a house-level place, not a desk: no desk's colour
+    // fills it, and its participants keep their own desks'
+    // colours beneath it, which is how the grouping reads
+    // as cross-desk at a glance.
+    shape = svgEl("rect", { "class": "shape",
+      x: n.x - 14, y: n.y - 14, width: 28, height: 28, rx: 4,
+      fill: "#0b0b0d", stroke: "#ece9e0", "stroke-width": 1.5 });
   } else if (n.kind === "gpu") {
     shape = svgEl("polygon", { "class": "shape",
       points: n.x + "," + (n.y - 16) + " " + (n.x + 16) + "," + n.y +
@@ -4999,10 +5212,12 @@ function nodeGroup(n) {
       rt.textContent = n.trig.row.route;
       g.appendChild(rt);
     }
-  } else if (n.kind === "desk") {
+  } else if (n.kind === "desk" || n.kind === "formation") {
     // A desk's name stands centred under its square — the
     // columns form gives a desk one slot of width, and a
-    // side label would run into the next column.
+    // side label would run into the next column. A
+    // convening's name — its proceeding's short form —
+    // stands in the same place (GR #1350).
     const t = svgEl("text", { "class": "tlabel deskname",
       x: n.x, y: n.y + 30 });
     t.textContent = n.label;
@@ -5015,17 +5230,24 @@ function nodeGroup(n) {
     // the rest. Under a deep fit the lines thin first
     // (detailFor): they are the tree's longest text, and
     // they stand whole in the desk's flyout at any scale.
-    const open = fitDetail.deskItems ? (n.openItems || []) : [];
-    open.slice(0, 2).forEach((item, i) => {
+    // A convening's face carries its convening desks'
+    // names in the same form and the same thinning: who
+    // convened is the glanceable fact of the place.
+    const faceTexts = n.kind === "formation"
+      ? (n.faceTexts || [])
+      : (n.openItems || []).map(item => itemShortForm(item));
+    const open = fitDetail.deskItems ? faceTexts : [];
+    open.slice(0, 2).forEach((text, i) => {
       const lt = svgEl("text", { "class": "tlabel deskitem",
         x: n.x, y: n.y + 46 + i * 13 });
-      lt.textContent = itemShortForm(item);
+      lt.textContent = text;
       g.appendChild(lt);
     });
     if (open.length > 2) {
       const lt = svgEl("text", { "class": "tlabel deskitem",
         x: n.x, y: n.y + 46 + 2 * 13 });
-      lt.textContent = "+ " + (open.length - 2) + " more in hand";
+      lt.textContent = "+ " + (open.length - 2) +
+        (n.kind === "formation" ? " more desks" : " more in hand");
       g.appendChild(lt);
     }
   } else if (n.kind === "triggers") {
@@ -5575,10 +5797,12 @@ function showPanel(n, now) {
   panel.replaceChildren(head);
   panel.appendChild(n.kind === "worker"
     ? workerPanelBody(n, now)
-    : n.kind.indexOf("gpu") === 0
-      ? gpuPanelBody(n, now)
-      : n.kind.indexOf("trigger") === 0
-        ? triggerPanelBody(n, now) : deskPanelBody(n, now));
+    : n.kind === "formation"
+      ? formationPanelBody(n, now)
+      : n.kind.indexOf("gpu") === 0
+        ? gpuPanelBody(n, now)
+        : n.kind.indexOf("trigger") === 0
+          ? triggerPanelBody(n, now) : deskPanelBody(n, now));
   anchorPanel(n);
 }
 // A trigger point's flyout (#1233): the card's facts —
@@ -5744,6 +5968,44 @@ function deskPanelBody(n, now) {
     box.appendChild(el("p", "counts",
       "Nothing in hand right now."));
   }
+  return box;
+}
+// A convening's flyout (GR #1350): the proceeding it
+// gathers around, the desks it gathers from, and the
+// participants standing in it with their own faces — the
+// same facts the graph draws, in words, one tap away as
+// every node's detail stands.
+function formationPanelBody(n, now) {
+  const box = el("div");
+  box.appendChild(el("p", "counts",
+    "A convening — workers from across the house standing " +
+    "together on one proceeding while the holding stands."));
+  const pl = el("ul");
+  const pli = el("li");
+  pli.appendChild(itemLine(n.item));
+  pl.appendChild(pli);
+  box.appendChild(pl);
+  box.appendChild(el("p", "counts",
+    "From " + n.partDesks.length + " desks: " +
+    n.partDesks.map(d => d.label).join(", ") + "."));
+  const list = el("ul");
+  for (const c of n.children) {
+    if (c.kind !== "worker") continue;
+    const li = el("li");
+    const face = workerFace(c.w);
+    li.appendChild(document.createTextNode(
+      face.name + " — " + c.w.desk + " — "));
+    if (face.item) {
+      li.appendChild(itemLine(face.item));
+    } else if (face.activity) {
+      li.appendChild(document.createTextNode(face.activity));
+    } else {
+      li.appendChild(document.createTextNode("nothing in hand"));
+    }
+    if (face.line) li.appendChild(el("span", "vline", face.line));
+    list.appendChild(li);
+  }
+  box.appendChild(list);
   return box;
 }
 function workerPanelBody(n, now) {
