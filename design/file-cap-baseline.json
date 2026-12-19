@@ -7013,12 +7013,18 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/assigner.py",
-    "bytes": 19377,
+    "bytes": 20424,
     "raises": [
       {
         "from": null,
         "to": 19377,
         "reason": "the shadow assigner's module joins the signal package (assigner.py) and the signal component grows by it",
+        "issue": "#1187"
+      },
+      {
+        "from": 19377,
+        "to": 20424,
+        "reason": "the queue-parse cure grows the shadow assigner's module (the heading-anchored entry grammar)",
         "issue": "#1187"
       }
     ]
@@ -7246,7 +7252,7 @@
       {
         "from": 17287,
         "to": 18674,
-        "reason": "GR #1354: the bounded initial view (stateview initial-cache family, the fold's derivation, the endpoint's initial form) and GR #1365's count kinds grow the signal package and its docs",
+        "reason": "GR #1354: the bounded initial view and GR #1365's count kinds grow the signal package and its docs (re-banked over current main at the merge)",
         "issue": "#1354"
       }
     ]
@@ -7336,7 +7342,7 @@
       {
         "from": 45707,
         "to": 48697,
-        "reason": "GR #1354: the bounded initial view (stateview initial-cache family, the fold's derivation, the endpoint's initial form) and GR #1365's count kinds grow the signal package and its docs",
+        "reason": "GR #1354: the bounded initial view and GR #1365's count kinds grow the signal package and its docs (re-banked over current main at the merge)",
         "issue": "#1354"
       }
     ]
@@ -7511,7 +7517,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 46236,
+    "bytes": 46519,
     "raises": [
       {
         "from": null,
@@ -7521,15 +7527,15 @@
       },
       {
         "from": 41796,
-        "to": 46236,
-        "reason": "GR #1354: the bounded initial view (stateview initial-cache family, the fold's derivation, the endpoint's initial form) and GR #1365's count kinds grow the signal package and its docs",
+        "to": 46519,
+        "reason": "GR #1354: the bounded initial view and GR #1365's count kinds grow the signal package and its docs (re-banked over current main at the merge)",
         "issue": "#1354"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 84788,
+    "bytes": 85434,
     "raises": [
       {
         "from": null,
@@ -7545,8 +7551,8 @@
       },
       {
         "from": 76892,
-        "to": 84788,
-        "reason": "GR #1354: the bounded initial view (stateview initial-cache family, the fold's derivation, the endpoint's initial form) and GR #1365's count kinds grow the signal package and its docs",
+        "to": 85434,
+        "reason": "GR #1354: the bounded initial view and GR #1365's count kinds grow the signal package and its docs (re-banked over current main at the merge)",
         "issue": "#1354"
       }
     ]
@@ -7584,6 +7590,18 @@
         "to": 27840,
         "reason": "The \u00a713 settlement's confirming measurement lands (GR #969): the harness is one named measurement whole \u2014 the store plateaus, the concurrent-ingress pair, the authentication attack cases, and the live-read trials in a single scripted run, as the settlement's record on #952 states it.",
         "issue": "#969"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_assigner.py",
+    "bytes": 11284,
+    "raises": [
+      {
+        "from": null,
+        "to": 11284,
+        "reason": "the queue-parse cure grows the shadow assigner's module (the heading-anchored entry grammar)",
+        "issue": "#1187"
       }
     ]
   },
@@ -7798,7 +7816,7 @@
       {
         "from": null,
         "to": 14057,
-        "reason": "GR #1354: the bounded initial view (stateview initial-cache family, the fold's derivation, the endpoint's initial form) and GR #1365's count kinds grow the signal package and its docs",
+        "reason": "GR #1354: the bounded initial view and GR #1365's count kinds grow the signal package and its docs (re-banked over current main at the merge)",
         "issue": "#1354"
       }
     ]
@@ -7828,7 +7846,7 @@
       {
         "from": 25403,
         "to": 30037,
-        "reason": "GR #1354: the bounded initial view (stateview initial-cache family, the fold's derivation, the endpoint's initial form) and GR #1365's count kinds grow the signal package and its docs",
+        "reason": "GR #1354: the bounded initial view and GR #1365's count kinds grow the signal package and its docs (re-banked over current main at the merge)",
         "issue": "#1354"
       }
     ]
@@ -8591,7 +8609,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1133960,
+    "bytes": 1137334,
     "raises": [
       {
         "from": null,
@@ -8805,8 +8823,14 @@
       },
       {
         "from": 1106082,
-        "to": 1133960,
-        "reason": "GR #1354: the bounded initial view (stateview initial-cache family, the fold's derivation, the endpoint's initial form) and GR #1365's count kinds grow the signal package and its docs",
+        "to": 1108527,
+        "reason": "the queue-parse cure grows the shadow assigner's module (the heading-anchored entry grammar)",
+        "issue": "#1187"
+      },
+      {
+        "from": 1108527,
+        "to": 1137334,
+        "reason": "GR #1354: the bounded initial view and GR #1365's count kinds grow the signal package and its docs (re-banked over current main at the merge)",
         "issue": "#1354"
       }
     ]
