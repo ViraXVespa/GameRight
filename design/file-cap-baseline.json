@@ -7012,6 +7012,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/src/gameright/signal/assigner.py",
+    "bytes": 19377,
+    "raises": [
+      {
+        "from": null,
+        "to": 19377,
+        "reason": "the roadmap's assignment item carries the standing-order record's citation, growing ROADMAP.md and the doors component by the clause",
+        "issue": "#1187"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/boardstate.py",
     "bytes": 32648,
     "raises": [
@@ -8501,7 +8513,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1050060,
+    "bytes": 1079323,
     "raises": [
       {
         "from": null,
@@ -8700,6 +8712,12 @@
         "to": 1050060,
         "reason": "GR #1329: the landing-completeness check module \u2014 a new shipped module in gameright-signal, the reconciler class the issue commissions",
         "issue": "#1329"
+      },
+      {
+        "from": 1050060,
+        "to": 1079323,
+        "reason": "the roadmap's assignment item carries the standing-order record's citation, growing ROADMAP.md and the doors component by the clause",
+        "issue": "#1187"
       }
     ]
   }
