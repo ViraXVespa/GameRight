@@ -1,7 +1,7 @@
 [
  {
     "path": "CHANGELOG.md",
-    "bytes": 906275,
+    "bytes": 915854,
     "raises": [
       {
         "from": 454098,
@@ -79,6 +79,12 @@
         "from": 887226,
         "to": 906275,
         "reason": "docs-size",
+        "issue": "#1359"
+      },
+      {
+        "from": 906275,
+        "to": 915854,
+        "reason": "0.3.9 release assembly: the CHANGELOG section grows by the six entries the gate gained \u2014 20 entries assembled on the merge-up",
         "issue": "#1359"
       }
     ]
