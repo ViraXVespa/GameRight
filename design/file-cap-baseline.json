@@ -666,6 +666,18 @@
     ]
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/commitrender.py",
+    "bytes": 37645,
+    "raises": [
+      {
+        "from": null,
+        "to": 37645,
+        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "issue": "#1213"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/contract.py",
     "bytes": 10299,
     "raises": [
@@ -685,7 +697,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 131043,
+    "bytes": 133692,
     "raises": [
       {
         "from": 35011,
@@ -1100,6 +1112,12 @@
         "to": 131043,
         "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them. Re-banked on the composed tree after the #1181 and #1207-figures landings.",
         "issue": "#1192"
+      },
+      {
+        "from": 131043,
+        "to": 133692,
+        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "issue": "#1213"
       }
     ]
   },
@@ -3552,6 +3570,18 @@
         "to": 18738,
         "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
         "issue": "#1049"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-core/tests/test_commitrender.py",
+    "bytes": 14444,
+    "raises": [
+      {
+        "from": null,
+        "to": 14444,
+        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "issue": "#1213"
       }
     ]
   },
@@ -7473,7 +7503,7 @@
   },
  {
     "component": "core",
-    "bytes": 4920249,
+    "bytes": 4974987,
     "raises": [
       {
         "from": null,
@@ -7822,6 +7852,12 @@
         "to": 4920249,
         "reason": "GR #1257: the board-snapshot seam in the roadmap render and its specimens",
         "issue": "#1257"
+      },
+      {
+        "from": 4920249,
+        "to": 4974987,
+        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "issue": "#1213"
       }
     ]
   },
