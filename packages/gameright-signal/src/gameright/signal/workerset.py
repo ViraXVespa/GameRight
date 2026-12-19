@@ -32,7 +32,7 @@ The two reads:
   here: no lifecycles, no comparison.
 - **The live set** is the runtime's own record of its seats:
   the session files under the agents root, read through the
-  shipped session-files source (``runtime_source.py``) — a
+  shipped session-files source — a
   worker with no completion handoff in its parent's record
   reads running. Running alone is not live: a seat whose
   parent died with it (a replaced machine, a killed session)
