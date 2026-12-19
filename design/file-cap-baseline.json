@@ -7217,13 +7217,19 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
-    "bytes": 14776,
+    "bytes": 15738,
     "raises": [
       {
         "from": null,
         "to": 14776,
         "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
         "issue": "#1260"
+      },
+      {
+        "from": 14776,
+        "to": 15738,
+        "reason": "GR #1300: the state view's scale cure stages the facts and walks in session tables and adds the live-scale parity specimen; the three signal files grow by the cure and its proof",
+        "issue": "#1300"
       }
     ]
   },
@@ -7451,13 +7457,19 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 69551,
+    "bytes": 76892,
     "raises": [
       {
         "from": null,
         "to": 69551,
         "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
         "issue": "#1260"
+      },
+      {
+        "from": 69551,
+        "to": 76892,
+        "reason": "GR #1300: the state view's scale cure stages the facts and walks in session tables and adds the live-scale parity specimen; the three signal files grow by the cure and its proof",
+        "issue": "#1300"
       }
     ]
   },
@@ -7649,7 +7661,7 @@
   },
  {
     "path": "packages/gameright-signal/tests/test_stateview.py",
-    "bytes": 14494,
+    "bytes": 25403,
     "raises": [
       {
         "from": null,
@@ -7662,6 +7674,12 @@
         "to": 14494,
         "reason": "the claim-check cure's rewording grows the state-view suite by its lines (GR #1260)",
         "issue": "#1260"
+      },
+      {
+        "from": 14494,
+        "to": 25403,
+        "reason": "GR #1300: the state view's scale cure stages the facts and walks in session tables and adds the live-scale parity specimen; the three signal files grow by the cure and its proof",
+        "issue": "#1300"
       }
     ]
   },
@@ -8375,7 +8393,7 @@
   },
  {
     "component": "signal",
-    "bytes": 929750,
+    "bytes": 948962,
     "raises": [
       {
         "from": null,
@@ -8532,6 +8550,12 @@
         "to": 929750,
         "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
         "issue": "#1229"
+      },
+      {
+        "from": 929750,
+        "to": 948962,
+        "reason": "GR #1300: the state view's scale cure stages the facts and walks in session tables and adds the live-scale parity specimen; the three signal files grow by the cure and its proof",
+        "issue": "#1300"
       }
     ]
   }

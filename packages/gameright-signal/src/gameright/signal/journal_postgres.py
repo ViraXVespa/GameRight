@@ -233,6 +233,24 @@ class PostgresJournal:
     # so the endpoint's first call stands the page complete.
     # The schema is versioned with the package and applied at
     # open (apply_state_schema, called from __init__).
+    #
+    # The state reads run on their own connections, never
+    # the journal's (GR #1300): a state computation at the
+    # live journal's scale runs for seconds, and on the
+    # shared connection under the journal lock it held every
+    # other path — /health, /feed, appends — silent behind
+    # it. A fresh connection per read stages its own staged
+    # derivations (the stage is session state) and answers
+    # independently; the lock keeps only the append path
+    # and the plain reads, whose statements are short.
+
+    def _state_connection(self):
+        """A fresh connection for one state read (GR #1300),
+        autocommitting: the read is one statement, and the
+        staged derivations it stands up are its own session's,
+        dropped with the connection."""
+        psycopg = _driver()
+        return psycopg.connect(self._dsn, autocommit=True)
 
     def state_record(self, now: float) -> tuple[int, dict]:
         """The standing state at the journal's head, computed
@@ -242,8 +260,8 @@ class PostgresJournal:
         the same clock the fold reads to). The signal_state
         view states the same record at the database's own
         moment for a direct reader."""
-        with self._lock:
-            row = self._db.execute(
+        with self._state_connection() as db:
+            row = db.execute(
                 "SELECT h.latest, signal_record(h.latest, %s, %s, "
                 + _SAMPLES_JSON_SQL + ") "
                 "FROM (SELECT max(seq) AS latest FROM events) h",
@@ -256,8 +274,8 @@ class PostgresJournal:
     def state_subjects(self, max_seq: int, since: float) -> dict:
         """The subjects standing at a cursor sequence over
         the window from ``since`` — the patch's other side."""
-        with self._lock:
-            row = self._db.execute(
+        with self._state_connection() as db:
+            row = db.execute(
                 "SELECT signal_subjects(%s, %s)", (max_seq, since)
             ).fetchone()
         return row[0] or {}
@@ -265,8 +283,8 @@ class PostgresJournal:
     def state_window_first_seq(self, since: float) -> int | None:
         """The oldest sequence inside the window from
         ``since`` — the patch's reset test reads it."""
-        with self._lock:
-            row = self._db.execute(
+        with self._state_connection() as db:
+            row = db.execute(
                 "SELECT min(seq) FROM events WHERE occurred_at >= %s",
                 (since,),
             ).fetchone()
@@ -277,8 +295,8 @@ class PostgresJournal:
         """The expansion's series: the standing window as
         computed points, the viewer samples read from the
         journal's own table."""
-        with self._lock:
-            row = self._db.execute(
+        with self._state_connection() as db:
+            row = db.execute(
                 "SELECT signal_long_series(%s, %s, %s, "
                 + _SAMPLES_JSON_SQL + ")",
                 (max_seq, since, now, floor),
@@ -289,8 +307,8 @@ class PostgresJournal:
                         floor: float) -> dict:
         """The scrub's exact read: the counts as they stood
         at one moment."""
-        with self._lock:
-            row = self._db.execute(
+        with self._state_connection() as db:
+            row = db.execute(
                 "SELECT signal_counts_at(%s, %s, %s, "
                 + _SAMPLES_JSON_SQL + ")",
                 (max_seq, since, at, floor),
@@ -315,8 +333,8 @@ class PostgresJournal:
     def state_samples(self, floor: float) -> list:
         """The standing viewer samples from the floor, in
         the order they were noted."""
-        with self._lock:
-            rows = self._db.execute(
+        with self._state_connection() as db:
+            rows = db.execute(
                 "SELECT at, viewers FROM viewer_samples "
                 "WHERE at >= %s ORDER BY id",
                 (floor,),
