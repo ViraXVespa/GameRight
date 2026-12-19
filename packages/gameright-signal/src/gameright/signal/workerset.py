@@ -79,6 +79,20 @@ The divergence classes, in the flag vocabulary:
   stands in that set by its own emissions; a desk absent
   from it while its seats run is absent from the journal
   altogether.
+- ``out-of-order-fill`` — a seat fill that deviates from
+  the desk's declared standing order without its reason on
+  the record (the staging-repair commission, GR #1325,
+  extending GR #1187: each desk's standing order stands as
+  board data, refills read from the queue head, and a fill
+  that deviates carries its reason on the record). The
+  class's form stands here whole — the declared order and
+  the fills as the comparison's staged inputs, the flag in
+  the family's form — but the queue data itself is
+  #1325/#1187's build, which lands after this one: the
+  live form engages when that data stands, and until then
+  nothing in the reconciler's cycle feeds this comparison.
+  The class is proved in its staged shape, and the landing
+  record names that boundary in so many words.
 
 A **grace** stands between a divergence and its flag, on
 both sides: a finish (or a start) in flight to the journal
@@ -128,6 +142,7 @@ STANDING_NO_SEAT = "worker-standing-no-seat"
 SEAT_NO_RECORD = "worker-seat-no-record"
 SEAT_DUPLICATED = "worker-seat-duplicated"
 DESK_NO_JOURNAL = "desk-no-journal-presence"
+OUT_OF_ORDER_FILL = "out-of-order-fill"
 
 #: The grace, in seconds, between a divergence and its flag,
 #: on both sides of the comparison: a lifecycle movement in
@@ -208,7 +223,9 @@ class Divergence:
     the desk that owns the cure, and the evidence as read.
     A desk-scale divergence (``by_desk``) names a desk in
     ``canonical`` instead of a seat — it flags by desk, not
-    by worker."""
+    by worker. A fill divergence (``by_fill``) names the
+    filled item in ``canonical`` — it flags the fill, at its
+    desk."""
 
     form: str
     canonical: str
@@ -217,6 +234,7 @@ class Divergence:
     evidence: dict = field(default_factory=dict)
     fingerprint: str = ""
     by_desk: bool = False
+    by_fill: bool = False
 
 
 def standing_from_record(record: dict) -> list[StandingWorker]:
@@ -406,10 +424,93 @@ def compare_desks(live: list[LiveSeat], journal_desks: set[str],
     return divergences
 
 
+@dataclass
+class DeclaredOrder:
+    """One desk's declared standing order, in GR #1325's
+    queue-data shape as staged for this comparison: the
+    desk, and its next items in declared order, head first.
+    (The queue data's own standing form is #1325/#1187's
+    build; this is the shape the comparison reads, staged
+    until that data stands.)"""
+
+    desk: str
+    items: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Fill:
+    """One seat fill: the desk whose seat was filled, the
+    item the fill took, the reason standing on the record
+    for it (empty where none stands), and its moment."""
+
+    desk: str
+    item: str
+    reason: str = ""
+    at: float = 0.0
+
+    def record_dict(self) -> dict:
+        return {
+            "desk": self.desk, "item": self.item,
+            "reason": self.reason, "at": self.at,
+        }
+
+
+def compare_fills(orders: list[DeclaredOrder], fills: list[Fill],
+                  now: float, grace: float = GRACE_SECONDS
+                  ) -> list[Divergence]:
+    """The fill comparison, pure, over staged inputs: each
+    desk's fills in their moment's order, read against its
+    declared order as the fills consume it. A fill of the
+    standing head is in order and consumes it. A fill of
+    anything else deviates: with its reason on the record it
+    stands explained and consumes its item without flagging;
+    without one it flags, and consumes its item all the same
+    — the seat did take it, and the order's remainder is
+    what it is. A fill of an item the order never declared
+    deviates by construction. The grace is the family's own:
+    a fill younger than it may still be acquiring its reason
+    on the record, and does not flag yet."""
+    remaining: dict[str, list[str]] = {
+        order.desk: list(order.items) for order in orders}
+    divergences: list[Divergence] = []
+    for fill in sorted(fills, key=lambda f: f.at):
+        queue = remaining.setdefault(fill.desk, [])
+        expected = queue[0] if queue else ""
+        if fill.item == expected and expected:
+            queue.pop(0)
+            continue
+        if fill.item in queue:
+            queue.remove(fill.item)
+        if fill.reason:
+            continue  # the deviation stands explained on the record
+        if fill.at and now - fill.at < grace:
+            continue  # its reason may still be landing
+        evidence = {
+            "fill": fill.record_dict(),
+            "expected": expected or None,
+            "declared_remaining": list(queue),
+        }
+        divergences.append(Divergence(
+            form=OUT_OF_ORDER_FILL, canonical=fill.item, desk=fill.desk,
+            detail=(f"seat fill at desk {fill.desk} took {fill.item} "
+                    f"out of order — the declared head stood "
+                    f"{expected or 'nothing (the declared order is spent)'}"
+                    f" — with no reason on the record"),
+            evidence=evidence,
+            fingerprint=_fingerprint(OUT_OF_ORDER_FILL, evidence),
+            by_fill=True,
+        ))
+    return divergences
+
+
 def flag_key(divergence: Divergence) -> str:
     """One flag episode's identity in the latch record: the
     seat's canonical id and the divergence's class — or, for
-    a desk-scale divergence, the desk's name."""
+    a desk-scale divergence, the desk's name; for a fill,
+    the desk and the filled item."""
+    if divergence.by_fill:
+        return f"fill:{divergence.desk}:{divergence.canonical}:" \
+               f"{divergence.form}"
     if divergence.by_desk:
         return f"desk:{divergence.canonical}:{divergence.form}"
     return f"worker:{divergence.canonical}:{divergence.form}"
@@ -434,7 +535,26 @@ def _fire(divergence: Divergence, since: float,
     signals, in the triage flags' standing form — the kind is
     ``flagemit``'s, shared, so one subscription reads both
     families."""
-    if divergence.by_desk:
+    if divergence.by_fill:
+        summary = (f"Triage flag on fill {divergence.canonical} "
+                   f"at desk {divergence.desk} "
+                   f"[{divergence.form}] — {divergence.detail}")
+        evidence = {
+            "desk": divergence.desk, "item": divergence.canonical,
+            "flag": divergence.form, "class": divergence.form,
+            "detail": divergence.detail, "since": since,
+            **divergence.evidence,
+        }
+        refs = {
+            "desk": divergence.desk, "item": divergence.canonical,
+            "expected": divergence.evidence.get("expected") or "",
+            "flag": divergence.form, "class": divergence.form,
+            "fingerprint": divergence.fingerprint,
+        }
+        source_key = (f"triage-flag:fill:{divergence.desk}:"
+                      f"{divergence.canonical}:{divergence.form}:"
+                      f"{since:.3f}")
+    elif divergence.by_desk:
         summary = (f"Triage flag on desk {divergence.canonical} "
                    f"[{divergence.form}] — {divergence.detail}")
         evidence = {
