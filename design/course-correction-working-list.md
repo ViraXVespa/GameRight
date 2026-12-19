@@ -137,11 +137,15 @@ GR #1201's face.
   WhatDwellsBelow repo carries no slice.py, session.py, or
   .grok/skills (the review's read at main @ 14bc327). That is
   step 65's ground; its adoption build carries it.
-- **The commit gate stands swapped, unruled.** Preserve item
-  12 (the commit gate, no quiet bypass) against census §C9:
-  GR #1334's build check points at the house landing
-  discipline instead, and no ruling is cited for the swap.
-  It awaits a settlement — the Gather's or the Author's.
+- **The commit gate is desk-owed.** Preserve item 12 (the
+  commit gate, no quiet bypass) against census §C9: the
+  GameRight desk decides it under the standing substance —
+  no quiet bypass, every act recorded — in the form GR
+  #1403's design record gives that substance (the render
+  act recorded in the journal), in #1403's build terrain,
+  reported as a status line, not a presentation. (Re-homed
+  from unruled on the handoff form's closing dispositions,
+  2026-12-19.)
 - **The outside read's limit stands.** The desks' private
   working records were held from the packet (see the packet's
   index, archived house-side with the review): the review
