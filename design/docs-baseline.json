@@ -1,7 +1,7 @@
 [
  {
     "path": "CHANGELOG.md",
-    "bytes": 846406,
+    "bytes": 867906,
     "raises": [
       {
         "from": 454098,
@@ -44,6 +44,12 @@
         "to": 846406,
         "reason": "The 0.3.5 release section grows by the dock-width specimen entry consumed from PR #1202 (issue #1139); the growth is the release's own record.",
         "issue": "#1139"
+      },
+      {
+        "from": 846406,
+        "to": 867906,
+        "reason": "the 0.3.6 release assembles its section into CHANGELOG.md \u2014 the changelog grows by its own releases, and this cut's 21 entries are that growth",
+        "issue": "#1255"
       }
     ]
   },
