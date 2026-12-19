@@ -1055,7 +1055,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 63919,
+    "bytes": 65601,
     "raises": [
       {
         "from": null,
@@ -1254,6 +1254,12 @@
         "to": 63919,
         "reason": "The Livestream control's removal (#1449) restates docs/signal.md's mode passage to the removal form: the three-finding history and the inert storage key stand longer than the settings-toggle passage they replace",
         "issue": "#1449"
+      },
+      {
+        "from": 63919,
+        "to": 65601,
+        "reason": "docs/signal.md gains the GPU lane's account piece (GR #1330)",
+        "issue": "#1330"
       }
     ]
   },
@@ -1835,7 +1841,7 @@
  },
  {
     "component": "guides",
-    "bytes": 786937,
+    "bytes": 788619,
     "raises": [
       {
         "from": null,
@@ -2352,6 +2358,12 @@
         "to": 786937,
         "reason": "The Livestream control's removal (#1449) restates docs/signal.md's mode passage to the removal form: the three-finding history and the inert storage key stand longer than the settings-toggle passage they replace",
         "issue": "#1449"
+      },
+      {
+        "from": 786937,
+        "to": 788619,
+        "reason": "docs/signal.md gains the GPU lane's account piece (GR #1330)",
+        "issue": "#1330"
       }
     ]
   },
