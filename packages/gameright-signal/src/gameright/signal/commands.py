@@ -15,7 +15,7 @@ from pathlib import Path
 from gameright.core.found import Found
 
 from .boardstate import (
-    GROUPING_FLAG_FORMS, BlockerRef, apply_plan, plan_lines, read_board,
+    JOURNAL_FLAG_FORMS, BlockerRef, apply_plan, plan_lines, read_board,
     reconcile_board,
 )
 from .census import run_census
@@ -271,10 +271,11 @@ def board_reconcile_cmd(ctx) -> tuple[str, dict]:
     (issue #1183, flagemit.py's stated form): emission is an
     act of the apply run, so a report run raises nothing
     anywhere. With a journal named, the grouping axis's flags
-    are journal-carried and not posted (issue #1368); a
-    grouping flag named under --face-exception posts once as
-    the human exception. Without a journal the faces carry
-    every flag, as they did before the move."""
+    are journal-carried and not posted (issue #1368), and the
+    filing axis's flag rides the same carriage (issue #1413);
+    a journal-carried flag named under --face-exception posts
+    once as the human exception. Without a journal the faces
+    carry every flag, as they did before the move."""
     repos = _split(getattr(ctx.args, "repos", ""))
     if not repos:
         return _emit(ctx, Found(lines=["name the repos to reconcile (--repos owner/repo,...)"],
@@ -328,7 +329,7 @@ def board_reconcile_cmd(ctx) -> tuple[str, dict]:
             if part.strip())
         lines.extend(apply_plan(
             plan, acts,
-            journal_forms=(GROUPING_FLAG_FORMS if journal_named
+            journal_forms=(JOURNAL_FLAG_FORMS if journal_named
                            else frozenset()),
             face_exceptions=exceptions))
         fields["applied"] = True

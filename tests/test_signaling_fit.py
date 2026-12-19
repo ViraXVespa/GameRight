@@ -3,7 +3,9 @@
 The Author's finding of 2026-12-17 — "You had to scroll to
 see this but somehow didn't figure out that's unacceptable."
 — is answered by the fit: the whole tree (the Orchestrator
-at the top, the desks in a row, each desk's workers arranged
+at the top, the desks dealt into grouped rows and offset
+vertically — GR #1350's reimagined layout, never a
+horizontally aligned line — each desk's workers arranged
 under it by the stacking law over the desk's whole sequence,
 the GPU branch) stands on the screen at once, scaled
 by a view transform, and the tree region never scrolls in
@@ -574,6 +576,58 @@ def wide_shaped_feed() -> dict:
         "type": "gpu.job_started", "occurred_at": now - 500,
         "refs": {"job_id": "job-tenant", "job_title": "A GPU piece",
                  "job_class": "productive", "issue": "DepthDriver#2340"}})
+    events.sort(key=lambda e: e["occurred_at"])
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
+def convening_feed(convened: bool) -> dict:
+    """The convening specimen (GR #1350): four desks, each
+    with a worker of its own on its own work — and, while
+    the convening stands, a second worker holding one
+    shared proceeding (Theoviralogy#8) open alongside the
+    other desks' workers on the same proceeding. In the
+    dissolved form the convening workers' lifecycles on
+    the proceeding stand finished; the desks' own work
+    stands untouched in both."""
+    now = int(time.time())
+    desks = [("DepthDriver HQ", "DepthDriver#2401"),
+             ("GameRight", "GameRight#1001"),
+             ("WDB hub", "WhatDwellsBelow#501"),
+             ("Marketing", "GameRight#1002")]
+    events: list[dict] = []
+    for i, (name, ref) in enumerate(desks):
+        events.append(_worker(
+            name, f"w-own-{i}", ref, now - 2000 + i * 60,
+            line=f"{name} work is moving" if i == 0 else None))
+        events.append(_worker(
+            name, f"w-conv-{i}", "Theoviralogy#8",
+            now - 1500 + i * 60))
+        if not convened:
+            events.append({
+                "type": "worker finished",
+                "occurred_at": now - 300 + i * 10,
+                "sub_contact": name, "worker": f"w-conv-{i}",
+                "refs": {"issue_ref": "Theoviralogy#8"}})
+    events.sort(key=lambda e: e["occurred_at"])
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
+def convening_never_feed() -> dict:
+    """The convening specimen's control (GR #1350): the
+    same four desks with the same work of their own, and
+    the convening workers never present at all — the
+    standing set the dissolved scene must read back to,
+    place for place."""
+    now = int(time.time())
+    desks = [("DepthDriver HQ", "DepthDriver#2401"),
+             ("GameRight", "GameRight#1001"),
+             ("WDB hub", "WhatDwellsBelow#501"),
+             ("Marketing", "GameRight#1002")]
+    events = [
+        _worker(name, f"w-own-{i}", ref, now - 2000 + i * 60,
+                line=f"{name} work is moving" if i == 0 else None)
+        for i, (name, ref) in enumerate(desks)
+    ]
     events.sort(key=lambda e: e["occurred_at"])
     return {"events": events, "served_at": now, "viewers": 1}
 
@@ -1979,6 +2033,111 @@ class SignalingFitTests(unittest.TestCase):
                                    facts["axis"], delta=1.5)
         finally:
             page.close()
+
+    def _desk_places(self, page) -> dict:
+        return page.evaluate("""() => {
+          const out = {};
+          for (const n of nodeById.values()) {
+            if (n.kind === 'desk') out[n.id] = { x: n.x, y: n.y };
+          }
+          return out;
+        }""")
+
+    def test_desks_stand_grouped_and_offset_not_in_a_line(self):
+        # Her direction (GR #1350, 2026-12-19): "Your
+        # current desk layout is a horizontally aligned
+        # line. They should be offset vertically so they
+        # can be better grouped for visibility." Seven
+        # desks stand in the wide set: under the grouped
+        # dealing no two desks share a top — every desk's
+        # y is its own, the offsets growing in dealing
+        # order — and the desks spread across more than
+        # one row and more than one column, grouped in the
+        # area instead of strung along it. The fit holds
+        # over the dealing as over every form before it.
+        holder = {"feed": wide_shaped_feed()}
+        page = self._open(holder)
+        try:
+            places = self._desk_places(page)
+            self.assertEqual(len(places), 7)
+            ys = [p["y"] for p in places.values()]
+            self.assertEqual(len(set(ys)), 7,
+                             "two desks share a top: the line "
+                             "stands")
+            xs = {p["x"] for p in places.values()}
+            self.assertGreater(len(xs), 1)
+            facts = self._fit_facts(page)
+            self.assertLessEqual(facts["scrollW"], facts["clientW"])
+            self.assertLessEqual(facts["scrollH"], facts["clientH"])
+            self.assertEqual(facts["outside"], 0)
+        finally:
+            page.close()
+
+    def test_a_convening_stands_as_its_own_grouping_and_dissolves(self):
+        # GR #1350's acceptance, driven: while four desks'
+        # workers hold one proceeding open at once, the
+        # convening stands as its own grouping — a
+        # formation node in the tree, the four participants
+        # its children, drawn together around its axis in
+        # their own desks' colours — and when the holding
+        # ends the formation is gone and the desks' places
+        # read back exactly as the same standing set
+        # without the convening deals them.
+        holder = {"feed": convening_feed(convened=True)}
+        page = self._open(holder)
+        try:
+            facts = page.evaluate("""() => {
+              const nodes = [...nodeById.values()];
+              const f = nodes.find(n => n.kind === 'formation');
+              if (!f) return { formation: null };
+              return {
+                formation: { id: f.id, x: f.x, y: f.y,
+                  label: f.label },
+                children: f.children.map(c => c.id),
+                parts: f.children.map(c => ({
+                  id: c.id, x: c.x, y: c.y, desk: c.w.desk })),
+              };
+            }""")
+            self.assertIsNotNone(facts["formation"])
+            self.assertEqual(
+                sorted(facts["children"]),
+                sorted(f"worker:{d}|w-conv-{i}" for i, d in
+                       enumerate(["DepthDriver HQ", "GameRight",
+                                  "WDB hub", "Marketing"])))
+            f = facts["formation"]
+            self.assertEqual(len(facts["parts"]), 4)
+            for p in facts["parts"]:
+                self.assertGreater(p["y"], f["y"])
+                self.assertLessEqual(abs(p["x"] - f["x"]), 60,
+                                     "a participant stands away "
+                                     "from its convening")
+            fit = self._fit_facts(page)
+            self.assertLessEqual(fit["scrollW"], fit["clientW"])
+            self.assertLessEqual(fit["scrollH"], fit["clientH"])
+            self.assertEqual(fit["outside"], 0)
+        finally:
+            page.close()
+        # The dissolved form: the holding has ended.
+        holder = {"feed": convening_feed(convened=False)}
+        page = self._open(holder)
+        try:
+            gone = page.evaluate("""() =>
+              [...nodeById.values()]
+                .some(n => n.kind === 'formation')""")
+            self.assertFalse(gone)
+            dissolved = self._desk_places(page)
+        finally:
+            page.close()
+        # The control: the convening never stood.
+        holder = {"feed": convening_never_feed()}
+        page = self._open(holder)
+        try:
+            never = self._desk_places(page)
+        finally:
+            page.close()
+        self.assertEqual(dissolved, never,
+                         "the desks' places did not read back "
+                         "as they were")
 
     def test_door_labels_thin_at_the_floor(self):
         holder = {"feed": door_tall_feed()}

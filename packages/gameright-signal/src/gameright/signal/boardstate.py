@@ -240,6 +240,48 @@ must reach a human, and it posts once under the fingerprint
 discipline and stands, its journal episode carrying the
 standing state; the exception is named per run, never a
 default, and the standing deployment names none.
+
+**The filing axis — the Acceptance birth check (issue
+#1413).** The filing form (docs/filing.md) carries one more
+required piece of state, checked by this same family: a
+filing's body carries a `## Acceptance` head — its done-when,
+a checkable completion statement — and a filing without one
+is an unfinished filing. Until this issue the check was a
+stated discipline with no machinery: nothing in the family
+read the head. The axis is one flag form:
+
+- ``filing-no-acceptance``: an open filing past the grace
+  window whose body carries no `## Acceptance` head, or
+  whose head stands empty — the head's section (its lines
+  up to the next heading of the same or a higher level)
+  carries no statement. The head is read in the body alone:
+  the filing act is the body's act, and a head supplied
+  later in a comment is a cure recorded, not the filing
+  standing whole — the flag clears on the run that reads
+  the head standing in the body.
+
+The judgment shares the family's disciplines whole: the
+grace window (a filing inside it is in flight, not
+unfinished), the reconcile set's acts exempt the issue this
+run (the run's business is the discharge; the filing axis
+judges on the next read), and a filing flag stands beside a
+label/link or grouping flag on the same issue, each form its
+own episode. The fingerprint is the judged state — the form
+and which way the head fails (absent, or standing empty) —
+so a cure that changes the failure's shape is a new
+fingerprint, and the head standing clears the flag outright.
+
+**The filing flag is journal-carried, on the #1368
+precedent.** Its reader is the house, as the grouping
+flags' is; it is a pure function of current board state,
+recomputed every cycle, and a face post per cycle would
+spend the shared content budget on the same machinery
+talking to itself that #1368 moved off the faces. It
+therefore stands in the journal-carried set beside the
+grouping forms, under the same terms: the named human
+exception can post it once, a caller that journals nothing
+states so and the faces carry it, and flagemit's emission
+fires its `triage.flagged` episode like any other flag's.
 """
 
 from __future__ import annotations
@@ -259,15 +301,27 @@ FLAG_UNTRIAGED_FILING = "untriaged-filing"
 FLAG_GROUPING_NO_MILESTONE = "grouping-no-milestone"
 FLAG_GROUPING_NO_DOOR = "grouping-no-door"
 FLAG_GROUPING_UNDECLARED_DOOR = "grouping-undeclared-door"
+FLAG_FILING_NO_ACCEPTANCE = "filing-no-acceptance"
 
-#: The grouping axis's flag forms — the journal-carried set
-#: (issue #1368; this module's docstring states the move).
+#: The grouping axis's flag forms — journal-carried since
+#: issue #1368 (this module's docstring states the move).
 #: The label/link forms are not in it: their posts stand.
 GROUPING_FLAG_FORMS = frozenset({
     FLAG_GROUPING_NO_MILESTONE,
     FLAG_GROUPING_NO_DOOR,
     FLAG_GROUPING_UNDECLARED_DOOR,
 })
+
+#: The filing axis's flag forms (issue #1413) — journal-
+#: carried on the #1368 precedent, stated in the docstring.
+FILING_FLAG_FORMS = frozenset({
+    FLAG_FILING_NO_ACCEPTANCE,
+})
+
+#: Every flag form the journal carries when a journal is
+#: named: the grouping forms and the filing form. The
+#: label/link forms are not in it: their posts stand.
+JOURNAL_FLAG_FORMS = GROUPING_FLAG_FORMS | FILING_FLAG_FORMS
 
 
 def flag_key(flag: "Flag") -> str:
@@ -573,6 +627,83 @@ def _grouping_pass(issues: list[BoardIssue], plan: BoardPlan, now: float,
                     plan.standing.remove(issue)
 
 
+#: The Acceptance head's own line: a level-2 heading naming
+#: it, in the filing form's stated shape (docs/filing.md).
+_ACCEPTANCE_HEAD_RE = re.compile(r"(?i)^\s{0,3}##\s+Acceptance\s*#*\s*$")
+
+#: A heading of the same or a higher level ends the head's
+#: section.
+_SECTION_END_RE = re.compile(r"^#{1,2}\s")
+
+
+def acceptance_head(body: str) -> str | None:
+    """The filing's Acceptance head as read in its body
+    (issue #1413): None when no `## Acceptance` head stands,
+    otherwise the head's section — the lines after the head
+    up to the next heading of the same or a higher level —
+    joined and stripped, which is empty when the head stands
+    empty. The body alone is read: the filing act is the
+    body's act."""
+    lines = body.splitlines()
+    for idx, line in enumerate(lines):
+        if _ACCEPTANCE_HEAD_RE.match(line):
+            section: list[str] = []
+            for following in lines[idx + 1:]:
+                if _SECTION_END_RE.match(following):
+                    break
+                section.append(following)
+            return "\n".join(section).strip()
+    return None
+
+
+def _filing_fingerprint(issue: BoardIssue, form: str, head_state: str) -> str:
+    """A filing flag's fingerprint: the judged state — the
+    form and which way the head fails (absent, or standing
+    empty). The head standing clears the flag outright, so
+    no third state stands."""
+    basis = "|".join([form, f"acceptance:{head_state}"])
+    return hashlib.sha1(basis.encode("utf-8")).hexdigest()[:12]
+
+
+def _filing_pass(issues: list[BoardIssue], plan: BoardPlan, now: float,
+                 grace_seconds: float) -> None:
+    """The filing axis — the Acceptance birth check (issue
+    #1413; this module's docstring states the form whole).
+    Judges every open issue the reconcile set does not act
+    on this run, on the one fact its body carries; a flagged
+    issue leaves the standing set, and a filing flag may
+    stand beside the other axes' flags on the same issue."""
+    acted = {id(act.issue) for act in plan.reconcile}
+    for issue in issues:
+        if issue.state != "open":
+            continue
+        if id(issue) in acted:
+            continue
+        if now - issue.created_at <= grace_seconds:
+            continue  # an in-flight filing, not an unfinished one
+        head = acceptance_head(issue.body)
+        if head is None:
+            state, detail = "absent", (
+                f"filed {_age_words(now - issue.created_at)} ago carrying no "
+                "`## Acceptance` head in its body — the filing's done-when "
+                "stands nowhere on its face, and the filing stands unfinished "
+                "until the head stands")
+        elif not head:
+            state, detail = "empty", (
+                "its `## Acceptance` head stands in its body but carries no "
+                "statement — a head that states nothing checks nothing, and "
+                "the filing stands unfinished until the head states its "
+                "done-when")
+        else:
+            continue
+        plan.flags.append(Flag(
+            issue=issue, form=FLAG_FILING_NO_ACCEPTANCE, detail=detail,
+            fingerprint=_filing_fingerprint(issue, FLAG_FILING_NO_ACCEPTANCE,
+                                            state)))
+        if issue in plan.standing:
+            plan.standing.remove(issue)
+
+
 def _age_words(seconds: float) -> str:
     if seconds < 48 * 3600:
         return f"{seconds / 3600:.0f} hours"
@@ -644,6 +775,7 @@ def reconcile_board(issues: list[BoardIssue], now: float,
                 continue
         plan.standing.append(issue)
     _grouping_pass(issues, plan, now, grace_seconds)
+    _filing_pass(issues, plan, now, grace_seconds)
     return plan
 
 
@@ -745,7 +877,7 @@ def plan_lines(plan: BoardPlan) -> list[str]:
 
 
 def apply_plan(plan: BoardPlan, hand, *,
-               journal_forms: frozenset = GROUPING_FLAG_FORMS,
+               journal_forms: frozenset = JOURNAL_FLAG_FORMS,
                face_exceptions: frozenset = frozenset()) -> list[str]:
     """Apply a plan through a board hand — an object with
     ``remove_label(repo, number, label)`` and ``comment(repo,
@@ -753,8 +885,9 @@ def apply_plan(plan: BoardPlan, hand, *,
     posted unless their fingerprint already stands on the
     face. A flag whose form stands in ``journal_forms`` is
     not posted: the journal carries it (issue #1368 — the
-    grouping forms by default), and the act reports it as
-    carried. A journal-carried flag named in
+    grouping forms, and issue #1413's filing form, by
+    default), and the act reports it as carried. A
+    journal-carried flag named in
     ``face_exceptions`` (flag keys, in flag_key's form) is
     the human exception: it posts once under the fingerprint
     discipline and stands. A caller that journals nothing

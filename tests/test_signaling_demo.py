@@ -105,13 +105,27 @@ an export. These tests pin the promises the page now makes:
   thins with the desk face lines in the fit's order while
   the banding stands at every scale, and the flyout names
   a grouped worker's door;
-- orientation is the columns form (her clarification,
-  2026-12-17: "Workers... Vertically stacked... Multiple
-  columns."): the desks spread in a row under the root and
-  each desk's workers stack down its own column, laid out
-  by d3-hierarchy's tidy tree fed the columns as chains,
-  which crosses no links by construction — superseding
-  the horizontal fan and, before it, the spine's single
+- orientation is the grouped dealing (GR #1350, her
+  direction of 2026-12-19: "Your current desk layout is
+  a horizontally aligned line. They should be offset
+  vertically so they can be better grouped for
+  visibility."): d3-hierarchy's tidy tree lays out each
+  place's inside — a desk's workers stacked under their
+  own desk by the stacking law, fed to the library as
+  chains, which crosses no links by construction (her
+  clarification, 2026-12-17: "Workers... Vertically
+  stacked... Multiple columns.") — and the layout then
+  deals the root's children as blocks into grouped
+  rows, each block offset vertically past the one
+  before it, the Orchestrator centred over the dealing,
+  so the desks stand grouped and offset, never in a
+  horizontally aligned line; a convening the journal
+  names (a proceeding held open at once by standing
+  workers of two or more desks) stands as a formation
+  block among the desks, its participants drawn
+  together under it, and dissolves back when the
+  holding ends — superseding the columns form's row,
+  the horizontal fan before it, and the spine's single
   column (her original complaint was never the vertical
   stacking; it was every worker in one column);
 - within a column, each band's group of workers arranges
@@ -1127,34 +1141,48 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("(c - (width - 1) / 2) * STACK_STEP", page)
         self.assertIn("p.stackCell === c.stackCell &&", page)
 
-    def test_orientation_is_desks_in_a_row(self):
-        # Her clarification (#951, 2026-12-17: "Workers...
-        # Vertically stacked... Multiple columns."), as
-        # corrected by her witness findings (#1219: "no one
-        # said the desks all had to be vertically aligned;
-        # just horizontally oriented"): the desks spread in
-        # a row under the root — horizontally oriented, not
-        # forced into one vertical alignment — and each
-        # desk's workers arrange under their own desk by
-        # the stacking law. The tidy tree is fed the spread
-        # as chains (toLayout), its spread computed by the
-        # library and the rows' pitch by the page
-        # (chainDrop); the chain is a layout device only —
-        # the links run from each worker to its own desk
-        # (#1219: "You have the workers wired to each other
-        # instead of their desks"). The forms this
-        # supersedes: the columns form's single vertical
-        # line per desk, the horizontal fan before it, and,
-        # before that, the spine — every worker in one
-        # column regardless of desk, which was her original
-        # complaint.
+    def test_orientation_is_desks_grouped_and_offset(self):
+        # Her direction (GR #1350, stage 2 of #1336,
+        # 2026-12-19: "Your current desk layout is a
+        # horizontally aligned line. They should be offset
+        # vertically so they can be better grouped for
+        # visibility."): the desks no longer spread in a
+        # row under the root. The tidy tree still lays out
+        # each place's inside — a desk's workers fed as
+        # chains (toLayout), arranged under their own desk
+        # by the stacking law (her #951 clarification and
+        # #1219's cure stand inside the places) — and the
+        # layout then deals the root's children as blocks
+        # into grouped rows (dealBlocks): measured whole,
+        # dealt in standing order into rows of the
+        # square-root count, each block offset down past
+        # the one before it by BLOCK_STAGGER, the
+        # Orchestrator centred over the dealing. The chain
+        # is a layout device only — the links run from each
+        # worker to its own desk (#1219: "You have the
+        # workers wired to each other instead of their
+        # desks"). A convening the journal names — a
+        # proceeding held open at once by standing workers
+        # of two or more desks — stands as a formation
+        # block among the desks by the same dealing, its
+        # participants drawn together under it. The forms
+        # this supersedes: the columns form's row of desks
+        # (and its after-the-fact column separation), the
+        # horizontal fan before it, and, before that, the
+        # spine — every worker in one column regardless of
+        # desk, which was her original complaint.
         page = self._page()
         self.assertIn("d3.tree().nodeSize([SLOT_W, ROW_PITCH])", page)
-        self.assertIn("horizontally oriented", page)
+        self.assertIn("function dealBlocks", page)
+        self.assertIn("BLOCK_STAGGER", page)
+        self.assertIn("grouped rows", page)
+        self.assertIn("Convened groupings (GR #1350", page)
+        self.assertIn('kind: "formation"', page)
         self.assertIn("function toLayout", page)
         self.assertIn("function chainDrop", page)
         self.assertIn('n.kind === "worker" ? deskParent : realParent',
                       page)
+        self.assertNotIn("separateColumns", page)
         self.assertNotIn("fan out", page)
         self.assertNotIn("LEVEL_H", page)
         self.assertNotIn("columnX", page)

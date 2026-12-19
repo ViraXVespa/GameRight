@@ -7174,35 +7174,41 @@
   ]
  },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/boardstate.py",
-  "bytes": 35825,
-  "raises": [
-   {
-    "from": null,
-    "to": 17141,
-    "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
-    "issue": "#1140"
-   },
-   {
-    "from": 17094,
-    "to": 26582,
-    "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
-    "issue": "#1181"
-   },
-   {
-    "from": 26582,
-    "to": 32648,
-    "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
-    "issue": "#1230"
-   },
-   {
-    "from": 32648,
-    "to": 35825,
-    "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
-    "issue": "#1368"
-   }
-  ]
- },
+    "path": "packages/gameright-signal/src/gameright/signal/boardstate.py",
+    "bytes": 41882,
+    "raises": [
+      {
+        "from": null,
+        "to": 17141,
+        "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
+        "issue": "#1140"
+      },
+      {
+        "from": 17094,
+        "to": 26582,
+        "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
+        "issue": "#1181"
+      },
+      {
+        "from": 26582,
+        "to": 32648,
+        "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
+        "issue": "#1230"
+      },
+      {
+        "from": 32648,
+        "to": 35825,
+        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+        "issue": "#1368"
+      },
+      {
+        "from": 35825,
+        "to": 41882,
+        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+        "issue": "#1413"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/capturereview.py",
   "bytes": 10270,
@@ -7217,7 +7223,7 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 25784,
+    "bytes": 25859,
     "raises": [
       {
         "from": null,
@@ -7284,6 +7290,18 @@
         "to": 25784,
         "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
         "issue": "#1323"
+      },
+      {
+        "from": 25712,
+        "to": 25787,
+        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+        "issue": "#1413"
+      },
+      {
+        "from": 25787,
+        "to": 25859,
+        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+        "issue": "#1413"
       }
     ]
   },
@@ -7882,35 +7900,41 @@
   ]
  },
  {
-  "path": "packages/gameright-signal/tests/test_boardstate.py",
-  "bytes": 29813,
-  "raises": [
-   {
-    "from": null,
-    "to": 12237,
-    "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
-    "issue": "#1140"
-   },
-   {
-    "from": 12222,
-    "to": 18300,
-    "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
-    "issue": "#1181"
-   },
-   {
-    "from": 18300,
-    "to": 26589,
-    "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
-    "issue": "#1230"
-   },
-   {
-    "from": 26589,
-    "to": 29813,
-    "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
-    "issue": "#1368"
-   }
-  ]
- },
+    "path": "packages/gameright-signal/tests/test_boardstate.py",
+    "bytes": 37270,
+    "raises": [
+      {
+        "from": null,
+        "to": 12237,
+        "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
+        "issue": "#1140"
+      },
+      {
+        "from": 12222,
+        "to": 18300,
+        "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
+        "issue": "#1181"
+      },
+      {
+        "from": 18300,
+        "to": 26589,
+        "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
+        "issue": "#1230"
+      },
+      {
+        "from": 26589,
+        "to": 29813,
+        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+        "issue": "#1368"
+      },
+      {
+        "from": 29813,
+        "to": 37270,
+        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+        "issue": "#1413"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/tests/test_emit_command.py",
   "bytes": 12891,
@@ -7942,23 +7966,29 @@
   ]
  },
  {
-  "path": "packages/gameright-signal/tests/test_flagemit.py",
-  "bytes": 12841,
-  "raises": [
-   {
-    "from": null,
-    "to": 10779,
-    "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
-    "issue": "#1181"
-   },
-   {
-    "from": 10779,
-    "to": 12841,
-    "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
-    "issue": "#1230"
-   }
-  ]
- },
+    "path": "packages/gameright-signal/tests/test_flagemit.py",
+    "bytes": 15448,
+    "raises": [
+      {
+        "from": null,
+        "to": 10779,
+        "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
+        "issue": "#1181"
+      },
+      {
+        "from": 10779,
+        "to": 12841,
+        "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
+        "issue": "#1230"
+      },
+      {
+        "from": 12841,
+        "to": 15448,
+        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+        "issue": "#1413"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/tests/test_health.py",
   "bytes": 14289,
@@ -8969,7 +8999,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1223243,
+    "bytes": 1239439,
     "raises": [
       {
         "from": null,
@@ -9231,16 +9261,28 @@
       },
       {
         "from": 1208660,
+        "to": 1224856,
+        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+        "issue": "#1413"
+      },
+      {
+        "from": 1208660,
         "to": 1218915,
         "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
         "issue": "#1323"
       },
-       {
-        "from": 1218915,
-        "to": 1223243,
-        "reason": "GR #1367: the signal component's growth by exactly this change — the desk-name cure in the fold and the view and their specimens",
+      {
+        "from": 1224856,
+        "to": 1235111,
+        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+        "issue": "#1413"
+      },
+      {
+        "from": 1235111,
+        "to": 1239439,
+        "reason": "GR #1367: the desk-name cure, landed composed with GR #1413's and GR #1350's landings",
         "issue": "#1367"
-       }
+      }
     ]
   }
 ]

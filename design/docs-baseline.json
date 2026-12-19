@@ -1031,7 +1031,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 57446,
+    "bytes": 57849,
     "raises": [
       {
         "from": null,
@@ -1188,6 +1188,12 @@
         "to": 57446,
         "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
         "issue": "#1323"
+      },
+      {
+        "from": 57446,
+        "to": 57849,
+        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+        "issue": "#1413"
       }
     ]
   },
@@ -1769,7 +1775,7 @@
  },
  {
     "component": "guides",
-    "bytes": 779750,
+    "bytes": 780867,
     "raises": [
       {
         "from": null,
@@ -2244,6 +2250,12 @@
         "to": 779750,
         "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
         "issue": "#1323"
+      },
+      {
+        "from": 779750,
+        "to": 780867,
+        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+        "issue": "#1413"
       }
     ]
   },
