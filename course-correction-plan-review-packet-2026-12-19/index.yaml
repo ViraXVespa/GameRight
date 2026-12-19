@@ -98,6 +98,12 @@ files:
     kind: check
     role: "GR #1334's build checked against the simulated runs' 16 preserve items: 8 carried as specified, one cured in the build, the rest carried with named narrowings or standing elsewhere by name; the three disagreements each have their side taken."
     source: "GameRight desk record: gameright-chat/1334-runs-check-2026-12-19.md"
+  - file: 14-working-list.md
+    id: working-list
+    date: "2026-12-19"
+    kind: working-list
+    role: "The plan's operative surface, authored on the outside review's recommendation 5 and registered here in the incorporation act: one page — what is being built, who owns it, and how each piece is checked by running it, current state only. File 12 stands pending below; file 13 (the outside review itself) arrives with PR #1383, stacked on this packet's branch."
+    source: "written for this packet in the incorporation act, 2026-12-19, from the plan as amended and the boards as read"
 pending:
   - item: "GR #1334 landing record"
     would_be_file: "12-gr1334-landing-record.md"
@@ -112,6 +118,49 @@ corrections:
     caught_by: "Grok Bot's outside review of this packet (GameRight PR #1383), which read the packet PR's red board: the tests and affected-tests checks failed the catalogs check on this statement"
     verified: "Read against origin/main before the correction was written: generated/catalog.md carries the command as `gameright status bot-status`, and prove/definitions.py registers it with group \"status\" (module prove/botstatus.py)."
     change: "The census copy named the command with the prove group; the group is status, not prove. The sentence stands corrected in place, with a dated correction note at §D30 (which states the wrong form in words rather than as a command reference — the catalogs check reads references literally, so a note quoting it would fail the same check). The packet's first local verification ran the changelog, file-cap, and YAML checks but not the catalogs check; the cure commit runs it."
+  - file: 01-plan-document.md
+    section: "step 20 (the assigner's live flip)"
+    date: "2026-12-19"
+    caught_by: "Grok Bot's outside review of this packet (GameRight PR #1383), §3.2: the plan still said the assigner's live flip remains the Author's, against her 06:57 correction"
+    verified: "The living plan document was corrected on 2026-12-19 at 07:34 CST — both instances of step 20 — in the act the correction was relayed, before the review's read: a clean shadow pass flips live in the act without her approval, reported as a status line; only an unreliable pass reaches her as a decision. GR #1187's terms stand amended on its face (comment 7867430860)."
+    change: "No edit to this file: 01 is the snapshot as assembled, and it predates the fix. The living text stands in the corrected form in the plan document (house coordination record); this entry records the correction and its location. Recorded in the incorporation act, 2026-12-19."
+  - file: 02-demo-census.md
+    section: "§F6 (coverage) — and the plan's step 25, the coverage instrument"
+    date: "2026-12-19"
+    caught_by: "Grok Bot's outside review of this packet (GameRight PR #1383), §3.1 and recommendation 7, and the Author's ruling on it (2026-12-19 08:08 CST, verbatim: 'I do not want the heavier form.')"
+    verified: "Read against the demo in the review and again in the ruling act: the demo's coverage.md is a checklist of the game's nine build phases, not a port-carry account; the census's §F6 description and the standing account built on it (GR #1362) rested on the misreading."
+    change: "Incorporated by ruling: the coverage instrument takes its light form — a short carry checklist, run once per port or release, kept with the release it ran for; no standing account, and nothing in the reconciler family keeps or flags it. The living plan's step 25 stands amended in that form; GR #1362's amendment was routed to the GameRight desk in the same act. The census copy in this packet stands as written; its §F6 premise is corrected by this entry."
+  - file: 09-scoped-pass-qualification.md
+    section: "§4 (the configuration requirements CR1–CR4) — and the plan's step 22, item (e)"
+    date: "2026-12-19"
+    caught_by: "Grok Bot's outside review of this packet (GameRight PR #1383), §3.4 and recommendation 8: the pass turned the Author's note — configurations will need to be accommodated — into four requirements, a new design surface added before the first carry has landed"
+    verified: "Read against the living plan in the incorporation act: §4 stated CR1–CR4 as requirements on the carried form, for step 22's Gather to adopt or amend."
+    change: "Demoted: CR1–CR4 stand as notes for step 22's Gather, not requirements, until the reference form has been played (the plan's step 85). The living plan's §4 text stands amended in place with the demotion marked; this file stands as the pass's record, read under the demotion."
+additions:
+  - item: "Plan step 83 — the batch form, tracked"
+    date: "2026-12-19"
+    on: "Grok Bot's outside review (PR #1383), §3.2 and recommendation 2: the Author's 06:31 batch ruling stood in no plan step, tracked nowhere in the 82"
+    form: "A step in the living plan, in her words verbatim ('Part of the divergence between what you've been doing amd how the demo operated: PRs would cover one large batch of work (multiple slices). Each commit can carry most of our current entire PRs how you're staging them. That's because you didn't have door/job stuff set up right.' — 'amd' as transmitted). The batch is the working unit; the PR covers the batch; commits carry the issues. Already house rule (AGENTS.md) and dispatch-skill law, applied at all three desks in the ruling's act; the step tracks its adoption across the desks' standing work."
+  - item: "Plan step 84 — the comment-traffic dispositions, tracked"
+    date: "2026-12-19"
+    on: "Grok Bot's outside review (PR #1383), §3.3 and recommendation 4: the dispositions were filed, not landed, and carried by no step"
+    form: "A step in the living plan carrying the audit's three dispositions with their carriers: GR #1368 (the grouping flags move to the signal journal — in flight at the GameRight desk, seated), GR #1369 (the claim/release echoes cut — in flight, seated), GR #1392 (the re-post cure, filed in this incorporation). The step closes when all three stand landed and a 24-hour comment count reads against the audit's baseline."
+  - item: "Plan step 85 — prove the carry by playing it"
+    date: "2026-12-19"
+    on: "Grok Bot's outside review (PR #1383), recommendation 6"
+    form: "A step in the living plan: before DepthDriver and WhatDwellsBelow adopt the carried session system (steps 56, 65), a real multi-file task is played through the new slice commands as a Build session would run it and as the Bot would, compared against the simulated-runs record — not only against the preserve list. Staged behind GR #1334's landing (PR #1366); noted as staged in the working list (14)."
+  - item: "GR #1391 — the pc-offload runner question"
+    date: "2026-12-19"
+    on: "Grok Bot's outside review (PR #1383), §3.1 and recommendation 3"
+    form: "A GameRight issue, filed in this incorporation, posing the question the census left silent: census §C13 grades the staged-script runner (session.py py) deliberately not carried on GameRight's own module text alone — no reason, no ruling cited — while the played Run 3 used exactly that loop and it stands as preserve item 11. Addressed to GR #1334's Gather, and added to step 22's Gather items in the living plan as item (f). Not decided by the filing."
+  - item: "GR #1392 — the reconciler re-post cure"
+    date: "2026-12-19"
+    on: "Grok Bot's outside review (PR #1383), §3.3 and recommendation 4: nothing stops the reconciler re-posting a flag already posted; the fix is in the tool itself"
+    form: "A GameRight issue, filed in this incorporation: a standing flag has an identity (its class and subject); a cycle updates the standing flag's evidence or posts nothing; a changed condition updates in place; a cleared one closes. Carried in the plan as step 84's third disposition."
+  - item: "Recommendation 1, second half — PR #1366's landing"
+    date: "2026-12-19"
+    state: in-flight
+    form: "Recorded, not touched: the slice build's landing stands in its second cure round at the GameRight desk. Until it lands, steps 23, 24, 56 and 65 and the verifications behind them have nothing to adopt — the review's §3.5 stands accurate. The pending entry above carries its pointer; the landing record joins this folder as file 12 when it posts."
 held:
   - item: "Internal agent id in GR #1347's claim and release comments"
     treatment: "Redacted in place in 04-improvisation-test-gr1347.md (replaced with '<redacted: internal agent id>')"
