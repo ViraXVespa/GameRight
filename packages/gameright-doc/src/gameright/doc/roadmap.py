@@ -4011,6 +4011,93 @@ def _derived(it: Item, board: str) -> bool:
     return _STATUS_RANK[it.status] > _STATUS_RANK[board]
 
 
+def _board_snapshot_text(repo: str, records: dict[int, dict]) -> str:
+    """The board snapshot's JSON: one board read, held still —
+    the repo, and every read issue's record (state, labels,
+    title, milestone) under its number."""
+    return json.dumps(
+        {
+            "repo": repo,
+            "records": {
+                str(num): {
+                    "state": rec["state"],
+                    "labels": sorted(rec["labels"]),
+                    "title": rec["title"],
+                    "milestone": rec["milestone"],
+                }
+                for num, rec in sorted(records.items())
+            },
+        },
+        indent=1,
+        sort_keys=True,
+    ) + "\n"
+
+
+def _read_board_snapshot(
+    rm: Roadmap, path: str,
+) -> tuple[dict[int, dict] | None, str, str]:
+    """(records, repo, "") read from a board snapshot file
+    instead of the live board — or (None, "", reason) when the
+    snapshot cannot stand as a whole read. The snapshot is
+    one earlier live read, captured by `--board-records-out`;
+    standing on it is what lets a run's repeated derivations
+    (the auto-render's two passes) read the ONE board the run
+    started from, so a board that moves mid-run is the next
+    run's news rather than a render that cannot settle
+    (issue #1257). A cited issue the snapshot carries no
+    record for degrades the derivation exactly as a partial
+    live read does: a partial read is no read, named."""
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError):
+        return None, "", (
+            f"the board snapshot at {path} could not be read "
+            "as JSON — it is not a snapshot `--board-records-out` "
+            "wrote, or it is not there"
+        )
+    if not isinstance(data, dict) or not isinstance(
+        data.get("records"), dict
+    ):
+        return None, "", (
+            f"the board snapshot at {path} carries no records "
+            "object — it is not a snapshot `--board-records-out` "
+            "wrote"
+        )
+    repo = str(data.get("repo") or "")
+    records: dict[int, dict] = {}
+    for key, rec in data["records"].items():
+        if not isinstance(rec, dict):
+            continue
+        try:
+            num = int(key)
+        except (TypeError, ValueError):
+            continue
+        labels = rec.get("labels") or []
+        records[num] = {
+            "state": str(rec.get("state") or ""),
+            "labels": {
+                str(name) for name in labels if isinstance(name, str)
+            },
+            "title": str(rec.get("title") or ""),
+            "milestone": str(rec.get("milestone") or ""),
+        }
+    missing = [
+        it for it in rm.items
+        if any(num not in records for num in it.cited_issues)
+    ]
+    if missing:
+        names = ", ".join(
+            f"item {it.id} ({_cite_label(it)})" for it in missing
+        )
+        return None, "", (
+            f"the board snapshot at {path} carries no record "
+            f"for the issue(s) cited by {names} — a snapshot "
+            "stands for the board it read, and a citation "
+            "outside it is a partial read"
+        )
+    return records, repo, ""
+
+
 def _read_board(
     root: Path, rm: Roadmap, opts: dict,
 ) -> tuple[dict[int, dict] | None, str, str]:
@@ -4022,7 +4109,16 @@ def _read_board(
     issues items name), so derivation stands on exactly the
     read `issues` and `sync` already trust. A partial read is
     no read: a cited issue that could not be read degrades the
-    whole derivation, with the reason named."""
+    whole derivation, with the reason named.
+
+    Two opts pin the read to one board (issue #1257):
+    `--board-records <file>` reads the records from a snapshot
+    file instead of the live board, and `--board-records-out
+    <file>` writes the records a live read just took to a
+    snapshot file, for a later read to stand on."""
+    snapshot = str(opts.get("board_records") or "")
+    if snapshot:
+        return _read_board_snapshot(rm, snapshot)
     captured: list[str] = []
 
     def info(lines: list[str], repo: str = "") -> Found:
@@ -4043,6 +4139,19 @@ def _read_board(
             f"the issue(s) cited by {names} could not be read on "
             f"{repo} through `gh` — the issue(s) may not exist"
         )
+    capture = str(opts.get("board_records_out") or "")
+    if capture:
+        try:
+            Path(capture).write_text(
+                _board_snapshot_text(repo, known), encoding="utf-8"
+            )
+        except OSError:
+            return None, "", (
+                f"the board snapshot could not be written to "
+                f"{capture} — a capture that fails leaves no "
+                "board for a later read to stand on, so the "
+                "derivation does not proceed on an unrecorded one"
+            )
     return known, repo, ""
 
 
@@ -5469,6 +5578,7 @@ def roadmap(ctx) -> tuple[str, dict]:
             "issue", "manual", "ahead", "repo", "mode", "stretch", "by",
             "dry_run",
             "sync_stored", "triage", "row", "fix",
+            "board_records", "board_records_out",
         ),
         aliases={"group": "subgroup"},
     )

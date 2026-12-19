@@ -179,6 +179,13 @@ class TreeCase(unittest.TestCase):
         ):
             return self.roadmap("sync", **opts)
 
+    def run_render(self, gh, **opts):
+        opts.setdefault("repo", "Owner/Repo")
+        with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
+            roadmap_mod, "_gh_on_path", lambda: True
+        ):
+            return self.roadmap("render", **opts)
+
     def source_text(self) -> str:
         return (self.root / "design/roadmap.yaml").read_text(encoding="utf-8")
 
@@ -1430,6 +1437,61 @@ class IssueReportTests(TreeCase):
         found = self.roadmap("show", id="claimed-piece")
         self.assertEqual(found.status, "PASS")
         self.assertIn("issue: #11", found.lines)
+
+
+class BoardSnapshotTests(TreeCase):
+    """The board snapshot (issue #1257): one board read, held
+    still, so a run's repeated derivations stand on the board
+    the run started from. The failure this answers: the
+    auto-render's second pass re-read the live board minutes
+    after the first, an issue closed in between, and the pass
+    moved the surfaces the first had settled —
+    render-not-idempotent on the board's movement, not the
+    render's."""
+
+    def setUp(self):
+        super().setUp()
+        self.write("design/roadmap.yaml", ISSUES_SOURCE)
+        self.write("README.md", README)
+
+    def surfaces(self):
+        return {
+            rel: (self.root / rel).read_bytes()
+            for rel in ("README.md", "ROADMAP.md", "roadmap-badge.json")
+        }
+
+    def test_second_render_stands_on_the_first_read(self):
+        snap = self.root / "board.json"
+        gh = clean_gh()
+        found = self.run_render(gh, board_records_out=str(snap))
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertTrue(snap.is_file())
+        before = self.surfaces()
+        # The board moves between the passes: issue 11 closes.
+        gh.labelled["milestone:M1"][0] = gh_issue(
+            11, "CLOSED", ["milestone:M1"], "Claimed"
+        )
+        found = self.run_render(gh, board_records=str(snap))
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(self.surfaces(), before)
+        # Without the pin, the same board move re-renders —
+        # the pin is what held the surfaces, not stillness.
+        found = self.run_render(gh)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertNotEqual(self.surfaces(), before)
+
+    def test_snapshot_missing_a_cited_issue_degrades_named(self):
+        snap = self.root / "board.json"
+        gh = clean_gh()
+        self.run_render(gh, board_records_out=str(snap))
+        data = json.loads(snap.read_text(encoding="utf-8"))
+        del data["records"]["13"]
+        snap.write_text(json.dumps(data), encoding="utf-8")
+        found = self.run_render(gh, board_records=str(snap))
+        text = "\n".join(found.lines)
+        self.assertIn("state NOT derived", text)
+        self.assertIn("board snapshot", text)
+        self.assertIn("pen-piece", text)
 
 
 class DriftReadTests(TreeCase):

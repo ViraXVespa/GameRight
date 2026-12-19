@@ -2891,8 +2891,15 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
     split — fails under its own named class beside the
     protection refusal.
 
-    Since #733 the run renders twice: the second pass must change
-    nothing the first did not already settle — the same changed
+    Since #733 the run renders twice, and since #1257 the two
+    passes stand on one board: the roadmap render derives its
+    items' states from the live board, so the first pass
+    captures the board it read (the render's --board-records-out
+    snapshot) and the second pass renders against that same
+    board — a board that moves mid-run is the next run's news,
+    not a second pass moving settled surfaces. The second
+    pass must change nothing the first did not already
+    settle — the same changed
     paths, byte for byte — or the run FAILs and commits nothing.
     That is the landing verification the PR-time freshness tax
     used to approximate: the regeneration is proved idempotent on
@@ -3056,7 +3063,11 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
     # carries its source and verifies the pair clean.
     from . import cli
 
-    def run_one_render(key: str) -> tuple[int, str]:
+    def run_one_render(
+        key: str,
+        board_snapshot: Path | None = None,
+        board_pass: int = 0,
+    ) -> tuple[int, str]:
         """One surface's render: (exit code, its output)."""
         if key in TREE_RENDER_SURFACES:
             ok, out_lines = generate.run_tree_generate(root)
@@ -3079,6 +3090,21 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
             )
             return proc.returncode, proc.stdout + proc.stderr
         argv = [*RENDER_COMMANDS[key], "--root", str(root)]
+        if key == "roadmap" and board_snapshot is not None:
+            # One board per run (issue #1257): the roadmap
+            # render derives its items' states from the live
+            # board, so two passes reading the board minutes
+            # apart are two renders of two boards whenever an
+            # issue moves in between — the second pass then
+            # "moves" surfaces the first had settled, and the
+            # run fails render-not-idempotent on the board's
+            # movement, not the render's. The first pass
+            # captures the board it read; the second renders
+            # against that same board.
+            if board_pass == 2:
+                argv += ["--board-records", str(board_snapshot)]
+            else:
+                argv += ["--board-records-out", str(board_snapshot)]
         buffer = io.StringIO()
         with tempfile.TemporaryDirectory(
             prefix="gameright-autorender-"
@@ -3089,10 +3115,12 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
                 code = 2
         return code, buffer.getvalue()
 
-    def run_renders() -> Found | None:
+    def run_renders(
+        board_snapshot: Path | None = None, board_pass: int = 0,
+    ) -> Found | None:
         """One full render pass; a FAIL Found, or None on success."""
         for key in renderable:
-            code, output = run_one_render(key)
+            code, output = run_one_render(key, board_snapshot, board_pass)
             if code != 0:
                 tail = [
                     line for line in output.splitlines() if line.strip()
@@ -3113,12 +3141,48 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
                 )
         return None
 
-    failed = run_renders()
+    # The two passes stand on one board (issue #1257): the
+    # roadmap render derives from the live board, so the first
+    # pass captures the board it read into a snapshot the
+    # second pass renders against — the passes are compared
+    # as two renders of the same input, never of two boards.
+    with tempfile.TemporaryDirectory(
+        prefix="gameright-autorender-board-"
+    ) as board_dir:
+        board_snapshot = Path(board_dir) / "board-records.json"
+        failed = run_renders(board_snapshot, board_pass=1)
+        rendered = list(renderable)
+        changed = None
+        changed_again = None
+        unsettled: list[str] = []
+        if failed is None:
+            changed = _changed_paths(root)
+        if failed is None and changed is not None:
+            # The idempotence pass (#733): render again over
+            # the tree the first pass just produced. A
+            # regeneration that cannot settle — a second pass
+            # that moves a path the first did not, or moves
+            # one further — is not a landing; fail and commit
+            # nothing rather than push a surface the next run
+            # would move again.
+            first_digests = {
+                path: _file_digest(root, path) for path in changed
+            }
+            failed = run_renders(board_snapshot, board_pass=2)
+            if failed is None:
+                changed_again = _changed_paths(root)
+            if changed_again is not None:
+                second_digests = {
+                    path: _file_digest(root, path)
+                    for path in changed_again
+                }
+                unsettled = sorted(
+                    path
+                    for path in set(first_digests) | set(second_digests)
+                    if first_digests.get(path) != second_digests.get(path)
+                )
     if failed is not None:
         return failed
-    rendered = list(renderable)
-
-    changed = _changed_paths(root)
     if changed is None:
         return Found(
             lines=[
@@ -3129,18 +3193,6 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
             status="FAIL",
             fields={"error": "git-status-failed", "branch": branch},
         )
-
-    # The idempotence pass (#733): render again over the tree the
-    # first pass just produced. A regeneration that cannot settle
-    # — a second pass that moves a path the first did not, or
-    # moves one further — is not a landing; fail and commit
-    # nothing rather than push a surface the next run would move
-    # again.
-    first_digests = {path: _file_digest(root, path) for path in changed}
-    failed = run_renders()
-    if failed is not None:
-        return failed
-    changed_again = _changed_paths(root)
     if changed_again is None:
         return Found(
             lines=[
@@ -3152,14 +3204,6 @@ def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
             status="FAIL",
             fields={"error": "git-status-failed", "branch": branch},
         )
-    second_digests = {
-        path: _file_digest(root, path) for path in changed_again
-    }
-    unsettled = sorted(
-        path
-        for path in set(first_digests) | set(second_digests)
-        if first_digests.get(path) != second_digests.get(path)
-    )
     if unsettled:
         lines = [
             "The regeneration did not settle: a second render pass "
