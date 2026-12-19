@@ -1355,14 +1355,33 @@ def _generated_job(
     carried to the read. The checkout keeps the history
     whole, as the diff-driven jobs do: the baselines
     derivation reads the committed state it judges.
+
+    On a pull request the read is scoped (issue #1399):
+    the job fetches the base ref in the diff-driven jobs'
+    standing form, writes the change set's diff, and
+    hands it to the read, which renders only the
+    surfaces the change triggers and names the rest as
+    not triggered. On any other event — a push to the
+    default branch, a manual dispatch — the read stands
+    unscoped over every surface, the backstop the scoped
+    form scopes from.
     """
     lines = [
         "  generated:",
         *_job_setup_steps(form, full_history=True, platform=platform),
+        *_fetch_base_step(with_tags=False),
         "      - name: Verify the generated surfaces",
         "        env:",
         "          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
-        *_run_lines("gameright setup verify --root ."),
+        "          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}",
+        *_run_lines(
+            'if [ "${{ github.event_name }}" = "pull_request" ]; then\n'
+            '  git diff --name-status "$BASE_REF...HEAD" > "$RUNNER_TEMP/change.diff"\n'
+            '  gameright setup verify --root . --diff "$RUNNER_TEMP/change.diff"\n'
+            "else\n"
+            "  gameright setup verify --root .\n"
+            "fi"
+        ),
     ]
     return lines
 

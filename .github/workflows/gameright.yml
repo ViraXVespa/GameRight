@@ -674,8 +674,41 @@ jobs:
             echo "## gameright $resolved (this checkout)"
             echo "This job installed gameright from this checkout at $head and proves against that build (issue #902: in the harness's own tree the judge and the judged are the same product, so the judge's source is the checkout itself)."
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Fetch the base ref for the diff
+        env:
+          BASE_BRANCH: ${{ github.base_ref || github.event.repository.default_branch }}
+          HEAD_REF: ${{ github.ref }}
+        run: |
+          base="origin/$BASE_BRANCH"
+          spec="+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
+          git fetch --no-tags --depth=32 origin "$spec"
+          depth=32
+          prev=""
+          while true; do
+            mb="$(git merge-base "$base" HEAD || true)"
+            if [ -n "$mb" ] && [ "$mb" = "$prev" ]; then
+              break
+            fi
+            if [ -z "$mb" ] && [ "$(git rev-parse --is-shallow-repository)" != "true" ]; then
+              echo "No merge base between $base and HEAD even with full history." >&2
+              exit 1
+            fi
+            prev="$mb"
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              depth=$((depth * 2))
+              git fetch --no-tags --deepen=$depth origin "$spec"
+              git fetch --no-tags --deepen=$depth origin "+$HEAD_REF:refs/remotes/origin/pr-head"
+            fi
+          done
+          echo "merge-base $base...HEAD = $prev"
       - name: Verify the generated surfaces
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}
         run: |
-          gameright setup verify --root .
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git diff --name-status "$BASE_REF...HEAD" > "$RUNNER_TEMP/change.diff"
+            gameright setup verify --root . --diff "$RUNNER_TEMP/change.diff"
+          else
+            gameright setup verify --root .
+          fi

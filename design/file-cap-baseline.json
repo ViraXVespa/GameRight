@@ -505,7 +505,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 67336,
+    "bytes": 68258,
     "raises": [
       {
         "from": 10995,
@@ -668,6 +668,12 @@
         "to": 67336,
         "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
         "issue": "#1307"
+      },
+      {
+        "from": 67336,
+        "to": 68258,
+        "reason": "issue #1399: the scoped verify read (commitrender), the generated job's scoped form (ciworkflow), the setup verify --diff declaration, and their specimens",
+        "issue": "#1399"
       }
     ]
   },
@@ -685,7 +691,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/commitrender.py",
-    "bytes": 50623,
+    "bytes": 56047,
     "raises": [
       {
         "from": null,
@@ -698,6 +704,12 @@
         "to": 50623,
         "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
         "issue": "#1307"
+      },
+      {
+        "from": 50623,
+        "to": 56047,
+        "reason": "issue #1399: the scoped verify read (commitrender), the generated job's scoped form (ciworkflow), the setup verify --diff declaration, and their specimens",
+        "issue": "#1399"
       }
     ]
   },
@@ -721,7 +733,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 135486,
+    "bytes": 136742,
     "raises": [
       {
         "from": 35011,
@@ -1148,6 +1160,12 @@
         "to": 135486,
         "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
         "issue": "#1307"
+      },
+      {
+        "from": 135486,
+        "to": 136742,
+        "reason": "issue #1399: the scoped verify read (commitrender), the generated job's scoped form (ciworkflow), the setup verify --diff declaration, and their specimens",
+        "issue": "#1399"
       }
     ]
   },
@@ -3341,7 +3359,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_cisetup.py",
-    "bytes": 58343,
+    "bytes": 59477,
     "raises": [
       {
         "from": 34002,
@@ -3414,6 +3432,12 @@
         "to": 58343,
         "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
         "issue": "#1307"
+      },
+      {
+        "from": 58343,
+        "to": 59477,
+        "reason": "issue #1399: the scoped verify read (commitrender), the generated job's scoped form (ciworkflow), the setup verify --diff declaration, and their specimens",
+        "issue": "#1399"
       }
     ]
   },
@@ -3557,7 +3581,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_commitrender.py",
-    "bytes": 19324,
+    "bytes": 24689,
     "raises": [
       {
         "from": null,
@@ -3570,6 +3594,12 @@
         "to": 19324,
         "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
         "issue": "#1307"
+      },
+      {
+        "from": 19324,
+        "to": 24689,
+        "reason": "issue #1399: the scoped verify read (commitrender), the generated job's scoped form (ciworkflow), the setup verify --diff declaration, and their specimens",
+        "issue": "#1399"
       }
     ]
   },
@@ -7979,7 +8009,7 @@
   },
   {
     "component": "core",
-    "bytes": 4962293,
+    "bytes": 4976394,
     "raises": [
       {
         "from": null,
@@ -8388,6 +8418,12 @@
         "to": 4962293,
         "reason": "GR #1369: the claims sweep's echo-cut specimens grow the sweep suite; the core component total grows by the same act",
         "issue": "#1369"
+      },
+      {
+        "from": 4962293,
+        "to": 4976394,
+        "reason": "issue #1399: the scoped verify read (commitrender), the generated job's scoped form (ciworkflow), the setup verify --diff declaration, and their specimens",
+        "issue": "#1399"
       }
     ]
   },

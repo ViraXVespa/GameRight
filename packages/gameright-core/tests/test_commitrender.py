@@ -412,6 +412,136 @@ class VerifyTests(unittest.TestCase):
         self.assertEqual(worktrees.count("worktree "), 1)
 
 
+class ScopedVerifyTests(unittest.TestCase):
+    """The scoped verify read (issue #1399): handed a
+    change set, the read renders only the surfaces the
+    change triggers — the hook's triggering discipline
+    over the same declarations — and names the rest as
+    not triggered, so a scoped pass never reads as a
+    full one."""
+
+    def setUp(self):
+        ids = {c.id for c in load_registry().commands()}
+        if "doc roadmap" not in ids:
+            self.skipTest("doc toolset not installed in this environment")
+        self._trees = []
+        self.addCleanup(self._close_trees)
+
+    def _close_trees(self):
+        for tree in self._trees:
+            tree.close()
+
+    def roadmap_tree(self):
+        tree = FixtureTree(
+            {
+                "design/roadmap.yaml": roadmap_yaml("First piece"),
+                "README.md": README_WITH_MARKERS,
+            }
+        )
+        self._trees.append(tree)
+        render_roadmap(tree.work)
+        commit_all(tree.work, "Render the roadmap")
+        return tree
+
+    def stale_baselines_tree(self):
+        tree = baselines_tree()
+        self._trees.append(tree)
+        (tree.work / "src" / "big.py").write_text(
+            "# " + "x" * 47 + "\n", encoding="utf-8"
+        )
+        commit_all(tree.work, "Shrink without re-deriving")
+        return tree
+
+    def test_a_change_touching_no_input_renders_nothing_and_names_it(self):
+        tree = self.roadmap_tree()
+        found = verify_generated(tree.work, changed=["LICENSE"])
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["verified"], 0)
+        self.assertEqual(found.fields["surfaces"], "")
+        self.assertEqual(found.fields["untriggered"], "roadmap")
+        report = "\n".join(found.lines)
+        self.assertIn("not triggered: the roadmap surface", report)
+        self.assertIn("none of its declared inputs or outputs", report)
+
+    def test_a_change_touching_the_source_verifies_the_surface(self):
+        tree = self.roadmap_tree()
+        found = verify_generated(tree.work, changed=["design/roadmap.yaml"])
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertIn("roadmap", found.fields["surfaces"].split(","))
+        self.assertEqual(found.fields["untriggered"], "")
+
+    def test_a_triggered_stale_surface_still_fails_by_name(self):
+        tree = self.stale_baselines_tree()
+        found = verify_generated(tree.work, changed=["src/big.py"])
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields["error"], "surfaces-stale")
+        self.assertEqual(found.fields["stale"], "baselines")
+
+    def test_an_unrelated_change_does_not_judge_a_stale_surface(self):
+        # The baselines copy stands stale in this tree, but
+        # the change under judgement touches none of its
+        # inputs — the staleness is not this change's, and
+        # the scoped read names the surface not triggered
+        # instead of failing the change for it (or passing
+        # over it in silence).
+        tree = self.stale_baselines_tree()
+        found = verify_generated(tree.work, changed=["LICENSE"])
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertIn("baselines", found.fields["untriggered"].split(","))
+        self.assertEqual(found.fields["stale"], "")
+
+    def test_the_scoped_read_runs_through_the_cli(self):
+        tree = self.roadmap_tree()
+        diff = tree.work / "change.diff"
+        diff.write_text("M\tdesign/roadmap.yaml\n", encoding="utf-8")
+        stream = io.StringIO()
+        code = cli.main(
+            ["setup", "verify", "--root", str(tree.work), "--diff", str(diff)],
+            stream=stream,
+            log_root=tree.work,
+        )
+        self.assertEqual(code, 0, stream.getvalue())
+        self.assertIn("RESULT PASS", stream.getvalue())
+        self.assertIn("surfaces=roadmap", stream.getvalue())
+
+    def test_a_missing_diff_file_refuses_in_plain_words(self):
+        tree = self.roadmap_tree()
+        stream = io.StringIO()
+        code = cli.main(
+            [
+                "setup", "verify", "--root", str(tree.work),
+                "--diff", str(tree.work / "no-such.diff"),
+            ],
+            stream=stream,
+            log_root=tree.work,
+        )
+        self.assertNotEqual(code, 0, stream.getvalue())
+        self.assertIn("could not be read", stream.getvalue())
+
+    def test_an_empty_diff_refuses_rather_than_passing_in_silence(self):
+        tree = self.roadmap_tree()
+        diff = tree.work / "change.diff"
+        diff.write_text("", encoding="utf-8")
+        stream = io.StringIO()
+        code = cli.main(
+            ["setup", "verify", "--root", str(tree.work), "--diff", str(diff)],
+            stream=stream,
+            log_root=tree.work,
+        )
+        self.assertNotEqual(code, 0, stream.getvalue())
+        self.assertIn("names no changed path", stream.getvalue())
+
+    def test_a_rename_in_the_diff_names_both_paths(self):
+        tree = self.roadmap_tree()
+        diff = tree.work / "change.diff"
+        diff.write_text(
+            "R100\tdesign/old.yaml\tdesign/roadmap.yaml\n", encoding="utf-8"
+        )
+        paths, problem = commitrender._diff_paths(str(diff))
+        self.assertIsNone(problem)
+        self.assertEqual(paths, ["design/old.yaml", "design/roadmap.yaml"])
+
+
 BASELINE_START = (
     json.dumps(
         [

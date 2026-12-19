@@ -782,13 +782,40 @@ class RunScalarTests(unittest.TestCase):
         # verify, no such job stands.
         text = render_workflow(ALL_SURFACES, "9.9.9", verify=True)
         self.assertIn("generated", job_names(text))
-        self.assertIn(
-            "gameright setup verify --root .",
-            [v.removesuffix("\n") for v in run_values(text)],
-        )
         self.assertIn("GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}", text)
         plain = render_workflow(ALL_SURFACES, "9.9.9")
         self.assertNotIn("generated", job_names(plain))
+
+    def test_the_generated_job_scopes_the_read_on_pull_requests(self):
+        # Issue #1399: on a pull request the generated job
+        # hands the read the change set's diff — the read
+        # renders only the surfaces the change triggers —
+        # and on any other event the unscoped read stands
+        # as the backstop. The fetch of the base ref rides
+        # the diff-driven jobs' standing step.
+        text = render_workflow(ALL_SURFACES, "9.9.9", verify=True)
+        values = [v.removesuffix("\n") for v in run_values(text)]
+        scoped = [
+            v for v in values if "gameright setup verify" in v
+        ]
+        self.assertEqual(len(scoped), 1, values)
+        script = scoped[0]
+        self.assertIn(
+            'if [ "${{ github.event_name }}" = "pull_request" ]; then',
+            script,
+        )
+        self.assertIn(
+            'git diff --name-status "$BASE_REF...HEAD" '
+            '> "$RUNNER_TEMP/change.diff"',
+            script,
+        )
+        self.assertIn(
+            'gameright setup verify --root . '
+            '--diff "$RUNNER_TEMP/change.diff"',
+            script,
+        )
+        self.assertIn("  gameright setup verify --root .\n", script)
+        self.assertIn("Fetch the base ref for the diff", text)
 
     def test_issue_citing_step_text_round_trips_byte_complete(self):
         # The #906 shape: a step whose text cites an issue must

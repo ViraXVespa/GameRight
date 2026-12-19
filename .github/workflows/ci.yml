@@ -35,11 +35,238 @@ on:
   # dispatch run is the same surface with a different door.
   workflow_dispatch:
 
+# Issue #1399 gates the heavy jobs on the change set: the
+# `changes` job below classifies what a pull request touches,
+# and each heavy job runs only when the change touches
+# something it judges — a skipped job stands skipped in the
+# run's record, its reason named in the changes job's summary,
+# never a pass in silence. The classification scopes pull
+# requests only: on a push or a dispatch every output stands
+# true and the run is the standing full one, the backstop
+# unchanged — so the event-agnostic account above now holds
+# of the push and dispatch runs, and of a pull request the
+# tests job reads the base ref to run the affected selection
+# (issue #844's derivation) instead of the aggregated suites.
+# What green means for a code change does not change: a
+# change the classifier or the derivation cannot judge runs
+# everything.
+
 permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Classify the change set
+    runs-on: ubuntu-latest
+    outputs:
+      wheels: ${{ steps.classify.outputs.wheels }}
+      wheelhouse: ${{ steps.classify.outputs.wheelhouse }}
+      tests: ${{ steps.classify.outputs.tests }}
+      indep: ${{ steps.classify.outputs.indep }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Classify the changed paths
+        id: classify
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          python3 - <<'PYEOF'
+          import fnmatch
+          import json
+          import os
+          import re
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+
+          packages = sorted(
+              p.name for p in Path("packages").iterdir() if p.is_dir()
+          )
+
+          def emit(name, value):
+              with open(
+                  os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8"
+              ) as fh:
+                  fh.write(f"{name}={value}\n")
+
+          def summarize(lines):
+              target = os.environ.get("GITHUB_STEP_SUMMARY")
+              if target:
+                  with open(target, "a", encoding="utf-8") as fh:
+                      fh.write("\n".join(lines) + "\n")
+
+          def all_on(reason):
+              emit("wheels", "true")
+              emit("wheelhouse", "true")
+              emit("tests", "true")
+              emit("indep", json.dumps({name: True for name in packages}))
+              summarize([
+                  "## Change set: the full run stands",
+                  "",
+                  reason,
+                  "",
+                  "Every heavy job runs (issue #1399: the classification "
+                  "scopes pull requests only; the push-to-main full run "
+                  "is the standing backstop).",
+              ])
+              print(reason)
+
+          event = os.environ.get("EVENT_NAME", "")
+          base_ref = os.environ.get("BASE_REF", "")
+          if event != "pull_request" or not base_ref:
+              all_on(
+                  f"The event is {event or 'unnamed'}, not a pull "
+                  "request: there is no base to scope against."
+              )
+              sys.exit(0)
+
+          proc = subprocess.run(
+              ["git", "diff", "--name-only", f"origin/{base_ref}...HEAD"],
+              capture_output=True, text=True,
+          )
+          changed = [line for line in proc.stdout.splitlines() if line]
+          if proc.returncode != 0 or not changed:
+              all_on(
+                  "The change set could not be derived, or names "
+                  "nothing: the run stands full rather than scoped "
+                  "on a guess."
+              )
+              sys.exit(0)
+
+          # A change to the gating's own inputs — the workflows
+          # themselves, the root build declaration, the
+          # affected-tests derivation's declaration — forces
+          # everything on: the derivation cannot judge its own
+          # change, so the full run stands (issue #1399).
+          def is_full_trigger(path):
+              return (
+                  path.startswith(".github/workflows/")
+                  or path == "pyproject.toml"
+                  or path == "design/affected.yaml"
+              )
+
+          full = any(is_full_trigger(p) for p in changed)
+
+          # The no-tests mirror of the derivation's declared
+          # default (design/affected.yaml's no_tests, read
+          # through gameright.core.affectedmap's matching: a
+          # trailing slash is a prefix, a star is a glob,
+          # anything else is exact). A change to that
+          # declaration is a full trigger above, so a stale
+          # mirror here can only over-run, never under-run.
+          NO_TESTS = ("docs/", "*.md", "changelog/", ".gitignore", "LICENSE")
+
+          def no_tests(path):
+              for pattern in NO_TESTS:
+                  if pattern.endswith("/"):
+                      if path.startswith(pattern):
+                          return True
+                  elif "*" in pattern:
+                      if fnmatch.fnmatch(path, pattern):
+                          return True
+                  elif path == pattern:
+                      return True
+              return False
+
+          wheels = full or any(
+              p.startswith("packages/") or p == "pyproject.toml"
+              for p in changed
+          )
+          tests = full or not all(no_tests(p) for p in changed)
+
+          # Each independence leg judges its own package: a leg
+          # is affected when the change touches the package, or
+          # a package it transitively depends on — the declared
+          # GameRight dependencies read from the packages' own
+          # pyprojects, the derivation the wheel install's
+          # topological order already performs.
+          def dep_name(spec):
+              match = re.match(r"[A-Za-z0-9_.-]+", spec.strip())
+              return match.group(0) if match else spec.strip()
+
+          dist_to_dir = {}
+          declared_deps = {}
+          for name in packages:
+              data = tomllib.loads(
+                  (Path("packages") / name / "pyproject.toml").read_text(
+                      encoding="utf-8"
+                  )
+              )
+              dist_to_dir[data["project"]["name"]] = name
+              declared_deps[name] = data["project"].get("dependencies", [])
+          deps = {
+              name: {
+                  dist_to_dir[d]
+                  for d in (dep_name(s) for s in specs)
+                  if d in dist_to_dir
+              }
+              for name, specs in declared_deps.items()
+          }
+          touched = {
+              name
+              for name in packages
+              if any(p.startswith(f"packages/{name}/") for p in changed)
+          }
+          affected = set(touched)
+          queue = list(touched)
+          while queue:
+              current = queue.pop()
+              for name, own in deps.items():
+                  if current in own and name not in affected:
+                      affected.add(name)
+                      queue.append(name)
+          indep = {
+              name: bool(full or name in affected) for name in packages
+          }
+
+          emit("wheels", "true" if wheels else "false")
+          emit("wheelhouse", "true" if wheels else "false")
+          emit("tests", "true" if tests else "false")
+          emit("indep", json.dumps(indep))
+
+          def verdict(flag):
+              return "runs" if flag else "SKIPPED"
+
+          lines = [
+              "## Change set: classification (issue #1399)",
+              "",
+              f"{len(changed)} changed path(s) against "
+              f"`origin/{base_ref}`"
+              + ("; a full trigger stands among them." if full else "."),
+              "",
+              f"- build-wheels: **{verdict(wheels)}** — it judges the "
+              "packages' wheels; the change "
+              + ("touches package code." if wheels else
+                 "touches no package path."),
+              f"- wheelhouse: **{verdict(wheels)}** — it consumes the "
+              "wheels build-wheels produces.",
+              f"- tests: **{verdict(tests)}** — "
+              + ("the change carries paths the affected selection "
+                 "judges (the selection itself is derived and read "
+                 "back inside the tests job)." if tests else
+                 "every changed path stands in the no-tests class "
+                 "(documentation, changelog, licence): no suite "
+                 "judges this change."),
+              "- package-independence legs: "
+              + ", ".join(
+                  f"{name} {verdict(indep[name])}" for name in packages
+              ) + " — a leg runs when the change touches its package "
+              "or a package it depends on.",
+              "",
+              "A skipped job stands skipped in this run's record "
+              "under the reason above — never a pass in silence.",
+          ]
+          summarize(lines)
+          print("\n".join(lines))
+          PYEOF
+
   tests:
+    needs: changes
+    if: needs.changes.outputs.tests == 'true'
     runs-on: ubuntu-latest
     env:
       GODOT_VERSION: "4.7.2"
@@ -243,6 +470,59 @@ jobs:
           "$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" --version
       - name: Prove the declared deps are present
         run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright prove deps
+      # On a pull request the suites below are the affected
+      # selection, not the aggregation (issue #1399): the base
+      # ref is fetched in the checks workflow's standing
+      # deepen form, the derivation (issue #844 — the import
+      # graph over the change set) is printed first so the
+      # run's own record carries which suites were selected
+      # and why, and then the selection runs. The derivation's
+      # own fallbacks stand inside it: a change it cannot
+      # judge — a workflow file, the root build declaration,
+      # the derivation's own declaration, an unmapped path, a
+      # code change no suite covers — selects the whole suite,
+      # and a words-only change selects nothing and reports
+      # INFO (exit 0). The environment is the one the steps
+      # above built — the same installs, deps and Godot — so
+      # the selection is judged under the aggregated run's own
+      # conditions. On a push or a dispatch the aggregated
+      # step below stands unchanged: the full run is the
+      # backstop.
+      - name: Fetch the base ref for the diff
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_BRANCH: ${{ github.base_ref || github.event.repository.default_branch }}
+          HEAD_REF: ${{ github.ref }}
+        run: |
+          base="origin/$BASE_BRANCH"
+          spec="+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
+          git fetch --no-tags --depth=32 origin "$spec"
+          depth=32
+          prev=""
+          while true; do
+            mb="$(git merge-base "$base" HEAD || true)"
+            if [ -n "$mb" ] && [ "$mb" = "$prev" ]; then
+              break
+            fi
+            if [ -z "$mb" ] && [ "$(git rev-parse --is-shallow-repository)" != "true" ]; then
+              echo "No merge base between $base and HEAD even with full history." >&2
+              exit 1
+            fi
+            prev="$mb"
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              depth=$((depth * 2))
+              git fetch --no-tags --deepen=$depth origin "$spec"
+              git fetch --no-tags --deepen=$depth origin "+$HEAD_REF:refs/remotes/origin/pr-head"
+            fi
+          done
+          echo "merge-base $base...HEAD = $prev"
+      - name: Affected suites (the selection the change set derives)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_BRANCH: ${{ github.base_ref }}
+        run: |
+          python3 -m gameright prove affected-tests --root . --base "origin/$BASE_BRANCH" --pr
+          python3 -m gameright prove affected-tests --root . --base "origin/$BASE_BRANCH" --pr --run
       # The suites run shortest → longest (Vira's direction,
       # 2026-12-09), sorted by the duration each suite declares in
       # its own pyproject ([tool.gameright] suite_seconds — medians
@@ -296,8 +576,12 @@ jobs:
       # declaration or a declaration has no tests directory: a new
       # package joins this step by existing and declaring, and can
       # never be silently skipped.
+      # Issue #1399: on a pull request the affected-selection
+      # step above runs instead of this aggregation; on a push
+      # or a dispatch this step stands exactly as it always
+      # has — the full run, the backstop.
       - name: All suites (aggregated — every suite reports; membership and order derived from the tree)
-        if: always()
+        if: always() && github.event_name != 'pull_request'
         run: |
           set +e
           python3 - "$RUNNER_TEMP/suite-order.txt" <<'PYEOF'
@@ -569,6 +853,11 @@ jobs:
   # between "PyPI-ready" as a claim and as a fact. Publication is a
   # separate, later decision — this job builds and checks only.
   build-wheels:
+    # Issue #1399: the wheels judge package code; a change
+    # touching no package path skips this job, the skip and
+    # its reason standing in the changes job's summary.
+    needs: changes
+    if: needs.changes.outputs.wheels == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -609,7 +898,12 @@ jobs:
   # the wheelhouse job: third-party deps (Pillow/numpy/OpenCV) from
   # the index first, then the package with --no-index.
   package-independence:
-    needs: [list-packages, build-wheels]
+    # Issue #1399: each leg stands gated on its own package's
+    # verdict in the changes job's classification — a leg
+    # runs when the change touches its package or a package
+    # it depends on, and stands skipped by name otherwise.
+    needs: [list-packages, build-wheels, changes]
+    if: needs.changes.outputs.wheels == 'true' && fromJSON(needs.changes.outputs.indep)[matrix.package] == true
     runs-on: ubuntu-latest
     env:
       GODOT_VERSION: "4.7.2"
@@ -741,7 +1035,10 @@ jobs:
   # a check that passes by absence the day the registry outgrows it
   # (issue #335).
   wheelhouse:
-    needs: build-wheels
+    # Issue #1399: the wheelhouse smoke consumes the wheels;
+    # it stands gated with the build that produces them.
+    needs: [build-wheels, changes]
+    if: needs.changes.outputs.wheelhouse == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
