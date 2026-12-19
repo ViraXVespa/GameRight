@@ -7751,7 +7751,7 @@
  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-  "bytes": 49643,
+  "bytes": 50634,
   "raises": [
    {
     "from": null,
@@ -7776,12 +7776,18 @@
     "to": 49643,
     "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
     "issue": "#1365"
+   },
+   {
+    "from": 49643,
+    "to": 50634,
+    "reason": "GR #1367: the desk-name cure — the standing repo names in the repo table and the style labels, the retired-stamp alias read in desk_for",
+    "issue": "#1367"
    }
   ]
  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-  "bytes": 87642,
+  "bytes": 88041,
   "raises": [
    {
     "from": null,
@@ -7812,6 +7818,12 @@
     "to": 87642,
     "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
     "issue": "#1365"
+   },
+   {
+    "from": 87642,
+    "to": 88041,
+    "reason": "GR #1367: the desk-name cure — signal_desk_name and the standing names in the SQL view, in parity with the fold",
+    "issue": "#1367"
    }
   ]
  },
@@ -8099,7 +8111,7 @@
   },
  {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 22596,
+    "bytes": 25534,
     "raises": [
       {
         "from": null,
@@ -8130,7 +8142,13 @@
         "to": 22596,
         "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
         "issue": "#1323"
-      }
+      },
+       {
+        "from": 22596,
+        "to": 25534,
+        "reason": "GR #1367: the desk-naming specimens — the retired stamps, the root's role name, the repo-derived desks, the labels",
+        "issue": "#1367"
+       }
     ]
   },
  {
@@ -8951,7 +8969,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1218915,
+    "bytes": 1223243,
     "raises": [
       {
         "from": null,
@@ -9216,7 +9234,13 @@
         "to": 1218915,
         "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
         "issue": "#1323"
-      }
+      },
+       {
+        "from": 1218915,
+        "to": 1223243,
+        "reason": "GR #1367: the signal component's growth by exactly this change — the desk-name cure in the fold and the view and their specimens",
+        "issue": "#1367"
+       }
     ]
   }
 ]
