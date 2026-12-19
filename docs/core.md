@@ -68,6 +68,16 @@ files deleted. When a release PR merges, CI places the tag. The full
 format and rules live in
 [changelog/README.md](../changelog/README.md).
 
+A version may stand **reserved** (issue #1327): `changelog/reservations`
+declares it as data — the version, the reason, the board conditions
+that lift it, and the issue a lift by the Author's word stands on.
+`assemble` naming a reserved version reads the conditions' state
+from the board itself in the act and refuses while they stand
+unmet, naming each one; a board it cannot read refuses the reserved
+version with the unreadability named. A version the record does not
+name is never the guard's business — no board read, nothing changes —
+and `next` names a reserved suggestion as reserved when it prints one.
+
 ## `gameright prove deps`: is this machine set up for the tools?
 
 The setup gate (see [setup.md](setup.md)), in the prove group beside
