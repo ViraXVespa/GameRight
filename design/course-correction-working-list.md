@@ -109,8 +109,25 @@ stages behind both.
   run over the reformulated whole, in the configurations
   actually declared — run, not read.
 - **Steps 80 and 81 — the native-fields and Acceptance-head
-  disciplines** · in force · adoption read on the boards:
-  the reconciler's flags, and filings carrying their heads.
+  disciplines** · **complete** · the completion read ran
+  2026-12-19 (the GameRight desk): `docs/filing.md` stands
+  in the tree carrying both clauses — the discipline whole,
+  and the Acceptance head's required form with its birth
+  check as the document's second clause — and the landed
+  reconciler machinery, run whole from origin/main against
+  the live GameRight board, judges in the document's terms:
+  the `filing-no-acceptance` set (17 filings) and the
+  `grouping-no-milestone` set (empty) each equal an
+  independent census computed from the raw board under the
+  document's stated rules, and the one `blocked-unnamed`
+  difference reconciled on its specimen (the filing's face
+  names its bar in its comments — the machinery's read
+  stands). The door forms judge beside them
+  (`grouping-no-door` 7, `grouping-undeclared-door` 2 —
+  GR #1378's filed class, cured on its own order). The
+  flags standing are the discipline working, not a bar to
+  the steps' completion, whose terms are the document
+  standing and the flags judging against it.
 - **Step 82** — its cure stands landed on the WhatDwellsBelow
   board (the native milestones); the general form rides
   step 80.
