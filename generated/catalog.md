@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.6 · registry: 190 commands · sha256: 91bf3f0c644a25490d5ee141db17ae9d012fae56760faa09f97dd9e154e310a7
+Producer: gameright 0.3.6 · registry: 190 commands · sha256: 8e85ea0ac89a877afcf54589888f0dcee50812b610fed1a9a787d14ed3eec97d
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2197,13 +2197,14 @@ Arguments:
 - `--line` (option, str) — The worker's own viewer line: plain language, at most 15 words, required — refused without one, never trimmed.
 - `--label` (option, str) — The worker's work label, its own words for the work in its hands (started only).
 - `--phase` (option, str) — The worker's GUIP phase, stated by the worker itself: gather | understand | implement | prove (issue #1079).
-- `--door` (option, str) — The worker's door: the dispatch batch the work belongs to, the batch's own name stated by the dispatching desk in plain words (issue #1157).
+- `--door` (option, str) — The worker's door: a door of the carried map (design/routes.yaml) — the door the work's address resolves to — stated as the door's name or as the door.job address the work was dispatched under; the wrapper resolves it against the standing tree's map and carries the door alone (issues #1157, #1229).
 - `--parent` (option, str) — The worker that spawned this one, where the record knows it.
 - `--proof` (option, str) — The finish's proof reference (finished only).
 - `--started-at` (option, float) — The start's epoch moment (finished: the start it closes; default: now).
 - `--finished-at` (option, float) — The finish's epoch moment (finished only; default: now).
 - `--file` (option, str) — The emissions file to append to.
 - `--deployment` (option, str) — Deployment directory (the emissions file is its emissions.jsonl).
+- `--root` (option, str) — The tree whose carried map (design/routes.yaml) the stated door resolves against (default: the nearest tree carrying the map over the working directory).
 
 ### `gameright signal handover`
 
