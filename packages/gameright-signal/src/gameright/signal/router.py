@@ -534,10 +534,14 @@ class Router:
                        {**event.refs, "next_job": nxt.id}, event.type, event.occurred_at, now,
                        packet={"action": "submit_queue_job", "job": nxt.id, "issue_ref": nxt.issue_ref})
         else:
+            owner = event.refs.get("staging_owner")
+            naming = (f"staging owner: {owner}"
+                      if owner else
+                      "no staging owner stands named on the event")
             self._emit("gpu.finished", ORCHESTRATOR,
                        f"GPU job {event.refs.get('job_id')} {'failed' if failed else 'finished'} and NO "
-                       f"productive successor is staged — the channel is about to idle; staging "
-                       f"owner: HQ ({format_ts(now)})",
+                       f"productive successor is staged — the channel is about to idle; "
+                       f"{naming} ({format_ts(now)})",
                        dict(event.refs), event.type, event.occurred_at, now)
 
     def _on_gpu_job_repeating(self, event: Event, now: float) -> None:
@@ -552,8 +556,12 @@ class Router:
             return  # this vacancy was already signaled by its finish
         self._gpu_idle_signaled = True
         staged = [j for j in self.staging_provider() if j.kind == "productive"]
+        owner = event.refs.get("staging_owner")
         naming = (f" Productive work stands desk-staged ({staged[0].issue_ref}) — submit it."
-                  if staged else " No productive successor is staged; staging owner: HQ.")
+                  if staged else
+                  (f" No productive successor is staged; staging owner: {owner}."
+                   if owner else
+                   " No productive successor is staged."))
         self._emit("gpu.finished", ORCHESTRATOR,
                    f"GPU tenant idle: no job running, none pending, none staged.{naming} "
                    f"({format_ts(now)})",

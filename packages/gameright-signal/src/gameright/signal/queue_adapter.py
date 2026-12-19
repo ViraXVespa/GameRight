@@ -111,6 +111,35 @@ to the build:
   deployment's declared mapping, as every job event's does —
   the journal's router carries it to main and the owning
   desk from there, the family's standing flow.
+* **The staging owner (issue #1251).** The plan's none-staged
+  critical signal names an owner for staging the next job
+  (§5 #11); the event forms carry that owner as a declared
+  fact, never a hardcoded name: the tenant-idle event and
+  every job terminal event carry ``staging_owner`` in their
+  refs — the deployment's QueueConfig.staging_owner, which
+  this house derives from its standing staffing record (the
+  desk holding the channel's pool). Undeclared, the refs
+  carry None and the router's voices name no owner: an
+  unnamed owner is honest; a baked-in one is a retired name
+  standing in for a derivation.
+* **The watcher's tenancy (issue #1251).** The resident
+  verification watcher (DepthDriver's ``smoke --watch``)
+  holds the card beside the queue, never in it — its runs
+  are no queue job, so the queue-side verification
+  condition could never see the tenancy it exists to name
+  (it fired zero times while the watch held the card
+  daily). The watcher's own record — its lock document,
+  the one its status read judges, carried on the snapshot
+  as the watch section — is the observable surface: a live
+  holder whose activity stands running or reviewing IS a
+  verification tenant, and the ordering signal fires from
+  that surface in the same event form, its refs naming the
+  watch as the tenant's source and its case. A waiting
+  watch holds nothing; a dead holder's record is no
+  tenancy (the source judges the holder live host-side —
+  pid and process start — as the watch's own status read
+  does). When a queue job is the verification tenant, the
+  queue form stands and the watch form does not double it.
 * **Clocks.** Event times are epoch seconds, per the envelope.
   The queue's records carry ISO stamps on the host's clock; a
   stamp with no offset is read as the host's zone
@@ -266,9 +295,13 @@ class QueueAdapter:
             done=snap.done, staged=snap.staged,
             jobs=dict(snap.jobs), sections_ok=snap.sections_ok,
             pending_cpu=snap.pending_cpu, running_cpu=snap.running_cpu,
-            chain_routes=snap.chain_routes)
+            chain_routes=snap.chain_routes, watch=snap.watch)
         for name in degraded:
             setattr(merged, name, getattr(prev, name))
+            if name == "watch":
+                # The watch record is a single document, not a
+                # job set: the freeze carries it whole.
+                continue
             for job_id in getattr(prev, name):
                 if job_id in prev.jobs:
                     merged.jobs.setdefault(job_id, prev.jobs[job_id])
@@ -424,7 +457,9 @@ class QueueAdapter:
                 refs={"result_status": result.status,
                       "exit_code": result.exit_code,
                       "reason": result.reason,
-                      "staged_next": self._staged_next(snap)},
+                      "staged_next": self._staged_next(snap),
+                      "staging_owner":
+                          self._config.staging_owner or None},
                 evidence={"job": _job_evidence(job)["job"],
                           "result": {k: result.raw.get(k) for k in
                                      ("id", "status", "exit_code",
@@ -481,12 +516,44 @@ class QueueAdapter:
         return (not snap.running and not snap.pending
                 and not any(e.standing for e in snap.staged.values()))
 
+    def _watch_tenant(self, snap) -> JobRecord | None:
+        """The resident verification watcher as the tenant, when
+        its own record shows it holding the card (issue #1251):
+        a live holder whose activity stands running or reviewing.
+        A waiting watch holds nothing; a dead holder's record is
+        no tenancy (the source judged the holder live host-side,
+        pid and process start, as the watch's own status read
+        does). The returned record is the watch in job shape for
+        the one event form: its id names the watch and its case,
+        its declared class is verification."""
+        watch = snap.watch
+        if not watch or not watch.get("live"):
+            return None
+        activity = watch.get("activity") or {}
+        if activity.get("kind") not in ("running", "reviewing"):
+            return None
+        case = activity.get("case") or "smoke watch"
+        return JobRecord(
+            id=f"smoke-watch:{case}",
+            title=activity.get("label") or f"smoke watch: {case}",
+            submitted_by="smoke-watch", kind="watch",
+            created_at=activity.get("since"),
+            raw={"job_class": VERIFICATION,
+                 "watch_case": case,
+                 "watch_since": activity.get("since"),
+                 "watch_activity": activity.get("kind")})
+
     def _verification_condition(self, snap):
         """(tenant job, waiting job) while the tenant runs
-        verification and productive work waits, else None."""
+        verification and productive work waits, else None. The
+        tenant is a queue job running verification, or — when no
+        queue job is the tenant — the resident watch holding the
+        card by its own record (issue #1251)."""
         tenant = next((j for j in snap.running.values()
                        if classify_job(j, self._config) == VERIFICATION),
                       None)
+        if tenant is None:
+            tenant = self._watch_tenant(snap)
         if tenant is None:
             return None
         waiting = [e.as_job() for e in snap.staged.values() if e.standing]
@@ -560,6 +627,7 @@ class QueueAdapter:
         events = []
         idle = self._idle_condition(snap)
         if idle and not self._idle:
+            owner = self._config.staging_owner or None
             events.append(make_event(
                 TENANT_IDLE, occurred_at=snap.taken_at,
                 observed_at=snap.taken_at, provenance="observed",
@@ -570,25 +638,43 @@ class QueueAdapter:
                 sub_contact=self._config.sub_contacts.get(
                     self._config.queue_repo, ""),
                 repo=self._config.queue_repo,
-                refs={"staged_next": None},
+                refs={"staged_next": None,
+                      "staging_owner": owner},
                 summary="GPU tenant idle: no job running, none "
-                        "pending, none staged"))
+                        "pending, none staged"
+                        + (f" Staging owner: {owner}."
+                           if owner else "")))
         self._idle = idle
         condition = self._verification_condition(snap)
         if condition is not None and not self._verification_only:
             tenant, waiting = condition
+            refs = {"tenant_job": tenant.id,
+                    "tenant_source": ("smoke-watch"
+                                      if tenant.kind == "watch"
+                                      else "queue"),
+                    "waiting_job": waiting.id,
+                    "waiting_issue": waiting.issue}
+            if tenant.kind == "watch":
+                refs["watch_case"] = tenant.raw.get("watch_case")
+                refs["watch_since"] = tenant.raw.get("watch_since")
+                summary = (f"GPU tenant busy only with verification "
+                           f"(the resident smoke watch: "
+                           f"{tenant.raw.get('watch_case')}) while "
+                           f"productive work waits "
+                           f"({waiting.issue or waiting.id})")
+            else:
+                summary = (f"GPU tenant busy only with verification "
+                           f"({_short(tenant.title, 50)}) while "
+                           f"productive work waits "
+                           f"({waiting.issue or waiting.id})")
             events.append(self._event(
                 TENANT_VERIFICATION_ONLY, snap, tenant,
                 occurred_at=snap.taken_at,
                 source_key=f"gpu-queue:tenant:verification-only:"
                            f"{tenant.id}:{waiting.id}:"
                            f"{snap.taken_at:.3f}",
-                refs={"tenant_job": tenant.id,
-                      "waiting_job": waiting.id,
-                      "waiting_issue": waiting.issue},
-                summary=f"GPU tenant busy only with verification "
-                        f"({_short(tenant.title, 50)}) while "
-                        f"productive work waits ({waiting.issue or waiting.id})"))
+                refs=refs,
+                summary=summary))
         self._verification_only = condition is not None
         for entry in sorted(snap.staged.values(), key=_order_key):
             stall = self._chain_stall(snap, entry)

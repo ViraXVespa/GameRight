@@ -22,8 +22,11 @@ T0 = datetime(2026, 12, 17, 5, 0, tzinfo=timezone.utc)
 # This house's deployment, declared as configuration: the host
 # and queue directory the live source reads, the coordinator
 # that owns DepthDriver's queue work, the staged registry's
-# surface name, and the run shape this deployment counts as
-# verification. The adapter ships none of these as defaults.
+# surface name, the run shape this deployment counts as
+# verification, and the desk that owns the channel's staging
+# (derived from the standing staffing record — the desk
+# holding the GPU pool). The adapter ships none of these as
+# defaults.
 HOUSE = QueueConfig(
     host="vira-laptop",
     queue_dir=r"C:\Users\Vira\Muse\queue",
@@ -32,6 +35,7 @@ HOUSE = QueueConfig(
     sub_contacts={"DepthDriver": "DepthDriver HQ"},
     staged_surface="feeder",
     verification_markers=(("dd", "smoke"),),
+    staging_owner="DepthDriver",
 )
 
 
@@ -169,8 +173,36 @@ class AdapterSequences(unittest.TestCase):
         self.poll({"running": [job()]})
         done = self.poll({"done": [{"job": job(), "result": result()}]})
         self.assertEqual(types(done), [JOB_FINISHED, TENANT_IDLE])
+        # The none-staged signal names its owner (issue #1251):
+        # the terminal event and the idle edge both carry the
+        # deployment's declared staging owner in their refs,
+        # and the idle summary names it in prose.
+        self.assertEqual(done[0].refs["staging_owner"], "DepthDriver")
+        self.assertEqual(done[1].refs["staging_owner"], "DepthDriver")
+        self.assertIn("Staging owner: DepthDriver", done[1].summary)
         self.assertEqual(self.poll(
             {"done": [{"job": job(), "result": result()}]}), [])
+
+    def test_idle_names_no_owner_when_none_is_declared(self):
+        # An unconfigured deployment ships no owner: the refs
+        # carry None and the summary names nobody — an unnamed
+        # owner is honest, a baked-in one is not.
+        clock = Clock()
+        source = DictQueueSource({}, clock=clock)
+        adapter = QueueAdapter(source, config=QueueConfig())
+
+        def poll(state):
+            clock.step()
+            source.set_state(state)
+            return adapter.poll()
+
+        poll({})
+        poll({"running": [job()]})
+        done = poll({"done": [{"job": job(), "result": result()}]})
+        self.assertEqual(types(done), [JOB_FINISHED, TENANT_IDLE])
+        self.assertIsNone(done[0].refs["staging_owner"])
+        self.assertIsNone(done[1].refs["staging_owner"])
+        self.assertNotIn("Staging owner", done[1].summary)
 
     def test_failed_job_carries_its_reason(self):
         self.poll({})
@@ -190,10 +222,98 @@ class AdapterSequences(unittest.TestCase):
         self.assertEqual(types(events),
                          [JOB_QUEUED, TENANT_VERIFICATION_ONLY])
         self.assertEqual(events[-1].refs["tenant_job"], "job-smoke")
+        self.assertEqual(events[-1].refs["tenant_source"], "queue")
         self.assertEqual(events[-1].refs["waiting_job"], "entry-1")
         # Standing condition: no re-fire while it merely persists.
         self.assertEqual(self.poll({"running": [smoke],
                                     "staged": [entry()]}), [])
+
+    def test_watch_tenant_while_productive_waits(self):
+        # The resident watcher's tenancy never enters the queue
+        # (issue #1251): its own record — a live holder, activity
+        # running a case — is the observable surface, and the
+        # ordering signal fires from it in the same event form.
+        watch = {"live": True, "pid": 4242,
+                 "started": "2026-12-17T04:40:00-06:00",
+                 "activity": {"kind": "running",
+                              "case": "action:smooth@enemy/model",
+                              "label": "Make the body pictures",
+                              "since": "2026-12-17T05:01:00-06:00"}}
+        self.poll({})
+        events = self.poll({"staged": [entry()], "watch": watch})
+        self.assertEqual(types(events),
+                         [JOB_QUEUED, TENANT_VERIFICATION_ONLY])
+        fired = events[-1]
+        self.assertEqual(fired.refs["tenant_source"], "smoke-watch")
+        self.assertEqual(fired.refs["tenant_job"],
+                         "smoke-watch:action:smooth@enemy/model")
+        self.assertEqual(fired.refs["watch_case"],
+                         "action:smooth@enemy/model")
+        self.assertEqual(fired.refs["job_class"], "verification")
+        self.assertEqual(fired.refs["waiting_job"], "entry-1")
+        self.assertIn("resident smoke watch", fired.summary)
+        # Standing condition: no re-fire while it merely persists.
+        self.assertEqual(self.poll({"staged": [entry()],
+                                    "watch": watch}), [])
+
+    def test_watch_waiting_or_dead_holds_nothing(self):
+        waiting = {"live": True, "pid": 4242,
+                   "started": "2026-12-17T04:40:00-06:00",
+                   "activity": {"kind": "waiting", "case": None,
+                                "label": None, "since": None}}
+        dead = {"live": False, "pid": 4242,
+                "started": "2026-12-17T04:40:00-06:00",
+                "activity": {"kind": "running",
+                             "case": "action:smooth@enemy/model",
+                             "label": "Make the body pictures",
+                             "since": "2026-12-17T05:01:00-06:00"}}
+        self.poll({})
+        # A live watch between cases holds nothing.
+        self.assertEqual(types(self.poll({"staged": [entry()],
+                                          "watch": waiting})),
+                         [JOB_QUEUED])
+        # A dead holder's record is no tenancy, however its last
+        # activity read.
+        self.assertEqual(self.poll({"staged": [entry()],
+                                    "watch": dead}), [])
+
+    def test_queue_tenant_stands_over_the_watch(self):
+        # Both surfaces occupied: the queue job is the tenant of
+        # record and the watch form does not double the signal.
+        smoke = job("job-smoke", kind="dd", args=["smoke", "--coverage"],
+                    issue=None, title="smoke re-earn drain")
+        watch = {"live": True, "pid": 4242,
+                 "started": "2026-12-17T04:40:00-06:00",
+                 "activity": {"kind": "running",
+                              "case": "action:smooth@enemy/model",
+                              "label": "Make the body pictures",
+                              "since": "2026-12-17T05:01:00-06:00"}}
+        self.poll({"running": [smoke]})
+        events = self.poll({"running": [smoke], "staged": [entry()],
+                            "watch": watch})
+        self.assertEqual(types(events),
+                         [JOB_QUEUED, TENANT_VERIFICATION_ONLY])
+        self.assertEqual(events[-1].refs["tenant_source"], "queue")
+        self.assertEqual(events[-1].refs["tenant_job"], "job-smoke")
+
+    def test_degraded_watch_section_freezes_its_record(self):
+        watch = {"live": True, "pid": 4242,
+                 "started": "2026-12-17T04:40:00-06:00",
+                 "activity": {"kind": "running",
+                              "case": "action:smooth@enemy/model",
+                              "label": "Make the body pictures",
+                              "since": "2026-12-17T05:01:00-06:00"}}
+        self.poll({})
+        fired = self.poll({"staged": [entry()], "watch": watch})
+        self.assertEqual(types(fired),
+                         [JOB_QUEUED, TENANT_VERIFICATION_ONLY])
+        # The watch section fails to read: its last good record
+        # freezes — the standing condition neither re-fires nor
+        # clears on a section the read could not carry.
+        self.clock.step()
+        self.source.set_state({"staged": [entry()]},
+                              sections_ok={"watch": False})
+        self.assertEqual(self.adapter.poll(), [])
 
     def test_repeating_job_is_named_once_per_recurrence(self):
         self.poll({"running": [job()]})           # baseline, running
@@ -479,6 +599,16 @@ class SnapshotShapes(unittest.TestCase):
         other = live_ps("/srv/queue")
         self.assertIn("$q = '/srv/queue'", other)
         self.assertNotIn("Vira", other)
+        # No watcher declared: the watch block renders inert.
+        self.assertIn("$wl = ''", script)
+        self.assertNotIn("__WATCH_LOCK__", script)
+
+    def test_live_script_carries_the_declared_watch_lock(self):
+        script = live_ps(
+            r"C:\Users\Vira\Muse\queue",
+            r"C:\Users\Vira\AppData\Local\DepthDriver\smoke-watch.lock")
+        self.assertIn("smoke-watch.lock", script)
+        self.assertNotIn("__WATCH_LOCK__", script)
 
 
 CHAIN_ROUTES = {
