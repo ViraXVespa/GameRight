@@ -7073,7 +7073,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 12724,
+    "bytes": 13074,
     "raises": [
       {
         "from": null,
@@ -7092,12 +7092,18 @@
         "to": 12724,
         "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
         "issue": "#1238"
+      },
+      {
+        "from": 12724,
+        "to": 13074,
+        "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
+        "issue": "#1229"
       }
     ]
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
-    "bytes": 16298,
+    "bytes": 16869,
     "raises": [
       {
         "from": null,
@@ -7110,6 +7116,12 @@
         "to": 16335,
         "reason": "the livestream-mode build: the direction event, its deriver, the publish route's direction fields, and their specimens",
         "issue": "#1082"
+      },
+      {
+        "from": 16298,
+        "to": 16869,
+        "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
+        "issue": "#1229"
       }
     ]
   },
@@ -7325,7 +7337,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/sources.py",
-    "bytes": 10770,
+    "bytes": 10865,
     "raises": [
       {
         "from": null,
@@ -7344,6 +7356,12 @@
         "to": 10770,
         "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
         "issue": "#1181"
+      },
+      {
+        "from": 10770,
+        "to": 10865,
+        "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
+        "issue": "#1229"
       }
     ]
   },
@@ -7416,6 +7434,18 @@
         "to": 18300,
         "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
         "issue": "#1181"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/tests/test_emit_command.py",
+    "bytes": 12891,
+    "raises": [
+      {
+        "from": null,
+        "to": 12891,
+        "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
+        "issue": "#1229"
       }
     ]
   },
@@ -8279,7 +8309,7 @@
   },
  {
     "component": "signal",
-    "bytes": 916265,
+    "bytes": 929750,
     "raises": [
       {
         "from": null,
@@ -8430,6 +8460,12 @@
         "to": 916265,
         "reason": "the claim-check cure's rewording grows the state-view suite by its lines (GR #1260)",
         "issue": "#1260"
+      },
+      {
+        "from": 916265,
+        "to": 929750,
+        "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
+        "issue": "#1229"
       }
     ]
   }
