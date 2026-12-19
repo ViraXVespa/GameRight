@@ -62,7 +62,15 @@ half-second at any journal scale. The counts the record
 carries keep the desk workers and the job holders as
 distinct sets (GR #1365): a standing that comes only
 from queue jobs is a job holder's, and the header's
-worker count is the desk-worker open set alone.
+worker count is the desk-worker open set alone. The
+record ages that set too (GR #1365): an open desk worker
+whose last movement stands more than the stale age —
+7200 seconds, statefold.STALE_AGE_SECONDS, the same
+named value in both forms — behind the window's head
+moment is marked stale on its record and counted in
+``workersStale`` beside the running figure, never in
+it; the series and the point read keep the structural
+counts, as the fold's do.
 
 Postgres 15 is the floor (the deployment's server;
 regexp_instr-era functions are avoided, but the schema
@@ -1066,6 +1074,9 @@ SUBJECTS: tuple[str, ...] = (
         desk_workers jsonb; rec jsonb;
         standing_desks text[] := '{}';
         open_workers int := 0;
+        stale_workers int := 0;
+        head_at double precision;
+        stale_flag boolean;
         workers jsonb := '{}'::jsonb;
         desks jsonb := '{}'::jsonb;
         lc_map jsonb; lc_ord jsonb;
@@ -1083,6 +1094,13 @@ SUBJECTS: tuple[str, ...] = (
         -- scale; this form costs a handful of sorts over
         -- the staged facts, once.
         PERFORM signal_stage(p_max_seq, p_since);
+
+        -- The window's head moment (GR #1365): the latest
+        -- movement the staged facts carry — the stale
+        -- aging's clock, the corpus's own, so the fold and
+        -- the view age a record identically over the same
+        -- window.
+        SELECT max(occurred_at) INTO head_at FROM sv_facts;
 
         SELECT coalesce(jsonb_agg(x ORDER BY occurred_at, seq),
                         '[]'::jsonb)
@@ -1448,12 +1466,32 @@ SUBJECTS: tuple[str, ...] = (
                     sort_start := 0;
                 END IF;
             END IF;
+            -- The stale aging (GR #1365): an open desk
+            -- worker whose last movement stands more than
+            -- the stale age (7200 seconds —
+            -- statefold.STALE_AGE_SECONDS, the same named
+            -- value in both forms) behind the window's head
+            -- moment no longer counts as running; it stands
+            -- marked, and counted beside the running
+            -- figure. A job holder's standing is the
+            -- queue's own story and never ages here.
+            stale_flag := open_flag
+                AND NOT (job_open AND NOT desk_open)
+                AND cur->'last' IS NOT NULL
+                AND cur->'last' <> 'null'::jsonb
+                AND head_at IS NOT NULL
+                AND head_at - (cur->>'last')::double precision
+                    > 7200.0;
             rec := jsonb_build_object(
                 'key', key, 'desk', cur->>'desk',
                 'name', cur->>'name', 'shade', 0,
                 'open', open_flag,
                 'jobHolder', open_flag AND job_open
                              AND NOT desk_open,
+                'stale', stale_flag,
+                'staleSince', CASE WHEN stale_flag
+                                   THEN cur->'last'
+                                   ELSE 'null'::jsonb END,
                 'openItem', open_item,
                 'statedPhase', stated_phase,
                 'statedDoor', stated_door,
@@ -1473,9 +1511,13 @@ SUBJECTS: tuple[str, ...] = (
             IF open_flag THEN
                 -- The counts' worker figure is the desk
                 -- workers alone (GR #1365); the job holders
-                -- stand counted beside it, distinct.
+                -- stand counted beside it, distinct — and
+                -- the stale-aged beside both (GR #1365),
+                -- never inside the running figure.
                 IF job_open AND NOT desk_open THEN
                     job_holders := job_holders + 1;
+                ELSIF stale_flag THEN
+                    stale_workers := stale_workers + 1;
                 ELSE
                     open_workers := open_workers + 1;
                 END IF;
@@ -1552,7 +1594,8 @@ SUBJECTS: tuple[str, ...] = (
             'counts', jsonb_build_object(
                 'desks', coalesce(array_length(standing_desks, 1), 0),
                 'workers', open_workers,
-                'jobHolders', job_holders),
+                'jobHolders', job_holders,
+                'workersStale', stale_workers),
             'windowEvents', (SELECT count(*) FROM events
                              WHERE occurred_at >= p_since
                                AND seq <= p_max_seq));
