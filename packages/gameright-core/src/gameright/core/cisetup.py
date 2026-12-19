@@ -259,6 +259,7 @@ from pathlib import Path
 from . import __version__, contract
 from .cideviations import (
     DECLARATIONS_REL,
+    deviated_render,
     judge_workflow,
     read_deviations,
     unchecked_deviations,
@@ -775,7 +776,19 @@ def regenerate_workflows(root: Path) -> Found:
     clean (the committed copies equal a fresh generation)
     and settled (a further generation would change
     nothing). A tree whose declarations cannot be read
-    regenerates nothing, in plain words."""
+    regenerates nothing, in plain words.
+
+    The generation a tree is held to is the render *as
+    deviated* (issue #1412): where the tree declares
+    deviations (``design/ci-deviations.toml``, issue
+    #846), the expected text is the fresh generation with
+    the declarations applied — declared-removed jobs
+    absent, declared-added jobs carried over from the
+    standing file — and the regeneration writes that
+    render, never the undeviated pair. A declaration
+    whose premise has died fails the regeneration in the
+    drift read's named stale form, before anything is
+    written."""
     if not root.is_dir():
         return _missing_root(root, "a tree to regenerate CI workflows for")
     surfaces, problems = detect_surfaces(root)
@@ -835,6 +848,67 @@ def regenerate_workflows(root: Path) -> Found:
                 render_sweep_workflow(__version__, form, platform),
             )
         )
+    # The tree's declared deviations (issue #846), applied
+    # to this path by issue #1412: the expected text for a
+    # deviated file is its render as deviated, computed
+    # before anything is written, so a declaration whose
+    # premise has died refuses the whole regeneration in
+    # the drift read's named stale form — never a partial
+    # write over a record the tree no longer matches.
+    deviations, deviation_problems = read_deviations(root)
+    if deviation_problems:
+        refusal = [
+            f"The tree's declared CI deviations "
+            f"({DECLARATIONS_REL}) could not be read, so no "
+            "workflow was regenerated against them:"
+        ]
+        refusal += [
+            f"  problem: {problem}" for problem in deviation_problems
+        ]
+        refusal.append("Nothing was written.")
+        return Found(
+            lines=refusal,
+            status="FAIL",
+            fields={
+                "error": "deviations-unreadable",
+                "surfaces": len(surfaces),
+            },
+        )
+    deviations_by_file: dict[str, list] = {}
+    for deviation in deviations:
+        deviations_by_file.setdefault(deviation.file, []).append(deviation)
+    in_effect: list = []
+    if deviations_by_file:
+        stale_lines: list[str] = []
+        deviated_expected: list[tuple[str, str]] = []
+        for rel, text in expected:
+            if rel not in deviations_by_file:
+                deviated_expected.append((rel, text))
+                continue
+            deviated_text, stale = deviated_render(
+                rel,
+                text,
+                _read_existing(root / rel),
+                deviations_by_file[rel],
+            )
+            if stale:
+                stale_lines += stale
+            else:
+                deviated_expected.append((rel, deviated_text))
+                in_effect += deviations_by_file[rel]
+        stale_lines += unchecked_deviations(
+            deviations, {rel for rel, _text in expected}
+        )
+        if stale_lines:
+            return Found(
+                lines=stale_lines + ["Nothing was written."],
+                status="FAIL",
+                fields={
+                    "error": "deviation-stale",
+                    "surfaces": len(surfaces),
+                },
+            )
+        expected = deviated_expected
     fields = {
         "workflow": WORKFLOW_REL,
         "sweep_workflow": SWEEP_WORKFLOW_REL,
@@ -852,14 +926,26 @@ def regenerate_workflows(root: Path) -> Found:
         "version": __version__,
         "changed": 0,
     }
+    if in_effect:
+        fields["deviations"] = ",".join(
+            f"{d.file}:{d.job}:{d.action}" for d in in_effect
+        )
     lines: list[str] = []
     changed = 0
     for rel, text in expected:
         if _read_existing(root / rel) == text:
-            lines.append(
-                f"{rel} is already what this tree and gameright "
-                f"{__version__} generate — no drift."
-            )
+            if rel in deviations_by_file:
+                lines.append(
+                    f"{rel} is already what this tree and "
+                    f"gameright {__version__} generate, as "
+                    "deviated by the tree's declared "
+                    "deviations — no drift."
+                )
+            else:
+                lines.append(
+                    f"{rel} is already what this tree and gameright "
+                    f"{__version__} generate — no drift."
+                )
             continue
         try:
             target = root / rel
@@ -891,10 +977,21 @@ def regenerate_workflows(root: Path) -> Found:
                 status="FAIL",
                 fields={**fields, "error": "regeneration-not-clean", "changed": changed},
             )
-    lines.append(
-        "Verified clean: the standing workflows are a fresh "
-        "generation of this tree's check surfaces."
-    )
+    if in_effect:
+        lines.append(
+            "Verified clean: the standing workflows are a "
+            "fresh generation of this tree's check surfaces, "
+            "as deviated by the tree's declared deviations:"
+        )
+        lines += [
+            f"  declared: {deviation.describe()}"
+            for deviation in in_effect
+        ]
+    else:
+        lines.append(
+            "Verified clean: the standing workflows are a fresh "
+            "generation of this tree's check surfaces."
+        )
     return Found(lines=lines, status="PASS", fields={**fields, "changed": changed})
 
 

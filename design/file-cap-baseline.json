@@ -156,17 +156,23 @@
   ]
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/cideviations.py",
-  "bytes": 19387,
-  "raises": [
-   {
-    "from": null,
-    "to": 19483,
-    "reason": "Issue #846: the declared-deviation mechanism \u2014 the new cideviations module (the declaration read, the workflow block machinery, the deviated judgement) and its witness suite are the fix itself, and cisetup grows by the check's integration",
-    "issue": "#846"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/cideviations.py",
+    "bytes": 26181,
+    "raises": [
+      {
+        "from": null,
+        "to": 19483,
+        "reason": "Issue #846: the declared-deviation mechanism \u2014 the new cideviations module (the declaration read, the workflow block machinery, the deviated judgement) and its witness suite are the fix itself, and cisetup grows by the check's integration",
+        "issue": "#846"
+      },
+      {
+        "from": 19387,
+        "to": 26181,
+        "reason": "the workflows render judges as-deviated: deviated_render and its segment split in cideviations, the regeneration's deviation application in cisetup, and their specimens",
+        "issue": "#1412"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/ciform.py",
   "bytes": 15307,
@@ -222,251 +228,257 @@
   ]
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-  "bytes": 99011,
-  "raises": [
-   {
-    "from": 36981,
-    "to": 37979,
-    "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
-    "issue": "#557"
-   },
-   {
-    "from": 37979,
-    "to": 39643,
-    "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
-    "issue": "#556"
-   },
-   {
-    "from": 39643,
-    "to": 43617,
-    "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
-    "issue": "#733"
-   },
-   {
-    "from": 43617,
-    "to": 44096,
-    "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
-    "issue": "#734"
-   },
-   {
-    "from": 44096,
-    "to": 48253,
-    "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
-    "issue": "#736"
-   },
-   {
-    "from": 39643,
-    "to": 43621,
-    "reason": "issue #732's build: the registry regeneration machinery (generate.run_tree_generate, the cisetup registry surface, the watchact regeneration seam) and its tests",
-    "issue": "#732"
-   },
-   {
-    "from": 43621,
-    "to": 47592,
-    "reason": "the merge of origin/main (PR #784, issue #733) into this build: cisetup.py and its tests carry both landings' autorender work composed (the registry render inside the double-render run), and this build's grown files re-banked on the merged tree",
-    "issue": "#732"
-   },
-   {
-    "from": 47592,
-    "to": 48323,
-    "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
-    "issue": "#732"
-   },
-   {
-    "from": 48323,
-    "to": 51557,
-    "reason": "merge-in union growth joined at landing",
-    "issue": "#732"
-   },
-   {
-    "from": 51557,
-    "to": 51562,
-    "reason": "merge-in union growth joined at landing",
-    "issue": "#732"
-   },
-   {
-    "from": 51562,
-    "to": 57516,
-    "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
-    "issue": "#739"
-   },
-   {
-    "from": 57516,
-    "to": 68295,
-    "reason": "the workflows surface, its regeneration, and the watcher's landing seam (issue #738)",
-    "issue": "#738"
-   },
-   {
-    "from": 68295,
-    "to": 71815,
-    "reason": "setup ci generation carries the coupled-tree form: the new ciform module and its tests, the form-aware rendering in cisteps/ciworkflow/cisetup, and the docs that document the form",
-    "issue": "#806"
-   },
-   {
-    "from": 71815,
-    "to": 76750,
-    "reason": "Issue #826's build: the coupled generator's surface audit adds report fields and generation-time words; any baseline movement is the merged tree's own measurements under the landing derivation.",
-    "issue": "#826"
-   },
-   {
-    "from": 76750,
-    "to": 79644,
-    "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
-    "issue": "#828"
-   },
-   {
-    "from": 79644,
-    "to": 79737,
-    "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
-    "issue": "#856"
-   },
-   {
-    "from": 79737,
-    "to": 80728,
-    "reason": "the affected-tests CI surface (issue #868) adds the job builder, the surface registration and the detection to the two generator files",
-    "issue": "#868"
-   },
-   {
-    "from": 80728,
-    "to": 88142,
-    "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
-    "issue": "#838"
-   },
-   {
-    "from": 88142,
-    "to": 94518,
-    "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
-    "issue": "#873"
-   },
-   {
-    "from": 94518,
-    "to": 94960,
-    "reason": "issue #897: the affected-tests carry probe \u2014 the probe builder and job wiring grow ciworkflow.py, and the surface's documentation grows cisetup.py, by the change's own size",
-    "issue": "#897"
-   },
-   {
-    "from": 94960,
-    "to": 96365,
-    "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
-    "issue": "#902"
-   },
-   {
-    "from": 96365,
-    "to": 97704,
-    "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
-    "issue": "#843"
-   },
-   {
-    "from": 97704,
-    "to": 100275,
-    "reason": "Issue #846: the declared-deviation mechanism \u2014 the new cideviations module (the declaration read, the workflow block machinery, the deviated judgement) and its witness suite are the fix itself, and cisetup grows by the check's integration",
-    "issue": "#846"
-   },
-   {
-    "from": 100275,
-    "to": 101757,
-    "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
-    "issue": "#907"
-   },
-   {
-    "from": 101757,
-    "to": 108868,
-    "reason": "Issue #837: the claims-sweep pair, re-derived on the tree merged with origin/main (PRs #909 and #913 landed during the build): the new statusclaimssweep module at family size, the sweep's wiring, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth",
-    "issue": "#837"
-   },
-   {
-    "from": 108868,
-    "to": 116079,
-    "reason": "the board-organization actors: the statusissuesort module, its witnesses, and the three commands' registry growth (issue #841)",
-    "issue": "#841"
-   },
-   {
-    "from": 116079,
-    "to": 116800,
-    "reason": "the source-control posture governance lands in the standing files",
-    "issue": "#944"
-   },
-   {
-    "from": 116800,
-    "to": 117985,
-    "reason": "the CI runner naming: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
-    "issue": "#946"
-   },
-   {
-    "from": 117985,
-    "to": 120527,
-    "reason": "the joint-1 witness cures: first-recording re-naming, frame heads read by lines, and their tests, issue #946",
-    "issue": "#946"
-   },
-   {
-    "from": 120527,
-    "to": 120541,
-    "reason": "issue #1009: the pr-sweep cure axis gains the settled-red trigger; statusprsweep.py carries the new leg and cure text, test_statusprsweep.py its pins, cisetup.py the widened workflow header",
-    "issue": "#1009"
-   },
-   {
-    "from": 120541,
-    "to": 123645,
-    "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger naming and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
-    "issue": "#1010"
-   },
-   {
-    "from": 123645,
-    "to": 133259,
-    "reason": "issue #1012: the autorender's protection-aware delivery \u2014 the gh runner, the slug and protection reads and the landing-cure delivery in cisetup, the generated workflow's pull-requests permission and form header, and their witnesses",
-    "issue": "#1012"
-   },
-   {
-    "from": 133259,
-    "to": 133766,
-    "reason": "Issue #1113: the autorender workflow's render step carries GH_TOKEN in the generator, with the pin over the generated text standing on the step that invokes the runner",
-    "issue": "#1113"
-   },
-   {
-    "from": 133766,
-    "to": 134382,
-    "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
-    "issue": "#1124"
-   },
-   {
-    "from": 134382,
-    "to": 135610,
-    "reason": "issue #1128: the PR sweep's generated workflow names its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
-    "issue": "#1128"
-   },
-   {
-    "from": 135610,
-    "to": 136945,
-    "reason": "issue #1147: the claims sweep's generated workflow states its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
-    "issue": "#1147"
-   },
-   {
-    "from": 136875,
-    "to": 136924,
-    "reason": "Issue #1184: the claims label pair \u2014 the claim act and release carry the active companion through statusclaimboard/statusclaimact/statusclaimrelease, the sweep reconciles the pair in statusclaimssweep, the cisetup denominations name the pair, and the claims test family grows its pair cases",
-    "issue": "#1184"
-   },
-   {
-    "from": 136924,
-    "to": 137474,
-    "reason": "The autorender generator declares workflows: write and names it in the generated header; the pin test grows with the assertion.",
-    "issue": "#1185"
-   },
-   {
-    "from": 137229,
-    "to": 145750,
-    "reason": "GR #1185: the autorender push-set split (workflow files held out of the run's push), the named GH013 refusal class, the seat-route denomination, and their specimens",
-    "issue": "#1185"
-   },
-   {
-    "from": 145750,
-    "to": 148113,
-    "reason": "GR #1257: the board-snapshot seam in the roadmap render and its specimens",
-    "issue": "#1257"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/cisetup.py",
+    "bytes": 102783,
+    "raises": [
+      {
+        "from": 36981,
+        "to": 37979,
+        "reason": "Issue #557 slice S3: the route drift check \u2014 new routedrift.py (the check's verdict prose) and test_routedrift.py; the --check handler branch in starter.py, the check argument in definitions.py, the routes surface in cisetup.py/ciworkflow.py",
+        "issue": "#557"
+      },
+      {
+        "from": 37979,
+        "to": 39643,
+        "reason": "Issue #556 merged with origin/main through PR #602 (#545 S5, #552 flow S4, #588): the merged tree's standing files re-banked \u2014 the shared files carry the union of the landed changes, each grown by exactly those changes' additions",
+        "issue": "#556"
+      },
+      {
+        "from": 39643,
+        "to": 43617,
+        "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
+        "issue": "#733"
+      },
+      {
+        "from": 43617,
+        "to": 44096,
+        "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
+        "issue": "#734"
+      },
+      {
+        "from": 44096,
+        "to": 48253,
+        "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
+        "issue": "#736"
+      },
+      {
+        "from": 39643,
+        "to": 43621,
+        "reason": "issue #732's build: the registry regeneration machinery (generate.run_tree_generate, the cisetup registry surface, the watchact regeneration seam) and its tests",
+        "issue": "#732"
+      },
+      {
+        "from": 43621,
+        "to": 47592,
+        "reason": "the merge of origin/main (PR #784, issue #733) into this build: cisetup.py and its tests carry both landings' autorender work composed (the registry render inside the double-render run), and this build's grown files re-banked on the merged tree",
+        "issue": "#732"
+      },
+      {
+        "from": 47592,
+        "to": 48323,
+        "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
+        "issue": "#732"
+      },
+      {
+        "from": 48323,
+        "to": 51557,
+        "reason": "merge-in union growth joined at landing",
+        "issue": "#732"
+      },
+      {
+        "from": 51557,
+        "to": 51562,
+        "reason": "merge-in union growth joined at landing",
+        "issue": "#732"
+      },
+      {
+        "from": 51562,
+        "to": 57516,
+        "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
+        "issue": "#739"
+      },
+      {
+        "from": 57516,
+        "to": 68295,
+        "reason": "the workflows surface, its regeneration, and the watcher's landing seam (issue #738)",
+        "issue": "#738"
+      },
+      {
+        "from": 68295,
+        "to": 71815,
+        "reason": "setup ci generation carries the coupled-tree form: the new ciform module and its tests, the form-aware rendering in cisteps/ciworkflow/cisetup, and the docs that document the form",
+        "issue": "#806"
+      },
+      {
+        "from": 71815,
+        "to": 76750,
+        "reason": "Issue #826's build: the coupled generator's surface audit adds report fields and generation-time words; any baseline movement is the merged tree's own measurements under the landing derivation.",
+        "issue": "#826"
+      },
+      {
+        "from": 76750,
+        "to": 79644,
+        "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
+        "issue": "#828"
+      },
+      {
+        "from": 79644,
+        "to": 79737,
+        "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
+        "issue": "#856"
+      },
+      {
+        "from": 79737,
+        "to": 80728,
+        "reason": "the affected-tests CI surface (issue #868) adds the job builder, the surface registration and the detection to the two generator files",
+        "issue": "#868"
+      },
+      {
+        "from": 80728,
+        "to": 88142,
+        "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
+        "issue": "#838"
+      },
+      {
+        "from": 88142,
+        "to": 94518,
+        "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
+        "issue": "#873"
+      },
+      {
+        "from": 94518,
+        "to": 94960,
+        "reason": "issue #897: the affected-tests carry probe \u2014 the probe builder and job wiring grow ciworkflow.py, and the surface's documentation grows cisetup.py, by the change's own size",
+        "issue": "#897"
+      },
+      {
+        "from": 94960,
+        "to": 96365,
+        "reason": "the carry probe generalized in the generator and the home form: ciworkflow/cisteps/ciform/cisetup and their witnesses grew (issue #902)",
+        "issue": "#902"
+      },
+      {
+        "from": 96365,
+        "to": 97704,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
+      },
+      {
+        "from": 97704,
+        "to": 100275,
+        "reason": "Issue #846: the declared-deviation mechanism \u2014 the new cideviations module (the declaration read, the workflow block machinery, the deviated judgement) and its witness suite are the fix itself, and cisetup grows by the check's integration",
+        "issue": "#846"
+      },
+      {
+        "from": 100275,
+        "to": 101757,
+        "reason": "Issue #907: the affected-tests provisioning growth, re-derived on the merged tree at landing",
+        "issue": "#907"
+      },
+      {
+        "from": 101757,
+        "to": 108868,
+        "reason": "Issue #837: the claims-sweep pair, re-derived on the tree merged with origin/main (PRs #909 and #913 landed during the build): the new statusclaimssweep module at family size, the sweep's wiring, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth",
+        "issue": "#837"
+      },
+      {
+        "from": 108868,
+        "to": 116079,
+        "reason": "the board-organization actors: the statusissuesort module, its witnesses, and the three commands' registry growth (issue #841)",
+        "issue": "#841"
+      },
+      {
+        "from": 116079,
+        "to": 116800,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
+      },
+      {
+        "from": 116800,
+        "to": 117985,
+        "reason": "the CI runner naming: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      },
+      {
+        "from": 117985,
+        "to": 120527,
+        "reason": "the joint-1 witness cures: first-recording re-naming, frame heads read by lines, and their tests, issue #946",
+        "issue": "#946"
+      },
+      {
+        "from": 120527,
+        "to": 120541,
+        "reason": "issue #1009: the pr-sweep cure axis gains the settled-red trigger; statusprsweep.py carries the new leg and cure text, test_statusprsweep.py its pins, cisetup.py the widened workflow header",
+        "issue": "#1009"
+      },
+      {
+        "from": 120541,
+        "to": 123645,
+        "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger naming and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "issue": "#1010"
+      },
+      {
+        "from": 123645,
+        "to": 133259,
+        "reason": "issue #1012: the autorender's protection-aware delivery \u2014 the gh runner, the slug and protection reads and the landing-cure delivery in cisetup, the generated workflow's pull-requests permission and form header, and their witnesses",
+        "issue": "#1012"
+      },
+      {
+        "from": 133259,
+        "to": 133766,
+        "reason": "Issue #1113: the autorender workflow's render step carries GH_TOKEN in the generator, with the pin over the generated text standing on the step that invokes the runner",
+        "issue": "#1113"
+      },
+      {
+        "from": 133766,
+        "to": 134382,
+        "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
+        "issue": "#1124"
+      },
+      {
+        "from": 134382,
+        "to": 135610,
+        "reason": "issue #1128: the PR sweep's generated workflow names its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
+        "issue": "#1128"
+      },
+      {
+        "from": 135610,
+        "to": 136945,
+        "reason": "issue #1147: the claims sweep's generated workflow states its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
+        "issue": "#1147"
+      },
+      {
+        "from": 136875,
+        "to": 136924,
+        "reason": "Issue #1184: the claims label pair \u2014 the claim act and release carry the active companion through statusclaimboard/statusclaimact/statusclaimrelease, the sweep reconciles the pair in statusclaimssweep, the cisetup denominations name the pair, and the claims test family grows its pair cases",
+        "issue": "#1184"
+      },
+      {
+        "from": 136924,
+        "to": 137474,
+        "reason": "The autorender generator declares workflows: write and names it in the generated header; the pin test grows with the assertion.",
+        "issue": "#1185"
+      },
+      {
+        "from": 137229,
+        "to": 145750,
+        "reason": "GR #1185: the autorender push-set split (workflow files held out of the run's push), the named GH013 refusal class, the seat-route denomination, and their specimens",
+        "issue": "#1185"
+      },
+      {
+        "from": 145750,
+        "to": 148113,
+        "reason": "GR #1257: the board-snapshot seam in the roadmap render and its specimens",
+        "issue": "#1257"
+      },
+      {
+        "from": 99011,
+        "to": 102783,
+        "reason": "the workflows render judges as-deviated: deviated_render and its segment split in cideviations, the regeneration's deviation application in cisetup, and their specimens",
+        "issue": "#1412"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/cisteps.py",
   "bytes": 14717,
@@ -3340,23 +3352,29 @@
   ]
  },
  {
-  "path": "packages/gameright-core/tests/test_cideviations.py",
-  "bytes": 15582,
-  "raises": [
-   {
-    "from": null,
-    "to": 15541,
-    "reason": "Issue #846: the declared-deviation mechanism \u2014 the new cideviations module (the declaration read, the workflow block machinery, the deviated judgement) and its witness suite are the fix itself, and cisetup grows by the check's integration",
-    "issue": "#846"
-   },
-   {
-    "from": 15541,
-    "to": 15597,
-    "reason": "the #946 witness loop's fourth class: path fixtures state expected paths in resolved form, separators in the platform form, write-backs in the stated byte form",
-    "issue": "#946"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_cideviations.py",
+    "bytes": 23103,
+    "raises": [
+      {
+        "from": null,
+        "to": 15541,
+        "reason": "Issue #846: the declared-deviation mechanism \u2014 the new cideviations module (the declaration read, the workflow block machinery, the deviated judgement) and its witness suite are the fix itself, and cisetup grows by the check's integration",
+        "issue": "#846"
+      },
+      {
+        "from": 15541,
+        "to": 15597,
+        "reason": "the #946 witness loop's fourth class: path fixtures state expected paths in resolved form, separators in the platform form, write-backs in the stated byte form",
+        "issue": "#946"
+      },
+      {
+        "from": 15582,
+        "to": 23103,
+        "reason": "the workflows render judges as-deviated: deviated_render and its segment split in cideviations, the regeneration's deviation application in cisetup, and their specimens",
+        "issue": "#1412"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_ciform.py",
   "bytes": 31953,
@@ -8134,431 +8152,437 @@
     ]
   },
  {
-  "component": "core",
-  "bytes": 5077145,
-  "raises": [
-   {
-    "from": null,
-    "to": 4049595,
-    "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
-    "issue": "#887"
-   },
-   {
-    "from": 4049595,
-    "to": 4053134,
-    "reason": "the case-runner quoting fix (issue #925): the subset reader's double-quoted escape decoder, the declaration-time split validation, and their witnesses",
-    "issue": "#925"
-   },
-   {
-    "from": 4053134,
-    "to": 4053823,
-    "reason": "issue #927's census update: the skill-registry census naming for the custody lapse \u2014 the five custody-gap skills stand doc-named while their coverage stands unmeasured for re-measurement \u2014 and its record",
-    "issue": "#927"
-   },
-   {
-    "from": 4053823,
-    "to": 4089933,
-    "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
-    "issue": "#950"
-   },
-   {
-    "from": 4089933,
-    "to": 4101724,
-    "reason": "the offline posture: reachability.py's probe module and the posture naming in statustool, setupinstall and statusgauges",
-    "issue": "#948"
-   },
-   {
-    "from": 4101724,
-    "to": 4122620,
-    "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
-    "issue": "#949"
-   },
-   {
-    "from": 4122620,
-    "to": 4144202,
-    "reason": "the platform module (platformfact.py), its starter/record wiring and the platform tests' full-surface guard, issue #946's first act, re-banked on the combined tree at the landing merge",
-    "issue": "#946"
-   },
-   {
-    "from": 4144202,
-    "to": 4177479,
-    "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the placement build's core growth \u2014 the new skillplace module and its suite, the skills fact, the generation and lay-down wiring, and the drift read's placement surfaces",
-    "issue": "#947"
-   },
-   {
-    "from": 4177479,
-    "to": 4180580,
-    "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
-    "issue": "#946"
-   },
-   {
-    "from": 4180580,
-    "to": 4229449,
-    "reason": "the source-control posture governance lands in the standing files",
-    "issue": "#944"
-   },
-   {
-    "from": 4229449,
-    "to": 4230661,
-    "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
-    "issue": "#952"
-   },
-   {
-    "from": 4230661,
-    "to": 4243689,
-    "reason": "the CI runner naming: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
-    "issue": "#946"
-   },
-   {
-    "from": 4243689,
-    "to": 4245074,
-    "reason": "the generated surfaces' stated write form and its witness test, issue #946's fourth act",
-    "issue": "#946"
-   },
-   {
-    "from": 4245074,
-    "to": 4247311,
-    "reason": "the judging-installs gate's Windows editable-root cure and its URL-form tests, issue #946's W1 cure loop",
-    "issue": "#946"
-   },
-   {
-    "from": 4247311,
-    "to": 4253025,
-    "reason": "the joint-1 witness cures: first-recording re-naming, frame heads read by lines, and their tests, issue #946",
-    "issue": "#946"
-   },
-   {
-    "from": 4252878,
-    "to": 4253102,
-    "reason": "flow-fixture cure: newline arguments lengthen four baselined test files",
-    "issue": "#946"
-   },
-   {
-    "from": 4253102,
-    "to": 4253426,
-    "reason": "the #946 witness loop's fourth class: path fixtures state expected paths in resolved form, separators in the platform form, write-backs in the stated byte form",
-    "issue": "#946"
-   },
-   {
-    "from": 4253426,
-    "to": 4255663,
-    "reason": "the #946 witness loop's fifth class: the batch read decodes content as UTF-8, resolve-root restores before removal, entry plants take the stated byte form",
-    "issue": "#946"
-   },
-   {
-    "from": 4255663,
-    "to": 4256214,
-    "reason": "the #946 witness loop's sixth class: the platform-executing witnesses stated \u2014 the godot-step execution witness stands POSIX, the setup-proof argv expectations take the resolved root",
-    "issue": "#946"
-   },
-   {
-    "from": 4256214,
-    "to": 4258187,
-    "reason": "the #946 witness loop's W3 find: the CLI's console streams stated UTF-8 at the entry, with its hostile-code-page witness",
-    "issue": "#946"
-   },
-   {
-    "from": 4258187,
-    "to": 4263637,
-    "reason": "issue #1009: the pr-sweep cure axis gains the settled-red trigger; statusprsweep.py carries the new leg and cure text, test_statusprsweep.py its pins, cisetup.py the widened workflow header",
-    "issue": "#1009"
-   },
-   {
-    "from": 4263637,
-    "to": 4307729,
-    "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
-    "issue": "#1046"
-   },
-   {
-    "from": 4307729,
-    "to": 4308525,
-    "reason": "status figures-check: the about-budget payment \u2014 contract budget constants, the statuspacket ledger paragraph, and the budget pins in the closure, scripture and cli tests",
-    "issue": "#1046"
-   },
-   {
-    "from": 4308525,
-    "to": 4352437,
-    "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
-    "issue": "#1047"
-   },
-   {
-    "from": 4352437,
-    "to": 4356938,
-    "reason": "issue #977: the prove job's fetch carries the branches its own ref arguments name \u2014 ciworkflow.py grows by the factored merge-base loop and the extra-branch fetch, and the stacked-case witnesses grow test_cibaseline.py past the cap; re-banked on the combined tree at the landing merge",
-    "issue": "#977"
-   },
-   {
-    "from": 4356938,
-    "to": 4364852,
-    "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger naming and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
-    "issue": "#1010"
-   },
-   {
-    "from": 4364852,
-    "to": 4367012,
-    "reason": "Issue #1004's build: the coupled form carries the partner's declared name (ciform, cisteps and their witnesses grew by this change's measured bytes); the raise is this landing's own measured growth.",
-    "issue": "#1004"
-   },
-   {
-    "from": 4367012,
-    "to": 4367151,
-    "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
-    "issue": "#1056"
-   },
-   {
-    "from": 4367151,
-    "to": 4367231,
-    "reason": "Issue #1018: the runtime adapter of record, the live session-file source, their proof file, and the MCP classification entry land in this change \u2014 the growth is the build itself",
-    "issue": "#1018"
-   },
-   {
-    "from": 4367231,
-    "to": 4385783,
-    "reason": "issue #1012: the autorender's protection-aware delivery \u2014 the gh runner, the slug and protection reads and the landing-cure delivery in cisetup, the generated workflow's pull-requests permission and form header, and their witnesses",
-    "issue": "#1012"
-   },
-   {
-    "from": 4385783,
-    "to": 4392445,
-    "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
-    "issue": "#1093"
-   },
-   {
-    "from": 4392445,
-    "to": 4446165,
-    "reason": "Issue #1092: the prove fallback's venv invocation is stated per platform (venv_program_dir beside the runner naming), with the Windows-form pins in the setup suites",
-    "issue": "#1092"
-   },
-   {
-    "from": 4446165,
-    "to": 4448166,
-    "reason": "Issue #1113 at landing: the #1092 and #1113 claims composed on the merged tree; the core component total re-derived from the combined tree's measurements",
-    "issue": "#1113"
-   },
-   {
-    "from": 4448166,
-    "to": 4490409,
-    "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
-    "issue": "#1048"
-   },
-   {
-    "from": 4490409,
-    "to": 4509976,
-    "reason": "Issue #999: the sweep's credential-shaped class \u2014 the corpus grammar's class line and corpus parse in sweepcore, the handler's lead filing in sweep, the surface command's help in definitions, the new sweepcred matcher module and its suites, and the docs section; the core component total grows by exactly this change's measured bytes",
-    "issue": "#999"
-   },
-   {
-    "from": 4509976,
-    "to": 4568391,
-    "reason": "issue #1003: typed pack members \u2014 the memberstore and memberplace modules, the pack grammar's typed membership and anatomy refusals, the typed placement facts and their drift read, and their suites",
-    "issue": "#1003"
-   },
-   {
-    "from": 4568391,
-    "to": 4632233,
-    "reason": "Issue #998: the declared MCP provider build \u2014 seven new core modules (mcpdecl, mcpderive, mcpdeclfind, mcpdeclwrite, mcpclient, mcpproxy, mcpproviders) and their suites, the doc mcp-providers definition, the server's route-aware posture, and the registry's fold-in; the figure composed on the merged tree over #1003's raise",
-    "issue": "#998"
-   },
-   {
-    "from": 4632233,
-    "to": 4633388,
-    "reason": "Issue #998 in-PR cure: discovery passes a spec-less stub toolset by (mcpdeclfind's anchor walk catches the unanchorable module) and its specimen joins test_mcpproviders \u2014 the board's prove-suite read named the crash the local suites could not reach; composed on the merged tree",
-    "issue": "#998"
-   },
-   {
-    "from": 4633388,
-    "to": 4633443,
-    "reason": "Issue #1005: the gdtoolkit pair \u2014 prove format / prove style builders, registrations, specimens, and the MCP classification rows, re-banked on the tree merged with current main",
-    "issue": "#1005"
-   },
-   {
-    "from": 4633443,
-    "to": 4659914,
-    "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
-    "issue": "#1041"
-   },
-   {
-    "from": 4659914,
-    "to": 4705205,
-    "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
-    "issue": "#1042"
-   },
-   {
-    "from": 4705205,
-    "to": 4733000,
-    "reason": "issue #1044: the sweep family's expectation checks, recomposed on the tree merged with current main (the #1042 and #1043 landings composed in): the sweepcheck core and sweepverify handlers, their command definitions and MCP classification, the specimen suite, and the docs/sweep.md section",
-    "issue": "#1044"
-   },
-   {
-    "from": 4733000,
-    "to": 4733102,
-    "reason": "issue #1044: the copied pins move for the two new sweep commands \u2014 the core-only command count and surface lists in test_cli and test_federation, and the sweep group's registered set in test_sweepapi",
-    "issue": "#1044"
-   },
-   {
-    "from": 4733102,
-    "to": 4768255,
-    "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
-    "issue": "#1043"
-   },
-   {
-    "from": 4768255,
-    "to": 4794296,
-    "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
-    "issue": "#1049"
-   },
-   {
-    "from": 4794296,
-    "to": 4794483,
-    "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
-    "issue": "#1140"
-   },
-   {
-    "from": 4794483,
-    "to": 4801710,
-    "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
-    "issue": "#1124"
-   },
-   {
-    "from": 4801710,
-    "to": 4802938,
-    "reason": "issue #1128: the PR sweep's generated workflow names its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
-    "issue": "#1128"
-   },
-   {
-    "from": 4802938,
-    "to": 4844422,
-    "reason": "the read-only classification: readonly.py states the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
-    "issue": "#1123"
-   },
-   {
-    "from": 4844422,
-    "to": 4845757,
-    "reason": "issue #1147: the claims sweep's generated workflow states its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
-    "issue": "#1147"
-   },
-   {
-    "from": 4844181,
-    "to": 4852358,
-    "reason": "Issue #1184: the claims label pair \u2014 the claim act and release carry the active companion through statusclaimboard/statusclaimact/statusclaimrelease, the sweep reconciles the pair in statusclaimssweep, the cisetup denominations name the pair, and the claims test family grows its pair cases",
-    "issue": "#1184"
-   },
-   {
-    "from": 4852358,
-    "to": 4853672,
-    "reason": "The autorender generator declares workflows: write and names it in the generated header; the pin test grows with the assertion.",
-    "issue": "#1185"
-   },
-   {
-    "from": 4853485,
-    "to": 4873167,
-    "reason": "GR #1185: the autorender push-set split (workflow files held out of the run's push), the named GH013 refusal class, the seat-route denomination, and their specimens",
-    "issue": "#1185"
-   },
-   {
-    "from": 4873167,
-    "to": 4888531,
-    "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them. Re-banked on the composed tree after the #1181 and #1207-figures landings.",
-    "issue": "#1192"
-   },
-   {
-    "from": 4888531,
-    "to": 4910913,
-    "reason": "The changelog pair (issues #1216 and #1212), landed on the merged tree: the change check reads the tree's entries declaration and idles its entry requirement in a tree standing off, and the release scope names a named release's ship: no leftovers held \u2014 the scope judge's partition, the verdict's held count and names, the handler's notes and result fields; the files stand as composed with the version-naming build (#1192) at the landing merge.",
-    "issue": "#1216"
-   },
-   {
-    "from": 4910913,
-    "to": 4916190,
-    "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
-    "issue": "#1232"
-   },
-   {
-    "from": 4916190,
-    "to": 4916431,
-    "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
-    "issue": "#1238"
-   },
-   {
-    "from": 4916431,
-    "to": 4920249,
-    "reason": "GR #1257: the board-snapshot seam in the roadmap render and its specimens",
-    "issue": "#1257"
-   },
-   {
-    "from": 4920249,
-    "to": 4927773,
-    "reason": "the roadmap summary reader learns the schema's ahead field: the reader, its derivation mirror and the parity pin grow in place (GR #1276)",
-    "issue": "#1276"
-   },
-   {
-    "from": 4927773,
-    "to": 4973228,
-    "reason": "the status packet's door axis (issue #1228) on the merged tree: the new statusdoors module, the packet's integration growth composed over the ahead reader's, and the axis's packet-level tests",
-    "issue": "#1228"
-   },
-   {
-    "from": 4973228,
-    "to": 7921232,
-    "reason": "Release 0.3.7 (issue #1291): the assembled 0.3.7 section grows CHANGELOG.md and the version stamp grows README.md; the growth is the release's own, declared in the release's act",
-    "issue": "#1291"
-   },
-   {
-    "from": 4973228,
-    "to": 7991042,
-    "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
-    "issue": "#1213"
-   },
-   {
-    "from": 4931816,
-    "to": 4931860,
-    "reason": "In-PR cure (GR #1307): the core-only command-count comment grows test_cli.py by 44 bytes as it records setup verify's landing.",
-    "issue": "#1307"
-   },
-   {
-    "from": 4931860,
-    "to": 4931892,
-    "reason": "In-PR cure (GR #1307): the federation surface pins grow test_federation.py as they record setup verify among core's own commands.",
-    "issue": "#1307"
-   },
-   {
-    "from": 4931892,
-    "to": 4932082,
-    "reason": "In-PR cure (GR #1307): setup verify takes its read classification in the MCP access table; mcp.py grows by the entry and its comment.",
-    "issue": "#1307"
-   },
-   {
-    "from": 5005044,
-    "to": 5014096,
-    "reason": "the roadmap-currency check (roadmapcheck) and its tests join gameright-signal",
-    "issue": "#1293"
-   },
-   {
-    "from": 4941134,
-    "to": 4961772,
-    "reason": "The reserved-version guard in changelog.py and its specimens in test_changelog.py (issue #1327)",
-    "issue": "#1327"
-   },
-   {
-    "from": 4961772,
-    "to": 4962293,
-    "reason": "GR #1369: the claims sweep's echo-cut specimens grow the sweep suite; the core component total grows by the same act",
-    "issue": "#1369"
-   },
-   {
-    "from": 4962293,
-    "to": 5063044,
-    "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
-    "issue": "#1334"
-   },
-   {
-    "from": 5063044,
-    "to": 5077145,
-    "reason": "file-cap",
-    "issue": "#1399"
-   }
-  ]
- },
+    "component": "core",
+    "bytes": 5095232,
+    "raises": [
+      {
+        "from": null,
+        "to": 4049595,
+        "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
+        "issue": "#887"
+      },
+      {
+        "from": 4049595,
+        "to": 4053134,
+        "reason": "the case-runner quoting fix (issue #925): the subset reader's double-quoted escape decoder, the declaration-time split validation, and their witnesses",
+        "issue": "#925"
+      },
+      {
+        "from": 4053134,
+        "to": 4053823,
+        "reason": "issue #927's census update: the skill-registry census naming for the custody lapse \u2014 the five custody-gap skills stand doc-named while their coverage stands unmeasured for re-measurement \u2014 and its record",
+        "issue": "#927"
+      },
+      {
+        "from": 4053823,
+        "to": 4089933,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
+      },
+      {
+        "from": 4089933,
+        "to": 4101724,
+        "reason": "the offline posture: reachability.py's probe module and the posture naming in statustool, setupinstall and statusgauges",
+        "issue": "#948"
+      },
+      {
+        "from": 4101724,
+        "to": 4122620,
+        "reason": "the engine fact: enginefact.py's module, the starter's --engine wiring, the Godot surfaces' declared-engine refusals, and the engine fact tests",
+        "issue": "#949"
+      },
+      {
+        "from": 4122620,
+        "to": 4144202,
+        "reason": "the platform module (platformfact.py), its starter/record wiring and the platform tests' full-surface guard, issue #946's first act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      },
+      {
+        "from": 4144202,
+        "to": 4177479,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the placement build's core growth \u2014 the new skillplace module and its suite, the skills fact, the generation and lay-down wiring, and the drift read's placement surfaces",
+        "issue": "#947"
+      },
+      {
+        "from": 4177479,
+        "to": 4180580,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      },
+      {
+        "from": 4180580,
+        "to": 4229449,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
+      },
+      {
+        "from": 4229449,
+        "to": 4230661,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
+      },
+      {
+        "from": 4230661,
+        "to": 4243689,
+        "reason": "the CI runner naming: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      },
+      {
+        "from": 4243689,
+        "to": 4245074,
+        "reason": "the generated surfaces' stated write form and its witness test, issue #946's fourth act",
+        "issue": "#946"
+      },
+      {
+        "from": 4245074,
+        "to": 4247311,
+        "reason": "the judging-installs gate's Windows editable-root cure and its URL-form tests, issue #946's W1 cure loop",
+        "issue": "#946"
+      },
+      {
+        "from": 4247311,
+        "to": 4253025,
+        "reason": "the joint-1 witness cures: first-recording re-naming, frame heads read by lines, and their tests, issue #946",
+        "issue": "#946"
+      },
+      {
+        "from": 4252878,
+        "to": 4253102,
+        "reason": "flow-fixture cure: newline arguments lengthen four baselined test files",
+        "issue": "#946"
+      },
+      {
+        "from": 4253102,
+        "to": 4253426,
+        "reason": "the #946 witness loop's fourth class: path fixtures state expected paths in resolved form, separators in the platform form, write-backs in the stated byte form",
+        "issue": "#946"
+      },
+      {
+        "from": 4253426,
+        "to": 4255663,
+        "reason": "the #946 witness loop's fifth class: the batch read decodes content as UTF-8, resolve-root restores before removal, entry plants take the stated byte form",
+        "issue": "#946"
+      },
+      {
+        "from": 4255663,
+        "to": 4256214,
+        "reason": "the #946 witness loop's sixth class: the platform-executing witnesses stated \u2014 the godot-step execution witness stands POSIX, the setup-proof argv expectations take the resolved root",
+        "issue": "#946"
+      },
+      {
+        "from": 4256214,
+        "to": 4258187,
+        "reason": "the #946 witness loop's W3 find: the CLI's console streams stated UTF-8 at the entry, with its hostile-code-page witness",
+        "issue": "#946"
+      },
+      {
+        "from": 4258187,
+        "to": 4263637,
+        "reason": "issue #1009: the pr-sweep cure axis gains the settled-red trigger; statusprsweep.py carries the new leg and cure text, test_statusprsweep.py its pins, cisetup.py the widened workflow header",
+        "issue": "#1009"
+      },
+      {
+        "from": 4263637,
+        "to": 4307729,
+        "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
+        "issue": "#1046"
+      },
+      {
+        "from": 4307729,
+        "to": 4308525,
+        "reason": "status figures-check: the about-budget payment \u2014 contract budget constants, the statuspacket ledger paragraph, and the budget pins in the closure, scripture and cli tests",
+        "issue": "#1046"
+      },
+      {
+        "from": 4308525,
+        "to": 4352437,
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
+        "issue": "#1047"
+      },
+      {
+        "from": 4352437,
+        "to": 4356938,
+        "reason": "issue #977: the prove job's fetch carries the branches its own ref arguments name \u2014 ciworkflow.py grows by the factored merge-base loop and the extra-branch fetch, and the stacked-case witnesses grow test_cibaseline.py past the cap; re-banked on the combined tree at the landing merge",
+        "issue": "#977"
+      },
+      {
+        "from": 4356938,
+        "to": 4364852,
+        "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger naming and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "issue": "#1010"
+      },
+      {
+        "from": 4364852,
+        "to": 4367012,
+        "reason": "Issue #1004's build: the coupled form carries the partner's declared name (ciform, cisteps and their witnesses grew by this change's measured bytes); the raise is this landing's own measured growth.",
+        "issue": "#1004"
+      },
+      {
+        "from": 4367012,
+        "to": 4367151,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+        "issue": "#1056"
+      },
+      {
+        "from": 4367151,
+        "to": 4367231,
+        "reason": "Issue #1018: the runtime adapter of record, the live session-file source, their proof file, and the MCP classification entry land in this change \u2014 the growth is the build itself",
+        "issue": "#1018"
+      },
+      {
+        "from": 4367231,
+        "to": 4385783,
+        "reason": "issue #1012: the autorender's protection-aware delivery \u2014 the gh runner, the slug and protection reads and the landing-cure delivery in cisetup, the generated workflow's pull-requests permission and form header, and their witnesses",
+        "issue": "#1012"
+      },
+      {
+        "from": 4385783,
+        "to": 4392445,
+        "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
+        "issue": "#1093"
+      },
+      {
+        "from": 4392445,
+        "to": 4446165,
+        "reason": "Issue #1092: the prove fallback's venv invocation is stated per platform (venv_program_dir beside the runner naming), with the Windows-form pins in the setup suites",
+        "issue": "#1092"
+      },
+      {
+        "from": 4446165,
+        "to": 4448166,
+        "reason": "Issue #1113 at landing: the #1092 and #1113 claims composed on the merged tree; the core component total re-derived from the combined tree's measurements",
+        "issue": "#1113"
+      },
+      {
+        "from": 4448166,
+        "to": 4490409,
+        "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
+        "issue": "#1048"
+      },
+      {
+        "from": 4490409,
+        "to": 4509976,
+        "reason": "Issue #999: the sweep's credential-shaped class \u2014 the corpus grammar's class line and corpus parse in sweepcore, the handler's lead filing in sweep, the surface command's help in definitions, the new sweepcred matcher module and its suites, and the docs section; the core component total grows by exactly this change's measured bytes",
+        "issue": "#999"
+      },
+      {
+        "from": 4509976,
+        "to": 4568391,
+        "reason": "issue #1003: typed pack members \u2014 the memberstore and memberplace modules, the pack grammar's typed membership and anatomy refusals, the typed placement facts and their drift read, and their suites",
+        "issue": "#1003"
+      },
+      {
+        "from": 4568391,
+        "to": 4632233,
+        "reason": "Issue #998: the declared MCP provider build \u2014 seven new core modules (mcpdecl, mcpderive, mcpdeclfind, mcpdeclwrite, mcpclient, mcpproxy, mcpproviders) and their suites, the doc mcp-providers definition, the server's route-aware posture, and the registry's fold-in; the figure composed on the merged tree over #1003's raise",
+        "issue": "#998"
+      },
+      {
+        "from": 4632233,
+        "to": 4633388,
+        "reason": "Issue #998 in-PR cure: discovery passes a spec-less stub toolset by (mcpdeclfind's anchor walk catches the unanchorable module) and its specimen joins test_mcpproviders \u2014 the board's prove-suite read named the crash the local suites could not reach; composed on the merged tree",
+        "issue": "#998"
+      },
+      {
+        "from": 4633388,
+        "to": 4633443,
+        "reason": "Issue #1005: the gdtoolkit pair \u2014 prove format / prove style builders, registrations, specimens, and the MCP classification rows, re-banked on the tree merged with current main",
+        "issue": "#1005"
+      },
+      {
+        "from": 4633443,
+        "to": 4659914,
+        "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
+        "issue": "#1041"
+      },
+      {
+        "from": 4659914,
+        "to": 4705205,
+        "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
+        "issue": "#1042"
+      },
+      {
+        "from": 4705205,
+        "to": 4733000,
+        "reason": "issue #1044: the sweep family's expectation checks, recomposed on the tree merged with current main (the #1042 and #1043 landings composed in): the sweepcheck core and sweepverify handlers, their command definitions and MCP classification, the specimen suite, and the docs/sweep.md section",
+        "issue": "#1044"
+      },
+      {
+        "from": 4733000,
+        "to": 4733102,
+        "reason": "issue #1044: the copied pins move for the two new sweep commands \u2014 the core-only command count and surface lists in test_cli and test_federation, and the sweep group's registered set in test_sweepapi",
+        "issue": "#1044"
+      },
+      {
+        "from": 4733102,
+        "to": 4768255,
+        "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
+        "issue": "#1043"
+      },
+      {
+        "from": 4768255,
+        "to": 4794296,
+        "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
+        "issue": "#1049"
+      },
+      {
+        "from": 4794296,
+        "to": 4794483,
+        "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
+        "issue": "#1140"
+      },
+      {
+        "from": 4794483,
+        "to": 4801710,
+        "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
+        "issue": "#1124"
+      },
+      {
+        "from": 4801710,
+        "to": 4802938,
+        "reason": "issue #1128: the PR sweep's generated workflow names its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
+        "issue": "#1128"
+      },
+      {
+        "from": 4802938,
+        "to": 4844422,
+        "reason": "the read-only classification: readonly.py states the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
+        "issue": "#1123"
+      },
+      {
+        "from": 4844422,
+        "to": 4845757,
+        "reason": "issue #1147: the claims sweep's generated workflow states its wake \u2014 the schedule a best-effort floor, the chartered wake an external dispatch \u2014 in cisetup's render docstring and the generated header",
+        "issue": "#1147"
+      },
+      {
+        "from": 4844181,
+        "to": 4852358,
+        "reason": "Issue #1184: the claims label pair \u2014 the claim act and release carry the active companion through statusclaimboard/statusclaimact/statusclaimrelease, the sweep reconciles the pair in statusclaimssweep, the cisetup denominations name the pair, and the claims test family grows its pair cases",
+        "issue": "#1184"
+      },
+      {
+        "from": 4852358,
+        "to": 4853672,
+        "reason": "The autorender generator declares workflows: write and names it in the generated header; the pin test grows with the assertion.",
+        "issue": "#1185"
+      },
+      {
+        "from": 4853485,
+        "to": 4873167,
+        "reason": "GR #1185: the autorender push-set split (workflow files held out of the run's push), the named GH013 refusal class, the seat-route denomination, and their specimens",
+        "issue": "#1185"
+      },
+      {
+        "from": 4873167,
+        "to": 4888531,
+        "reason": "Issue #1192 (the releaser names the version): the changelog machinery, its command definitions, the starter's laid-down texts and their test families grow by the named-version form \u2014 assemble's named input and refusal paths, the suggestion's advice presentation, and the specimen pairs that pin them. Re-banked on the composed tree after the #1181 and #1207-figures landings.",
+        "issue": "#1192"
+      },
+      {
+        "from": 4888531,
+        "to": 4910913,
+        "reason": "The changelog pair (issues #1216 and #1212), landed on the merged tree: the change check reads the tree's entries declaration and idles its entry requirement in a tree standing off, and the release scope names a named release's ship: no leftovers held \u2014 the scope judge's partition, the verdict's held count and names, the handler's notes and result fields; the files stand as composed with the version-naming build (#1192) at the landing merge.",
+        "issue": "#1216"
+      },
+      {
+        "from": 4910913,
+        "to": 4916190,
+        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
+        "issue": "#1232"
+      },
+      {
+        "from": 4916190,
+        "to": 4916431,
+        "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
+        "issue": "#1238"
+      },
+      {
+        "from": 4916431,
+        "to": 4920249,
+        "reason": "GR #1257: the board-snapshot seam in the roadmap render and its specimens",
+        "issue": "#1257"
+      },
+      {
+        "from": 4920249,
+        "to": 4927773,
+        "reason": "the roadmap summary reader learns the schema's ahead field: the reader, its derivation mirror and the parity pin grow in place (GR #1276)",
+        "issue": "#1276"
+      },
+      {
+        "from": 4927773,
+        "to": 4973228,
+        "reason": "the status packet's door axis (issue #1228) on the merged tree: the new statusdoors module, the packet's integration growth composed over the ahead reader's, and the axis's packet-level tests",
+        "issue": "#1228"
+      },
+      {
+        "from": 4973228,
+        "to": 7921232,
+        "reason": "Release 0.3.7 (issue #1291): the assembled 0.3.7 section grows CHANGELOG.md and the version stamp grows README.md; the growth is the release's own, declared in the release's act",
+        "issue": "#1291"
+      },
+      {
+        "from": 4973228,
+        "to": 7991042,
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
+        "issue": "#1213"
+      },
+      {
+        "from": 4931816,
+        "to": 4931860,
+        "reason": "In-PR cure (GR #1307): the core-only command-count comment grows test_cli.py by 44 bytes as it records setup verify's landing.",
+        "issue": "#1307"
+      },
+      {
+        "from": 4931860,
+        "to": 4931892,
+        "reason": "In-PR cure (GR #1307): the federation surface pins grow test_federation.py as they record setup verify among core's own commands.",
+        "issue": "#1307"
+      },
+      {
+        "from": 4931892,
+        "to": 4932082,
+        "reason": "In-PR cure (GR #1307): setup verify takes its read classification in the MCP access table; mcp.py grows by the entry and its comment.",
+        "issue": "#1307"
+      },
+      {
+        "from": 5005044,
+        "to": 5014096,
+        "reason": "the roadmap-currency check (roadmapcheck) and its tests join gameright-signal",
+        "issue": "#1293"
+      },
+      {
+        "from": 4941134,
+        "to": 4961772,
+        "reason": "The reserved-version guard in changelog.py and its specimens in test_changelog.py (issue #1327)",
+        "issue": "#1327"
+      },
+      {
+        "from": 4961772,
+        "to": 4962293,
+        "reason": "GR #1369: the claims sweep's echo-cut specimens grow the sweep suite; the core component total grows by the same act",
+        "issue": "#1369"
+      },
+      {
+        "from": 4962293,
+        "to": 5063044,
+        "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
+        "issue": "#1334"
+      },
+      {
+        "from": 5063044,
+        "to": 5077145,
+        "reason": "file-cap",
+        "issue": "#1399"
+      },
+      {
+        "from": 5077145,
+        "to": 5095232,
+        "reason": "the workflows render judges as-deviated: deviated_render and its segment split in cideviations, the regeneration's deviation application in cisetup, and their specimens",
+        "issue": "#1412"
+      }
+    ]
+  },
  {
   "component": "doc",
   "bytes": 874858,
