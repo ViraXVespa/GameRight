@@ -34,6 +34,7 @@ import json
 import threading
 from dataclasses import dataclass
 
+from . import stateview
 from .envelope import Event, UnknownSchema
 from .journal import GENESIS, AppendResult, ReadResult, VerifyResult, _chain
 
@@ -43,6 +44,14 @@ NOTIFY_CHANNEL = "gameright_journal"
 #: The advisory lock serializing appends to one journal, held for
 #: the append transaction only (the #983 cure, in Postgres form).
 APPEND_LOCK_KEY = 0x47524A4E  # "GRJN"
+
+#: The viewer samples as the jsonb the state functions read:
+#: the standing samples from a floor (%s), in noted order.
+_SAMPLES_JSON_SQL = (
+    "(SELECT coalesce(jsonb_agg(jsonb_build_object("
+    "'at', at, 'viewers', viewers) ORDER BY id), '[]'::jsonb) "
+    "FROM viewer_samples WHERE at >= %s)"
+)
 
 
 @dataclass
@@ -94,6 +103,12 @@ class PostgresJournal:
         self._db.execute(
             "CREATE UNIQUE INDEX IF NOT EXISTS events_dedupe ON events(dedupe_key)"
         )
+        # The state view's schema (GR #1260): versioned with
+        # the package, applied at open — every statement is
+        # idempotent, so an open against a standing deployment
+        # re-states the current build's form.
+        for statement in stateview.SCHEMA_STATEMENTS:
+            self._db.execute(statement)
         self._db.commit()
 
     def append(self, event: Event) -> AppendResult:
@@ -210,6 +225,103 @@ class PostgresJournal:
                 return VerifyResult(False, seq - 1, seq, "chain hash mismatch — history altered or reordered")
             prev = chain
         return VerifyResult(True, len(rows), None, "chain intact")
+
+    # -- the state view (GR #1260, the SQL-view form) --------
+    # The standing state the page consumes is computed at the
+    # journal, as the signal_state view (stateview.py): one
+    # query returning the state whole at the journal's head,
+    # so the endpoint's first call stands the page complete.
+    # The schema is versioned with the package and applied at
+    # open (apply_state_schema, called from __init__).
+
+    def state_record(self, now: float) -> tuple[int, dict]:
+        """The standing state at the journal's head, computed
+        by the view's own function in one statement — the head
+        and the record it stands at, one snapshot — read to
+        the serve's moment (``now``, the publisher's clock,
+        the same clock the fold reads to). The signal_state
+        view states the same record at the database's own
+        moment for a direct reader."""
+        with self._lock:
+            row = self._db.execute(
+                "SELECT h.latest, signal_record(h.latest, %s, %s, "
+                + _SAMPLES_JSON_SQL + ") "
+                "FROM (SELECT max(seq) AS latest FROM events) h",
+                (now - 86400.0, now, now - 86400.0 - 3600.0),
+            ).fetchone()
+        if row is None or row[0] is None:
+            return 0, {}
+        return int(row[0]), row[1] or {}
+
+    def state_subjects(self, max_seq: int, since: float) -> dict:
+        """The subjects standing at a cursor sequence over
+        the window from ``since`` — the patch's other side."""
+        with self._lock:
+            row = self._db.execute(
+                "SELECT signal_subjects(%s, %s)", (max_seq, since)
+            ).fetchone()
+        return row[0] or {}
+
+    def state_window_first_seq(self, since: float) -> int | None:
+        """The oldest sequence inside the window from
+        ``since`` — the patch's reset test reads it."""
+        with self._lock:
+            row = self._db.execute(
+                "SELECT min(seq) FROM events WHERE occurred_at >= %s",
+                (since,),
+            ).fetchone()
+        return int(row[0]) if row and row[0] is not None else None
+
+    def state_long_series(self, max_seq: int, since: float,
+                          now: float, floor: float) -> dict:
+        """The expansion's series: the standing window as
+        computed points, the viewer samples read from the
+        journal's own table."""
+        with self._lock:
+            row = self._db.execute(
+                "SELECT signal_long_series(%s, %s, %s, "
+                + _SAMPLES_JSON_SQL + ")",
+                (max_seq, since, now, floor),
+            ).fetchone()
+        return row[0] or {}
+
+    def state_counts_at(self, max_seq: int, since: float, at: float,
+                        floor: float) -> dict:
+        """The scrub's exact read: the counts as they stood
+        at one moment."""
+        with self._lock:
+            row = self._db.execute(
+                "SELECT signal_counts_at(%s, %s, %s, "
+                + _SAMPLES_JSON_SQL + ")",
+                (max_seq, since, at, floor),
+            ).fetchone()
+        return row[0] or {}
+
+    def note_viewer_sample(self, at: float, viewers: int,
+                           floor: float) -> None:
+        """Note one read's viewer count in the journal, and
+        prune the samples older than the floor — the list
+        prune of the publisher's memory form, at the table."""
+        with self._lock:
+            self._db.execute(
+                "INSERT INTO viewer_samples (at, viewers) VALUES (%s, %s)",
+                (at, viewers),
+            )
+            self._db.execute(
+                "DELETE FROM viewer_samples WHERE at < %s", (floor,)
+            )
+            self._db.commit()
+
+    def state_samples(self, floor: float) -> list:
+        """The standing viewer samples from the floor, in
+        the order they were noted."""
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT at, viewers FROM viewer_samples "
+                "WHERE at >= %s ORDER BY id",
+                (floor,),
+            ).fetchall()
+        return [(float(at), int(viewers)) for at, viewers in rows]
 
     def subscribe(self, timeout: float | None = None):
         """The push path: yield one ``AppendNotice`` per appended

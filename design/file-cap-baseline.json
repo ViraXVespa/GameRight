@@ -2296,6 +2296,18 @@
     "bytes": 37889
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/statusdoors.py",
+    "bytes": 24493,
+    "raises": [
+      {
+        "from": null,
+        "to": 24493,
+        "reason": "the status packet's door axis (issue #1228) on the merged tree: the new statusdoors module, the packet's integration growth composed over the ahead reader's, and the axis's packet-level tests",
+        "issue": "#1228"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/statusfigures.py",
     "bytes": 27605,
     "raises": [
@@ -2471,7 +2483,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 154937,
+    "bytes": 156642,
     "raises": [
       {
         "from": 98532,
@@ -2634,6 +2646,12 @@
         "to": 154937,
         "reason": "the roadmap summary reader learns the schema's ahead field: the reader, its derivation mirror and the parity pin grow in place (GR #1276)",
         "issue": "#1276"
+      },
+      {
+        "from": 154937,
+        "to": 156642,
+        "reason": "the status packet's door axis (issue #1228) on the merged tree: the new statusdoors module, the packet's integration growth composed over the ahead reader's, and the axis's packet-level tests",
+        "issue": "#1228"
       }
     ]
   },
@@ -4687,7 +4705,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 84364,
+    "bytes": 94074,
     "raises": [
       {
         "from": 55822,
@@ -4760,6 +4778,12 @@
         "to": 84364,
         "reason": "the roadmap summary reader learns the schema's ahead field: the reader, its derivation mirror and the parity pin grow in place (GR #1276)",
         "issue": "#1276"
+      },
+      {
+        "from": 84364,
+        "to": 94074,
+        "reason": "the status packet's door axis (issue #1228) on the merged tree: the new statusdoors module, the packet's integration growth composed over the ahead reader's, and the axis's packet-level tests",
+        "issue": "#1228"
       }
     ]
   },
@@ -7126,8 +7150,20 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
+    "bytes": 14776,
+    "raises": [
+      {
+        "from": null,
+        "to": 14776,
+        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
+        "issue": "#1260"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 27134,
+    "bytes": 43327,
     "raises": [
       {
         "from": null,
@@ -7176,6 +7212,18 @@
         "to": 27134,
         "reason": "Batch A: the feed's staged forms and the page's derivations (issues #1223, #1222)",
         "issue": "#1223"
+      },
+      {
+        "from": 27134,
+        "to": 36698,
+        "reason": "the state fold and its route join the signal package",
+        "issue": "#1260"
+      },
+      {
+        "from": 36698,
+        "to": 43327,
+        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
+        "issue": "#1260"
       }
     ]
   },
@@ -7314,6 +7362,30 @@
         "to": 14995,
         "reason": "Issue #1045: the sustained-condition primitive \u2014 the new sustained.py module and its specimens, the staffing evaluation's delegation to it, and the signal component's growth by exactly this change",
         "issue": "#1045"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
+    "bytes": 41796,
+    "raises": [
+      {
+        "from": null,
+        "to": 41796,
+        "reason": "the state fold and its route join the signal package",
+        "issue": "#1260"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
+    "bytes": 69551,
+    "raises": [
+      {
+        "from": null,
+        "to": 69551,
+        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
+        "issue": "#1260"
       }
     ]
   },
@@ -7492,8 +7564,26 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/tests/test_stateview.py",
+    "bytes": 14494,
+    "raises": [
+      {
+        "from": null,
+        "to": 14477,
+        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
+        "issue": "#1260"
+      },
+      {
+        "from": 14477,
+        "to": 14494,
+        "reason": "the claim-check cure's rewording grows the state-view suite by its lines (GR #1260)",
+        "issue": "#1260"
+      }
+    ]
+  },
+ {
     "component": "core",
-    "bytes": 4927773,
+    "bytes": 4973228,
     "raises": [
       {
         "from": null,
@@ -7848,6 +7938,12 @@
         "to": 4927773,
         "reason": "the roadmap summary reader learns the schema's ahead field: the reader, its derivation mirror and the parity pin grow in place (GR #1276)",
         "issue": "#1276"
+      },
+      {
+        "from": 4927773,
+        "to": 4973228,
+        "reason": "the status packet's door axis (issue #1228) on the merged tree: the new statusdoors module, the packet's integration growth composed over the ahead reader's, and the axis's packet-level tests",
+        "issue": "#1228"
       }
     ]
   },
@@ -8183,7 +8279,7 @@
   },
  {
     "component": "signal",
-    "bytes": 754923,
+    "bytes": 916265,
     "raises": [
       {
         "from": null,
@@ -8316,6 +8412,24 @@
         "to": 754923,
         "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
         "issue": "#1238"
+      },
+      {
+        "from": 754923,
+        "to": 820778,
+        "reason": "the state fold and its route join the signal package",
+        "issue": "#1260"
+      },
+      {
+        "from": 820778,
+        "to": 916248,
+        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
+        "issue": "#1260"
+      },
+      {
+        "from": 916248,
+        "to": 916265,
+        "reason": "the claim-check cure's rewording grows the state-view suite by its lines (GR #1260)",
+        "issue": "#1260"
       }
     ]
   }

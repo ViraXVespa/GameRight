@@ -67,7 +67,7 @@
   },
  {
     "path": "README.md",
-    "bytes": 16361,
+    "bytes": 16440,
     "raises": [
       {
         "from": 13434,
@@ -134,12 +134,18 @@
         "to": 16361,
         "reason": "The roadmap render grows its surfaces with the signaling pillar's section (issue #1182): ROADMAP.md carries P5's standing items and done list, the README progress block gains the pillar's line",
         "issue": "#1182"
+      },
+      {
+        "from": 16361,
+        "to": 16440,
+        "reason": "The roadmap re-cut (issue #1277) adds the current programme's lines: ROADMAP.md and the doors component grow by the programme's own items",
+        "issue": "#1277"
       }
     ]
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 35483,
+    "bytes": 44990,
     "raises": [
       {
         "from": null,
@@ -278,6 +284,12 @@
         "to": 35668,
         "reason": "The roadmap render grows its surfaces with the signaling pillar's section (issue #1182): ROADMAP.md carries P5's standing items and done list, the README progress block gains the pillar's line",
         "issue": "#1182"
+      },
+      {
+        "from": 35483,
+        "to": 44990,
+        "reason": "The roadmap re-cut (issue #1277) adds the current programme's lines: ROADMAP.md and the doors component grow by the programme's own items",
+        "issue": "#1277"
       }
     ]
   },
@@ -947,7 +959,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 42292,
+    "bytes": 46340,
     "raises": [
       {
         "from": null,
@@ -1044,6 +1056,12 @@
         "to": 42292,
         "reason": "docs/signal.md",
         "issue": "#1246"
+      },
+      {
+        "from": 42292,
+        "to": 46340,
+        "reason": "docs/signal.md states the SQL-view form of the state feed: the view at the journal, the parity fixture, canonical worker identity (GR #1260)",
+        "issue": "#1260"
       }
     ]
   },
@@ -1265,7 +1283,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 139668,
+    "bytes": 142016,
     "raises": [
       {
         "from": 63392,
@@ -1458,6 +1476,12 @@
         "to": 139771,
         "reason": "issue #1049: the dated-entry append stated in docs/status.md, composed on the tree merged with gate-check",
         "issue": "#1049"
+      },
+      {
+        "from": 139668,
+        "to": 142016,
+        "reason": "the status packet's door axis account in the status manual (issue #1228)",
+        "issue": "#1228"
       }
     ]
   },
@@ -1547,7 +1571,7 @@
   },
  {
     "component": "doors",
-    "bytes": 62290,
+    "bytes": 71876,
     "raises": [
       {
         "from": null,
@@ -1566,12 +1590,18 @@
         "to": 62475,
         "reason": "The roadmap render grows its surfaces with the signaling pillar's section (issue #1182): ROADMAP.md carries P5's standing items and done list, the README progress block gains the pillar's line",
         "issue": "#1182"
+      },
+      {
+        "from": 62290,
+        "to": 71876,
+        "reason": "The roadmap re-cut (issue #1277) adds the current programme's lines: ROADMAP.md and the doors component grow by the programme's own items",
+        "issue": "#1277"
       }
     ]
   },
  {
     "component": "guides",
-    "bytes": 736464,
+    "bytes": 742860,
     "raises": [
       {
         "from": null,
@@ -1950,6 +1980,18 @@
         "to": 736464,
         "reason": "Issue #1227 (plan step 7): the prove manual's verdict passage now states the whole door.job address and the selection by address",
         "issue": "#1227"
+      },
+      {
+        "from": 736464,
+        "to": 738812,
+        "reason": "the status packet's door axis account in the status manual (issue #1228)",
+        "issue": "#1228"
+      },
+      {
+        "from": 738812,
+        "to": 742860,
+        "reason": "docs/signal.md states the SQL-view form of the state feed: the view at the journal, the parity fixture, canonical worker identity (GR #1260)",
+        "issue": "#1260"
       }
     ]
   },
