@@ -159,6 +159,27 @@ checks:
   gd-load:
   diff-drift:
     classes: [drift]
+    # The benchmark summaries' retirement (issue #1231): the five
+    # removed names stand deliberately where they stand — the
+    # assembled changelog's history (never edited), the benchmark
+    # runner's own code, docs and tests (the runner is a separate
+    # item and stands untouched by the retirement), and the cisetup
+    # fixture that names the form to keep it out.
+    allow:
+      - "CHANGELOG.md|benchmarks/results/SUMMARY.md"
+      - "CHANGELOG.md|FLOW-SUMMARY.md"
+      - "CHANGELOG.md|PROVE-SUMMARY.md"
+      - "CHANGELOG.md|SUMMARY.md"
+      - "benchmarks/README.md|PACKS-SUMMARY.md"
+      - "benchmarks/README.md|SKILLS-SUMMARY.md"
+      - "benchmarks/README.md|SUMMARY.md"
+      - "benchmarks/runner/flowrecord.py|FLOW-SUMMARY.md"
+      - "benchmarks/runner/packrecord.py|PACKS-SUMMARY.md"
+      - "benchmarks/runner/proverecord.py|PROVE-SUMMARY.md"
+      - "benchmarks/runner/record.py|SUMMARY.md"
+      - "benchmarks/runner/skillrecord.py|SKILLS-SUMMARY.md"
+      - "packages/gameright-core/tests/test_cisetup.py|SUMMARY.md"
+      - "tests/test_benchmark_record.py|SUMMARY.md"
   diff-claim:
     classes: [claim]
   diff-stale:
