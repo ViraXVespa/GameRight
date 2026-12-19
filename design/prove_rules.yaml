@@ -189,6 +189,23 @@ checks:
       - "design/prove_rules.yaml|PROVE-SUMMARY.md"
       - "design/prove_rules.yaml|SKILLS-SUMMARY.md"
       - "design/prove_rules.yaml|benchmarks/results/SUMMARY.md"
+      # The autorender's retirement (issue #1308): the removed
+      # names stand deliberately where they stand — the assembled
+      # changelog's history (never edited), the retirement's own
+      # docs, the leftover detection that must name the file to
+      # refuse it, and the fixtures that name the old form to
+      # keep it out.
+      - "CHANGELOG.md|.github/workflows/gameright-autorender.yml"
+      - "CHANGELOG.md|test_autorender_run.py"
+      - "CHANGELOG.md|test_cisetup_autorender.py"
+      - "docs/core.md|.github/workflows/gameright-autorender.yml"
+      - "docs/setup.md|.github/workflows/gameright-autorender.yml"
+      - "packages/gameright-core/src/gameright/core/cisetup.py|.github/workflows/gameright-autorender.yml"
+      - "packages/gameright-core/tests/test_posture.py|.github/workflows/gameright-autorender.yml"
+      - "packages/gameright-core/tests/test_starter.py|.github/workflows/gameright-autorender.yml"
+      - "design/prove_rules.yaml|.github/workflows/gameright-autorender.yml"
+      - "design/prove_rules.yaml|test_autorender_run.py"
+      - "design/prove_rules.yaml|test_cisetup_autorender.py"
   diff-claim:
     classes: [claim]
   diff-stale:

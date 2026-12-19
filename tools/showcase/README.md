@@ -15,17 +15,19 @@ python3 tools/showcase.py --check    # RESULT FAIL if site/ is stale
 ```
 
 The committed site is derived content, and derived content pays
-no gate tax (issue #736): no PR hand-carries a regeneration, and
-no check fails a change for the committed copy's freshness.
-Freshness is the landing's office — the auto-render workflow
-(`gameright setup ci --auto-render`) re-renders the site on every
-push to the default branch under its double-render idempotence
-law, and the Pages deploy below regenerates from the landed tree
-and verifies the regeneration before uploading. What the tests
-pin is the property that regeneration stands on: a fresh
-generation is clean, deterministic, and settled. `--check`
-remains the honest read of the committed copy — a stale read is
-information, not a verdict on a change.
+no gate tax (issue #736): no PR hand-carries a regeneration.
+Freshness is the commit's office — the pre-commit hook
+(`gameright setup hooks`) re-renders the site in the commits
+that touch its inputs under its double-render idempotence law,
+the verify read (`gameright setup verify`, the checks
+workflow's generated-surfaces job) fails a stale committed
+copy by name in CI, and the Pages deploy below regenerates
+from the landed tree and verifies the regeneration before
+uploading. What the tests pin is the property that
+regeneration stands on: a fresh generation is clean,
+deterministic, and settled. `--check` remains the honest read
+of the committed copy — a stale read is information, not a
+verdict on a change.
 
 The generator (`tools/showcase.py`, stdlib-only) builds the site
 from three inputs:

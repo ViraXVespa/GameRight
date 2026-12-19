@@ -414,32 +414,23 @@ skip, not a pass. Either declaration standing unreadable is a
 plain-words refusal, like any broken declaration the command
 stands on. [setup.md](setup.md) gives the full account.
 
-`--auto-render` adds the other half. The checks judge authored
-content only — a generated surface behind its source is a note,
-never a failure — so freshness belongs to the landing: a second,
-separate workflow —
-`.github/workflows/gameright-autorender.yml`, the only generated
-workflow that writes (`contents: write` and
-`pull-requests: write`; the checks workflow
-stays read-only) — regenerates the surfaces on every push to the
-default branch. It runs
-`python3 -m gameright.core.cisetup autorender`, which re-renders
-the tree's generated surfaces (today the roadmap's, the code
-map's, and a carried showcase site's) twice,
-commits the regenerated files back only when the second pass
-changed nothing further — the regeneration verified idempotent
-on the landed tree — and
-delivers the commit, by push where the branch allows it or as
-a landing-cure pull request where the default branch is
-protected — or, finding the tree already fresh, no-ops. The pair is
-generated and refused as one under the same discipline, and
-`--check` reads both files' drift (an installed auto-render file
-joins the read even without the flag). [setup.md](setup.md)
-walks through the pair.
+A tree carrying a surface with a render also gets the
+generated-surfaces job: `gameright setup verify` (below) —
+the one verify-only read over every declared surface —
+stands in the checks workflow after the per-surface jobs,
+so CI checks that committed generated files match their
+sources and authors nothing. (The freshness half this
+replaced — the auto-render workflow, which re-rendered the
+surfaces on every push to the default branch and committed
+the result back, by push or as a landing-cure pull request —
+is retired, issue #1308: generation rides commits now,
+through the pre-commit hook below. A standing
+`.github/workflows/gameright-autorender.yml` is the
+retirement's leftover, and `--check` names it as such.)
+[setup.md](setup.md) walks through the division.
 
 ```
 gameright setup ci                  # generate .github/workflows/gameright.yml
-gameright setup ci --auto-render    # …plus the auto-render workflow
 gameright setup ci --check          # drift read only
 ```
 
@@ -450,8 +441,9 @@ same checks by hand.
 ## `gameright setup merge-driver`: generated files, merged by regeneration
 
 A generated file is never merged as text (issue #840). The
-declarations are the auto-render's own — the surfaces
-`setup ci` detects and the landing renders keep fresh — mapped
+declarations are the commit-time machinery's own — the
+surfaces `setup ci` detects and the commit-time renders
+keep fresh — mapped
 to the files they own: the registry surfaces, the roadmap
 render, the code-map sync, the size baselines, the CI
 workflows, a carried showcase site.
@@ -503,8 +495,8 @@ plain words. Inside a commit, the hook reads the merge
 driver's declarations and regenerates the surfaces whose
 inputs the commit touches — a surface's inputs are its
 declared sources and its own outputs — each rendering
-twice through the same dispatch the auto-render and the
-merge resolver run, and required to settle. What the
+twice through the same dispatch the merge resolver and
+the verify read run, and required to settle. What the
 renders change is staged, so it rides the commit being
 made; a commit touching no generated input passes on one
 read. The benchmark summaries stand outside the set: that
@@ -526,7 +518,7 @@ an ordinary commit — so growth beyond the change's
 recorded claims refuses the commit in the derivation's own
 words, and a raise still takes its recorded, deliberate
 act before the commit. The roadmap's two passes stand on
-one board, as the auto-render's do: the first captures the
+one board, as the verify read's do: the first captures the
 board it read, the second renders against the snapshot.
 `--check` reads the installed hook's drift from a fresh
 generation and writes nothing; `--uninstall` removes the
@@ -536,6 +528,41 @@ hook this tool wrote.
 gameright setup hooks              # install (or refresh) this clone's hook
 gameright setup hooks --check      # read the installed hook's drift
 gameright setup hooks --uninstall  # remove the hook this tool wrote
+```
+
+## `gameright setup verify`: generated files, verified against their sources
+
+The verify-only read (issue #1307): every surface the merge
+driver declares is rendered twice in a scratch worktree of
+the committed tree (HEAD) — one worktree per surface, so
+each surface is judged against the judged tree alone, the
+two passes standing on one board snapshot — and the
+committed files are compared against the settled render.
+The judged tree is never written; each scratch worktree is
+removed in the act.
+
+Each surface is judged in its own adjudicated form. A
+tree-input surface standing behind its render FAILs the
+read, naming the surface and its stale paths; a render that
+does not settle FAILs as a render defect; a render that
+refuses — the baselines derivation's beyond-claim refusal
+among them — FAILs with the refusal's own words. The
+roadmap's render takes the live board, an input outside the
+tree: standing behind the board read is a regeneration note,
+never a failure — `doc roadmap check`'s standing discipline —
+and a roadmap render that cannot complete leaves the surface
+named unverified. In a coupled tree, a surface whose render
+an unconsumed toolset registers is named not verified, never
+failed (issue #826).
+
+This is the read the checks workflow's generated-surfaces
+job runs (see `setup ci` above): CI checks that committed
+generated files match their sources and authors nothing —
+no bot-authored commits, no bot-authored PRs. By hand it is
+the catch for a commit made without the hook.
+
+```
+gameright setup verify             # the read, on this tree
 ```
 
 ## `gameright setup install-check`: the install, read back
@@ -619,8 +646,8 @@ a plain-words refusal on re-run, never a silent rewrite.
 Generated surfaces are never static starter text: the roadmap is
 created by `doc roadmap init` and rendered by its `render`, the
 task surface (and the starter's one honest task, *start-here*) by
-`doc task new`, and the CI wiring by `setup ci` itself, called
-with `--auto-render` — so the laid-down tree's checks run in CI
+`doc task new`, and the CI wiring by `setup ci` itself — so
+the laid-down tree's checks run in CI
 from day one. The run finishes by running the prescribed checks
 over its own output; a starter whose tree fails them has failed.
 The discipline is the house's: differing existing files are a

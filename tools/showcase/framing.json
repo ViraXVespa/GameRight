@@ -373,7 +373,10 @@
       ]
     },
     "setup ci": {
-      "produces": "Writes .github/workflows/gameright.yml tailored to the tree's surfaces — plus the auto-render workflow with --auto-render; --check reports drift instead of writing."
+      "produces": "Writes .github/workflows/gameright.yml tailored to the tree's surfaces — a tree carrying a surface with a render also gets the generated-surfaces job, the verify-only read (setup verify), so CI checks committed generated files against their sources and authors nothing; --check reports drift instead of writing."
+    },
+    "setup verify": {
+      "produces": "The verify-only read over every declared generated surface (issue #1307): each surface rendered twice in a scratch worktree of the committed tree — one worktree per surface, the two passes on one board snapshot — and the committed files compared against the settled render; a stale tree-input surface fails by name, the roadmap stands as a regeneration note, and nothing is written to the judged tree."
     },
     "setup hooks": {
       "produces": "Installs this clone's pre-commit hook (a generated shim naming the installing interpreter): a commit touching a generated surface's inputs regenerates the surface through the standing render dispatch and stages what changes into the same commit, so no bot authors generated files after the fact; --check reads the installed hook's drift and --uninstall removes only the hook this tool wrote — a hook it did not write is refused, never overwritten."

@@ -20,15 +20,12 @@ from gameright.core import __version__, cli
 from gameright.core import cisetup
 from gameright.core.cisetup import (
     AUTORENDER_WORKFLOW_REL,
-    COMMIT_MESSAGE,
     WORKFLOW_REL,
-    auto_render_run,
     build_ci,
     detect_surfaces,
     discover_default_branch,
     job_surfaces,
     regenerate_workflows,
-    render_autorender_workflow,
     render_workflow,
     renderable_surfaces,
 )
@@ -446,18 +443,30 @@ class RenderTests(unittest.TestCase):
         )
 
     def test_registry_renders_the_scoping_comment_not_a_job(self):
-        # Issue #732: where a registry job would have stood, the
-        # workflow carries the scoping comment; the surfaces are
-        # regenerated at landing, never judged on a PR — and the
-        # deps comment stays deps' own.
+        # Issue #732: where a registry job of its own would
+        # have stood, the workflow carries the scoping
+        # comment; the surfaces are regenerated at commit
+        # time and their freshness is the generated-surfaces
+        # job's read (issue #1307) — and the deps comment
+        # stays deps' own.
         text = render_workflow(["registry"], "9.9.9")
         self.assertEqual(job_names(text), [])
-        self.assertIn("# No registry job, deliberately (issue #732)", text)
-        self.assertIn("no PR-time job taxes a", text)
+        self.assertIn("# No registry job of its own (issue #732)", text)
+        self.assertIn("verify-only read renders every declared surface", text)
         self.assertNotIn("No deps job", text)
         text = render_workflow(["deps", "registry"], "9.9.9")
         self.assertIn("# No deps job, deliberately (issue #361)", text)
-        self.assertIn("# No registry job, deliberately (issue #732)", text)
+        self.assertIn("# No registry job of its own (issue #732)", text)
+
+    def test_showcase_renders_the_scoping_comment_not_a_job(self):
+        # Issue #736, carried by issue #1307: where a
+        # showcase job of its own would have stood, the
+        # workflow carries the scoping comment naming the
+        # generated-surfaces job as the freshness read.
+        text = render_workflow(["showcase"], "9.9.9")
+        self.assertEqual(job_names(text), [])
+        self.assertIn("# No showcase job of its own (issue #736)", text)
+        self.assertIn("generated-surfaces job's read (issue #1307)", text)
 
     def test_benchmark_summaries_renders_no_comment_and_no_job(self):
         # Issue #1231: the retired surface leaves no trace in
@@ -697,7 +706,6 @@ class RunScalarTests(unittest.TestCase):
     def workflows(self) -> dict[str, str]:
         return {
             WORKFLOW_REL: render_workflow(ALL_SURFACES, "9.9.9"),
-            AUTORENDER_WORKFLOW_REL: render_autorender_workflow("9.9.9"),
         }
 
     def test_no_run_step_is_a_plain_scalar(self):
@@ -765,16 +773,22 @@ class RunScalarTests(unittest.TestCase):
         )
         values = run_values(render_workflow(ALL_SURFACES, "9.9.9"))
         self.assertEqual([v.removesuffix("\n") for v in values], expected)
-        values = run_values(render_autorender_workflow("9.9.9"))
-        self.assertEqual(
-            [v.removesuffix("\n") for v in values],
-            [
-                install,
-                VERSION_SCRIPT,
-                'python3 -m gameright.core.cisetup autorender '
-                '--root . --branch "$BRANCH"',
-            ],
+
+    def test_the_generated_job_runs_the_verify_read(self):
+        # Issue #1307: with verify set, the checks workflow
+        # carries the generated-surfaces job — the one
+        # verify-only read, its step carrying the token the
+        # roadmap render reads the board through. Without
+        # verify, no such job stands.
+        text = render_workflow(ALL_SURFACES, "9.9.9", verify=True)
+        self.assertIn("generated", job_names(text))
+        self.assertIn(
+            "gameright setup verify --root .",
+            [v.removesuffix("\n") for v in run_values(text)],
         )
+        self.assertIn("GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}", text)
+        plain = render_workflow(ALL_SURFACES, "9.9.9")
+        self.assertNotIn("generated", job_names(plain))
 
     def test_issue_citing_step_text_round_trips_byte_complete(self):
         # The #906 shape: a step whose text cites an issue must
@@ -837,12 +851,19 @@ class BuildTests(unittest.TestCase):
         with make_tree(FULL_TREE_FILES) as root:
             found = build_ci(Path(root))
             written = (Path(root) / WORKFLOW_REL).read_text(encoding="utf-8")
+            surfaces, _ = detect_surfaces(Path(root))
         self.assertEqual(found.status, "PASS")
         self.assertEqual(found.fields["changed"], 1)
-        # Nine surfaces, eight jobs: deps is reported, not wired —
-        # and the report says so (issue #361).
+        # Nine check surfaces, eight jobs: deps is reported, not
+        # wired — and the report says so (issue #361). The
+        # generation also carries the workflows surface its own
+        # presence earns and the generated-surfaces job the
+        # tree's renderable surfaces earn (issue #1307), neither
+        # of which the jobs field counts.
         self.assertEqual(found.fields["jobs"], len(ALL_SURFACES) - 1)
-        self.assertEqual(written, render_workflow(ALL_SURFACES, __version__))
+        self.assertEqual(
+            written, render_workflow(surfaces, __version__, verify=True)
+        )
         self.assertTrue(any("no job was wired" in line for line in found.lines))
 
     def test_deps_only_tree_is_a_refusal_that_names_deps(self):
@@ -909,9 +930,12 @@ class BuildTests(unittest.TestCase):
         with make_tree(files) as root:
             found = build_ci(Path(root), force=True)
             written = (Path(root) / WORKFLOW_REL).read_text(encoding="utf-8")
+            surfaces, _ = detect_surfaces(Path(root))
         self.assertEqual(found.status, "PASS")
         self.assertEqual(found.fields["changed"], 1)
-        self.assertEqual(written, render_workflow(ALL_SURFACES, __version__))
+        self.assertEqual(
+            written, render_workflow(surfaces, __version__, verify=True)
+        )
         self.assertTrue(any("--force" in line for line in found.lines))
 
     def test_check_passes_on_a_fresh_generation(self):
@@ -919,6 +943,33 @@ class BuildTests(unittest.TestCase):
             build_ci(Path(root))
             found = build_ci(Path(root), check=True)
         self.assertEqual(found.status, "PASS")
+
+    def test_check_names_a_standing_autorender_file_as_the_leftover(self):
+        # Issue #1308: the autorender workflow's authoring
+        # role is retired — no generation produces the file,
+        # and a standing copy is read by the check as the
+        # retirement's leftover, never as drift against a
+        # fresh generation.
+        files = {
+            **FULL_TREE_FILES,
+            AUTORENDER_WORKFLOW_REL: "# the retired workflow\n",
+        }
+        with make_tree(files) as root:
+            build_ci(Path(root))
+            found = build_ci(Path(root), check=True)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "autorender-retired")
+        report = "\n".join(found.lines)
+        self.assertIn("authoring role is retired", report)
+        self.assertIn("Delete the file", report)
+
+    def test_check_passes_with_no_autorender_file(self):
+        # The retirement's standing form: a tree that never
+        # carried the file, or deleted it, checks clean.
+        with make_tree(FULL_TREE_FILES) as root:
+            build_ci(Path(root))
+            found = build_ci(Path(root), check=True)
+        self.assertEqual(found.status, "PASS", found.lines)
 
     def test_check_fails_on_a_missing_workflow(self):
         with make_tree(FULL_TREE_FILES) as root:
@@ -1002,18 +1053,21 @@ class HandlerTests(unittest.TestCase):
 
 
 class WorkflowsSurfaceTests(unittest.TestCase):
-    def test_the_autorender_file_alone_detects_the_surface(self):
-        # Issue #738: the workflows surface stands on the
-        # auto-render workflow's presence alone — the tree's
-        # opt-in to the landing machinery is the detection,
-        # the reading the drift check gives the file.
-        files = {AUTORENDER_WORKFLOW_REL: "# the landing machinery\n"}
+    def test_the_checks_workflow_file_alone_detects_the_surface(self):
+        # Issue #738, re-keyed by issue #1308: the workflows
+        # surface stands on the generated checks workflow's
+        # presence alone — the tree's standing CI setup is
+        # the detection, the reading the drift check gives
+        # the file. (The surface was earned by the
+        # auto-render workflow's presence while that
+        # workflow stood; its authoring role is retired.)
+        files = {WORKFLOW_REL: "# the generated checks\n"}
         with make_tree(files) as root:
             surfaces, problems = detect_surfaces(Path(root))
         self.assertEqual(problems, [])
         self.assertIn("workflows", surfaces)
 
-    def test_no_autorender_file_no_workflows_surface(self):
+    def test_no_workflow_file_no_workflows_surface(self):
         with make_tree(FULL_TREE_FILES) as root:
             surfaces, _ = detect_surfaces(Path(root))
         self.assertNotIn("workflows", surfaces)
@@ -1028,32 +1082,36 @@ class WorkflowsSurfaceTests(unittest.TestCase):
 
     def test_the_scoping_comment_renders_where_the_job_would_stand(self):
         text = render_workflow(ALL_SURFACES + ["workflows"], "9.9.9")
-        self.assertIn("No workflows job, deliberately (issue #738)", text)
+        self.assertIn("No workflows job of its own (issue #738)", text)
         self.assertLess(text.index("prove:"), text.index("No workflows job"))
-        self.assertTrue(text.rstrip().endswith("the drift read there."))
+        self.assertTrue(
+            text.rstrip().endswith("the drift read for the checks workflow itself.")
+        )
 
-    def test_the_pair_generation_is_self_consistent_from_birth(self):
-        # A `setup ci --auto-render` generation writes the
-        # checks workflow carrying the workflows surface the
-        # pair's own presence states, so the drift
-        # check passes on the pair from its first landing —
-        # the generator's own output owes no settle commit.
+    def test_the_generation_is_self_consistent_from_birth(self):
+        # A `setup ci` generation writes the checks workflow
+        # carrying the workflows surface its own presence
+        # states, so the drift check passes on it from its
+        # first commit — the generator's own output owes no
+        # settle commit.
         with make_tree(FULL_TREE_FILES) as root:
-            found = build_ci(Path(root), auto_render=True)
+            found = build_ci(Path(root))
             self.assertEqual(found.status, "PASS", found.lines)
             self.assertIn("workflows", found.fields["surfaces"].split(","))
             checked = build_ci(Path(root), check=True)
         self.assertEqual(checked.status, "PASS", checked.lines)
 
-    def test_regeneration_settles_a_stale_pair(self):
-        # The landing regeneration: a check-set change's PR
-        # carries the generator's inputs; the pair left
-        # behind is regenerated from the tree's surfaces and
+    def test_regeneration_settles_a_stale_workflow(self):
+        # The regeneration: a check-set change's PR carries
+        # the generator's inputs; the workflow left behind
+        # is regenerated from the tree's surfaces and
         # verified clean, and a second regeneration changes
         # nothing — the property the landed-tree check
-        # reads.
+        # reads. The tree carries a renderable surface (the
+        # roadmap), so the regenerated workflow carries the
+        # generated-surfaces job (verify=True).
         with make_tree(FULL_TREE_FILES) as root:
-            build_ci(Path(root), auto_render=True)
+            build_ci(Path(root))
             checks = Path(root) / WORKFLOW_REL
             checks.write_text("name: Stale\n", encoding="utf-8")
             found = regenerate_workflows(Path(root))
@@ -1062,7 +1120,7 @@ class WorkflowsSurfaceTests(unittest.TestCase):
             self.assertEqual(
                 checks.read_text(encoding="utf-8"),
                 render_workflow(
-                    detect_surfaces(Path(root))[0], __version__
+                    detect_surfaces(Path(root))[0], __version__, verify=True
                 ),
             )
             again = regenerate_workflows(Path(root))
@@ -1165,10 +1223,9 @@ class WorkflowsSurfaceTests(unittest.TestCase):
             )
 
     def test_regeneration_creates_no_autorender_file(self):
-        # Creating the auto-render workflow is the setup
-        # command's office; the regeneration only keeps the
-        # checks workflow fresh where the machinery was
-        # never adopted.
+        # Issue #1308: the auto-render workflow's authoring
+        # role is retired — no generation produces the file,
+        # the regeneration included.
         with make_tree(FULL_TREE_FILES) as root:
             build_ci(Path(root))
             checks = Path(root) / WORKFLOW_REL

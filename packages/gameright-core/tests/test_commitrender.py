@@ -25,7 +25,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from gameright.core import cli, commitrender
-from gameright.core.commitrender import commit_render_run, install_hook
+from gameright.core.commitrender import (
+    commit_render_run,
+    install_hook,
+    verify_generated,
+)
 from gameright.core.registry import load_registry
 
 PACKAGES = Path(__file__).resolve().parents[2]
@@ -303,6 +307,109 @@ class HookActTests(unittest.TestCase):
             log_root=self.tree.work,
         )
         self.assertNotEqual(code, 0, stream.getvalue())
+
+
+class VerifyTests(unittest.TestCase):
+    """The verify-only read (issue #1307): the committed
+    files checked against their sources, authoring nothing.
+    The roadmap is the note-form witness (its render takes
+    the live board); the baselines are the stale-form
+    witness (a tree-input surface)."""
+
+    def setUp(self):
+        ids = {c.id for c in load_registry().commands()}
+        if "doc roadmap" not in ids:
+            self.skipTest("doc toolset not installed in this environment")
+        self._trees = []
+        self.addCleanup(self._close_trees)
+
+    def _close_trees(self):
+        for tree in self._trees:
+            tree.close()
+
+    def make_tree(self, files):
+        tree = FixtureTree(files)
+        self._trees.append(tree)
+        return tree
+
+    def roadmap_tree(self):
+        return self.make_tree(
+            {
+                "design/roadmap.yaml": roadmap_yaml("First piece"),
+                "README.md": README_WITH_MARKERS,
+            }
+        )
+
+    def test_a_clean_tree_passes_and_the_judged_tree_is_untouched(self):
+        tree = self.roadmap_tree()
+        render_roadmap(tree.work)
+        commit_all(tree.work, "Render the roadmap")
+        before = git(tree.work, "status", "--porcelain").stdout
+        found = verify_generated(tree.work)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["stale"], "")
+        self.assertIn("roadmap", found.fields["surfaces"].split(","))
+        # Nothing was written: the tree stands exactly as
+        # committed, and the scratch worktree is gone.
+        self.assertEqual(git(tree.work, "status", "--porcelain").stdout, before)
+        worktrees = git(tree.work, "worktree", "list", "--porcelain").stdout
+        self.assertEqual(worktrees.count("worktree "), 1)
+        self.assertEqual(tree.commit_count(), 2)
+
+    def test_the_verify_command_runs_through_the_cli(self):
+        tree = self.roadmap_tree()
+        render_roadmap(tree.work)
+        commit_all(tree.work, "Render the roadmap")
+        stream = io.StringIO()
+        code = cli.main(
+            ["setup", "verify", "--root", str(tree.work)],
+            stream=stream,
+            log_root=tree.work,
+        )
+        self.assertEqual(code, 0, stream.getvalue())
+        self.assertIn("RESULT PASS", stream.getvalue())
+
+    def test_a_roadmap_behind_its_render_is_a_note_not_a_failure(self):
+        # The roadmap's render takes the live board — an
+        # input outside the tree — so standing behind the
+        # render is a regeneration note (the roadmap check's
+        # standing discipline), never a failure.
+        tree = self.roadmap_tree()
+        render_roadmap(tree.work)
+        commit_all(tree.work, "Render the roadmap")
+        (tree.work / "design" / "roadmap.yaml").write_text(
+            roadmap_yaml("First piece, renamed"), encoding="utf-8"
+        )
+        commit_all(tree.work, "Rename without regenerating")
+        found = verify_generated(tree.work)
+        self.assertEqual(found.status, "PASS", found.lines)
+        report = "\n".join(found.lines)
+        self.assertIn("regeneration note, not a failure", report)
+        self.assertIn("ROADMAP.md", report)
+
+    def test_a_stale_tree_input_surface_fails_by_name(self):
+        # The baselines witness: shrink the measured file
+        # below its cap and commit the change without
+        # re-deriving — the committed baseline now stands
+        # behind its derivation, and the read fails naming
+        # the surface and the stale path.
+        tree = baselines_tree()
+        self._trees.append(tree)
+        (tree.work / "src" / "big.py").write_text(
+            "# " + "x" * 47 + "\n", encoding="utf-8"
+        )
+        commit_all(tree.work, "Shrink without re-deriving")
+        found = verify_generated(tree.work)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields["error"], "surfaces-stale")
+        self.assertEqual(found.fields["stale"], "baselines")
+        self.assertIn("design/file-cap-baseline.json", found.fields["files"])
+        report = "\n".join(found.lines)
+        self.assertIn("stale: the baselines surface", report)
+        # The judged tree is untouched and the scratch is gone.
+        self.assertEqual(git(tree.work, "status", "--porcelain").stdout, "")
+        worktrees = git(tree.work, "worktree", "list", "--porcelain").stdout
+        self.assertEqual(worktrees.count("worktree "), 1)
 
 
 BASELINE_START = (

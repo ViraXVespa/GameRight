@@ -8,7 +8,9 @@ two halves: the declarations are read from the tree's own
 committed files (and a broken one refuses in plain words),
 and the generation carries the form the declarations name.
 """
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -23,22 +25,19 @@ from gameright.core.ciform import (
     guard_name,
 )
 from gameright.core.cisetup import (
-    AUTORENDER_WORKFLOW_REL,
     WORKFLOW_REL,
-    auto_render_run,
     build_ci,
     job_surfaces,
     regenerate_workflows,
-    render_autorender_workflow,
     render_workflow,
 )
+from gameright.core.commitrender import verify_generated
 from gameright.core.ciworkflow import (
     SURFACE_TOOLSETS,
     gated_surfaces,
     surface_command,
     unwired_surfaces,
 )
-from test_autorender_run import GitTree
 from test_cisetup import ALL_SURFACES, FULL_TREE_FILES, job_names, make_tree, run_values
 
 COUPLING_TOML = (
@@ -454,7 +453,11 @@ class BuildFormTests(unittest.TestCase):
         self.assertEqual(found.fields["form"], "coupled")
         self.assertEqual(found.fields["gated"], "roadmap,code-map,file-cap")
         self.assertEqual(
-            written, render_workflow(ALL_SURFACES, __version__, FORM, GUARDS)
+            written,
+            render_workflow(
+                ALL_SURFACES + ["workflows"], __version__, FORM, GUARDS,
+                verify=True,
+            ),
         )
         report = "\n".join(found.lines)
         self.assertIn("coupled form:", report)
@@ -489,9 +492,7 @@ class BuildFormTests(unittest.TestCase):
         # render clean — a regeneration of the tree that
         # declares "." first stands byte-for-byte.
         with make_tree(ROOT_FIRST_FILES) as root:
-            self.assertEqual(
-                build_ci(Path(root), auto_render=True).status, "PASS"
-            )
+            self.assertEqual(build_ci(Path(root)).status, "PASS")
             found = regenerate_workflows(Path(root))
             written = (Path(root) / WORKFLOW_REL).read_text(
                 encoding="utf-8"
@@ -504,26 +505,21 @@ class BuildFormTests(unittest.TestCase):
 
     def test_regeneration_keeps_the_form(self):
         with make_tree(COUPLED_FILES) as root:
-            self.assertEqual(
-                build_ci(Path(root), auto_render=True).status, "PASS"
-            )
+            self.assertEqual(build_ci(Path(root)).status, "PASS")
             found = regenerate_workflows(Path(root))
             written = (Path(root) / WORKFLOW_REL).read_text(encoding="utf-8")
-            auto = (Path(root) / AUTORENDER_WORKFLOW_REL).read_text(
-                encoding="utf-8"
-            )
         self.assertEqual(found.status, "PASS")
         self.assertEqual(found.fields["changed"], 0)
         self.assertEqual(found.fields["form"], "coupled")
         self.assertEqual(
             written,
             render_workflow(
-                ALL_SURFACES + ["workflows"], __version__, FORM, GUARDS
+                ALL_SURFACES + ["workflows"], __version__, FORM, GUARDS,
+                verify=True,
             ),
         )
-        self.assertEqual(auto, render_autorender_workflow(__version__, FORM))
-        self.assertIn("Install gameright (coupled tree)", auto)
-        self.assertNotIn("pip install gameright", auto)
+        self.assertIn("Install gameright (coupled tree)", written)
+        self.assertNotIn("pip install gameright", written)
 
 
 ALL_TOOLSETS = frozenset(
@@ -547,6 +543,52 @@ def form_with(packages) -> CoupledForm:
 # DepthDriver's consumption shape (DD #2199): the six generic
 # toolsets, gameright-godot not among them — the declaration
 # whose generated script-cap job stood red from its first run.
+def _git(cwd, *args):
+    proc = subprocess.run(
+        ["git", "-C", str(cwd), *args], capture_output=True, text=True
+    )
+    if proc.returncode != 0:
+        raise AssertionError(f"git {' '.join(args)} failed: {proc.stderr}")
+    return proc.stdout.strip()
+
+
+class GitTree:
+    """A fixture repo on branch main, pushed to a bare remote.
+
+    Moved here from the retired auto-render run's tests
+    (issue #1308): the verify read's coupled-skip test is
+    the rig's surviving consumer — the read judges a
+    committed tree, so its fixtures are committed trees.
+    """
+
+    def __init__(self, files):
+        self._tmp = tempfile.TemporaryDirectory()
+        base = Path(self._tmp.name)
+        self.work = base / "work"
+        self.remote = base / "remote.git"
+        self.work.mkdir()
+        _git(self.work, "init", "-b", "main")
+        for rel, text in files.items():
+            path = self.work / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        _git(self.work, "add", "-A")
+        _git(
+            self.work,
+            "-c", "user.name=Fixture", "-c", "user.email=fixture@localhost",
+            "commit", "-m", "Start",
+        )
+        _git(base, "init", "--bare", "-b", "main", str(self.remote))
+        _git(self.work, "remote", "add", "origin", str(self.remote))
+        _git(self.work, "push", "origin", "main")
+
+    def close(self):
+        self._tmp.cleanup()
+
+    def remote_count(self):
+        return int(_git(self.remote, "rev-list", "--count", "main"))
+
+
 DD_COUPLING_TOML = (
     "[[partner]]\n"
     'name = "gameright"\n'
@@ -613,8 +655,12 @@ class ToolsetEarningTests(unittest.TestCase):
         self.assertNotIn("script-cap", job_names(written))
         self.assertIn("# No script-cap job, deliberately (issue #826)", written)
         self.assertIn("gameright-godot", written)
+        # The jobs field counts the per-surface jobs; the
+        # workflow carries one more — the generated-surfaces
+        # job (issue #1307), which no surface owns.
+        self.assertIn("generated", job_names(written))
         self.assertEqual(
-            found.fields["jobs"], len(job_names(written))
+            found.fields["jobs"], len(job_names(written)) - 1
         )
         report = "\n".join(found.lines)
         self.assertIn("script-cap: the tree carries the surface", report)
@@ -697,11 +743,13 @@ class ToolsetEarningTests(unittest.TestCase):
             "\n".join(checked.lines),
         )
 
-    def test_the_auto_render_skips_an_unconsumed_render(self):
-        # A coupled tree carrying a roadmap but consuming no
-        # gameright-doc: the render's command is not in the
-        # coupled install, so the run skips it with a word —
-        # PASS, no commit, the committed copy untouched.
+    def test_the_verify_read_skips_an_unconsumed_render(self):
+        # Issue #826, carried to the verify read (issue
+        # #1307): a coupled tree carrying a roadmap but
+        # consuming no gameright-doc — the render's command
+        # is not in the coupled install, so the read names
+        # the surface not verified instead of failing it,
+        # and the judged tree stands exactly as committed.
         files = {
             "design/roadmap.yaml": (
                 "milestones:\n"
@@ -724,7 +772,7 @@ class ToolsetEarningTests(unittest.TestCase):
         }
         tree = GitTree(files)
         try:
-            found = auto_render_run(tree.work)
+            found = verify_generated(tree.work)
             roadmap_rendered = (tree.work / "ROADMAP.md").exists()
             commits = tree.remote_count()
         finally:
@@ -733,7 +781,7 @@ class ToolsetEarningTests(unittest.TestCase):
         self.assertEqual(found.status, "PASS")
         self.assertEqual(commits, 1)
         report = "\n".join(found.lines)
-        self.assertIn("The roadmap render did not run", report)
+        self.assertIn("not verified: the roadmap surface", report)
         self.assertIn("gameright-doc", report)
 
 

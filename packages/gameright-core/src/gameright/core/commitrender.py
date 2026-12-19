@@ -44,8 +44,8 @@ Two parts, one command (``gameright setup hooks``):
   not re-rendered here either. Each triggered surface
   renders twice and must settle — the double-render
   idempotence law the landing checks stand on — through the
-  same render dispatch the auto-render and the merge
-  resolver run; no second render implementation stands in
+  same render dispatch the merge resolver and the verify
+  read run; no second render implementation stands in
   this module. What the renders change is staged, so the
   regenerated files ride the commit being made. A commit
   touching no generated input passes on one read.
@@ -91,11 +91,15 @@ What this module never does: it never commits, never
 pushes, and never renders on a schedule or a push — the
 commit in progress is the only trigger. A commit made
 without the hook (never installed, or git's own
-``--no-verify``) lands with its surfaces as they stood; the
-catches for that stand where they stand today (the roadmap
-check in the checks workflow, ``setup ci --check`` for the
-workflows), and the one verify-only read over every surface
-is the plan's next step, not this build's.
+``--no-verify``) lands with its surfaces as they stood;
+the catch for that is the verify-only read over every
+surface (:func:`verify_generated`, ``gameright setup
+verify``, issue #1307): each declared surface rendered
+twice in a scratch worktree of the committed tree and the
+committed files compared against the settled render, in
+CI's generated-surfaces job and by hand alike. The read
+authors nothing — the judged tree is never written, and
+the scratch worktrees are removed in the act.
 """
 from __future__ import annotations
 
@@ -107,11 +111,14 @@ import tempfile
 from pathlib import Path
 
 from . import __version__, contract, mergeregen
+from .ciform import CoupledForm, detect_ci_form
 from .cisetup import (
     BASELINE_RELS,
     COMMIT_EMAIL,
     COMMIT_NAME,
+    RENDER_COMMANDS,
     render_invocation,
+    render_toolset,
 )
 from .found import Found, _git, _missing_root, _root, git_stand_down
 from .mergeregen import GeneratedSurface, _pattern_matches, surface_generated
@@ -122,6 +129,8 @@ __all__ = [
     "hooks",
     "install_hook",
     "main",
+    "verify",
+    "verify_generated",
 ]
 
 HOOK_FILE = "pre-commit"
@@ -558,8 +567,8 @@ def _baselines_triggered(root: Path, staged: list[str]) -> bool:
 
 def _run_cli(root: Path, argv: list[str], prefix: str) -> tuple[int, str]:
     """One CLI render over the tree: the dispatch the
-    auto-render's runner and the merge resolver share,
-    through the installed registry (``cli.main``)."""
+    merge resolver and the verify read share, through the
+    installed registry (``cli.main``)."""
     from . import cli
 
     buffer = io.StringIO()
@@ -625,10 +634,10 @@ def _render_surface(
     """One surface's render over the tree: (exit code,
     output). The roadmap and baselines surfaces take their
     own forms (the board snapshot; the landing derivation's
-    ref), in the auto-render's own argv; every other surface
+    ref), in their own argv forms; every other surface
     dispatches through the merge resolver's per-surface
-    render, which is the auto-render's dispatch restated for
-    one surface at a time."""
+    render — the standing dispatch, restated for one
+    surface at a time."""
     if key == "roadmap":
         argv = ["doc", "roadmap", "render", "--root", str(root)]
         if board_snapshot is not None:
@@ -914,6 +923,302 @@ def commit_render_run(root: Path) -> Found:
     )
 
 
+def verify_generated(root: Path) -> Found:
+    """The verify-only read over every generated surface
+    (issue #1307): the committed files, checked against
+    their sources, authoring nothing.
+
+    For each surface the merge driver declares — the
+    hook's own set, read through
+    :func:`mergeregen.surface_generated` — the read stands
+    a scratch worktree of the committed tree (HEAD), one
+    per surface so each surface is judged against the
+    judged tree alone and never against another surface's
+    fresh render, renders the surface twice through the
+    hook's own dispatch (the two passes standing on one
+    board snapshot, the #1257 discipline), and compares
+    the committed files against the settled render. The
+    judged tree is never written; each scratch worktree is
+    removed in the act.
+
+    Each surface is judged in its own adjudicated form —
+    the per-surface catches' forms, carried into the one
+    read. A tree-input surface (the registry, the code
+    map, the baselines, the workflows, the showcase)
+    standing behind its render fails the read, naming the
+    surface and its stale paths; a render that does not
+    settle fails likewise, as a render defect; a render
+    that refuses (the baselines derivation's beyond-claim
+    refusal among them) fails with the refusal's own
+    words. The roadmap's render takes the live board, an
+    input outside the tree: standing behind the board
+    this read rendered against is a regeneration note,
+    never a failure — ``doc roadmap check``'s standing
+    discipline — and a roadmap render that cannot
+    complete (the board unreadable) leaves the surface
+    named unverified, the check's degrade in the same
+    form. In a coupled tree, a surface whose render an
+    unconsumed toolset registers is not verified and is
+    named (issue #826, the auto-render's rule carried to
+    the read): the coupled install does not carry its
+    command, so the read would judge the install, not
+    the tree.
+    """
+    if not root.is_dir():
+        return _missing_root(root, "a tree to verify the generated surfaces of")
+    code, out, _err = _git(root, "rev-parse", "--show-toplevel")
+    if code != 0:
+        return Found(
+            lines=[
+                f"{root} is not inside a git working tree, so "
+                "there is no committed state for the read to "
+                "judge. Nothing was verified."
+            ],
+            status="FAIL",
+            fields={"error": "not-a-git-tree"},
+        )
+    top = Path(out.strip())
+    code, _out, _err = _git(top, "rev-parse", "--verify", "--quiet", "HEAD")
+    if code != 0:
+        return Found(
+            lines=[
+                "This tree has no committed state (HEAD does "
+                "not resolve), so there are no committed files "
+                "for the read to judge. Nothing was verified."
+            ],
+            status="FAIL",
+            fields={"error": "no-committed-state"},
+        )
+    declared, problems = surface_generated(top)
+    if problems:
+        lines = [
+            "The tree's generated surfaces could not be read, "
+            "so nothing was verified:"
+        ]
+        lines += [f"  problem: {problem}" for problem in problems]
+        return Found(
+            lines=lines, status="FAIL", fields={"error": "surfaces-unreadable"}
+        )
+    excluded = [key for key in EXCLUDED_SURFACES if key in declared]
+    for key in excluded:
+        del declared[key]
+    if not declared:
+        return Found(
+            lines=[
+                "This tree carries no generated surface with a "
+                "render, so there is nothing to verify."
+            ],
+            status="PASS",
+            fields={"verified": 0, "surfaces": "", "stale": ""},
+        )
+
+    # The coupled form's earning rule stands at the read
+    # too (issue #826): a CLI render dispatches through
+    # the installed registry, so a render whose command an
+    # unconsumed toolset registers cannot run in the
+    # coupled install — it is named not verified, never
+    # failed on as though the tree were broken.
+    form, _form_guards, _form_problems = detect_ci_form(top)
+    skipped: list[str] = []
+    if isinstance(form, CoupledForm):
+        kept: dict[str, GeneratedSurface] = {}
+        for key, surface in declared.items():
+            if (
+                key in RENDER_COMMANDS
+                and render_toolset(key) not in form.packages
+            ):
+                skipped.append(key)
+            else:
+                kept[key] = surface
+        declared = kept
+
+    board_dir = tempfile.TemporaryDirectory(prefix="gameright-verify-board-")
+    board_snapshot = (
+        Path(board_dir.name) / "board-records.json" if "roadmap" in declared else None
+    )
+    report: list[str] = []
+    stale: dict[str, list[str]] = {}
+    try:
+        for key, surface in declared.items():
+            scratch_dir = tempfile.TemporaryDirectory(prefix="gameright-verify-")
+            scratch = Path(scratch_dir.name) / "tree"
+            code, _out, err = _git(
+                top, "worktree", "add", "--detach", str(scratch), "HEAD",
+                timeout=300,
+            )
+            if code != 0:
+                scratch_dir.cleanup()
+                return Found(
+                    lines=[
+                        "git could not stand a scratch worktree "
+                        f"of HEAD, so the {key} surface was not "
+                        f"verified: {err.strip()}",
+                        "Nothing was verified and nothing was written.",
+                    ],
+                    status="FAIL",
+                    fields={"error": "worktree-failed", "surface": key},
+                )
+            try:
+                standing = mergeregen._surface_digests(scratch, surface)
+                digests: list[dict[str, str]] = []
+                failed_output: str | None = None
+                for board_pass in (1, 2):
+                    code, output = _render_surface(
+                        scratch,
+                        key,
+                        board_snapshot=board_snapshot,
+                        board_pass=board_pass,
+                        claims_ref=None,
+                    )
+                    if code != 0:
+                        failed_output = output
+                        break
+                    digests.append(mergeregen._surface_digests(scratch, surface))
+            finally:
+                _git(top, "worktree", "remove", "--force", str(scratch), timeout=300)
+                scratch_dir.cleanup()
+            if failed_output is not None:
+                tail = [
+                    line for line in failed_output.splitlines() if line.strip()
+                ]
+                if key == "roadmap":
+                    report.append(
+                        "unverified: the roadmap render did not "
+                        "complete, so its committed copy stands "
+                        "unjudged by this read. Its output ended:"
+                    )
+                    report += [f"  {line}" for line in tail[-5:]]
+                    continue
+                lines = [
+                    f"`{_invocation(key, None)}` did not succeed, "
+                    f"so the {key} surface cannot be verified. "
+                    "Its output ended:"
+                ]
+                lines += [f"  {line}" for line in tail[-5:]]
+                lines.append(
+                    "Nothing was written to the judged tree; "
+                    "the scratch worktree was removed."
+                )
+                return Found(
+                    lines=lines,
+                    status="FAIL",
+                    fields={
+                        "error": "render-failed",
+                        "surface": key,
+                        "surfaces": ",".join(declared),
+                    },
+                )
+            if digests[0] != digests[1]:
+                unsettled = sorted(
+                    path
+                    for path in set(digests[0]) | set(digests[1])
+                    if digests[0].get(path) != digests[1].get(path)
+                )
+                lines = [
+                    f"The {key} surface's regeneration did not "
+                    "settle: a second render pass over the tree "
+                    "the first produced changed its files again:"
+                ]
+                lines += [f"  unsettled: {path}" for path in unsettled]
+                lines.append(
+                    "A render that moves its own output is a "
+                    "defect in the render or its source — fix "
+                    "it, then verify again. Nothing was written "
+                    "to the judged tree."
+                )
+                return Found(
+                    lines=lines,
+                    status="FAIL",
+                    fields={
+                        "error": "render-not-idempotent",
+                        "surface": key,
+                        "files": ",".join(unsettled),
+                        "surfaces": ",".join(declared),
+                    },
+                )
+            moved = sorted(
+                path
+                for path in set(standing) | set(digests[0])
+                if standing.get(path) != digests[0].get(path)
+            )
+            if not moved:
+                report.append(
+                    f"fresh: the {key} surface — every committed "
+                    "file matches its settled render."
+                )
+            elif key == "roadmap":
+                report.append(
+                    "note: the roadmap's committed render stands "
+                    "behind the board this read rendered against "
+                    "— a regeneration note, not a failure (the "
+                    "roadmap check's standing discipline): the "
+                    "next roadmap render refreshes it:"
+                )
+                report += [f"  behind: {path}" for path in moved]
+            else:
+                stale[key] = moved
+    finally:
+        board_dir.cleanup()
+
+    lines = list(report)
+    for key in skipped:
+        lines.append(
+            f"not verified: the {key} surface — the tree's "
+            f"coupling declaration does not consume "
+            f"{render_toolset(key)}, the toolset that registers "
+            f"`{render_invocation(key)}`, so the coupled install "
+            "does not carry the command (issue #826). Its "
+            "committed copy stands as it was."
+        )
+    for key in excluded:
+        lines.append(
+            f"The {key} surface stands outside the verified "
+            "set (its retirement is graded on issue #1231) and "
+            "was not rendered."
+        )
+    verified = [key for key in declared if key not in stale]
+    if stale:
+        for key, paths in stale.items():
+            lines.append(
+                f"stale: the {key} surface — its committed "
+                "files stand behind their render:"
+            )
+            lines += [f"  stale: {path}" for path in paths]
+        lines.append(
+            "CI authors nothing: regenerate at commit time "
+            "(the pre-commit hook, `gameright setup hooks`) or "
+            "run each surface's render and commit the result, "
+            "then verify again. Nothing was written to the "
+            "judged tree."
+        )
+        return Found(
+            lines=lines,
+            status="FAIL",
+            fields={
+                "error": "surfaces-stale",
+                "surfaces": ",".join(verified),
+                "stale": ",".join(stale),
+                "files": ",".join(
+                    path for paths in stale.values() for path in paths
+                ),
+            },
+        )
+    lines.append(
+        "Every declared generated surface's committed files "
+        "match their settled render. Nothing was written to "
+        "the judged tree; the scratch worktrees were removed."
+    )
+    return Found(
+        lines=lines,
+        status="PASS",
+        fields={
+            "verified": len(verified),
+            "surfaces": ",".join(verified),
+            "stale": "",
+        },
+    )
+
+
 def hooks(ctx) -> tuple[str, dict]:
     """Handler for ``gameright setup hooks``."""
     root = _root(ctx)
@@ -945,6 +1250,23 @@ def hooks(ctx) -> tuple[str, dict]:
         found = install_hook(root, check=True)
     else:
         found = install_hook(root)
+    ctx.out.extend(found.lines)
+    return found.status, dict(found.fields)
+
+
+def verify(ctx) -> tuple[str, dict]:
+    """Handler for ``gameright setup verify``."""
+    root = _root(ctx)
+    down = git_stand_down(
+        root,
+        "The generated-surface verification",
+        "the verify-only read over the committed tree — "
+        "there is no committed state for it to judge",
+    )
+    if down is not None:
+        ctx.out.extend(down.lines)
+        return down.status, dict(down.fields)
+    found = verify_generated(root)
     ctx.out.extend(found.lines)
     return found.status, dict(found.fields)
 

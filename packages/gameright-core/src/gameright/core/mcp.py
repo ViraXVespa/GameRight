@@ -279,6 +279,10 @@ ACCESS: dict[str, object] = {
     "setup merge-driver": lambda a: not _flag(a, "list"),
     "setup proof": lambda a: _flag(a, "record") or _flag(a, "run"),
     "setup starter": lambda a: not _flag(a, "classify"),
+    # `verify` is the verify-only read over the generated
+    # surfaces: it renders in scratch worktrees it removes and
+    # writes nothing to the judged tree.
+    "setup verify": "read",
     # status — the packet run reads GitHub and local roadmaps, but
     # writes the packet file and moves the requester's watermarks;
     # a --dry-run run writes nothing. The report run generates a

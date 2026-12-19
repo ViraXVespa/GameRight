@@ -13,9 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from gameright.core.cisetup import (
-    AUTORENDER_WORKFLOW_REL,
     WORKFLOW_REL,
-    render_autorender_workflow,
     render_workflow,
 )
 from test_cisetup import ALL_SURFACES
@@ -36,7 +34,6 @@ class InstallStepTests(unittest.TestCase):
     def workflows(self) -> dict[str, str]:
         return {
             WORKFLOW_REL: render_workflow(ALL_SURFACES, "9.9.9"),
-            AUTORENDER_WORKFLOW_REL: render_autorender_workflow("9.9.9"),
         }
 
     def test_no_generated_workflow_pins_the_install(self):
