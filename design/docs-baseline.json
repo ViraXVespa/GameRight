@@ -154,9 +154,9 @@
         "issue": "#1291"
       },
       {
-        "from": 16441,
-        "to": 16442,
-        "reason": "the #1213 landing closed its roadmap items; the roadmap re-render on the composed tree grows README.md's rendered block by one byte (102 -> 104 of 134 done) \u2014 the growth is the landing's own, recorded at its landing cure",
+        "from": 16381,
+        "to": 16382,
+        "reason": "the #1213 landing closed its roadmap items; the roadmap re-render on the composed tree grows README.md's rendered block by one byte (102 -> 104 of 134 done at the landing, 105 with #1231's closing) \u2014 the growth is the landing's own, recorded at its landing cure",
         "issue": "#1213"
       }
     ]
@@ -308,12 +308,6 @@
         "to": 44990,
         "reason": "The roadmap re-cut (issue #1277) adds the current programme's lines: ROADMAP.md and the doors component grow by the programme's own items",
         "issue": "#1277"
-      },
-      {
-        "from": 44869,
-        "to": 44934,
-        "reason": "the cure carries main's standing ROADMAP.md rather than the re-rendered one: the re-render is 65 bytes smaller, and a shrink banks at landing, not in a change (the board's own docs-size rule) \u2014 so the file stands 65 bytes over this branch's interim render banking, exactly at main's recorded size; the re-render banks when the auto-render next runs on main",
-        "issue": "#1213"
       }
     ]
   },
@@ -1634,9 +1628,9 @@
         "issue": "#1277"
       },
       {
-        "from": 71697,
+        "from": 71761,
         "to": 71762,
-        "reason": "the cure carries main's standing ROADMAP.md rather than the re-rendered one: the re-render is 65 bytes smaller, and a shrink banks at landing, not in a change (the board's own docs-size rule) \u2014 so the file stands 65 bytes over this branch's interim render banking, exactly at main's recorded size; the re-render banks when the auto-render next runs on main",
+        "reason": "the #1213 landing closed its roadmap items; the roadmap re-render on the composed tree grows README.md's rendered block by one byte (102 -> 104 of 134 done at the landing, 105 with #1231's closing) \u2014 the growth is the landing's own, recorded at its landing cure",
         "issue": "#1213"
       }
     ]
