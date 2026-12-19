@@ -79,7 +79,7 @@
   },
  {
     "path": "README.md",
-    "bytes": 16786,
+    "bytes": 16970,
     "raises": [
       {
         "from": 13434,
@@ -170,6 +170,12 @@
         "to": 16786,
         "reason": "README gains the gameright-signal toolsets row (GR #1317), restoring the row the #1022 landing recorded and a later re-cut lost; the assembly paragraph stands on the wiki Home \u2014 the README's boot budget (17,000, 618 of headroom) does not carry its 820 bytes alongside the row, and the budget is not raised to fit copy",
         "issue": "#1317"
+      },
+      {
+        "from": 16786,
+        "to": 16970,
+        "reason": "README's lead carries the interim discipline lead (GR #1363): the opening paragraph states the discipline the shipped tools share \u2014 the growth is the sentence the Author ordered onto the front door",
+        "issue": "#1363"
       }
     ]
   },
@@ -1637,7 +1643,7 @@
   },
  {
     "component": "doors",
-    "bytes": 72214,
+    "bytes": 72398,
     "raises": [
       {
         "from": null,
@@ -1680,6 +1686,12 @@
         "to": 72214,
         "reason": "the roadmap's assignment item carries the standing-order record's citation, growing ROADMAP.md and the doors component by the clause",
         "issue": "#1187"
+      },
+      {
+        "from": 72214,
+        "to": 72398,
+        "reason": "README's lead carries the interim discipline lead (GR #1363): the opening paragraph states the discipline the shipped tools share \u2014 the growth is the sentence the Author ordered onto the front door",
+        "issue": "#1363"
       }
     ]
   },
