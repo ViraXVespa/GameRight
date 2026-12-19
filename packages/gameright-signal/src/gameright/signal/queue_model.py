@@ -164,7 +164,7 @@ class StagedEntry:
     @property
     def route(self) -> str | None:
         """The entry's declared route (the queue record's field,
-        read from the raw entry — the feeder's own denomination)."""
+        read from the raw entry — the feeder's own declared field)."""
         return self.raw.get("route")
 
     @property

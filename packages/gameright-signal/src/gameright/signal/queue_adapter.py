@@ -93,7 +93,7 @@ to the build:
   (``chain_routes`` on the snapshot — explicit data, the
   classifier law's form) and which stands not running in
   either lane past its declaration's window (``window_minutes``,
-  the queue-side declaration's own denomination; 10 minutes
+  the queue-side declaration's own stated value; 10 minutes
   on the DepthDriver evidence) fires ``gpu.chain_stalled``
   once per entry episode, keyed on the entry and its staged
   stamp. The clock is the entry's ``staged_at``; the event's
