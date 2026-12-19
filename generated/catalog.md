@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.6 · registry: 189 commands · sha256: da7aa96f09a7974998e76a9b09c13e56c93deeb122784656e19639682b055155
+Producer: gameright 0.3.7 · registry: 189 commands · sha256: aae3a0d89112cadc8da1a265e04ca87f52002acc0e9b9290b756ece5ba5e4cab
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -370,7 +370,7 @@ Arguments:
 
 ### `gameright prove prove`
 
-Diff-driven verification: pick the checks a change set needs, run them, one verdict. Selection, the docs-size limit and the failure classes (drift / claim / stale) come from the tree's design/prove_rules.yaml when it carries one; without one, the built-in default ruleset selects as it always has. The tree's prove cases — declared in design/prove_cases.yaml and derived from the shot flows on disk — whose routes fire over the change set run after the checks, judged by their judge kinds and recorded in the verdict ledger (design/prove-ledger.jsonl), a failed case's failure classes joining the run's failed_classes; --case runs one named case alone.
+Diff-driven verification: pick the checks a change set needs, run them, one verdict. Selection, the docs-size limit and the failure classes (drift / claim / stale) come from the tree's design/prove_rules.yaml when it carries one; without one, the built-in default ruleset selects as it always has. The tree's prove cases — declared in design/prove_cases.yaml and derived from the shot flows on disk — whose routes fire over the change set run after the checks, judged by their judge kinds and recorded in the verdict ledger (design/prove-ledger.jsonl), a failed case's failure classes joining the run's failed_classes; --case runs one named case alone; --job runs the work standing at one address instead of the change set's selection.
 
 Arguments:
 
@@ -381,6 +381,7 @@ Arguments:
 - `--baseline-base` (option, str) — Judge each selected baseline check's (docs-size / file-cap / script-cap) standing baseline against its version at this git ref, overriding any per-check baseline-base the tree's prove ruleset declares (issue #828).
 - `--change-base` (option, str) — Judge each selected baseline check (docs-size / file-cap / script-cap) as a change against the baseline at this git ref (issue #873), overriding any per-check change-base the tree's prove ruleset declares: the working baseline files are read only as claims, new and grown debt against the ref's baselines fails, and stale is reported, never taxed, because it banks at landing.
 - `--case` (option, str) — Run only this one prove case by name — declared in design/prove_cases.yaml, or derived from the shot flows on disk (shot-<flow>) — whatever the change set selects: one case, one verdict, recorded in the ledger.
+- `--job` (option, str) — Run the prove work standing at this address (issue #1227): a door.job from the tree's design/routes.yaml — the checks and cases whose verdicts carry the address — or a bare door for every address under it. No change set is read; an address the routes do not carry is refused, and gd-load still needs --gates. Names a different run than --case; the two together are refused.
 
 ### `gameright prove script-cap`
 
@@ -2186,13 +2187,14 @@ Arguments:
 - `--line` (option, str) — The worker's own viewer line: plain language, at most 15 words, required — refused without one, never trimmed.
 - `--label` (option, str) — The worker's work label, its own words for the work in its hands (started only).
 - `--phase` (option, str) — The worker's GUIP phase, stated by the worker itself: gather | understand | implement | prove (issue #1079).
-- `--door` (option, str) — The worker's door: the dispatch batch the work belongs to, the batch's own name stated by the dispatching desk in plain words (issue #1157).
+- `--door` (option, str) — The worker's door: a door of the carried map (design/routes.yaml) — the door the work's address resolves to — stated as the door's name or as the door.job address the work was dispatched under; the wrapper resolves it against the standing tree's map and carries the door alone (issues #1157, #1229).
 - `--parent` (option, str) — The worker that spawned this one, where the record knows it.
 - `--proof` (option, str) — The finish's proof reference (finished only).
 - `--started-at` (option, float) — The start's epoch moment (finished: the start it closes; default: now).
 - `--finished-at` (option, float) — The finish's epoch moment (finished only; default: now).
 - `--file` (option, str) — The emissions file to append to.
 - `--deployment` (option, str) — Deployment directory (the emissions file is its emissions.jsonl).
+- `--root` (option, str) — The tree whose carried map (design/routes.yaml) the stated door resolves against (default: the nearest tree carrying the map over the working directory).
 
 ### `gameright signal handover`
 
