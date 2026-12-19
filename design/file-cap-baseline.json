@@ -7018,7 +7018,7 @@
       {
         "from": null,
         "to": 19377,
-        "reason": "the roadmap's assignment item carries the standing-order record's citation, growing ROADMAP.md and the doors component by the clause",
+        "reason": "the shadow assigner's module joins the signal package (assigner.py) and the signal component grows by it",
         "issue": "#1187"
       }
     ]
@@ -7199,7 +7199,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/journal.py",
-    "bytes": 12287,
+    "bytes": 18245,
     "raises": [
       {
         "from": null,
@@ -7212,12 +7212,18 @@
         "to": 12287,
         "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
         "issue": "#1091"
+      },
+      {
+        "from": 12287,
+        "to": 18245,
+        "reason": "GR #1346: the health form \u2014 the incremental chain frontier in the three journal stores, the endpoint's health route and serving pump in publish.py, the frontier specimens, and the two standing endpoint tests re-shaped to the health contract the issue settles",
+        "issue": "#1346"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
-    "bytes": 15738,
+    "bytes": 17287,
     "raises": [
       {
         "from": null,
@@ -7230,6 +7236,12 @@
         "to": 15738,
         "reason": "GR #1300: the state view's scale cure stages the facts and walks in session tables and adds the live-scale parity specimen; the three signal files grow by the cure and its proof",
         "issue": "#1300"
+      },
+      {
+        "from": 15738,
+        "to": 17287,
+        "reason": "GR #1346: the health form \u2014 the incremental chain frontier in the three journal stores, the endpoint's health route and serving pump in publish.py, the frontier specimens, and the two standing endpoint tests re-shaped to the health contract the issue settles",
+        "issue": "#1346"
       }
     ]
   },
@@ -7247,7 +7259,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 43327,
+    "bytes": 45707,
     "raises": [
       {
         "from": null,
@@ -7308,6 +7320,12 @@
         "to": 43327,
         "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
         "issue": "#1260"
+      },
+      {
+        "from": 43327,
+        "to": 45707,
+        "reason": "GR #1346: the health form \u2014 the incremental chain frontier in the three journal stores, the endpoint's health route and serving pump in publish.py, the frontier specimens, and the two standing endpoint tests re-shaped to the health contract the issue settles",
+        "issue": "#1346"
       }
     ]
   },
@@ -7618,6 +7636,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/tests/test_health.py",
+    "bytes": 14289,
+    "raises": [
+      {
+        "from": null,
+        "to": 14289,
+        "reason": "GR #1346: the health form \u2014 the incremental chain frontier in the three journal stores, the endpoint's health route and serving pump in publish.py, the frontier specimens, and the two standing endpoint tests re-shaped to the health contract the issue settles",
+        "issue": "#1346"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/tests/test_journal_postgres.py",
     "bytes": 11505,
     "raises": [
@@ -7697,7 +7727,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_setup_publish.py",
-    "bytes": 11568,
+    "bytes": 11929,
     "raises": [
       {
         "from": null,
@@ -7716,6 +7746,12 @@
         "to": 11568,
         "reason": "the endpoint specimen's cure: test_setup_publish.py carries the refusal's receipt in its assertions (GR #1173)",
         "issue": "#1173"
+      },
+      {
+        "from": 11568,
+        "to": 11929,
+        "reason": "GR #1346: the health form \u2014 the incremental chain frontier in the three journal stores, the endpoint's health route and serving pump in publish.py, the frontier specimens, and the two standing endpoint tests re-shaped to the health contract the issue settles",
+        "issue": "#1346"
       }
     ]
   },
@@ -8513,7 +8549,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1079323,
+    "bytes": 1106082,
     "raises": [
       {
         "from": null,
@@ -8715,8 +8751,14 @@
       },
       {
         "from": 1050060,
-        "to": 1079323,
-        "reason": "the roadmap's assignment item carries the standing-order record's citation, growing ROADMAP.md and the doors component by the clause",
+        "to": 1076819,
+        "reason": "GR #1346: the health form \u2014 the incremental chain frontier in the three journal stores, the endpoint's health route and serving pump in publish.py, the frontier specimens, and the two standing endpoint tests re-shaped to the health contract the issue settles",
+        "issue": "#1346"
+      },
+      {
+        "from": 1076819,
+        "to": 1106082,
+        "reason": "the shadow assigner's module joins the signal package (assigner.py) and the signal component grows by it",
         "issue": "#1187"
       }
     ]

@@ -101,7 +101,17 @@ One small HTTP service, standard library only:
   at or before it (the long answer names the first retained
   sample's moment as ``users_from``, so a span the samples do
   not reach reads as what it is).
-- ``GET /health`` — journal count and chain state.
+- ``GET /health`` — the journal's count and the chain's
+  standing, in the health form GR #1346 settled: the count is a
+  live bounded probe of the store (a store that cannot answer
+  it gets a 503, not a slow yes), and the chain's standing is
+  the incremental frontier's — ``chain_ok`` with
+  ``chain_verified_through`` and ``chain_verified_at`` stating
+  how far the audit has re-verified and when, in numbers. The
+  answer's cost is bounded by construction, so it lands inside
+  the consumers' probe deadlines at any journal size; the
+  whole-journal walk remains ``verify``'s, one explicit call
+  away, never on this path.
 
 The endpoint is transport-agnostic: the house deployment reaches it
 through a Tailscale Funnel (the route the plan names sufficient);
@@ -888,12 +898,49 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 })
                 return
             if self.path == "/health":
-                verdict = journal.verify()
-                self._send(200, {"events": journal.count(), "chain_ok": verdict.ok})
+                try:
+                    health = journal.health()
+                except Exception as exc:
+                    # The store does not answer its bounded probe:
+                    # say so, as a refusal — a slow yes the
+                    # consumers' deadlines turn into a no anyway
+                    # is the worse lie (GR #1346).
+                    self._send(503, {
+                        "error": f"the journal does not answer: {exc}",
+                        "chain_ok": False,
+                    })
+                    return
+                self._send(200, {
+                    "events": health.events,
+                    "chain_ok": health.chain_ok,
+                    "chain_verified_through": health.chain_verified_through,
+                    "chain_verified_at": health.chain_verified_at,
+                    "chain_first_bad_seq": health.chain_first_bad_seq,
+                })
                 return
             self._send(404, {"error": "no such route"})
 
     return Handler
+
+
+def _verification_pump(journal, stop: threading.Event) -> None:
+    """Keep the chain frontier at the journal's head (GR #1346):
+    the audit catches up here, in bounded chunks, never on a
+    health answer's path. A full chunk means more may stand
+    behind it — press on; a short one means the frontier stands
+    at the head — rest until new rows land. A store that raises
+    is rested on, not spun against: the health path's own probe
+    is where its state is reported."""
+    from .journal import PUMP_ADVANCE_CHUNK
+
+    while not stop.is_set():
+        try:
+            moved = journal.advance_verification(PUMP_ADVANCE_CHUNK)
+        except Exception:
+            moved = 0
+            stop.wait(1.0)
+            continue
+        stop.wait(0.05 if moved >= PUMP_ADVANCE_CHUNK else 0.5)
 
 
 def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, port: int,
@@ -901,9 +948,16 @@ def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, p
     journal = open_journal(journal_path)
     tokens = TokenStore(tokens_path)
     server = ThreadingHTTPServer((host, port), make_handler(journal, tokens, webhook_secret, config))
+    stop = threading.Event()
+    pump = threading.Thread(
+        target=_verification_pump, args=(journal, stop),
+        daemon=True, name="signal-chain-verifier",
+    )
+    pump.start()
     try:
         server.serve_forever()
     finally:
+        stop.set()
         journal.close()
 
 

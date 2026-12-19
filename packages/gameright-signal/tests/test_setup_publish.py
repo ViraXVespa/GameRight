@@ -105,7 +105,14 @@ class SetupPublishTests(unittest.TestCase):
             with urllib.request.urlopen(base + "/health", timeout=10) as response:
                 assert response.headers.get("Access-Control-Allow-Origin") == "*"
                 health = json.loads(response.read().decode("utf-8"))
-            assert health == {"events": 2, "chain_ok": True}
+            # The health form (GR #1346): the count, the chain's
+            # standing, and the frontier's position stated in
+            # numbers.
+            verified_at = health.pop("chain_verified_at")
+            assert verified_at > 0
+            assert health == {"events": 2, "chain_ok": True,
+                              "chain_verified_through": 2,
+                              "chain_first_bad_seq": None}
             preflight = urllib.request.Request(base + "/tail", method="OPTIONS",
                                                headers={"Origin": "https://example.github.io",
                                                         "Access-Control-Request-Method": "GET"})

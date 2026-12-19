@@ -98,8 +98,12 @@ gameright signal serve --deployment <deployment-dir>
 It runs in the foreground (background it with your service
 manager or shell job control, and stop it by ending the process).
 Host and port come from `deployment.json`. Check it is up:
-`GET /health` → `{"events": N, "chain_ok": true}` (no token
-needed).
+`GET /health` → `{"events": N, "chain_ok": true,
+"chain_verified_through": N, "chain_verified_at": <epoch>,
+"chain_first_bad_seq": null}` (no token needed). The chain's
+standing is the incremental frontier's (GR #1346): the answer
+states how far the audit has re-verified, and a store that
+cannot answer its count answers 503 instead.
 
 **3. Publish movement.** From the CLI, which builds the full
 envelope for you:
