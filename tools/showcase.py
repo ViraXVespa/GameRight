@@ -5298,7 +5298,24 @@ function showTravelers(events, byId, folded) {
   layer.style.width = treeBoxW + "px";
   layer.style.height = treeBoxH + "px";
   wrap.appendChild(layer);
-  for (const e of fresh.slice(-6)) {
+  // The last six movements travel; a principal event is
+  // not a movement in that traffic and never competes
+  // with it for the slice (#1401): in the state life a
+  // patch batches everything the journal did while the
+  // patch was being computed, and a direction or a
+  // facepalm landing mid-batch fell off the slice
+  // unseen — the Author's word dropped by the crowd it
+  // arrived in. Every fresh principal event travels,
+  // under the mode gate below; the cap binds the
+  // ordinary movements alone.
+  const isPrincipal = e =>
+    normType(e.type) === "principal directed" ||
+    normType(e.type) === "principal facepalm";
+  const capped = new Set(
+    fresh.filter(e => !isPrincipal(e)).slice(-6));
+  const travelling = fresh.filter(
+    e => isPrincipal(e) || capped.has(e));
+  for (const e of travelling) {
     // A direction event (#1082) travels only under
     // livestream mode, live — the same gate the moves
     // carry it under. With the mode off, or for a moment
