@@ -1,0 +1,116 @@
+packet: course-correction-plan-review-packet
+subject: "The course-correction plan of 2026-12-18 and its reassessment of 2026-12-19 — the whole record, for an outside review"
+assembled: "2026-12-19"
+assembled_by: "the main desk (Muse), on the Author's commission"
+commission:
+  date: "2026-12-19 06:48 CST"
+  words: >-
+    When all of the audits and everything are settled, can you put all of
+    the info about this plan (what happened, your deliberations, all of
+    the context and data) into a single new folder in the GameRight repo
+    in an LLM-friendly, machine readable format? I wanna have Grok Bot
+    look over this entire debacle to see if anything else is fallimg
+    through the gaps.
+  priority:
+    date: "2026-12-19 07:29 CST"
+    words: >-
+      Did we ever get that plan stuff pushed to somewhere Grok Bot can
+      review it? I should have mentioned making that happen should be a
+      special high priority thing.
+reader: "Grok Bot — an outside reader asked to look over the entire debacle for anything else falling through the gaps"
+reading_order: "00-timeline.md first (the spine), then the records in numeric order; each record stands whole and can also be read alone"
+conventions:
+  - "Every Markdown file carries front matter: id, date, kind, sources."
+  - "Record bodies stand verbatim from their house sources, including the Author's words with their transmission marks (typos preserved and noted in place, never cleaned up)."
+  - "The Author's deliberations stand as her verbatim rulings with timestamps (chiefly in 00-timeline.md and inside the plan document's ruling records); the house's deliberations stand as the weighing records themselves, not summaries of them."
+  - "Local workspace paths inside the records (~/workspace/...) stand as provenance references to the house's working tree; they name where a record lives, nothing more."
+files:
+  - file: 00-timeline.md
+    id: timeline
+    date: "2026-12-19"
+    kind: timeline
+    role: "What happened, in order: the frame failure and her hypothesis, the census, the two round robins, the reformulation and its timing defect, the two sits, the naming and batch corrections, the rate-limit window, the adoption, the audits, both scoped passes, and the escalation verdicts — each event with its timestamp and its record's pointer. Written for this packet."
+    source: "written for this packet from the house's records"
+  - file: 01-plan-document.md
+    id: plan-document
+    date: "2026-12-18"
+    kind: plan-document
+    role: "The operative plan document, whole: the 2026-12-18 derivation, both round robins, the census and carry sections, the reformulation (79 steps), the runs check's corrections, the adoption, and both scoped passes' integrations (82 steps). Integrations run through 2026-12-19."
+    source: "house coordination record: coordination/course-correction-plan-2026-12-18.md"
+  - file: 02-demo-census.md
+    id: demo-census
+    date: "2026-12-19"
+    kind: census
+    role: "The census of the frozen demo's system: 76 elements graded carried / deliberately not carried / missed, in four layers. The instrument that proved the plan's frame premise false."
+    source: "GameRight desk record: gameright-chat/demo-census-2026-12-19.md"
+  - file: 03-simulated-runs.md
+    id: simulated-runs
+    date: "2026-12-19"
+    kind: played-runs-record
+    role: "The simulated runs, played in the demo repo on the Author's commission (GR #1358): what playing taught that documents alone had not, including the three disagreements with the documents, unsmoothed. The record the reformulation should have waited for."
+    source: "GameRight desk record: gameright-chat/demo-runs-2026-12-19.md; GitHub issue GR #1358"
+  - file: 04-improvisation-test-gr1347.md
+    id: improvisation-test-gr1347
+    date: "2026-12-19"
+    kind: issue-record
+    role: "GR #1347 whole: the improvised slice substitute (dispatch prose, hand-kept continuity, flow gather) tested function by function against what the demo's card did; five useful parts named for the carry; the #550 supersession claim tested and failed. Issue body, then every comment in order; the test record is comment 7866174102."
+    source: "GitHub issue GR #1347 (fetched 2026-12-19)"
+  - file: 05-reformulation.md
+    id: reformulation
+    date: "2026-12-19"
+    kind: reformulation
+    role: "The reformulation working record: the 79-step list, the mapping from the 58 (58 carried, 21 new, 0 retired), the weighing, and the three failed premises. Completed 06:03 CST — one minute before its required input, the simulated-runs record, landed."
+    source: "house coordination record: coordination/plan-reformulation-2026-12-19.md"
+  - file: 06-reformulation-runs-check.md
+    id: reformulation-runs-check
+    date: "2026-12-19"
+    kind: check
+    role: "The reformulated plan checked against the simulated-runs record after the fact: 11 carry-touching steps, 7 stand, 4 move on premise, 0 move on division; step 23's premise corrected (the maintained index at the centre, the delta log underneath, the packet as product)."
+    source: "house coordination record: coordination/reformulation-runs-check-2026-12-19.md"
+  - file: 07-issues-as-task-system-audit.md
+    id: issues-as-task-system-audit
+    date: "2026-12-19"
+    kind: audit
+    role: "The audit of GitHub Issues as the analog of the demo's task system: element-by-element grades against 14 live issue specimens across three boards, three distortions proven, and the fusion read (issues as interface, sub-issues as pieces, task-list items as the finest grain) with its grain boundaries."
+    source: "house coordination record: coordination/issues-as-task-system-audit-2026-12-19.md"
+  - file: 08-scoped-pass-fusion.md
+    id: scoped-pass-fusion
+    date: "2026-12-19"
+    kind: scoped-pass
+    role: "The scoped pass over the adopted plan against the fusion direction: 12 steps in scope, 5 stand, 7 text changes, 3 new steps (80–82), and the escalation test applied on the record — verdict: bounded, a full round robin is not warranted."
+    source: "house coordination record: coordination/plan-scoped-pass-fusion-2026-12-19.md"
+  - file: 09-scoped-pass-qualification.md
+    id: scoped-pass-qualification
+    date: "2026-12-19"
+    kind: scoped-pass
+    role: "The scoped pass against the Author's qualification note (the demo system still in development; routing configurations to accommodate): 15 steps in scope, 6 stand, 9 text changes, 0 new steps, the configuration requirements CR1–CR4, and the escalation test — verdict: bounded."
+    source: "house coordination record: coordination/plan-scoped-pass-qualification-2026-12-19.md"
+  - file: 10-comment-traffic-audit.md
+    id: comment-traffic-audit
+    date: "2026-12-19"
+    kind: audit
+    role: "The comment-traffic audit, commissioned the same morning (1,903 comments in 24 hours; 45% byte-identical duplicates; machinery classes two-thirds of traffic) with its dispositions — the overdocumentation half of the same story: the house compensating in comments for the task form the boards didn't carry."
+    source: "house coordination record: coordination/comment-traffic-audit-2026-12-19.md"
+  - file: 11-gr1334-runs-check.md
+    id: gr1334-runs-check
+    date: "2026-12-19"
+    kind: check
+    role: "GR #1334's build checked against the simulated runs' 16 preserve items: 8 carried as specified, one cured in the build, the rest carried with named narrowings or standing elsewhere by name; the three disagreements each have their side taken."
+    source: "GameRight desk record: gameright-chat/1334-runs-check-2026-12-19.md"
+pending:
+  - item: "GR #1334 landing record"
+    would_be_file: "12-gr1334-landing-record.md"
+    state: pending
+    reason: "The landing record posts with GR #1334's landing; at assembly, PR #1366 stands in its second cure round (the first cure passed its check; the fuller test job surfaced a second red class of the same kind, and the desk owns the scope gap in the record)."
+    pointer: "https://github.com/ViraXVespa/GameRight/pull/1366"
+    disposition: "Added to this folder by a follow-up commit when the landing record posts; this index will be updated in the same commit."
+held:
+  - item: "Internal agent id in GR #1347's claim and release comments"
+    treatment: "Redacted in place in 04-improvisation-test-gr1347.md (replaced with '<redacted: internal agent id>')"
+    reason: "An internal runtime identifier with no review value; internal identifiers do not stand on public surfaces."
+  - item: "The desks' private working records behind the cited sources (desk continuity files, chat transcripts, the house's memory files)"
+    treatment: "Not copied; the packet carries the records the manifest names, whole"
+    reason: "They carry material beyond this plan (other programmes, the Author's private context) that is not the review's subject; every record the packet's argument depends on stands in the folder."
+notes:
+  - "The GameRight repo is public. Before assembly, every source was scanned for credentials, authorization text, private strings, and personal material; none stands in any file in this folder. The one redaction is listed under held."
+  - "Nothing in this packet was softened for the outside read: the failures are the house's, stated in the house's own records and in the timeline at 00-timeline.md."
