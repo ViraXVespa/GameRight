@@ -217,7 +217,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 145750,
+    "bytes": 148113,
     "raises": [
       {
         "from": 36981,
@@ -452,6 +452,12 @@
         "to": 145750,
         "reason": "GR #1185: the autorender push-set split (workflow files held out of the run's push), the named GH013 refusal class, the seat-route denomination, and their specimens",
         "issue": "#1185"
+      },
+      {
+        "from": 145750,
+        "to": 148113,
+        "reason": "GR #1257: the board-snapshot seam in the roadmap render and its specimens",
+        "issue": "#1257"
       }
     ]
   },
@@ -2939,7 +2945,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_autorender_run.py",
-    "bytes": 43746,
+    "bytes": 45201,
     "raises": [
       {
         "from": null,
@@ -3006,6 +3012,12 @@
         "to": 43746,
         "reason": "GR #1185: the autorender push-set split (workflow files held out of the run's push), the named GH013 refusal class, the seat-route denomination, and their specimens",
         "issue": "#1185"
+      },
+      {
+        "from": 43746,
+        "to": 45201,
+        "reason": "GR #1257: the board-snapshot seam in the roadmap render and its specimens",
+        "issue": "#1257"
       }
     ]
   },
@@ -5059,7 +5071,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
-    "bytes": 18084,
+    "bytes": 18987,
     "raises": [
       {
         "from": 14614,
@@ -5102,6 +5114,12 @@
         "to": 18095,
         "reason": "the drift guard's own growth: the new doc drift module and its tests, plus the registry and definitions growth the new command itself carries (issue #842)",
         "issue": "#842"
+      },
+      {
+        "from": 18084,
+        "to": 18987,
+        "reason": "GR #1257: the board-snapshot seam in the roadmap render and its specimens",
+        "issue": "#1257"
       }
     ]
   },
@@ -5127,7 +5145,7 @@
   },
  {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 218441,
+    "bytes": 222656,
     "raises": [
       {
         "from": 177294,
@@ -5182,6 +5200,12 @@
         "to": 218492,
         "reason": "the read-only classification: readonly.py states the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
         "issue": "#1123"
+      },
+      {
+        "from": 218441,
+        "to": 222656,
+        "reason": "GR #1257: the board-snapshot seam in the roadmap render and its specimens",
+        "issue": "#1257"
       }
     ]
   },
@@ -5275,7 +5299,7 @@
   },
  {
     "path": "packages/gameright-doc/tests/test_roadmap.py",
-    "bytes": 132804,
+    "bytes": 135377,
     "raises": [
       {
         "from": 107507,
@@ -5312,6 +5336,12 @@
         "to": 132857,
         "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
         "issue": "#836"
+      },
+      {
+        "from": 132804,
+        "to": 135377,
+        "reason": "GR #1257: the board-snapshot seam in the roadmap render and its specimens",
+        "issue": "#1257"
       }
     ]
   },
@@ -7353,7 +7383,7 @@
   },
  {
     "component": "core",
-    "bytes": 4916190,
+    "bytes": 4920008,
     "raises": [
       {
         "from": null,
@@ -7690,12 +7720,18 @@
         "to": 4916190,
         "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
         "issue": "#1232"
+      },
+      {
+        "from": 4916190,
+        "to": 4920008,
+        "reason": "GR #1257: the board-snapshot seam in the roadmap render and its specimens",
+        "issue": "#1257"
       }
     ]
   },
  {
     "component": "doc",
-    "bytes": 864035,
+    "bytes": 871726,
     "raises": [
       {
         "from": null,
@@ -7726,6 +7762,12 @@
         "to": 864192,
         "reason": "the read-only classification: readonly.py states the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
         "issue": "#1123"
+      },
+      {
+        "from": 864035,
+        "to": 871726,
+        "reason": "GR #1257: the board-snapshot seam in the roadmap render and its specimens",
+        "issue": "#1257"
       }
     ]
   },
