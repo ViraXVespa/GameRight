@@ -7577,7 +7577,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 46519,
+    "bytes": 49396,
     "raises": [
       {
         "from": null,
@@ -7590,12 +7590,18 @@
         "to": 46519,
         "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
         "issue": "#1354"
+      },
+      {
+        "from": 46519,
+        "to": 49396,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 85434,
+    "bytes": 87528,
     "raises": [
       {
         "from": null,
@@ -7614,6 +7620,12 @@
         "to": 85434,
         "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
         "issue": "#1354"
+      },
+      {
+        "from": 85434,
+        "to": 87528,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
       }
     ]
   },
@@ -7883,13 +7895,19 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 14057,
+    "bytes": 19570,
     "raises": [
       {
         "from": null,
         "to": 14057,
         "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
         "issue": "#1354"
+      },
+      {
+        "from": 14057,
+        "to": 19570,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
       }
     ]
   },
@@ -8687,7 +8705,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1158293,
+    "bytes": 1168777,
     "raises": [
       {
         "from": null,
@@ -8922,6 +8940,12 @@
         "to": 1158293,
         "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
         "issue": "#1368"
+      },
+      {
+        "from": 1158293,
+        "to": 1168777,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
       }
     ]
   }
