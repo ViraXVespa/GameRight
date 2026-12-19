@@ -318,6 +318,11 @@
       "package": "gameright-prove",
       "docs": "docs/prove.md"
     },
+    "prove facade-graph": {
+      "produces": "The dependency graph of a tree's Python judged in facade units: every module whose importers are all one front door (or that door's own pieces) is a piece of the door, and the unit — facade plus pieces — receives the verdict (live, string-reached through registry handler strings, test-only, or dead, the check failing only on a dead unit). Each facade unit also carries its shape reads for a honing pass: layered and hollow pieces, code blocks repeated inside the unit, and function families implemented in parallel, their excess lines stated beside the verbatim figure.",
+      "package": "gameright-prove",
+      "docs": "docs/prove.md"
+    },
     "prove format": {
       "produces": "A findings list from gdformat's --check reading over the tree's scripts: each file it would reformat, and each file it cannot parse with the parser's complaint — read-only, nothing is reformatted. gdformat is a declared external program of the godot toolset; without gdtoolkit the check names the declared, not-installed state instead of checking.",
       "package": "gameright-godot",
