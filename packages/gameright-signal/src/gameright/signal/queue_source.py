@@ -85,6 +85,17 @@ def snapshot_from_state(state: dict, now) -> QueueSnapshot:
     for data in state.get("staged", []):
         entry = StagedEntry.from_dict(data)
         snap.staged[entry.id] = entry
+    for data in state.get("pending_cpu", []):
+        job = JobRecord.from_dict(data)
+        snap.pending_cpu[job.id] = job
+        snap.jobs.setdefault(job.id, job)
+    for data in state.get("running_cpu", []):
+        job = JobRecord.from_dict(data)
+        snap.running_cpu[job.id] = job
+        snap.jobs.setdefault(job.id, job)
+    for route, decl in (state.get("chain_routes") or {}).items():
+        if isinstance(decl, dict):
+            snap.chain_routes[str(route)] = dict(decl)
     raw_sections = state.get("sections") or {}
     snap.sections_ok = {name: bool(raw_sections.get(name, True))
                         for name in SECTIONS}
@@ -101,7 +112,7 @@ _LIVE_PS_TEMPLATE = r"""
 $ProgressPreference = 'SilentlyContinue'
 $ErrorActionPreference = 'Stop'
 $q = '__QUEUE_DIR__'
-$sections = @{ pending = $true; running = $true; done = $true; staged = $true }
+$sections = @{ pending = $true; running = $true; done = $true; staged = $true; pending_cpu = $true; running_cpu = $true; chain_routes = $true }
 function Read-Json($path) {
   try { Get-Content -Raw -LiteralPath $path | ConvertFrom-Json }
   catch { $null }
@@ -147,11 +158,33 @@ try {
     if ($regData.entries) { $staged = @($regData.entries) }
   }
 } catch { $sections.staged = $false }
+$pendingCpu = @()
+try { $pendingCpu = @(Job-Files 'pending-cpu' '*.json') }
+catch { $sections.pending_cpu = $false }
+$runningCpu = @()
+try { $runningCpu = @(Job-Files 'running-cpu' '*.json') }
+catch { $sections.running_cpu = $false }
+$chainRoutes = @{}
+try {
+  $cr = Join-Path $q 'feeder\chain-routes.json'
+  if (Test-Path $cr) {
+    $crData = Read-Json $cr
+    if ($null -eq $crData) { throw 'chain-routes record unreadable' }
+    if ($crData.routes) {
+      foreach ($p in $crData.routes.PSObject.Properties) {
+        $chainRoutes[$p.Name] = $p.Value
+      }
+    }
+  }
+} catch { $sections.chain_routes = $false }
 @{
   pending = $pending
   running = $running
   done = $done
   staged = $staged
+  pending_cpu = $pendingCpu
+  running_cpu = $runningCpu
+  chain_routes = $chainRoutes
   sections = $sections
 } | ConvertTo-Json -Depth 8 -Compress
 """
@@ -216,6 +249,8 @@ class LiveQueueSource(QueueSource):
             raise QueueReadError(f"queue read was not JSON: {exc}")
         state = {"pending": [], "running": [], "done": [],
                  "staged": blob.get("staged") or [],
+                 "pending_cpu": [], "running_cpu": [],
+                 "chain_routes": blob.get("chain_routes") or {},
                  "sections": blob.get("sections") or {}}
         for item in blob.get("pending") or []:
             state["pending"].append(item["job"])
@@ -225,6 +260,12 @@ class LiveQueueSource(QueueSource):
             # the start evidence (see queue_adapter's docstring).
             job.setdefault("started_at", item.get("file_created"))
             state["running"].append(job)
+        for item in blob.get("pending_cpu") or []:
+            state["pending_cpu"].append(item["job"])
+        for item in blob.get("running_cpu") or []:
+            job = dict(item["job"])
+            job.setdefault("started_at", item.get("file_created"))
+            state["running_cpu"].append(job)
         for pair in blob.get("done") or []:
             state["done"].append({"job": pair.get("job"),
                                   "result": pair.get("result") or {}})

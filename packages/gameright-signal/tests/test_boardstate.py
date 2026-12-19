@@ -23,8 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from gameright.signal.boardstate import (  # noqa: E402
     FLAG_BLOCKED_UNNAMED, FLAG_GROUPING_NO_DOOR, FLAG_GROUPING_NO_MILESTONE,
     FLAG_GROUPING_UNDECLARED_DOOR, FLAG_SPENT_LINK, FLAG_UNTRIAGED_FILING,
-    BlockerRef, BoardIssue, DoorReading, apply_plan, flag_record, named_bars,
-    read_board, reconcile_board,
+    GROUPING_FLAG_FORMS, BlockerRef, BoardIssue, DoorReading, apply_plan,
+    flag_key, flag_record, named_bars, read_board, reconcile_board,
 )
 from gameright.signal.sources import CommentRecord, FixtureGitHub, IssueRecord  # noqa: E402
 
@@ -242,6 +242,74 @@ class ApplyTests(unittest.TestCase):
         for flag in plan.flags:
             self.assertIn(f"board-state-flag:{flag.form}:{flag.fingerprint}",
                           flag_record(flag))
+
+
+class JournalCarryTests(unittest.TestCase):
+    """The grouping axis's flags are journal-carried (issue
+    #1368): the apply act posts them nowhere — the journal
+    episode is their standing state. The named human
+    exception posts once and stands; a run that journals
+    nothing states so, and the faces carry them as before."""
+
+    def family_board(self):
+        # An umbrella and its member, both bare of milestone,
+        # both carrying a label/link flag beside the grouping
+        # flag — the axes part cleanly on the same faces.
+        return [
+            issue(970, labels=("blocked",), blocked_by=(), parent=()),
+            issue(971, labels=("blocked", "priority:low"),
+                  blocked_by=(), parent=(970,)),
+        ]
+
+    def test_the_grouping_forms_are_the_carried_set(self):
+        self.assertEqual(GROUPING_FLAG_FORMS, {
+            FLAG_GROUPING_NO_MILESTONE, FLAG_GROUPING_NO_DOOR,
+            FLAG_GROUPING_UNDECLARED_DOOR})
+
+    def test_grouping_flags_are_carried_not_posted(self):
+        hand = FixtureHand()
+        plan = reconcile_board(self.family_board(), NOW)
+        lines = apply_plan(plan, hand)
+        # The two blocked-unnamed flags post; neither grouping
+        # flag does — the journal carries those.
+        self.assertEqual(len(hand.comments), 2)
+        self.assertTrue(all("blocked-unnamed" in body
+                            for _r, _n, body in hand.comments))
+        self.assertEqual(
+            sum("carried by the journal" in ln for ln in lines), 2)
+
+    def test_a_run_that_journals_nothing_posts_grouping_flags(self):
+        hand = FixtureHand()
+        plan = reconcile_board(self.family_board(), NOW)
+        apply_plan(plan, hand, journal_forms=frozenset())
+        self.assertEqual(len(hand.comments), 4)
+        self.assertTrue(any("grouping-no-milestone" in body
+                            for _r, _n, body in hand.comments))
+
+    def test_the_human_exception_posts_once_and_stands(self):
+        board = self.family_board()
+        plan = reconcile_board(board, NOW)
+        member_flag = next(f for f in plan.flags
+                           if f.issue.number == 971
+                           and f.form == FLAG_GROUPING_NO_MILESTONE)
+        key = flag_key(member_flag)
+        hand = FixtureHand()
+        lines = apply_plan(plan, hand, face_exceptions=frozenset({key}))
+        posted = [n for _r, n, body in hand.comments
+                  if "grouping-no-milestone" in body]
+        self.assertEqual(posted, [971])
+        self.assertTrue(any("human exception" in ln for ln in lines))
+        # The board as the act leaves it: every posted record
+        # standing on its face. A re-run naming the same
+        # exception posts nothing again — the exception stood
+        # once, and the journal episode carries the rest.
+        by_number = {i.number: i for i in board}
+        for _repo, number, body in hand.comments:
+            by_number[number].comments = by_number[number].comments + (body,)
+        hand2 = FixtureHand()
+        plan2 = reconcile_board(board, NOW + 60)
+        apply_plan(plan2, hand2, face_exceptions=frozenset({key}))
+        self.assertEqual(hand2.comments, [])
 
 
 def door_reading(**kw) -> DoorReading:

@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.8 · registry: 197 commands · sha256: c6de39111d828f04070773f6bdbe6c9a0178ff6052cb26bfc6cf01c5a03717eb
+Producer: gameright 0.3.8 · registry: 197 commands · sha256: 2d3da9d318b9f91afc608e7465e20d653c29cfaef3efdf6c90a006cf5fe9b157
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2155,13 +2155,14 @@ Arguments: none.
 
 ### `gameright signal board-reconcile`
 
-The board-state reconciler (issue #1140): one run over the named repos' boards — the reconcile set (blocked labels whose bars have discharged) and the flag set (judgment cases), reported; under --apply, acted and posted. Under --apply with a journal named, the flags are also emitted into the journal as events and routed (issue #1183).
+The board-state reconciler (issue #1140): one run over the named repos' boards — the reconcile set (blocked labels whose bars have discharged) and the flag set (judgment cases), reported; under --apply, acted and posted. Under --apply with a journal named, the flags are also emitted into the journal as events and routed (issue #1183), and the grouping axis's flags are journal-carried, not posted (issue #1368).
 
 Arguments:
 
 - `--repos` (option, str) — Comma-separated repos, e.g. owner/repo,owner/repo.
 - `--grace-hours` (option, float) — The untriaged-filing grace window in hours (default 24).
-- `--apply` (flag) — Act the plan: remove the discharged blocked labels, record the acts, post the flags — and, with a journal named, emit the flags as journal events. Without it the run only reports.
+- `--apply` (flag) — Act the plan: remove the discharged blocked labels, record the acts, post the flags — and, with a journal named, emit the flags as journal events (the grouping flags journal-carried, not posted). Without it the run only reports.
+- `--face-exception` (option, str) — Comma-separated grouping flags that must reach a human, each in the form owner/repo#number:form — the named exception to the grouping flags' journal carry (issue #1368): each posts once on its face and stands.
 - `--deployment` (option, str) — Deployment directory (for the emission's journal, inbox, and board_desks record).
 - `--journal` (option, str) — Journal path for the emission (without --deployment).
 - `--desks` (option, str) — Board-desks record file (JSON: repo -> the owning desk's name); default: the deployment's board_desks.

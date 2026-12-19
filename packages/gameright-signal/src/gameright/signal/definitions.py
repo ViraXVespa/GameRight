@@ -114,12 +114,13 @@ def register(registry: Registry) -> None:
     ))
     registry.register(_cmd(
         "board-reconcile",
-        "The board-state reconciler (issue #1140): one run over the named repos' boards — the reconcile set (blocked labels whose bars have discharged) and the flag set (judgment cases), reported; under --apply, acted and posted. Under --apply with a journal named, the flags are also emitted into the journal as events and routed (issue #1183).",
+        "The board-state reconciler (issue #1140): one run over the named repos' boards — the reconcile set (blocked labels whose bars have discharged) and the flag set (judgment cases), reported; under --apply, acted and posted. Under --apply with a journal named, the flags are also emitted into the journal as events and routed (issue #1183), and the grouping axis's flags are journal-carried, not posted (issue #1368).",
         "board_reconcile_cmd",
         args=(
             Arg("repos", help="Comma-separated repos, e.g. owner/repo,owner/repo."),
             Arg("grace-hours", type="float", help="The untriaged-filing grace window in hours (default 24)."),
-            Arg("apply", kind="flag", help="Act the plan: remove the discharged blocked labels, record the acts, post the flags — and, with a journal named, emit the flags as journal events. Without it the run only reports."),
+            Arg("apply", kind="flag", help="Act the plan: remove the discharged blocked labels, record the acts, post the flags — and, with a journal named, emit the flags as journal events (the grouping flags journal-carried, not posted). Without it the run only reports."),
+            Arg("face-exception", help="Comma-separated grouping flags that must reach a human, each in the form owner/repo#number:form — the named exception to the grouping flags' journal carry (issue #1368): each posts once on its face and stands."),
             Arg("deployment", help="Deployment directory (for the emission's journal, inbox, and board_desks record)."),
             Arg("journal", help="Journal path for the emission (without --deployment)."),
             Arg("desks", help="Board-desks record file (JSON: repo -> the owning desk's name); default: the deployment's board_desks."),

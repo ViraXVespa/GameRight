@@ -19,6 +19,10 @@ provenance ``observed``:
                                     stand empty (edge-triggered)
     gpu.tenant_verification_only    the tenant runs verification
                                     while productive work waits
+    gpu.chain_stalled               a staged entry on a declared
+                                    chain route stands not running
+                                    past its declaration's window
+                                    (edge-triggered per entry)
 
 Each event's ``source_key`` names the source transition it was
 derived from (a job's staging, its start, its result at a stated
@@ -84,6 +88,29 @@ to the build:
   file's creation time on the host as the start evidence; a
   source that knows better (a fixture, a future runner stamp)
   sets ``started_at`` on the record and that wins.
+* **Chain stall (issue #1326).** A staged entry whose route
+  stands declared in the queue's chain-route record
+  (``chain_routes`` on the snapshot — explicit data, the
+  classifier law's form) and which stands not running in
+  either lane past its declaration's window (``window_minutes``,
+  the queue-side declaration's own stated value; 10 minutes
+  on the DepthDriver evidence) fires ``gpu.chain_stalled``
+  once per entry episode, keyed on the entry and its staged
+  stamp. The clock is the entry's ``staged_at``; the event's
+  time is the crossing (staged plus window). The
+  release-condition carve-out: an entry whose release
+  condition stands unmet on a *live* predecessor — the named
+  entry still staged or dispatched with its job standing or
+  running, the named job standing or running in either lane —
+  is waiting lawfully and fires nothing; a condition whose
+  predecessor is terminal, withdrawn, or nowhere is no
+  shelter. The baseline primes the fired set silently, like
+  every standing condition: state that already stands at the
+  first whole read emits nothing. The event's sub_contact
+  derives from the entry's issue repo through the
+  deployment's declared mapping, as every job event's does —
+  the journal's router carries it to main and the owning
+  desk from there, the family's standing flow.
 * **Clocks.** Event times are epoch seconds, per the envelope.
   The queue's records carry ISO stamps on the host's clock; a
   stamp with no offset is read as the host's zone
@@ -119,6 +146,7 @@ JOB_FAILED = "gpu.job_failed"
 JOB_REPEATING = "gpu.job_repeating"
 TENANT_IDLE = "gpu.tenant_idle"
 TENANT_VERIFICATION_ONLY = "gpu.tenant_verification_only"
+CHAIN_STALLED = "gpu.chain_stalled"
 
 # Which coordinator owns a repo's queue work — the envelope's
 # sub_contact — is the deployment's declared mapping
@@ -169,6 +197,7 @@ class QueueAdapter:
         self._announced_terminal: set[str] = set()  # job id + finished_at
         self._idle = False
         self._verification_only = False
+        self._chain_stalled: set[str] = set()  # entry episode keys
         self.last_error: str | None = None
         self.last_error_at: float | None = None
         self.last_good_at: float | None = None
@@ -235,7 +264,9 @@ class QueueAdapter:
             taken_at=snap.taken_at,
             pending=snap.pending, running=snap.running,
             done=snap.done, staged=snap.staged,
-            jobs=dict(snap.jobs), sections_ok=snap.sections_ok)
+            jobs=dict(snap.jobs), sections_ok=snap.sections_ok,
+            pending_cpu=snap.pending_cpu, running_cpu=snap.running_cpu,
+            chain_routes=snap.chain_routes)
         for name in degraded:
             setattr(merged, name, getattr(prev, name))
             for job_id in getattr(prev, name):
@@ -262,6 +293,11 @@ class QueueAdapter:
             self._announced_terminal.add(job_id + "@" + str(result.finished_at))
         self._idle = self._idle_condition(snap)
         self._verification_only = self._verification_condition(snap) is not None
+        for entry in snap.staged.values():
+            # Standing state emits nothing: a chain entry already
+            # past its window at the baseline is primed silently.
+            if self._chain_stall(snap, entry) is not None:
+                self._chain_stalled.add(self._chain_episode(entry))
 
     # -- derivation -------------------------------------------------
 
@@ -460,6 +496,66 @@ class QueueAdapter:
                 return tenant, job
         return None
 
+    @staticmethod
+    def _chain_episode(entry: StagedEntry) -> str:
+        return f"{entry.id}@{entry.staged_at}"
+
+    def _condition_alive(self, snap, entry: StagedEntry) -> bool:
+        """A chain entry's release condition stands unmet on a
+        LIVE predecessor (the feeder's hold, read in miniature
+        from the snapshot): the named entry still staged, or
+        dispatched with its job standing/running in either lane
+        and no terminal record; the named job standing/running
+        in either lane. Terminal, withdrawn, or nowhere is dead
+        — no shelter."""
+        raw = entry.raw
+        after_entry = raw.get("after_entry")
+        if after_entry is not None:
+            pred = snap.staged.get(after_entry)
+            if pred is None:
+                return False
+            if pred.status == "staged":
+                return True
+            if pred.status != "dispatched":
+                return False
+            job_id = pred.raw.get("dispatched_job_id") or pred.job_id
+            if not job_id or job_id in snap.done:
+                return False
+            return (job_id in snap.pending or job_id in snap.running
+                    or job_id in snap.pending_cpu
+                    or job_id in snap.running_cpu)
+        after_job = raw.get("after_job")
+        if after_job is not None:
+            if after_job in snap.done:
+                return False
+            return (after_job in snap.pending or after_job in snap.running
+                    or after_job in snap.pending_cpu
+                    or after_job in snap.running_cpu)
+        return False
+
+    def _chain_stall(self, snap, entry: StagedEntry):
+        """(declaration, waiting_seconds) when this entry stands
+        stalled under the chain rule, else None: standing
+        (staged, not dispatched), on a route the snapshot's
+        record declares, past the declaration's window, and not
+        sheltered by a live release condition."""
+        if not entry.standing or not entry.route:
+            return None
+        decl = snap.chain_routes.get(entry.route)
+        if decl is None:
+            return None
+        window = decl.get("window_minutes")
+        if not isinstance(window, (int, float)) or isinstance(window, bool) \
+                or window <= 0:
+            return None
+        staged_epoch = epoch_of(entry.staged_at, snap.taken_at)
+        waiting = snap.taken_at - staged_epoch
+        if waiting < window * 60:
+            return None
+        if self._condition_alive(snap, entry):
+            return None
+        return decl, waiting
+
     def _condition_events(self, snap) -> list[Event]:
         events = []
         idle = self._idle_condition(snap)
@@ -494,6 +590,33 @@ class QueueAdapter:
                         f"({_short(tenant.title, 50)}) while "
                         f"productive work waits ({waiting.issue or waiting.id})"))
         self._verification_only = condition is not None
+        for entry in sorted(snap.staged.values(), key=_order_key):
+            stall = self._chain_stall(snap, entry)
+            if stall is None:
+                continue
+            episode = self._chain_episode(entry)
+            if episode in self._chain_stalled:
+                continue
+            self._chain_stalled.add(episode)
+            decl, waiting = stall
+            window = decl.get("window_minutes")
+            crossed = epoch_of(entry.staged_at, snap.taken_at) \
+                + float(window) * 60
+            events.append(self._event(
+                CHAIN_STALLED, snap, entry.as_job(),
+                occurred_at=crossed,
+                source_key=f"gpu-queue:entry:{entry.id}:chain-stalled:"
+                           f"{entry.staged_at}",
+                refs={"route": entry.route,
+                      "window_minutes": window,
+                      "waiting_minutes": round(waiting / 60, 1),
+                      "entry_class": entry.class_effective,
+                      "queue_surface": self._config.staged_surface},
+                summary=f"GPU chain entry stalled: "
+                        f"{_short(entry.title)} has stood staged "
+                        f"{round(waiting / 60)} min on declared route "
+                        f"{entry.route} without running "
+                        f"(window {window} min)"))
         return events
 
     # -- helpers ------------------------------------------------------

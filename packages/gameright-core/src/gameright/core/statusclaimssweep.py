@@ -46,10 +46,14 @@ standing sets in any state, and performs three acts:
 - **collision naming** — an issue the ledger reads
   in collision gets the collision named on the
   issue, both claimants named and the first claim
-  standing (§3), once per formation; when a named
-  collision no longer stands, the naming lifts with
-  a comment of its own. A changed pair is a new
-  formation and is named again.
+  standing (§3), once per formation. When a named
+  collision no longer stands, the naming lifts
+  silently — no comment answers it (issue #1369):
+  the resolution is the ledger's own re-read (the
+  release block, the standing claim), and a comment
+  restating it is the echo the comment-traffic audit
+  cut. A changed pair is a new formation and is
+  named again.
 
 **The event handler** (``claims-event``) is the
 sweep's per-issue pass aimed by one event — the
@@ -202,19 +206,20 @@ def _named_lapses(comments: list[dict]) -> set[str]:
     }
 
 
-def _formations(comments: list[dict]) -> dict[tuple[str, str], bool]:
+def _formations(comments: list[dict]) -> set[tuple[str, str]]:
     """The collision formations named on the issue:
     (standing hold's since, colliding hold's since)
-    -> whether the naming stands lifted. A later
-    naming of the same pair un-lifts it; a lift
-    answers the pair it names."""
-    out: dict[tuple[str, str], bool] = {}
+    per naming. The lift is silent (issue #1369), so
+    no lift state stands to read; `collisionlift`
+    markers from before the cut still read as a
+    naming of their pair — the pair was named, and
+    nothing acts on it either way once it stops
+    standing."""
+    out: set[tuple[str, str]] = set()
     for kind, fields in _sweep_comments(comments):
         pair = (fields.get("first", ""), fields.get("second", ""))
-        if kind == "collision" and all(pair):
-            out[pair] = False
-        elif kind == "collisionlift" and all(pair):
-            out[pair] = True
+        if kind in ("collision", "collisionlift") and all(pair):
+            out.add(pair)
     return out
 
 
@@ -304,22 +309,6 @@ class ClaimsSweep:
             f"holders coordinate here."
         )
 
-    def _collision_lift_text(self, pair: tuple[str, str], entry: dict | None) -> str:
-        live = live_claims(entry)
-        if live:
-            now_holds = (
-                f"{live[0]['agent']} ({scope_words(live[0])}, "
-                f"claimed {live[0]['date']}) holds the issue now."
-            )
-        else:
-            now_holds = "No live claim stands on the issue now."
-        return (
-            f"{marker('collisionlift', first=pair[0], second=pair[1])}\n"
-            f"**Collision lifted (claims sweep).** The two live "
-            f"claims this sweep named on this issue no longer "
-            f"stand together. {now_holds}"
-        )
-
     # -- one issue's pass
 
     def evaluate_issue(self, record: dict, entry: dict | None,
@@ -338,10 +327,14 @@ class ClaimsSweep:
         live = live_claims(entry)
         acts: list[str] = []
 
-        # Collision naming and its lift, read against
-        # the formations the sweep has already named.
+        # Collision naming, read against the formations
+        # the sweep has already named. A named formation
+        # that no longer stands lifts silently (issue
+        # #1369): no comment, no act word — the ledger's
+        # re-read already states the resolution, and a
+        # comment restating it is the echo the
+        # comment-traffic audit cut.
         named = _formations(comments)
-        standing_pairs: set[tuple[str, str]] = set()
         if entry and entry["verdict"] == "collision":
             standing = next(
                 c for c in entry["claims"] if c["state"] == "standing"
@@ -350,8 +343,7 @@ class ClaimsSweep:
                 if claim["state"] != "colliding":
                     continue
                 pair = (standing["since"], claim["since"])
-                standing_pairs.add(pair)
-                if named.get(pair) is False:
+                if pair in named:
                     acts.append("already-named")
                 else:
                     if not dry_run:
@@ -359,13 +351,6 @@ class ClaimsSweep:
                             number, self._collision_text(standing, claim)
                         )
                     acts.append("collision-named")
-        for pair, lifted in named.items():
-            if not lifted and pair not in standing_pairs:
-                if not dry_run:
-                    self.gh.comment(
-                        number, self._collision_lift_text(pair, entry)
-                    )
-                acts.append("collision-lifted")
 
         # Lapse naming: the issue's current state is a
         # lapse (no live claim stands) and the hold has

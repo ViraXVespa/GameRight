@@ -15,7 +15,8 @@ from pathlib import Path
 from gameright.core.found import Found
 
 from .boardstate import (
-    BlockerRef, apply_plan, plan_lines, read_board, reconcile_board,
+    GROUPING_FLAG_FORMS, BlockerRef, apply_plan, plan_lines, read_board,
+    reconcile_board,
 )
 from .census import run_census
 from .envelope import DIRECTED_TYPE, make_event
@@ -229,7 +230,11 @@ def board_reconcile_cmd(ctx) -> tuple[str, dict]:
     flags into the journal as events and routes their signals
     (issue #1183, flagemit.py's stated form): emission is an
     act of the apply run, so a report run raises nothing
-    anywhere."""
+    anywhere. With a journal named, the grouping axis's flags
+    are journal-carried and not posted (issue #1368); a
+    grouping flag named under --face-exception posts once as
+    the human exception. Without a journal the faces carry
+    every flag, as they did before the move."""
     repos = _split(getattr(ctx.args, "repos", ""))
     if not repos:
         return _emit(ctx, Found(lines=["name the repos to reconcile (--repos owner/repo,...)"],
@@ -275,10 +280,18 @@ def board_reconcile_cmd(ctx) -> tuple[str, dict]:
         "applied": False, "emitted": 0,
     }
     if getattr(ctx.args, "apply", False):
-        lines.extend(apply_plan(plan, acts))
-        fields["applied"] = True
         journal_named = (getattr(ctx.args, "deployment", None)
                          or getattr(ctx.args, "journal", None))
+        exceptions = frozenset(
+            part.strip() for part in
+            (getattr(ctx.args, "face_exception", "") or "").split(",")
+            if part.strip())
+        lines.extend(apply_plan(
+            plan, acts,
+            journal_forms=(GROUPING_FLAG_FORMS if journal_named
+                           else frozenset()),
+            face_exceptions=exceptions))
+        fields["applied"] = True
         if journal_named:
             outcome = _emit_flag_events(ctx, plan)
             if isinstance(outcome, Found):

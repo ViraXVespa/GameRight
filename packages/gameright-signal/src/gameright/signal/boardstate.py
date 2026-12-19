@@ -204,17 +204,42 @@ board's own terms (the #941 form after the desk's cure).
 **Compute and apply are separate, stated acts.** This
 module computes; the command (commands.py) reports the plan by
 default and applies it only under ``--apply``: the reconcile
-set's label removals and act records, and the flags posted on
-their faces. Each flag carries a fingerprint of the state it
-was computed from, carried in a marker comment on the flag
-itself; an apply run does not re-post a flag whose fingerprint
-already stands on the face, so a cadence can re-run without
-spamming faces — a changed state yields a new fingerprint and
-a new flag. The wake sources (issue-close events, a cadence)
-are the deployment's concern; the core is woken, it does not
-watch. The apply hand is a two-method protocol (remove a
-label, post a comment) so the whole act is testable against a
-fixture board.
+set's label removals and act records, and the label/link
+flags posted on their faces. Each posted flag carries a
+fingerprint of the state it was computed from, carried in a
+marker comment on the flag itself; an apply run does not
+re-post a flag whose fingerprint already stands on the face,
+so a cadence can re-run without spamming faces — a changed
+state yields a new fingerprint and a new flag. The wake
+sources (issue-close events, a cadence) are the deployment's
+concern; the core is woken, it does not watch. The apply hand
+is a two-method protocol (remove a label, post a comment) so
+the whole act is testable against a fixture board.
+
+**The grouping axis's flags are journal-carried (issue
+#1368).** The face posts were the grouping flags' costliest
+form: a cycle's grouping flags are a pure function of current
+board state, and posting them per cycle — the comment-traffic
+audit counted 838 reconciler flag comments in 24 hours, 694
+of them the one grouping kind — spent the house's shared
+content budget on machinery talking to itself. The grouping
+flags' reader is the house, and the house reads the journal:
+since issue #1181 they have fired there through flagemit's
+emission (`triage.flagged`, latched per episode) beside the
+roadmap axis's kinds, which never posted at all. The apply
+act therefore does not post a grouping flag: it reports the
+flag as carried by the journal, and the journal episode —
+fired once, latched while it stands, closed when it clears,
+a recurrence a new episode — is its standing state. A caller
+that journals nothing (a hand run of the command with no
+journal named) states so, and the faces carry the grouping
+flags as before: no run silently drops a flag. The face post
+survives as **the named human exception**: a caller names a
+grouping flag — its board, issue, and form — as one that
+must reach a human, and it posts once under the fingerprint
+discipline and stands, its journal episode carrying the
+standing state; the exception is named per run, never a
+default, and the standing deployment names none.
 """
 
 from __future__ import annotations
@@ -234,6 +259,23 @@ FLAG_UNTRIAGED_FILING = "untriaged-filing"
 FLAG_GROUPING_NO_MILESTONE = "grouping-no-milestone"
 FLAG_GROUPING_NO_DOOR = "grouping-no-door"
 FLAG_GROUPING_UNDECLARED_DOOR = "grouping-undeclared-door"
+
+#: The grouping axis's flag forms — the journal-carried set
+#: (issue #1368; this module's docstring states the move).
+#: The label/link forms are not in it: their posts stand.
+GROUPING_FLAG_FORMS = frozenset({
+    FLAG_GROUPING_NO_MILESTONE,
+    FLAG_GROUPING_NO_DOOR,
+    FLAG_GROUPING_UNDECLARED_DOOR,
+})
+
+
+def flag_key(flag: "Flag") -> str:
+    """One flag's identity in the journal latch's form — the
+    board, the issue, and the form (flagemit.py's key, shared:
+    the episode the latch carries and the exception a caller
+    names are the same flag)."""
+    return f"{flag.issue.repo}#{flag.issue.number}:{flag.form}"
 
 
 @dataclass
@@ -702,21 +744,41 @@ def plan_lines(plan: BoardPlan) -> list[str]:
     return lines
 
 
-def apply_plan(plan: BoardPlan, hand) -> list[str]:
+def apply_plan(plan: BoardPlan, hand, *,
+               journal_forms: frozenset = GROUPING_FLAG_FORMS,
+               face_exceptions: frozenset = frozenset()) -> list[str]:
     """Apply a plan through a board hand — an object with
     ``remove_label(repo, number, label)`` and ``comment(repo,
     number, body)``. The reconcile set is acted; flags are
     posted unless their fingerprint already stands on the
-    face. Returns the acts' report lines."""
+    face. A flag whose form stands in ``journal_forms`` is
+    not posted: the journal carries it (issue #1368 — the
+    grouping forms by default), and the act reports it as
+    carried. A journal-carried flag named in
+    ``face_exceptions`` (flag keys, in flag_key's form) is
+    the human exception: it posts once under the fingerprint
+    discipline and stands. A caller that journals nothing
+    passes an empty ``journal_forms`` and the faces carry
+    every flag, as they did before the move. Returns the
+    acts' report lines."""
     lines: list[str] = []
     for act in plan.reconcile:
         hand.remove_label(act.issue.repo, act.issue.number, "blocked")
         hand.comment(act.issue.repo, act.issue.number, reconcile_record(act))
         lines.append(f"applied: {act.issue.ref} — `blocked` removed, the act recorded on its face")
     for flag in plan.flags:
+        if flag.form in journal_forms and flag_key(flag) not in face_exceptions:
+            lines.append(f"flag carried by the journal: {flag.issue.ref} "
+                         f"[{flag.form}] — its episode stands in the "
+                         "journal, not on this face")
+            continue
         if flag_standing(flag.issue, flag):
             lines.append(f"flag already standing: {flag.issue.ref} [{flag.form}]")
             continue
         hand.comment(flag.issue.repo, flag.issue.number, flag_record(flag))
-        lines.append(f"flag posted: {flag.issue.ref} [{flag.form}]")
+        if flag.form in journal_forms:
+            lines.append(f"flag posted (the human exception): "
+                         f"{flag.issue.ref} [{flag.form}]")
+        else:
+            lines.append(f"flag posted: {flag.issue.ref} [{flag.form}]")
     return lines
