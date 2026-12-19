@@ -810,11 +810,30 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn(
             "category stands removed until verification",
             page)
-        legend = page.split('aria-label="Legend"', 1)[1].split("</div>", 1)[0]
+        legend = page.split('<div class="legend" aria-label="Legend"', 1)[1].split("</div>", 1)[0]
         self.assertIn("Orchestrator", legend)
         self.assertIn("Desk", legend)
         self.assertIn("Worker", legend)
         self.assertNotIn("Verifier", legend)
+
+    def test_the_legend_stands_behind_its_toggle(self):
+        # GR #1342 (stage 1 of #1336), the Author's words on
+        # #1336's face: "The legend at the top of the page
+        # should be managed by a ? toggle in the top left of
+        # the screen and should present in a way that makes
+        # sense in that flow." The standing legend strip is
+        # gone from the scene; the ? control stands at the
+        # top left and the legend presents from it as a
+        # card, hidden while closed — nothing of the legend
+        # occupies the scene at rest.
+        page = self._page()
+        self.assertIn('id="legendbtn"', page)
+        self.assertIn(
+            '<div id="legendpop" class="legendpop" hidden>', page)
+        self.assertIn("function toggleLegend", page)
+        tree = page.split('<div id="tree"', 1)[1].split(
+            '<div id="nodepanel"', 1)[0]
+        self.assertNotIn('class="legend"', tree)
 
     def test_motion_is_the_references_grammar_and_can_be_stilled(self):
         # Pops on arrival, text travelling along the path to

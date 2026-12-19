@@ -894,9 +894,18 @@ body {
    exactly one row — the one monitor widget and the gear
    that opens the settings surface — with the panel the
    widget opens and the settings surface standing above
-   the row when they stand at all. The legend is the
-   scene's key and stands in the scene's own area, over
-   the tree's top corner; it does not stand in the dock.
+   the row when they stand at all. The legend stands
+   behind the ? toggle at the top left of the screen
+   (GR #1342, the Author's words on #1336's face: "The
+   legend at the top of the page should be managed by a
+   ? toggle in the top left of the screen and should
+   present in a way that makes sense in that flow."): the
+   ? mirrors the status indicator's form across the top
+   of the screen, a tap presents the legend as a card
+   over the scene's top-left corner, Back or a second
+   tap closes it, and while it is closed nothing of the
+   legend occupies the scene. It does not stand in the
+   dock.
    The depth control lives in the settings surface with
    the animations switch: the gear houses both. No button
    carries a state-sentence: a button names its act, state
@@ -908,9 +917,26 @@ body {
   padding: 6px 10px calc(8px + env(safe-area-inset-bottom));
   background: var(--paper); border-top: 1px solid var(--line);
 }
-.legend { position: absolute; top: 8px; left: 10px; z-index: 3;
-  display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+.legendbtn {
+  position: fixed; top: 8px; left: 10px; z-index: 6;
+  width: 30px; height: 30px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--card); color: var(--muted);
+  border: 1px solid var(--line); border-radius: 999px; cursor: pointer;
+  font-size: 15px; font-weight: 600; line-height: 1;
+}
+.legendbtn.on { color: var(--ink); border-color: var(--ink); }
+.legendpop {
+  position: fixed; top: 44px; left: 10px; z-index: 6;
+  max-width: min(320px, calc(100vw - 20px));
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 8px; padding: 10px 12px;
+}
+.legendpop[hidden] { display: none; }
+.legend { display: flex; flex-direction: column; gap: 7px;
+  align-items: flex-start;
   font-size: 12px; color: var(--muted); margin: 0; }
+.legend > span { display: flex; align-items: center; }
 .legend .sw { display: inline-block; width: 12px; height: 12px;
   border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
 .legend .sw.root { background: #0b0b0d; border: 1px solid var(--ink); }
@@ -1255,6 +1281,15 @@ a { color: #7aa5e8; }
 """
 
 SIGNALING_BODY = """\
+<button type="button" id="legendbtn" class="legendbtn"
+  aria-label="Legend" aria-expanded="false">?</button>
+<div id="legendpop" class="legendpop" hidden>
+<div class="legend" aria-label="Legend">
+<span><span class="sw root"></span>Orchestrator</span>
+<span><span class="sw desk"></span>Desk</span>
+<span><span class="sw wrkr"></span>Worker</span>
+</div>
+</div>
 <button type="button" id="statusbtn" class="statusbtn"
   aria-label="Feed status"><span class="statusdot"
   id="statusdot"></span></button>
@@ -1264,11 +1299,6 @@ SIGNALING_BODY = """\
 </div>
 <main class="sig-main depth-3" id="main">
 <div id="tree" class="tree"><div id="treefit" class="treefit"></div>
-<div class="legend" aria-label="Legend">
-<span><span class="sw root"></span>Orchestrator</span>
-<span><span class="sw desk"></span>Desk</span>
-<span><span class="sw wrkr"></span>Worker</span>
-</div>
 <p id="empty" class="empty" hidden>No one&rsquo;s here! Connect your
 agent(s) to begin!</p>
 </div>
@@ -2884,6 +2914,48 @@ function applyPanelState() {
 // panel in the same state Back lands it in. The widget
 // never expands anything: expansion is the panel area's
 // own tap, in the panel.
+// The legend (GR #1342, stage 1 of #1336): the standing
+// legend strip at the top of the page is gone. The ?
+// control at the top left of the screen manages the
+// legend — a tap presents it as a card over the scene's
+// top-left corner, in the status card's form, and the
+// presentation joins the page's tap-IS-Back discipline:
+// opening pushes the history stack, so Back closes it,
+// and a second tap on the ? unwinds the same way. While
+// it is closed, nothing of the legend occupies the
+// scene. The legend's content is the standing set — the
+// Orchestrator, Desk and Worker shapes — re-presented
+// as the card's rows, not carried over as a strip; the
+// Verifier entry stands absent until something earns
+// it (the Author's ruling, 2026-12-17).
+let legendOpen = false;
+let legendPushed = 0;
+function applyLegend() {
+  const pop = document.getElementById("legendpop");
+  const btn = document.getElementById("legendbtn");
+  if (pop) pop.hidden = !legendOpen;
+  if (btn) {
+    btn.classList.toggle("on", legendOpen);
+    btn.setAttribute("aria-expanded",
+      legendOpen ? "true" : "false");
+  }
+}
+function toggleLegend() {
+  if (!legendOpen) {
+    legendOpen = true;
+    try {
+      history.pushState({ sigLegend: 1 }, "");
+      legendPushed += 1;
+    } catch (e) { /* a route that refuses state: the
+      legend still stands in the page, closed by tap. */ }
+    applyLegend();
+  } else if (legendPushed > 0) {
+    history.back();
+  } else {
+    legendOpen = false;
+    applyLegend();
+  }
+}
 function pushStage() {
   try {
     history.pushState({ sigPanel: panelStage }, "");
@@ -2919,6 +2991,14 @@ function areaTap(fromPanel) {
   if (lastFeed) render(lastFeed);
 }
 window.addEventListener("popstate", () => {
+  if (legendOpen) {
+    // The legend stands above the panel in the stack it
+    // pushed: Back unwinds it first, one layer per Back.
+    legendOpen = false;
+    if (legendPushed > 0) legendPushed -= 1;
+    applyLegend();
+    return;
+  }
   if (panelStage === 0) return;
   panelStage -= 1;
   if (pushedStages > 0) pushedStages -= 1;
@@ -5985,8 +6065,9 @@ function resolveLive(items, folded) {
 // standing form — the bottom row carries the monitor
 // widget and the gear alone, and the gear's surface
 // houses the animations switch and the depth buttons
-// (#1080's chrome, housed). The legend stands in the
-// scene, not the dock. No header stands on the page: the
+// (#1080's chrome, housed). The legend stands behind
+// its ? toggle at the top left, not in the dock and no
+// longer in the scene. No header stands on the page: the
 // feed's status stands as the tiny indicator in the top
 // right (its wiring stands below, with the settings').
 // The livestream switch stands in this surface with
@@ -6046,6 +6127,12 @@ statusBtn.addEventListener("click", () => {
   statusPop.hidden = !statusPop.hidden;
   statusBtn.classList.toggle("on", !statusPop.hidden);
 });
+// The legend's ? (GR #1342): the toggle stands at the
+// top left, mirroring the status indicator at the top
+// right; its act lives with the panel discipline above
+// (toggleLegend — the tap IS Back form).
+document.getElementById("legendbtn")
+  .addEventListener("click", toggleLegend);
 const animSwitch = document.getElementById("animswitch");
 animSwitch.checked = animOn;
 document.body.classList.toggle("noanim", !animOn);
