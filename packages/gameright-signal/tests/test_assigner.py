@@ -147,6 +147,32 @@ class StandingOrderParseTests(unittest.TestCase):
     def test_no_block_no_entries(self):
         self.assertEqual(parse_standing_order("nothing here"), [])
 
+    def test_the_records_own_shape_prose_is_not_the_queue(self):
+        # The specimen that found the defect (2026-12-19): the queue
+        # record's own body — prose naming the standing order before
+        # its heading stands, bold-led paragraphs naming other issues,
+        # the entries under the heading, an appended section after.
+        body = (
+            "## What this record is\n\n"
+            "The GameRight pool's standing order, standing as board "
+            "data: the ordered queue of next items.\n\n"
+            "**The grammar.** The queue is the numbered list under "
+            "`## Standing order`, in order.\n\n"
+            "**Maintenance.** A re-order spoken by the Author is "
+            "written here in the same act (GR #1325).\n\n"
+            "## Standing order\n\n"
+            "1. GameRight#1326 — the queue line\n"
+            "2. GameRight#1330 — behind #1326\n"
+            "3. GameRight#1309 — the successor wake\n\n"
+            "## Appended at the seed — the desk's placement owed\n\n"
+            "- GameRight#1334 — not the queue\n")
+        self.assertEqual(parse_standing_order(body), [1326, 1330, 1309])
+
+    def test_a_prose_mention_alone_stands_no_queue(self):
+        body = ("The standing order is kept elsewhere; see the "
+                "record (GR #1348) for it.\n")
+        self.assertEqual(parse_standing_order(body), [])
+
 
 class DeclarationFaceReadTests(unittest.TestCase):
     def test_real_declaration_in_comment_beats_body_phantom(self):
