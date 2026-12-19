@@ -29,15 +29,22 @@ plain words where the named step is not one of the loop's
 four. An emission without one is complete as it stands; the
 wrapper states nothing on a silent worker's behalf.
 
-The worker's door (#1157) is the act's other optional half:
-the dispatch batch the work belongs to, stated with
-``--door`` by the dispatching desk on both acts — the desk
-names the batch it is dispatching, the way it names the
-issue. A door name is the batch's own name in plain words,
-under the envelope's grammar (``door_refusal``); a name
-outside it is refused in plain words and nothing is
-written. An emission without one is complete as it stands;
-the wrapper names no batch on a silent desk's behalf.
+The worker's door (#1157, re-derived by #1229) is the act's
+other optional half: a door of the carried map
+(``design/routes.yaml``) — the door the work's address
+resolves to — stated with ``--door`` by the dispatching
+desk on both acts, as the door's name or as the
+``door.job`` address the work was dispatched under. The
+wrapper resolves the statement against the standing tree's
+map (``doorresolve``): a statement that resolves rides the
+record as the door alone; a statement a standing map does
+not declare is refused in plain words and nothing is
+written; where no map stands, the statement cannot
+resolve, the emission lands carrying no door, and the
+act's own lines say so. The name's form stands under the
+envelope's grammar (``door_refusal``) before any of it.
+An emission without one is complete as it stands; the
+wrapper names no door on a silent desk's behalf.
 """
 
 from __future__ import annotations
@@ -49,6 +56,7 @@ from pathlib import Path
 
 from gameright.core.found import Found
 
+from .doorresolve import resolve_stated_door
 from .envelope import LINE_WORD_LIMIT, PHASES, door_refusal, line_word_count
 from .sources import WorkerRecord
 
@@ -80,12 +88,20 @@ def run_emit(args) -> Found:
                    "the step the work stands in, or state none."],
             status="FAIL", fields={"ok": False, "reason": "phase not stated", "phase": phase})
     door = str(getattr(args, "door", "") or "")
+    door_note = ""
     if door:
         refusal = door_refusal(door)
         if refusal:
             return Found(
                 lines=[f"refused: {refusal}."],
                 status="FAIL", fields={"ok": False, "reason": "door refused", "door": door})
+        stated = door
+        door, refusal, door_note = resolve_stated_door(
+            stated, str(getattr(args, "root", "") or ""))
+        if refusal:
+            return Found(
+                lines=[f"refused: {refusal}."],
+                status="FAIL", fields={"ok": False, "reason": "door unresolved", "door": stated})
     words = line_word_count(line)
     if words > LINE_WORD_LIMIT:
         return Found(
@@ -129,7 +145,11 @@ def run_emit(args) -> Found:
         fh.write(json.dumps(record, sort_keys=True) + "\n")
         fh.flush()
         os.fsync(fh.fileno())
+    lines = [f"emitted {kind}: {worker_id} ({worker.issue_ref}) -> {target}"]
+    if door_note:
+        lines.append(door_note)
     return Found(
-        lines=[f"emitted {kind}: {worker_id} ({worker.issue_ref}) -> {target}"],
-        status="PASS", fields={"ok": True, "kind": kind, "worker": worker_id, "file": str(target)},
+        lines=lines,
+        status="PASS", fields={"ok": True, "kind": kind, "worker": worker_id,
+                                "file": str(target), "door": door},
     )

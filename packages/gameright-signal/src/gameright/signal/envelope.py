@@ -58,23 +58,30 @@ steps is refused here, in plain words, rather than carried
 into the record under a name the loop does not state.
 
 An event may likewise carry a worker's **door** (``door``,
-issue #1157): the dispatch batch its work belongs to — the
-deconfliction line it was dispatched along (the Author's
-direction on #951, 2026-12-17: the work is dispatched by
-door/job so it doesn't collide). A door name is the batch's
-own name as the dispatching desk states it, in plain words:
+issues #1157, #1229): a door of the carried map
+(``design/routes.yaml``) — the door the work's address
+resolves to, the deconfliction line it was dispatched along
+(the Author's direction on #951, 2026-12-17: the work is
+dispatched by door/job so it doesn't collide). A door name
+is that door's name as the map declares it, in plain words:
 at most ``DOOR_CHAR_LIMIT`` characters, a single line — no
 control or format characters — and nothing else is a door.
 The field is optional and additive, in the phase field's
 form: stated by the dispatcher on the worker's lifecycle
 emissions (the dispatch/finish wrapper's ``--door``, on both
-acts), derived by the script reader at the spawn join where
-the worker's brief states one, and never inferred —
-a worker dispatched before the supply stood, or in a batch
-its desk did not name, carries no door, and the absence is
-the record's, stated, not papered over. A door outside the
-grammar is refused here, in plain words, rather than carried
-into the record under a name the dispatch does not hold.
+acts — the door's name, or the ``door.job`` address the work
+was dispatched under), resolved by the wrapper against the
+standing tree's map before it rides the record
+(``doorresolve``), derived by the script reader at the spawn
+join where the worker's brief states one in the same form,
+and never inferred — a worker dispatched before the supply
+stood, or whose desk named no door, carries none, and the
+absence is the record's, stated, not papered over. This
+envelope guards the name's form only: it holds no map and
+resolves nothing, and carries the resolved door verbatim.
+A name outside the grammar is refused here, in plain words,
+rather than carried into the record under a name the map
+does not hold.
 
 One event type is denominated whole here, because its form
 is the contract several doors share: the **direction event**
@@ -136,30 +143,32 @@ def line_word_count(text: str) -> int:
 
 
 #: A door name's limit, in characters (issue #1157): the cap
-#: the label derivation's screen family carries — a batch's
+#: the label derivation's screen family carries — a door's
 #: name is a name, short enough to stand on the board's face.
 DOOR_CHAR_LIMIT = 120
 
 
 def door_refusal(door: str) -> str:
     """Why this door stands outside the grammar, in plain
-    words, or "" where it stands inside it (issue #1157): a
-    door name is the dispatch batch's own name as its desk
-    states it — at most DOOR_CHAR_LIMIT characters, a single
-    line of plain words, no control or format characters.
-    The envelope raises this refusal and the wrappers name
-    it, so the grammar stands in one place."""
+    words, or "" where it stands inside it (issues #1157,
+    #1229): a door name is a door of the carried map, stated
+    in plain words — at most DOOR_CHAR_LIMIT characters, a
+    single line, no control or format characters. This
+    grammar guards the name's form only; whether the name
+    resolves is the map's question, answered at the wrapper
+    (``doorresolve``). The envelope raises this refusal and
+    the wrappers name it, so the grammar stands in one place."""
     if len(door) > DOOR_CHAR_LIMIT:
         return (
             f"a worker's door is at most {DOOR_CHAR_LIMIT} characters: "
-            f"this one carries {len(door)} — the door is the dispatch "
-            "batch's own name, stated in plain words, and a name over "
+            f"this one carries {len(door)} — the door is a door of the "
+            "carried map, stated in plain words, and a name over "
             "the cap is refused, never trimmed"
         )
     if any(unicodedata.category(ch) in ("Cf", "Cc") for ch in door):
         return (
             "a worker's door is a single line of plain words: this one "
-            "carries characters that are not — state the batch's name "
+            "carries characters that are not — state the door's name "
             "in plain words, or state none"
         )
     return ""
@@ -272,13 +281,15 @@ class Event:
     #: alone; an event that carries none states nothing, and
     #: no reader upgrades a silence into a claim.
     phase: str = ""
-    #: The worker's door (#1157): the dispatch batch its work
-    #: belongs to, the batch's own name as the dispatching
-    #: desk states it, carried on its lifecycle movements.
-    #: Stated by the dispatcher, or derived by the script
-    #: reader where the worker's brief states one; an
-    #: event that carries none states nothing, and no reader
-    #: infers a batch a desk did not name.
+    #: The worker's door (#1157, re-derived by #1229): a
+    #: door of the carried map — the door the work's address
+    #: resolves to — carried on its lifecycle movements.
+    #: Stated by the dispatcher and resolved against the
+    #: standing tree's map at the wrapper, or derived by
+    #: the script reader where the worker's brief states
+    #: one in the same form; an event that carries none
+    #: states nothing, and no reader infers a door the
+    #: supply did not resolve.
     door: str = ""
     schema: int = SCHEMA_VERSION
     event_id: str = ""

@@ -1,7 +1,7 @@
 [
  {
     "path": "CHANGELOG.md",
-    "bytes": 870822,
+    "bytes": 881889,
     "raises": [
       {
         "from": 454098,
@@ -62,12 +62,18 @@
         "to": 870822,
         "reason": "the 0.3.6 section takes up two more entries that landed on main after the assembly (Batch C's lane labels and light cards, the auto-render's one-board passes) \u2014 the release leaves no entries pending, so their text joins the section and the changelog grows by it",
         "issue": "#1255"
+      },
+      {
+        "from": 870822,
+        "to": 881889,
+        "reason": "Release 0.3.7 (issue #1291): the assembled 0.3.7 section grows CHANGELOG.md and the version stamp grows README.md; the growth is the release's own, declared in the release's act",
+        "issue": "#1291"
       }
     ]
   },
  {
     "path": "README.md",
-    "bytes": 16440,
+    "bytes": 16441,
     "raises": [
       {
         "from": 13434,
@@ -140,12 +146,18 @@
         "to": 16440,
         "reason": "The roadmap re-cut (issue #1277) adds the current programme's lines: ROADMAP.md and the doors component grow by the programme's own items",
         "issue": "#1277"
+      },
+      {
+        "from": 16440,
+        "to": 16441,
+        "reason": "Release 0.3.7 (issue #1291): the assembled 0.3.7 section grows CHANGELOG.md and the version stamp grows README.md; the growth is the release's own, declared in the release's act",
+        "issue": "#1291"
       }
     ]
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 44990,
+    "bytes": 44934,
     "raises": [
       {
         "from": null,
@@ -959,7 +971,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 46340,
+    "bytes": 47527,
     "raises": [
       {
         "from": null,
@@ -1062,6 +1074,12 @@
         "to": 46340,
         "reason": "docs/signal.md states the SQL-view form of the state feed: the view at the journal, the parity fixture, canonical worker identity (GR #1260)",
         "issue": "#1260"
+      },
+      {
+        "from": 46340,
+        "to": 47527,
+        "reason": "the signal door denomination re-stated in the resolved form: the supply paragraph carries the resolution's three outcomes and the reader's derivation in the same form (GR #1229)",
+        "issue": "#1229"
       }
     ]
   },
@@ -1571,7 +1589,7 @@
   },
  {
     "component": "doors",
-    "bytes": 71876,
+    "bytes": 71821,
     "raises": [
       {
         "from": null,
@@ -1601,7 +1619,7 @@
   },
  {
     "component": "guides",
-    "bytes": 742860,
+    "bytes": 744047,
     "raises": [
       {
         "from": null,
@@ -1992,6 +2010,12 @@
         "to": 742860,
         "reason": "docs/signal.md states the SQL-view form of the state feed: the view at the journal, the parity fixture, canonical worker identity (GR #1260)",
         "issue": "#1260"
+      },
+      {
+        "from": 742860,
+        "to": 744047,
+        "reason": "the signal door denomination re-stated in the resolved form: the supply paragraph carries the resolution's three outcomes and the reader's derivation in the same form (GR #1229)",
+        "issue": "#1229"
       }
     ]
   },
