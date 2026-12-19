@@ -1,9 +1,11 @@
 # Scoping a work item
 Skill: scope-work-item
-Version: 1
+Version: 2
 Applies when: a sentence of intent must become a work item an agent can fly without further questions — an issue to file, a card to draft, a brief to hand over
 Summary: Read the sentence against the tree's code map for what it actually commits to, check the board for the item it duplicates, and draft the card whole: the paths it may touch, a done line a reader can check, the proof it owes, and what the sentence leaves out — named, not implied.
 Routes: local, cloud
+
+Address: this work stands at `doc.code-map` — resolve it with `gameright look route --job doc.code-map` and read the manual it names; the card's paths are derived from the map the resolution names.
 
 The sentence is the spec; the card is its derivation, and the derivation is where the drift happens — a card that paraphrases its sentence produces work the author never asked for. So the card carries the sentence verbatim and derives everything else from the tree: the map for the paths, the board for the duplicates, the tree's own checks for the proof. Choosing the scope is the judgement; everything after it is derivation.
 

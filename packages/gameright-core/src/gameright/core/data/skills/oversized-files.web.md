@@ -1,9 +1,11 @@
 # Handling an oversized file — the web form
 Skill: oversized-files
-Version: 1
+Version: 2
 Applies when: a file-cap check names a file over the size floor its project declares, or a size sweep is chartered
 Summary: Bring an over-cap file under its floor by emitting the split as artefacts — the inventory, the plan, and every resulting file whole — for a code-capable hand to apply.
 Routes: web
+
+Address: this work stands at `prove.static-checks` — resolve it with `gameright look route --job prove.static-checks` and read the manual it names; a Godot tree's script half stands at `godot.script-cap`.
 
 You cannot run a command or touch a file. Everything you work from is pasted to you, and everything you produce is an artefact a host or a code-capable agent applies verbatim. Work only from what is pasted; name anything else you need and stop until it arrives — a plan over a file you have not seen is a guess wearing a plan's clothes.
 

@@ -300,7 +300,7 @@ class PackHandlerTests(unittest.TestCase):
         self.assertEqual(fields["members"], 4)
         self.assertEqual(fields["configured"], 0)
         text = "\n".join(out.buffered)
-        self.assertIn("verify-and-merge (v3) — form: base form — unmodified", text)
+        self.assertIn("verify-and-merge (v4) — form: base form — unmodified", text)
 
     def test_an_unmodified_member_prints_its_base_text(self):
         ctx, out = _ctx(name="verify-and-merge", pack="landing")

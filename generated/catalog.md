@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.5 · registry: 189 commands · sha256: bcb3c3c8e726d3f0d6cedcfb852fead204cf2cb397258c9cab26878a03464092
+Producer: gameright 0.3.6 · registry: 189 commands · sha256: da7aa96f09a7974998e76a9b09c13e56c93deeb122784656e19639682b055155
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1268,6 +1268,8 @@ Arguments:
 - `--row` (option, str) — Batch only: the code-map system row (its name or slug) whose door-batch packet to assemble — the row, the door card of the door(s) the declared join in design/routes.yaml gives it, and the row's queue from the derivation. A row with no join decision refuses in plain words: a batch is never silently doorless.
 - `--dry-run` (flag) — Sync/milestones only: print what would change; write nothing.
 - `--sync-stored` (flag) — Render only: write the board's derived statuses into the source (design/roadmap.yaml) in the same render, each change named on the output — the source both judges read (a live derivation, and the offline/CI judge that compares against stored statuses) then stores the states the surfaces carry. Without it a divergent render names the items it leaves behind and writes no stored status.
+- `--board-records` (option, str) — Derivation only: read the board's issue records from this JSON snapshot file — one earlier live read, captured with --board-records-out — instead of reading GitHub live, so every derivation in the run stands on the one board the snapshot holds. A cited issue the snapshot carries no record for degrades the derivation like a partial live read: named, never silently filled.
+- `--board-records-out` (option, str) — Derivation only: after a live board read, write the records it read (the repo, and each issue's state, labels, title and milestone) as JSON to this file, so a later read can stand on the same board through --board-records. The auto-render captures one snapshot per run this way: its second pass renders against the board its first pass read, so a board that moves mid-run is the next run's news, not a render that cannot settle.
 - `--fix` (flag) — Diagnose only: apply the remedies the diagnosis names that this command performs — the render for a staled or missing surface, render --sync-stored for a stored-vs-derived divergence — then re-run both judges over the fixed tree and report their verdicts. The board-movement remedy is never applied: it starts with merging the base branch in, a git act the command does not perform, and the report names it as outstanding instead.
 - `--needs` (option, str) — The item's needs note (add/set; empty clears it on set).
 - `--subgroup` (option, str) — The item's subgroup label, stored as its `group:` field (add/set; empty clears it on set). `--group` itself is the CLI's phase-group selector, so the flag is spelled --subgroup.
