@@ -96,6 +96,9 @@ def snapshot_from_state(state: dict, now) -> QueueSnapshot:
     for route, decl in (state.get("chain_routes") or {}).items():
         if isinstance(decl, dict):
             snap.chain_routes[str(route)] = dict(decl)
+    watch = state.get("watch")
+    if isinstance(watch, dict):
+        snap.watch = dict(watch)
     raw_sections = state.get("sections") or {}
     snap.sections_ok = {name: bool(raw_sections.get(name, True))
                         for name in SECTIONS}
@@ -112,7 +115,7 @@ _LIVE_PS_TEMPLATE = r"""
 $ProgressPreference = 'SilentlyContinue'
 $ErrorActionPreference = 'Stop'
 $q = '__QUEUE_DIR__'
-$sections = @{ pending = $true; running = $true; done = $true; staged = $true; pending_cpu = $true; running_cpu = $true; chain_routes = $true }
+$sections = @{ pending = $true; running = $true; done = $true; staged = $true; pending_cpu = $true; running_cpu = $true; chain_routes = $true; watch = $true }
 function Read-Json($path) {
   try { Get-Content -Raw -LiteralPath $path | ConvertFrom-Json }
   catch { $null }
@@ -177,6 +180,26 @@ try {
     }
   }
 } catch { $sections.chain_routes = $false }
+$watch = $null
+try {
+  $wl = '__WATCH_LOCK__'
+  if ($wl) {
+    if (Test-Path $wl) {
+      $doc = Read-Json $wl
+      if ($null -eq $doc) { throw 'watch lock record unreadable' }
+      $live = $false
+      try {
+        $proc = Get-Process -Id $doc.pid -ErrorAction Stop
+        if ($doc.proc_start) {
+          $live = ($proc.StartTime.ToUniversalTime().ToFileTimeUtc() -eq [int64]$doc.proc_start)
+        } else { $live = $true }
+      } catch { $live = $false }
+      $watch = @{ live = $live; pid = $doc.pid; started = $doc.started; activity = $doc.activity }
+    } else {
+      $watch = @{ live = $false; pid = $null; started = $null; activity = $null }
+    }
+  }
+} catch { $sections.watch = $false }
 @{
   pending = $pending
   running = $running
@@ -185,17 +208,24 @@ try {
   pending_cpu = $pendingCpu
   running_cpu = $runningCpu
   chain_routes = $chainRoutes
+  watch = $watch
   sections = $sections
 } | ConvertTo-Json -Depth 8 -Compress
 """
 
 
-def live_ps(queue_dir: str) -> str:
+def live_ps(queue_dir: str, watch_lock_path: str = "") -> str:
     """The live read script, with the deployment's queue
-    directory rendered in (single quotes doubled \u2014 PowerShell's
-    escape inside a single-quoted string)."""
+    directory and watcher lock path rendered in (single quotes
+    doubled \u2014 PowerShell's escape inside a single-quoted
+    string). The watch block judges the lock record's holder
+    live host-side \u2014 pid present and its process start
+    matching the record's \u2014 the same judgement the
+    watcher's own status read makes; a record whose holder is
+    gone reads live = false, never a tenancy."""
     return _LIVE_PS_TEMPLATE.replace(
-        "__QUEUE_DIR__", queue_dir.replace("'", "''"))
+        "__QUEUE_DIR__", queue_dir.replace("'", "''")).replace(
+        "__WATCH_LOCK__", watch_lock_path.replace("'", "''"))
 
 
 class LiveQueueSource(QueueSource):
@@ -224,7 +254,9 @@ class LiveQueueSource(QueueSource):
         # quoting between here and PowerShell can mangle it.
         import base64
         encoded = base64.b64encode(
-            live_ps(config.queue_dir).encode("utf-16le")).decode("ascii")
+            live_ps(config.queue_dir,
+                    config.watch_lock_path).encode("utf-16le")
+            ).decode("ascii")
         cmd = ["ssh"]
         if config.ssh_config:
             cmd += ["-F", config.ssh_config]
@@ -251,6 +283,7 @@ class LiveQueueSource(QueueSource):
                  "staged": blob.get("staged") or [],
                  "pending_cpu": [], "running_cpu": [],
                  "chain_routes": blob.get("chain_routes") or {},
+                 "watch": blob.get("watch"),
                  "sections": blob.get("sections") or {}}
         for item in blob.get("pending") or []:
             state["pending"].append(item["job"])
