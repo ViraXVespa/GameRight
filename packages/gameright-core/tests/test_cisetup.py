@@ -248,54 +248,44 @@ class SurfaceDetectionTests(unittest.TestCase):
         self.assertEqual(renderable_surfaces(["registry"]), ["registry"])
         self.assertEqual(job_surfaces(["registry"]), [])
 
-    def test_benchmark_summaries_surface_needs_recorders_and_summaries(self):
-        # Issue #739: the surface stands only where the recorders
-        # and a committed summary stand together. Either half
-        # alone earns nothing — recorders render nothing anyone
-        # committed, and summaries without their recorders
-        # cannot be re-derived.
+    def test_benchmark_summaries_surface_is_retired(self):
+        # Issue #1231: the benchmark summaries' standing form
+        # retired on the Author's verdict over the record — a
+        # tree carrying the recorders and a committed summary
+        # earns no surface for them, and no machinery renders
+        # them. The rows and the recorders are the runner's
+        # own record, untouched; they simply earn nothing here.
         markers = {
             "benchmarks/runner/record.py": "# recorder\n",
             "benchmarks/runner/packrecord.py": "# recorder\n",
             "benchmarks/results/packs.jsonl": "{}\n",
-            "benchmarks/results/PACKS-SUMMARY.md": "# Packs\n",
+            "benchmarks/results/OTHER-SUMMARY.md": "# Other\n",
         }
         with make_tree(markers) as root:
             surfaces, problems = detect_surfaces(Path(root))
-            scripts = cisetup.benchmark_render_scripts(Path(root))
         self.assertEqual(problems, [])
-        self.assertEqual(surfaces, ["benchmark-summaries"])
-        self.assertEqual(
-            scripts,
-            [
-                "benchmarks/runner/packrecord.py",
-                "benchmarks/runner/record.py",
-            ],
-        )
-        # No summary at all: the recorders alone earn nothing.
+        self.assertEqual(surfaces, [])
         recorders_only = {
             k: v for k, v in markers.items() if not k.endswith("SUMMARY.md")
         }
         with make_tree(recorders_only) as root:
             surfaces, _ = detect_surfaces(Path(root))
         self.assertNotIn("benchmark-summaries", surfaces)
-        # And a summary without its recorders cannot be
-        # re-derived: it earns nothing either.
         with make_tree(
-            {"benchmarks/results/SUMMARY.md": "# Summary\n"}
+            {"benchmarks/results/OTHER-SUMMARY.md": "# Other\n"}
         ) as root:
             surfaces, _ = detect_surfaces(Path(root))
         self.assertNotIn("benchmark-summaries", surfaces)
 
-    def test_benchmark_summaries_is_renderable_but_gets_no_job(self):
-        # Issue #739: the auto-render and the reconcile act
-        # regenerate the summaries at landing; no job judges
-        # them on a PR, so a batch PR carries rows only.
-        self.assertEqual(
-            renderable_surfaces(["benchmark-summaries"]),
-            ["benchmark-summaries"],
-        )
-        self.assertEqual(job_surfaces(["benchmark-summaries"]), [])
+    def test_benchmark_summaries_is_not_renderable(self):
+        # Issue #1231: the retired surface stands in no
+        # render set — naming it renders nothing. (Its old
+        # no-job carve-out is gone with it: the name is in
+        # no declaration set at all, so nothing anywhere
+        # singles it out.)
+        self.assertEqual(renderable_surfaces(["benchmark-summaries"]), [])
+        self.assertNotIn("benchmark-summaries", cisetup.SURFACE_ORDER)
+        self.assertNotIn("benchmark-summaries", cisetup.NO_JOB_SURFACES)
 
     def test_code_map_surface_is_the_map_file(self):
         # doc code-map check INFO-skips over a missing map, so
@@ -469,18 +459,14 @@ class RenderTests(unittest.TestCase):
         self.assertIn("# No deps job, deliberately (issue #361)", text)
         self.assertIn("# No registry job, deliberately (issue #732)", text)
 
-    def test_benchmark_summaries_renders_the_scoping_comment_not_a_job(self):
-        # Issue #739: where a benchmark-summaries job would have
-        # stood, the workflow carries the scoping comment; the
-        # summaries are regenerated at landing from the landed
-        # rows, never judged on a PR.
+    def test_benchmark_summaries_renders_no_comment_and_no_job(self):
+        # Issue #1231: the retired surface leaves no trace in
+        # the generated workflow — no job, and not even the
+        # scoping comment that once stood where its job would
+        # have stood.
         text = render_workflow(["benchmark-summaries"], "9.9.9")
         self.assertEqual(job_names(text), [])
-        self.assertIn(
-            "# No benchmark-summaries job, deliberately (issue #739)", text
-        )
-        self.assertIn("batch PRs carry rows only", text)
-        self.assertNotIn("No registry job", text)
+        self.assertNotIn("benchmark-summaries", text)
 
     def test_load_graph_and_tasks_jobs_run_their_checks(self):
         # The starter's CI promise (#139/#141): the routing and

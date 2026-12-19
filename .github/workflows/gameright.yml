@@ -197,15 +197,6 @@ jobs:
   # deploy verifies the regeneration — so no PR-time job taxes a
   # change for the committed copy's freshness.
 
-  # No benchmark-summaries job, deliberately (issue #739): the
-  # summaries in benchmarks/results/ are derived from the rows
-  # files beside them by the tree's own benchmark recorders, so
-  # no PR-time job taxes a measurement batch for the committed
-  # copies' freshness — batch PRs carry rows only. The landing
-  # machinery regenerates the summaries from the landed rows
-  # (the auto-render, the watcher's reconcile act) and verifies
-  # the regeneration clean on the landed tree.
-
   # No baselines job, deliberately (issue #873): the prove size
   # baselines (design/file-cap-baseline.json, design/docs-baseline.json,
   # design/script-cap-baseline.json) are derived from the landed tree's

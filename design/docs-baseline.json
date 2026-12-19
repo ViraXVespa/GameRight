@@ -73,7 +73,7 @@
   },
  {
     "path": "README.md",
-    "bytes": 16441,
+    "bytes": 16381,
     "raises": [
       {
         "from": 13434,
@@ -307,7 +307,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 36334,
+    "bytes": 36270,
     "raises": [
       {
         "from": 15484,
@@ -821,7 +821,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 37470,
+    "bytes": 37204,
     "raises": [
       {
         "from": null,
@@ -1595,7 +1595,7 @@
   },
  {
     "component": "doors",
-    "bytes": 71821,
+    "bytes": 71761,
     "raises": [
       {
         "from": null,
@@ -1625,7 +1625,7 @@
   },
  {
     "component": "guides",
-    "bytes": 746636,
+    "bytes": 746306,
     "raises": [
       {
         "from": null,

@@ -204,7 +204,7 @@ from .cisteps import (
 # Surface keys in job order, in the workflow and the report.
 SURFACE_ORDER = (
     "changelog", "roadmap", "registry", "code-map", "showcase",
-    "benchmark-summaries", "baselines",
+    "baselines",
     "contracts", "load-graph", "routes", "claims", "decisions",
     "gates", "tasks", "file-cap", "floor-check", "script-cap", "deps", "prove",
     "affected-tests", "workflows", "pr-sweep", "claims-sweep", "issue-sort",
@@ -222,10 +222,6 @@ SURFACE_ORDER = (
 # and a PR-time job judging the committed copy's freshness would
 # tax every change for a render the landing regenerates anyway —
 # freshness is the auto-render's office, not a check's.
-# benchmark-summaries (issue #739): the summaries are derived
-# from the benchmark rows, and a PR-time job judging their
-# freshness would tax every measurement batch for a render the
-# landing regenerates anyway — batch PRs carry rows only.
 # workflows (issue #738): the generated workflows are derived
 # from the checks the tree carries, and a PR-time job judging
 # their freshness would tax every check-set change for output
@@ -262,7 +258,7 @@ SURFACE_ORDER = (
 # A PR-time job taxing a change for its branch copy's
 # freshness would tax every landing's movement on every
 # open branch — the churn this surface exists to end.
-NO_JOB_SURFACES = ("deps", "registry", "showcase", "benchmark-summaries", "baselines", "workflows", "pr-sweep", "claims-sweep", "issue-sort")
+NO_JOB_SURFACES = ("deps", "registry", "showcase", "baselines", "workflows", "pr-sweep", "claims-sweep", "issue-sort")
 
 # The comment the generated workflow carries where the deps
 # job would have stood (the scoping, named in place).
@@ -300,22 +296,6 @@ SHOWCASE_WORKFLOW_COMMENT = [
     "  # the auto-render re-renders it on the default branch, and the",
     "  # deploy verifies the regeneration — so no PR-time job taxes a",
     "  # change for the committed copy's freshness.",
-]
-
-# The comment the generated workflow carries where a
-# benchmark-summaries job would have stood (issue #739): no
-# job judges the summaries, because no PR-time read should
-# tax a measurement batch for the freshness of a copy the
-# landing regenerates from the landed rows.
-BENCHMARK_SUMMARIES_WORKFLOW_COMMENT = [
-    "  # No benchmark-summaries job, deliberately (issue #739): the",
-    "  # summaries in benchmarks/results/ are derived from the rows",
-    "  # files beside them by the tree's own benchmark recorders, so",
-    "  # no PR-time job taxes a measurement batch for the committed",
-    "  # copies' freshness — batch PRs carry rows only. The landing",
-    "  # machinery regenerates the summaries from the landed rows",
-    "  # (the auto-render, the watcher's reconcile act) and verifies",
-    "  # the regeneration clean on the landed tree.",
 ]
 
 # The comment the generated workflow carries where a
@@ -405,7 +385,6 @@ NO_JOB_COMMENTS = {
     "deps": DEPS_WORKFLOW_COMMENT,
     "registry": REGISTRY_WORKFLOW_COMMENT,
     "showcase": SHOWCASE_WORKFLOW_COMMENT,
-    "benchmark-summaries": BENCHMARK_SUMMARIES_WORKFLOW_COMMENT,
     "baselines": BASELINES_WORKFLOW_COMMENT,
     "workflows": WORKFLOWS_WORKFLOW_COMMENT,
     "pr-sweep": PR_SWEEP_WORKFLOW_COMMENT,
