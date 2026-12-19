@@ -88,6 +88,11 @@ Generic tooling (any project):
   movement-signaling module — the append-only journal of
   movement events over the systems of record, the router that
   turns movement into signals, and the reconciler.
+- [signal-grok-self-setup.md](signal-grok-self-setup.md) —
+  setting yourself up as an outside ingress: the walk for
+  an agent on its own machine (written for Grok Bot) — the
+  reported-path-only declaration, the publish form, the
+  cheap reads, and the stall timer's terms.
 - [slice.md](slice.md) — the worker protocol in
   `gameright-core`: a slice's session-plan card seeded from
   the carried map, its tool-maintained context index, and

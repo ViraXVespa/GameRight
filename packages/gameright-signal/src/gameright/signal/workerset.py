@@ -93,6 +93,19 @@ The divergence classes, in the flag vocabulary:
   nothing in the reconciler's cycle feeds this comparison.
   The class is proved in its staged shape, and the landing
   record names that boundary in so many words.
+- ``worker-reported-stall`` — a reported-path-only
+  ingress's worker standing open past its stall timer
+  with no finish reported (issue #1389). An ingress with
+  no readable runtime record declares the mode in its
+  per-agent setup (``ingressmodes.py``): its workers are
+  judged on their reported path alone — excluded from the
+  seat comparison above, whose verdicts presume a
+  substrate — and a missing finish reads as this stall,
+  marked **observed**. No died signal is expected from
+  such an ingress, and none is inferred: the class is a
+  stall, not a death. The comparison takes the declared
+  desks and their timers as staged inputs, in the fill
+  comparison's form.
 
 A **grace** stands between a divergence and its flag, on
 both sides: a finish (or a start) in flight to the journal
@@ -143,6 +156,15 @@ SEAT_NO_RECORD = "worker-seat-no-record"
 SEAT_DUPLICATED = "worker-seat-duplicated"
 DESK_NO_JOURNAL = "desk-no-journal-presence"
 OUT_OF_ORDER_FILL = "out-of-order-fill"
+REPORTED_STALL = "worker-reported-stall"
+
+#: The stall timer's default for a reported-path-only
+#: ingress (issue #1389), in seconds: a reported worker
+#: whose last movement stands older than this with no
+#: finish reported reads as stalled. A declaration may
+#: state its own timer (``ingressmodes`` carries it); the
+#: default stands at the reconciler cycle's own grain.
+STALL_AFTER = 1800.0
 
 #: The grace, in seconds, between a divergence and its flag,
 #: on both sides of the comparison: a lifecycle movement in
@@ -235,6 +257,7 @@ class Divergence:
     fingerprint: str = ""
     by_desk: bool = False
     by_fill: bool = False
+    by_reported: bool = False
 
 
 def standing_from_record(record: dict) -> list[StandingWorker]:
@@ -314,17 +337,127 @@ def _fingerprint(form: str, basis: dict) -> str:
     return hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]
 
 
+@dataclass
+class ReportedWorker:
+    """One standing worker of a reported-path-only ingress
+    (issue #1389): standing open, carrying lifecycles, under
+    a desk a declaration covers — the record as the state
+    computation serves it, in any name form (an outside
+    ingress names its workers by its own task and slice
+    ids, not by this runtime's agent ids, so the seat
+    form's name test does not apply)."""
+
+    name: str
+    desk: str = ""
+    open_item: str | None = None
+    last: float | None = None  # the last movement's moment, epoch seconds
+    lifecycles: int = 0
+
+    def record_dict(self) -> dict:
+        return {
+            "name": self.name, "desk": self.desk,
+            "open_item": self.open_item, "last": self.last,
+            "lifecycles": self.lifecycles,
+        }
+
+
+def reported_from_record(record: dict,
+                         desks: set[str]) -> list[ReportedWorker]:
+    """The reported standing set in a state record: workers
+    standing open, carrying lifecycles, under a desk a
+    reported-path-only declaration covers (``ingressmodes``
+    reads the declarations; this takes the desks they
+    cover, as the comparison's staged input)."""
+    out: list[ReportedWorker] = []
+    if not desks:
+        return out
+    for worker in (record.get("workers") or {}).values():
+        if not worker.get("open"):
+            continue
+        lifecycles = worker.get("lifecycles") or {}
+        if not lifecycles:
+            continue
+        desk = str(worker.get("desk") or "")
+        if desk not in desks:
+            continue
+        last = worker.get("last")
+        out.append(ReportedWorker(
+            name=str(worker.get("name") or ""),
+            desk=desk,
+            open_item=worker.get("openItem"),
+            last=float(last) if isinstance(last, (int, float)) else None,
+            lifecycles=len(lifecycles),
+        ))
+    return out
+
+
+def compare_reported(workers: list[ReportedWorker], now: float,
+                     stall_after: float = STALL_AFTER,
+                     timers: dict[str, float] | None = None
+                     ) -> list[Divergence]:
+    """The reported comparison, pure (issue #1389): a
+    reported-path-only ingress's standing workers, judged
+    on their reported path alone. A worker whose last
+    movement stands older than its desk's stall timer with
+    its finish unreported reads as a **stall, marked
+    observed** — the reading the declaration promises. No
+    death is inferred: the class is a stall, its evidence
+    carries the observed reading, and nothing in this
+    family derives a died signal from a reported path.
+    ``timers`` carries each desk's declared timer where a
+    declaration states one; the default stands for the
+    rest."""
+    divergences: list[Divergence] = []
+    for worker in sorted(workers, key=lambda w: (w.desk, w.name)):
+        timer = (timers or {}).get(worker.desk, stall_after)
+        last = worker.last or 0.0
+        if last and now - last <= timer:
+            continue  # inside its timer: a finish may still be coming
+        evidence = {
+            "standing": worker.record_dict(),
+            "last": last or None,
+            "stall_after": timer,
+            "reading": "observed",
+        }
+        divergences.append(Divergence(
+            form=REPORTED_STALL, canonical=worker.name,
+            desk=worker.desk,
+            detail=(f"reported worker {worker.name} at desk "
+                    f"{worker.desk} stands open past its stall "
+                    f"timer ({timer:.0f}s) with no finish "
+                    f"reported — read as an observed stall; no "
+                    f"death is inferred from a reported-path-only "
+                    f"ingress"),
+            evidence=evidence,
+            fingerprint=_fingerprint(REPORTED_STALL, evidence),
+            by_reported=True,
+        ))
+    return divergences
+
+
 def compare(standing: list[StandingWorker], live: list[LiveSeat],
-            now: float, grace: float = GRACE_SECONDS) -> list[Divergence]:
+            now: float, grace: float = GRACE_SECONDS,
+            reported_desks: set[str] | None = None
+            ) -> list[Divergence]:
     """The comparison, pure: the divergences standing between
     the two sets at ``now``, each judged against the grace.
     Both sides canonicalize over their union, so a seat's two
     id forms meet under one name whichever side carries
-    which."""
+    which. Standing workers under a desk declared
+    reported-path-only (``reported_desks``, issue #1389) are
+    not judged here at all: their ingress declared no
+    readable substrate, so the seat comparison's verdicts
+    (a seat that failed to dissolve, above all) do not
+    apply to them — :func:`compare_reported` is their only
+    judge. With no declarations passed, the comparison is
+    exactly what it was before the mode existed."""
+    reported = reported_desks or set()
     canon = canonical_ids(
         [w.name for w in standing] + [s.worker_id for s in live])
     standing_by: dict[str, list[StandingWorker]] = {}
     for worker in standing:
+        if worker.desk in reported:
+            continue
         standing_by.setdefault(canon[worker.name], []).append(worker)
     live_by: dict[str, LiveSeat] = {}
     for seat in live:
@@ -513,6 +646,9 @@ def flag_key(divergence: Divergence) -> str:
                f"{divergence.form}"
     if divergence.by_desk:
         return f"desk:{divergence.canonical}:{divergence.form}"
+    if divergence.by_reported:
+        return f"reported:{divergence.desk}:{divergence.canonical}:" \
+               f"{divergence.form}"
     return f"worker:{divergence.canonical}:{divergence.form}"
 
 
@@ -535,7 +671,28 @@ def _fire(divergence: Divergence, since: float,
     signals, in the triage flags' standing form — the kind is
     ``flagemit``'s, shared, so one subscription reads both
     families."""
-    if divergence.by_fill:
+    if divergence.by_reported:
+        summary = (f"Triage flag on reported worker "
+                   f"{divergence.canonical} at desk "
+                   f"{divergence.desk} [{divergence.form}] — "
+                   f"{divergence.detail}")
+        evidence = {
+            "desk": divergence.desk, "worker": divergence.canonical,
+            "flag": divergence.form, "class": divergence.form,
+            "detail": divergence.detail, "since": since,
+            "reading": "observed",
+            **divergence.evidence,
+        }
+        refs = {
+            "desk": divergence.desk, "worker": divergence.canonical,
+            "flag": divergence.form, "class": divergence.form,
+            "fingerprint": divergence.fingerprint,
+            "observed": "reported-path",
+        }
+        source_key = (f"triage-flag:reported:{divergence.desk}:"
+                      f"{divergence.canonical}:{divergence.form}:"
+                      f"{since:.3f}")
+    elif divergence.by_fill:
         summary = (f"Triage flag on fill {divergence.canonical} "
                    f"at desk {divergence.desk} "
                    f"[{divergence.form}] — {divergence.detail}")

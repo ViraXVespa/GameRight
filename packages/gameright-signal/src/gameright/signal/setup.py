@@ -92,7 +92,9 @@ SETUP_STEPS = [
     "     gameright signal serve --deployment <deployment-dir>\n"
     "   Host and port come from deployment.json. Check it is up:\n"
     "     GET /health  ->  {\"events\": N, \"chain_ok\": true}   (no token needed)",
-    "3. Publish movement with a token:\n"
+    "3. Publish movement with a token — the outside form: an agent on\n"
+    "   another machine reports through the endpoint with its own token,\n"
+    "   and the server stamps the event's ingress from that token:\n"
     "   - CLI (builds the full envelope for you):\n"
     "       gameright signal publish <type> --summary \"...\" --url http://<host>:<port>\n"
     "         --token <this agent's token> [--repo owner/repo] [--refs k=v ...]\n"
@@ -101,8 +103,19 @@ SETUP_STEPS = [
     "     the event's dedupe identity (the dedupe key is type|source_key) — one\n"
     "     stable key per source record. Optional: occurred_at (epoch seconds;\n"
     "     default: server time), provenance (default: reported), summary, repo,\n"
-    "     refs, source_hash. The server stamps ingress from the token.",
+    "     refs, source_hash. The server stamps ingress from the token.\n"
+    "   - An ingress with no readable runtime record — an outside agent on\n"
+    "     its own machine — declares the reported-path-only mode in\n"
+    "     deployment.json's ingress_modes (agent -> {mode: reported-only,\n"
+    "     desk: <its desk name>}): the declaration's text is 'no readable\n"
+    "     substrate; reported path plus GitHub observed', and under it a\n"
+    "     missing finish reads as an observed stall at the stall timer\n"
+    "     (1800s unless the declaration states its own), never as a death.",
     "4. Stand the worker-runtime path up (the dispatch/finish wrappers, \u00a73.3):\n"
+    "   The emit wrapper is deployment-local — it appends to a file beside\n"
+    "   the deployment, so it serves desks sharing a disk with the\n"
+    "   deployment. An agent on another machine does not use it; its door\n"
+    "   is step 3's publish.\n"
     "   - Desks report worker movement by appending to the deployment's\n"
     "     emissions file \u2014 one record per act, written by the shipped wrapper:\n"
     "       gameright signal emit started --worker <id> --issue <Repo#NNN>\n"
@@ -215,6 +228,19 @@ def run_setup(
         # the deployment names its holder.
         "display_tz": display_tz,
         "flag_receiver": flag_receiver,
+        # Per-agent ingress modes (issue #1389): an agent
+        # whose environment the deployment cannot read —
+        # an outside agent on its own machine — declares
+        # the reported-path-only mode here, in the form
+        # ingressmodes.py reads:
+        #   {"<agent>": {"mode": "reported-only",
+        #                 "desk": "<its desk name>",
+        #                 "declaration": "no readable substrate;
+        #                  reported path plus GitHub observed",
+        #                 "stall_after": 1800}}
+        # An agent with no entry stands in the default
+        # substrate mode, its reads unchanged.
+        "ingress_modes": {},
         "host": host,
         "port": port,
         "webhook_secret": webhook_secret,
