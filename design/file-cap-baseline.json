@@ -7013,12 +7013,18 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/assigner.py",
-    "bytes": 19377,
+    "bytes": 20424,
     "raises": [
       {
         "from": null,
         "to": 19377,
         "reason": "the shadow assigner's module joins the signal package (assigner.py) and the signal component grows by it",
+        "issue": "#1187"
+      },
+      {
+        "from": 19377,
+        "to": 20424,
+        "reason": "the queue-parse cure grows the shadow assigner's module (the heading-anchored entry grammar)",
         "issue": "#1187"
       }
     ]
@@ -7560,6 +7566,18 @@
         "to": 27840,
         "reason": "The \u00a713 settlement's confirming measurement lands (GR #969): the harness is one named measurement whole \u2014 the store plateaus, the concurrent-ingress pair, the authentication attack cases, and the live-read trials in a single scripted run, as the settlement's record on #952 states it.",
         "issue": "#969"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_assigner.py",
+    "bytes": 11284,
+    "raises": [
+      {
+        "from": null,
+        "to": 11284,
+        "reason": "the queue-parse cure grows the shadow assigner's module (the heading-anchored entry grammar)",
+        "issue": "#1187"
       }
     ]
   },
@@ -8549,7 +8567,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1106082,
+    "bytes": 1108527,
     "raises": [
       {
         "from": null,
@@ -8759,6 +8777,12 @@
         "from": 1076819,
         "to": 1106082,
         "reason": "the shadow assigner's module joins the signal package (assigner.py) and the signal component grows by it",
+        "issue": "#1187"
+      },
+      {
+        "from": 1106082,
+        "to": 1108527,
+        "reason": "the queue-parse cure grows the shadow assigner's module (the heading-anchored entry grammar)",
         "issue": "#1187"
       }
     ]

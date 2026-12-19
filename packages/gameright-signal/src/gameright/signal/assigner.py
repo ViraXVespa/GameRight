@@ -186,23 +186,45 @@ def read_declaration(texts: list[str]) -> Successor | None:
     return fallback
 
 
+# An entry of the queue: a list line whose content LEADS with its
+# issue reference (a marker, then the reference, then any note). The
+# lead requirement is the grammar's teeth, and the block is anchored
+# on the record's Standing order HEADING, never on a prose mention of
+# the words: the record's own introduction names the standing order in
+# prose before the heading stands, and its bold-led paragraphs name
+# other issues in passing. A first driven specimen (2026-12-19) read
+# the block from the prose mention and took a maintenance paragraph
+# for an entry, reading the queue as the one issue that paragraph
+# named; the cure below is that specimen's.
+_ENTRY_RE = re.compile(
+    r"^\s*(?:[-*+]\s+|\d+[.)]\s+)?\s*\**\s*"
+    r"(?:[A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+|[A-Za-z][A-Za-z0-9_\-]*)?#(\d+)"
+    r"|^\s*(?:[-*+]\s+|\d+[.)]\s+)?\s*\**\s*#(\d+)")
+
+
 def parse_standing_order(body: str) -> list[int]:
-    """The queue standing in the record issue's body: the
-    first issue reference on each list line of the Standing
-    order block, in the block's order. A line's later
-    references are its note's, for readers; the entry leads
-    with its own reference."""
-    from .conventions import find_block
-    block = find_block(body or "", "standing order")
+    """The queue standing in the record issue's body: the issue
+    reference leading each list line under the record's Standing
+    order heading, in the heading block's order. A line's later
+    references are its note's, for readers; sections outside the
+    heading's block — the seed's appended list among them — are
+    not the queue."""
+    lines = (body or "").splitlines()
+    start = None
+    for index, line in enumerate(lines):
+        if line.lstrip().startswith("#") \
+                and "standing order" in line.lower():
+            start = index + 1
+            break
+    if start is None:
+        return []
     order: list[int] = []
-    for line in block.splitlines():
-        stripped = line.strip()
-        if not (stripped.startswith(("-", "*")) or
-                re.match(r"^\d+[.)]\s", stripped)):
-            continue
-        match = _REF_RE.search(stripped)
+    for line in lines[start:]:
+        if line.lstrip().startswith("#"):
+            break
+        match = _ENTRY_RE.match(line)
         if match:
-            order.append(int(match.group(1)))
+            order.append(int(match.group(1) or match.group(2)))
     return order
 
 
