@@ -7576,53 +7576,71 @@
     ]
   },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/queue_adapter.py",
-  "bytes": 31757,
-  "raises": [
-   {
-    "from": null,
-    "to": 25112,
-    "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
-    "issue": "#952"
-   },
-   {
-    "from": 25112,
-    "to": 25705,
-    "reason": "The queue adapter's configuration cure lands (GR #956): the differ takes the deployment's QueueConfig \u2014 the +593 over the accepted split naming is the cure's own config plumbing in the differ, with no joint to split along; the desk set this recorded size on the issue's face.",
-    "issue": "#956"
-   },
-   {
-    "from": 25705,
-    "to": 31757,
-    "reason": "chain precedence (issue #1326): the queue adapter reads the chain-route declaration record and the CPU lane \u2014 queue_model and queue_source cross the cap with the new snapshot sections, queue_adapter grows by the chain-stall derivation, its tests by the claim's cases",
-    "issue": "#1326"
-   }
-  ]
- },
+    "path": "packages/gameright-signal/src/gameright/signal/queue_adapter.py",
+    "bytes": 36259,
+    "raises": [
+      {
+        "from": null,
+        "to": 25112,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
+      },
+      {
+        "from": 25112,
+        "to": 25705,
+        "reason": "The queue adapter's configuration cure lands (GR #956): the differ takes the deployment's QueueConfig \u2014 the +593 over the accepted split naming is the cure's own config plumbing in the differ, with no joint to split along; the desk set this recorded size on the issue's face.",
+        "issue": "#956"
+      },
+      {
+        "from": 25705,
+        "to": 31757,
+        "reason": "chain precedence (issue #1326): the queue adapter reads the chain-route declaration record and the CPU lane \u2014 queue_model and queue_source cross the cap with the new snapshot sections, queue_adapter grows by the chain-stall derivation, its tests by the claim's cases",
+        "issue": "#1326"
+      },
+      {
+        "from": 31757,
+        "to": 36259,
+        "reason": "GR #1251: the GPU signal forms \u2014 the staging owner on the idle and terminal events, the watch section read, and their tests",
+        "issue": "#1251"
+      }
+    ]
+  },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/queue_model.py",
-  "bytes": 10233,
-  "raises": [
-   {
-    "from": null,
-    "to": 10233,
-    "reason": "chain precedence (issue #1326): the queue adapter reads the chain-route declaration record and the CPU lane \u2014 queue_model and queue_source cross the cap with the new snapshot sections, queue_adapter grows by the chain-stall derivation, its tests by the claim's cases",
-    "issue": "#1326"
-   }
-  ]
- },
+    "path": "packages/gameright-signal/src/gameright/signal/queue_model.py",
+    "bytes": 11704,
+    "raises": [
+      {
+        "from": null,
+        "to": 10233,
+        "reason": "chain precedence (issue #1326): the queue adapter reads the chain-route declaration record and the CPU lane \u2014 queue_model and queue_source cross the cap with the new snapshot sections, queue_adapter grows by the chain-stall derivation, its tests by the claim's cases",
+        "issue": "#1326"
+      },
+      {
+        "from": 10233,
+        "to": 11704,
+        "reason": "GR #1251: the GPU signal forms \u2014 the staging owner on the idle and terminal events, the watch section read, and their tests",
+        "issue": "#1251"
+      }
+    ]
+  },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/queue_source.py",
-  "bytes": 10634,
-  "raises": [
-   {
-    "from": null,
-    "to": 10634,
-    "reason": "chain precedence (issue #1326): the queue adapter reads the chain-route declaration record and the CPU lane \u2014 queue_model and queue_source cross the cap with the new snapshot sections, queue_adapter grows by the chain-stall derivation, its tests by the claim's cases",
-    "issue": "#1326"
-   }
-  ]
- },
+    "path": "packages/gameright-signal/src/gameright/signal/queue_source.py",
+    "bytes": 11965,
+    "raises": [
+      {
+        "from": null,
+        "to": 10634,
+        "reason": "chain precedence (issue #1326): the queue adapter reads the chain-route declaration record and the CPU lane \u2014 queue_model and queue_source cross the cap with the new snapshot sections, queue_adapter grows by the chain-stall derivation, its tests by the claim's cases",
+        "issue": "#1326"
+      },
+      {
+        "from": 10634,
+        "to": 11965,
+        "reason": "GR #1251: the GPU signal forms \u2014 the staging owner on the idle and terminal events, the watch section read, and their tests",
+        "issue": "#1251"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/roadmapcheck.py",
   "bytes": 10676,
@@ -7636,35 +7654,41 @@
   ]
  },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/router.py",
-  "bytes": 40645,
-  "raises": [
-   {
-    "from": null,
-    "to": 40584,
-    "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
-    "issue": "#952"
-   },
-   {
-    "from": 40584,
-    "to": 40588,
-    "reason": "The naming cure lands on main (GR #957, the sweep on GR #951): the router's principal_logins configuration replaces the person-named author_logins beside main's flag_receiver \u2014 the cure's own lines in the one router class.",
-    "issue": "#957"
-   },
-   {
-    "from": 40588,
-    "to": 40621,
-    "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
-    "issue": "#1056"
-   },
-   {
-    "from": 40619,
-    "to": 40645,
-    "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
-    "issue": "#1183"
-   }
-  ]
- },
+    "path": "packages/gameright-signal/src/gameright/signal/router.py",
+    "bytes": 41004,
+    "raises": [
+      {
+        "from": null,
+        "to": 40584,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
+      },
+      {
+        "from": 40584,
+        "to": 40588,
+        "reason": "The naming cure lands on main (GR #957, the sweep on GR #951): the router's principal_logins configuration replaces the person-named author_logins beside main's flag_receiver \u2014 the cure's own lines in the one router class.",
+        "issue": "#957"
+      },
+      {
+        "from": 40588,
+        "to": 40621,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+        "issue": "#1056"
+      },
+      {
+        "from": 40619,
+        "to": 40645,
+        "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
+        "issue": "#1183"
+      },
+      {
+        "from": 40645,
+        "to": 41004,
+        "reason": "GR #1251: the GPU signal forms \u2014 the staging owner on the idle and terminal events, the watch section read, and their tests",
+        "issue": "#1251"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/runtime_source.py",
     "bytes": 18833,
@@ -8062,53 +8086,65 @@
   ]
  },
  {
-  "path": "packages/gameright-signal/tests/test_movement_suite.py",
-  "bytes": 23921,
-  "raises": [
-   {
-    "from": null,
-    "to": 22949,
-    "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
-    "issue": "#952"
-   },
-   {
-    "from": 22949,
-    "to": 22984,
-    "reason": "The naming cure lands on main (GR #957, the sweep on GR #951): the suite's duplicate-intake witness declares its principal by configuration and asserts principal.commented, in the suite's unittest form.",
-    "issue": "#957"
-   },
-   {
-    "from": 22984,
-    "to": 23926,
-    "reason": "The worker's face and the board's top and bottom (issue #951): the label field through the envelope, sources and adapters; the page's rework in the generator (the bottom strip, the worker face, d3-hierarchy layout) with its vendored library; the vocabulary documentation's label paragraph",
-    "issue": "#951"
-   }
-  ]
- },
+    "path": "packages/gameright-signal/tests/test_movement_suite.py",
+    "bytes": 24897,
+    "raises": [
+      {
+        "from": null,
+        "to": 22949,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
+      },
+      {
+        "from": 22949,
+        "to": 22984,
+        "reason": "The naming cure lands on main (GR #957, the sweep on GR #951): the suite's duplicate-intake witness declares its principal by configuration and asserts principal.commented, in the suite's unittest form.",
+        "issue": "#957"
+      },
+      {
+        "from": 22984,
+        "to": 23926,
+        "reason": "The worker's face and the board's top and bottom (issue #951): the label field through the envelope, sources and adapters; the page's rework in the generator (the bottom strip, the worker face, d3-hierarchy layout) with its vendored library; the vocabulary documentation's label paragraph",
+        "issue": "#951"
+      },
+      {
+        "from": 23921,
+        "to": 24897,
+        "reason": "GR #1251: the GPU signal forms \u2014 the staging owner on the idle and terminal events, the watch section read, and their tests",
+        "issue": "#1251"
+      }
+    ]
+  },
  {
-  "path": "packages/gameright-signal/tests/test_queue_adapter.py",
-  "bytes": 24752,
-  "raises": [
-   {
-    "from": null,
-    "to": 17255,
-    "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
-    "issue": "#952"
-   },
-   {
-    "from": 17255,
-    "to": 19924,
-    "reason": "The queue adapter's configuration cure lands (GR #956): the adapter's tests gain the cure's witnesses \u2014 unconfigured classification carries no marker, another deployment's markers classify by its own declaration, the unconfigured live source refuses before any runner call, and the rendered read script carries the declared directory.",
-    "issue": "#956"
-   },
-   {
-    "from": 19924,
-    "to": 24752,
-    "reason": "chain precedence (issue #1326): the queue adapter reads the chain-route declaration record and the CPU lane \u2014 queue_model and queue_source cross the cap with the new snapshot sections, queue_adapter grows by the chain-stall derivation, its tests by the claim's cases",
-    "issue": "#1326"
-   }
-  ]
- },
+    "path": "packages/gameright-signal/tests/test_queue_adapter.py",
+    "bytes": 31422,
+    "raises": [
+      {
+        "from": null,
+        "to": 17255,
+        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+        "issue": "#952"
+      },
+      {
+        "from": 17255,
+        "to": 19924,
+        "reason": "The queue adapter's configuration cure lands (GR #956): the adapter's tests gain the cure's witnesses \u2014 unconfigured classification carries no marker, another deployment's markers classify by its own declaration, the unconfigured live source refuses before any runner call, and the rendered read script carries the declared directory.",
+        "issue": "#956"
+      },
+      {
+        "from": 19924,
+        "to": 24752,
+        "reason": "chain precedence (issue #1326): the queue adapter reads the chain-route declaration record and the CPU lane \u2014 queue_model and queue_source cross the cap with the new snapshot sections, queue_adapter grows by the chain-stall derivation, its tests by the claim's cases",
+        "issue": "#1326"
+      },
+      {
+        "from": 24752,
+        "to": 31422,
+        "reason": "GR #1251: the GPU signal forms \u2014 the staging owner on the idle and terminal events, the watch section read, and their tests",
+        "issue": "#1251"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/tests/test_runtime_adapter.py",
   "bytes": 11897,
@@ -9041,7 +9077,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1272308,
+    "bytes": 1287774,
     "raises": [
       {
         "from": null,
@@ -9348,6 +9384,12 @@
         "to": 1272308,
         "reason": "GR #1367: the desk-name cure, landed composed with GR #1419's landing",
         "issue": "#1367"
+      },
+      {
+        "from": 1272308,
+        "to": 1287774,
+        "reason": "GR #1251: the GPU signal forms \u2014 the staging owner on the idle and terminal events, the watch section read, and their tests",
+        "issue": "#1251"
       }
     ]
   }
