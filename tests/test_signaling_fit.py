@@ -1775,7 +1775,13 @@ class SignalingFitTests(unittest.TestCase):
 
     def test_a_resolved_door_bands_and_a_doorless_worker_stands_ungrouped(self):
         holder = {"feed": resolved_door_feed()}
-        page = self._open(holder)
+        # The specimen opens at the Author's screen target,
+        # 720x1600: at the default phone size the fit thins
+        # the door labels away on this feed (the standing
+        # door specimen's recorded behavior), and the band
+        # head's standing is part of what this specimen
+        # witnesses.
+        page = self._open(holder, width=720, height=1600)
         try:
             facts = page.evaluate("""() => {
               const facts = { workers: {}, labels: [] };
