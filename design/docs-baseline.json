@@ -79,7 +79,7 @@
   },
  {
     "path": "README.md",
-    "bytes": 17607,
+    "bytes": 16786,
     "raises": [
       {
         "from": 13434,
@@ -1613,7 +1613,7 @@
   },
  {
     "component": "doors",
-    "bytes": 72922,
+    "bytes": 72101,
     "raises": [
       {
         "from": null,

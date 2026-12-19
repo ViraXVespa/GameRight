@@ -77,20 +77,6 @@ group's `about` command describes the group and lists its commands
 from the registry. The full generated reference is the
 [command catalog](https://github.com/ViraXVespa/GameRight/blob/main/generated/catalog.md).
 
-**Textbook parts, an assembly we couldn't find.** Every piece of
-GameRight's signaling module is a known pattern — an append-only
-journal, event sourcing, webhooks with a polling reconciler,
-actuators that notify instead of acting. The claim is only the
-assembly: a journal of movement alone, with no state store of its
-own — every display live-resolves from the source, and the source
-wins — a standing census of waits that got lost, and actuators
-promoted one by one, each on its own evidence, all of it in a
-module you can leave out entirely. It has since kept every event
-through six machine replacements (restoring itself inside two
-minutes each time), a GitHub rate limit, and a tunnel that died
-every five minutes — and it caught two of its own defects through
-its own signals, both fixed the same night.
-
 ## How the tools behave
 
 Commands are built for agent callers as much as for people: stdout
