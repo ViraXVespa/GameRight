@@ -8499,7 +8499,7 @@
       },
       {
         "from": 4962293,
-        "to": 8107420,
+        "to": 5063044,
         "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
         "issue": "#1334"
       }
