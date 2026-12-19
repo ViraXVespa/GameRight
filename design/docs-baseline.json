@@ -1691,7 +1691,7 @@
  },
  {
   "component": "doors",
-  "bytes": 72881,
+  "bytes": 73120,
   "raises": [
    {
     "from": null,
@@ -1752,12 +1752,18 @@
     "to": 72881,
     "reason": "docs-size",
     "issue": "#1388"
+   },
+   {
+    "from": 72881,
+    "to": 73120,
+    "reason": "docs-size",
+    "issue": "#1378"
    }
   ]
  },
  {
   "component": "guides",
-  "bytes": 770639,
+  "bytes": 778662,
   "raises": [
    {
     "from": null,
@@ -2220,6 +2226,12 @@
     "to": 770639,
     "reason": "docs-size",
     "issue": "#1400"
+   },
+   {
+    "from": 770639,
+    "to": 778662,
+    "reason": "docs-size",
+    "issue": "#1378"
    }
   ]
  },

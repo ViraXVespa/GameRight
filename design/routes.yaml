@@ -282,6 +282,14 @@ doors:
       receipts: docs/status.md
       gates: docs/status.md
       cross-checks: docs/status.md
+  filing:
+    file: docs/filing.md
+    read_when: filing an issue — the board's filing form: families, waits, grouping, and the Acceptance head
+    jobs:
+      families: docs/filing.md
+      waits: docs/filing.md
+      grouping: docs/filing.md
+      acceptance: docs/filing.md
   flow:
     file: docs/flow.md
     read_when: the GUIP flow as data — declaring steps, toggles, owners, and step language
