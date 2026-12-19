@@ -55,7 +55,7 @@ class is real whatever serving form produced the record —
 the view joins the forms, the fold does not, and the watch
 stands over both.
 
-The three divergence classes, in the flag vocabulary:
+The divergence classes, in the flag vocabulary:
 
 - ``worker-standing-no-seat`` — a standing record with no
   live seat: a finished seat that failed to dissolve.
@@ -63,6 +63,22 @@ The three divergence classes, in the flag vocabulary:
   record: a seat the state never formed.
 - ``worker-seat-duplicated`` — a seat standing twice: two
   standing records under one canonical id.
+- ``desk-no-journal-presence`` — the desk-scale absence
+  (the Author's witness finding of 2026-12-19, settled on
+  this issue's face): a desk holding live runtime seats and
+  no journal presence at all — the desk was never
+  provisioned into the signaling system, so nothing it does
+  reaches the journal. It flags **by desk, not by worker**.
+  A comparison keyed on the journal's own desks can never
+  see it: the worker classes above all start from records
+  the journal holds, and an unprovisioned desk holds none.
+  This class starts from the runtime's side — the live
+  seats grouped by their desk, read against the state
+  record's desk set (every desk the computation has seen in
+  its window, workers open or not). A desk whose seats emit
+  stands in that set by its own emissions; a desk absent
+  from it while its seats run is absent from the journal
+  altogether.
 
 A **grace** stands between a divergence and its flag, on
 both sides: a finish (or a start) in flight to the journal
@@ -79,7 +95,9 @@ episode, type ``triage.flagged``, provenance ``derived``,
 ingress ``reconciler``; its refs carry the seat's canonical
 id (``worker``), the flag's form (``flag``), the owning desk
 (``desk``) and a fingerprint of the state the flag was
-computed from; its source record carries the evidence whole
+computed from — a desk-scale firing carries the desk in
+place of the worker, in its refs, its source key
+(``triage-flag:desk:…``) and its latch key alike; its source record carries the evidence whole
 — the class, the seat's standing forms or live record, the
 desk, the moments as read. The latch is the sustained
 primitive with a hold of zero, as in ``flagemit``: a
@@ -109,6 +127,7 @@ from .sustained import Condition, Sample, observe
 STANDING_NO_SEAT = "worker-standing-no-seat"
 SEAT_NO_RECORD = "worker-seat-no-record"
 SEAT_DUPLICATED = "worker-seat-duplicated"
+DESK_NO_JOURNAL = "desk-no-journal-presence"
 
 #: The grace, in seconds, between a divergence and its flag,
 #: on both sides of the comparison: a lifecycle movement in
@@ -186,7 +205,10 @@ class LiveSeat:
 @dataclass
 class Divergence:
     """One judged divergence: its class, the seat it names,
-    the desk that owns the cure, and the evidence as read."""
+    the desk that owns the cure, and the evidence as read.
+    A desk-scale divergence (``by_desk``) names a desk in
+    ``canonical`` instead of a seat — it flags by desk, not
+    by worker."""
 
     form: str
     canonical: str
@@ -194,6 +216,7 @@ class Divergence:
     detail: str
     evidence: dict = field(default_factory=dict)
     fingerprint: str = ""
+    by_desk: bool = False
 
 
 def standing_from_record(record: dict) -> list[StandingWorker]:
@@ -221,6 +244,18 @@ def standing_from_record(record: dict) -> list[StandingWorker]:
             lifecycles=len(lifecycles),
         ))
     return out
+
+
+def desks_from_record(record: dict) -> set[str]:
+    """The journal's desk set in a state record: every desk
+    the state computation has seen in its window — the
+    record's own ``desks`` map, whose entries stand on any
+    presence at all, workers open or finished alike. This is
+    the presence the desk-scale class reads against: a desk
+    in this set has a journal presence; a desk absent from
+    it has none in the computation's window."""
+    return {str(name) for name in (record.get("desks") or {})
+            if str(name)}
 
 
 def live_from_workers(records, now: float | None = None) -> list[LiveSeat]:
@@ -329,9 +364,54 @@ def compare(standing: list[StandingWorker], live: list[LiveSeat],
     return divergences
 
 
+def compare_desks(live: list[LiveSeat], journal_desks: set[str],
+                  now: float, grace: float = GRACE_SECONDS
+                  ) -> list[Divergence]:
+    """The desk-scale comparison, pure: the live seats
+    grouped by their desk, read against the journal's desk
+    set. A desk holding live seats and standing absent from
+    the journal's set flags — by desk, not by worker. The
+    grace is the seat classes' own, applied at the desk's
+    oldest seat: a desk whose every live seat started inside
+    the grace may simply not have been heard from yet; a
+    desk with a seat standing past it has had its chance to
+    arrive. A seat the runtime's record attributes to no
+    desk groups under no desk — an unattributed seat is the
+    worker classes' matter, and a desk is never guessed."""
+    by_desk: dict[str, list[LiveSeat]] = {}
+    for seat in live:
+        if seat.desk:
+            by_desk.setdefault(seat.desk, []).append(seat)
+    divergences: list[Divergence] = []
+    for desk, seats in sorted(by_desk.items()):
+        if desk in journal_desks:
+            continue
+        oldest = min(s.started_at or now for s in seats)
+        if now - oldest < grace:
+            continue  # the desk's first word may be in flight
+        evidence = {
+            "live": [s.record_dict() for s in seats],
+            "journal_desks": sorted(journal_desks),
+        }
+        divergences.append(Divergence(
+            form=DESK_NO_JOURNAL, canonical=desk, desk=desk,
+            detail=(f"desk {desk} holds {len(seats)} live seat(s) in "
+                    f"the runtime's record and no presence at all in "
+                    f"the journal's desk set — a desk the signaling "
+                    f"system never provisioned"),
+            evidence=evidence,
+            fingerprint=_fingerprint(DESK_NO_JOURNAL, evidence),
+            by_desk=True,
+        ))
+    return divergences
+
+
 def flag_key(divergence: Divergence) -> str:
     """One flag episode's identity in the latch record: the
-    seat's canonical id and the divergence's class."""
+    seat's canonical id and the divergence's class — or, for
+    a desk-scale divergence, the desk's name."""
+    if divergence.by_desk:
+        return f"desk:{divergence.canonical}:{divergence.form}"
     return f"worker:{divergence.canonical}:{divergence.form}"
 
 
@@ -354,24 +434,43 @@ def _fire(divergence: Divergence, since: float,
     signals, in the triage flags' standing form — the kind is
     ``flagemit``'s, shared, so one subscription reads both
     families."""
-    summary = (f"Triage flag on worker {divergence.canonical} "
-               f"[{divergence.form}] — {divergence.detail}")
-    evidence = {
-        "worker": divergence.canonical, "flag": divergence.form,
-        "class": divergence.form, "detail": divergence.detail,
-        "desk": divergence.desk, "since": since,
-        **divergence.evidence,
-    }
-    refs = {
-        "worker": divergence.canonical, "flag": divergence.form,
-        "class": divergence.form, "fingerprint": divergence.fingerprint,
-        "desk": divergence.desk,
-    }
+    if divergence.by_desk:
+        summary = (f"Triage flag on desk {divergence.canonical} "
+                   f"[{divergence.form}] — {divergence.detail}")
+        evidence = {
+            "desk": divergence.desk, "flag": divergence.form,
+            "class": divergence.form, "detail": divergence.detail,
+            "since": since,
+            **divergence.evidence,
+        }
+        refs = {
+            "desk": divergence.desk, "flag": divergence.form,
+            "class": divergence.form,
+            "fingerprint": divergence.fingerprint,
+        }
+        source_key = (f"triage-flag:desk:{divergence.canonical}:"
+                      f"{divergence.form}:{since:.3f}")
+    else:
+        summary = (f"Triage flag on worker {divergence.canonical} "
+                   f"[{divergence.form}] — {divergence.detail}")
+        evidence = {
+            "worker": divergence.canonical, "flag": divergence.form,
+            "class": divergence.form, "detail": divergence.detail,
+            "desk": divergence.desk, "since": since,
+            **divergence.evidence,
+        }
+        refs = {
+            "worker": divergence.canonical, "flag": divergence.form,
+            "class": divergence.form,
+            "fingerprint": divergence.fingerprint,
+            "desk": divergence.desk,
+        }
+        source_key = (f"triage-flag:worker:{divergence.canonical}:"
+                      f"{divergence.form}:{since:.3f}")
     event = make_event(
         KIND, occurred_at=fired_at, observed_at=fired_at,
         provenance="derived",
-        source_key=(f"triage-flag:worker:{divergence.canonical}:"
-                    f"{divergence.form}:{since:.3f}"),
+        source_key=source_key,
         source_record=evidence, ingress=INGRESS,
         sub_contact=divergence.desk, refs=refs, summary=summary,
     )
