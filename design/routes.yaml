@@ -77,11 +77,14 @@ boot:
 requires:
   default: [CONVENTIONS.md, docs/README.md]
 
-# indexes: the tree's two index surfaces — the docs index that
-# routes the manuals, and the code map that routes the code.
+# indexes: the tree's index surfaces — the docs index that
+# routes the manuals, the code map that routes the code, and
+# the course-correction working list, the plan's operative
+# surface, re-homed here from the review packet.
 indexes:
   topics: docs/README.md
   live: design/code-map.md
+  working-list: design/course-correction-working-list.md
 
 # doors: one per manual in docs/ — the manual is the room the
 # README's table opens onto, and the door is how the tools name
