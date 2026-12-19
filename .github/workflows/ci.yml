@@ -830,21 +830,50 @@ jobs:
   # hand-listed — a new toolset directory joins every leg below by
   # existing, which is the organic-growth premise made mechanical.
   list-packages:
+    # Issue #1399: the job also derives the affected list —
+    # the packages whose independence leg the change set
+    # calls for, read from the changes job's per-package
+    # classification. The matrix below consumes the affected
+    # list, so a leg the change does not touch never stands
+    # in the run; the legs stood down are named here and in
+    # the changes job's summary, never passed in silence.
+    # (The platform evaluates a job's `if` before its
+    # matrix exists, so the per-leg gate cannot stand as a
+    # job-level `if` over the matrix — the selection rides
+    # the matrix derivation instead, the same shape as the
+    # tests job's affected selection.)
+    needs: changes
     runs-on: ubuntu-latest
     outputs:
       packages: ${{ steps.list.outputs.packages }}
+      affected: ${{ steps.list.outputs.affected }}
     steps:
       - uses: actions/checkout@v4
       - id: list
+        env:
+          INDEP: ${{ needs.changes.outputs.indep }}
         run: |
           python3 - >> "$GITHUB_OUTPUT" <<'PYEOF'
           import json
+          import os
           from pathlib import Path
           names = sorted(
               p.name for p in Path("packages").iterdir()
               if (p / "pyproject.toml").is_file()
           )
           print(f"packages={json.dumps(names)}")
+          try:
+              indep = json.loads(os.environ.get("INDEP") or "{}")
+          except ValueError:
+              indep = {}
+          affected = [n for n in names if indep.get(n, True)]
+          print(f"affected={json.dumps(affected)}")
+          stood_down = [n for n in names if n not in affected]
+          if stood_down:
+              print(
+                  "Independence legs stood down by the change set "
+                  "(issue #1399): " + ", ".join(stood_down)
+              )
           PYEOF
 
   # Build every distribution (root metapackage + each package) as
@@ -898,19 +927,21 @@ jobs:
   # the wheelhouse job: third-party deps (Pillow/numpy/OpenCV) from
   # the index first, then the package with --no-index.
   package-independence:
-    # Issue #1399: each leg stands gated on its own package's
-    # verdict in the changes job's classification — a leg
-    # runs when the change touches its package or a package
-    # it depends on, and stands skipped by name otherwise.
+    # Issue #1399: the matrix consumes the affected list —
+    # a leg runs when the change touches its package or a
+    # package it depends on; a leg the change does not touch
+    # never stands in the run, and stands named as stood
+    # down in the list-packages derivation and the changes
+    # job's summary.
     needs: [list-packages, build-wheels, changes]
-    if: needs.changes.outputs.wheels == 'true' && fromJSON(needs.changes.outputs.indep)[matrix.package] == true
+    if: needs.changes.outputs.wheels == 'true'
     runs-on: ubuntu-latest
     env:
       GODOT_VERSION: "4.7.2"
     strategy:
       fail-fast: false
       matrix:
-        package: ${{ fromJSON(needs.list-packages.outputs.packages) }}
+        package: ${{ fromJSON(needs.list-packages.outputs.affected) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
