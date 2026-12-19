@@ -67,7 +67,7 @@
   },
  {
     "path": "README.md",
-    "bytes": 16361,
+    "bytes": 16440,
     "raises": [
       {
         "from": 13434,
@@ -134,12 +134,18 @@
         "to": 16361,
         "reason": "The roadmap render grows its surfaces with the signaling pillar's section (issue #1182): ROADMAP.md carries P5's standing items and done list, the README progress block gains the pillar's line",
         "issue": "#1182"
+      },
+      {
+        "from": 16361,
+        "to": 16440,
+        "reason": "The roadmap re-cut (issue #1277) adds the current programme's lines: ROADMAP.md and the doors component grow by the programme's own items",
+        "issue": "#1277"
       }
     ]
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 35483,
+    "bytes": 44990,
     "raises": [
       {
         "from": null,
@@ -278,6 +284,12 @@
         "to": 35668,
         "reason": "The roadmap render grows its surfaces with the signaling pillar's section (issue #1182): ROADMAP.md carries P5's standing items and done list, the README progress block gains the pillar's line",
         "issue": "#1182"
+      },
+      {
+        "from": 35483,
+        "to": 44990,
+        "reason": "The roadmap re-cut (issue #1277) adds the current programme's lines: ROADMAP.md and the doors component grow by the programme's own items",
+        "issue": "#1277"
       }
     ]
   },
@@ -1559,7 +1571,7 @@
   },
  {
     "component": "doors",
-    "bytes": 62290,
+    "bytes": 71876,
     "raises": [
       {
         "from": null,
@@ -1578,6 +1590,12 @@
         "to": 62475,
         "reason": "The roadmap render grows its surfaces with the signaling pillar's section (issue #1182): ROADMAP.md carries P5's standing items and done list, the README progress block gains the pillar's line",
         "issue": "#1182"
+      },
+      {
+        "from": 62290,
+        "to": 71876,
+        "reason": "The roadmap re-cut (issue #1277) adds the current programme's lines: ROADMAP.md and the doors component grow by the programme's own items",
+        "issue": "#1277"
       }
     ]
   },
