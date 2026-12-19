@@ -85,13 +85,14 @@ def register(registry: Registry) -> None:
             Arg("line", help="The worker's own viewer line: plain language, at most 15 words, required — refused without one, never trimmed."),
             Arg("label", help="The worker's work label, its own words for the work in its hands (started only)."),
             Arg("phase", help="The worker's GUIP phase, stated by the worker itself: gather | understand | implement | prove (issue #1079)."),
-            Arg("door", help="The worker's door: the dispatch batch the work belongs to, the batch's own name stated by the dispatching desk in plain words (issue #1157)."),
+            Arg("door", help="The worker's door: a door of the carried map (design/routes.yaml) — the door the work's address resolves to — stated as the door's name or as the door.job address the work was dispatched under; the wrapper resolves it against the standing tree's map and carries the door alone (issues #1157, #1229)."),
             Arg("parent", help="The worker that spawned this one, where the record knows it."),
             Arg("proof", help="The finish's proof reference (finished only)."),
             Arg("started-at", type="float", help="The start's epoch moment (finished: the start it closes; default: now)."),
             Arg("finished-at", type="float", help="The finish's epoch moment (finished only; default: now)."),
             Arg("file", help="The emissions file to append to."),
             Arg("deployment", help="Deployment directory (the emissions file is its emissions.jsonl)."),
+            Arg("root", help="The tree whose carried map (design/routes.yaml) the stated door resolves against (default: the nearest tree carrying the map over the working directory)."),
         ),
     ))
     registry.register(_cmd(
