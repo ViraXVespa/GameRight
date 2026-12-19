@@ -357,6 +357,27 @@ CLASS: dict[str, Entry] = {
     "signal token": _down(
         "The signal token surface", "its token issue and revocation"
     ),
+    # slice — the worker protocol's writers: open creates a
+    # worktree and seeds its card, start and plan write the
+    # card, adjust writes the card and its delta log, expand
+    # writes the packet. ACCESS rules the standing forms
+    # writes outright (plan's and adjust's --dry-run and
+    # expand's --check are callers' choices on an acting
+    # tree, as sweep retire-verify's --no-fetch is), so no
+    # read form stands under the posture and each stands
+    # down by name. About reads and stands in ACCESS's read
+    # set, not here.
+    "slice adjust": _down(
+        "The slice adjust surface", "its card and delta-log writes"
+    ),
+    "slice expand": _down(
+        "The slice expand surface", "its packet writes"
+    ),
+    "slice open": _down(
+        "The slice open surface", "its worktree creation and card writes"
+    ),
+    "slice plan": _down("The slice plan surface", "its card writes"),
+    "slice start": _down("The slice start surface", "its card writes"),
 }
 
 
