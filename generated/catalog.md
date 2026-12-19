@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.7 · registry: 189 commands · sha256: aae3a0d89112cadc8da1a265e04ca87f52002acc0e9b9290b756ece5ba5e4cab
+Producer: gameright 0.3.7 · registry: 189 commands · sha256: 6c34249eebdd3e43fd342ec464f5fc38a6af83e983b21e84d205d2d0016b16df
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1367,7 +1367,7 @@ Arguments:
 
 ### `gameright setup merge-driver`
 
-Generated files, merged by regeneration instead of as text (issue #840). With no flag, the resolver: in a tree where a merge has stopped on conflicts, every conflicted file a generated surface owns (the same declarations the auto-render reads — the registry surfaces, the roadmap render, the code-map sync, the size baselines, the CI workflows, a carried showcase site, the benchmark summaries) is regenerated from the merged tree through its surface's render, verified convergent (the render runs twice and must settle), and staged; a file one side deleted while the other changed it, a file whose sources are themselves still conflicted, a render that fails, and a regeneration that does not converge are each refused in plain words and left conflicted, and files no surface owns are listed as hand-resolution and never touched. --install wires the merge driver once per clone: a .gitattributes block routing the tree's declared generated paths to the gameright-regen driver, plus this clone's git config naming its command — the driver itself never merges and never regenerates mid-merge (the tree then holds pre-merge sources, so a regeneration would bake one side in); it leaves the file conflicted and names the resolver on stderr, where git passes it through. --uninstall removes the block and the config. --list prints the declared generated paths and their surfaces.
+Generated files, merged by regeneration instead of as text (issue #840). With no flag, the resolver: in a tree where a merge has stopped on conflicts, every conflicted file a generated surface owns (the same declarations the auto-render reads — the registry surfaces, the roadmap render, the code-map sync, the size baselines, the CI workflows, a carried showcase site) is regenerated from the merged tree through its surface's render, verified convergent (the render runs twice and must settle), and staged; a file one side deleted while the other changed it, a file whose sources are themselves still conflicted, a render that fails, and a regeneration that does not converge are each refused in plain words and left conflicted, and files no surface owns are listed as hand-resolution and never touched. --install wires the merge driver once per clone: a .gitattributes block routing the tree's declared generated paths to the gameright-regen driver, plus this clone's git config naming its command — the driver itself never merges and never regenerates mid-merge (the tree then holds pre-merge sources, so a regeneration would bake one side in); it leaves the file conflicted and names the resolver on stderr, where git passes it through. --uninstall removes the block and the config. --list prints the declared generated paths and their surfaces.
 
 Arguments:
 
