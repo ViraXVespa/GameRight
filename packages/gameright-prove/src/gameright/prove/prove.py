@@ -92,12 +92,21 @@ tree, with no Godot runtime:
                 ledger row, and reds that stand at the change
                 set's base carried rather than taxed. Beside the
                 classes, every verdict line the umbrella prints —
-                a check's, a case's — carries its owning door
+                a check's, a case's — carries its owning address
                 where the tree's routes state one: the join
                 over the system the check lives in, or over the
-                areas a case covers (issue #1008), so a report
-                routes a verdict from the verdict's own fields
-                instead of joining by hand
+                areas a case covers (issue #1008), at the job
+                the work answers to where the joined door
+                carries it (issue #1227) — the whole door.job,
+                the form the map and the skills carry — so a
+                report routes a verdict from the verdict's own
+                fields instead of joining by hand. The ledger
+                rows the cases record carry the same address.
+                And the selection itself can key on the
+                address: --job runs the checks and cases whose
+                verdicts carry the named door.job (or every
+                address under a bare door), no change set read
+                (issue #1227, jobrun)
 
 The prove group's Godot half lives in the Godot toolset
 (``gameright.godot``, step 5): ``script-cap`` and the godot-qa
@@ -128,6 +137,9 @@ two size checks share), ``docssize`` (docs-size and its --dupes
 mode), ``filecap``, ``loadgraph``, ``contracts``, ``catalogs``,
 ``selftests``, ``ruleset`` (the prove ruleset reader),
 ``diffprove`` (the diff-driven selection engine),
+``jobrun`` (the selection by address), ``doorjoin``
+(the row→door join the verdict stamps and the address
+selection both read),
 ``diffsemantics`` (the diff-semantic detectors),
 ``captioncorr`` / ``captionparse`` (caption-correspondence,
 the rendered-vs-stated equality check over a built
@@ -333,6 +345,7 @@ from .diffprove import (
     _changed_paths,
     prove_diff,
 )
+from .jobrun import prove_job
 from .diffsemantics import (
     diff_claim,
     diff_drift,
@@ -618,6 +631,7 @@ def prove(ctx) -> tuple[str, dict]:
             registry=ctx.registry,
             gates=bool(getattr(ctx.args, "gates", False)),
             case_id=getattr(ctx.args, "case", None) or None,
+            job=getattr(ctx.args, "job", None) or None,
             baseline_base=getattr(ctx.args, "baseline_base", None) or None,
             change_base=getattr(ctx.args, "change_base", None) or None,
         ),

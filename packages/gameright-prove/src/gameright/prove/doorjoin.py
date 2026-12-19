@@ -20,17 +20,38 @@ declared, a doorless row, an undecided row — earns no stamp,
 exactly as the roadmap's renders name no door they cannot
 derive. A routes file that cannot be read earns no stamps
 either; load-graph names that defect on its own surface.
+
+The job half of the address (issue #1227): a verdict's stamp
+carries the whole ``door.job`` where the map states the job —
+the check's job is prove's own division of its work
+(``ruleset.CHECK_JOBS``), a case's is the cases job — and the
+door alone where the joined door carries no such job. The
+address is checked against the map at the read, never
+asserted past it: a door that divides its work under other
+job names, or states no jobs, keeps the door stamp it
+declares. The selection by address (``prove prove --job``,
+jobrun) keys on these same addresses, so the work a verdict
+names is the work the address runs.
 """
 from __future__ import annotations
 
 from pathlib import Path
 
-from gameright.core.found import read_routes
+from gameright.core.found import read_routes, routes_jobs
 
 from .cases import Case, _slugify
-from .ruleset import CHECK_SYSTEMS
+from .ruleset import CHECK_JOBS, CHECK_SYSTEMS
 
 ROUTES_FILE = "design/routes.yaml"
+
+# The job a case's verdict answers to under a governing
+# door: the case is a prove case wherever it stands, and
+# the cases job is where a door keeps its case work — the
+# address the case skills state (add-prove-case and
+# stand-up-prove-coverage stand at prove.cases). Stamped
+# only where the joined door carries a job of this name,
+# like every address this module derives.
+CASE_JOB = "cases"
 
 
 def routes_join(root: Path) -> dict[str, tuple[str, ...]]:
@@ -85,3 +106,70 @@ def case_doors(
             if door not in out:
                 out.append(door)
     return tuple(out)
+
+
+def routes_jobs_by_door(root: Path) -> dict[str, tuple[str, ...]]:
+    """Door name → its job names, in declaration order, from
+    the tree's design/routes.yaml — the map half the address
+    is checked against. A door whose ``jobs:`` carries a
+    shape the routes reader refuses (core's ``routes_jobs``
+    names it) reads as carrying no jobs here: load-graph
+    names that defect on its own surface, and a stamp is
+    never asserted past a declaration this read cannot use.
+    Empty when the tree carries no readable routes."""
+    data, problem = read_routes(root / ROUTES_FILE)
+    if problem or not isinstance(data, dict):
+        return {}
+    doors = data.get("doors")
+    if not isinstance(doors, dict):
+        return {}
+    out: dict[str, tuple[str, ...]] = {}
+    for name, spec in doors.items():
+        if not isinstance(spec, dict):
+            continue
+        jobs, _problem = routes_jobs(spec)
+        if jobs:
+            out[name] = tuple(jobs)
+    return out
+
+
+def _address(
+    door: str, job: str | None, jobs: dict[str, tuple[str, ...]]
+) -> str:
+    """One stamp for one joined door: the whole ``door.job``
+    where the door carries the named job, the door alone
+    where it does not (or no job is named)."""
+    if job is not None and job in jobs.get(door, ()):
+        return f"{door}.{job}"
+    return door
+
+
+def check_addresses(
+    join: dict[str, tuple[str, ...]],
+    jobs: dict[str, tuple[str, ...]],
+) -> dict[str, tuple[str, ...]]:
+    """Check name → the address(es) its verdict carries:
+    each joined door (``check_doors``) at the check's job
+    (``ruleset.CHECK_JOBS``) where that door carries the
+    job, the door alone where it does not. A check whose
+    system the join does not govern is absent — no stamp,
+    no guess, exactly as ``check_doors`` leaves it."""
+    return {
+        name: tuple(
+            _address(door, CHECK_JOBS.get(name), jobs) for door in doors
+        )
+        for name, doors in check_doors(join).items()
+    }
+
+
+def case_addresses(
+    case: Case,
+    join: dict[str, tuple[str, ...]],
+    jobs: dict[str, tuple[str, ...]],
+) -> tuple[str, ...]:
+    """The address(es) a case's verdict carries: each joined
+    door (``case_doors``) at the cases job where that door
+    carries one, the door alone where it does not."""
+    return tuple(
+        _address(door, CASE_JOB, jobs) for door in case_doors(case, join)
+    )

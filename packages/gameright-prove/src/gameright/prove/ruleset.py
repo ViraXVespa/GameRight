@@ -93,6 +93,39 @@ CHECK_SYSTEMS = {
     "selftests": "gameright-prove",
 }
 
+# The job, within a check's governing door, that the check's
+# verdicts answer to (issue #1227) — the job half of the
+# door.job address the verdict lines carry, beside the door
+# the join above states. The division is prove's own, the
+# one the prove manual's headings state: the engine-free
+# checks of its static-checks section (contracts, catalogs,
+# load-graph, docs-size, file-cap, selftests), with
+# floor-check beside them, are that job's; the diff-semantic
+# detectors judge the
+# change set itself, which is the selection's own surface;
+# script-cap is the Godot door's job of its own name, and
+# gd-load stands among its runtime gates. Like CHECK_SYSTEMS,
+# this table names only which job a check is — whether the
+# address stands is the map's stated form: doorjoin stamps
+# door.job only where the joined door actually carries the
+# named job, and the door alone where it does not, so a tree
+# whose doors divide their work differently keeps the door
+# stamp it declares and no guessed job.
+CHECK_JOBS = {
+    "script-cap": "script-cap",
+    "gd-load": "runtime-gates",
+    "file-cap": "static-checks",
+    "floor-check": "static-checks",
+    "load-graph": "static-checks",
+    "docs-size": "static-checks",
+    "contracts": "static-checks",
+    "catalogs": "static-checks",
+    "diff-drift": "selection",
+    "diff-claim": "selection",
+    "diff-stale": "selection",
+    "selftests": "static-checks",
+}
+
 # The default ruleset: what a tree with no design/prove_rules.yaml
 # gets. The triggers stay the built-in conditions in prove_diff
 # (they are conditions on the change set's shape, not data); the
