@@ -7505,13 +7505,19 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/setup.py",
-    "bytes": 13705,
+    "bytes": 15354,
     "raises": [
       {
         "from": null,
         "to": 13705,
         "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
         "issue": "#1091"
+      },
+      {
+        "from": 13705,
+        "to": 15354,
+        "reason": "GR #1389's build: the ingressmodes module, the workerset reported comparison, and their specimens grow the signal package's recorded sizes",
+        "issue": "#1389"
       }
     ]
   },
@@ -7619,7 +7625,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/workerset.py",
-    "bytes": 27012,
+    "bytes": 33703,
     "raises": [
       {
         "from": null,
@@ -7638,6 +7644,12 @@
         "to": 27012,
         "reason": "GR #1285 extension: the out-of-order fill class (GR #1325) joins workerset.py \u2014 compare_fills, the DeclaredOrder and Fill staged inputs, and the by-fill firing form, with its seven specimens in the test file",
         "issue": "#1285"
+      },
+      {
+        "from": 27012,
+        "to": 33703,
+        "reason": "GR #1389's build: the ingressmodes module, the workerset reported comparison, and their specimens grow the signal package's recorded sizes",
+        "issue": "#1389"
       }
     ]
   },
@@ -7925,7 +7937,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_workerset.py",
-    "bytes": 15018,
+    "bytes": 20258,
     "raises": [
       {
         "from": null,
@@ -7938,6 +7950,12 @@
         "to": 15018,
         "reason": "GR #1285 extension: the out-of-order fill class (GR #1325) joins workerset.py \u2014 compare_fills, the DeclaredOrder and Fill staged inputs, and the by-fill firing form, with its seven specimens in the test file",
         "issue": "#1285"
+      },
+      {
+        "from": 15018,
+        "to": 20258,
+        "reason": "GR #1389's build: the ingressmodes module, the workerset reported comparison, and their specimens grow the signal package's recorded sizes",
+        "issue": "#1389"
       }
     ]
   },
@@ -8687,7 +8705,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1158293,
+    "bytes": 1181679,
     "raises": [
       {
         "from": null,
@@ -8922,6 +8940,12 @@
         "to": 1158293,
         "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
         "issue": "#1368"
+      },
+      {
+        "from": 1158293,
+        "to": 1181679,
+        "reason": "GR #1389's build: the ingressmodes module, the workerset reported comparison, and their specimens grow the signal package's recorded sizes",
+        "issue": "#1389"
       }
     ]
   }
