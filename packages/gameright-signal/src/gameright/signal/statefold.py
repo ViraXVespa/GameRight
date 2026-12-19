@@ -412,8 +412,12 @@ class Fold:
                 self.reported = e.get("occurred_at")
         # A direction event is the principal's word, not
         # movement of any item: it folds into no item's state,
-        # no desk, and no worker.
-        if norm_type(e.get("type")) == "principal directed":
+        # no desk, and no worker. A facepalm event (#1377)
+        # is the principal's act in the same sense: it folds
+        # into nothing either — the page carries it under
+        # livestream mode, read from the events themselves.
+        if norm_type(e.get("type")) in (
+                "principal directed", "principal facepalm"):
             return
         ref = item_ref(e)
         desk = desk_for(e, ref)

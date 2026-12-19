@@ -262,6 +262,39 @@ class BoundedRecordTests(unittest.TestCase):
         self.assertEqual(len(full["triggers"]["fired"]), 2)
 
 
+class FacepalmFoldTests(unittest.TestCase):
+    """GR #1377: a facepalm event is the principal's act,
+    not movement of any item — the fold skips it whole, as
+    it skips a direction: it names no desk into standing,
+    holds no worker, and moves no desk's last movement."""
+
+    FACEPALM = None  # built per test (the helper keys on fields)
+
+    def _facepalm(self, at):
+        return ev("principal.facepalm", at, provenance="observed",
+                  ingress="orchestrator", sub_contact="GameRight",
+                  refs={"chat": "chat-1", "message": "msg-1",
+                        "form": "reaction"},
+                  summary="The Author 🤦 in GameRight")
+
+    def test_a_facepalm_alone_stands_nowhere_in_the_record(self):
+        rec = record([self._facepalm(NOW - 60)])
+        self.assertEqual(rec["desks"], {})
+        self.assertEqual(rec["workers"], {})
+        self.assertEqual(rec["items"], {})
+        self.assertEqual(rec["counts"],
+                         {"desks": 0, "workers": 0, "jobHolders": 0})
+
+    def test_a_facepalm_moves_no_standing_desk(self):
+        started = ev("worker.started", NOW - 600, worker="w1",
+                     sub_contact="GameRight desk",
+                     refs={"issue_ref": "GameRight#1260"})
+        base = record([started])
+        with_fp = record([started, self._facepalm(NOW - 60)])
+        self.assertEqual(with_fp["desks"], base["desks"])
+        self.assertEqual(with_fp["counts"], base["counts"])
+
+
 class CountKindTests(unittest.TestCase):
     """GR #1365 (its count half, folded into GR #1354's
     build): the header's worker count is the desk-worker

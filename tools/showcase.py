@@ -643,6 +643,20 @@ def render_site(
 # carries none and shows no placeholder for them: off
 # means absent.
 #
+# The facepalm events (principal.facepalm, #1377 — the
+# Author's commission of 2026-12-19: her 🤦 incorporated
+# into the live signal chain so her disappointment can
+# be watched as it happens) ride the same gate, in their
+# own colour: a fresh one travels from the root to the
+# desk it landed on — to the root itself where that desk
+# does not stand in the tree — its text the deriver's
+# mechanical summary, its meta naming the Author and the
+# desk. The fold skips them whole, as it skips
+# directions: the marker is her act, not movement of any
+# item. Recording is not gated by the mode either: the
+# reader lands every marker in the journal, and the mode
+# gates only this page's carrying.
+#
 # The bottom panel, re-derived (the page batch of
 # 2026-12-18, #1167 — her finding: "And the bottom
 # pannel has 19 UI items, none of which are where they
@@ -1165,6 +1179,7 @@ button.widget { cursor: pointer; }
 }
 .traveler .trav-meta { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
 .traveler.direction { border-left-color: var(--live); }
+.traveler.facepalm { border-left-color: hsl(16, 80%, 55%); }
 .prline { display: block; font-size: 13px; margin: 3px 0; }
 .prline .ci-green { color: var(--move); }
 .prline .ci-red { color: var(--blocked); }
@@ -1609,6 +1624,9 @@ let lastScrubEnd = 0;
 // that carries the parameter — the page carries
 // direction events live from that moment, and
 // direction recorded before it is never retro-shown.
+// The facepalm events (#1377) ride the same gate on the
+// same terms: live from the load's moment, never
+// retro-shown, absent whole with the mode off.
 // The parameter is a route, not a lock: it gates this
 // page's carrying, never the journal's record.
 const liveRoute = new URLSearchParams(window.location.search)
@@ -1737,6 +1755,12 @@ function fold(events) {
     // under livestream mode, read from the events
     // themselves; the fold skips it whole.
     if (normType(e.type) === "principal directed") continue;
+    // A facepalm event (#1377) is the principal's act in
+    // the same sense: it folds into no item's state, no
+    // desk, and no worker. The traveller carries it
+    // under livestream mode, read from the events
+    // themselves; the fold skips it whole.
+    if (normType(e.type) === "principal facepalm") continue;
     const ref = itemRef(e);
     const desk = deskFor(e, ref);
     let item = null;
@@ -2960,6 +2984,11 @@ const TRIGGERS = [
     cadence: "runs every 5 minutes",
     route: "journal only",
     routing: "Recorded in the journal and shown here; nothing carries it onward." },
+  { key: "author-facepalm", kind: "event",
+    name: "The Author's 🤦",
+    cadence: "fires when she lands one, in a chat or on a message",
+    route: "shown live",
+    routing: "Shown live on the page's livestream route: a firing travels to the desk it landed on while the mode stands on; with the mode off it stands in the journal only." },
   { key: "staffing-runner", kind: "cycle", staleAfter: 900,
     name: "Staffing runner",
     cadence: "checks every 5 minutes",
@@ -3248,7 +3277,7 @@ const TRIG_GROUPS = [
   { id: "staffing", label: "Staffing",
     keys: ["postgres-notify", "staffing-listener",
       "staffing-runner", "assigner", "runtime-poller", "script-reader",
-      "safety-pass", "activity-poller", "emit-route",
+      "safety-pass", "activity-poller", "author-facepalm", "emit-route",
       "warden", "boot-recovery"] }
 ];
 const LANE_TRIGGER_KEYS = ["queue-poller"];
@@ -5250,9 +5279,12 @@ function showTravelers(events, byId, folded) {
     // carry it under. With the mode off, or for a moment
     // before the mode was set in this viewing, it does
     // not travel: off means absent, everywhere on the
-    // page.
+    // page. A facepalm event (#1377) travels under the
+    // same gate on the same terms, in its own colour.
     const directed = normType(e.type) === "principal directed";
-    if (directed && (!liveOn || tsMs(e.occurred_at) < liveSince)) {
+    const facepalm = normType(e.type) === "principal facepalm";
+    const principalLive = directed || facepalm;
+    if (principalLive && (!liveOn || tsMs(e.occurred_at) < liveSince)) {
       continue;
     }
     const desk = deskFor(e, itemRef(e));
@@ -5260,7 +5292,7 @@ function showTravelers(events, byId, folded) {
     if (e.worker && desk) {
       target = byId.get("worker:" + desk + "|" + e.worker) || null;
     }
-    if (!target && directed && desk &&
+    if (!target && principalLive && desk &&
         deskStyle(desk).label === "Orchestrator") {
       target = byId.get("root") || null;
     }
@@ -5276,11 +5308,19 @@ function showTravelers(events, byId, folded) {
         !byId.get("worker:" + desk + "|" + (e.worker || ""))) {
       target = byId.get("desk:" + desk) || null;
     }
+    // A facepalm lands where she landed it: on the desk
+    // its chat belongs to — and where that desk does not
+    // stand in the tree, the firing stands at the root
+    // rather than nowhere: a marker that arrived is
+    // shown to have arrived.
+    if (!target && facepalm) {
+      target = byId.get("root") || null;
+    }
     if (!target) continue;
     // A direction travels from the root: the Author stands
     // above the desks, and her word arrives from there,
     // not from the recipient's own desk.
-    const source = directed ? byId.get("root")
+    const source = principalLive ? byId.get("root")
       : (target.kind === "worker"
       ? (byId.get("desk:" + target.desk.name) || byId.get("root"))
       : byId.get("root"));
@@ -5291,10 +5331,11 @@ function showTravelers(events, byId, folded) {
     if (old) old.remove();
     const t = el("div", "traveler");
     if (directed) t.classList.add("direction");
+    if (facepalm) t.classList.add("facepalm");
     t.appendChild(document.createTextNode(text));
     const targetName = target.kind === "worker"
       ? workerFace(target.w).name : target.label;
-    const metaLine = (directed ? "The Author"
+    const metaLine = (principalLive ? "The Author"
       : (source.kind === "root" ? "Orchestrator"
       : source.label)) + " → " + targetName +
       (meta ? " · " + meta : "");

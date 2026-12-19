@@ -1019,7 +1019,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 49407,
+    "bytes": 53277,
     "raises": [
       {
         "from": null,
@@ -1152,6 +1152,12 @@
         "to": 49407,
         "reason": "GR #1368: the grouping flags' move stated in the reconciler's passages",
         "issue": "#1368"
+      },
+      {
+        "from": 49407,
+        "to": 53277,
+        "reason": "GR #1377: docs/signal.md gains the facepalm event's denomination \u2014 its reader, its form, its livestream carry beside the direction, and the author-facepalm census row",
+        "issue": "#1377"
       }
     ]
   },
@@ -1715,7 +1721,7 @@
   },
  {
     "component": "guides",
-    "bytes": 748834,
+    "bytes": 752704,
     "raises": [
       {
         "from": null,
@@ -2154,6 +2160,12 @@
         "to": 748834,
         "reason": "GR #1368: the grouping flags' move stated in the reconciler's passages",
         "issue": "#1368"
+      },
+      {
+        "from": 748834,
+        "to": 752704,
+        "reason": "GR #1377: docs/signal.md gains the facepalm event's denomination \u2014 its reader, its form, its livestream carry beside the direction, and the author-facepalm census row",
+        "issue": "#1377"
       }
     ]
   },
