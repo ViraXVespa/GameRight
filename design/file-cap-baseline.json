@@ -7451,7 +7451,7 @@
  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-  "bytes": 48697,
+  "bytes": 54767,
   "raises": [
    {
     "from": null,
@@ -7524,6 +7524,12 @@
     "to": 48697,
     "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
     "issue": "#1354"
+   },
+   {
+    "from": 48697,
+    "to": 54767,
+    "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation",
+    "issue": "#1419"
    }
   ]
  },
@@ -7733,7 +7739,7 @@
  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-  "bytes": 49643,
+  "bytes": 53419,
   "raises": [
    {
     "from": null,
@@ -7758,6 +7764,12 @@
     "to": 49643,
     "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
     "issue": "#1365"
+   },
+   {
+    "from": 49643,
+    "to": 53419,
+    "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation",
+    "issue": "#1419"
    }
   ]
  },
@@ -7797,6 +7809,18 @@
    }
   ]
  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/workerclose.py",
+    "bytes": 10408,
+    "raises": [
+      {
+        "from": null,
+        "to": 10408,
+        "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation (worker and GPU halves)",
+        "issue": "#1419"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/workerset.py",
     "bytes": 33703,
@@ -8915,7 +8939,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1208660,
+    "bytes": 1241529,
     "raises": [
       {
         "from": null,
@@ -9174,6 +9198,18 @@
         "to": 1208660,
         "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's banked baseline after the PR #1397 merge",
         "issue": "#1389"
+      },
+      {
+        "from": 1208660,
+        "to": 1234469,
+        "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation",
+        "issue": "#1419"
+      },
+      {
+        "from": 1234469,
+        "to": 1241529,
+        "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation (worker and GPU halves)",
+        "issue": "#1419"
       }
     ]
   }

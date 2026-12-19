@@ -1031,7 +1031,7 @@
  },
  {
   "path": "docs/signal.md",
-  "bytes": 56358,
+  "bytes": 58727,
   "raises": [
    {
     "from": null,
@@ -1182,6 +1182,12 @@
     "to": 56358,
     "reason": "docs-size",
     "issue": "#1400"
+   },
+   {
+    "from": 56358,
+    "to": 58727,
+    "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation",
+    "issue": "#1419"
    }
   ]
  },
@@ -1763,7 +1769,7 @@
  },
  {
   "component": "guides",
-  "bytes": 778662,
+  "bytes": 781031,
   "raises": [
    {
     "from": null,
@@ -2232,6 +2238,12 @@
     "to": 778662,
     "reason": "docs-size",
     "issue": "#1378"
+   },
+   {
+    "from": 778662,
+    "to": 781031,
+    "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation",
+    "issue": "#1419"
    }
   ]
  },
