@@ -7636,17 +7636,23 @@
   ]
  },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/setup.py",
-  "bytes": 13705,
-  "raises": [
-   {
-    "from": null,
-    "to": 13705,
-    "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
-    "issue": "#1091"
-   }
-  ]
- },
+    "path": "packages/gameright-signal/src/gameright/signal/setup.py",
+    "bytes": 15354,
+    "raises": [
+      {
+        "from": null,
+        "to": 13705,
+        "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
+        "issue": "#1091"
+      },
+      {
+        "from": 13705,
+        "to": 15354,
+        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's banked baseline after the PR #1397 merge",
+        "issue": "#1389"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/sources.py",
   "bytes": 10865,
@@ -7774,29 +7780,35 @@
   ]
  },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/workerset.py",
-  "bytes": 27012,
-  "raises": [
-   {
-    "from": null,
-    "to": 17268,
-    "reason": "GR #1285: the standing worker-set check is one new shipped module (workerset.py) in the signal package; its size is the check itself \u2014 comparison, canonical join, and the firing form in the family's one-module form",
-    "issue": "#1285"
-   },
-   {
-    "from": 17268,
-    "to": 21891,
-    "reason": "GR #1285 extension: the worker-set check gains the desk-scale absence class \u2014 workerset.py grows by compare_desks and the by-desk firing form, and its specimen file crosses the cap with the six desk-class specimens",
-    "issue": "#1285"
-   },
-   {
-    "from": 21891,
-    "to": 27012,
-    "reason": "GR #1285 extension: the out-of-order fill class (GR #1325) joins workerset.py \u2014 compare_fills, the DeclaredOrder and Fill staged inputs, and the by-fill firing form, with its seven specimens in the test file",
-    "issue": "#1285"
-   }
-  ]
- },
+    "path": "packages/gameright-signal/src/gameright/signal/workerset.py",
+    "bytes": 33703,
+    "raises": [
+      {
+        "from": null,
+        "to": 17268,
+        "reason": "GR #1285: the standing worker-set check is one new shipped module (workerset.py) in the signal package; its size is the check itself \u2014 comparison, canonical join, and the firing form in the family's one-module form",
+        "issue": "#1285"
+      },
+      {
+        "from": 17268,
+        "to": 21891,
+        "reason": "GR #1285 extension: the worker-set check gains the desk-scale absence class \u2014 workerset.py grows by compare_desks and the by-desk firing form, and its specimen file crosses the cap with the six desk-class specimens",
+        "issue": "#1285"
+      },
+      {
+        "from": 21891,
+        "to": 27012,
+        "reason": "GR #1285 extension: the out-of-order fill class (GR #1325) joins workerset.py \u2014 compare_fills, the DeclaredOrder and Fill staged inputs, and the by-fill firing form, with its seven specimens in the test file",
+        "issue": "#1285"
+      },
+      {
+        "from": 27012,
+        "to": 33703,
+        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's banked baseline after the PR #1397 merge",
+        "issue": "#1389"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/tests/measure_s13_settlement.py",
   "bytes": 27809,
@@ -8098,23 +8110,29 @@
   ]
  },
  {
-  "path": "packages/gameright-signal/tests/test_workerset.py",
-  "bytes": 15018,
-  "raises": [
-   {
-    "from": null,
-    "to": 11594,
-    "reason": "GR #1285 extension: the worker-set check gains the desk-scale absence class \u2014 workerset.py grows by compare_desks and the by-desk firing form, and its specimen file crosses the cap with the six desk-class specimens",
-    "issue": "#1285"
-   },
-   {
-    "from": 11594,
-    "to": 15018,
-    "reason": "GR #1285 extension: the out-of-order fill class (GR #1325) joins workerset.py \u2014 compare_fills, the DeclaredOrder and Fill staged inputs, and the by-fill firing form, with its seven specimens in the test file",
-    "issue": "#1285"
-   }
-  ]
- },
+    "path": "packages/gameright-signal/tests/test_workerset.py",
+    "bytes": 20258,
+    "raises": [
+      {
+        "from": null,
+        "to": 11594,
+        "reason": "GR #1285 extension: the worker-set check gains the desk-scale absence class \u2014 workerset.py grows by compare_desks and the by-desk firing form, and its specimen file crosses the cap with the six desk-class specimens",
+        "issue": "#1285"
+      },
+      {
+        "from": 11594,
+        "to": 15018,
+        "reason": "GR #1285 extension: the out-of-order fill class (GR #1325) joins workerset.py \u2014 compare_fills, the DeclaredOrder and Fill staged inputs, and the by-fill firing form, with its seven specimens in the test file",
+        "issue": "#1285"
+      },
+      {
+        "from": 15018,
+        "to": 20258,
+        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's banked baseline after the PR #1397 merge",
+        "issue": "#1389"
+      }
+    ]
+  },
  {
   "component": "core",
   "bytes": 5077145,
@@ -8872,261 +8890,267 @@
   ]
  },
  {
-  "component": "signal",
-  "bytes": 1185274,
-  "raises": [
-   {
-    "from": null,
-    "to": 407314,
-    "reason": "Issue #1007: gameright-signal's governance registration \u2014 its file-cap component's first record and the doc component's growth on the registration surfaces \u2014 and the code-map check's unplaceable class (codemap.py, codemapsync.py, test_codemap.py)",
-    "issue": "#1007"
-   },
-   {
-    "from": 407314,
-    "to": 412272,
-    "reason": "GR #951: the feed envelope's viewer count \u2014 the ViewerWindow counter and its forwarded-identity naming in the signal serving layer (publish.py), and the window's naming tests (test_feed_route.py)",
-    "issue": "#951"
-   },
-   {
-    "from": 412272,
-    "to": 432686,
-    "reason": "Viewer lines (issue #951): the signal envelope's authored line field, the derivation module and its tests, the served item fields, and the vocabulary's documentation",
-    "issue": "#951"
-   },
-   {
-    "from": 432686,
-    "to": 438147,
-    "reason": "Viewer lines source naming (issue #951): extraction names its source text \u2014 the source-form rule in the derivation module, its tests, and the vocabulary documentation's correction",
-    "issue": "#951"
-   },
-   {
-    "from": 438147,
-    "to": 440826,
-    "reason": "The worker's face and the board's top and bottom (issue #951): the label field through the envelope, sources and adapters; the page's rework in the generator (the bottom strip, the worker face, d3-hierarchy layout) with its vendored library; the vocabulary documentation's label paragraph",
-    "issue": "#951"
-   },
-   {
-    "from": 440826,
-    "to": 443725,
-    "reason": "GR #971: the successor parser's cure \u2014 a prose mention no longer manufactures a successor record, and the keyed Successor declaration line is read as the declaration text; conventions.py crosses the per-file cap on that substance, and the signal component grows by the cure and its drill/conventions tests",
-    "issue": "#971"
-   },
-   {
-    "from": 443725,
-    "to": 450123,
-    "reason": "The GitHub adapter's live-source cure (issue #957): the board reads move to the REST paginated transport with the per-PR enrichment read and its boundary specimens, and the check-rollup vocabulary splits into github_checks.py at the file cap \u2014 the cure's own code and witnesses in the adapter's live source",
-    "issue": "#957"
-   },
-   {
-    "from": 450123,
-    "to": 483568,
-    "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
-    "issue": "#1056"
-   },
-   {
-    "from": 483568,
-    "to": 551912,
-    "reason": "Issue #1018: the runtime adapter of record, the live session-file source, and the adapter's proof file land as their own modules \u2014 the growth is the build itself, as the queue and GitHub adapters of record stand in this baseline",
-    "issue": "#1018"
-   },
-   {
-    "from": 551912,
-    "to": 554308,
-    "reason": "Issue #1110: the leading-dash publish specimen joins the signal package's CLI dispatch suite",
-    "issue": "#1110"
-   },
-   {
-    "from": 554308,
-    "to": 568435,
-    "reason": "Issue #1045: the sustained-condition primitive \u2014 the new sustained.py module and its specimens, the staffing evaluation's delegation to it, and the signal component's growth by exactly this change",
-    "issue": "#1045"
-   },
-   {
-    "from": 568435,
-    "to": 601885,
-    "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
-    "issue": "#1140"
-   },
-   {
-    "from": 601885,
-    "to": 608204,
-    "reason": "the GUIP phase step: the phase field on the envelope and worker record, its carry through the emit wrapper and runtime adapter, and its specimens",
-    "issue": "#1079"
-   },
-   {
-    "from": 608204,
-    "to": 616413,
-    "reason": "The door supply (issue #1157): the door field across the signal envelope, worker record, emit wrapper, runtime adapter, publish serve form and definitions, with its specimens.",
-    "issue": "#1157"
-   },
-   {
-    "from": 616413,
-    "to": 632226,
-    "reason": "the livestream-mode build: the direction event, its deriver, the publish route's direction fields, and their specimens",
-    "issue": "#1082"
-   },
-   {
-    "from": 631712,
-    "to": 659456,
-    "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
-    "issue": "#1091"
-   },
-   {
-    "from": 659456,
-    "to": 679102,
-    "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
-    "issue": "#1183"
-   },
-   {
-    "from": 679102,
-    "to": 700587,
-    "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
-    "issue": "#1181"
-   },
-   {
-    "from": 700587,
-    "to": 714665,
-    "reason": "the triggers view's supply: the webhook intake's own receipts in publish.py and their specimens (GR #1173)",
-    "issue": "#1173"
-   },
-   {
-    "from": 714665,
-    "to": 715391,
-    "reason": "the endpoint specimen's cure: test_setup_publish.py carries the refusal's receipt in its assertions (GR #1173)",
-    "issue": "#1173"
-   },
-   {
-    "from": 715391,
-    "to": 724174,
-    "reason": "Batch A: the feed's staged forms and the page's derivations (issues #1223, #1222)",
-    "issue": "#1223"
-   },
-   {
-    "from": 724174,
-    "to": 754923,
-    "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
-    "issue": "#1238"
-   },
-   {
-    "from": 754923,
-    "to": 820778,
-    "reason": "the state fold and its route join the signal package",
-    "issue": "#1260"
-   },
-   {
-    "from": 820778,
-    "to": 916248,
-    "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
-    "issue": "#1260"
-   },
-   {
-    "from": 916248,
-    "to": 916265,
-    "reason": "the claim-check cure's rewording grows the state-view suite by its lines (GR #1260)",
-    "issue": "#1260"
-   },
-   {
-    "from": 916265,
-    "to": 929750,
-    "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
-    "issue": "#1229"
-   },
-   {
-    "from": 929750,
-    "to": 948962,
-    "reason": "GR #1300: the state view's scale cure stages the facts and walks in session tables and adds the live-scale parity specimen; the three signal files grow by the cure and its proof",
-    "issue": "#1300"
-   },
-   {
-    "from": 948962,
-    "to": 975298,
-    "reason": "GR #1285: the standing worker-set check is one new shipped module (workerset.py) in the signal package; its size is the check itself \u2014 comparison, canonical join, and the firing form in the family's one-module form",
-    "issue": "#1285"
-   },
-   {
-    "from": 975298,
-    "to": 993192,
-    "reason": "the roadmap-currency check (roadmapcheck) and its tests join gameright-signal",
-    "issue": "#1293"
-   },
-   {
-    "from": 993192,
-    "to": 1000341,
-    "reason": "GR #1285 extension: the worker-set check gains the desk-scale absence class \u2014 workerset.py grows by compare_desks and the by-desk firing form, and its specimen file crosses the cap with the six desk-class specimens",
-    "issue": "#1285"
-   },
-   {
-    "from": 1000341,
-    "to": 1008886,
-    "reason": "GR #1285 extension: the out-of-order fill class (GR #1325) joins workerset.py \u2014 compare_fills, the DeclaredOrder and Fill staged inputs, and the by-fill firing form, with its seven specimens in the test file",
-    "issue": "#1285"
-   },
-   {
-    "from": 1008886,
-    "to": 1029101,
-    "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
-    "issue": "#1230"
-   },
-   {
-    "from": 1029101,
-    "to": 1050060,
-    "reason": "GR #1329: the landing-completeness check module \u2014 a new shipped module in gameright-signal, the reconciler class the issue commissions",
-    "issue": "#1329"
-   },
-   {
-    "from": 1050060,
-    "to": 1076819,
-    "reason": "GR #1346: the health form \u2014 the incremental chain frontier in the three journal stores, the endpoint's health route and serving pump in publish.py, the frontier specimens, and the two standing endpoint tests re-shaped to the health contract the issue settles",
-    "issue": "#1346"
-   },
-   {
-    "from": 1076819,
-    "to": 1106082,
-    "reason": "the shadow assigner's module joins the signal package (assigner.py) and the signal component grows by it",
-    "issue": "#1187"
-   },
-   {
-    "from": 1106082,
-    "to": 1108527,
-    "reason": "the queue-parse cure grows the shadow assigner's module (the heading-anchored entry grammar)",
-    "issue": "#1187"
-   },
-   {
-    "from": 1108527,
-    "to": 1122078,
-    "reason": "chain precedence (issue #1326): the queue adapter reads the chain-route declaration record and the CPU lane \u2014 queue_model and queue_source cross the cap with the new snapshot sections, queue_adapter grows by the chain-stall derivation, its tests by the claim's cases",
-    "issue": "#1326"
-   },
-   {
-    "from": 1122078,
-    "to": 1150885,
-    "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
-    "issue": "#1354"
-   },
-   {
-    "from": 1150885,
-    "to": 1158293,
-    "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
-    "issue": "#1368"
-   },
-   {
-    "from": 1158293,
-    "to": 1174745,
-    "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
-    "issue": "#1377"
-   },
-   {
-    "from": 1174745,
-    "to": 1185229,
-    "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
-    "issue": "#1365"
-   },
-   {
-    "from": 1185229,
-    "to": 1185274,
-    "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
-    "issue": "#1365"
-   }
-  ]
- }
+    "component": "signal",
+    "bytes": 1208660,
+    "raises": [
+      {
+        "from": null,
+        "to": 407314,
+        "reason": "Issue #1007: gameright-signal's governance registration \u2014 its file-cap component's first record and the doc component's growth on the registration surfaces \u2014 and the code-map check's unplaceable class (codemap.py, codemapsync.py, test_codemap.py)",
+        "issue": "#1007"
+      },
+      {
+        "from": 407314,
+        "to": 412272,
+        "reason": "GR #951: the feed envelope's viewer count \u2014 the ViewerWindow counter and its forwarded-identity naming in the signal serving layer (publish.py), and the window's naming tests (test_feed_route.py)",
+        "issue": "#951"
+      },
+      {
+        "from": 412272,
+        "to": 432686,
+        "reason": "Viewer lines (issue #951): the signal envelope's authored line field, the derivation module and its tests, the served item fields, and the vocabulary's documentation",
+        "issue": "#951"
+      },
+      {
+        "from": 432686,
+        "to": 438147,
+        "reason": "Viewer lines source naming (issue #951): extraction names its source text \u2014 the source-form rule in the derivation module, its tests, and the vocabulary documentation's correction",
+        "issue": "#951"
+      },
+      {
+        "from": 438147,
+        "to": 440826,
+        "reason": "The worker's face and the board's top and bottom (issue #951): the label field through the envelope, sources and adapters; the page's rework in the generator (the bottom strip, the worker face, d3-hierarchy layout) with its vendored library; the vocabulary documentation's label paragraph",
+        "issue": "#951"
+      },
+      {
+        "from": 440826,
+        "to": 443725,
+        "reason": "GR #971: the successor parser's cure \u2014 a prose mention no longer manufactures a successor record, and the keyed Successor declaration line is read as the declaration text; conventions.py crosses the per-file cap on that substance, and the signal component grows by the cure and its drill/conventions tests",
+        "issue": "#971"
+      },
+      {
+        "from": 443725,
+        "to": 450123,
+        "reason": "The GitHub adapter's live-source cure (issue #957): the board reads move to the REST paginated transport with the per-PR enrichment read and its boundary specimens, and the check-rollup vocabulary splits into github_checks.py at the file cap \u2014 the cure's own code and witnesses in the adapter's live source",
+        "issue": "#957"
+      },
+      {
+        "from": 450123,
+        "to": 483568,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+        "issue": "#1056"
+      },
+      {
+        "from": 483568,
+        "to": 551912,
+        "reason": "Issue #1018: the runtime adapter of record, the live session-file source, and the adapter's proof file land as their own modules \u2014 the growth is the build itself, as the queue and GitHub adapters of record stand in this baseline",
+        "issue": "#1018"
+      },
+      {
+        "from": 551912,
+        "to": 554308,
+        "reason": "Issue #1110: the leading-dash publish specimen joins the signal package's CLI dispatch suite",
+        "issue": "#1110"
+      },
+      {
+        "from": 554308,
+        "to": 568435,
+        "reason": "Issue #1045: the sustained-condition primitive \u2014 the new sustained.py module and its specimens, the staffing evaluation's delegation to it, and the signal component's growth by exactly this change",
+        "issue": "#1045"
+      },
+      {
+        "from": 568435,
+        "to": 601885,
+        "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
+        "issue": "#1140"
+      },
+      {
+        "from": 601885,
+        "to": 608204,
+        "reason": "the GUIP phase step: the phase field on the envelope and worker record, its carry through the emit wrapper and runtime adapter, and its specimens",
+        "issue": "#1079"
+      },
+      {
+        "from": 608204,
+        "to": 616413,
+        "reason": "The door supply (issue #1157): the door field across the signal envelope, worker record, emit wrapper, runtime adapter, publish serve form and definitions, with its specimens.",
+        "issue": "#1157"
+      },
+      {
+        "from": 616413,
+        "to": 632226,
+        "reason": "the livestream-mode build: the direction event, its deriver, the publish route's direction fields, and their specimens",
+        "issue": "#1082"
+      },
+      {
+        "from": 631712,
+        "to": 659456,
+        "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
+        "issue": "#1091"
+      },
+      {
+        "from": 659456,
+        "to": 679102,
+        "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
+        "issue": "#1183"
+      },
+      {
+        "from": 679102,
+        "to": 700587,
+        "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
+        "issue": "#1181"
+      },
+      {
+        "from": 700587,
+        "to": 714665,
+        "reason": "the triggers view's supply: the webhook intake's own receipts in publish.py and their specimens (GR #1173)",
+        "issue": "#1173"
+      },
+      {
+        "from": 714665,
+        "to": 715391,
+        "reason": "the endpoint specimen's cure: test_setup_publish.py carries the refusal's receipt in its assertions (GR #1173)",
+        "issue": "#1173"
+      },
+      {
+        "from": 715391,
+        "to": 724174,
+        "reason": "Batch A: the feed's staged forms and the page's derivations (issues #1223, #1222)",
+        "issue": "#1223"
+      },
+      {
+        "from": 724174,
+        "to": 754923,
+        "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
+        "issue": "#1238"
+      },
+      {
+        "from": 754923,
+        "to": 820778,
+        "reason": "the state fold and its route join the signal package",
+        "issue": "#1260"
+      },
+      {
+        "from": 820778,
+        "to": 916248,
+        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
+        "issue": "#1260"
+      },
+      {
+        "from": 916248,
+        "to": 916265,
+        "reason": "the claim-check cure's rewording grows the state-view suite by its lines (GR #1260)",
+        "issue": "#1260"
+      },
+      {
+        "from": 916265,
+        "to": 929750,
+        "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
+        "issue": "#1229"
+      },
+      {
+        "from": 929750,
+        "to": 948962,
+        "reason": "GR #1300: the state view's scale cure stages the facts and walks in session tables and adds the live-scale parity specimen; the three signal files grow by the cure and its proof",
+        "issue": "#1300"
+      },
+      {
+        "from": 948962,
+        "to": 975298,
+        "reason": "GR #1285: the standing worker-set check is one new shipped module (workerset.py) in the signal package; its size is the check itself \u2014 comparison, canonical join, and the firing form in the family's one-module form",
+        "issue": "#1285"
+      },
+      {
+        "from": 975298,
+        "to": 993192,
+        "reason": "the roadmap-currency check (roadmapcheck) and its tests join gameright-signal",
+        "issue": "#1293"
+      },
+      {
+        "from": 993192,
+        "to": 1000341,
+        "reason": "GR #1285 extension: the worker-set check gains the desk-scale absence class \u2014 workerset.py grows by compare_desks and the by-desk firing form, and its specimen file crosses the cap with the six desk-class specimens",
+        "issue": "#1285"
+      },
+      {
+        "from": 1000341,
+        "to": 1008886,
+        "reason": "GR #1285 extension: the out-of-order fill class (GR #1325) joins workerset.py \u2014 compare_fills, the DeclaredOrder and Fill staged inputs, and the by-fill firing form, with its seven specimens in the test file",
+        "issue": "#1285"
+      },
+      {
+        "from": 1008886,
+        "to": 1029101,
+        "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
+        "issue": "#1230"
+      },
+      {
+        "from": 1029101,
+        "to": 1050060,
+        "reason": "GR #1329: the landing-completeness check module \u2014 a new shipped module in gameright-signal, the reconciler class the issue commissions",
+        "issue": "#1329"
+      },
+      {
+        "from": 1050060,
+        "to": 1076819,
+        "reason": "GR #1346: the health form \u2014 the incremental chain frontier in the three journal stores, the endpoint's health route and serving pump in publish.py, the frontier specimens, and the two standing endpoint tests re-shaped to the health contract the issue settles",
+        "issue": "#1346"
+      },
+      {
+        "from": 1076819,
+        "to": 1106082,
+        "reason": "the shadow assigner's module joins the signal package (assigner.py) and the signal component grows by it",
+        "issue": "#1187"
+      },
+      {
+        "from": 1106082,
+        "to": 1108527,
+        "reason": "the queue-parse cure grows the shadow assigner's module (the heading-anchored entry grammar)",
+        "issue": "#1187"
+      },
+      {
+        "from": 1108527,
+        "to": 1122078,
+        "reason": "chain precedence (issue #1326): the queue adapter reads the chain-route declaration record and the CPU lane \u2014 queue_model and queue_source cross the cap with the new snapshot sections, queue_adapter grows by the chain-stall derivation, its tests by the claim's cases",
+        "issue": "#1326"
+      },
+      {
+        "from": 1122078,
+        "to": 1150885,
+        "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
+        "issue": "#1354"
+      },
+      {
+        "from": 1150885,
+        "to": 1158293,
+        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+        "issue": "#1368"
+      },
+      {
+        "from": 1158293,
+        "to": 1174745,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
+      },
+      {
+        "from": 1174745,
+        "to": 1185229,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
+      },
+      {
+        "from": 1185229,
+        "to": 1185274,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
+      },
+      {
+        "from": 1185274,
+        "to": 1208660,
+        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's banked baseline after the PR #1397 merge",
+        "issue": "#1389"
+      }
+    ]
+  }
 ]

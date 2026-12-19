@@ -185,9 +185,10 @@ an export. These tests pin the promises the page now makes:
   settings live in the settings surface — the animations
   switch among them, the page loading stilled, since
   animations-off is the working state (§6.7).
-  Livestream mode is set by her route alone — the
-  `livestream` query parameter on the page's own URL —
-  and no control on the page turns it on or off; the
+  Livestream mode is set by a local toggle alone — the
+  switch in the settings surface, its state held in the
+  visitor's own browser storage (#1400) — and the
+  `livestream` query parameter enables nothing; the
   mode's display discipline (live only, never
   retro-shown) stands as #1082 denominated it;
 - the tree's hierarchy is d3-hierarchy's, vendored and pinned
@@ -886,14 +887,18 @@ class SignalingPageTests(unittest.TestCase):
         # key does not go there (it stands in the scene).
         # The dock carries, in order, the monitor panel
         # (collapsed), the settings surface, and the one
-        # row. The gear houses the animations AND depth
-        # settings: both stand in its surface. Every
+        # row. The gear houses the animations, livestream
+        # AND depth settings: all stand in its surface —
+        # the livestream switch among them as a local
+        # toggle, its state held in the browser's own
+        # storage (#1400; the public switch #1168 took off
+        # the page does not return — no standing chrome
+        # carries it). Every
         # control stands under the form rule: a button
         # names its act (the gear, by its icon), and state
         # shows in the control's own form — no
         # state-sentence stands on any button, no Monitors
-        # toggle exists (the widget is the control), and no
-        # livestream control stands in it (#1168). No
+        # toggle exists (the widget is the control). No
         # header stands on the page: the status indicator
         # floats at the top right.
         page = self._page()
@@ -916,6 +921,7 @@ class SignalingPageTests(unittest.TestCase):
         settings = dock.split('id="settingspanel"', 1)[1].split(
             'id="monitorbar"', 1)[0]
         self.assertIn('id="animswitch"', settings)
+        self.assertIn('id="liveswitch"', settings)
         self.assertIn('class="depthbar"', settings)
         self.assertIn('aria-label="Settings"', dock)
         self.assertNotIn('id="animtoggle"', dock)
@@ -1328,34 +1334,47 @@ class SignalingPageTests(unittest.TestCase):
         page = self._page()
         self.assertIn('n.indexOf("gpu ") === 0', page)
 
-    def test_livestream_mode_is_set_by_her_route_alone(self):
+    def test_livestream_mode_is_set_by_the_local_toggle_alone(self):
         # Her ask (#1082, 2026-12-17 12:10 CST): livestream
         # mode is off by default, hers alone. It stood as a
         # switch in the dock until her finding (#1168,
         # 2026-12-18: "And a visible livestream button...
         # Meaning other people can turn on livestream mode
         # instead of just me") took the control off the
-        # public page whole: no livestream control stands
-        # anywhere on the page — no button, no handler, no
-        # text for one. The mode is set by her route alone:
-        # the `livestream` query parameter on the page's
-        # own URL, on from that load, the load's moment
-        # standing as the moment the mode was set in this
+        # public page whole; that cure set the mode by her
+        # route alone — the `livestream` query parameter on
+        # the page's own URL — until her ruling (#1400,
+        # 2026-12-19: "Did you make the livestream mode
+        # enableable to anyone (instead of a local toggle)
+        # again?") named the route a public switch in its
+        # turn. The mode is now set by a local toggle
+        # alone: the switch in the settings surface, its
+        # state held in this browser's own storage — off
+        # unless that browser's toggle stands on, and the
+        # query parameter reads nowhere in the page, so a
+        # URL carrying it behaves exactly like a URL
+        # without it. The mode's moment in a viewing is
+        # the load's moment where the stored toggle stands
+        # on, the toggle's throw where it is set while
         # viewing — so the display discipline is #1082's
         # unchanged: live only, never retro-shown. The
         # denomination stands on the page for exactly what
-        # the route is: a route, not a lock — it gates this
-        # page's carrying, never the journal's record.
+        # the toggle is: a viewing state, not a lock — it
+        # gates this page's carrying, never the journal's
+        # record.
         page = self._page()
         self.assertNotIn('id="livetoggle"', page)
         self.assertNotIn("Livestream:", page)
-        self.assertIn("URLSearchParams(window.location.search)",
+        self.assertNotIn('.get("livestream")', page)
+        self.assertIn('id="liveswitch"', page)
+        self.assertIn('const LIVE_KEY = "signal-livestream";',
                       page)
-        self.assertIn('.get("livestream")', page)
-        self.assertIn("let liveOn = liveRoute !== null &&", page)
+        self.assertIn(
+            "window.localStorage.getItem(LIVE_KEY)", page)
+        self.assertIn("let liveOn = liveStored();", page)
         self.assertIn(
             "let liveSince = liveOn ? Date.now() : 0;", page)
-        self.assertIn("a route, not a lock", page)
+        self.assertIn("a viewing state, not a lock", page)
         self.assertIn("never the journal's record", page)
 
     def test_the_screen_text_joins_the_popup_supply(self):

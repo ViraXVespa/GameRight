@@ -489,6 +489,8 @@ agent(s) to begin!</p>
 <div id="settingspanel" hidden>
 <label class="setrow"><span>Animations</span>
 <input type="checkbox" id="animswitch" role="switch"></label>
+<label class="setrow"><span>Livestream</span>
+<input type="checkbox" id="liveswitch" role="switch"></label>
 <div class="setrow depthset"><span>Depth</span>
 <div class="depthbar" role="group" aria-label="Depth">
 <button type="button" data-depth="1">Orchestrator</button>
@@ -834,23 +836,33 @@ let viewerSamples = [];
 let lastScrubEnd = 0;
 // Livestream mode (#1082, the Author's ask: off by
 // default, hers alone): a viewing state of this page
-// alone, set by her route alone — the `livestream`
-// query parameter on the page's own URL (#1168: the
-// visible switch the page offered every visitor is
-// gone; no control on the page turns the mode on or
-// off). liveSince is the load's moment in a viewing
-// that carries the parameter — the page carries
-// direction events live from that moment, and
-// direction recorded before it is never retro-shown.
-// The facepalm events (#1377) ride the same gate on the
-// same terms: live from the load's moment, never
+// alone, set by a local toggle alone — the switch in
+// the settings surface, its state held in this
+// browser's own storage (#1400: the Author's ruling
+// of 2026-12-19 — a local toggle, not a route anyone
+// can hand over; the `livestream` query parameter the
+// #1168 cure set the mode by enables nothing, and a
+// URL carrying it behaves exactly like a URL without
+// it). liveSince is the moment the mode last stood on
+// in this viewing — the load's moment where the
+// stored toggle stands on, the toggle's throw where
+// it is set while viewing — and the page carries
+// direction events live from that moment: direction
+// recorded before it is never retro-shown. The
+// facepalm events (#1377) ride the same gate on the
+// same terms: live from the mode's moment, never
 // retro-shown, absent whole with the mode off.
-// The parameter is a route, not a lock: it gates this
-// page's carrying, never the journal's record.
-const liveRoute = new URLSearchParams(window.location.search)
-  .get("livestream");
-let liveOn = liveRoute !== null &&
-  !/^(0|off|false)$/i.test(liveRoute);
+// The toggle is a viewing state, not a lock: it gates
+// this page's carrying, never the journal's record.
+const LIVE_KEY = "signal-livestream";
+function liveStored() {
+  try {
+    return window.localStorage.getItem(LIVE_KEY) === "on";
+  } catch (err) {
+    return false;
+  }
+}
+let liveOn = liveStored();
 let liveSince = liveOn ? Date.now() : 0;
 let selectedId = null;
 let prevNodeIds = null;
@@ -2206,7 +2218,7 @@ const TRIGGERS = [
     name: "The Author's 🤦",
     cadence: "fires when she lands one, in a chat or on a message",
     route: "shown live",
-    routing: "Shown live on the page's livestream route: a firing travels to the desk it landed on while the mode stands on; with the mode off it stands in the journal only." },
+    routing: "Shown live under the page's livestream mode: a firing travels to the desk it landed on while the mode stands on in the viewing; with the mode off it stands in the journal only." },
   { key: "staffing-runner", kind: "cycle", staleAfter: 900,
     name: "Staffing runner",
     cadence: "checks every 5 minutes",
@@ -5165,11 +5177,14 @@ function resolveLive(items, folded) {
 // scene, not the dock. No header stands on the page: the
 // feed's status stands as the tiny indicator in the top
 // right (its wiring stands below, with the settings').
-// The livestream switch stood here
-// until #1168 took it off the public page: the mode is
-// set by her route alone (the state block at liveOn
-// states the route), and no control on this page turns
-// it on or off.
+// The livestream switch stands in this surface with
+// the other settings (#1400): #1168 took the public
+// switch off the page and its cure set the mode by the
+// URL's route; the Author's ruling of 2026-12-19 named
+// the route a public switch again, and the mode is now
+// set by this local toggle alone, its state held in
+// the browser's own storage (the state block at liveOn
+// states the form).
 document.querySelectorAll(".depthbar button").forEach(btn => {
   btn.addEventListener("click", () =>
     setDepth(parseInt(btn.dataset.depth, 10), false));
@@ -5225,6 +5240,25 @@ document.body.classList.toggle("noanim", !animOn);
 animSwitch.addEventListener("change", () => {
   animOn = animSwitch.checked;
   document.body.classList.toggle("noanim", !animOn);
+});
+// The livestream switch (#1400): its throw is the
+// mode's moment in this viewing — set while viewing,
+// the mode stands on from the throw, and nothing
+// recorded before it is retro-shown; thrown off, the
+// page carries no principal events at all. The throw
+// is held in this browser's own storage, where the
+// next load reads it: the setting stands in this
+// browser alone.
+const liveSwitch = document.getElementById("liveswitch");
+liveSwitch.checked = liveOn;
+liveSwitch.addEventListener("change", () => {
+  liveOn = liveSwitch.checked;
+  liveSince = liveOn ? Date.now() : 0;
+  try {
+    window.localStorage.setItem(
+      LIVE_KEY, liveOn ? "on" : "off");
+  } catch (err) { /* storage refused: the viewing
+    keeps the throw; the next load reads the default */ }
 });
 // The graph view's reset (#1239): the settings surface
 // houses it with the other view settings — the button
