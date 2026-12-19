@@ -108,14 +108,24 @@ class FixtureTree:
         return int(git(self.work, "rev-list", "--count", "HEAD").stdout.strip())
 
 
-def roadmap_tree() -> FixtureTree:
-    tree = FixtureTree(
+def plain_tree() -> FixtureTree:
+    """The fixture tree without its render: the install
+    tests judge the hook's install in a tree carrying the
+    roadmap source, and the render belongs to the doc
+    toolset — a core-only install (the package-independence
+    suite) has no `doc roadmap` to render with, and the
+    install must stand there too."""
+    return FixtureTree(
         {
             "design/roadmap.yaml": roadmap_yaml("First piece"),
             "README.md": README_WITH_MARKERS,
             "notes.txt": NOTES,
         }
     )
+
+
+def roadmap_tree() -> FixtureTree:
+    tree = plain_tree()
     render_roadmap(tree.work)
     commit_all(tree.work, "Rendered")
     return tree
@@ -123,7 +133,7 @@ def roadmap_tree() -> FixtureTree:
 
 class InstallTests(unittest.TestCase):
     def setUp(self):
-        self.tree = roadmap_tree()
+        self.tree = plain_tree()
         self.addCleanup(self.tree.close)
 
     def test_install_writes_the_generated_shim(self):
