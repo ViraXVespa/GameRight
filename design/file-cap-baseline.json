@@ -7001,7 +7001,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/boardstate.py",
-    "bytes": 32648,
+    "bytes": 26582,
     "raises": [
       {
         "from": null,
@@ -7014,12 +7014,6 @@
         "to": 26582,
         "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
         "issue": "#1181"
-      },
-      {
-        "from": 26582,
-        "to": 32648,
-        "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
-        "issue": "#1230"
       }
     ]
   },
@@ -7037,7 +7031,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 23190,
+    "bytes": 22739,
     "raises": [
       {
         "from": null,
@@ -7080,12 +7074,6 @@
         "to": 22739,
         "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
         "issue": "#1181"
-      },
-      {
-        "from": 22739,
-        "to": 23190,
-        "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
-        "issue": "#1230"
       }
     ]
   },
@@ -7414,18 +7402,6 @@
     ]
   },
   {
-    "path": "packages/gameright-signal/src/gameright/signal/sources_live.py",
-    "bytes": 12697,
-    "raises": [
-      {
-        "from": null,
-        "to": 12697,
-        "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
-        "issue": "#1230"
-      }
-    ]
-  },
-  {
     "path": "packages/gameright-signal/src/gameright/signal/staffing.py",
     "bytes": 14962,
     "raises": [
@@ -7475,12 +7451,24 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/workerset.py",
-    "bytes": 17268,
+    "bytes": 27012,
     "raises": [
       {
         "from": null,
         "to": 17268,
         "reason": "GR #1285: the standing worker-set check is one new shipped module (workerset.py) in the signal package; its size is the check itself \u2014 comparison, canonical join, and the firing form in the family's one-module form",
+        "issue": "#1285"
+      },
+      {
+        "from": 17268,
+        "to": 21891,
+        "reason": "GR #1285 extension: the worker-set check gains the desk-scale absence class \u2014 workerset.py grows by compare_desks and the by-desk firing form, and its specimen file crosses the cap with the six desk-class specimens",
+        "issue": "#1285"
+      },
+      {
+        "from": 21891,
+        "to": 27012,
+        "reason": "GR #1285 extension: the out-of-order fill class (GR #1325) joins workerset.py \u2014 compare_fills, the DeclaredOrder and Fill staged inputs, and the by-fill firing form, with its seven specimens in the test file",
         "issue": "#1285"
       }
     ]
@@ -7499,7 +7487,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_boardstate.py",
-    "bytes": 26589,
+    "bytes": 18300,
     "raises": [
       {
         "from": null,
@@ -7512,12 +7500,6 @@
         "to": 18300,
         "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
         "issue": "#1181"
-      },
-      {
-        "from": 18300,
-        "to": 26589,
-        "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
-        "issue": "#1230"
       }
     ]
   },
@@ -7553,19 +7535,13 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_flagemit.py",
-    "bytes": 12841,
+    "bytes": 10779,
     "raises": [
       {
         "from": null,
         "to": 10779,
         "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
         "issue": "#1181"
-      },
-      {
-        "from": 10779,
-        "to": 12841,
-        "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
-        "issue": "#1230"
       }
     ]
   },
@@ -7704,6 +7680,24 @@
         "to": 25403,
         "reason": "GR #1300: the state view's scale cure stages the facts and walks in session tables and adds the live-scale parity specimen; the three signal files grow by the cure and its proof",
         "issue": "#1300"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_workerset.py",
+    "bytes": 15018,
+    "raises": [
+      {
+        "from": null,
+        "to": 11594,
+        "reason": "GR #1285 extension: the worker-set check gains the desk-scale absence class \u2014 workerset.py grows by compare_desks and the by-desk firing form, and its specimen file crosses the cap with the six desk-class specimens",
+        "issue": "#1285"
+      },
+      {
+        "from": 11594,
+        "to": 15018,
+        "reason": "GR #1285 extension: the out-of-order fill class (GR #1325) joins workerset.py \u2014 compare_fills, the DeclaredOrder and Fill staged inputs, and the by-fill firing form, with its seven specimens in the test file",
+        "issue": "#1285"
       }
     ]
   },
@@ -8441,7 +8435,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1013407,
+    "bytes": 1008886,
     "raises": [
       {
         "from": null,
@@ -8619,9 +8613,15 @@
       },
       {
         "from": 993192,
-        "to": 1013407,
-        "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
-        "issue": "#1230"
+        "to": 1000341,
+        "reason": "GR #1285 extension: the worker-set check gains the desk-scale absence class \u2014 workerset.py grows by compare_desks and the by-desk firing form, and its specimen file crosses the cap with the six desk-class specimens",
+        "issue": "#1285"
+      },
+      {
+        "from": 1000341,
+        "to": 1008886,
+        "reason": "GR #1285 extension: the out-of-order fill class (GR #1325) joins workerset.py \u2014 compare_fills, the DeclaredOrder and Fill staged inputs, and the by-fill firing form, with its seven specimens in the test file",
+        "issue": "#1285"
       }
     ]
   }
