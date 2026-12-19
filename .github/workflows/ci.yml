@@ -856,6 +856,7 @@ jobs:
           python3 - >> "$GITHUB_OUTPUT" <<'PYEOF'
           import json
           import os
+          import sys
           from pathlib import Path
           names = sorted(
               p.name for p in Path("packages").iterdir()
@@ -872,7 +873,8 @@ jobs:
           if stood_down:
               print(
                   "Independence legs stood down by the change set "
-                  "(issue #1399): " + ", ".join(stood_down)
+                  "(issue #1399): " + ", ".join(stood_down),
+                  file=sys.stderr,
               )
           PYEOF
 
