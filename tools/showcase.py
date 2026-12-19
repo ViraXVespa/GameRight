@@ -2946,7 +2946,7 @@ const TRIGGERS = [
     name: "Board reconciler",
     cadence: "checks every 30 minutes",
     route: "acts where it fires",
-    routing: "Acts where it fires: its reconcile acts and label flags land on the boards themselves; its grouping flags stand in the journal." },
+    routing: "Acts where it fires: its flags are posted to the boards themselves." },
   { key: "warden", kind: "event",
     name: "Warden",
     cadence: "fires when it relaunches the reader",

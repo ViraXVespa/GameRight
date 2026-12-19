@@ -7031,7 +7031,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/boardstate.py",
-    "bytes": 32648,
+    "bytes": 35825,
     "raises": [
       {
         "from": null,
@@ -7050,6 +7050,12 @@
         "to": 32648,
         "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
         "issue": "#1230"
+      },
+      {
+        "from": 32648,
+        "to": 35825,
+        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+        "issue": "#1368"
       }
     ]
   },
@@ -7067,7 +7073,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 23190,
+    "bytes": 23816,
     "raises": [
       {
         "from": null,
@@ -7116,6 +7122,12 @@
         "to": 23190,
         "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
         "issue": "#1230"
+      },
+      {
+        "from": 23190,
+        "to": 23816,
+        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+        "issue": "#1368"
       }
     ]
   },
@@ -7133,7 +7145,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 13074,
+    "bytes": 13455,
     "raises": [
       {
         "from": null,
@@ -7158,6 +7170,12 @@
         "to": 13074,
         "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
         "issue": "#1229"
+      },
+      {
+        "from": 13074,
+        "to": 13455,
+        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+        "issue": "#1368"
       }
     ]
   },
@@ -7613,7 +7631,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_boardstate.py",
-    "bytes": 26589,
+    "bytes": 29813,
     "raises": [
       {
         "from": null,
@@ -7632,6 +7650,12 @@
         "to": 26589,
         "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
         "issue": "#1230"
+      },
+      {
+        "from": 26589,
+        "to": 29813,
+        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+        "issue": "#1368"
       }
     ]
   },
@@ -8603,7 +8627,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1122078,
+    "bytes": 1129486,
     "raises": [
       {
         "from": null,
@@ -8826,6 +8850,12 @@
         "to": 1122078,
         "reason": "chain precedence (issue #1326): the queue adapter reads the chain-route declaration record and the CPU lane \u2014 queue_model and queue_source cross the cap with the new snapshot sections, queue_adapter grows by the chain-stall derivation, its tests by the claim's cases",
         "issue": "#1326"
+      },
+      {
+        "from": 1122078,
+        "to": 1129486,
+        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+        "issue": "#1368"
       }
     ]
   }
