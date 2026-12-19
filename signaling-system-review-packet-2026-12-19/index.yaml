@@ -84,6 +84,12 @@ files:
     bytes: 5436
     role: "The freshness chain, named plainly at contract level: GR #1346 (endpoint /health latency at live scale — cycles refuse a live endpoint), GR #1354 with GR #1365's count half (the initial view at 22.3s and 7.4 MB against her 0.5s bar; the WORKERS count folding machinery and stale entries), GR #1356 (the reconciler's four unexplained solo deaths), and what each means for a Grok reader today. GR #1377 staged behind the chain. Written for this packet."
     source: "GitHub issues GR #1346, GR #1354, GR #1365, GR #1356, GR #1377 (read 2026-12-19)"
+  - file: 08-grok-bot-outside-review.md
+    id: grok-bot-outside-review
+    date: "2026-12-19"
+    kind: outside-review
+    role: "Grok Bot's independent outside review of the signaling system packet: direct verdict on Grok Bot's real tools and the grandfathered X Premium+ account, live read-only reachability results over the connected tailnet, Muse-specific assumptions, and 8 recommendations."
+    source: "Grok Bot outside review, 2026-12-19 (commissioned by the Author)"
 held:
   - item: "The live deployment's coordinates and routes"
     treatment: "Redacted in place in the packet copies (marked '<held: deployment route>'); the deployment is described only as its shape — a journal, an endpoint, a page"
