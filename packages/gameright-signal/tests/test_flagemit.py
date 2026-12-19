@@ -133,17 +133,35 @@ class DeskDenomination(unittest.TestCase):
                 parse_board_desks(bad)
 
 
-def bare_family(number: int, repo: str = R, **kw) -> BoardIssue:
-    """The grouping specimen (issue #1181): a filing carrying
-    its family's grouping label and no milestone — the family
-    standing bare on the milestone axis."""
-    kw.setdefault("title", f"Specimen {number}")
-    kw.setdefault("labels", ("task:page",))
-    kw.setdefault("body", "A specimen face, grouped at filing.")
+def umbrella(number: int, repo: str = R, **kw) -> BoardIssue:
+    """A family's head, standing whole: it carries its
+    milestone, so it draws no flag of its own."""
+    kw.setdefault("title", f"Umbrella {number}")
+    kw.setdefault("labels", ("priority:high",))
+    kw.setdefault("body", "The family's umbrella.")
     kw.setdefault("created_at", NOW - 10 * DAY)
     kw.setdefault("blocked_by", ())
     kw.setdefault("parent", ())
+    kw.setdefault("milestone", "M6")
     return BoardIssue(repo=repo, number=number, **kw)
+
+
+def bare_family(number: int, repo: str = R, **kw) -> BoardIssue:
+    """The grouping specimen (issue #1181): a filing standing
+    in a family by parentage — a sub-issue of the open
+    umbrella #900 — and carrying no milestone: the family
+    standing bare on the milestone axis."""
+    kw.setdefault("title", f"Specimen {number}")
+    kw.setdefault("labels", ("priority:high",))
+    kw.setdefault("body", "A specimen face, filed under its umbrella.")
+    kw.setdefault("created_at", NOW - 10 * DAY)
+    kw.setdefault("blocked_by", ())
+    kw.setdefault("parent", (900,))
+    return BoardIssue(repo=repo, number=number, **kw)
+
+
+def family_plan(member: BoardIssue, head: int = 900):
+    return plan_for(umbrella(head), member)
 
 
 class GroupingEmission(unittest.TestCase):
@@ -153,7 +171,7 @@ class GroupingEmission(unittest.TestCase):
     evidence carrying the grouping facts whole."""
 
     def test_a_bare_family_filing_fires_the_grouping_kind(self):
-        plan = plan_for(bare_family(42))
+        plan = family_plan(bare_family(42))
         self.assertEqual([f.form for f in plan.flags], ["grouping-no-milestone"])
         emission, _state = emit_flags(plan, {}, NOW, DESKS)
         self.assertEqual(len(emission.events), 1)
@@ -169,7 +187,7 @@ class GroupingEmission(unittest.TestCase):
         # another parent, a milestone standing — commits to a
         # different hash, and the same read commits to the
         # same one.
-        plan = plan_for(bare_family(42, parent=(900,)))
+        plan = family_plan(bare_family(42))
         emission, _state = emit_flags(plan, {}, NOW, DESKS)
         event = emission.events[0]
         self.assertTrue(event.source_hash)
@@ -177,23 +195,47 @@ class GroupingEmission(unittest.TestCase):
         again, _state = emit_flags(plan, {}, NOW, DESKS)
         self.assertEqual(again.events[0].source_hash, event.source_hash)
         other_parent, _state = emit_flags(
-            plan_for(bare_family(42, parent=(901,))), {}, NOW, DESKS)
+            family_plan(bare_family(42, parent=(901,)), head=901), {}, NOW, DESKS)
         self.assertNotEqual(other_parent.events[0].source_hash, event.source_hash)
 
     def test_a_grouped_filing_raises_nothing(self):
-        plan = plan_for(bare_family(42, milestone="M6"))
+        plan = family_plan(bare_family(42, milestone="M6"))
         self.assertEqual(plan.flags, [])
         emission, _state = emit_flags(plan, {}, NOW, DESKS)
         self.assertEqual(emission.events, [])
         self.assertEqual(emission.signals, [])
 
+    def test_the_door_evidence_stands_in_the_source_record(self):
+        # The narrowed axis's door form (issue #1230): the
+        # source record carries the door read whole, so it is
+        # committed in the event's hash — the same read
+        # commits to the same hash, and a read whose door
+        # facts differ (another miss named) commits to a
+        # different one.
+        from gameright.signal.boardstate import DoorReading
+        plan = family_plan(bare_family(
+            42, milestone="M6",
+            door_read=DoorReading(record=("none", "door:router"),
+                                  miss=("door", "router"))))
+        self.assertEqual([f.form for f in plan.flags], ["grouping-undeclared-door"])
+        emission, _state = emit_flags(plan, {}, NOW, DESKS)
+        event = emission.events[0]
+        self.assertEqual(event.refs["flag"], "grouping-undeclared-door")
+        again, _state = emit_flags(plan, {}, NOW, DESKS)
+        self.assertEqual(again.events[0].source_hash, event.source_hash)
+        other_miss, _state = emit_flags(family_plan(bare_family(
+            42, milestone="M6",
+            door_read=DoorReading(record=("row", "core-status"),
+                                  miss=("row", "core-status")))), {}, NOW, DESKS)
+        self.assertNotEqual(other_miss.events[0].source_hash, event.source_hash)
+
     def test_the_episode_latches_and_clears_as_the_grouping_is_cured(self):
-        bare = plan_for(bare_family(42))
+        bare = family_plan(bare_family(42))
         _first, state = emit_flags(bare, {}, NOW, DESKS)
         latched, state = emit_flags(bare, state, NOW + 1800.0, DESKS)
         self.assertEqual(latched.events, [])
         self.assertEqual(latched.latched, [f"{R}#42:grouping-no-milestone"])
-        cured = plan_for(bare_family(42, milestone="M6"))
+        cured = family_plan(bare_family(42, milestone="M6"))
         cleared_run, state = emit_flags(cured, state, NOW + 3600.0, DESKS)
         self.assertEqual(cleared_run.cleared, [f"{R}#42:grouping-no-milestone"])
         self.assertEqual(state, {})
@@ -218,7 +260,7 @@ class JournalReadBack(unittest.TestCase):
         self.assertEqual(flag_key(plan.flags[0]), f"{R}#42:blocked-unnamed")
 
     def test_a_grouping_firing_reads_back_from_the_journal_itself(self):
-        plan = plan_for(bare_family(42))
+        plan = family_plan(bare_family(42))
         emission, _state = emit_flags(plan, {}, NOW, DESKS)
         with tempfile.TemporaryDirectory() as tmp:
             journal = open_journal(str(Path(tmp) / "journal.jsonl"))

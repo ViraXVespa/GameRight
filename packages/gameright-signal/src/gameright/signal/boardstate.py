@@ -80,51 +80,112 @@ label. The board read therefore also carries, per open
 issue, its milestone (the title, or none standing) and its
 parent (the sub-issues read, in the blocked-by read's form:
 ``None`` when the reading failed, an empty reading when read
-and no parent stands). An open issue **stands in a family**
-when any of these holds, all from the same read: it is a
-sub-issue of an open umbrella (its parent stands open in the
-read); it is an umbrella (another open issue in the read
-names it as parent); or it carries the family's grouping —
-a grouping label stands on it. The grouping vocabulary is
-the boards' own: labels in the ``task:`` family (the
-GameRight board's form) and the ``row:`` family
-(DepthDriver's form, mirroring its code-map rows).
-Sharing a milestone is standing in the same body of work,
-as the board groups it. The flag forms:
+and no parent stands).
+
+**The narrowing (issue #1230).** As first built, the axis
+grouped the boards by a substitute's vocabulary: labels in
+the ``task:`` family (the signaling family's task groups)
+and the ``row:`` family counted as an issue's grouping, and
+as whole evidence that a family stood. Those names share
+nothing with the map each board's repo carries —
+``design/routes.yaml`` and its code-map, whose doors are
+the addresses the rest of the system resolves work by.
+The axis is re-pointed at that map, and narrowed to what
+is truly board state. Per standing form:
+
+- the reconcile set and the label/link flags
+  (``blocked-unnamed``, ``spent-link``,
+  ``untriaged-filing``) **survive unchanged** — spent
+  links and unnamed blocks are board state, not
+  vocabulary;
+- ``grouping-no-milestone`` **survives, its evidence
+  changed**: family standing is parentage alone — an open
+  issue **stands in a family** when it is a sub-issue of
+  an open umbrella (its parent stands open in the read)
+  or is an umbrella (another open issue in the read names
+  it as parent). A grouping label is no longer evidence
+  of anything;
+- ``grouping-no-task`` **retires**: its judgment and its
+  evidence were the substitute's vocabulary entire. Its
+  standing episodes in a caller's latch record simply
+  never stand again, and clear as episodes do;
+- the grouping rule's second half is judged in the map's
+  terms by two new forms, below.
+
+**The door read.** The board read also carries, per open
+issue, the derivation of its face's record against its
+board's carried map — a ``DoorReading``, or ``None`` when
+the reading was not made (the board carries no map, or its
+map could not be read): the axis judges no door fact on an
+unread map, as it judges no link on an unread reading. The
+derivation is the settled grammar's, judged the way the
+status packet's door axis judges it: the face's first
+derivation record — ``Row (predicted): <row>`` naming a
+code-map row, joined to a door by the routes' declared
+``systems:``; ``Row: none — door:<name>`` naming a door
+outright; ``Row: none — <reason>`` naming an exception
+class, which stands as the issue's area, never a guessed
+door. A record naming a declared row the join has not
+decided stands **undecided** — the map check's finding to
+name, not this axis's to guess past. A record naming a
+row the code-map does not declare, or a door the routes
+do not declare, is a **miss**. The new flag forms:
 
 - ``grouping-no-milestone``: an open issue standing in a
-  family, by any evidence above, carrying no milestone —
-  the grouped member unmilestoned, and the open umbrella
-  carrying no milestone (the occasion's own specimen: the
-  signal family stood bare, the umbrella included, until
-  the Author named it).
-- ``grouping-no-task``: an open issue standing in a family,
-  carrying its milestone, carrying no grouping label, where
-  its family carries grouping — a milestone-mate (another
-  open issue under the same milestone) carries a grouping
-  label, or a sibling (another sub-issue of the same open
-  umbrella) carries one. Where no member of its body
-  carries the grouping vocabulary, the check reads the
-  family's practice and does not impose one.
+  family, by the parentage evidence above, carrying no
+  milestone — the family member unmilestoned, and the
+  open umbrella carrying no milestone (the occasion's own
+  specimen: the signal family stood bare, the umbrella
+  included, until the Author named it).
+- ``grouping-no-door``: an open issue standing in a
+  family or carrying its milestone, whose derivation
+  resolves to no door — no record stands on its face, or
+  its record names a row the board's map (carrying no
+  code-map) cannot resolve — and names no exception,
+  where its body of work carries the map's grouping: a
+  milestone-mate (another open issue under the same
+  milestone) or a sibling (another sub-issue of the same
+  open umbrella) carries a record resolving to a door.
+  Where no member of its body resolves to a door, the
+  check reads the family's practice and does not impose
+  one. A record naming an exception class, a declared
+  doorless row, or an undecided row is not judged here:
+  each names its area or stands as the map check's
+  finding, in the derivation's own terms.
+- ``grouping-undeclared-door``: the issue's record names
+  a row or a door its board's map does not declare (the
+  derivation's miss). No family evidence is needed: the
+  record itself is the claim, and it fails against the
+  map. Tree-side map defects — an unrouted doc, an
+  unmapped file, an undecided row — are the map checks'
+  findings, not this axis's; this form judges the
+  board-side record only.
 
-The board's own forms bound the axis: **the umbrella itself
-is exempt from ``grouping-no-task``** — the family's head
-carries the milestone without a task label by design (it is
-the family) — but not from ``grouping-no-milestone``.
-Parentage membership requires the parent open in the read;
-a sub-issue of a closed umbrella is judged on its own
+The board's own forms bound the axis: **the umbrella
+itself is exempt from ``grouping-no-door``** — the
+family's head is the family, as it stood exempt from the
+retired form — but not from ``grouping-no-milestone``,
+and no issue is exempt from
+``grouping-undeclared-door``: a record naming an
+undeclared door is wrong whoever carries it. An issue
+draws at most one grouping flag per run, in the order
+undeclared-door, no-milestone, no-door: a record that
+fails against the map is the sharpest fact, a bare family
+next, a grouping standing nowhere last. Parentage
+membership requires the parent open in the read; a
+sub-issue of a closed umbrella is judged on its own
 record alone. Where the parent reading failed, parentage
 evidence is not claimed: the issue is judged on its own
 record, and a record showing no family draws no grouping
 flag — the grouping axis never flags on a guess. The
 grouping judgment shares the grace window: it judges an
-absence the filing act itself completes, so a filing inside
-the window is an in-flight filing, not decay. The grouping
-pass judges every open issue the reconcile set does not
-act on this run — an issue already flagged on the
-label/link axis can carry a grouping flag beside it, each
-form its own episode — and the reconciler flags, it does
-not assign: which milestone or grouping an issue belongs
+absence the filing act itself completes, so a filing
+inside the window is an in-flight filing, not decay. The
+grouping pass judges every open issue the reconcile set
+does not act on this run — an issue already flagged on
+the label/link axis can carry a grouping flag beside it,
+each form its own episode — and the reconciler flags, it
+does not assign: which milestone or door an issue belongs
 to stays the desk's judgment.
 
 The grace window is stated at 24 hours
@@ -171,21 +232,34 @@ FLAG_BLOCKED_UNNAMED = "blocked-unnamed"
 FLAG_SPENT_LINK = "spent-link"
 FLAG_UNTRIAGED_FILING = "untriaged-filing"
 FLAG_GROUPING_NO_MILESTONE = "grouping-no-milestone"
-FLAG_GROUPING_NO_TASK = "grouping-no-task"
-
-#: The boards' task-grouping vocabularies (this module's
-#: docstring): the label families that carry a board's
-#: task-related grouping — ``task:`` on the GameRight board,
-#: ``row:`` on DepthDriver, mirroring its code-map rows.
-GROUPING_LABEL_PREFIXES = ("task:", "row:")
+FLAG_GROUPING_NO_DOOR = "grouping-no-door"
+FLAG_GROUPING_UNDECLARED_DOOR = "grouping-undeclared-door"
 
 
-def grouping_labels(issue: "BoardIssue") -> tuple[str, ...]:
-    """The grouping labels standing on an issue, in the
-    board's own vocabulary (this module's docstring)."""
-    return tuple(
-        lbl for lbl in issue.labels if lbl.startswith(GROUPING_LABEL_PREFIXES)
-    )
+@dataclass
+class DoorReading:
+    """One issue's door read (issue #1230; this module's
+    docstring states the derivation whole): its face's
+    first derivation record as read — a (kind, value) pair,
+    ``("row", slug)`` or ``("none", reason)``, or None when
+    no record stands on the face — judged against its
+    board's carried map. ``door`` is the door the record
+    resolves to, or an empty string when none resolves;
+    ``exception`` is the exception class the record names
+    (a declared doorless row's class among them), or an
+    empty string; ``miss`` is the (kind, name) the record
+    names that the map does not declare, or None;
+    ``undecided`` marks a record naming a declared row the
+    join has not decided. A BoardIssue's door read itself
+    is None when the reading was not made — the board
+    carries no map, or its map could not be read — a
+    different fact from a reading that resolves nowhere."""
+
+    record: tuple[str, str] | None
+    door: str = ""
+    exception: str = ""
+    miss: tuple[str, str] | None = None
+    undecided: bool = False
 
 #: A wait declared with another issue as its subject — the
 #: elsewhere form the bar reading blanks (this module's
@@ -232,7 +306,10 @@ class BoardIssue:
     string when none stands; ``parent`` is the sub-issues
     read — None when it was not read, an empty tuple when
     read and no parent stands, a one-tuple carrying the
-    parent's number in the issue's own repo."""
+    parent's number in the issue's own repo. The narrowed
+    axis (issue #1230) reads one more: ``door_read`` is the
+    issue's DoorReading against its board's carried map —
+    None when that reading was not made."""
 
     repo: str
     number: int
@@ -245,6 +322,7 @@ class BoardIssue:
     blocked_by: tuple[BlockerRef, ...] | None = None
     milestone: str = ""
     parent: tuple[int, ...] | None = None
+    door_read: DoorReading | None = None
 
     @property
     def ref(self) -> str:
@@ -322,17 +400,32 @@ def _flag(issue: BoardIssue, form: str, detail: str, issue_bars: set[int], other
 
 def _grouping_fingerprint(issue: BoardIssue, form: str) -> str:
     """A grouping flag's fingerprint: the state it was
-    computed from on the grouping axis — the issue's labels,
-    its milestone, and its parent as read. A changed grouping
-    state yields a new fingerprint and a new flag, in the
-    standing fingerprint discipline."""
+    computed from on the grouping axis — the issue's
+    milestone, its parent as read, and its door read as
+    read (issue #1230: labels are no longer grouping
+    evidence, so they no longer enter the basis). A changed
+    grouping state yields a new fingerprint and a new flag,
+    in the standing fingerprint discipline."""
     parent = ",".join(str(n) for n in (issue.parent or ())) \
         if issue.parent is not None else "unread"
+    reading = issue.door_read
+    if reading is None:
+        door_basis = "door:unread"
+    else:
+        record = ":".join(reading.record) if reading.record else "none"
+        miss = ":".join(reading.miss) if reading.miss else ""
+        door_basis = "|".join([
+            f"record:{record}",
+            f"door:{reading.door}",
+            f"exception:{reading.exception}",
+            f"miss:{miss}",
+            "undecided" if reading.undecided else "",
+        ])
     basis = "|".join([
         form,
-        ",".join(sorted(issue.labels)),
         f"milestone:{issue.milestone}",
         f"parent:{parent}",
+        door_basis,
     ])
     return hashlib.sha1(basis.encode("utf-8")).hexdigest()[:12]
 
@@ -344,13 +437,14 @@ def _grouping_flag(issue: BoardIssue, form: str, detail: str) -> Flag:
 
 def _grouping_pass(issues: list[BoardIssue], plan: BoardPlan, now: float,
                    grace_seconds: float) -> None:
-    """The grouping axis (issue #1181; this module's docstring
-    states the denomination whole). Judges every open issue
-    the reconcile set does not act on this run, on the family
-    facts the one read carries; a flagged issue leaves the
-    standing set, an issue already flagged on the label/link
-    axis keeps that flag and may carry a grouping flag
-    beside it."""
+    """The grouping axis (issue #1181, narrowed by #1230;
+    this module's docstring states the denomination whole).
+    Judges every open issue the reconcile set does not act
+    on this run, on the family facts and the door facts the
+    one read carries; a flagged issue leaves the standing
+    set, an issue already flagged on the label/link axis
+    keeps that flag and may carry a grouping flag beside
+    it."""
     acted = {id(act.issue) for act in plan.reconcile}
     open_by_repo: dict[str, list[BoardIssue]] = {}
     for issue in issues:
@@ -361,55 +455,76 @@ def _grouping_pass(issues: list[BoardIssue], plan: BoardPlan, now: float,
         umbrellas = {
             i.parent[0] for i in repo_issues if i.parent and i.parent[0] in open_numbers
         }
-        grouped_milestones = {
-            i.milestone for i in repo_issues if i.milestone and grouping_labels(i)
+        # The bodies of work that carry the map's grouping:
+        # a milestone or an umbrella under which some open
+        # member's record resolves to a door.
+        door_milestones = {
+            i.milestone for i in repo_issues
+            if i.milestone and i.door_read is not None and i.door_read.door
         }
-        grouped_parents = {
+        door_parents = {
             i.parent[0] for i in repo_issues
-            if i.parent and i.parent[0] in open_numbers and grouping_labels(i)
+            if i.parent and i.parent[0] in open_numbers
+            and i.door_read is not None and i.door_read.door
         }
         for issue in repo_issues:
             if id(issue) in acted:
                 continue
             if now - issue.created_at <= grace_seconds:
                 continue  # an in-flight filing, not decay (the shared grace)
-            grouped = grouping_labels(issue)
             is_umbrella = issue.number in umbrellas
             parent = issue.parent[0] if issue.parent else None
             sub_of_open = parent is not None and parent in open_numbers
-            if not (is_umbrella or sub_of_open or grouped):
-                continue  # no family stands on this record — nothing to judge
+            in_family = is_umbrella or sub_of_open
+            reading = issue.door_read
             flag: Flag | None = None
-            if not issue.milestone:
+            if reading is not None and reading.miss is not None:
+                kind, name = reading.miss
+                flag = _grouping_flag(
+                    issue, FLAG_GROUPING_UNDECLARED_DOOR,
+                    f"its derivation record names the {kind} `{name}`, which "
+                    "its board's carried map does not declare: the record "
+                    "claims a grouping the map does not carry, and the "
+                    "issue's address resolves nowhere until the record or "
+                    "the map is cured")
+            elif in_family and not issue.milestone:
                 kin = []
                 if is_umbrella:
                     kin.append("it heads a family (an open sub-issue names it as parent)")
                 if sub_of_open:
                     kin.append(f"it stands under the open umbrella #{parent}")
-                if grouped:
-                    kin.append("it carries the family's grouping ("
-                               + ", ".join(f"`{lbl}`" for lbl in grouped) + ")")
                 flag = _grouping_flag(
                     issue, FLAG_GROUPING_NO_MILESTONE,
                     "the issue stands in a family — " + "; ".join(kin) +
                     " — but carries no milestone: the family stands bare on the "
                     "milestone axis, and which milestone it belongs to stands "
                     "nowhere on the board")
-            elif not grouped and not is_umbrella:
+            elif (not is_umbrella and reading is not None
+                  and not reading.door and not reading.exception
+                  and not reading.undecided
+                  and (issue.milestone or sub_of_open)):
                 kin = []
-                if issue.milestone in grouped_milestones:
+                if issue.milestone and issue.milestone in door_milestones:
                     kin.append(f"its milestone-mates under `{issue.milestone}` "
-                               "carry the board's grouping")
-                if parent is not None and parent in grouped_parents:
+                               "carry records resolving to doors of the "
+                               "board's carried map")
+                if parent is not None and parent in door_parents:
                     kin.append(f"its siblings under the open umbrella #{parent} "
-                               "carry the board's grouping")
+                               "carry records resolving to doors of the "
+                               "board's carried map")
                 if kin:
+                    if reading.record is None:
+                        own = ("no derivation record stands on its face, so "
+                               "no door of the map resolves for it")
+                    else:
+                        own = (f"its record names the row `{reading.record[1]}`, "
+                               "which the board's map — carrying no code-map — "
+                               "cannot resolve to a door")
                     flag = _grouping_flag(
-                        issue, FLAG_GROUPING_NO_TASK,
-                        "the issue stands in a family under the milestone "
-                        f"`{issue.milestone}` — " + "; ".join(kin) +
-                        " — but carries no grouping label itself: its task "
-                        "grouping stands nowhere on the board")
+                        issue, FLAG_GROUPING_NO_DOOR,
+                        "the issue stands in a body of work — " + "; ".join(kin) +
+                        " — but " + own + ": its grouping stands nowhere in "
+                        "the map's terms")
             if flag is not None:
                 plan.flags.append(flag)
                 if issue in plan.standing:
@@ -526,11 +641,14 @@ def flag_standing(issue: BoardIssue, flag: Flag) -> bool:
 
 
 def board_issue(record, blockers: tuple[BlockerRef, ...] | None,
-                parents: tuple[int, ...] | None = None) -> BoardIssue:
+                parents: tuple[int, ...] | None = None,
+                door_read: DoorReading | None = None) -> BoardIssue:
     """Assemble one BoardIssue from a sources.IssueRecord, its
-    blocked-by read (None when the read failed), and its
+    blocked-by read (None when the read failed), its
     parent read (None when the read was not made or failed —
-    the grouping axis then claims no parentage evidence)."""
+    the grouping axis then claims no parentage evidence),
+    and its door read (None when the read was not made —
+    the grouping axis then judges no door fact)."""
     return BoardIssue(
         repo=record.repo, number=record.number, title=record.title,
         state=record.state, labels=tuple(record.labels), body=record.body or "",
@@ -538,10 +656,12 @@ def board_issue(record, blockers: tuple[BlockerRef, ...] | None,
         created_at=record.created_at, blocked_by=blockers,
         milestone=getattr(record, "milestone", "") or "",
         parent=parents,
+        door_read=door_read,
     )
 
 
-def read_board(github, blocked_by_of, repos: list[str], parent_of=None) -> list[BoardIssue]:
+def read_board(github, blocked_by_of, repos: list[str], parent_of=None,
+               door_of=None) -> list[BoardIssue]:
     """Assemble the board read: the open set from the GitHub
     source, each issue's native links from ``blocked_by_of``
     (a callable (repo, number) -> tuple[BlockerRef, ...], or
@@ -549,16 +669,20 @@ def read_board(github, blocked_by_of, repos: list[str], parent_of=None) -> list[
     when ``parent_of`` is given — each issue's parent from it
     (a callable (repo, number) -> tuple[int, ...], or None
     when that issue's parent could not be read). Without a
-    parent read the grouping axis judges parentage nowhere;
-    the milestone and label evidence still stands."""
+    parent read the grouping axis judges parentage nowhere.
+    When ``door_of`` is given — a callable (repo, record) ->
+    DoorReading, or None when that issue's door read could
+    not be made — each issue carries its door read; without
+    one the grouping axis judges door facts nowhere."""
     issues: list[BoardIssue] = []
     for repo in repos:
         for record in github.issues(repo):
             if record.state != "open":
                 continue
             parents = parent_of(repo, record.number) if parent_of is not None else None
+            door_read = door_of(repo, record) if door_of is not None else None
             issues.append(board_issue(
-                record, blocked_by_of(repo, record.number), parents))
+                record, blocked_by_of(repo, record.number), parents, door_read))
     return issues
 
 
