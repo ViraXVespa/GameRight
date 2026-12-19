@@ -721,7 +721,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 135486,
+    "bytes": 145422,
     "raises": [
       {
         "from": 35011,
@@ -1148,6 +1148,12 @@
         "to": 135486,
         "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
         "issue": "#1307"
+      },
+      {
+        "from": 135486,
+        "to": 145422,
+        "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
+        "issue": "#1334"
       }
     ]
   },
@@ -1363,7 +1369,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 42442,
+    "bytes": 43015,
     "raises": [
       {
         "from": 31698,
@@ -1754,6 +1760,12 @@
         "to": 42442,
         "reason": "In-PR cure (GR #1307): setup verify takes its read classification in the MCP access table; mcp.py grows by the entry and its comment.",
         "issue": "#1307"
+      },
+      {
+        "from": 42442,
+        "to": 43015,
+        "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
+        "issue": "#1334"
       }
     ]
   },
@@ -1831,7 +1843,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/readonly.py",
-    "bytes": 20790,
+    "bytes": 21781,
     "raises": [
       {
         "from": null,
@@ -1850,6 +1862,24 @@
         "to": 20790,
         "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
+      },
+      {
+        "from": 20790,
+        "to": 21781,
+        "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
+        "issue": "#1334"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/registry.py",
+    "bytes": 10139,
+    "raises": [
+      {
+        "from": null,
+        "to": 10139,
+        "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
+        "issue": "#1334"
       }
     ]
   },
@@ -1987,13 +2017,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/session.py",
-    "bytes": 15090,
+    "bytes": 15481,
     "raises": [
       {
         "from": 13696,
         "to": 15090,
         "reason": "Issue #550: session.py grows by the slice.py disposition recorded in its module docstring \u2014 the record is the change's deliverable",
         "issue": "#550"
+      },
+      {
+        "from": 15090,
+        "to": 15481,
+        "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
+        "issue": "#1334"
       }
     ]
   },
@@ -2096,6 +2132,42 @@
         "to": 20511,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/sliceadjust.py",
+    "bytes": 21143,
+    "raises": [
+      {
+        "from": null,
+        "to": 21143,
+        "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
+        "issue": "#1334"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/sliceindex.py",
+    "bytes": 10112,
+    "raises": [
+      {
+        "from": null,
+        "to": 10112,
+        "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
+        "issue": "#1334"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/sliceplan.py",
+    "bytes": 20064,
+    "raises": [
+      {
+        "from": null,
+        "to": 20064,
+        "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
+        "issue": "#1334"
       }
     ]
   },
@@ -3455,7 +3527,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 18777,
+    "bytes": 18842,
     "raises": [
       {
         "from": 13633,
@@ -3552,6 +3624,12 @@
         "to": 18777,
         "reason": "In-PR cure (GR #1307): the core-only command-count comment grows test_cli.py by 44 bytes as it records setup verify's landing.",
         "issue": "#1307"
+      },
+      {
+        "from": 18777,
+        "to": 18842,
+        "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
+        "issue": "#1334"
       }
     ]
   },
@@ -3605,7 +3683,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14639,
+    "bytes": 14851,
     "raises": [
       {
         "from": 12127,
@@ -3864,6 +3942,12 @@
         "to": 14639,
         "reason": "In-PR cure (GR #1307): the federation surface pins grow test_federation.py as they record setup verify among core's own commands.",
         "issue": "#1307"
+      },
+      {
+        "from": 14639,
+        "to": 14851,
+        "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
+        "issue": "#1334"
       }
     ]
   },
@@ -8003,7 +8087,7 @@
   },
   {
     "component": "core",
-    "bytes": 4962293,
+    "bytes": 5063044,
     "raises": [
       {
         "from": null,
@@ -8412,6 +8496,12 @@
         "to": 4962293,
         "reason": "GR #1369: the claims sweep's echo-cut specimens grow the sweep suite; the core component total grows by the same act",
         "issue": "#1369"
+      },
+      {
+        "from": 4962293,
+        "to": 5063044,
+        "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
+        "issue": "#1334"
       }
     ]
   },
