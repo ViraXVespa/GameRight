@@ -355,6 +355,21 @@ workers', as the lane's do. The panel's view stands
 as the detail view; the graph's points are the same
 triggers standing in the scene she opens to.
 
+Each trigger's **routing** — where its firing actually
+goes — stands on its census row and on the page (#1246,
+from the routing census on #1233's face, read from the
+system's live consumers, not its producers): a point's
+label names its routing beside its state, and its card
+and its flyout state the routing in plain words —
+delivered to a named consumer, acted on where it fires,
+journaled only, cannot fire, or still being built — so
+a firing that reaches no consumer reads as one at a
+glance, in the scene and in the panel alike. The facts
+are the census's own, kept current the way the census
+is; where a delivery is itself a build in flight (the
+board-event router, #1172), the row states the standing
+fact, not the finished one.
+
 A trigger's firing is a journal event of type
 `trigger.fired`, provenance `reported`, its ingress
 server-stamped as standing: `refs` carry `trigger`
@@ -392,53 +407,92 @@ journal presence, and its gap, as denominated on
   (signature or payload, latched per reason for an hour
   so a flood reads as one standing refusal) and every
   no-event delivery; the receiver is shipped package
-  code, live at the deployment's next upgrade.
+  code, live at the deployment's next upgrade. Its
+  routing is journaled only: a delivery reaches the
+  journal and this page and no consumer, until the
+  board-event router (#1172, in flight) carries it to
+  the seat holding the work.
 - **Queue poller** (key `queue-poller`): traces every
   five minutes, at the moment on a read failure and its
-  recovery.
+  recovery. Its routing is acted-on where it fires: its
+  reads land in the journal at the firing, and the GPU
+  facts it reads are also read directly by the
+  smoke-fallback hook, which fires to HQ.
 - **Runtime poller** (key `runtime-poller`): the same
-  form over its five-second cycle.
+  form over its five-second cycle. Its routing is
+  delivered-to: the staffing evaluator's mirror consumes
+  the lifecycle events it lands.
 - **Script reader** (key `script-reader`): the same
-  form over its three-second cycle.
+  form over its three-second cycle. Its routing is
+  delivered-to: the staffing evaluator's mirror consumes
+  it, and the staffing evaluations are computed from
+  its events.
 - **Safety pass** (key `safety-pass`): a firing per
   cycle that withheld a line, from both relay points
   (the reader's screen summary, the activity publish),
   naming the count withheld.
+  Its routing is acted-on where it fires: the
+  withholding itself is the act, taken before the firing
+  is recorded.
 - **Activity poller** (key `activity-poller`): a firing
   per run — delivered or quiet at the run's end, refused
   or failed journaled through the outbox before the run
-  exits.
+  exits. Its routing is journaled and displayed beyond
+  its ingress act: this page reads it; the evaluator
+  reads lifecycle, not activity.
 - **Staffing runner** (key `staffing-runner`): a firing
   per five-minute cycle — latched when it fires,
-  quiet when staffed, failed on defects.
+  quiet when staffed, failed on defects. Its routing is
+  delivered-to the inbox of record — the laptop
+  deployment's inbox — and no consumer yet carries
+  inbox signals onward.
 - **Staffing listener** (key `staffing-listener`):
   denominated only — each NOTIFY wake emits the staffing
   firing under this key when the Postgres switch (#1180)
   lands; its wiring rides that act.
+  Its routing is acted-on where it fires: the wake is
+  the act — each notice drives the runner's cycle.
 - **Emit route** (key `emit-route`): an accepted
   emission already stands as its own reported event;
   every refusal now journals a `trigger.fired`
-  (refused) under the caller's name.
+  (refused) under the caller's name. Its routing is
+  journaled and displayed only: a refusal's receipt
+  reaches the journal, and this page is its only
+  reader.
 - **Board reconciler** (key `board-reconciler`): a
   firing per thirty-minute cycle — delivered when flags
   fired, quiet when none, refused on a board-read
   refusal. Its flags stand in this census as a named
-  trigger source, beside the other triggers.
+  trigger source, beside the other triggers. Its
+  routing is acted-on where it fires: the flags posted
+  to the boards' faces and labels are the delivery
+  itself.
 - **Warden** (key `warden`): a firing at each relaunch
   of the reader, naming the exit it answers.
+  Its routing is acted-on where it fires: the relaunch
+  is the act.
 - **Boot recovery** (key `boot-recovery`): a firing
   only when the ensure act restores a link or starts a
   unit, naming what it restored; a healthy ensure fires
   nothing — its act is the restoration.
+  Its routing is acted-on where it fires: the
+  restoration is the act.
 - **Router timers** (key `router-timers`): a named row
   only — the timer engine stands built (#881) and run
   by nothing; its cure is #1204's build.
+  Its routing is cannot-fire: no standing process runs
+  the engine, so no firing reaches anyone.
 - **Postgres notices** (key `postgres-notify`):
   denominated form only — under the Postgres backend
   every append is a notice; the switch (#1180) records
-  its firings under this key when it lands.
+  its firings under this key when it lands. Its routing
+  is delivered-to: the staffing listener consumes every
+  notice as its wake.
 - **Board-event router** (key `router-listen`): a
-  named row, never fired, until #1172 lands.
+  named row, never fired, until #1172 lands. Its
+  routing stands as the delivery half itself, in flight
+  as #1172 builds; until it lands, the webhooks'
+  firings it would carry read journaled-only.
 
 The deployment-side producers emit through a shared
 helper beside them (the deployment's own `trigfire`
