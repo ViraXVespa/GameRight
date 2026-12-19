@@ -182,7 +182,19 @@ the pooled fragments. The fragments only feed the changelog —
 their bumps inform the name the way the demo's line moved, by
 the releaser's judgment: patches landing as they came, a minor
 step when the line moved, the one big step chosen at the moment
-the thing changes state, never computed. The pool's arithmetic
+the thing changes state, never computed.
+
+One name the releaser may not take while its reservation stands:
+a version declared in `changelog/reservations` (issue #1327) —
+the version, the reason, the board conditions that lift it, and
+the issue a lift by the Author's word stands on, in the grammar
+`gameright.core.changelog` states. Assembling under a reserved
+version reads the conditions' state from the board in the act
+and refuses while they stand unmet, naming each; the Author's
+word lifts it as the line `Reservation-Lift: M.m.p` in a comment
+by the repo's owner on the reservation's lift issue. This repo's
+standing reservation is 0.4.0, for the Grok Build handover
+(issue #820's conditions). The pool's arithmetic
 still runs in one place, as advice: `doc changelog next` prints
 the suggested next version, computed from the newest version
 heading in `CHANGELOG.md` — the reviewed, ordered record of

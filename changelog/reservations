@@ -1,0 +1,11 @@
+# Reserved versions (issue #1327): a version named here may not be
+# cut while its reservation stands. `doc changelog assemble` reads
+# this record when — and only when — the releaser names a version it
+# carries; the conditions' state is read from the board itself in
+# that act, never from this file. The grammar and the guard are
+# stated in gameright.core.changelog (load_reservations).
+version: 0.4.0
+reason: Reserved for the Grok Build handover — the version does not increment to 0.4.0 until everything is cleared, verified by the Author, and ready to hand over (the Author, 2026-12-18)
+condition: issue-closed 820
+condition: board-clear-except 820
+lift-issue: 1327
