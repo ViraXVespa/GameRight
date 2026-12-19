@@ -2471,7 +2471,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 151731,
+    "bytes": 154937,
     "raises": [
       {
         "from": 98532,
@@ -2628,6 +2628,12 @@
         "to": 151732,
         "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
         "issue": "#1049"
+      },
+      {
+        "from": 151731,
+        "to": 154937,
+        "reason": "the roadmap summary reader learns the schema's ahead field: the reader, its derivation mirror and the parity pin grow in place (GR #1276)",
+        "issue": "#1276"
       }
     ]
   },
@@ -4681,7 +4687,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 80046,
+    "bytes": 84364,
     "raises": [
       {
         "from": 55822,
@@ -4748,6 +4754,12 @@
         "to": 80046,
         "reason": "the run stamp (issue #875): the stamp, its probes and reuse in statuspacket.py, its witnesses in test_statuspacket.py, and the manual's stamp paragraph in docs/status.md",
         "issue": "#875"
+      },
+      {
+        "from": 80046,
+        "to": 84364,
+        "reason": "the roadmap summary reader learns the schema's ahead field: the reader, its derivation mirror and the parity pin grow in place (GR #1276)",
+        "issue": "#1276"
       }
     ]
   },
@@ -5397,7 +5409,15 @@
   },
  {
     "path": "packages/gameright-doc/tests/test_roadmap_packet_parity.py",
-    "bytes": 11013
+    "bytes": 14145,
+    "raises": [
+      {
+        "from": 11013,
+        "to": 14145,
+        "reason": "the roadmap summary reader learns the schema's ahead field: the reader, its derivation mirror and the parity pin grow in place (GR #1276)",
+        "issue": "#1276"
+      }
+    ]
   },
  {
     "path": "packages/gameright-doc/tests/test_roadmap_rows.py",
@@ -7473,7 +7493,7 @@
   },
  {
     "component": "core",
-    "bytes": 4920249,
+    "bytes": 4927773,
     "raises": [
       {
         "from": null,
@@ -7822,12 +7842,18 @@
         "to": 4920249,
         "reason": "GR #1257: the board-snapshot seam in the roadmap render and its specimens",
         "issue": "#1257"
+      },
+      {
+        "from": 4920249,
+        "to": 4927773,
+        "reason": "the roadmap summary reader learns the schema's ahead field: the reader, its derivation mirror and the parity pin grow in place (GR #1276)",
+        "issue": "#1276"
       }
     ]
   },
  {
     "component": "doc",
-    "bytes": 871726,
+    "bytes": 874858,
     "raises": [
       {
         "from": null,
@@ -7864,6 +7890,12 @@
         "to": 871726,
         "reason": "GR #1257: the board-snapshot seam in the roadmap render and its specimens",
         "issue": "#1257"
+      },
+      {
+        "from": 871726,
+        "to": 874858,
+        "reason": "the roadmap summary reader learns the schema's ahead field: the reader, its derivation mirror and the parity pin grow in place (GR #1276)",
+        "issue": "#1276"
       }
     ]
   },
