@@ -1019,7 +1019,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 53277,
+    "bytes": 53876,
     "raises": [
       {
         "from": null,
@@ -1158,6 +1158,12 @@
         "to": 53277,
         "reason": "GR #1377: docs/signal.md gains the facepalm event's denomination \u2014 its reader, its form, its livestream carry beside the direction, and the author-facepalm census row",
         "issue": "#1377"
+      },
+      {
+        "from": 53277,
+        "to": 53876,
+        "reason": "docs/signal.md: the livestream mode's denomination restated in the local toggle's terms \u2014 the gate's history in two of the Author's findings and the corrected form, under GR #1400",
+        "issue": "#1400"
       }
     ]
   },
@@ -1721,7 +1727,7 @@
   },
  {
     "component": "guides",
-    "bytes": 752704,
+    "bytes": 753303,
     "raises": [
       {
         "from": null,
@@ -2166,6 +2172,12 @@
         "to": 752704,
         "reason": "GR #1377: docs/signal.md gains the facepalm event's denomination \u2014 its reader, its form, its livestream carry beside the direction, and the author-facepalm census row",
         "issue": "#1377"
+      },
+      {
+        "from": 752704,
+        "to": 753303,
+        "reason": "docs/signal.md: the livestream mode's denomination restated in the local toggle's terms \u2014 the gate's history in two of the Author's findings and the corrected form, under GR #1400",
+        "issue": "#1400"
       }
     ]
   },

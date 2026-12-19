@@ -570,24 +570,37 @@ recorded when it is received, whether or not any page is
 watching: the journal is the house's record, and its
 completeness does not depend on a viewing state. The
 mode gates only the page's carrying, and it is set by
-the Author's route alone (#1168, her finding of
-2026-12-18: "And a visible livestream button... Meaning
-other people can turn on livestream mode instead of just
-me" — the public control came off the page whole): the
-`livestream` query parameter on the page's own URL, on
-from that load, the load's moment standing as the moment
-the mode was set in that viewing. No control stands
-anywhere on the published page, and nothing else turns
-the mode on — no event, no default, and no other surface
-does. A query parameter is a route, not a lock, and the
-denomination claims no more for it: the journal and its
-feed stand as they already stand, public as the plan
-states. While the mode stands on, the page carries
-direction events **live**: an event stands in the moves
-only where its moment is at or after the moment the
-mode was set in that viewing, so direction recorded
-while the mode stood off is never retro-shown — the mode
-is a livestream, not an archive. A fresh direction
+a **local toggle** alone: the switch in the page's
+settings surface, its state held in the visitor's own
+browser storage — off unless that browser's toggle
+stands on, and one browser's setting standing in no
+other. The denomination's history stands in two of the
+Author's findings: #1168 (her finding of 2026-12-18:
+"And a visible livestream button... Meaning other
+people can turn on livestream mode instead of just
+me") took the public control off the page whole, and
+its cure set the mode by the page's own URL — the
+`livestream` query parameter; #1400 (her ruling of
+2026-12-19: "Did you make the livestream mode
+enableable to anyone (instead of a local toggle)
+again?") named that route a public switch in its turn
+— a parameter anyone can append to a public URL is
+enableable by anyone — and the parameter now enables
+nothing: a URL carrying it behaves exactly like a URL
+without it. Nothing else turns the mode on — no event,
+no default, no link, and no other surface does. The
+toggle is a viewing state, not a lock, and the
+denomination claims no more for it: the journal and
+its feed stand as they already stand, public as the
+plan states. While the mode stands on, the page
+carries direction events **live**: an event stands in
+the moves only where its moment is at or after the
+moment the mode was set in that viewing — the load's
+moment where the stored toggle stands on, the
+toggle's throw where it is set while viewing — so
+direction recorded while the mode stood off is never
+retro-shown — the mode is a livestream, not an
+archive. A fresh direction
 travels to its recipient on the tree as it arrives, the
 way a worker's update travels to its worker. In the
 moves a direction event stands in its own colour and
