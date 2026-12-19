@@ -7534,7 +7534,7 @@
       {
         "from": 13705,
         "to": 15354,
-        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's own banked baseline after the PR #1395 merge",
+        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's banked baseline after the PR #1397 merge",
         "issue": "#1389"
       }
     ]
@@ -7601,7 +7601,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 46766,
+    "bytes": 49643,
     "raises": [
       {
         "from": null,
@@ -7620,12 +7620,18 @@
         "to": 46766,
         "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
         "issue": "#1377"
+      },
+      {
+        "from": 46766,
+        "to": 49643,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 85548,
+    "bytes": 87642,
     "raises": [
       {
         "from": null,
@@ -7650,6 +7656,12 @@
         "to": 85548,
         "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
         "issue": "#1377"
+      },
+      {
+        "from": 85548,
+        "to": 87642,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
       }
     ]
   },
@@ -7678,7 +7690,7 @@
       {
         "from": 27012,
         "to": 33703,
-        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's own banked baseline after the PR #1395 merge",
+        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's banked baseline after the PR #1397 merge",
         "issue": "#1389"
       }
     ]
@@ -7925,7 +7937,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 15533,
+    "bytes": 21091,
     "raises": [
       {
         "from": null,
@@ -7938,6 +7950,18 @@
         "to": 15533,
         "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
         "issue": "#1377"
+      },
+      {
+        "from": 15533,
+        "to": 21046,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
+      },
+      {
+        "from": 21046,
+        "to": 21091,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
       }
     ]
   },
@@ -7990,7 +8014,7 @@
       {
         "from": 15018,
         "to": 20258,
-        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's own banked baseline after the PR #1395 merge",
+        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's banked baseline after the PR #1397 merge",
         "issue": "#1389"
       }
     ]
@@ -8741,7 +8765,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1198131,
+    "bytes": 1208660,
     "raises": [
       {
         "from": null,
@@ -8985,8 +9009,20 @@
       },
       {
         "from": 1174745,
-        "to": 1198131,
-        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's own banked baseline after the PR #1395 merge",
+        "to": 1185229,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
+      },
+      {
+        "from": 1185229,
+        "to": 1185274,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
+      },
+      {
+        "from": 1185274,
+        "to": 1208660,
+        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's banked baseline after the PR #1397 merge",
         "issue": "#1389"
       }
     ]

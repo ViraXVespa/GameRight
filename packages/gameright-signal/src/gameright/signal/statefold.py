@@ -64,6 +64,28 @@ LONG_SERIES_POINTS = 97
 
 FIG_HOUR_MS = 60 * 60 * 1000
 FIG_DAY_MS = 24 * FIG_HOUR_MS
+
+#: The stale age (GR #1365): an open desk worker whose last
+#: movement stands more than this many seconds behind the
+#: record's head moment — the latest movement the folded
+#: window carries — no longer counts as running. It stands
+#: in the record marked stale, visibly aged on the page,
+#: and the counts carry it beside the running figure
+#: (``workersStale``), never inside it. The weighing: the
+#: longest silence a live seat in the journal has shown
+#: between its own movements is some forty minutes
+#: (measured over the 2026-12-19 window, seat by seat);
+#: two hours stands three times that, and the witness
+#: finding's entries stood nine to eleven hours. A shorter
+#: age would age real work mid-flight; a longer one repeats
+#: the finding. The age is the count's backstop, not a
+#: verdict on the seat: the workerset family's flag (GR
+#: #1285, its grace minutes with the runtime's own record
+#: behind it) remains the reconciliation path for the entry
+#: itself, and a movement landing on a stale worker un-ages
+#: it in the next record — the mark is a read of the
+#: present, never a sentence on the past.
+STALE_AGE_SECONDS = 7200.0
 #: The movement figures' counted kinds, in the page's own
 #: order (FIG_KINDS in the page): each entry is the list of
 #: normalized types the figure counts.
@@ -680,7 +702,12 @@ class Fold:
         set of desk workers, and the open job holders
         beside it (GR #1365) — the header's worker count
         is the desk workers alone, and the two sets stand
-        distinct in the record."""
+        distinct in the record. These are the structural
+        counts; the standing record's stale aging (the
+        workers a silence has aged out of the running
+        figure, GR #1365) is applied over them at
+        build_record, the record's own tense — the series
+        and the point read keep this form."""
         grouped = self._desk_items()
         desks = 0
         workers = 0
@@ -828,6 +855,7 @@ def _worker_record(w: dict) -> dict:
         "key": w["key"], "desk": w["desk"], "name": w["name"],
         "shade": w["shade"], "open": w["open"],
         "jobHolder": w["job_holder"],
+        "stale": False, "staleSince": None,
         "openItem": w["open_item"]["key"] if w["open_item"] else None,
         "statedPhase": w["stated_phase"], "statedDoor": w["stated_door"],
         "lifecycles": {lk: dict(lc) for lk, lc in w["lifecycles"].items()},
@@ -1003,6 +1031,38 @@ def order_events(pairs: list) -> list[dict]:
     return served
 
 
+def _apply_stale(record: dict, ordered: list[dict]) -> None:
+    """The stale aging (GR #1365), applied to a built
+    record: an open desk worker whose last movement stands
+    more than STALE_AGE_SECONDS behind the folded window's
+    head moment is marked stale (``stale``, with
+    ``staleSince`` its last movement) and leaves the counts'
+    worker figure for the ``workersStale`` figure beside
+    it. The head moment is the corpus's own latest movement,
+    so the mark is a function of the record's contents —
+    the same in every form that builds the record over the
+    same window. The series and the point read keep the
+    structural counts (they answer for a moment, not for
+    the present); the aging is the standing record's tense,
+    and theirs alone."""
+    if not ordered:
+        record["counts"]["workersStale"] = 0
+        return
+    head = max(ts_ms(e.get("occurred_at")) for e in ordered) / 1000.0
+    stale = 0
+    for w in record["workers"].values():
+        if not w.get("open") or w.get("jobHolder"):
+            continue
+        if w.get("last") is None:
+            continue
+        if head - ts_ms(w["last"]) / 1000.0 > STALE_AGE_SECONDS:
+            w["stale"] = True
+            w["staleSince"] = w["last"]
+            stale += 1
+    record["counts"]["workers"] -= stale
+    record["counts"]["workersStale"] = stale
+
+
 def build_record(pairs: list, *, now: float, samples: list,
                  subjects_only: bool = False) -> dict:
     """The standing state over (seq, Event) pairs: the
@@ -1018,6 +1078,7 @@ def build_record(pairs: list, *, now: float, samples: list,
     record = serialize_subjects(fold)
     record["triggers"] = fold.trigger_evidence()
     record["counts"] = fold.counts()
+    _apply_stale(record, ordered)
     record["windowEvents"] = len(ordered)
     if not subjects_only:
         now_ms = now * 1000.0
