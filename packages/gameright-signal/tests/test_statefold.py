@@ -125,7 +125,8 @@ class FiguresAndSeriesTests(unittest.TestCase):
         # FIG order: issues, PRs, landings, started, finished.
         self.assertEqual(rec["figures"]["hour"], [0, 0, 0, 1, 0])
         self.assertEqual(rec["figures"]["day"], [1, 0, 0, 2, 0])
-        self.assertEqual(rec["counts"], {"desks": 1, "workers": 2})
+        self.assertEqual(rec["counts"], {"desks": 1, "workers": 2,
+                                         "jobHolders": 0})
 
     def test_the_default_series_reads_the_last_ten_minutes(self):
         rec = record(self.EVENTS)
@@ -190,6 +191,121 @@ class PatchTests(unittest.TestCase):
             record(events), record(events))
         self.assertEqual(subjects, {})
         self.assertEqual(removals, {})
+
+
+class BoundedRecordTests(unittest.TestCase):
+    """GR #1354: the bounded initial record — the first
+    paint's slice of the standing state, derived from the
+    whole record, so the paint and the record it previews
+    cannot disagree about the present."""
+
+    EVENTS = [
+        ev("worker.started", NOW - 600, worker="w1",
+           sub_contact="GameRight desk",
+           refs={"issue_ref": "GameRight#1260"}),
+        ev("worker.started", NOW - 500, worker="w2",
+           sub_contact="GameRight desk",
+           refs={"issue_ref": "GameRight#1261"}),
+        ev("worker.finished", NOW - 100, worker="w2",
+           sub_contact="GameRight desk",
+           refs={"issue_ref": "GameRight#1261"}),
+        ev("issue.opened", NOW - 300,
+           sub_contact="GameRight desk",
+           repo="ViraXVespa/GameRight",
+           refs={"issue": 77},
+           summary="Issue #77 opened — A desk-level thing"),
+        ev("trigger.fired", NOW - 400,
+           refs={"trigger": "warden", "outcome": "delivered"}),
+        ev("trigger.fired", NOW - 200,
+           refs={"trigger": "warden", "outcome": "delivered"}),
+    ]
+
+    def test_the_bounded_record_carries_the_open_set_whole(self):
+        full = record(self.EVENTS)
+        bounded = statefold.bounded_record(full)
+        self.assertEqual(
+            bounded["workers"],
+            {k: w for k, w in full["workers"].items() if w["open"]})
+        self.assertIn("GameRight desk|w1", bounded["workers"])
+        self.assertNotIn("GameRight desk|w2", bounded["workers"])
+        for desk in bounded["desks"].values():
+            self.assertTrue(all(
+                key in bounded["workers"] for key in desk["workers"]))
+
+    def test_the_bounded_record_keeps_what_the_paint_reads(self):
+        full = record(self.EVENTS)
+        bounded = statefold.bounded_record(full)
+        self.assertEqual(bounded["counts"], full["counts"])
+        self.assertEqual(bounded["gpu"], full["gpu"])
+        self.assertEqual(bounded["figures"], full["figures"])
+        self.assertEqual(bounded["series"], full["series"])
+        self.assertEqual(bounded["windowEvents"],
+                         full["windowEvents"])
+        # The open worker's item rides; the finished
+        # worker's does not; the desk-level item still
+        # standing open does.
+        self.assertIn("GameRight#1260", bounded["items"])
+        self.assertNotIn("GameRight#1261", bounded["items"])
+        self.assertIn("GameRight#77", bounded["items"])
+        # The triggers' evidence is the latest firing per
+        # trigger: the page's fold reads no other.
+        self.assertEqual(len(bounded["triggers"]["fired"]), 1)
+        self.assertEqual(
+            bounded["triggers"]["fired"][0]["at"],
+            full["triggers"]["fired"][-1]["at"])
+
+    def test_the_bounded_record_does_not_mutate_the_whole(self):
+        full = record(self.EVENTS)
+        statefold.bounded_record(full)
+        self.assertIn("GameRight desk|w2", full["workers"])
+        self.assertEqual(len(full["triggers"]["fired"]), 2)
+
+
+class CountKindTests(unittest.TestCase):
+    """GR #1365 (its count half, folded into GR #1354's
+    build): the header's worker count is the desk-worker
+    open set alone. A standing that comes only from queue
+    jobs — the queue adapter carries the job's submitter
+    as its worker: the feeder, a machinery job, a seat's
+    spill — is a job holder's, kept distinct in the record
+    so no consumer re-folds the two sets."""
+
+    EVENTS = [
+        ev("worker.started", NOW - 600, worker="w1",
+           sub_contact="GameRight desk",
+           refs={"issue_ref": "GameRight#1260"}),
+        ev("job.started", NOW - 500, worker="gpu-feeder",
+           sub_contact="DepthDriver HQ",
+           refs={"job_id": "job-1", "job_title": "the harvest",
+                 "issue": "DepthDriver#2340"}),
+    ]
+
+    def test_a_job_only_standing_is_a_job_holder_not_a_worker(self):
+        full = record(self.EVENTS)
+        feeder = full["workers"]["DepthDriver HQ|gpu-feeder"]
+        self.assertTrue(feeder["open"])
+        self.assertTrue(feeder["jobHolder"])
+        seat = full["workers"]["GameRight desk|w1"]
+        self.assertTrue(seat["open"])
+        self.assertFalse(seat["jobHolder"])
+        self.assertEqual(full["counts"]["workers"], 1)
+        self.assertEqual(full["counts"]["jobHolders"], 1)
+
+    def test_a_finished_job_releases_the_holder(self):
+        events = self.EVENTS + [
+            ev("job.finished", NOW - 100, worker="gpu-feeder",
+               sub_contact="DepthDriver HQ",
+               refs={"job_id": "job-1"}),
+        ]
+        full = record(events)
+        self.assertEqual(full["counts"]["workers"], 1)
+        self.assertEqual(full["counts"]["jobHolders"], 0)
+
+    def test_the_series_counts_desk_workers_alone(self):
+        ordered = statefold.order_events(
+            [(i + 1, e) for i, e in enumerate(self.EVENTS)])
+        counts = statefold.point_counts(ordered, NOW * 1000)
+        self.assertEqual(counts["workers"], 1)
 
 
 class ServedShapeTests(unittest.TestCase):

@@ -312,6 +312,36 @@ class PostgresJournal:
             return 0, {}
         return int(row[0]), row[1] or {}
 
+    def state_initial(self) -> tuple[int, dict, float]:
+        """The bounded initial record as last refreshed
+        (GR #1354): the cache row alone — one indexed read,
+        sized by the present, never by the journal. An
+        unrefreshed cache reads as no record; the caller
+        refreshes once and reads again."""
+        with self._state_connection() as db:
+            row = db.execute(
+                "SELECT seq, record, computed_at "
+                "FROM signal_initial_cache WHERE id = 1"
+            ).fetchone()
+        if row is None:
+            return 0, {}, 0.0
+        return int(row[0]), row[1] or {}, float(row[2])
+
+    def refresh_initial(self, now: float) -> int:
+        """Recompute the bounded initial record at the
+        journal's head and store it (GR #1354): the whole
+        record's one computation, bounded by the view's own
+        derivation in the same statement — the pump's act,
+        on the append cadence, never a reader's."""
+        with self._state_connection() as db:
+            row = db.execute(
+                "SELECT signal_refresh_initial(h.latest, %s, %s, "
+                + _SAMPLES_JSON_SQL + ") "
+                "FROM (SELECT max(seq) AS latest FROM events) h",
+                (now - 86400.0, now, now - 86400.0 - 3600.0),
+            ).fetchone()
+        return int(row[0]) if row and row[0] is not None else 0
+
     def state_subjects(self, max_seq: int, since: float) -> dict:
         """The subjects standing at a cursor sequence over
         the window from ``since`` — the patch's other side."""

@@ -5546,15 +5546,24 @@ function load() {
     return;
   }
   if (feedMode === "state-try") return;
-  // The first load asks for the state form first (#1260):
-  // an endpoint that serves it is lived against the record,
-  // whole — the scene paints complete from the first answer
-  // and no backfill stands behind it. An endpoint that does
-  // not serve it (its answer is not in the state shape, or
-  // the route does not stand) is read by its shape, and the
-  // page falls to the staged life below, whole.
+  // The first load asks for the state form first (#1260),
+  // in its bounded initial shape (#1354): the endpoint's
+  // maintained slice of the present — the desks, the open
+  // workers, the channel, the counts — answered inside the
+  // Author's half-second, so the scene paints at once. The
+  // whole record follows behind the paint as the next
+  // answer, and the patch loop takes over from its head:
+  // the paint is a preview of the record, derived from it,
+  // never a different state. An endpoint that does not
+  // serve the bounded shape answers the initial ask with
+  // the whole record itself (its answer carries no initial
+  // mark), and the page lives against it as it did. An
+  // endpoint that does not serve the state form at all (its
+  // answer is not in the state shape, or the route does not
+  // stand) is read by its shape, and the page falls to the
+  // staged life below, whole.
   feedMode = "state-try";
-  fetchState("")
+  fetchState("?initial=1")
     .then(data => {
       if (!stateShapeOk(data)) {
         throw new Error("the endpoint does not serve the state form");
@@ -5562,7 +5571,16 @@ function load() {
       feedMode = "state";
       stateLife = true;
       applyStateAnswer(data);
-      startStateLoop();
+      if (!data.initial) {
+        startStateLoop();
+        return;
+      }
+      fetchState("")
+        .then(full => {
+          if (stateShapeOk(full)) applyStateAnswer(full);
+        })
+        .catch(() => {})
+        .then(() => startStateLoop());
     })
     .catch(() => { loadStaged(); });
 }
