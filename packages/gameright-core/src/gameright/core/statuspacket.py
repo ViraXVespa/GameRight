@@ -1688,13 +1688,21 @@ def save_watermarks(root: Path, marks: dict[str, dict[str, str]]) -> None:
 #
 # The derivation mirrors gameright.doc.roadmap's (#260): a cited
 # item's state is computed from its issues' live states, a
-# `manual:` item keeps its declared state, and the stored
-# `status:` is only the fallback for when no board read stands
-# behind the summary. Core cannot import the doc toolset, so the
-# rule is mirrored here — and the mirror is pinned, not trusted:
-# gameright-doc's test suite runs shared roadmap fixtures through
-# both readers and asserts the same derived counts
-# (test_roadmap_packet_parity.py). Citation collection is part of
+# `manual:` item keeps its declared state, a cited item carrying
+# `ahead:` stated evidence whose stored status stands ahead of
+# the board's derivation keeps that stored status (#757), and
+# the stored `status:` is only the fallback for when no board
+# read stands behind the summary. Core cannot import the doc
+# toolset, so the rule is mirrored here — and the mirror is
+# pinned, not trusted: gameright-doc's test suite runs shared
+# roadmap fixtures through both readers and asserts the same
+# derived counts (test_roadmap_packet_parity.py). The field
+# sets below are part of the mirror and pinned the same way:
+# the parity suite asserts them equal to the schema's own sets
+# in gameright.doc.roadmap (ITEM_KEYS, the group keys, the top
+# keys), so a field the schema gains fails that suite loudly
+# instead of silently taking a packet read down (#1276).
+# Citation collection is part of
 # the mirror: the `issue:` field plus the "also cites #N" clauses
 # in an item's `title`/`want` prose, consumed with the doc
 # reader's strict list rule (DepthDriver's recorded convention
@@ -1707,7 +1715,7 @@ _ROADMAP_SCALARS = ("mode", "start", "deadline")
 _ROADMAP_SECTIONS = ("pillars", "milestones", "items")
 _ROADMAP_ITEM_KEYS = {
     "id", "title", "milestone", "pillar", "issue", "status",
-    "needs", "group", "stretch", "want", "manual",
+    "needs", "group", "stretch", "want", "manual", "ahead",
 }
 _ROADMAP_GROUP_KEYS = {"title", "stretch", "by", "pillar"}
 _DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}$")
@@ -1891,6 +1899,34 @@ def _derived_status(states: list[str]) -> str:
     return "planned"
 
 
+# The lifecycle's order, for the ahead comparison (#757) —
+# gameright.doc.roadmap's _STATUS_RANK, mirrored.
+_STATUS_RANK = {
+    "planned": 0,
+    "in-progress": 1,
+    "pending-verification": 2,
+    "done": 3,
+}
+
+
+def _stands_ahead(item: dict, board: str) -> bool:
+    """Whether a cited item's stored status stands ahead of
+    the board's derivation on its `ahead:` stated evidence —
+    gameright.doc.roadmap's ``_derived`` (#757), mirrored: the
+    item carries the mark with its evidence, the stored status
+    sits further along the lifecycle than the state its issues
+    derive, and the stored status is not `done` — done is the
+    board's word alone, so a stored done over an open cited
+    issue is never settled by the stated evidence. A stored
+    status outside the lifecycle's order never stands ahead —
+    the mirror's one softening: the packet degrades to the
+    plain derivation on such a file rather than failing the
+    run over a status the schema's own check names."""
+    if not item["ahead"].strip() or item["status"] == "done":
+        return False
+    return _STATUS_RANK.get(item["status"], -1) > _STATUS_RANK[board]
+
+
 def _stamp_head_words(head: dict) -> str:
     """A stamp's head identity in one compact clause for the
     summary line, e.g. ``github main@1a8e1eddb513`` — the same
@@ -1926,12 +1962,25 @@ def _derivation_words(derivation: dict) -> str:
             "unchanged since that run"
         )
     if derivation["state"] == "live":
+        parts: list[str] = []
         changed = derivation["changed"]
         if changed:
-            return (
-                "state derived live from GitHub issues: "
+            parts.append(
                 f"{len(changed)} item(s) differ from the source's "
                 f"stored status ({', '.join(changed)})"
+            )
+        ahead = derivation.get("ahead") or []
+        if ahead:
+            parts.append(
+                f"{len(ahead)} item(s) stand ahead of the "
+                "board's derivation on their `ahead:` "
+                f"stated evidence ({', '.join(ahead)}) — their "
+                "stored status is the state the surfaces carry"
+            )
+        if parts:
+            return (
+                "state derived live from GitHub issues: "
+                + "; ".join(parts)
             ) + reuse
         return (
             "state derived live from GitHub issues: every cited "
@@ -1965,7 +2014,12 @@ def roadmap_summary(
     ``issue_states`` — the run's own live read of the repo's
     issues, {number: state} — a ``manual:`` item keeps its
     declared (stored) state, and an item citing nothing has
-    nothing to derive. The section then carries a ``derivation``
+    nothing to derive. A cited item carrying ``ahead:`` stated
+    evidence whose stored status stands ahead of the board's
+    derivation keeps its stored status (#757) and is named in
+    the derivation entry's ``ahead`` list rather than
+    ``changed``; a stored ``done`` is never honored over an
+    open cited issue. The section then carries a ``derivation``
     entry: ``{"state": "live", "changed": [...]}`` naming the
     items whose derived state differs from the stored fallback,
     or ``{"state": "source-state", "reason": ...}`` when the
@@ -2027,7 +2081,7 @@ def roadmap_summary(
             return nxt, problem
         if key in (
             "id", "title", "status", "milestone", "pillar",
-            "stretch", "issue", "manual", "want",
+            "stretch", "issue", "manual", "want", "ahead",
         ) and cur_item is not None:
             cur_item[key] = text
         return nxt, ""
@@ -2097,7 +2151,7 @@ def roadmap_summary(
                 cur_item = {
                     "id": "", "title": "", "status": "planned",
                     "milestone": "", "pillar": "", "stretch": "",
-                    "issue": "", "manual": "", "want": "",
+                    "issue": "", "manual": "", "want": "", "ahead": "",
                 }
                 items.append(cur_item)
                 rest = stripped[1:].strip()
@@ -2213,14 +2267,29 @@ def roadmap_summary(
                 }
             else:
                 changed: list[str] = []
+                ahead: list[str] = []
                 for it, nums in cited:
                     derived = _derived_status(
                         [issue_states[n] for n in nums]
                     )
+                    if _stands_ahead(it, derived):
+                        # The stated item (#757): its stored
+                        # status stands ahead of the board's
+                        # derivation on its `ahead:` evidence,
+                        # so the stored status is the state the
+                        # counts carry — named in the derivation
+                        # entry's `ahead` list, not `changed`:
+                        # the source and the board do not
+                        # disagree here, the source declares a
+                        # standing lead.
+                        ahead.append(it["id"])
+                        continue
                     if derived != it["status"]:
                         it["status"] = derived
                         changed.append(it["id"])
                 derivation = {"state": "live", "changed": changed}
+                if ahead:
+                    derivation["ahead"] = ahead
                 outcomes = {
                     item["id"]: item["status"] for item, _nums in cited
                 }

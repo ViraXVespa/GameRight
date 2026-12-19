@@ -9,8 +9,14 @@ in prose drifts; this suite is the mechanism instead. It runs
 shared roadmap fixtures through BOTH readers over the same
 board and asserts the same derived verdicts: the headline
 counts, the holding-pen split, the stretch counts and phase,
-and the list of items whose derived state differs from the
-stored fallback.
+the list of items whose derived state differs from the
+stored fallback, and the list of stated items standing ahead
+of the board on their `ahead:` evidence (#757). The readers'
+accepted field sets are pinned here too (#1276): the packet's
+mirror of the schema's item, group and top-level field sets
+must equal the schema's own, so a field the schema gains
+fails this suite loudly instead of silently taking a packet
+read down, as `ahead` did.
 
 The doc side is driven through the module's own `_derive` (the
 pass list/show/render/check stand on), with the gh seam faked
@@ -43,7 +49,7 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src")
 )
 
-from gameright.core import found
+from gameright.core import found, statuspacket
 from gameright.core.statuspacket import roadmap_summary
 from gameright.doc import roadmap as roadmap_mod
 from gameright.doc.roadmap import parse_roadmap
@@ -81,8 +87,12 @@ class FakeGh:
 
 
 def doc_verdict(source, board):
-    """(counts, live, changed) from doc's own derivation pass
-    over ``source`` against ``board`` ({number: state})."""
+    """(counts, live, changed, ahead) from doc's own derivation
+    pass over ``source`` against ``board`` ({number: state}):
+    the derived counts, whether the derivation ran live, the
+    items whose derived state differs from the stored fallback,
+    and the stated items standing ahead of the board on their
+    `ahead:` evidence (#757)."""
     rm = parse_roadmap(source)
     with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
         found, "_gh", FakeGh(board)
@@ -105,7 +115,7 @@ def doc_verdict(source, board):
             "phase": eff.stretch_phase(),
         },
     }
-    return counts, d.live, d.changed
+    return counts, d.live, d.changed, [iid for iid, _board in d.derived]
 
 
 def packet_verdict(source, board):
@@ -255,17 +265,92 @@ items:
 
 STRICT_BOARD = {41: "CLOSED", 42: "CLOSED", 43: "OPEN"}
 
+AHEAD_SOURCE = """\
+milestones:
+  M1: Core
+
+items:
+  - id: lead-piece
+    title: Lead piece
+    milestone: M1
+    issue: 71
+    status: in-progress
+    ahead: the programme is mid-flight; its issue closes at the end
+  - id: landed-piece
+    title: Landed piece
+    milestone: M1
+    issue: 72
+    status: planned
+"""
+
+AHEAD_BOARD = {71: "OPEN", 72: "CLOSED"}
+
+AHEAD_DONE_SOURCE = """\
+milestones:
+  M1: Core
+
+items:
+  - id: claimed-piece
+    title: Claimed piece
+    milestone: M1
+    issue: 73
+    status: done
+    ahead: the work feels finished at this desk
+"""
+
+AHEAD_DONE_BOARD = {73: "OPEN"}
+
 
 class ParityTests(unittest.TestCase):
     def assert_parity(self, source, board):
-        doc_counts, live, changed = doc_verdict(source, board)
+        doc_counts, live, changed, ahead = doc_verdict(source, board)
         packet_counts, derivation = packet_verdict(source, board)
         self.assertEqual(packet_counts, doc_counts)
         self.assertTrue(live)
         self.assertIsNotNone(derivation)
         self.assertEqual(derivation["state"], "live")
         self.assertEqual(derivation["changed"], changed)
+        self.assertEqual(derivation.get("ahead", []), ahead)
         return doc_counts
+
+    def test_field_sets_agree_with_the_schema(self):
+        # #1276: the packet reader's accepted field sets mirror
+        # the schema's own sets in gameright.doc.roadmap. A
+        # field the schema gains must fail here, loudly —
+        # `ahead` once refused the packet's whole read instead,
+        # and the packet fell back to a carried figure, unread.
+        self.assertEqual(
+            set(roadmap_mod.ITEM_KEYS), statuspacket._ROADMAP_ITEM_KEYS
+        )
+        group_keys = set()
+        for keys in roadmap_mod.GROUP_KEYS.values():
+            group_keys.update(keys)
+        self.assertEqual(group_keys, statuspacket._ROADMAP_GROUP_KEYS)
+        self.assertEqual(
+            set(roadmap_mod.SCALAR_TOP_KEYS),
+            set(statuspacket._ROADMAP_SCALARS),
+        )
+        self.assertEqual(
+            set(roadmap_mod.SECTION_TOP_KEYS),
+            set(statuspacket._ROADMAP_SECTIONS),
+        )
+
+    def test_ahead_fixture_agrees(self):
+        # #757 through both readers: lead-piece's stored
+        # in-progress stands ahead of the board's planned on
+        # its stated evidence — both readers count it at the
+        # stored state and name it ahead, not changed.
+        counts = self.assert_parity(AHEAD_SOURCE, AHEAD_BOARD)
+        self.assertEqual(counts["done"], 1)
+        self.assertEqual(counts["total"], 2)
+
+    def test_ahead_never_settles_a_stored_done(self):
+        # Done is the board's word alone (#757): claimed-piece's
+        # stored done over its open issue is honored by neither
+        # reader — it derives to planned and stands in changed.
+        counts = self.assert_parity(AHEAD_DONE_SOURCE, AHEAD_DONE_BOARD)
+        self.assertEqual(counts["done"], 0)
+        self.assertEqual(counts["total"], 1)
 
     def test_milestone_fixture_agrees(self):
         counts = self.assert_parity(MILESTONE_SOURCE, MILESTONE_BOARD)
@@ -293,7 +378,9 @@ class ParityTests(unittest.TestCase):
         # to the same stored counts.
         board = dict(MILESTONE_BOARD)
         del board[14]
-        doc_counts, live, _changed = doc_verdict(MILESTONE_SOURCE, board)
+        doc_counts, live, _changed, _ahead = doc_verdict(
+            MILESTONE_SOURCE, board
+        )
         packet_counts, derivation = packet_verdict(
             MILESTONE_SOURCE, board
         )
@@ -321,7 +408,9 @@ class ParityTests(unittest.TestCase):
         self.assertEqual(prose_derivation, field_derivation)
         self.assertEqual(prose_counts["done"], 1)  # plain-piece only
         self.assertEqual(prose_counts["total"], 2)
-        doc_counts, live, changed = doc_verdict(FIELD_SOURCE, ALSO_BOARD)
+        doc_counts, live, changed, _ahead = doc_verdict(
+            FIELD_SOURCE, ALSO_BOARD
+        )
         self.assertTrue(live)
         self.assertEqual(doc_counts, prose_counts)
         self.assertEqual(changed, prose_derivation["changed"])

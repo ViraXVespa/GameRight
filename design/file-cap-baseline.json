@@ -2483,7 +2483,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 153436,
+    "bytes": 156642,
     "raises": [
       {
         "from": 98532,
@@ -2645,6 +2645,18 @@
         "from": 151731,
         "to": 153436,
         "reason": "the status packet's door axis (issue #1228): the new statusdoors module, the packet's integration growth, and the axis's packet-level tests",
+        "issue": "#1228"
+      },
+      {
+        "from": 151731,
+        "to": 154937,
+        "reason": "the roadmap summary reader learns the schema's ahead field: the reader, its derivation mirror and the parity pin grow in place (GR #1276)",
+        "issue": "#1276"
+      },
+      {
+        "from": 154937,
+        "to": 156642,
+        "reason": "the status packet's door axis (issue #1228), re-declared at landing over the merged main: the new statusdoors module, the packet's integration growth, and the axis's packet-level tests",
         "issue": "#1228"
       }
     ]
@@ -4699,7 +4711,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 89756,
+    "bytes": 94074,
     "raises": [
       {
         "from": 55822,
@@ -4771,6 +4783,18 @@
         "from": 80046,
         "to": 89756,
         "reason": "the status packet's door axis (issue #1228): the new statusdoors module, the packet's integration growth, and the axis's packet-level tests",
+        "issue": "#1228"
+      },
+      {
+        "from": 80046,
+        "to": 84364,
+        "reason": "the roadmap summary reader learns the schema's ahead field: the reader, its derivation mirror and the parity pin grow in place (GR #1276)",
+        "issue": "#1276"
+      },
+      {
+        "from": 89756,
+        "to": 94074,
+        "reason": "the status packet's door axis (issue #1228), re-declared at landing over the merged main: the new statusdoors module, the packet's integration growth, and the axis's packet-level tests",
         "issue": "#1228"
       }
     ]
@@ -5421,7 +5445,15 @@
   },
  {
     "path": "packages/gameright-doc/tests/test_roadmap_packet_parity.py",
-    "bytes": 11013
+    "bytes": 14145,
+    "raises": [
+      {
+        "from": 11013,
+        "to": 14145,
+        "reason": "the roadmap summary reader learns the schema's ahead field: the reader, its derivation mirror and the parity pin grow in place (GR #1276)",
+        "issue": "#1276"
+      }
+    ]
   },
  {
     "path": "packages/gameright-doc/tests/test_roadmap_rows.py",
@@ -7497,7 +7529,7 @@
   },
  {
     "component": "core",
-    "bytes": 4965704,
+    "bytes": 4973228,
     "raises": [
       {
         "from": null,
@@ -7852,12 +7884,24 @@
         "to": 4965704,
         "reason": "the status packet's door axis (issue #1228): the new statusdoors module, the packet's integration growth, and the axis's packet-level tests",
         "issue": "#1228"
+      },
+      {
+        "from": 4920249,
+        "to": 4927773,
+        "reason": "the roadmap summary reader learns the schema's ahead field: the reader, its derivation mirror and the parity pin grow in place (GR #1276)",
+        "issue": "#1276"
+      },
+      {
+        "from": 4965704,
+        "to": 4973228,
+        "reason": "the status packet's door axis (issue #1228), re-declared at landing over the merged main: the new statusdoors module, the packet's integration growth, and the axis's packet-level tests",
+        "issue": "#1228"
       }
     ]
   },
  {
     "component": "doc",
-    "bytes": 871726,
+    "bytes": 874858,
     "raises": [
       {
         "from": null,
@@ -7894,6 +7938,12 @@
         "to": 871726,
         "reason": "GR #1257: the board-snapshot seam in the roadmap render and its specimens",
         "issue": "#1257"
+      },
+      {
+        "from": 871726,
+        "to": 874858,
+        "reason": "the roadmap summary reader learns the schema's ahead field: the reader, its derivation mirror and the parity pin grow in place (GR #1276)",
+        "issue": "#1276"
       }
     ]
   },
