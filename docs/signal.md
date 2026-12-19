@@ -1148,6 +1148,37 @@ deployment next upgrades onto a release carrying it.
   work to a job under another identity and records no
   link), so it derives nothing and stands named in the
   census until the queue's record turns or links it.
+- **The GPU lane's account** (`signal gpu-account`, issue
+  #1330): the productive account of the GPU channel as a
+  computed fold over the journal's `gpu.*` events, read
+  over a stated window at a stated moment — who held the
+  card and for how long, what completed, and the
+  productive/background split under the standing
+  definitions (productive is issue work; verification —
+  smoke included — is background, always its own line,
+  never summed into productive; unclassified is never
+  silently productive). The card's account partitions the
+  window: each second stands under one tenant or under
+  idle, and productive time is named by issue. Waiting is
+  the work axis beside it: a productive work's wait from
+  its queueing to its start, split at the card's
+  boundaries into behind a named tenant, chain-stalled,
+  or card idle; a work queued before the window and still
+  unstarted is named in a standing line, not accrued, the
+  record being unable to date its departure. The queue's
+  records are the fold's second source for what the
+  journal does not carry: a job's lane (CPU-lane jobs are
+  journaled through the shared done record's catch-up
+  chain and stand under their own line, never the card's)
+  and the runner's own result stamps, which govern a
+  job's final run where they stand, every reconciliation
+  counted in the account. What no source carries — a
+  job's progress, its units completed and last output —
+  the account names as a gap on every read rather than
+  estimating across it: a standing tenancy is stated by
+  duration and start evidence only. The account counts
+  the lane's time by class; it prices nothing and grades
+  nothing.
 - **The review capture** (`signal capture-review`, issue
   #1238) photographs the page itself for review: one run
   takes the page's named views — the scene at its three

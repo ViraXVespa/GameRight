@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 197 commands · sha256: 480f90f6ad8cc3dd2d80830948cb9e975a8bc86cb8ba6a3b9271afba15853d05
+Producer: gameright 0.3.9 · registry: 198 commands · sha256: b797af1d3571f217edcb82c4b4902ecf369edc42b7f40513667b7150fd22eedb
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2214,6 +2214,18 @@ Arguments:
 - `--file` (option, str) — The emissions file to append to.
 - `--deployment` (option, str) — Deployment directory (the emissions file is its emissions.jsonl).
 - `--root` (option, str) — The tree whose carried map (design/routes.yaml) the stated door resolves against (default: the nearest tree carrying the map over the working directory).
+
+### `gameright signal gpu-account`
+
+The GPU lane's productive account over a stated window (issue #1330): the fold over the journal's gpu.* events — who held the card and for how long, what completed, the productive/background split, and waiting with its causes. The queue's records (a --queue-state document, the live read's shape) are the lane's second source.
+
+Arguments:
+
+- `--deployment` (option, str) — Deployment directory.
+- `--journal` (option, str) — Journal path (without --deployment).
+- `--from` (option, str) — Window start: epoch seconds or an ISO stamp (naive read as UTC). Default: 24 hours before --to.
+- `--to` (option, str) — Window end: epoch seconds or an ISO stamp (naive read as UTC). Default: now.
+- `--queue-state` (option, str) — Queue-state document (the live read's snapshot shape): the lane's second source — without it the account names the lane gap.
 
 ### `gameright signal handover`
 
