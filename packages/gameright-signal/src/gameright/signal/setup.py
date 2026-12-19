@@ -92,7 +92,9 @@ SETUP_STEPS = [
     "     gameright signal serve --deployment <deployment-dir>\n"
     "   Host and port come from deployment.json. Check it is up:\n"
     "     GET /health  ->  {\"events\": N, \"chain_ok\": true}   (no token needed)",
-    "3. Publish movement with a token:\n"
+    "3. Publish movement with a token — the outside form: an agent on\n"
+    "   another machine reports through the endpoint with its own token,\n"
+    "   and the server stamps the event's ingress from that token:\n"
     "   - CLI (builds the full envelope for you):\n"
     "       gameright signal publish <type> --summary \"...\" --url http://<host>:<port>\n"
     "         --token <this agent's token> [--repo owner/repo] [--refs k=v ...]\n"
@@ -103,6 +105,10 @@ SETUP_STEPS = [
     "     default: server time), provenance (default: reported), summary, repo,\n"
     "     refs, source_hash. The server stamps ingress from the token.",
     "4. Stand the worker-runtime path up (the dispatch/finish wrappers, \u00a73.3):\n"
+    "   The emit wrapper is deployment-local — it appends to a file beside\n"
+    "   the deployment, so it serves desks sharing a disk with the\n"
+    "   deployment. An agent on another machine does not use it; its door\n"
+    "   is step 3's publish.\n"
     "   - Desks report worker movement by appending to the deployment's\n"
     "     emissions file \u2014 one record per act, written by the shipped wrapper:\n"
     "       gameright signal emit started --worker <id> --issue <Repo#NNN>\n"

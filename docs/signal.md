@@ -22,6 +22,26 @@ $ gameright signal emit started --worker ID --issue OWNER/REPO#NNN --line "..." 
 $ gameright signal tail --deployment DEPLOY
 ```
 
+Two of those commands report movement, and they are not
+interchangeable — which one is yours depends on where you
+sit:
+
+- **`signal publish` is the outside form.** An agent on
+  another machine reports through the endpoint
+  (`POST /events`, or the CLI with `--url` and its own
+  `--token`): the token authenticates the agent, and the
+  server stamps the event's ingress from it. If you do not
+  share a disk with the deployment, this is your door — it
+  is the only one that can reach the journal from your
+  machine.
+- **`signal emit` is the deployment-local wrapper.** It
+  appends one record to the deployment's emissions file,
+  which the deployment's own adapter then carries into the
+  journal. It assumes a shared disk with the deployment —
+  the file it writes lives beside the deployment's
+  configuration — so it serves the desks a deployment's own
+  host dispatches, and no one else.
+
 ## The journal is the record
 
 Every movement lands in an **append-only, hash-chained journal**
