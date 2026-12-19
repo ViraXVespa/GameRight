@@ -5,13 +5,15 @@
 
 A portable **agent coding harness for game development**,
 built to be token-efficient — a claim this project tests in
-the open, negative results included: a modular CLI with a
-generated MCP surface for
-lookup, proof and evidence, and design documentation — the jobs
-an AI agent doing much of the work on a game needs, behind one
-short-output command surface that leaves verifiable evidence
-instead of flooding a session's context.
-
+the open, negative results included. Its tools share one
+discipline: bounded commands returning summaries instead of
+dumps, each run ending in one RESULT line; refusals that name
+their reason rather than improvise a fallback; bypasses
+recorded as labelled confessions — a baseline raise carrying
+its reason and issue, a failed check its failure classes —
+never a quiet pass. Behind it sit the jobs an agent doing
+much of a game's work needs: lookup, proof and evidence, and
+design documentation.
 GameRight is organized so people can pick and choose: subpackages
 split into **generic** tooling — useful to any project, on any
 engine — and **Godot-specific** tooling, installable one toolset
