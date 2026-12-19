@@ -2245,7 +2245,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusactive.py",
-    "bytes": 23910,
+    "bytes": 23972,
     "raises": [
       {
         "from": 21896,
@@ -2264,6 +2264,12 @@
         "to": 23910,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 23910,
+        "to": 23972,
+        "reason": "GR #1369: the claims sweep's echo-cut specimens grow the sweep suite; the core component total grows by the same act",
+        "issue": "#1369"
       }
     ]
   },
@@ -2323,7 +2329,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusclaimssweep.py",
-    "bytes": 34746,
+    "bytes": 34171,
     "raises": [
       {
         "from": null,
@@ -4511,7 +4517,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusclaimssweep.py",
-    "bytes": 22154,
+    "bytes": 23188,
     "raises": [
       {
         "from": null,
@@ -4524,6 +4530,12 @@
         "to": 22154,
         "reason": "Issue #1184: the claims label pair \u2014 the claim act and release carry the active companion through statusclaimboard/statusclaimact/statusclaimrelease, the sweep reconciles the pair in statusclaimssweep, the cisetup denominations name the pair, and the claims test family grows its pair cases",
         "issue": "#1184"
+      },
+      {
+        "from": 22154,
+        "to": 23188,
+        "reason": "GR #1369: the claims sweep's echo-cut specimens grow the sweep suite; the core component total grows by the same act",
+        "issue": "#1369"
       }
     ]
   },
@@ -7907,7 +7919,7 @@
   },
   {
     "component": "core",
-    "bytes": 4961772,
+    "bytes": 4962293,
     "raises": [
       {
         "from": null,
@@ -8310,6 +8322,12 @@
         "to": 4961772,
         "reason": "The reserved-version guard in changelog.py and its specimens in test_changelog.py (issue #1327)",
         "issue": "#1327"
+      },
+      {
+        "from": 4961772,
+        "to": 4962293,
+        "reason": "GR #1369: the claims sweep's echo-cut specimens grow the sweep suite; the core component total grows by the same act",
+        "issue": "#1369"
       }
     ]
   },
