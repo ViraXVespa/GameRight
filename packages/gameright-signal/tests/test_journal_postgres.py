@@ -94,7 +94,13 @@ class PostgresJournalTests(unittest.TestCase):
         import psycopg
 
         conn = psycopg.connect(self.dsn, autocommit=True)
-        conn.execute("DROP TABLE IF EXISTS events")
+        # CASCADE: the journal's open lays the state view over
+        # the table (stateview's schema statements, applied at
+        # PostgresJournal's construction), so a bare drop fails
+        # wherever the view stands. The journal constructed
+        # below re-states the schema whole, view included —
+        # the reset symmetric with the setup (GR #1304).
+        conn.execute("DROP TABLE IF EXISTS events CASCADE")
         conn.close()
         journal = PostgresJournal(self.dsn)
         self._journals.append(journal)
