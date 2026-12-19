@@ -425,8 +425,7 @@ stays read-only) — regenerates the surfaces on every push to the
 default branch. It runs
 `python3 -m gameright.core.cisetup autorender`, which re-renders
 the tree's generated surfaces (today the roadmap's, the code
-map's, a carried showcase site's, and a carried benchmark
-suite's summaries) twice,
+map's, and a carried showcase site's) twice,
 commits the regenerated files back only when the second pass
 changed nothing further — the regeneration verified idempotent
 on the landed tree — and
@@ -455,7 +454,7 @@ declarations are the auto-render's own — the surfaces
 `setup ci` detects and the landing renders keep fresh — mapped
 to the files they own: the registry surfaces, the roadmap
 render, the code-map sync, the size baselines, the CI
-workflows, a carried showcase site, the benchmark summaries.
+workflows, a carried showcase site.
 `--install` wires the machinery once per clone: a
 `.gitattributes` block routing those paths to the
 `gameright-regen` merge driver (committed — it travels with

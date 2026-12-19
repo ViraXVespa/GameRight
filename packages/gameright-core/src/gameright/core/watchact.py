@@ -57,17 +57,6 @@ system to reconcile the PR itself:
   standing (a row both batches recorded stands once).
   A side that rewrote a standing row is not an append,
   and the conflict is a content conflict like any other;
-- re-render the benchmark summaries at landing (issue
-  #739): the summaries under ``benchmarks/results/`` are
-  derived from the rows by the tree's own recorders, so
-  a merge conflict on one is taken by neither side, and
-  the recorders re-render every summary over the merged
-  tree on every act — each render run twice, the second
-  pass changing no byte — so a measurement batch carries
-  rows only and no landing ever adjudicates a summary.
-  A refusal — the merged tree's recorders cannot render,
-  or the render cannot settle — is flagged like any
-  other valid issue;
 - regenerate the generated CI workflows at landing
   (issue #738): the workflows (the checks workflow and
   the auto-render workflow beside it) are derived from
@@ -173,9 +162,9 @@ CODE_MAP_REL = "design/code-map.md"
 # A checkout that does not carry it re-emits nothing —
 # the seam states its absence as no work, the same
 # shape as a tree with no code map.
-# The benchmark results (issue #739): the rows files and
-# the summaries the tree's recorders render from them,
-# under the one directory every recorder reads and writes.
+# The benchmark results (issue #739): the rows files the
+# tree's recorders append to, under the one directory
+# every recorder reads and writes.
 BENCHMARK_RESULTS_REL = "benchmarks/results"
 # The growth ledger (issue #760): the append-only
 # record of every upward baseline move, at its
@@ -240,16 +229,6 @@ def _is_growth_ledger(path: str) -> bool:
 
 def _is_ci_workflow(path: str) -> bool:
     return path in CI_WORKFLOW_RELS
-
-
-def _is_benchmark_summary(path: str) -> bool:
-    """A benchmark summary (issue #739): a rendered
-    *-SUMMARY.md under benchmarks/results — derived from
-    the rows files by the tree's own recorders."""
-    return (
-        path.startswith(BENCHMARK_RESULTS_REL + "/")
-        and path.rsplit("/", 1)[-1].endswith("SUMMARY.md")
-    )
 
 
 def _is_entry(path: str) -> bool:
@@ -834,64 +813,6 @@ def default_reemit_shot(checkout) -> tuple[bool, str | None]:
     return True, None
 
 
-def default_render_summaries(checkout) -> tuple[bool, str | None]:
-    """#739's seam: re-render the benchmark summaries over
-    the merged tree, through the tree's OWN recorders —
-    the scripts under benchmarks/runner, run with the
-    running interpreter, the census and dispatch the
-    auto-render's benchmark render uses (cisetup's). The
-    installed gameright never renders a summary itself:
-    the summaries are the landed tree's recorders'
-    output, or they are nothing. The render runs twice
-    and the second pass must change no summary byte (the
-    regeneration verified idempotent on the landed tree).
-    Returns (rendered, refusal): a tree carrying no
-    benchmark surface renders nothing, trivially
-    (False, None); a refusal names why the merged tree's
-    recorders could not settle the summaries, and the
-    act flags it rather than pushing past it."""
-    from . import cisetup
-
-    root = Path(checkout).expanduser()
-    if not cisetup.benchmark_render_scripts(root):
-        return False, None
-    results = root / cisetup.BENCHMARK_RESULTS_REL
-
-    def snapshot() -> dict[str, bytes]:
-        return {
-            path.name: path.read_bytes()
-            for path in sorted(results.glob("*SUMMARY.md"))
-            if path.is_file()
-        }
-
-    def tail(output: str) -> str:
-        lines = [line for line in output.splitlines() if line.strip()]
-        return lines[-1] if lines else "no output"
-
-    code, output = cisetup.run_benchmark_renders(root)
-    if code != 0:
-        return False, (
-            "the benchmark summary re-render at landing refused: "
-            "the merged tree's recorders failed to render "
-            f"({tail(output)})"
-        )
-    first = snapshot()
-    code, output = cisetup.run_benchmark_renders(root)
-    if code != 0:
-        return False, (
-            "the benchmark summary re-render at landing refused: "
-            "the merged tree's recorders failed to re-render "
-            f"({tail(output)})"
-        )
-    if snapshot() != first:
-        return False, (
-            "the benchmark summary re-render at landing refused: "
-            "the render is not idempotent over the merged tree — "
-            "a second pass changed bytes the first had settled"
-        )
-    return True, None
-
-
 def default_regenerate_workflows(checkout) -> tuple[bool, str | None]:
     """#738's seam: regenerate the generated CI workflows
     over the merged tree, through the tree's OWN setup ci
@@ -996,7 +917,7 @@ def _flag_failure(state, entry, sha, flag, issue, events, now) -> dict:
 def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
                   regenerate=None, correct_label=None, record=None,
                   now=None, sync_map=None,
-                  reemit_shot=None, render_summaries=None,
+                  reemit_shot=None,
                   regenerate_workflows=None,
                   assemble_ledger=None) -> tuple[list[dict], dict]:
     """Perform the reconciliation for one registered
@@ -1063,8 +984,6 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         sync_map = default_sync_map
     if reemit_shot is None:
         reemit_shot = default_reemit_shot
-    if render_summaries is None:
-        render_summaries = default_render_summaries
     if regenerate_workflows is None:
         regenerate_workflows = default_regenerate_workflows
     if assemble_ledger is None:
@@ -1077,7 +996,6 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
     map_standing = 0
     shot_conflicted = False
     rows_unioned: list[str] = []
-    summaries_conflicted = False
     workflows_conflicted = False
     ledger_unioned = False
     merged, conflicts = git.merge(base_ref)
@@ -1101,16 +1019,12 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
             # fresh render. A delete against a modify is a
             # content conflict like any other.
             and not (_is_shot_artifact(path) and stages.get(path, set()) >= {2, 3})
-            # The benchmark rows and summaries (issue #739)
-            # are taken mechanically when both sides stand:
-            # the rows by the append-only union, the summaries
-            # by neither side — the re-render after the merge
-            # overwrites whichever side clears the conflict.
-            # A delete against a modify leaves one side
-            # absent, and that is a content conflict like
-            # any other.
+            # The benchmark rows (issue #739) are taken
+            # mechanically when both sides stand, by the
+            # append-only union. A delete against a modify
+            # leaves one side absent, and that is a content
+            # conflict like any other.
             and not (_is_benchmark_rows(path) and stages.get(path, set()) >= {2, 3})
-            and not (_is_benchmark_summary(path) and stages.get(path, set()) >= {2, 3})
             # The generated CI workflows (issue #738) are
             # taken by neither side when both stand: they
             # are derived content, and the regeneration
@@ -1230,26 +1144,6 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
                 git.write(path, union)
                 git.add(path)
                 rows_unioned.append(path)
-            elif _is_benchmark_summary(path):
-                # Either side clears the conflict — the
-                # re-render after the merge replaces the
-                # bytes with the merged tree's fresh render
-                # from the unioned rows, so the side taken
-                # is never the summary that lands.
-                ours_text = git.stage_text(path, 2)
-                if ours_text is None:
-                    git.abort_merge()
-                    outcome = _flag_failure(
-                        state, entry, sha, watchverdict.FLAG_CONTENT_CONFLICT,
-                        f"the benchmark summary at {path} conflicted "
-                        "in a shape the landing re-render cannot take "
-                        "(one side of the conflict is absent)",
-                        events, now,
-                    )
-                    return events, outcome
-                git.write(path, ours_text)
-                git.add(path)
-                summaries_conflicted = True
             elif _is_ci_workflow(path):
                 # Either side clears the conflict — the
                 # regeneration after the merge replaces
@@ -1384,27 +1278,13 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         )
         return events, outcome
 
-    # The benchmark summary re-render runs on every act,
-    # on the same terms as the shot re-emission: a branch
-    # may carry a summary behind the merged tree's rows
-    # without ever conflicting on it, and its freshness is
-    # the landing's office either way. Its writes ride the
-    # corrections commit below, like the re-emission's.
-    summaries_rendered, refusal = render_summaries(git.root)
-    if refusal is not None:
-        outcome = _flag_failure(
-            state, entry, sha, watchverdict.FLAG_CONTENT_CONFLICT,
-            refusal, events, now,
-        )
-        return events, outcome
-
     # The CI workflows regeneration runs on every act, on
-    # the same terms as the summaries re-render: a branch
+    # the same terms as the shot re-emission: a branch
     # may carry workflows behind the merged tree's check
     # surfaces without ever conflicting on them, and their
     # freshness is the landing's office either way. Its
     # writes ride the corrections commit below, like the
-    # re-render's.
+    # re-emission's.
     workflows_regenerated, refusal = regenerate_workflows(git.root)
     if refusal is not None:
         outcome = _flag_failure(
@@ -1472,15 +1352,6 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
             "rows, a row both sides recorded standing once): "
             + ", ".join(rows_unioned)
         )
-    if summaries_rendered:
-        lines.append(
-            "- benchmark summaries re-rendered at landing: the "
-            "summaries under benchmarks/results/ were regenerated "
-            "by the merged tree's own recorders from the landed "
-            "rows and verified idempotent"
-            + (" (the merge conflicted on a summary; neither side was taken)"
-               if summaries_conflicted else "")
-        )
     if workflows_regenerated:
         lines.append(
             "- CI workflows regenerated at landing: the "
@@ -1536,8 +1407,6 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         events[-1]["shot_reemitted"] = True
     if rows_unioned:
         events[-1]["rows_unioned"] = rows_unioned
-    if summaries_rendered:
-        events[-1]["summaries_rendered"] = True
     if workflows_regenerated:
         events[-1]["workflows_regenerated"] = True
     if ledger_appended:

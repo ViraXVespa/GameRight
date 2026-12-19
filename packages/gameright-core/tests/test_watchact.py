@@ -863,7 +863,6 @@ class DefaultReemitShotTests(unittest.TestCase):
 
 
 ROWS_REL = "benchmarks/results/packs.jsonl"
-SUMMARY_REL = "benchmarks/results/PACKS-SUMMARY.md"
 BASE_ROWS = '{"run": "base-1"}\n{"run": "base-2"}\n'
 
 
@@ -928,9 +927,8 @@ class RowsUnionTests(unittest.TestCase):
 
 class BenchmarkActFixture(unittest.TestCase):
     """A repo whose two landings each append a row to the
-    same rows file and re-render its summary their own way:
-    both files conflict on the merge, and neither conflict
-    carries a decision."""
+    same rows file: the file conflicts on the merge, and
+    the conflict carries no decision."""
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="watchact-benchmarks-"))
@@ -945,7 +943,6 @@ class BenchmarkActFixture(unittest.TestCase):
         self._ident(seed)
         _git(seed, "remote", "add", "origin", str(self.remote))
         _write(seed, ROWS_REL, BASE_ROWS)
-        _write(seed, SUMMARY_REL, "2 rows\n")
         _write(seed, "src.txt", "one\n")
         _git(seed, "add", "-A")
         _git(seed, "commit", "-m", "seed")
@@ -983,11 +980,9 @@ class BenchmarkActFixture(unittest.TestCase):
 
     def _feature_edit(self, seed):
         _write(seed, ROWS_REL, BASE_ROWS + '{"run": "feature-1"}\n')
-        _write(seed, SUMMARY_REL, "3 rows (feature)\n")
 
     def _main_edit(self, seed):
         _write(seed, ROWS_REL, BASE_ROWS + '{"run": "main-1"}\n')
-        _write(seed, SUMMARY_REL, "3 rows (main)\n")
 
     def _ident(self, repo):
         _git(repo, "config", "user.email", "watch-test@example.com")
@@ -1000,27 +995,19 @@ class BenchmarkActFixture(unittest.TestCase):
     def _rederive_ok(self, checkout, landing_with=None):
         return [], [], None
 
-    def _render_ok(self, checkout):
-        # The seam's contract, faked at its boundary: the
-        # merged tree's recorders render the fresh summary
-        # over whichever side the conflict resolution left.
-        _write(checkout, SUMMARY_REL, "4 rows (fresh)\n")
-        return True, None
-
     def act(self, **overrides):
         kwargs = {
             "pr_read": self.pr_read,
             "checkout": self.work,
             "rederive": self._rederive_ok,
             "record": self._record,
-            "render_summaries": self._render_ok,
         }
         kwargs.update(overrides)
         return watchact.reconcile_act(self.state, self.entry, **kwargs)
 
 
 class BenchmarkActTests(BenchmarkActFixture):
-    def test_rows_union_and_the_summary_is_taken_by_neither_side(self):
+    def test_rows_union_lands_without_adjudication(self):
         events, outcome = self.act()
         self.assertTrue(outcome["acted"], outcome)
         # The rows landed unioned: base, then the branch's
@@ -1029,19 +1016,11 @@ class BenchmarkActTests(BenchmarkActFixture):
             (self.work / ROWS_REL).read_text(encoding="utf-8"),
             BASE_ROWS + '{"run": "feature-1"}\n{"run": "main-1"}\n',
         )
-        # The summary is the re-render, neither side's copy.
-        self.assertEqual(
-            (self.work / SUMMARY_REL).read_text(encoding="utf-8"),
-            "4 rows (fresh)\n",
-        )
         reconciled = [e for e in events if e.get("transition") == "reconciled"]
         self.assertEqual(len(reconciled), 1)
         self.assertEqual(reconciled[0]["rows_unioned"], [ROWS_REL])
-        self.assertTrue(reconciled[0]["summaries_rendered"])
         self.assertEqual(len(self.records), 1)
         self.assertIn("benchmark rows unioned at landing", self.records[0])
-        self.assertIn("benchmark summaries re-rendered at landing", self.records[0])
-        self.assertIn("neither side was taken", self.records[0])
         remote = _git(self.work, "ls-remote", "origin", "feature").split()[0]
         self.assertEqual(remote, outcome["head"])
 
@@ -1056,7 +1035,6 @@ class BenchmarkRewriteActTests(BenchmarkActFixture):
             '{"run": "base-1-rewritten"}\n{"run": "base-2"}\n'
             '{"run": "feature-1"}\n',
         )
-        _write(seed, SUMMARY_REL, "3 rows (feature)\n")
 
     def test_a_rewritten_row_flags_a_content_conflict(self):
         events, outcome = self.act()
@@ -1068,101 +1046,6 @@ class BenchmarkRewriteActTests(BenchmarkActFixture):
         self.assertEqual(self.records, [])
         remote = _git(self.work, "ls-remote", "origin", "feature").split()[0]
         self.assertEqual(remote, self.feature_sha)
-
-
-class BenchmarkStaleActTests(BenchmarkActFixture):
-    """Main never touched the results: the merge is clean,
-    and the branch's carried summary still stands behind
-    the merged tree's rows — the re-render runs anyway,
-    without the conflict clause."""
-
-    def _main_edit(self, seed):
-        _write(seed, "src.txt", "one\ntwo\n")
-
-    def test_a_stale_carried_summary_is_rerendered_on_a_clean_merge(self):
-        events, outcome = self.act()
-        self.assertTrue(outcome["acted"], outcome)
-        reconciled = [e for e in events if e.get("transition") == "reconciled"]
-        self.assertTrue(reconciled[0]["summaries_rendered"])
-        self.assertNotIn("rows_unioned", reconciled[0])
-        self.assertIn("benchmark summaries re-rendered at landing", self.records[0])
-        self.assertNotIn("neither side was taken", self.records[0])
-        self.assertEqual(
-            (self.work / SUMMARY_REL).read_text(encoding="utf-8"),
-            "4 rows (fresh)\n",
-        )
-
-
-FAKE_RECORDER = (
-    "from pathlib import Path\n"
-    "\n"
-    "results = Path(__file__).resolve().parent.parent / 'results'\n"
-    "rows = (results / 'rows.jsonl').read_text(encoding='utf-8').splitlines()\n"
-    "(results / 'SUMMARY.md').write_text(\n"
-    "    f'{len(rows)} row(s)\\n', encoding='utf-8')\n"
-)
-
-RESTLESS_RECORDER = (
-    "from pathlib import Path\n"
-    "\n"
-    "results = Path(__file__).resolve().parent.parent / 'results'\n"
-    "counter = results / '.render-count'\n"
-    "n = int(counter.read_text(encoding='utf-8')) if counter.is_file() else 0\n"
-    "counter.write_text(str(n + 1), encoding='utf-8')\n"
-    "(results / 'SUMMARY.md').write_text(f'pass {n}\\n', encoding='utf-8')\n"
-)
-
-FAILING_RECORDER = (
-    "import sys\n"
-    "\n"
-    "print('the rows file names a fixture the tree does not carry')\n"
-    "sys.exit(3)\n"
-)
-
-
-class DefaultRenderSummariesTests(unittest.TestCase):
-    """The default seam over planted trees: no benchmark
-    surface is trivial, the tree's own recorders render
-    and settle, and a recorder that fails or cannot
-    settle is a refusal."""
-
-    def _plant_tree(self, tmp: Path, recorder: str = FAKE_RECORDER):
-        _write(tmp, "benchmarks/runner/record.py", recorder)
-        _write(tmp, "benchmarks/results/rows.jsonl", '{"run": 1}\n{"run": 2}\n')
-        _write(tmp, "benchmarks/results/SUMMARY.md", "stale\n")
-        return tmp / "benchmarks" / "results" / "SUMMARY.md"
-
-    def test_no_benchmark_surface_is_trivial(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            self.assertEqual(
-                watchact.default_render_summaries(tmp), (False, None)
-            )
-
-    def test_the_trees_recorders_render_and_settle(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            summary = self._plant_tree(Path(tmp))
-            rendered, refusal = watchact.default_render_summaries(tmp)
-            self.assertEqual((rendered, refusal), (True, None))
-            self.assertEqual(summary.read_text(encoding="utf-8"), "2 row(s)\n")
-            # A second run over the settled tree changes
-            # nothing and still reports the render.
-            rendered, refusal = watchact.default_render_summaries(tmp)
-            self.assertEqual((rendered, refusal), (True, None))
-            self.assertEqual(summary.read_text(encoding="utf-8"), "2 row(s)\n")
-
-    def test_a_failing_recorder_is_a_refusal(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            self._plant_tree(Path(tmp), recorder=FAILING_RECORDER)
-            rendered, refusal = watchact.default_render_summaries(tmp)
-            self.assertFalse(rendered)
-            self.assertIn("failed to render", refusal)
-
-    def test_a_non_idempotent_recorder_is_a_refusal(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            self._plant_tree(Path(tmp), recorder=RESTLESS_RECORDER)
-            rendered, refusal = watchact.default_render_summaries(tmp)
-            self.assertFalse(rendered)
-            self.assertIn("not idempotent", refusal)
 
 
 CAP_REL = "design/file-cap-baseline.json"
