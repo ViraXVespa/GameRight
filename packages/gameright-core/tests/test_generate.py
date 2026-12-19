@@ -150,13 +150,14 @@ class WriteFormTests(unittest.TestCase):
 
 class CurrencyTests(unittest.TestCase):
     # The committed files' currency is no longer asserted here
-    # (issue #732): the surfaces are regenerated at landing and
-    # verified on the landed tree — generate.run_tree_generate's
-    # write + --check, driven by the auto-render and the watcher's
-    # reconcile act — so a change is never taxed for its committed
-    # copies' freshness. What stays asserted in this class is the
-    # machinery that verification stands on: stale detection, the
-    # stamp report, and the generator's determinism.
+    # (issue #732): the surfaces are regenerated at commit time
+    # and verified by the verify-only read (issue #1307) —
+    # generate.run_tree_generate's write + --check, driven by
+    # the commit-time hook — so a change is never taxed here
+    # for its committed copies' freshness. What stays asserted
+    # in this class is the machinery that verification stands
+    # on: stale detection, the stamp report, and the
+    # generator's determinism.
 
     def test_check_detects_a_missing_or_stale_file(self):
         with tempfile.TemporaryDirectory() as tmp:

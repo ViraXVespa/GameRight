@@ -57,7 +57,6 @@ CORE_FILES = [
     "changelog/README.md",
     "SETUP_NOTES.md",
     ".github/workflows/gameright.yml",
-    ".github/workflows/gameright-autorender.yml",
 ]
 
 
@@ -612,8 +611,14 @@ class PostureGenerationTests(unittest.TestCase):
 
     WORKFLOWS = [
         ".github/workflows/gameright.yml",
-        ".github/workflows/gameright-autorender.yml",
     ]
+
+    # The retired auto-render workflow (issue #1308): no
+    # generation writes it, but a copy standing from an
+    # earlier era is a workflow file of the family — the
+    # posture stand-down names it left standing like the
+    # rest (cisetup's CI_WORKFLOW_RELS).
+    RETIRED_WORKFLOW = ".github/workflows/gameright-autorender.yml"
 
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -669,23 +674,42 @@ class PostureGenerationTests(unittest.TestCase):
     def test_posture_flip_leaves_standing_workflows_untouched(self):
         first = build_starter(self.root)
         self.assertEqual(first.status, "PASS", first.lines)
+        # A retired workflow standing from an earlier era
+        # joins the family the stand-down leaves standing.
+        retired = self.root / self.RETIRED_WORKFLOW
+        retired.write_text("# from an earlier era\n", encoding="utf-8")
+        standing = self.WORKFLOWS + [self.RETIRED_WORKFLOW]
         before = {
-            rel: (self.root / rel).read_bytes() for rel in self.WORKFLOWS
+            rel: (self.root / rel).read_bytes() for rel in standing
         }
         flipped = build_starter(self.root, source_control="local-git")
         self.assertEqual(flipped.status, "PASS", flipped.lines)
         self.assertTrue(flipped.fields["ci_stood_down"])
         self.assertEqual(flipped.fields["ci_left_standing"], 2)
         text = "\n".join(flipped.lines)
-        for rel in self.WORKFLOWS:
+        for rel in standing:
             self.assertIn(f"left standing: {rel}", text)
             self.assertEqual((self.root / rel).read_bytes(), before[rel])
-        # And back: the github posture renders them again.
+        # And back: the github posture renders the checks
+        # workflow again. The retired file is never
+        # regenerated — and while it stands, the tree's own
+        # `setup ci --check` fails on it as the retirement's
+        # leftover (issue #1308: the file would error on
+        # every push), so the flip back first takes the
+        # check's named act and deletes it.
+        blocked = build_starter(self.root, source_control="github")
+        self.assertEqual(blocked.status, "FAIL", blocked.lines)
+        self.assertIn(
+            "error=autorender-retired", "\n".join(blocked.lines)
+        )
+        retired.unlink()
         back = build_starter(self.root, source_control="github")
         self.assertEqual(back.status, "PASS", back.lines)
         self.assertNotIn("ci_stood_down", back.fields)
-        for rel in self.WORKFLOWS:
-            self.assertEqual((self.root / rel).read_bytes(), before[rel])
+        self.assertEqual(
+            (self.root / self.WORKFLOWS[0]).read_bytes(),
+            before[self.WORKFLOWS[0]],
+        )
 
 
 @unittest.skipUnless(DOC_AVAILABLE, "the doc toolset is not installed")

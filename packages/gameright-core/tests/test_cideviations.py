@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from gameright.core.cideviations import (
-    AUTORENDER_WORKFLOW_REL,
+    SWEEP_WORKFLOW_REL,
     DECLARATIONS_REL,
     WORKFLOW_REL,
     Deviation,
@@ -108,7 +108,7 @@ class ReadDeclarationTests(unittest.TestCase):
             'job = "own-job"\n'
             'action = "added"\n'
             'reason = "a job of our own"\n'
-            f'file = "{AUTORENDER_WORKFLOW_REL}"\n'
+            f'file = "{SWEEP_WORKFLOW_REL}"\n'
         )
         self.assertEqual(problems, [])
         self.assertEqual(
@@ -119,7 +119,7 @@ class ReadDeclarationTests(unittest.TestCase):
                     "own-job",
                     "added",
                     "a job of our own",
-                    AUTORENDER_WORKFLOW_REL,
+                    SWEEP_WORKFLOW_REL,
                 ),
             ],
         )

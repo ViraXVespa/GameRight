@@ -6,10 +6,11 @@ desk: take the landed side of a generated file whole, regenerate
 it on the merged tree, never hand-merge the markers out.
 DepthDriver's local merge trio was the placeholder for the
 coupled form; this module is that form, with the trio's
-hand-kept registry replaced by the surface declarations the
-auto-render already reads (:mod:`gameright.core.cisetup`'s
-surface detection and renderable set), so a surface that joins
-the landing renders joins this machinery by the same act.
+hand-kept registry replaced by the surface declarations
+the commit-time hook and the verify read read
+(:mod:`gameright.core.cisetup`'s surface detection and
+renderable set), so a surface that joins the commit-time
+renders joins this machinery by the same act.
 
 Three parts, one command (``gameright setup merge-driver``):
 
@@ -31,7 +32,7 @@ Three parts, one command (``gameright setup merge-driver``):
 - **The resolver** (the default act) — run in a tree where a
   merge has stopped on conflicts. Every conflicted file a
   surface owns is regenerated from the merged tree through
-  the same render dispatch the auto-render runs, verified
+  the same render dispatch the commit-time hook runs, verified
   convergent (the render runs twice; the file must settle —
   the double-render idempotence law the landing checks), and
   staged. What it refuses, it refuses in plain words and
@@ -63,7 +64,6 @@ from typing import NamedTuple
 
 from . import generate
 from .cisetup import (
-    AUTORENDER_WORKFLOW_REL,
     BASELINE_RELS,
     RENDER_COMMANDS,
     SCRIPT_RENDER_COMMANDS,
@@ -136,10 +136,11 @@ def _showcase_paths(root: Path) -> tuple[str, ...]:
 def surface_generated(root: Path) -> tuple[dict[str, GeneratedSurface], list[str]]:
     """The tree's generated-file declarations, by surface key.
 
-    Read from the same declarations the auto-render reads —
-    detect_surfaces plus the renderable set — so the set of
-    files this machinery owns is the set the landing renders
-    keep fresh, never a second registry kept by hand. Returns
+    Read from the same declarations the commit-time hook
+    reads — detect_surfaces plus the renderable set — so
+    the set of files this machinery owns is the set the
+    commit-time renders keep fresh, never a second registry
+    kept by hand. Returns
     (the declarations, problems): a tree whose surfaces cannot
     be read declares nothing, and the problems say why in
     plain words.
@@ -171,7 +172,7 @@ def surface_generated(root: Path) -> tuple[dict[str, GeneratedSurface], list[str
                 key, BASELINE_RELS, BASELINE_RELS, (), tree_wide=True
             )
         elif key == "workflows":
-            paths = (WORKFLOW_REL, AUTORENDER_WORKFLOW_REL, SWEEP_WORKFLOW_REL)
+            paths = (WORKFLOW_REL, SWEEP_WORKFLOW_REL)
             declared[key] = GeneratedSurface(
                 key,
                 paths,
@@ -250,8 +251,8 @@ def _merge_head(root: Path) -> str | None:
 def run_surface_render(root: Path, key: str) -> tuple[int, str]:
     """One surface's render over the tree: (exit code, output).
 
-    The auto-render runner's dispatch, restated for one
-    surface at a time — the resolver renders the surface that
+    The standing render dispatch, restated for one surface
+    at a time — the resolver renders the surface that
     owns the conflicted file, not the whole tree's set. The
     baselines surface is the one form of its own: its render
     is the landing derivation, and in a stopped merge the

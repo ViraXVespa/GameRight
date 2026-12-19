@@ -1437,9 +1437,9 @@ class WorkflowsConflictActTests(BenchmarkActFixture):
 
 class DefaultWorkflowsSeamTests(unittest.TestCase):
     """The default seam (issue #738): a tree carrying no
-    generated workflows regenerates nothing, trivially; a
-    tree whose generator cannot settle the pair refuses in
-    plain words."""
+    generated workflow regenerates nothing, trivially; a
+    tree whose generator cannot settle the workflows
+    refuses in plain words."""
 
     def test_a_tree_with_no_workflows_regenerates_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1447,13 +1447,21 @@ class DefaultWorkflowsSeamTests(unittest.TestCase):
         self.assertFalse(regenerated)
         self.assertIsNone(refusal)
 
-    def test_an_unwritable_pair_refuses_in_plain_words(self):
+    def test_an_unsettleable_workflow_refuses_in_plain_words(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             workflows = root / ".github" / "workflows"
-            (workflows / "gameright.yml").mkdir(parents=True)
-            (workflows / "gameright-autorender.yml").write_text(
-                "# the landing machinery\n", encoding="utf-8"
+            workflows.mkdir(parents=True)
+            (workflows / "gameright.yml").write_text(
+                "name: Fixture checks\n", encoding="utf-8"
+            )
+            # The generator stands on the tree's
+            # declarations: an unreadable one refuses the
+            # regeneration, and the seam names the refusal.
+            design = root / "design"
+            design.mkdir()
+            (design / "routes.yaml").write_text(
+                "just words, no entries\n", encoding="utf-8"
             )
             regenerated, refusal = watchact.default_regenerate_workflows(tmp)
         self.assertFalse(regenerated)

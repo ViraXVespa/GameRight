@@ -156,90 +156,68 @@ in :mod:`gameright.core.cideviations`; generation still
 renders the undeviated pair, and the write paths here
 are unchanged.
 
-``--auto-render`` generates a second, separate workflow beside
-the checks (issue #127): the checks only *detect* stale generated
-surfaces, so a tree's generated files (ROADMAP.md, the README
-roadmap block, roadmap-badge.json) can sit stale on the default
-branch between a source-only merge and the next render — and
-stale generated files are merge-conflict bait, including the
-variant where a conflicting PR silently gets no CI runs at all.
-``.github/workflows/gameright-autorender.yml`` is the prevention:
-on every push to the default branch it runs this module as a
-script (``python3 -m gameright.core.cisetup autorender``), which
-re-renders the surfaces and commits the result back — by direct
-push where the branch allows it, and, since #1012, as a
-landing-cure pull request from the standing cure branch where
-branch protection refuses the push. Since #733
-the run renders twice and commits only when the second pass
-changes nothing further — the regeneration is verified
-idempotent on the landed tree, so a render that cannot settle
-fails the run instead of being committed. The renders are
-gameright commands, except the showcase (issue #736): a tree
-carrying ``tools/showcase.py`` and its committed ``site/`` earns
-that surface, whose render is the tree's own script — the
-generator runs where no toolset is installed, so it was never a
-CLI command — invoked with the running interpreter under the
-same idempotence law. It is a
-separate file on purpose: the checks workflow stays read-only,
-and the one workflow that writes is small, carries
-``contents: write`` and ``pull-requests: write``, and can be
-deleted without touching the checks. No ``workflows`` scope
-stands in the block: that key is not one the block accepts
-(issue #1193 removed the declaration issue #1185 added — the
-file did not compile, and no job ever started). The GH013
-refusal is answered in the runner instead (issue #1185,
-re-derived on the issue's face): a run never pushes a
-workflow file — its push set excludes ``.github/workflows/**``,
-a render carrying workflow files lands everything else and
-names the held files in its output, and the workflow files
-move by seat-carried regeneration pull requests, the form
-every consumer tree already runs on; a push that still
-meets the refusal names it as its own class beside the
-protection refusal. The
-commit-back decision — is the tree dirty after rendering,
-and which files moved — lives in
-:func:`auto_render_run` here, not in YAML shell, so the test
-suite pins it against fixture git repos. Loop safety is
-structural twice over: pushes made with the workflow's own
-token do not re-trigger workflows, and even with a token that
-does, the second run renders a fresh tree and no-ops.
+The auto-render's authoring role stands retired (issues
+#1307, #1308): the workflow that re-rendered the tree's
+generated surfaces on every push to the default branch
+and committed the result back — by direct push, or as a
+landing-cure pull request from the standing cure branch
+where branch protection refused the push (issue #1012) —
+is gone, and with it every bot-authored commit and
+bot-authored pull request this command produced.
+Generation rides commits now (issue #1213): the
+pre-commit hook regenerates the surfaces a commit touches
+and stages what they change into the commit being made,
+so the surfaces travel with the change that causes them.
+What CI does with generated surfaces is verify-only
+(issue #1307): the checks workflow's generated-surfaces
+job runs ``gameright setup verify``, the one read that
+renders every declared surface in a scratch worktree of
+the judged tree and fails a stale committed copy by name,
+authoring nothing. A tree still carrying
+``.github/workflows/gameright-autorender.yml`` carries
+the retirement's leftover: ``setup ci --check`` names it
+as such, and no fresh generation produces it. The
+surfaces the retired runner kept fresh keep their
+render law wherever they render — the hook, the verify
+read, the merge resolver: each render runs twice and
+must settle, the double-render idempotence law, so a
+render that cannot settle fails instead of being carried.
 
 One render is unlike the others (issue #732): the registry
 surfaces (the generated catalog and the generated MCP tool list),
 carried only by the registry's own source tree, derive from the
-running code's registry — so the runner regenerates them from
+running code's registry — so the renders regenerate them from
 the tree's own code (``generate.run_tree_generate``) and
-verifies the regeneration clean before anything commits,
-instead of dispatching through the installed CLI the way the
-roadmap render does. That is regeneration at landing for the
-registry surfaces: derived content pays no gate tax (issue
-#731), and no PR-time check taxes a change for the committed
-copies' freshness.
+verify the regeneration clean, instead of dispatching through
+the installed CLI the way the roadmap render does. That is
+regeneration at commit time for the registry surfaces: derived
+content pays no gate tax (issue #731), and the verify read —
+not a per-surface job — is the freshness catch for the
+committed copies.
 
 The CI workflows themselves (issue #738) are the same shape
-turned on the generator: a tree carrying the auto-render
+turned on the generator: a tree carrying the checks
 workflow earns the workflows surface, whose render
-regenerates the pair — the checks workflow and the
-auto-render workflow — from the landed tree's own
-generator, so a check-set change carries the generator's
-inputs (the surface declarations, the job shapes) and
-never its output. The regeneration runs the tree's own
-code where the tree carries the generator's source, the
-registry render's dispatch shape, and the running code
-where it does not: an adopter tree carries the generated
-pair, never the generator, and there the installed tool
-is the generator of record. No job judges the pair's
-freshness on a PR; the drift read is ``--check`` on the
-landed tree, and the landing verification is the same
-double-render idempotence every surface here answers to.
+regenerates the checks workflow and the sweep workflows
+beside it from the tree's own generator, so a check-set
+change carries the generator's inputs (the surface
+declarations, the job shapes) and never its output. The
+regeneration runs the tree's own code where the tree
+carries the generator's source, the registry render's
+dispatch shape, and the running code where it does not:
+an adopter tree carries the generated workflows, never
+the generator, and there the installed tool is the
+generator of record. No job of its own judges the
+workflows' freshness on a PR; the generated-surfaces
+job's verify read does (issue #1307), and the drift read
+is ``--check`` on the tree.
 
 The tree's declared form (issue #806) varies the
 generation, read by :mod:`gameright.core.ciform` from the
 declarations the tree commits: a coupled consumer — a
 tree whose coupling declaration names a gameright partner
 it consumes — gets the coupling installs in place of the
-published install, in the checks workflow and the
-auto-render workflow alike, and a tree that declares its
+published install, in the checks workflow, and a tree that declares its
 guards gets the guard-gated job shape for the surfaces
 its registry names. Detection stands on the declarations
 the way it stands on the surfaces': a declaration that
@@ -256,8 +234,8 @@ because the job's own install would not carry the
 command: red from its first run, saying nothing about the
 tree, the deps shape on the toolset axis. The surface is
 detected and reported, a comment stands in the workflow
-where the job would have stood, and the auto-render
-skips a render on the same terms. The published form's
+where the job would have stood, and the verify read
+names a surface not verified on the same terms. The published form's
 install carries every toolset, so its wiring stands as
 it always has.
 
@@ -265,19 +243,17 @@ The workflow text itself — what a job looks like, the step
 ordering inside it (the CI direction, issue #259), and the
 literal-block-scalar discipline for run steps (issue #272) —
 lives in :mod:`gameright.core.ciworkflow`, the rendering half
-of this command; this module keeps detection, the write
-discipline, and the auto-render runner.
+of this command; this module keeps detection and the
+write discipline.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
-import io
 import json
 import os
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 from . import __version__, contract
@@ -481,9 +457,9 @@ SURFACE_TITLES = {
     "script-cap": "script cap check (prove script-cap)",
     "prove": "diff-driven prove (prove prove)",
     "affected-tests": "affected-test selection (prove affected-tests)",
-    "registry": "registry surfaces (regenerated at landing, no check)",
-    "baselines": "size baselines (re-derived at landing, no check)",
-    "workflows": "CI workflows (regenerated at landing, no check)",
+    "registry": "registry surfaces (regenerated at commit time; freshness read by the generated-surfaces job)",
+    "baselines": "size baselines (re-derived at commit time; freshness read by the generated-surfaces job)",
+    "workflows": "CI workflows (regenerated at commit time; freshness read by the generated-surfaces job)",
     "pr-sweep": "PR-verification sweep (its own scheduled workflow, no check job)",
     "claims-sweep": "claims sweep (its own event + scheduled workflow, no check job)",
     "issue-sort": "issue sort (its own event + scheduled workflow, no check job)",
@@ -502,39 +478,46 @@ DEPS_NOTE = (
 
 SHOWCASE_NOTE = (
     "showcase: the tree carries a generated site (tools/showcase.py "
-    "and the site/ it renders), and no job was wired for it "
-    "(issue #736) — the site is derived content, so no PR-time "
-    "job judges the committed copy's freshness; the auto-render "
-    "regenerates it at landing, and the deploy verifies the "
-    "regeneration instead."
+    "and the site/ it renders), and no job of its own was wired "
+    "for it (issue #736) — the site is derived content, regenerated "
+    "at commit time by the pre-commit hook (`gameright setup "
+    "hooks`), and its committed copy's freshness is the "
+    "generated-surfaces job's read (issue #1307): the one "
+    "verify-only read renders every declared surface and fails a "
+    "stale copy by name."
 )
 
 BASELINES_NOTE = (
     "baselines: the tree carries prove size baselines "
     "(design/file-cap-baseline.json, design/docs-baseline.json, "
-    "design/script-cap-baseline.json), and no job was wired "
-    "for them (issue #873) — the baselines are derived from "
-    "the tree's measurements and its recorded claims, so no "
-    "PR-time job judges a branch copy's freshness; the "
-    "checks judge the change against the base's baselines "
+    "design/script-cap-baseline.json), and no job of their own "
+    "was wired for them (issue #873) — the baselines are derived "
+    "from the tree's measurements and its recorded claims, so no "
+    "PR-time job judges a branch copy's freshness on its own; "
+    "the checks judge the change against the base's baselines "
     "plus the change's own claims (their --change-base form), "
-    "and the auto-render re-derives the baselines at landing "
-    "from the landed tree, so a branch's freshness no longer "
-    "depends on when it was cut."
+    "the pre-commit hook (`gameright setup hooks`) re-derives "
+    "the baselines at commit time, and their committed copies' "
+    "freshness is the generated-surfaces job's read (issue "
+    "#1307): the one verify-only read renders every declared "
+    "surface and fails a stale copy by name, so a branch's "
+    "freshness no longer depends on when it was cut."
 )
 
 WORKFLOWS_NOTE = (
     "workflows: the tree carries the generated CI workflows "
-    "(.github/workflows/gameright.yml and the auto-render "
-    "workflow beside it), and no job was wired for them "
+    "(.github/workflows/gameright.yml and the sweep workflows "
+    "beside it), and no job of their own was wired for them "
     "(issue #738) — the workflows are derived from the checks "
-    "the tree carries, so no PR-time job judges the committed "
-    "copies' freshness; the auto-render and the watcher's "
-    "reconcile act regenerate them at landing from the "
-    "landed tree's own generator, so a check-set change "
-    "carries the generator's inputs, not its output, and "
-    "`gameright setup ci --check` is the drift read on the "
-    "landed tree."
+    "the tree carries; the pre-commit hook (`gameright setup "
+    "hooks`) regenerates them at commit time from the tree's "
+    "own generator, so a check-set change carries the "
+    "generator's inputs, not its output, and their committed "
+    "copies' freshness is the generated-surfaces job's read "
+    "(issue #1307): the one verify-only read renders every "
+    "declared surface and fails a stale copy by name. "
+    "`gameright setup ci --check` is the drift read for the "
+    "checks workflow itself."
 )
 
 PR_SWEEP_NOTE = (
@@ -670,11 +653,11 @@ def _unwired_notes(surfaces: list[str], form: CiForm) -> list[str]:
     leaves unwired, in workflow order."""
     return [_unwired_note(key) for key in unwired_surfaces(surfaces, form)]
 
-# The surfaces whose generated files an auto-render can keep fresh:
+# The surfaces whose generated files a render can keep fresh:
 # surface key -> the render command, as CLI argv words. A surface
 # joins only when its regeneration is a mechanical re-derivation
 # with no decision left in it; a future render joins by adding its
-# surface here, and generation + the runner follow. The code map
+# surface here, and the renders follow. The code map
 # joins under issue #734: its sync reconciles the ticks
 # mechanically and leaves standing, named, what only a decision
 # can settle — and INFO (standing items remain) exits 0, so the
@@ -684,12 +667,11 @@ RENDER_COMMANDS = {
     "code-map": ("doc", "code-map", "sync"),
     # The baselines surface (issue #873): the render is the
     # baselines protocol's landing derivation — every standing
-    # baseline re-derived from the landed tree's measurements
-    # against its recorded claims, the landed tree (HEAD) as
+    # baseline re-derived from the tree's measurements
+    # against its recorded claims, the committed tree (HEAD) as
     # its own incoming side. Beyond-claim growth refuses, the
-    # render fails, and the auto-render commits nothing and
-    # names the refusal: a raise still takes its recorded,
-    # deliberate act, never a silent banking.
+    # render fails, and the refusal is named: a raise still
+    # takes its recorded, deliberate act, never a silent banking.
     "baselines": ("prove", "baselines", "--save", "--landing-with", "HEAD"),
 }
 
@@ -698,7 +680,7 @@ RENDER_COMMANDS = {
 # the job surfaces' map, and the baselines surface stands
 # in it nowhere (issue #873): its render runs
 # `prove baselines`, registered by gameright-prove. The
-# auto-render's coupled skip reads this map beside
+# verify read's coupled skip reads this map beside
 # SURFACE_TOOLSETS.
 RENDER_TOOLSETS = {
     "baselines": "gameright-prove",
@@ -713,12 +695,11 @@ def render_toolset(key: str) -> str | None:
 # The renderable surfaces whose render runs the TREE's own code
 # rather than the installed CLI's (issue #732): today the registry
 # surfaces. Their input is the running code's registry itself, so
-# an installed gameright — the auto-render workflow's
-# latest-published install — rendering them would render its own
-# registry, not the landed tree's, and stamp its own fingerprint.
-# The runner dispatches these through generate.run_tree_generate,
+# an installed gameright rendering them would render its own
+# registry, not the tree's, and stamp its own fingerprint.
+# The renders dispatch these through generate.run_tree_generate,
 # which regenerates from the tree's own code and verifies the
-# regeneration clean before anything commits. Detection is the
+# regeneration clean. Detection is the
 # registry's own source marker (see the surface detection): only the
 # registry's source tree carries the surfaces and their generator
 # together, so no adopter tree ever renders them.
@@ -736,13 +717,12 @@ SCRIPT_RENDER_COMMANDS = {
 }
 
 # The renderable surface whose render is the generator's
-# own output (issue #738): the CI workflows pair. Detection
-# is the auto-render workflow's presence — the pair's
-# landing regeneration exists only where the landing
-# machinery stands, and that file's presence is the tree's
-# opt-in to the machinery, the reading the drift check
-# already gives the file. The regeneration itself is
-# run_tree_workflows below.
+# own output (issue #738): the CI workflows. Detection is
+# the checks workflow's presence — the regeneration
+# exists only where the generated workflow stands, and
+# that file's presence is the tree's standing CI setup,
+# the reading the drift check already gives the file.
+# The regeneration itself is run_tree_workflows below.
 WORKFLOWS_RENDER_SURFACES = ("workflows",)
 
 
@@ -763,7 +743,7 @@ def render_display(key: str) -> str:
 
 def render_invocation(key: str) -> str:
     """One renderable surface's render command as invoked, for
-    the auto-render runner's lines: the full command, the
+    the render lines: the full command, the
     ``gameright`` word included for a CLI render; a script or
     tree render names itself, as no CLI invocation runs it."""
     if (
@@ -779,15 +759,19 @@ def regenerate_workflows(root: Path) -> Found:
     """Regenerate a tree's generated CI workflows, and verify
     the regeneration clean.
 
-    The landing regeneration for the workflows surface
-    (issue #738): the checks workflow is rewritten from the
-    tree's detected surfaces with this generator, and the
-    auto-render workflow beside it whenever one stands —
-    its presence is the tree's opt-in, and creating one is
-    the setup command's office, never the regeneration's.
-    The verification is the property the landing checks:
+    The regeneration for the workflows surface (issue
+    #738): the checks workflow is rewritten from the tree's
+    detected surfaces with this generator, and the sweep
+    workflows beside it whenever they stand — their
+    presence is the tree's standing setup, and creating one
+    is the setup command's office, never the
+    regeneration's. (The retired auto-render workflow is
+    not regenerated: its authoring role is retired, issue
+    #1308, and a standing copy is the retirement's
+    leftover, named by ``setup ci --check``.)
+    The verification is the property the read checks:
     after the write, the standing files are read back
-    against a fresh generation, so a PASS says the pair is
+    against a fresh generation, so a PASS says the set is
     clean (the committed copies equal a fresh generation)
     and settled (a further generation would change
     nothing). A tree whose declarations cannot be read
@@ -837,21 +821,13 @@ def regenerate_workflows(root: Path) -> Found:
     # handed in like the platform.
     default_branch = discover_default_branch(root)
     expected = [
-        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, provisioning, platform, default_branch)),
+        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, provisioning, platform, default_branch, verify=bool(renderable_surfaces(surfaces)))),
     ]
-    if (root / AUTORENDER_WORKFLOW_REL).is_file():
-        expected.append(
-            (
-                AUTORENDER_WORKFLOW_REL,
-                render_autorender_workflow(__version__, form, platform, default_branch),
-            )
-        )
     if (root / SWEEP_WORKFLOW_REL).is_file():
         # The sweep's workflow (issue #838) rides the
-        # regeneration on the same terms as the
-        # auto-render's: its presence is the tree's
-        # standing sweep setup, and creating it is the
-        # setup command's office, never the
+        # regeneration on the same terms: its presence is
+        # the tree's standing sweep setup, and creating it
+        # is the setup command's office, never the
         # regeneration's.
         expected.append(
             (
@@ -861,7 +837,6 @@ def regenerate_workflows(root: Path) -> Found:
         )
     fields = {
         "workflow": WORKFLOW_REL,
-        "autorender_workflow": AUTORENDER_WORKFLOW_REL,
         "sweep_workflow": SWEEP_WORKFLOW_REL,
         "surfaces": ",".join(surfaces),
         "form": _form_name(form),
@@ -971,21 +946,25 @@ def run_tree_workflows(root: Path) -> tuple[bool, list[str]]:
     return proc.returncode == 0, lines
 
 
-# The auto-render commit, in plain words, and the identity it is
-# made under: the commit is the tool's, whoever's CI runs it.
-COMMIT_MESSAGE = "Regenerate surfaces (gameright setup ci)"
+# The identity the tool's own git acts are made under (the
+# commit-time hook's staged renders ride the committer's own
+# commit; the name stands for the tool's bookkeeping reads).
 COMMIT_NAME = "gameright setup ci"
 COMMIT_EMAIL = "setup-ci@localhost"
-CURE_BRANCH = "autorender/landing-cure"
-CURE_PR_TITLE = "Landing cure: regenerated surfaces (gameright auto-render)"
-CURE_PR_BODY = (
-    "The auto-render found this tree off its generated-surface "
-    "fixed point after a landing, and the default branch is "
-    "protected, so the regenerated surfaces stand here as a "
-    "landing-cure pull request instead of a direct push. "
-    "Merging restores the fixed point; the next landing's "
-    "render refreshes this branch if it is still open."
-)
+
+
+def _file_digest(root: Path, rel: str) -> str:
+    """One path's content digest, for the idempotence reads.
+
+    An absent path digests as its absence, so a render that
+    deletes a file and a render that re-creates it read
+    differently. The merge resolver's per-surface digests
+    (mergeregen) read through this.
+    """
+    path = root / rel
+    if not path.is_file():
+        return "<absent>"
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
@@ -1014,18 +993,24 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
     if any((root / rel).is_file() for rel in BASELINE_RELS):
         # The baselines surface (issue #873): the tree
         # carries at least one prove size baseline — derived
-        # state the landing re-derives from the landed tree,
-        # so its place in the checks workflow is the no-job
-        # comment and its freshness is the auto-render's
-        # office, never a branch's banking.
+        # state the commit-time hook re-derives from the
+        # tree, so its place in the checks workflow is the
+        # no-job comment and its freshness is the
+        # generated-surfaces job's verify read (issue
+        # #1307), never a branch's banking.
         surfaces.add("baselines")
-    if (root / AUTORENDER_WORKFLOW_REL).is_file():
+    if (root / WORKFLOW_REL).is_file():
         # The workflows surface (issue #738): the tree
-        # carries the landing machinery — the auto-render
-        # workflow's presence is the tree's opt-in to it,
-        # the reading the drift check gives the file — so
-        # the generated pair is the machinery's to keep
-        # fresh at landing.
+        # carries the generated checks workflow — its
+        # presence is the tree's standing CI setup, the
+        # reading the drift check gives the file — so the
+        # generated workflows are the commit-time hook's to
+        # keep fresh and the verify read's to judge. (The
+        # surface was earned by the auto-render workflow's
+        # presence while that workflow stood; its authoring
+        # role is retired, issue #1308, and the checks
+        # workflow is the file that stands in every tree
+        # the setup has served.)
         surfaces.add("workflows")
     if (root / TASKS_REL).is_dir():
         surfaces.add("tasks")
@@ -1179,7 +1164,7 @@ def _declares_doors(data: dict | None) -> bool:
 
 
 def renderable_surfaces(surfaces: list[str]) -> list[str]:
-    """The surfaces among ``surfaces`` an auto-render can re-render."""
+    """The surfaces among ``surfaces`` a render can re-render."""
     return [
         key
         for key in SURFACE_ORDER
@@ -1314,18 +1299,18 @@ def discover_default_branch(root: Path) -> str:
 
 
 def build_ci(
-    root: Path, *, check: bool = False, force: bool = False, auto_render: bool = False,
+    root: Path, *, check: bool = False, force: bool = False,
     first_recording: bool = False,
 ) -> Found:
     """Generate (or, with ``check``, drift-read) a tree's CI workflow.
 
-    With ``auto_render``, the auto-render workflow is generated
-    beside the checks workflow when the tree carries a surface
-    with a render, and the pair is written — or refused — as one:
-    a differing file blocks both writes unless ``force``. Without
-    the flag the auto-render file is never written and never
-    blocks; in ``check`` mode an installed one is still read for
-    drift, because its presence is the tree's opt-in.
+    The managed files — the checks workflow and the sweep
+    workflows the tree's settings earn — are written, or
+    refused, as one: a differing file blocks the writes
+    unless ``force``. The retired auto-render workflow is
+    never written and never blocks (issue #1308); in
+    ``check`` mode a standing copy is still read, named as
+    the retirement's leftover.
 
     With ``first_recording`` — the starter's block-keeping act
     recorded the tree's platform in this same run (issue #946) —
@@ -1423,7 +1408,7 @@ def build_ci(
             lines = [
                 f"The only check surface found under {root} is the "
                 f"tree's generated CI workflows ({WORKFLOW_REL} and "
-                f"{AUTORENDER_WORKFLOW_REL}).",
+                f"the sweep workflows beside it).",
                 WORKFLOWS_NOTE,
                 "There is nothing else to wire into CI yet. Adopt "
                 "another surface (docs/adopting.md walks through "
@@ -1459,18 +1444,18 @@ def build_ci(
         )
 
     if (
-        auto_render
-        and not check
+        not check
         and renderable_surfaces(surfaces)
         and "workflows" not in surfaces
     ):
-        # Generating the pair establishes the landing
-        # machinery the workflows surface states
-        # (issue #738): the checks workflow this run writes
-        # is born carrying the surface, so the generation
-        # agrees with the drift read from the tree's first
-        # landing — the generator's own output owes no
-        # settle commit for its scoping comment.
+        # A write run establishes the workflows surface the
+        # checks workflow's presence earns (issue #738,
+        # re-keyed by issue #1308): the file this run writes
+        # is that presence, so the generation is born
+        # carrying the surface and agrees with the drift
+        # read from the tree's first commit — the
+        # generator's own output owes no settle commit for
+        # its scoping comment.
         surfaces = [
             key for key in SURFACE_ORDER if key in surfaces or key == "workflows"
         ]
@@ -1479,7 +1464,6 @@ def build_ci(
     gated = gated_surfaces(surfaces, guards, form)
     fields = {
         "workflow": WORKFLOW_REL,
-        "autorender_workflow": AUTORENDER_WORKFLOW_REL,
         "sweep_workflow": SWEEP_WORKFLOW_REL,
         "surfaces": ",".join(surfaces),
         "form": _form_name(form),
@@ -1508,16 +1492,8 @@ def build_ci(
             else provisioning._replace(platform=render_platform or "linux")
         )
         built: list[tuple[str, str, str | None]] = [
-            (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, prov, render_platform, default_branch), _read_existing(root / WORKFLOW_REL))
+            (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, prov, render_platform, default_branch, verify=bool(renderable)), _read_existing(root / WORKFLOW_REL))
         ]
-        if auto_render and renderable:
-            built.append(
-                (
-                    AUTORENDER_WORKFLOW_REL,
-                    render_autorender_workflow(__version__, form, render_platform, default_branch),
-                    _read_existing(root / AUTORENDER_WORKFLOW_REL),
-                )
-            )
         if "pr-sweep" in surfaces:
             # The sweep's workflow (issue #838) is managed
             # whenever the tree carries the sweep's settings —
@@ -1560,7 +1536,7 @@ def build_ci(
     managed = _managed(platform)
 
     if check:
-        return _check_ci(root, managed, auto_render, renderable, fields, form, provisioning, platform, default_branch)
+        return _check_ci(root, managed, fields, form, provisioning, platform, default_branch)
 
     differing = [rel for rel, text, existing in managed if existing is not None and existing != text]
     rewritten: list[str] = []
@@ -1599,7 +1575,7 @@ def build_ci(
             if differing[0] == SWEEP_WORKFLOW_REL
             else "issue-sort-differs"
             if differing[0] == ISSUE_SORT_WORKFLOW_REL
-            else "autorender-differs"
+            else "claims-sweep-differs"
         )
         return Found(lines=lines, status="FAIL", fields={**fields, "error": error})
     if all(existing == text for _rel, text, existing in managed):
@@ -1607,13 +1583,6 @@ def build_ci(
             f"{WORKFLOW_REL} is already the workflow this tree "
             f"and gameright {__version__} generate — already set up."
         ]
-        if len(managed) > 1 and any(
-            rel == AUTORENDER_WORKFLOW_REL for rel, _text, _existing in managed
-        ):
-            lines.append(
-                f"{AUTORENDER_WORKFLOW_REL} is likewise current — "
-                "the auto-render is set up too."
-            )
         if any(rel == SWEEP_WORKFLOW_REL for rel, _text, _existing in managed):
             lines.append(
                 f"{SWEEP_WORKFLOW_REL} is likewise current — "
@@ -1693,6 +1662,13 @@ def build_ci(
                 f"  {key}: {SURFACE_TITLES[key]}"
                 for key in job_surfaces(surfaces, form)
             ]
+            if renderable:
+                lines.append(
+                    "  generated: the generated-surfaces job "
+                    "(`gameright setup verify`) — the verify-only "
+                    "read over every declared generated surface "
+                    "(issue #1307); CI authors nothing."
+                )
             if "deps" in surfaces:
                 lines.append(DEPS_NOTE)
             if "showcase" in surfaces:
@@ -1745,15 +1721,7 @@ def build_ci(
             lines.append(f"  issue-sort: {SURFACE_TITLES['issue-sort']}")
             lines.append(ISSUE_SORT_NOTE)
         else:
-            lines.append(
-                f"{verb} {AUTORENDER_WORKFLOW_REL}: on every push to the "
-                "default branch it re-renders the tree's generated "
-                "surfaces and commits any changes back, so they never "
-                "sit stale on the default branch:"
-            )
-            lines += [
-                f"  {key}: {render_display(key)}" for key in renderable
-            ]
+            lines.append(f"{verb} {rel}.")
         if overwrote:
             lines.append("The previous file was overwritten (--force).")
     for rel in rewritten:
@@ -1763,16 +1731,6 @@ def build_ci(
             "unrecorded stated form, and this run records the "
             f"tree's platform ({platform}) for the first time, so "
             "the file is rewritten under the recorded stated form."
-        )
-    if auto_render and not renderable:
-        lines.append(
-            "Auto-render: this tree carries no surface with a render "
-            "to keep fresh (the roadmap render, the code-map sync, "
-            "the showcase script and the "
-            "CI workflows' regeneration are the ones today, and "
-            "the registry render in the registry's own source "
-            "tree), "
-            f"so no {AUTORENDER_WORKFLOW_REL} was generated."
         )
     lines.append(
         "The files are yours from here: edit them freely, and run "
@@ -1787,8 +1745,6 @@ def build_ci(
 def _check_ci(
     root: Path,
     managed: list[tuple[str, str, str | None]],
-    auto_render: bool,
-    renderable: list[str],
     fields: dict,
     form: CiForm = None,
     provisioning=None,
@@ -1797,20 +1753,15 @@ def _check_ci(
 ) -> Found:
     """The drift read for ``build_ci``: every managed file, reported."""
     checks = list(managed)
-    if len(checks) == 1:
-        # The auto-render file is not a managed expectation on
-        # this run (no flag, or a flag on a tree with nothing to
-        # render): an installed one still joins the read — its
-        # presence is the tree's opt-in — but a missing one is
-        # simply not part of this tree's setup.
-        existing = _read_existing(root / AUTORENDER_WORKFLOW_REL)
-        if existing is not None:
-            if renderable:
-                checks.append(
-                    (AUTORENDER_WORKFLOW_REL, render_autorender_workflow(__version__, form, platform, default_branch), existing)
-                )
-            else:
-                checks.append((AUTORENDER_WORKFLOW_REL, "", existing))
+    # The retired auto-render workflow (issue #1308) is
+    # never a managed expectation — no generation produces
+    # it — but a standing copy still joins the read, named
+    # as the retirement's leftover (the empty expectation
+    # below): its authoring role is retired, and the file's
+    # presence is the one drift this read reports about it.
+    existing = _read_existing(root / AUTORENDER_WORKFLOW_REL)
+    if existing is not None:
+        checks.append((AUTORENDER_WORKFLOW_REL, "", existing))
 
     deviations, deviation_problems = read_deviations(root)
     if deviation_problems:
@@ -1841,28 +1792,33 @@ def _check_ci(
         if existing is None:
             lines.append(f"No workflow at {rel} under {root}.")
             lines.append(
-                "Run `gameright setup ci"
-                + (" --auto-render" if rel == AUTORENDER_WORKFLOW_REL else "")
-                + "` (without --check) to generate it. Nothing was written."
+                "Run `gameright setup ci` (without --check) to "
+                "generate it. Nothing was written."
             )
             error = error or (
                 "workflow-missing"
                 if rel == WORKFLOW_REL
                 else "sweep-missing"
                 if rel == SWEEP_WORKFLOW_REL
-                else "autorender-missing"
+                else "claims-sweep-missing"
+                if rel == CLAIMS_SWEEP_WORKFLOW_REL
+                else "issue-sort-missing"
             )
         elif text == "" and existing is not None:
             lines.append(
-                f"{rel} is installed, but this tree no longer carries "
-                "a surface with a render for it to keep fresh, so a "
-                "fresh generation would not produce it."
+                f"{rel} is installed, but the auto-render's "
+                "authoring role is retired (issue #1308): CI "
+                "authors nothing, and no fresh generation "
+                "produces this file. The surfaces it kept fresh "
+                "are regenerated at commit time by the "
+                "pre-commit hook (`gameright setup hooks`) and "
+                "their freshness is read by `gameright setup "
+                "verify`."
             )
             lines.append(
-                "Delete the file, or restore the surface it served. "
-                "Nothing was written."
+                "Delete the file. Nothing was written."
             )
-            error = error or "autorender-stale"
+            error = error or "autorender-retired"
         elif by_file.get(rel):
             judgement = judge_workflow(
                 rel, text, existing, by_file[rel], __version__
@@ -1895,18 +1851,15 @@ def _check_ci(
                 if rel == WORKFLOW_REL
                 else "sweep-stale"
                 if rel == SWEEP_WORKFLOW_REL
-                else "autorender-stale"
+                else "claims-sweep-stale"
+                if rel == CLAIMS_SWEEP_WORKFLOW_REL
+                else "issue-sort-stale"
             )
             checked_files.add(rel)
     unchecked = unchecked_deviations(deviations, checked_files)
     if unchecked:
         lines += unchecked
         error = error or "deviation-stale"
-    if auto_render and not renderable:
-        lines.append(
-            "Auto-render: this tree carries no surface with a render "
-            "to keep fresh, so no auto-render workflow is expected."
-        )
     if "deps" in fields["surfaces"].split(","):
         lines.append(DEPS_NOTE)
     if "showcase" in fields["surfaces"].split(","):
@@ -1940,127 +1893,6 @@ def _check_ci(
     if error:
         return Found(lines=lines, status="FAIL", fields={**fields, "error": error})
     return Found(lines=lines, status="PASS", fields=fields)
-
-
-# the auto-render runner: what the generated workflow invokes
-# ---------------------------------------------------------------------------
-
-def render_autorender_workflow(
-    version: str,
-    form: CiForm = None,
-    platform: str | None = None,
-    default_branch: str = "main",
-) -> str:
-    """The auto-render workflow text, as `version` generates it.
-
-    The text is the same for every tree of a form: which
-    renders run is a runtime decision
-    (:func:`auto_render_run` detects the tree's surfaces when
-    it runs), so the file only fixes the trigger, the install
-    in the tree's form (issue #806: a coupled consumer's
-    runner installs from the coupled tree, like its checks),
-    and the runner invocation. The trigger is the checks
-    workflow's one discipline (issue #1010): the push
-    trigger names the tree's default branch, discovered by
-    the caller and handed in like the platform, so a push
-    to any other branch draws no run — and the job carries
-    no ref guard, so no admitted event stands the job up
-    only to skip it. The permissions carry the delivery's
-    two forms (issue #1012): contents write for the direct
-    push, pull-requests write for the landing-cure pull
-    request the runner opens when the default branch is
-    protected. The render step's env carries the token
-    beside the branch (issue #1113): the runner shells out
-    to `gh` for that pull request, and `gh` in an Actions
-    workflow runs only with GH_TOKEN in its environment —
-    the permission alone does not reach the process. The
-    header also denominates the workflow files' route
-    (issue #1185): a run never pushes one itself, so the
-    seat route stands where a consumer reads the form.
-    """
-    lines = [
-        f"# Generated by `gameright setup ci --auto-render` (gameright {version}):",
-        "# keep this tree's generated surfaces fresh on the default branch.",
-        "#",
-        "# On every push to the default branch this workflow re-renders the",
-        "# tree's generated surfaces (today: the roadmap's ROADMAP.md, README",
-        "# block and roadmap-badge.json, the code map's tick coverage,",
-        "# reconciled by `doc code-map sync`, the prove size baselines in",
-        "# design/, re-derived from the landed tree by `prove baselines",
-        "# --save --landing-with HEAD`, the showcase site in site/,",
-        "# regenerated by the tree's own tools/showcase.py, the CI workflows",
-        "# themselves (.github/workflows/gameright.yml and this file), regenerated",
-        "# by the tree's own setup ci generator — and, in the registry's",
-        "# own source tree, the registry surfaces generated/catalog.md",
-        "# and generated/mcp_tools.json, regenerated from the tree's own",
-        "# code)",
-        "# and commits any changes back; a run",
-        "# that changes nothing no-ops, which is also what stops the",
-        "# workflow's own push from looping. Each run renders twice and",
-        "# commits only when the second pass changes nothing further — the",
-        "# regeneration is verified idempotent on the landed tree. This",
-        "# is the one generated",
-        "# workflow that writes; the checks workflow stays read-only. To stop",
-        "# the auto-render, delete this file. `gameright setup ci --check`",
-        "# reports this file's drift from a fresh generation.",
-        "#",
-        "# Trigger discipline (issue #1010): the push trigger",
-        f"# names this tree's default branch ({default_branch}),",
-        "# discovered when this file was generated, so a push",
-        "# to any other branch draws no run here; a manual",
-        "# dispatch runs on the ref it is dispatched against.",
-        "# Regenerate (`gameright setup ci --force`) if the",
-        "# default branch is renamed.",
-        "#",
-        "# Delivery form (issue #1012): the commit a run makes",
-        "# lands by direct push where the branch allows it; on",
-        "# the protected default branch the runner pushes it to",
-        "# the standing cure branch (autorender/landing-cure)",
-        "# and makes a landing-cure pull request from it stand,",
-        "# so the fixed point is restored by a merge, never by",
-        "# a push the branch must refuse. The render step's env",
-        "# carries GH_TOKEN for that pull request (issue #1113):",
-        "# the runner makes it through `gh`, which requires the",
-        "# token in its environment.",
-        "#",
-        "# Workflow files (issue #1185): a run never pushes a",
-        "# file under .github/workflows/ itself — the platform",
-        "# refuses a workflow-file push from the job's own token",
-        "# (GH013: the workflows right is an App permission that",
-        "# token can never hold). A render that changes workflow",
-        "# files lands everything else and names the held files",
-        "# in its output; workflow files move by seat-carried",
-        "# regeneration pull requests instead.",
-        "name: GameRight auto-render",
-        "",
-        "on:",
-        "  push:",
-        f"    branches: [{default_branch}]",
-        "  workflow_dispatch:",
-        "",
-        "permissions:",
-        "  contents: write",
-        "  pull-requests: write",
-        "",
-        "# Serialize runs: two pushes in quick succession queue instead of",
-        "# racing to push the same branch.",
-        "concurrency:",
-        "  group: gameright-autorender",
-        "  cancel-in-progress: false",
-        "",
-        "jobs:",
-        "  autorender:",
-        *_job_setup_steps(form, platform=platform),
-        "      - name: Re-render the generated surfaces and commit any changes back",
-        "        env:",
-        "          BRANCH: ${{ github.ref_name }}",
-        "          GH_TOKEN: ${{ github.token }}",
-        *_run_lines(
-            'python3 -m gameright.core.cisetup autorender --root . --branch "$BRANCH"'
-        ),
-    ]
-    return "\n".join(lines) + "\n"
-
 
 
 def render_sweep_workflow(
@@ -2384,889 +2216,6 @@ def render_issue_sort_workflow(
     return "\n".join(lines) + "\n"
 
 
-def _changed_paths(root: Path) -> list[str] | None:
-    """Paths git reports changed (staged, unstaged, untracked).
-
-    None when git cannot say. Rename/copy entries contribute both
-    their paths.
-    """
-    code, out, _err = _git(root, "status", "--porcelain=v1", "-z")
-    if code != 0:
-        return None
-    tokens = out.split("\0")
-    paths: list[str] = []
-    i = 0
-    while i < len(tokens):
-        token = tokens[i]
-        i += 1
-        if len(token) < 4:
-            continue
-        status, path = token[:2], token[3:]
-        paths.append(path)
-        if "R" in status or "C" in status:
-            if i < len(tokens) and tokens[i]:
-                paths.append(tokens[i])
-            i += 1
-    return paths
-
-
-def _file_digest(root: Path, rel: str) -> str:
-    """One changed path's content digest, for the idempotence read.
-
-    An absent path digests as its absence, so a render that
-    deletes a file and a render that re-creates it read
-    differently.
-    """
-    path = root / rel
-    if not path.is_file():
-        return "<absent>"
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def _gh(root: Path, *argv: str, timeout: int = 60) -> tuple[int, str, str]:
-    """Run one gh command in ``root``: (exit code, stdout, stderr).
-
-    The GitHub-API sibling of the shared git runner, under the
-    same never-raises contract: a spawn failure (no gh on the
-    path, a timeout) reads as exit code 1 with the cause in
-    stderr, so the caller degrades on the code.
-    """
-    try:
-        proc = subprocess.run(
-            ["gh", *argv],
-            cwd=root,
-            capture_output=True,
-            text=True,
-            errors="replace",
-            timeout=timeout,
-        )
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        return 1, "", f"gh could not run: {exc}"
-    return proc.returncode, proc.stdout, proc.stderr
-
-
-def _github_slug(root: Path) -> str | None:
-    """The ``owner/repo`` slug of the tree's origin, or None.
-
-    Read from the raw remote configuration, never the
-    transport-expanded URL, and only for a GitHub origin: the
-    protection read and the pull-request delivery speak to
-    GitHub through gh, and a tree whose origin lives anywhere
-    else keeps the plain direct-push form.
-    """
-    code, out, _err = _git(root, "config", "--get", "remote.origin.url")
-    if code != 0:
-        return None
-    url = out.strip()
-    at = url.find("github.com")
-    if at < 0:
-        return None
-    rest = url[at + len("github.com"):].lstrip(":/")
-    if rest.endswith(".git"):
-        rest = rest[:-4]
-    parts = rest.split("/")
-    if len(parts) != 2 or not all(parts):
-        return None
-    return f"{parts[0]}/{parts[1]}"
-
-
-def _branch_protected(root: Path, slug: str, branch: str) -> bool | None:
-    """Whether ``branch`` carries protection on GitHub.
-
-    True when the protection read answers, False when GitHub
-    answers that the branch is not protected, None when the
-    read itself could not be made (no gh, no auth, no network)
-    — an unknown the caller resolves from a refused push's own
-    text instead of guessing.
-    """
-    code, _out, err = _gh(
-        root, "api", f"repos/{slug}/branches/{branch}/protection"
-    )
-    if code == 0:
-        return True
-    if "404" in err or "not protected" in err.lower():
-        return False
-    return None
-
-
-def _push_refused_for_protection(err: str) -> bool:
-    """Whether a push error is GitHub's protection refusal."""
-    return "GH006" in err or "protected branch" in err.lower()
-
-
-WORKFLOW_PATH_PREFIX = ".github/workflows/"
-
-
-def _is_workflow_path(path: str) -> bool:
-    """Whether a changed path is a workflow file (issue #1185).
-
-    The platform guards the files under ``.github/workflows/``
-    separately from the rest of the repository: a push that
-    creates or updates one is refused unless the pushing
-    identity holds the workflows right, and the auto-render
-    job's own token can never hold it. The push set is split
-    on exactly this prefix — the platform's own line.
-    """
-    return path.startswith(WORKFLOW_PATH_PREFIX)
-
-
-def _push_refused_for_workflows(err: str) -> bool:
-    """Whether a push error is the workflows-permission refusal.
-
-    GitHub's GH013 refusal (issue #1185), named beside the
-    protection refusal (GH006): the words are the platform's
-    own — refusing to allow the pushing identity to create
-    or update a workflow file without the workflows
-    permission. The phrase is unique to this refusal.
-    """
-    return "create or update workflow" in err
-
-
-def _held_lines(held: list) -> list:
-    """The run-output lines naming a render's held workflow files.
-
-    Empty when nothing was held: no render names a hold it
-    did not make. The lines name the seat route — workflow
-    files move by seat-carried regeneration pull requests —
-    so a reader of the run meets the cure where the hold is
-    named, not in a later failure.
-    """
-    if not held:
-        return []
-    lines = [
-        "Workflow files the render changed are held out of "
-        "the delivery (issue #1185): the run's own token "
-        "cannot hold the workflows right (GH013), so "
-        "workflow files move by seat-carried regeneration "
-        "pull requests. They stand changed in the working "
-        "tree for that route:"
-    ]
-    lines += [f"  held: {path}" for path in held]
-    return lines
-
-
-def _workflows_refusal_lines(stage_words: str, err: str) -> list:
-    """A GH013 refusal's failure lines: the class and its cure.
-
-    ``stage_words`` names the push that was refused, in the
-    caller's own sentence shape. The refusal is stated as
-    what it is — the delivery identity lacks the workflows
-    right — with the seat route as the cure, instead of the
-    bare push-failed the hub first met (issue #1185).
-    """
-    lines = [
-        f"{stage_words} was refused with GitHub's "
-        "workflows-permission refusal (GH013): the identity "
-        "the delivery pushes under cannot create or update "
-        "a workflow file — the workflows right is an App "
-        "permission the job's own token can never hold, and "
-        "no permissions block can grant it. Workflow files "
-        "move by seat-carried regeneration pull requests "
-        "(issue #1185); a render's own workflow files are "
-        "held out of its push for that route, so a refusal "
-        "here means a workflow file reached the push by a "
-        "route outside that split — an older generated form, "
-        "or a surface this runner does not split."
-    ]
-    lines += [f"  git: {line}" for line in err.splitlines() if line.strip()]
-    return lines
-
-
-def _cure_pr_body(held: list) -> str:
-    """The landing-cure pull request's body, held files named.
-
-    The standing body, plus — only when the render held
-    workflow files out of the delivery — a section naming
-    them and their route (issue #1185): a pull request that
-    lands a partial render says so on its face, and an
-    empty section does not print.
-    """
-    if not held:
-        return CURE_PR_BODY
-    section = (
-        "\n\nHeld out of this delivery (issue #1185): the "
-        "render also changed workflow files, which the run's "
-        "own token cannot push (GH013 — the workflows right "
-        "is an App permission the job's token can never "
-        "hold). They move by a seat-carried regeneration "
-        "pull request:\n"
-        + "\n".join(f"- {path}" for path in held)
-    )
-    return CURE_PR_BODY + section
-
-
-def _deliver_via_pr(
-    root: Path,
-    *,
-    branch: str,
-    render_words: str,
-    rendered: list,
-    changed: list,
-    skipped_lines: list,
-    idempotent_line: str,
-    held: list,
-) -> Found:
-    """Deliver the just-made render commit as a landing-cure PR.
-
-    The commit stands at HEAD. It is pushed — forced, because
-    the cure branch exists only to carry the newest cure — to
-    the standing cure branch, and a pull request from that
-    branch into ``branch`` is made to stand through gh: created
-    when none is open for the head, updated by the push when
-    one is. A failure at either step is a stated FAIL
-    (issue #1012): the cure branch never stands silently
-    without its pull request. The render's held workflow
-    files (issue #1185) are named in the run's lines and in
-    the pull request's body: the commit never carries them,
-    and the landing record says what it does not hold.
-    """
-    code, _out, err = _git(
-        root, "push", "--force", "origin", f"HEAD:refs/heads/{CURE_BRANCH}"
-    )
-    if code != 0:
-        if _push_refused_for_workflows(err):
-            lines = _workflows_refusal_lines(
-                f"The push to the cure branch {CURE_BRANCH}", err
-            )
-            lines.append(
-                "The commit is in the local tree; no "
-                "landing-cure pull request stands."
-            )
-            return Found(
-                lines=lines,
-                status="FAIL",
-                fields={
-                    "error": "push-refused-workflows",
-                    "branch": branch,
-                    "committed": 1,
-                    "cure_branch": CURE_BRANCH,
-                    "stage": "cure-push",
-                },
-            )
-        lines = [
-            f"The regenerated files were committed locally as "
-            f"\"{COMMIT_MESSAGE}\", and {branch} is protected, "
-            f"but the push to the cure branch {CURE_BRANCH} did "
-            "not succeed, so no landing-cure pull request "
-            "stands:"
-        ]
-        lines += [f"  git: {line}" for line in err.splitlines() if line.strip()]
-        lines.append(
-            "The commit is in the local tree; push it to "
-            f"{CURE_BRANCH} and open the pull request by hand, "
-            "or fix the cause and re-run."
-        )
-        return Found(
-            lines=lines,
-            status="FAIL",
-            fields={
-                "error": "pr-open-failed",
-                "branch": branch,
-                "committed": 1,
-                "cure_branch": CURE_BRANCH,
-                "stage": "cure-push",
-            },
-        )
-    pr_ref = None
-    code, out, _err = _gh(
-        root, "pr", "list", "--head", CURE_BRANCH,
-        "--state", "open", "--json", "number,url",
-    )
-    if code == 0:
-        try:
-            entries = json.loads(out or "[]")
-        except ValueError:
-            entries = []
-        if entries:
-            pr_ref = str(entries[0].get("url") or entries[0].get("number"))
-    if pr_ref is None:
-        code, out, err = _gh(
-            root, "pr", "create", "--base", branch, "--head", CURE_BRANCH,
-            "--title", CURE_PR_TITLE, "--body", _cure_pr_body(held),
-        )
-        if code != 0:
-            lines = [
-                f"The regenerated files stand on the cure branch "
-                f"{CURE_BRANCH}, but the landing-cure pull "
-                f"request into {branch} could not be created:"
-            ]
-            lines += [f"  gh: {line}" for line in err.splitlines() if line.strip()]
-            lines.append(
-                f"Open the pull request from {CURE_BRANCH} into "
-                f"{branch} by hand — the branch state is: pushed, "
-                "no pull request standing."
-            )
-            return Found(
-                lines=lines,
-                status="FAIL",
-                fields={
-                    "error": "pr-open-failed",
-                    "branch": branch,
-                    "committed": 1,
-                    "cure_branch": CURE_BRANCH,
-                    "stage": "pr-create",
-                },
-            )
-        pr_ref = out.strip()
-    lines = [
-        f"Ran {render_words} and committed the regenerated "
-        f"files; {branch} is protected, so the commit stands "
-        f"as a landing-cure pull request from {CURE_BRANCH} "
-        f"({pr_ref}):",
-        idempotent_line,
-    ]
-    lines += skipped_lines
-    lines += [f"  regenerated: {path}" for path in changed]
-    lines += _held_lines(held)
-    fields = {
-        "branch": branch,
-        "renders": ",".join(rendered),
-        "committed": 1,
-        "delivery": "pull-request",
-        "pr": pr_ref,
-        "cure_branch": CURE_BRANCH,
-        "files": ",".join(changed),
-    }
-    if held:
-        fields["held"] = ",".join(held)
-    return Found(lines=lines, status="PASS", fields=fields)
-
-
-def auto_render_run(root: Path, *, branch: str | None = None) -> Found:
-    """Re-render a tree's generated surfaces; commit and push any change.
-
-    This is the whole of the auto-render workflow's behaviour, kept
-    here — not in YAML shell — so it is testable: the generated
-    workflow only installs the latest gameright and invokes this
-    through ``python3 -m gameright.core.cisetup autorender``.
-
-    The run refuses, in plain words and before changing anything,
-    when the tree is not a git working tree with an ``origin`` to
-    push to, when no target branch can be named, or when the tree
-    already carries uncommitted changes — the commit it makes must
-    hold regenerated files and nothing else. After rendering, a
-    clean tree is a PASS no-op (that is the loop guard); a dirty
-    tree is staged wholesale — the pre-render cleanliness check is
-    what makes "wholesale" mean exactly "what the renders
-    produced" — committed under the tool's identity, and pushed
-    to ``branch``. The delivery has two forms (issue #1012):
-    where the branch allows a direct push, the push stands as
-    it always has; on the protected default branch of a GitHub
-    tree — where branch protection refuses the push by
-    construction — the commit is delivered as a landing-cure
-    pull request from the standing cure branch instead, so the
-    fixed point is restored by a merge. Protection is read
-    through gh before the push, and a push refused with
-    GitHub's protection text falls back to the same route when
-    the read could not be made.
-
-    The push set excludes the workflow files (issue #1185):
-    a push that creates or updates a file under
-    ``.github/workflows/`` is refused (GH013) unless the
-    pushing identity holds the workflows right, and the job's
-    own token can never hold it — so the commit the run makes
-    holds every regenerated file except the workflow files,
-    a render carrying them lands the rest and names the held
-    files in its output (and in the landing-cure pull
-    request's body, on that route), and the workflow files
-    move by seat-carried regeneration pull requests. A push
-    that still meets the refusal — a route outside the
-    split — fails under its own named class beside the
-    protection refusal.
-
-    Since #733 the run renders twice, and since #1257 the two
-    passes stand on one board: the roadmap render derives its
-    items' states from the live board, so the first pass
-    captures the board it read (the render's --board-records-out
-    snapshot) and the second pass renders against that same
-    board — a board that moves mid-run is the next run's news,
-    not a second pass moving settled surfaces. The second
-    pass must change nothing the first did not already
-    settle — the same changed
-    paths, byte for byte — or the run FAILs and commits nothing.
-    That is the landing verification the PR-time freshness tax
-    used to approximate: the regeneration is proved idempotent on
-    the landed tree itself, not taxed per change.
-    """
-    if not root.is_dir():
-        return _missing_root(root, "a tree to auto-render")
-    down = git_stand_down(
-        root, "The auto-render",
-        "the render-commit-push cycle — there is no git "
-        "history to commit the re-rendered surfaces to",
-    )
-    if down is not None:
-        return down
-    code, out, _err = _git(root, "rev-parse", "--is-inside-work-tree")
-    if code != 0 or out.strip() != "true":
-        return Found(
-            lines=[
-                f"{root} is not a git working tree, so there is no "
-                "branch for an auto-render to commit back to. "
-                "Nothing was rendered or committed."
-            ],
-            status="FAIL",
-            fields={"error": "not-a-git-tree"},
-        )
-    code, _out, _err = _git(root, "remote", "get-url", "origin")
-    if code != 0:
-        return Found(
-            lines=[
-                "This tree's git has no `origin` remote, so a "
-                "regenerated surface would have nowhere to push. "
-                "Add the remote, then run the auto-render again. "
-                "Nothing was rendered or committed."
-            ],
-            status="FAIL",
-            fields={"error": "no-origin"},
-        )
-    if branch is None:
-        code, out, _err = _git(root, "rev-parse", "--abbrev-ref", "HEAD")
-        branch = out.strip() if code == 0 else ""
-        if not branch or branch == "HEAD":
-            return Found(
-                lines=[
-                    "No branch was named and the checkout is not on "
-                    "one (detached HEAD), so the auto-render cannot "
-                    "tell where its commit belongs. Pass --branch. "
-                    "Nothing was rendered or committed."
-                ],
-                status="FAIL",
-                fields={"error": "no-branch"},
-            )
-
-    surfaces, problems = detect_surfaces(root)
-    if problems:
-        lines = [
-            "The tree's check surfaces could not be read, so "
-            "nothing was rendered:"
-        ]
-        lines += [f"  problem: {problem}" for problem in problems]
-        lines.append("Nothing was rendered or committed.")
-        return Found(
-            lines=lines,
-            status="FAIL",
-            fields={"error": "surfaces-unreadable", "branch": branch},
-        )
-    renderable = renderable_surfaces(surfaces)
-    if not renderable:
-        return Found(
-            lines=[
-                "This tree carries no surface with a render to keep "
-                "fresh (the roadmap render, the code-map sync, the "
-                "size baselines' landing derivation, the "
-                "showcase script and the "
-                "CI workflows' regeneration are the ones today, "
-                "and the registry render in the registry's own "
-                "source tree), so the auto-render "
-                "has nothing to do here. Nothing was rendered or "
-                "committed."
-            ],
-            status="FAIL",
-            fields={"error": "nothing-to-render", "branch": branch},
-        )
-
-    # The coupled form's earning rule stands at the renders
-    # too (issue #826): a CLI render dispatches through the
-    # installed registry, so a render whose command an
-    # unconsumed toolset registers cannot run in the coupled
-    # install — it is skipped with a word in the run's lines,
-    # never failed on as though the tree were broken. The
-    # tree renders, the script renders and the workflows
-    # render run the tree's own code or the generator
-    # itself, so no consumed toolset stands under them.
-    form, _form_guards, _form_problems = detect_ci_form(root)
-    skipped_renders: list[str] = []
-    if isinstance(form, CoupledForm):
-        kept: list[str] = []
-        for key in renderable:
-            if (
-                key in RENDER_COMMANDS
-                and render_toolset(key) not in form.packages
-            ):
-                skipped_renders.append(key)
-            else:
-                kept.append(key)
-        renderable = kept
-    skipped_lines = [
-        f"The {key} render did not run: the tree's coupling "
-        f"declaration does not consume {render_toolset(key)}, "
-        f"the toolset that registers `{render_invocation(key)}`, "
-        "so the coupled install does not carry the command "
-        "(issue #826). The surface's committed copy stands "
-        "as it was."
-        for key in skipped_renders
-    ]
-
-    before = _changed_paths(root)
-    if before is None:
-        return Found(
-            lines=[
-                "git could not report this tree's state, so the "
-                "auto-render cannot promise its commit would hold "
-                "only regenerated files. Nothing was rendered or "
-                "committed."
-            ],
-            status="FAIL",
-            fields={"error": "git-status-failed", "branch": branch},
-        )
-    if before:
-        lines = [
-            "The tree already has uncommitted changes, and an "
-            "auto-render commit must hold regenerated files and "
-            "nothing else, so nothing was rendered:"
-        ]
-        lines += [f"  changed: {path}" for path in before]
-        lines.append("Commit or stash them first, then run the auto-render again.")
-        return Found(
-            lines=lines,
-            status="FAIL",
-            fields={"error": "tree-dirty", "branch": branch},
-        )
-
-    # The CLI renders dispatch through the CLI itself — the same
-    # code path `gameright doc roadmap render` takes — so what CI
-    # runs is what a user runs. Imported here: the CLI is resolved
-    # when the run happens, never at this module's import time.
-    # Four renders take no CLI path. A TREE_RENDER_SURFACES render's
-    # input is the running code's registry itself, so it dispatches
-    # through the tree's own generator instead
-    # (generate.run_tree_generate), which also verifies the
-    # regeneration clean — a failed verification is a failed
-    # render, and nothing commits. The script renders (the
-    # showcase) are the tree's own tools, run with the running
-    # interpreter as subprocesses: the tool is the tree's, and it
-    # runs where no toolset is installed, so there is no CLI path
-    # for it to take. The workflows render is the generator's
-    # own output: it
-    # dispatches through the tree-regeneration entry above,
-    # which runs the tree's own generator where the tree
-    # carries its source and verifies the pair clean.
-    from . import cli
-
-    def run_one_render(
-        key: str,
-        board_snapshot: Path | None = None,
-        board_pass: int = 0,
-    ) -> tuple[int, str]:
-        """One surface's render: (exit code, its output)."""
-        if key in TREE_RENDER_SURFACES:
-            ok, out_lines = generate.run_tree_generate(root)
-            return (0 if ok else 1), "\n".join(out_lines)
-        if key in WORKFLOWS_RENDER_SURFACES:
-            ok, out_lines = run_tree_workflows(root)
-            return (0 if ok else 1), "\n".join(out_lines)
-        if key in SCRIPT_RENDER_COMMANDS:
-            proc = subprocess.run(
-                [
-                    sys.executable,
-                    str(root / SCRIPT_RENDER_COMMANDS[key]),
-                    "--root",
-                    str(root),
-                ],
-                capture_output=True,
-                text=True,
-            )
-            return proc.returncode, proc.stdout + proc.stderr
-        argv = [*RENDER_COMMANDS[key], "--root", str(root)]
-        if key == "roadmap" and board_snapshot is not None:
-            # One board per run (issue #1257): the roadmap
-            # render derives its items' states from the live
-            # board, so two passes reading the board minutes
-            # apart are two renders of two boards whenever an
-            # issue moves in between — the second pass then
-            # "moves" surfaces the first had settled, and the
-            # run fails render-not-idempotent on the board's
-            # movement, not the render's. The first pass
-            # captures the board it read; the second renders
-            # against that same board.
-            if board_pass == 2:
-                argv += ["--board-records", str(board_snapshot)]
-            else:
-                argv += ["--board-records-out", str(board_snapshot)]
-        buffer = io.StringIO()
-        with tempfile.TemporaryDirectory(
-            prefix="gameright-autorender-"
-        ) as logs:
-            try:
-                code = cli.main(argv, stream=buffer, log_root=Path(logs))
-            except SystemExit:
-                code = 2
-        return code, buffer.getvalue()
-
-    def run_renders(
-        board_snapshot: Path | None = None, board_pass: int = 0,
-    ) -> Found | None:
-        """One full render pass; a FAIL Found, or None on success."""
-        for key in renderable:
-            code, output = run_one_render(key, board_snapshot, board_pass)
-            if code != 0:
-                tail = [
-                    line for line in output.splitlines() if line.strip()
-                ]
-                lines = [
-                    f"`{render_invocation(key)}` did not succeed, so "
-                    "nothing was committed. Its output ended:"
-                ]
-                lines += [f"  {line}" for line in tail[-5:]]
-                return Found(
-                    lines=lines,
-                    status="FAIL",
-                    fields={
-                        "error": "render-failed",
-                        "branch": branch,
-                        "surface": key,
-                    },
-                )
-        return None
-
-    # The two passes stand on one board (issue #1257): the
-    # roadmap render derives from the live board, so the first
-    # pass captures the board it read into a snapshot the
-    # second pass renders against — the passes are compared
-    # as two renders of the same input, never of two boards.
-    with tempfile.TemporaryDirectory(
-        prefix="gameright-autorender-board-"
-    ) as board_dir:
-        board_snapshot = Path(board_dir) / "board-records.json"
-        failed = run_renders(board_snapshot, board_pass=1)
-        rendered = list(renderable)
-        changed = None
-        changed_again = None
-        unsettled: list[str] = []
-        if failed is None:
-            changed = _changed_paths(root)
-        if failed is None and changed is not None:
-            # The idempotence pass (#733): render again over
-            # the tree the first pass just produced. A
-            # regeneration that cannot settle — a second pass
-            # that moves a path the first did not, or moves
-            # one further — is not a landing; fail and commit
-            # nothing rather than push a surface the next run
-            # would move again.
-            first_digests = {
-                path: _file_digest(root, path) for path in changed
-            }
-            failed = run_renders(board_snapshot, board_pass=2)
-            if failed is None:
-                changed_again = _changed_paths(root)
-            if changed_again is not None:
-                second_digests = {
-                    path: _file_digest(root, path)
-                    for path in changed_again
-                }
-                unsettled = sorted(
-                    path
-                    for path in set(first_digests) | set(second_digests)
-                    if first_digests.get(path) != second_digests.get(path)
-                )
-    if failed is not None:
-        return failed
-    if changed is None:
-        return Found(
-            lines=[
-                "git could not report this tree's state after "
-                "rendering, so nothing was committed — the rendered "
-                "files are in the working tree, uncommitted."
-            ],
-            status="FAIL",
-            fields={"error": "git-status-failed", "branch": branch},
-        )
-    if changed_again is None:
-        return Found(
-            lines=[
-                "git could not report this tree's state after the "
-                "second render pass, so nothing was committed — "
-                "the rendered files are in the working tree, "
-                "uncommitted."
-            ],
-            status="FAIL",
-            fields={"error": "git-status-failed", "branch": branch},
-        )
-    if unsettled:
-        lines = [
-            "The regeneration did not settle: a second render pass "
-            "over the tree the first pass produced changed files "
-            "again, so the surfaces are not idempotent and nothing "
-            "was committed:"
-        ]
-        lines += [f"  unsettled: {path}" for path in unsettled]
-        lines.append(
-            "The rendered files are in the working tree, "
-            "uncommitted. A render that moves its own output is a "
-            "defect in the render or its source — fix it, then "
-            "run the auto-render again."
-        )
-        return Found(
-            lines=lines,
-            status="FAIL",
-            fields={
-                "error": "render-not-idempotent",
-                "branch": branch,
-                "files": ",".join(unsettled),
-            },
-        )
-    idempotent_line = (
-        "Idempotence verified: a second render pass over the "
-        "landed tree changed nothing further."
-    )
-
-    render_words = ", ".join(f"`{render_invocation(key)}`" for key in rendered)
-    if not changed:
-        lines = []
-        if rendered:
-            lines.append(
-                f"Ran {render_words}: every generated surface was "
-                "already fresh, so there is nothing to commit."
-            )
-        lines += skipped_lines
-        lines.append(idempotent_line)
-        return Found(
-            lines=lines,
-            status="PASS",
-            fields={"branch": branch, "renders": ",".join(rendered), "committed": 0},
-        )
-
-    # The push-set split (issue #1185): the commit holds
-    # every regenerated file except the workflow files,
-    # which the run's own token can never push (GH013).
-    # Idempotence above covered the whole changed set, held
-    # files included — a render whose workflow output never
-    # settles still fails before anything commits.
-    held = sorted(path for path in changed if _is_workflow_path(path))
-    pushable = [path for path in changed if not _is_workflow_path(path)]
-    if not pushable:
-        lines = [
-            f"Ran {render_words}: the render changed only "
-            "workflow files, which stand outside the run's "
-            "own push, so there is nothing for the run to "
-            "commit.",
-            idempotent_line,
-        ]
-        lines += skipped_lines
-        lines += _held_lines(held)
-        return Found(
-            lines=lines,
-            status="PASS",
-            fields={
-                "branch": branch,
-                "renders": ",".join(rendered),
-                "committed": 0,
-                "held": ",".join(held),
-            },
-        )
-
-    code, _out, err = _git(root, "add", "--", *pushable)
-    if code == 0:
-        code, _out, err = _git(
-            root,
-            "-c",
-            f"user.name={COMMIT_NAME}",
-            "-c",
-            f"user.email={COMMIT_EMAIL}",
-            "commit",
-            "-m",
-            COMMIT_MESSAGE,
-        )
-    if code != 0:
-        lines = [
-            "Rendering changed files, but the commit did not "
-            "succeed, so nothing was pushed. The rendered files "
-            "are in the working tree."
-        ]
-        lines += [f"  git: {line}" for line in err.splitlines() if line.strip()]
-        return Found(
-            lines=lines,
-            status="FAIL",
-            fields={"error": "commit-failed", "branch": branch},
-        )
-    # The delivery (issue #1012): a direct push where the
-    # branch allows it; on the protected default branch the
-    # push is refused by construction, so the commit goes by
-    # the landing-cure pull-request route. The protection read
-    # runs first so a protected branch never pays the doomed
-    # push; a read that could not be made leaves the decision
-    # to the push's own refusal text.
-    slug = (
-        _github_slug(root)
-        if branch == discover_default_branch(root)
-        else None
-    )
-    protected = (
-        _branch_protected(root, slug, branch) if slug is not None else None
-    )
-    if protected:
-        return _deliver_via_pr(
-            root,
-            branch=branch,
-            render_words=render_words,
-            rendered=rendered,
-            changed=pushable,
-            skipped_lines=skipped_lines,
-            idempotent_line=idempotent_line,
-            held=held,
-        )
-    code, _out, err = _git(root, "push", "origin", f"HEAD:refs/heads/{branch}")
-    if code != 0:
-        if _push_refused_for_workflows(err):
-            lines = _workflows_refusal_lines(
-                f"The push to {branch}", err
-            )
-            lines.append(
-                "The commit is in the local tree; nothing "
-                "was delivered."
-            )
-            return Found(
-                lines=lines,
-                status="FAIL",
-                fields={
-                    "error": "push-refused-workflows",
-                    "branch": branch,
-                    "committed": 1,
-                },
-            )
-        if slug is not None and _push_refused_for_protection(err):
-            return _deliver_via_pr(
-                root,
-                branch=branch,
-                render_words=render_words,
-                rendered=rendered,
-                changed=pushable,
-                skipped_lines=skipped_lines,
-                idempotent_line=idempotent_line,
-                held=held,
-            )
-        lines = [
-            f"The regenerated files were committed locally as "
-            f"\"{COMMIT_MESSAGE}\", but the push to {branch} did "
-            "not succeed:"
-        ]
-        lines += [f"  git: {line}" for line in err.splitlines() if line.strip()]
-        lines.append("Push the commit, or fix the cause and re-run.")
-        return Found(
-            lines=lines,
-            status="FAIL",
-            fields={"error": "push-failed", "branch": branch, "committed": 1},
-        )
-    lines = [
-        f"Ran {render_words} and committed the regenerated "
-        f"files back to {branch} (\"{COMMIT_MESSAGE}\"):",
-        idempotent_line,
-    ]
-    lines += skipped_lines
-    lines += [f"  regenerated: {path}" for path in pushable]
-    lines += _held_lines(held)
-    fields = {
-        "branch": branch,
-        "renders": ",".join(rendered),
-        "committed": 1,
-        "files": ",".join(pushable),
-    }
-    if held:
-        fields["held"] = ",".join(held)
-    return Found(lines=lines, status="PASS", fields=fields)
-
-
 def ci(ctx) -> tuple[str, dict]:
     """Handler for ``gameright setup ci``."""
     down = github_stand_down(
@@ -3279,7 +2228,6 @@ def ci(ctx) -> tuple[str, dict]:
         _root(ctx),
         check=bool(getattr(ctx.args, "check", False)),
         force=bool(getattr(ctx.args, "force", False)),
-        auto_render=bool(getattr(ctx.args, "auto_render", False)),
     )
     ctx.out.extend(found.lines)
     return found.status, dict(found.fields)
@@ -3288,43 +2236,29 @@ def ci(ctx) -> tuple[str, dict]:
 def main(argv: list[str] | None = None) -> int:
     """``python3 -m gameright.core.cisetup``: the module as a script.
 
-    Two subcommands: the auto-render workflow's step, and the
-    workflows regeneration the landing machinery dispatches
-    into a tree's own generator. The workflow YAML the command
-    generates installs the latest gameright and invokes this,
-    so everything the workflow does beyond plumbing is
-    :func:`auto_render_run`, under the usual RESULT contract.
+    One subcommand: the workflows regeneration the merge
+    resolver and the commit-time machinery dispatch into a
+    tree's own generator. (The script's second subcommand
+    was the auto-render workflow's step; its authoring role
+    is retired, issue #1308, and the subcommand retired
+    with it.)
     """
     parser = argparse.ArgumentParser(
         prog="gameright.core.cisetup",
         description="The scripted half of `gameright setup ci`.",
     )
     sub = parser.add_subparsers(dest="action", required=True)
-    run = sub.add_parser(
-        "autorender",
-        help="Re-render the tree's generated surfaces and commit "
-        "any changes back (the auto-render workflow's step).",
-    )
-    run.add_argument("--root", default=".", help="Tree to re-render (default: this directory).")
-    run.add_argument(
-        "--branch",
-        default=None,
-        help="Branch to push the commit to (default: the checked-out branch).",
-    )
     regen = sub.add_parser(
         "workflows",
         help="Regenerate the tree's generated CI workflows from "
         "its own generator and verify the regeneration clean "
-        "(the landing regeneration for the workflows surface).",
+        "(the regeneration for the workflows surface).",
     )
     regen.add_argument("--root", default=".", help="Tree to regenerate the workflows for (default: this directory).")
     args = parser.parse_args(argv)
 
     def body(out: contract.Reporter) -> tuple[str, dict]:
-        if args.action == "workflows":
-            found = regenerate_workflows(Path(args.root))
-        else:
-            found = auto_render_run(Path(args.root), branch=args.branch)
+        found = regenerate_workflows(Path(args.root))
         for line in found.lines:
             out.line(line)
         return found.status, dict(found.fields)

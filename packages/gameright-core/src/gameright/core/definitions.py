@@ -66,7 +66,7 @@ def register(registry: Registry) -> None:
         Command(
             name="ci",
             group="setup",
-            help="Generate the GitHub Actions workflow for this tree's GameRight checks (.github/workflows/gameright.yml); --auto-render also generates the workflow that keeps generated surfaces fresh on the default branch. A tree serving the shared scenario profile (recorded in SETUP_NOTES.md) that declares its coordination config in design/status.yaml also gets the coordination checks (status claims-check, status decisions-check, status gates-check) as jobs.",
+            help="Generate the GitHub Actions workflow for this tree's GameRight checks (.github/workflows/gameright.yml); a tree carrying a surface with a render also gets the generated-surfaces job, which runs the verify-only read (`setup verify`) — CI checks that committed generated files match their sources and authors nothing (issue #1307). A tree serving the shared scenario profile (recorded in SETUP_NOTES.md) that declares its coordination config in design/status.yaml also gets the coordination checks (status claims-check, status decisions-check, status gates-check) as jobs.",
             handler="gameright.core.cisetup:ci",
             args=(
                 Arg(
@@ -83,11 +83,6 @@ def register(registry: Registry) -> None:
                     kind="flag",
                     help="Overwrite an existing workflow that differs from a fresh generation (without it, a differing file is a refusal).",
                 ),
-                Arg(
-                    "auto-render",
-                    kind="flag",
-                    help="Also generate .github/workflows/gameright-autorender.yml: on every push to the default branch it re-renders the tree's generated surfaces (the roadmap render, the code-map sync and the showcase site today) and commits any changes back, so they never sit stale on the default branch.",
-                ),
             ),
         )
     )
@@ -95,7 +90,7 @@ def register(registry: Registry) -> None:
         Command(
             name="merge-driver",
             group="setup",
-            help="Generated files, merged by regeneration instead of as text (issue #840). With no flag, the resolver: in a tree where a merge has stopped on conflicts, every conflicted file a generated surface owns (the same declarations the auto-render reads — the registry surfaces, the roadmap render, the code-map sync, the size baselines, the CI workflows, a carried showcase site) is regenerated from the merged tree through its surface's render, verified convergent (the render runs twice and must settle), and staged; a file one side deleted while the other changed it, a file whose sources are themselves still conflicted, a render that fails, and a regeneration that does not converge are each refused in plain words and left conflicted, and files no surface owns are listed as hand-resolution and never touched. --install wires the merge driver once per clone: a .gitattributes block routing the tree's declared generated paths to the gameright-regen driver, plus this clone's git config naming its command — the driver itself never merges and never regenerates mid-merge (the tree then holds pre-merge sources, so a regeneration would bake one side in); it leaves the file conflicted and names the resolver on stderr, where git passes it through. --uninstall removes the block and the config. --list prints the declared generated paths and their surfaces.",
+            help="Generated files, merged by regeneration instead of as text (issue #840). With no flag, the resolver: in a tree where a merge has stopped on conflicts, every conflicted file a generated surface owns (the same declarations the commit-time hook and the verify read read — the registry surfaces, the roadmap render, the code-map sync, the size baselines, the CI workflows, a carried showcase site) is regenerated from the merged tree through its surface's render, verified convergent (the render runs twice and must settle), and staged; a file one side deleted while the other changed it, a file whose sources are themselves still conflicted, a render that fails, and a regeneration that does not converge are each refused in plain words and left conflicted, and files no surface owns are listed as hand-resolution and never touched. --install wires the merge driver once per clone: a .gitattributes block routing the tree's declared generated paths to the gameright-regen driver, plus this clone's git config naming its command — the driver itself never merges and never regenerates mid-merge (the tree then holds pre-merge sources, so a regeneration would bake one side in); it leaves the file conflicted and names the resolver on stderr, where git passes it through. --uninstall removes the block and the config. --list prints the declared generated paths and their surfaces.",
             handler="gameright.core.mergeregen:merge_driver",
             args=(
                 Arg(
@@ -129,7 +124,7 @@ def register(registry: Registry) -> None:
         Command(
             name="hooks",
             group="setup",
-            help="Generated files, regenerated at commit time (issue #1213): a pre-commit hook regenerates the generated surfaces a commit touches and stages what they change into the commit being made, so the surfaces ride the commit that causes them and no bot authors them after the fact. The surfaces are the merge driver's own declarations (the registry surfaces, the roadmap render, the code-map sync, the size baselines, the CI workflows, a carried showcase site; the benchmark summaries stand outside the set, under their own retirement grade), a surface's inputs are its declared sources and its own outputs, and each triggered surface renders twice through the same dispatch the auto-render and the merge resolver run and must settle. The hook's act refuses a commit — in plain words, naming the paths — whose triggered surfaces' inputs or outputs carry changes standing outside the commit (the renders read the working tree; the baselines derivation measures all of it), and a baselines derivation that measures growth beyond the change's recorded claims refuses the commit in the derivation's own words: a raise still takes its recorded, deliberate act before the commit, never a silent banking by the hook. With no flag, the install: the hook (a generated shim naming the installing interpreter, stamped with its version) is written into this clone's hooks directory — hooks are the clone's own, never committed — and refreshed on every run; an existing hook this tool did not write is never overwritten, and refuses the install in plain words. --check reads the installed hook against a fresh generation (current, missing, drifted or foreign) and writes nothing; --uninstall removes the hook this tool wrote and leaves any other exactly as it stands.",
+            help="Generated files, regenerated at commit time (issue #1213): a pre-commit hook regenerates the generated surfaces a commit touches and stages what they change into the commit being made, so the surfaces ride the commit that causes them and no bot authors them after the fact. The surfaces are the merge driver's own declarations (the registry surfaces, the roadmap render, the code-map sync, the size baselines, the CI workflows, a carried showcase site; the benchmark summaries stand outside the set, under their own retirement grade), a surface's inputs are its declared sources and its own outputs, and each triggered surface renders twice through the same dispatch the merge resolver and the verify read run and must settle. The hook's act refuses a commit — in plain words, naming the paths — whose triggered surfaces' inputs or outputs carry changes standing outside the commit (the renders read the working tree; the baselines derivation measures all of it), and a baselines derivation that measures growth beyond the change's recorded claims refuses the commit in the derivation's own words: a raise still takes its recorded, deliberate act before the commit, never a silent banking by the hook. With no flag, the install: the hook (a generated shim naming the installing interpreter, stamped with its version) is written into this clone's hooks directory — hooks are the clone's own, never committed — and refreshed on every run; an existing hook this tool did not write is never overwritten, and refuses the install in plain words. --check reads the installed hook against a fresh generation (current, missing, drifted or foreign) and writes nothing; --uninstall removes the hook this tool wrote and leaves any other exactly as it stands.",
             handler="gameright.core.commitrender:hooks",
             args=(
                 Arg(
@@ -145,6 +140,20 @@ def register(registry: Registry) -> None:
                     "uninstall",
                     kind="flag",
                     help="Remove the pre-commit hook this tool wrote from this clone's hooks directory; a hook it did not write is left exactly as it stands.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="verify",
+            group="setup",
+            help="Generated files, verified against their sources — the verify-only read (issue #1307): every surface the merge driver declares (the registry surfaces, the roadmap render, the code-map sync, the size baselines, the CI workflows, a carried showcase site; the benchmark summaries stand outside the set, under their own retirement grade) is rendered twice in a scratch worktree of the committed tree (HEAD) — one worktree per surface, so each surface is judged against the judged tree alone — through the same dispatch the commit-time hook and the merge resolver run, the two passes standing on one board snapshot, and the committed files are compared against the settled render. The judged tree is never written and each scratch worktree is removed in the act. Each surface is judged in its own adjudicated form: a tree-input surface standing behind its render FAILs the read, naming the surface and its stale paths; a render that does not settle FAILs as a render defect; a render that refuses (the baselines derivation's beyond-claim refusal among them) FAILs with the refusal's own words; the roadmap, whose render takes the live board — an input outside the tree — is named as a regeneration note when it stands behind the board read, never a failure, and a roadmap render that cannot complete leaves it named unverified (the roadmap check's standing discipline). In a coupled tree a surface whose render an unconsumed toolset registers is named not verified, never failed (issue #826). This is the read the generated CI's generated-surfaces job runs: CI checks that committed generated files match their sources and authors nothing — no bot-authored commits, no bot-authored PRs.",
+            handler="gameright.core.commitrender:verify",
+            args=(
+                Arg(
+                    "root",
+                    help="Repo tree to verify (default: the project tree the working directory is in).",
                 ),
             ),
         )

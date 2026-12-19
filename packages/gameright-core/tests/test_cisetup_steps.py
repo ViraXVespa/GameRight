@@ -13,9 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from gameright.core.cisetup import (
-    AUTORENDER_WORKFLOW_REL,
     WORKFLOW_REL,
-    render_autorender_workflow,
     render_workflow,
 )
 from test_cisetup import ALL_SURFACES
@@ -99,7 +97,7 @@ WORK_STEP_CLASSES = {
     "godotengine/godot/releases": 60,  # the affected-tests job's Godot provisioning (issue #907): the pinned release fetch, checksum-verified
     "apt-get install": 120,  # the affected-tests job's declared-deps provisioning (issue #907): apt update plus the derived package set
     "gameright prove affected-tests --root": 600,  # selects from the diff, then runs the selected tests themselves
-    "gameright.core.cisetup autorender": 60,  # renders, then a git commit/push
+    "gameright setup verify": 600,  # the generated-surfaces job's read (issue #1307): renders every declared surface twice in scratch worktrees
     "prove-tree-venv": 600,  # the prove job's registry-divergence fallback (issue #502): a venv build, a full tree install, then the umbrella again
 }
 
@@ -122,7 +120,6 @@ class StepOrderingTests(unittest.TestCase):
     def workflows(self) -> dict[str, str]:
         return {
             WORKFLOW_REL: render_workflow(ALL_SURFACES, "9.9.9"),
-            AUTORENDER_WORKFLOW_REL: render_autorender_workflow("9.9.9"),
         }
 
     def test_setup_prefix_is_the_chain_in_order(self):
@@ -187,7 +184,6 @@ class CacheStepTests(unittest.TestCase):
     def workflows(self, version: str) -> dict[str, str]:
         return {
             WORKFLOW_REL: render_workflow(ALL_SURFACES, version),
-            AUTORENDER_WORKFLOW_REL: render_autorender_workflow(version),
         }
 
     def cache_steps(self, text: str) -> list[str]:

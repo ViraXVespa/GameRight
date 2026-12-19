@@ -20,7 +20,6 @@ from gameright.core.cisetup import (
     detect_surfaces,
     read_baseline_bases,
     read_change_bases,
-    render_autorender_workflow,
     renderable_surfaces,
 )
 from gameright.core.ciworkflow import render_workflow
@@ -227,14 +226,20 @@ class BaselinesSurfaceTests(unittest.TestCase):
 
     def test_no_job_comment_stands_in_the_workflow(self):
         text = render_workflow(["baselines", "prove"], "9.9.9")
-        self.assertIn("# No baselines job, deliberately (issue #873)", text)
+        self.assertIn("# No baselines job of its own (issue #873)", text)
         self.assertNotIn("  baselines:", text)
 
     def test_the_surface_is_renderable(self):
         self.assertEqual(renderable_surfaces(["baselines"]), ["baselines"])
 
-    def test_the_autorender_header_names_the_derivation(self):
-        self.assertIn("prove size baselines", render_autorender_workflow("9.9.9"))
+    def test_the_verify_job_stands_for_a_renderable_tree(self):
+        # Issue #1307: a tree carrying the baselines surface
+        # (renderable) earns the generated-surfaces job in
+        # its checks workflow — the verify-only read that
+        # judges the baselines' committed copies.
+        text = render_workflow(["baselines", "prove"], "9.9.9", verify=True)
+        self.assertIn("  generated:", text)
+        self.assertIn("gameright setup verify --root .", text)
 
     def test_a_baselines_only_tree_reports_the_note(self):
         with make_tree({"design/file-cap-baseline.json": "[]\n"}) as root:
@@ -252,7 +257,7 @@ class BaselinesSurfaceTests(unittest.TestCase):
             workflow = (Path(root) / ".github/workflows/gameright.yml").read_text()
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertIn("baselines", found.fields["surfaces"])
-        self.assertIn("# No baselines job, deliberately (issue #873)", workflow)
+        self.assertIn("# No baselines job of its own (issue #873)", workflow)
         self.assertTrue(
             any("baselines: the tree carries" in line for line in found.lines),
             found.lines,

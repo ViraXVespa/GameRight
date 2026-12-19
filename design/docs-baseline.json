@@ -163,7 +163,7 @@
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 44934,
+    "bytes": 44869,
     "raises": [
       {
         "from": null,
@@ -313,7 +313,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 36270,
+    "bytes": 37371,
     "raises": [
       {
         "from": 15484,
@@ -458,6 +458,12 @@
         "to": 36334,
         "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
+      },
+      {
+        "from": 36270,
+        "to": 37371,
+        "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
+        "issue": "#1307"
       }
     ]
   },
@@ -827,7 +833,7 @@
   },
  {
     "path": "docs/setup.md",
-    "bytes": 37204,
+    "bytes": 36086,
     "raises": [
       {
         "from": null,
@@ -1601,7 +1607,7 @@
   },
  {
     "component": "doors",
-    "bytes": 71762,
+    "bytes": 71697,
     "raises": [
       {
         "from": null,
@@ -1637,7 +1643,7 @@
   },
  {
     "component": "guides",
-    "bytes": 746306,
+    "bytes": 746335,
     "raises": [
       {
         "from": null,
@@ -2040,12 +2046,18 @@
         "to": 746636,
         "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
+      },
+      {
+        "from": 746306,
+        "to": 746335,
+        "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
+        "issue": "#1307"
       }
     ]
   },
  {
     "component": "manuals",
-    "bytes": 110293,
+    "bytes": 110339,
     "raises": [
       {
         "from": null,
@@ -2070,6 +2082,12 @@
         "to": 110293,
         "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
         "issue": "#1232"
+      },
+      {
+        "from": 110293,
+        "to": 110339,
+        "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
+        "issue": "#1307"
       }
     ]
   }
