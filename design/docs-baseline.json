@@ -1,7 +1,7 @@
 [
  {
     "path": "CHANGELOG.md",
-    "bytes": 867906,
+    "bytes": 868778,
     "raises": [
       {
         "from": 454098,
@@ -49,6 +49,12 @@
         "from": 846406,
         "to": 867906,
         "reason": "the 0.3.6 release assembles its section into CHANGELOG.md \u2014 the changelog grows by its own releases, and this cut's 21 entries are that growth",
+        "issue": "#1255"
+      },
+      {
+        "from": 867906,
+        "to": 868778,
+        "reason": "the 0.3.6 section takes up the trigger-routing entry (issue #1246) that landed on main after the assembly \u2014 the release leaves no entries pending, so its text joins the section and the changelog grows by it",
         "issue": "#1255"
       }
     ]
