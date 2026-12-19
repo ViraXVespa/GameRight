@@ -51,6 +51,19 @@ journal too (``viewer_samples``): the endpoint notes its
 read count there, so the view's series is the journal's own
 data, not the publisher's memory.
 
+The bounded initial record (GR #1354) stands here too:
+``signal_bounded`` derives the first paint's slice from
+the whole record (statefold.bounded_record's SQL form),
+and ``signal_initial_cache`` holds it as a maintained
+row — refreshed by the publisher's pump on the append
+cadence through ``signal_refresh_initial`` — so the
+initial read is that row alone, inside the Author's
+half-second at any journal scale. The counts the record
+carries keep the desk workers and the job holders as
+distinct sets (GR #1365): a standing that comes only
+from queue jobs is a job holder's, and the header's
+worker count is the desk-worker open set alone.
+
 Postgres 15 is the floor (the deployment's server;
 regexp_instr-era functions are avoided, but the schema
 leans on jsonb and recursive CTEs throughout).
