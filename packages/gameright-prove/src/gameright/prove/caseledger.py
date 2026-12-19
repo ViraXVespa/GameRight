@@ -99,7 +99,14 @@ class LedgerRow:
     Both default to their pre-S4 readings for rows written
     before the keys existed. ``mark`` is the run
     discipline's mark (issue #747: flaky or red-on-main),
-    defaulting the same way for rows written before it."""
+    defaulting the same way for rows written before it.
+    ``address`` is the door.job address(es) the verdict
+    carried, comma-joined as the run's face renders them
+    (issue #1227) — the tree's row→door join over the areas
+    the case covers, at the cases job where a joined door
+    carries one — defaulting the same way for rows written
+    before the key existed, and empty where the join
+    governs no area the case covers."""
 
     case: str
     verdict: str
@@ -113,6 +120,7 @@ class LedgerRow:
     classes: str = ""
     origin: str = "declared"
     mark: str = ""
+    address: str = ""
 
 
 def now_stamp() -> str:
@@ -244,6 +252,7 @@ def append_rows(root: Path, rows: list[LedgerRow]) -> str:
                 record["classes"] = row.classes
                 record["origin"] = row.origin
                 record["mark"] = row.mark
+                record["address"] = row.address
                 handle.write(json.dumps(record, sort_keys=True) + "\n")
     except OSError as exc:
         return (
@@ -305,12 +314,14 @@ def read_ledger(root: Path) -> tuple[list[LedgerRow] | None, str]:
         classes = record.get("classes", "")
         origin = record.get("origin", "declared")
         mark = record.get("mark", "")
+        address = record.get("address", "")
         if (
             not isinstance(classes, str)
             or not isinstance(origin, str)
             or origin not in CASE_ORIGINS
             or not isinstance(mark, str)
             or (mark and mark not in CASE_MARKS)
+            or not isinstance(address, str)
             or any(
                 part.strip() not in FAILURE_CLASSES
                 for part in classes.split(",")
@@ -319,14 +330,16 @@ def read_ledger(root: Path) -> tuple[list[LedgerRow] | None, str]:
         ):
             return None, (
                 f"{PROVE_LEDGER_FILE} line {number} carries "
-                f"a classes, origin or mark the reader cannot "
-                f"use (classes names failure classes from "
-                f"{', '.join(FAILURE_CLASSES)}, or none; "
-                f"origin is one of {', '.join(CASE_ORIGINS)}; "
-                f"mark is one of {', '.join(CASE_MARKS)}, or "
-                "none) — the ledger is machine-written; repair "
-                "or remove the line before its verdicts can "
-                "be read"
+                f"a classes, origin, mark or address the "
+                f"reader cannot use (classes names failure "
+                f"classes from {', '.join(FAILURE_CLASSES)}, "
+                f"or none; origin is one of "
+                f"{', '.join(CASE_ORIGINS)}; mark is one of "
+                f"{', '.join(CASE_MARKS)}, or none; address "
+                "is a comma-joined door or door.job list, or "
+                "none) — the ledger is machine-written; "
+                "repair or remove the line before its "
+                "verdicts can be read"
             )
         rows.append(
             LedgerRow(
@@ -334,6 +347,7 @@ def read_ledger(root: Path) -> tuple[list[LedgerRow] | None, str]:
                 classes=classes,
                 origin=origin,
                 mark=mark,
+                address=address,
             )
         )
     return rows, ""

@@ -74,7 +74,7 @@ from .caseledger import (
     now_stamp,
 )
 from .cases import Case
-from .doorjoin import case_doors, routes_join
+from .doorjoin import case_addresses, routes_jobs_by_door, routes_join
 from .ruleset import prove_ruleset
 from .selftests import _negative_timeout
 
@@ -261,6 +261,12 @@ def execute_cases(
         reason = case.skip or "disabled (enabled: false)"
         outcomes.append(CaseOutcome(case, "SKIPPED", reason, fingerprint))
     stamp = now_stamp()
+    # The rows carry the verdict's address (issue #1227):
+    # the join read once here, the same read the run's face
+    # stamps from, so the record and the lines name the
+    # work identically.
+    join = routes_join(root)
+    jobs = routes_jobs_by_door(root)
     rows = [
         LedgerRow(
             case=outcome.case.id,
@@ -279,6 +285,7 @@ def execute_cases(
             ),
             origin=outcome.case.origin,
             mark=outcome.mark,
+            address=", ".join(case_addresses(outcome.case, join, jobs)),
         )
         for outcome in outcomes
     ]
@@ -286,18 +293,19 @@ def execute_cases(
 
 
 def outcome_lines(
-    outcome: CaseOutcome, doors: tuple[str, ...] = ()
+    outcome: CaseOutcome, addresses: tuple[str, ...] = ()
 ) -> list[str]:
     """One outcome's lines on a run's face: the verdict,
     its failure classes where the case declares them and
     the run discipline's mark where it made one (issue
     #747: flaky beside the rerun's pass, red-on-main
-    beside the carried failure), the owning door(s) the
-    tree's routes join names for the areas the case covers
-    (issue #1008 — the caller reads the join, via doorjoin;
-    an ungoverned case carries none), the
-    judge's evidence line, and — for a failure or an
-    unrunnable — the run's bounded output tail."""
+    beside the carried failure), the owning address(es)
+    the tree's routes join names for the areas the case
+    covers (issue #1008's door, at the cases job where the
+    door carries one since issue #1227 — the caller reads
+    the join, via doorjoin; an ungoverned case carries
+    none), the judge's evidence line, and — for a failure
+    or an unrunnable — the run's bounded output tail."""
     case = outcome.case
     line = f"case {case.id}: {outcome.verdict}"
     marks: list[str] = []
@@ -307,7 +315,7 @@ def outcome_lines(
         marks.append("flaky — passed on the identical rerun")
     elif outcome.mark == "red-on-main":
         marks.append("red on main — carried, not taxed")
-    marks += [f"door: {door}" for door in doors]
+    marks += [f"door: {address}" for address in addresses]
     if marks:
         line += f" ({', '.join(marks)})"
     if outcome.detail:
@@ -397,7 +405,10 @@ def run_one_case(
         )
     outcome = outcomes[0]
     lines = outcome_lines(
-        outcome, doors=case_doors(case, routes_join(root))
+        outcome,
+        addresses=case_addresses(
+            case, routes_join(root), routes_jobs_by_door(root)
+        ),
     )
     if problem:
         lines.append(

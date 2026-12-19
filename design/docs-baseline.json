@@ -563,7 +563,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 61820,
+    "bytes": 63285,
     "raises": [
       {
         "from": 22672,
@@ -726,6 +726,12 @@
         "to": 61820,
         "reason": "docs/prove.md's change-base passage rewritten to state the scoped claim judgement this change builds",
         "issue": "#1243"
+      },
+      {
+        "from": 61820,
+        "to": 63285,
+        "reason": "Issue #1227 (plan step 7): the prove manual's verdict passage now states the whole door.job address and the selection by address",
+        "issue": "#1227"
       }
     ]
   },
@@ -941,7 +947,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 46340,
+    "bytes": 42292,
     "raises": [
       {
         "from": null,
@@ -1038,18 +1044,6 @@
         "to": 42292,
         "reason": "docs/signal.md",
         "issue": "#1246"
-      },
-      {
-        "from": 42292,
-        "to": 44944,
-        "reason": "docs/signal.md states the state form: the host fold, the /state forms, the patch life and the parity gate (GR #1260)",
-        "issue": "#1260"
-      },
-      {
-        "from": 44944,
-        "to": 46340,
-        "reason": "docs/signal.md states the SQL-view form of the state feed: the view at the journal, the parity fixture, canonical worker identity (GR #1260)",
-        "issue": "#1260"
       }
     ]
   },
@@ -1577,7 +1571,7 @@
   },
  {
     "component": "guides",
-    "bytes": 739047,
+    "bytes": 736464,
     "raises": [
       {
         "from": null,
@@ -1953,15 +1947,9 @@
       },
       {
         "from": 734999,
-        "to": 737651,
-        "reason": "docs/signal.md states the state form: the host fold, the /state forms, the patch life and the parity gate (GR #1260)",
-        "issue": "#1260"
-      },
-      {
-        "from": 737651,
-        "to": 739047,
-        "reason": "docs/signal.md states the SQL-view form of the state feed: the view at the journal, the parity fixture, canonical worker identity (GR #1260)",
-        "issue": "#1260"
+        "to": 736464,
+        "reason": "Issue #1227 (plan step 7): the prove manual's verdict passage now states the whole door.job address and the selection by address",
+        "issue": "#1227"
       }
     ]
   },
