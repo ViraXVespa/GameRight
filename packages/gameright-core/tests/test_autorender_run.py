@@ -217,6 +217,38 @@ class AutoRenderRunTests(unittest.TestCase):
         self.assertEqual(tree.remote_count(), count)
         self.assertIn("ROADMAP.md", cisetup._changed_paths(tree.work))
 
+    def test_the_two_passes_share_one_board_snapshot(self):
+        # #1257: the roadmap render derives from the live
+        # board, so the run's two passes must stand on ONE
+        # board — the first pass captures the board it read
+        # (--board-records-out) and the second renders
+        # against that snapshot (--board-records). Two live
+        # reads minutes apart made the second pass move
+        # surfaces the first had settled whenever an issue
+        # changed state mid-run: the run failed
+        # render-not-idempotent on the board's movement.
+        tree = self.roadmap_tree()
+        seen = []
+        real_main = cli.main
+
+        def recording_main(argv, **kwargs):
+            code = real_main(argv, **kwargs)
+            if list(argv[:3]) == ["doc", "roadmap", "render"]:
+                seen.append(list(argv))
+            return code
+
+        with mock.patch.object(cli, "main", recording_main):
+            found = auto_render_run(tree.work, branch="main")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(len(seen), 2, seen)
+        first, second = seen
+        self.assertIn("--board-records-out", first)
+        self.assertNotIn("--board-records", first)
+        self.assertIn("--board-records", second)
+        out_path = first[first.index("--board-records-out") + 1]
+        in_path = second[second.index("--board-records") + 1]
+        self.assertEqual(out_path, in_path)
+
     def test_a_workflow_carrying_render_holds_the_workflow_files(self):
         # Issue #1185: a render whose output includes a
         # workflow file lands everything else — the workflow
