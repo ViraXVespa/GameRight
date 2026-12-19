@@ -103,62 +103,83 @@ advances: Gather slowest and shallowest, Prove quickest
 and deepest), thinning to the one standing motion under a
 deep fit, in the fit's own order.
 
-A worker's **door** — the dispatch batch its work belongs
-to, the deconfliction line it was dispatched along — rides
-its lifecycle emissions as the `door` field (#1157), in the
-`phase` field's form. For a long while the journal carried
-no door at all (#1080): no event field, no reference, and
-no brief line stated the batch a worker was
-dispatched in, and the one dispatch fact the record did
-carry — the issue — groups nothing (across the live
-journal at that read, exactly one issue had ever carried
-more than one worker, and it carried them in sequence,
-never standing together), so the board drew no door/job
+A worker's **door** — a door of the carried map
+(`design/routes.yaml`), the door the work's address
+resolves to, the deconfliction line it was dispatched
+along — rides its lifecycle emissions as the `door`
+field (#1157, re-derived by #1229), in the `phase`
+field's form. For a long while the journal carried no
+door at all (#1080): no event field, no reference, and
+no brief line stated the door a worker was dispatched
+under, and the one dispatch fact the record did carry —
+the issue — groups nothing (across the live journal at
+that read, exactly one issue had ever carried more than
+one worker, and it carried them in sequence, never
+standing together), so the board drew no door/job
 groupings rather than inventing them. The supply that
-cured it is the dispatcher's own statement: a door name is
-the batch's own name as the dispatching desk states it, in
-plain words — at most 120 characters, a single line, no
-control or format characters — and a name outside that
-grammar is refused in plain words at every entry. The
-dispatch/finish wrapper takes it on both acts
-(`gameright signal emit started --door ...`): the desk
-names the batch it is dispatching, the way it names the
-issue. The script reader derives it at the spawn join
-where the worker's brief states one — a `Door:` line
-in the brief's opening block, the block that carries its
-task line — under the same safety screen as the label and
-issue-reference derivations: a brief stating no door
-yields no field, and nothing infers one. The field is
-optional and additive — an emission without one is
-complete as it stands, and a door-less event canonicalizes
-exactly as before. One standing is named plainly. The
-live deployment's carry rides its package upgrade in the
-release flow (#1139), the gate the phase field's carry
-rides: the desks' emit form writes the door into the
-emissions record now, and the deployment's readers pass it
-into the journal once the envelope they run holds the
-field.
+first cured it (#1157) carried a substitute: the dispatch
+batch's own name, stated by the dispatching desk in plain
+words and bound to nothing in the map, so the groupings
+banded workers under names no system declared. The
+re-derivation binds the field to the map, in the form
+the system's other addresses take: the dispatcher states
+the door — its name, or the `door.job` address the work
+was dispatched under — and the dispatch/finish wrapper
+(`gameright signal emit started --door ...`), standing
+in the work's tree, resolves the statement against that
+tree's carried map before it rides the record. A
+statement that resolves rides as the door alone, in the
+map's own spelling — an address's job half is checked
+against the jobs the door declares, never asserted past
+them. A statement a standing map does not declare — a
+door it does not carry, a job the door does not hold, a
+map that cannot be read — is refused in plain words at
+the entry and nothing is written, as a phase outside the
+loop's four steps is refused. Where no map stands over
+the wrapper, the statement cannot resolve: the emission
+lands carrying no door, and the act's own lines state
+that the door was not carried and why. The name's form
+stands under the envelope's grammar at every entry — at
+most 120 characters, a single line, no control or format
+characters — and the envelope guards that form only: it
+holds no map, resolves nothing, and carries the resolved
+door verbatim. The script reader derives the field at
+the spawn join where the worker's brief states one — a
+`Door:` line in the brief's opening block, the block
+that carries its task line, stating the door in the same
+resolved form — under the same safety screen as the
+label and issue-reference derivations: a brief stating
+no door yields no field, and nothing infers one. The
+field is optional and additive — an emission without
+one is complete as it stands, and a door-less event
+canonicalizes exactly as before. One standing is named
+plainly. The live deployment's carry rides its package
+upgrade in the release flow (#1139), the gate the phase
+field's carry rides: the desks' emit form writes the
+door into the emissions record now, and the deployment's
+readers pass it into the journal once the envelope they
+run holds the field.
 
 The board draws the groupings the supply names (#1162,
 the step #1080's landing record denominated): a desk's
 workers stand banded by their standing door in the desk's
 own column — a labelled sub-band per door standing in
 that desk, its workers under their line, the door's name
-in plain words as the dispatching desk stated it. A
-worker's standing door is the door stated on its open
-lifecycle, in the phase field's own form — the newest
-statement standing, a door on a closed lifecycle history,
-and a settling worker ungrouped for its one settle render,
-a placement, not a claim. Where a worker stands in more
-than one batch at once, the band it stands under is the
-batch its newest open lifecycle names — the same
+in plain words as the map declares it. A worker's
+standing door is the door stated on its open lifecycle,
+in the phase field's own form — the newest statement
+standing, a door on a closed lifecycle history, and a
+settling worker ungrouped for its one settle render, a
+placement, not a claim. Where a worker stands under
+more than one door at once, the band it stands under is
+the door its newest open lifecycle names — the same
 newest-statement rule the phase read uses. There is no
-derived door: the board groups by the dispatcher's
-statement or not at all, and a worker carrying no door
-stands ungrouped in its desk's column, each under its own
-number tag — for every worker dispatched before its desk
-named a batch, the absence is the record's, stated, not
-papered over.
+derived door: the board groups by the resolved door the
+supply carries or not at all, and a worker carrying no
+door stands ungrouped in its desk's column, each under
+its own number tag — for every worker dispatched before
+the supply resolved one, the absence is the record's,
+stated, not papered over.
 
 The composition is denominated: door is the dispatch
 structure, phase is the work's step, so the grouping is
@@ -180,12 +201,13 @@ order, with the desk face lines at 0.62, the prose-like
 extras; the banding itself is a place, not text, and
 stands at every scale, as do the names, the number tags,
 and the PR/CI discs the floor protects. A grouped
-worker's flyout names its door in plain words. Until the
-deployment's carry lands in the release flow, the live
-journal carries no doors and the live columns stand
-ungrouped, as they did before the supply: the groupings
-stand proven on specimens, and draw live when the journal
-carries doors.
+worker's flyout names its door in plain words. The doors
+standing in the live journal under the first supply's
+form are the record's history — batch names, carried as
+they were stated; the resolved form rides the release
+flow from #1229's build, and the groupings draw under
+the map's doors as the resolved supply reaches the
+journal.
 
 Within a column, each group of workers — one band of the
 composition above, an empty slot standing in its band as
@@ -611,6 +633,84 @@ by reading the journal back. The poll itself is an agent
 act on a schedule, because the record's inspection
 surface is agent-mediated — no script-shaped read route
 stands, and the denomination claims none.
+
+The board is served its **standing state**, not the whole
+journal (#1260, from the Author's question of 2026-12-18:
+"Why do you need all of the events?" — and her diagnosis:
+the monitor widgets were set for forever instead of the
+past ten minutes or so, until expanded). Everything the
+page renders is current state — the latest standing record
+per subject — or a bounded aggregate: the movement
+figures' hour and day, the monitors' series. So the fold
+runs on the journal's host (`gameright.signal.statefold`:
+the page's own fold, ported — the same lifecycle matching,
+GPU aliasing, desk naming and open set), and `GET /state`
+serves its output as one compact record: the standing
+items, the open set of workers with their standing
+records, the desks, the GPU tenant and staged jobs, the
+triggers' latest records, the figures' counts, and the
+monitors' default series. The page's first answer is that
+record — sized by the subjects standing in the window,
+not by the window's events — and the scene paints
+complete from it; no backfill stands behind the paint.
+The monitors' default window is the **last 10 minutes**:
+41 computed points at 15-second spacing. Expansion
+reaches the standing 24-hour window on demand as 97
+computed points at 15-minute spacing (`?series=long`),
+and the scrub's exact read is a point query (`?at=T`):
+points and counts, never events. Staying current costs a
+**patch** (`?from_seq=N`, with the standing long-poll
+wait): the subjects whose standing record changed since
+the reader's cursor, the removals, the fresh aggregates,
+and the transient movements themselves — the only events
+the state life ever carries, riding in for the travellers
+and the settle render. A cursor the host cannot honor —
+ahead of the head, or older than the window's first
+standing sequence — is answered with a fresh full record
+under `reset`, never a wrong patch. The Users series
+reads the endpoint's own read samples: every public read
+notes its viewer count with its moment, and a series
+point carries the last sample at or before it; the long
+answer names the first retained sample's moment
+(`users_from`), so a span the samples do not reach reads
+as what it is. A parity fixture stands in the suites
+holding the host fold and the page's event fold to the
+same output on the same corpus, view by view, so a
+divergence between them fails loudly instead of
+drifting.
+
+On the Postgres backend — the deployment's — the state
+is computed **at the journal, as an SQL view** (the
+Author, 2026-12-18: "You should have an SQL view that
+gets everything it needs as the first call."). The
+`signal_state` view and its functions
+(`gameright.signal.stateview`, versioned with the package
+and applied when a Postgres journal opens) return the
+standing state whole in one statement — the record and
+the head it stands at together — and the endpoint serves
+the view's rows as its first call, so on refresh the
+page stands complete from that call and nothing arrives
+in phases behind it. The patch's other side is the same
+journal's subjects function at the reader's cursor; the
+expansion and the scrub are its series and point
+functions; the viewer samples stand in the journal's own
+table, noted by the endpoint on each read. The fold
+remains the parity fixture's judge and the serving form
+on the local backends (SQLite / JSONL), where no SQL
+view stands: a second fixture holds the view's record
+and the fold's record to the same output on the same
+corpus, field by field. Worker identity in the view is
+**canonical** (#1282): a seat's records join on the
+shortest prefix-related id standing in the window — the
+short form its desk's emissions carry and the full UUID
+the reader observes are one worker — so a finished
+landing on either form dissolves the seat.
+
+The legacy whole-feed life remains as the
+page's read of an endpoint that does not yet serve the
+state form, in Batch A's staged/delta form (#1223); the
+state life takes effect on the live page when the
+deployment next upgrades onto a release carrying it.
 
 ## The pieces
 

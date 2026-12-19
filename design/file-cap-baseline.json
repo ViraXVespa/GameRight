@@ -6,7 +6,7 @@
       {
         "from": null,
         "to": 10797,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -18,7 +18,7 @@
       {
         "from": null,
         "to": 104792,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -30,7 +30,7 @@
       {
         "from": null,
         "to": 11387,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -42,7 +42,7 @@
       {
         "from": null,
         "to": 20464,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -54,7 +54,7 @@
       {
         "from": null,
         "to": 19483,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -66,7 +66,7 @@
       {
         "from": null,
         "to": 15307,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -78,7 +78,7 @@
       {
         "from": null,
         "to": 18514,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -90,7 +90,7 @@
       {
         "from": null,
         "to": 148113,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -102,7 +102,7 @@
       {
         "from": null,
         "to": 14713,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -114,7 +114,7 @@
       {
         "from": null,
         "to": 66332,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -126,7 +126,7 @@
       {
         "from": null,
         "to": 10946,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -138,7 +138,7 @@
       {
         "from": null,
         "to": 37645,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -150,7 +150,7 @@
       {
         "from": null,
         "to": 10299,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -162,7 +162,7 @@
       {
         "from": null,
         "to": 133692,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -174,7 +174,7 @@
       {
         "from": null,
         "to": 26534,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -186,7 +186,7 @@
       {
         "from": null,
         "to": 50959,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -198,7 +198,7 @@
       {
         "from": null,
         "to": 43951,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -210,7 +210,7 @@
       {
         "from": null,
         "to": 33441,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -222,7 +222,7 @@
       {
         "from": null,
         "to": 41781,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -234,7 +234,7 @@
       {
         "from": null,
         "to": 44022,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -246,7 +246,7 @@
       {
         "from": null,
         "to": 18698,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -258,7 +258,7 @@
       {
         "from": null,
         "to": 71536,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -270,7 +270,7 @@
       {
         "from": null,
         "to": 25793,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -282,7 +282,7 @@
       {
         "from": null,
         "to": 10947,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -293,14 +293,8 @@
     "raises": [
       {
         "from": null,
-        "to": 42083,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
-        "issue": "#1213"
-      },
-      {
-        "from": 42083,
         "to": 42252,
-        "reason": "the classification entries for setup hooks in mcp and readonly (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -312,7 +306,7 @@
       {
         "from": null,
         "to": 12932,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -324,7 +318,7 @@
       {
         "from": null,
         "to": 31866,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -336,7 +330,7 @@
       {
         "from": null,
         "to": 11029,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -348,7 +342,7 @@
       {
         "from": null,
         "to": 14686,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -359,14 +353,8 @@
     "raises": [
       {
         "from": null,
-        "to": 20697,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
-        "issue": "#1213"
-      },
-      {
-        "from": 20697,
         "to": 20790,
-        "reason": "the classification entries for setup hooks in mcp and readonly (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -378,7 +366,7 @@
       {
         "from": null,
         "to": 20196,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -390,7 +378,7 @@
       {
         "from": null,
         "to": 17297,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -402,7 +390,7 @@
       {
         "from": null,
         "to": 44219,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -414,7 +402,7 @@
       {
         "from": null,
         "to": 12622,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -426,7 +414,7 @@
       {
         "from": null,
         "to": 15876,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -438,7 +426,7 @@
       {
         "from": null,
         "to": 14310,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -450,7 +438,7 @@
       {
         "from": null,
         "to": 15090,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -462,7 +450,7 @@
       {
         "from": null,
         "to": 31277,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -474,7 +462,7 @@
       {
         "from": null,
         "to": 13657,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -486,7 +474,7 @@
       {
         "from": null,
         "to": 21671,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -498,7 +486,7 @@
       {
         "from": null,
         "to": 20511,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -510,7 +498,7 @@
       {
         "from": null,
         "to": 162587,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -522,7 +510,7 @@
       {
         "from": null,
         "to": 23910,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -534,7 +522,7 @@
       {
         "from": null,
         "to": 23116,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -546,7 +534,7 @@
       {
         "from": null,
         "to": 10287,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -558,7 +546,7 @@
       {
         "from": null,
         "to": 44233,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -570,7 +558,7 @@
       {
         "from": null,
         "to": 34746,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -582,7 +570,7 @@
       {
         "from": null,
         "to": 56803,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -594,7 +582,7 @@
       {
         "from": null,
         "to": 37889,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -606,7 +594,7 @@
       {
         "from": null,
         "to": 27605,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -618,7 +606,7 @@
       {
         "from": null,
         "to": 18703,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -630,7 +618,7 @@
       {
         "from": null,
         "to": 20241,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -642,7 +630,7 @@
       {
         "from": null,
         "to": 20116,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -654,7 +642,7 @@
       {
         "from": null,
         "to": 33479,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -666,7 +654,7 @@
       {
         "from": null,
         "to": 53644,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -678,7 +666,7 @@
       {
         "from": null,
         "to": 45601,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -690,7 +678,7 @@
       {
         "from": null,
         "to": 37714,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -702,7 +690,7 @@
       {
         "from": null,
         "to": 29145,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -714,7 +702,7 @@
       {
         "from": null,
         "to": 154937,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -726,7 +714,7 @@
       {
         "from": null,
         "to": 13332,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -738,7 +726,7 @@
       {
         "from": null,
         "to": 30548,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -750,7 +738,7 @@
       {
         "from": null,
         "to": 16518,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -762,7 +750,7 @@
       {
         "from": null,
         "to": 25535,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -774,7 +762,7 @@
       {
         "from": null,
         "to": 23177,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -786,7 +774,7 @@
       {
         "from": null,
         "to": 25732,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -798,7 +786,7 @@
       {
         "from": null,
         "to": 31693,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -810,7 +798,7 @@
       {
         "from": null,
         "to": 13251,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -822,7 +810,7 @@
       {
         "from": null,
         "to": 24461,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -834,7 +822,7 @@
       {
         "from": null,
         "to": 26214,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -846,7 +834,7 @@
       {
         "from": null,
         "to": 10741,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -858,7 +846,7 @@
       {
         "from": null,
         "to": 11813,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -870,7 +858,7 @@
       {
         "from": null,
         "to": 10245,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -882,7 +870,7 @@
       {
         "from": null,
         "to": 75669,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -894,7 +882,7 @@
       {
         "from": null,
         "to": 21369,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -906,7 +894,7 @@
       {
         "from": null,
         "to": 26453,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -1584,7 +1572,7 @@
       {
         "from": null,
         "to": 37645,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -2028,7 +2016,7 @@
       {
         "from": 131043,
         "to": 133692,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -2628,7 +2616,7 @@
       {
         "from": 42083,
         "to": 42252,
-        "reason": "the classification entries for setup hooks in mcp and readonly (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -2724,7 +2712,7 @@
       {
         "from": 20697,
         "to": 20790,
-        "reason": "the classification entries for setup hooks in mcp and readonly (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -3238,6 +3226,18 @@
     "bytes": 37889
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/statusdoors.py",
+    "bytes": 24493,
+    "raises": [
+      {
+        "from": null,
+        "to": 24493,
+        "reason": "the status packet's door axis (issue #1228) on the merged tree: the new statusdoors module, the packet's integration growth composed over the ahead reader's, and the axis's packet-level tests",
+        "issue": "#1228"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/statusfigures.py",
     "bytes": 27605,
     "raises": [
@@ -3413,7 +3413,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 154937,
+    "bytes": 156642,
     "raises": [
       {
         "from": 98532,
@@ -3576,6 +3576,12 @@
         "to": 154937,
         "reason": "the roadmap summary reader learns the schema's ahead field: the reader, its derivation mirror and the parity pin grow in place (GR #1276)",
         "issue": "#1276"
+      },
+      {
+        "from": 154937,
+        "to": 156642,
+        "reason": "the status packet's door axis (issue #1228) on the merged tree: the new statusdoors module, the packet's integration growth composed over the ahead reader's, and the axis's packet-level tests",
+        "issue": "#1228"
       }
     ]
   },
@@ -4509,14 +4515,8 @@
     "raises": [
       {
         "from": null,
-        "to": 14444,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
-        "issue": "#1213"
-      },
-      {
-        "from": 14444,
         "to": 14824,
-        "reason": "the landing cure's core-only fixture and command-surface pins in the commitrender tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -4804,7 +4804,7 @@
       {
         "from": 14577,
         "to": 14607,
-        "reason": "the landing cure's core-only fixture and command-surface pins in the commitrender tests (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -5158,7 +5158,7 @@
       {
         "from": 19144,
         "to": 19186,
-        "reason": "the classification entries for setup hooks in mcp and readonly (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -5659,7 +5659,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 84364,
+    "bytes": 94074,
     "raises": [
       {
         "from": 55822,
@@ -5732,6 +5732,12 @@
         "to": 84364,
         "reason": "the roadmap summary reader learns the schema's ahead field: the reader, its derivation mirror and the parity pin grow in place (GR #1276)",
         "issue": "#1276"
+      },
+      {
+        "from": 84364,
+        "to": 94074,
+        "reason": "the status packet's door axis (issue #1228) on the merged tree: the new statusdoors module, the packet's integration growth composed over the ahead reader's, and the axis's packet-level tests",
+        "issue": "#1228"
       }
     ]
   },
@@ -8021,7 +8027,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 12724,
+    "bytes": 13074,
     "raises": [
       {
         "from": null,
@@ -8040,12 +8046,18 @@
         "to": 12724,
         "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
         "issue": "#1238"
+      },
+      {
+        "from": 12724,
+        "to": 13074,
+        "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
+        "issue": "#1229"
       }
     ]
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
-    "bytes": 16298,
+    "bytes": 16869,
     "raises": [
       {
         "from": null,
@@ -8058,6 +8070,12 @@
         "to": 16335,
         "reason": "the livestream-mode build: the direction event, its deriver, the publish route's direction fields, and their specimens",
         "issue": "#1082"
+      },
+      {
+        "from": 16298,
+        "to": 16869,
+        "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
+        "issue": "#1229"
       }
     ]
   },
@@ -8098,8 +8116,20 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
+    "bytes": 14776,
+    "raises": [
+      {
+        "from": null,
+        "to": 14776,
+        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
+        "issue": "#1260"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 27134,
+    "bytes": 43327,
     "raises": [
       {
         "from": null,
@@ -8148,6 +8178,18 @@
         "to": 27134,
         "reason": "Batch A: the feed's staged forms and the page's derivations (issues #1223, #1222)",
         "issue": "#1223"
+      },
+      {
+        "from": 27134,
+        "to": 36698,
+        "reason": "the state fold and its route join the signal package",
+        "issue": "#1260"
+      },
+      {
+        "from": 36698,
+        "to": 43327,
+        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
+        "issue": "#1260"
       }
     ]
   },
@@ -8249,7 +8291,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/sources.py",
-    "bytes": 10770,
+    "bytes": 10865,
     "raises": [
       {
         "from": null,
@@ -8268,6 +8310,12 @@
         "to": 10770,
         "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
         "issue": "#1181"
+      },
+      {
+        "from": 10770,
+        "to": 10865,
+        "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
+        "issue": "#1229"
       }
     ]
   },
@@ -8286,6 +8334,30 @@
         "to": 14995,
         "reason": "Issue #1045: the sustained-condition primitive \u2014 the new sustained.py module and its specimens, the staffing evaluation's delegation to it, and the signal component's growth by exactly this change",
         "issue": "#1045"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
+    "bytes": 41796,
+    "raises": [
+      {
+        "from": null,
+        "to": 41796,
+        "reason": "the state fold and its route join the signal package",
+        "issue": "#1260"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
+    "bytes": 69551,
+    "raises": [
+      {
+        "from": null,
+        "to": 69551,
+        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
+        "issue": "#1260"
       }
     ]
   },
@@ -8316,6 +8388,18 @@
         "to": 18300,
         "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
         "issue": "#1181"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/tests/test_emit_command.py",
+    "bytes": 12891,
+    "raises": [
+      {
+        "from": null,
+        "to": 12891,
+        "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
+        "issue": "#1229"
       }
     ]
   },
@@ -8464,8 +8548,26 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/tests/test_stateview.py",
+    "bytes": 14494,
+    "raises": [
+      {
+        "from": null,
+        "to": 14477,
+        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
+        "issue": "#1260"
+      },
+      {
+        "from": 14477,
+        "to": 14494,
+        "reason": "the claim-check cure's rewording grows the state-view suite by its lines (GR #1260)",
+        "issue": "#1260"
+      }
+    ]
+  },
+ {
     "component": "core",
-    "bytes": 7945587,
+    "bytes": 7991042,
     "raises": [
       {
         "from": null,
@@ -8823,20 +8925,14 @@
       },
       {
         "from": 4927773,
-        "to": 7944611,
-        "reason": "the commit-time generation hook and its tests (issue #1213)",
-        "issue": "#1213"
+        "to": 4973228,
+        "reason": "the status packet's door axis (issue #1228) on the merged tree: the new statusdoors module, the packet's integration growth composed over the ahead reader's, and the axis's packet-level tests",
+        "issue": "#1228"
       },
       {
-        "from": 7944611,
-        "to": 7945021,
-        "reason": "the landing cure's core-only fixture and command-surface pins in the commitrender tests (issue #1213)",
-        "issue": "#1213"
-      },
-      {
-        "from": 7945021,
-        "to": 7945587,
-        "reason": "the classification entries for setup hooks in mcp and readonly (issue #1213)",
+        "from": 4973228,
+        "to": 7991042,
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -9173,7 +9269,7 @@
   },
  {
     "component": "signal",
-    "bytes": 754923,
+    "bytes": 929750,
     "raises": [
       {
         "from": null,
@@ -9306,6 +9402,30 @@
         "to": 754923,
         "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
         "issue": "#1238"
+      },
+      {
+        "from": 754923,
+        "to": 820778,
+        "reason": "the state fold and its route join the signal package",
+        "issue": "#1260"
+      },
+      {
+        "from": 820778,
+        "to": 916248,
+        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
+        "issue": "#1260"
+      },
+      {
+        "from": 916248,
+        "to": 916265,
+        "reason": "the claim-check cure's rewording grows the state-view suite by its lines (GR #1260)",
+        "issue": "#1260"
+      },
+      {
+        "from": 916265,
+        "to": 929750,
+        "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
+        "issue": "#1229"
       }
     ]
   }

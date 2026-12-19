@@ -118,6 +118,17 @@ and asserting the rendered facts:
   stands implement, one that has only started stands
   gather, and one whose issue carries a standing PR
   stands prove — all derived, none stated, none
+- the state life (GR #1260): the same fixture journal
+  lived two ways — the page folding the events, and the
+  host's fold serving the standing state — renders
+  identically, view by view, and the two folds' own
+  outputs agree field by field (the parity gate); the
+  state life's first answer is one bare ask, the scene
+  complete from it with no backfill and no feed request;
+  the monitors default to the last ten minutes (41
+  points) and the expansion reaches the standing day
+  (97 points) in one on-demand answer; a patch moves
+  the standing scene and nothing else is ever asked;
   Understand (issue #1178);
 - a worker's tag is the bare #NNNN or stands empty: a
   labelled worker's tag is its number alone, and a
@@ -197,6 +208,28 @@ def door_shaped_feed() -> dict:
         _worker("GameRight", "w-chain-a", "GameRight#1055",
                 now - 1800, phase="prove", door="the rename chain"),
         _worker("GameRight", "w-loose", "GameRight#1162",
+                now - 1200, phase="gather"),
+    ]
+    events.sort(key=lambda e: e["occurred_at"])
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
+def resolved_door_feed() -> dict:
+    """The resolved-door specimen (#1229): one desk whose
+    workers carry the door the re-derived supply carries —
+    "signal", a door of GameRight's carried map, the value
+    the wrapper's resolution writes — and one worker
+    carrying no door at all, the record of a statement that
+    never resolved. The two resolved workers band under the
+    map's door; the door-less worker stands ungrouped after
+    them, under no label."""
+    now = int(time.time())
+    events = [
+        _worker("GameRight", "w-resolved-b", "GameRight#1229",
+                now - 3000, phase="gather", door="signal"),
+        _worker("GameRight", "w-resolved-a", "GameRight#1229",
+                now - 1800, phase="prove", door="signal"),
+        _worker("GameRight", "w-unresolved", "GameRight#1229",
                 now - 1200, phase="gather"),
     ]
     events.sort(key=lambda e: e["occurred_at"])
@@ -753,6 +786,391 @@ def derivations_feed():
     ]
     return {"envelope": "signaling-journal/1",
             "served_at": now, "viewers": 1, "events": events}
+
+
+def parity_feed():
+    """The parity corpus (GR #1260): the fixture journal the
+    state fold and the event fold must agree on, view by
+    view — the split lifecycle forms and the duplicate
+    started (#1222), the GPU alias learned late (#1179),
+    trigger payload evidence (firing events, a webhook
+    delivery, the reported stream), a stated phase and door,
+    a derived prove standing on a PR's title, desk-level
+    work no worker holds, a screen text past its freshness,
+    and a worker whose standing start is older than any
+    recent slice. Every event stands in occurred order, the
+    order both folds read."""
+    now = int(time.time())
+
+    def ev(seq, type_, ago, **fields):
+        base = {
+            "event_id": f"parity-{seq}",
+            "type": type_,
+            "occurred_at": now - ago,
+            "observed_at": now - ago,
+            "provenance": "reported",
+            "source_key": f"parity:{seq}",
+            "source_hash": "",
+            "ingress": "script-reader",
+            "sub_contact": None,
+            "worker": None,
+            "refs": {},
+            "summary": type_,
+            "repo": None,
+            "seq": seq,
+        }
+        base.update(fields)
+        return base
+
+    events = [
+        ev(1, "worker started", 20000, worker="w-old",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1255"},
+           summary="worker started"),
+        ev(2, "gpu.tenant_idle", 9000, provenance="observed",
+           ingress="queue-poller", summary="GPU tenant idle"),
+        ev(3, "issue opened", 5400, repo="ViraXVespa/GameRight",
+           refs={"issue": 1260},
+           summary="ViraXVespa/GameRight#1260 Issue opened: "
+                   "Serve the signal page its standing state"),
+        ev(4, "worker started", 5300, worker="w-alpha",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1260"},
+           summary="worker started", label="State feed build",
+           line="Building the state-shaped feed",
+           line_source="authored", phase="implement",
+           door="state batch"),
+        ev(5, "worker activity", 5200, worker="w-alpha",
+           sub_contact="GameRight", summary="Editing the state fold"),
+        ev(6, "worker started", 5150, worker="w-beta",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1261"},
+           summary="worker started"),
+        ev(7, "pr opened", 5100, repo="ViraXVespa/GameRight",
+           refs={"pr": 78},
+           summary="ViraXVespa/GameRight#78 PR opened: "
+                   "Serve the state record (#1261)"),
+        ev(8, "gpu.job_started", 5000, provenance="observed",
+           ingress="queue-poller",
+           refs={"job_id": "job-7", "job_title": "Mesh bake",
+                 "job_class": "productive",
+                 "issue": "DepthDriver#2340"},
+           summary="GPU job started"),
+        ev(9, "gpu.job_queued", 4900, provenance="observed",
+           ingress="feeder",
+           refs={"job_id": "job-7", "feeder_entry": "entry-3",
+                 "job_title": "Mesh bake"},
+           summary="GPU job queued"),
+        ev(10, "gpu.job_queued", 4800, provenance="observed",
+           ingress="feeder",
+           refs={"job_id": "job-8", "feeder_entry": "entry-8",
+                 "job_title": "Smoke pass"},
+           summary="GPU job queued"),
+        ev(11, "trigger fired", 4700, ingress="warden",
+           refs={"trigger": "warden", "outcome": "quiet",
+                 "detail": ""},
+           summary="Warden fired and found nothing to do"),
+        ev(12, "trigger fired", 4600, ingress="github-webhook",
+           repo="ViraXVespa/GameRight",
+           refs={"trigger": "webhook", "outcome": "refused",
+                 "detail": "a delivery's signature did not verify"},
+           summary="GitHub webhook: a delivery was refused"),
+        ev(13, "issue opened", 4500, ingress="github-webhook",
+           repo="ViraXVespa/DepthDriver", refs={"issue": 999},
+           summary="ViraXVespa/DepthDriver#999 Issue opened: "
+                   "A desk-level piece of work"),
+        ev(14, "worker started", 4400, worker="w-split",
+           sub_contact="GameRight", refs={},
+           summary="worker started"),
+        ev(15, "worker finished", 4300, worker="w-split",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1262"},
+           summary="worker finished"),
+        ev(16, "worker started", 4200, worker="w-dupe",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1263"},
+           summary="worker started"),
+        ev(17, "worker started", 4140, worker="w-dupe",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1263"},
+           summary="worker started"),
+        ev(18, "worker started", 4000, worker="w-pair",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1260", "parent": "p-pair"},
+           summary="worker started"),
+        ev(19, "worker started", 3950, worker="w-pair",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1260", "parent": ""},
+           summary="worker started"),
+        ev(20, "worker finished", 3900, worker="w-pair",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1260"},
+           summary="worker finished"),
+        ev(21, "worker screen", 3800, worker="w-alpha",
+           provenance="observed", ingress="activity-poller",
+           sub_contact="GameRight",
+           refs={"screen_status": "Running"},
+           summary="Editing statefold.py"),
+        ev(22, "pr merged", 240, repo="ViraXVespa/GameRight",
+           refs={"pr": 79},
+           summary="ViraXVespa/GameRight#79 PR merged: "
+                   "A landed piece"),
+    ]
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
+def parity_day_feed():
+    """The parity corpus' day form: every counted movement
+    stands in the last day and none in the last hour, so the
+    figures read their fallback window — and the state
+    record's counts must read it identically."""
+    now = int(time.time())
+
+    def ev(seq, type_, ago, **fields):
+        base = {
+            "event_id": f"parity-day-{seq}",
+            "type": type_,
+            "occurred_at": now - ago,
+            "observed_at": now - ago,
+            "provenance": "reported",
+            "source_key": f"parity-day:{seq}",
+            "source_hash": "",
+            "ingress": "script-reader",
+            "sub_contact": None,
+            "worker": None,
+            "refs": {},
+            "summary": type_,
+            "repo": None,
+            "seq": seq,
+        }
+        base.update(fields)
+        return base
+
+    events = [
+        ev(1, "issue opened", 9000, repo="ViraXVespa/GameRight",
+           refs={"issue": 1270},
+           summary="ViraXVespa/GameRight#1270 Issue opened: "
+                   "A day-window piece"),
+        ev(2, "worker started", 8900, worker="w-day1",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1270"},
+           summary="worker started"),
+        ev(3, "worker finished", 8800, worker="w-day1",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1270"},
+           summary="worker finished"),
+        ev(4, "pr opened", 8700, repo="ViraXVespa/GameRight",
+           refs={"pr": 90},
+           summary="ViraXVespa/GameRight#90 PR opened: A day piece"),
+        ev(5, "pr merged", 8600, repo="ViraXVespa/GameRight",
+           refs={"pr": 90},
+           summary="ViraXVespa/GameRight#90 PR merged: A day piece"),
+        ev(6, "worker started", 8500, worker="w-day2",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1271"},
+           summary="worker started"),
+    ]
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
+_SIGNAL_SRC = ROOT / "packages" / "gameright-signal" / "src"
+
+
+def _statefold():
+    import sys
+    if str(_SIGNAL_SRC) not in sys.path:
+        sys.path.insert(0, str(_SIGNAL_SRC))
+    from gameright.signal import statefold
+    return statefold
+
+
+def _served_corpus(events: list) -> list:
+    """The corpus in the form the endpoint serves it: the
+    served-event derivation (the viewer's line and its
+    source) applied to every event, so the legacy side
+    folds what the feed would actually carry — the state
+    side derives the same fields inside its own fold."""
+    statefold = _statefold()
+    from gameright.signal.envelope import Event
+    return [statefold.served_event(Event.from_dict(e), e["seq"])
+            for e in events]
+
+
+def _state_answer(holder: dict, query: dict) -> dict:
+    """One state answer over the holder's journal, computed
+    by the host fold itself — the same code the endpoint
+    runs (publish.py's route is its thin wrapper, held by
+    the signal package's own route suite). The holder's
+    events are the journal in seq order; its served_at is
+    the answer's clock."""
+    statefold = _statefold()
+    from gameright.signal.envelope import Event
+    pairs = [(e["seq"], Event.from_dict(e)) for e in holder["events"]]
+    now = holder["served_at"]
+    samples = [(now - 3600, 1), (now, 1)]
+    head = pairs[-1][0] if pairs else 0
+    if query.get("series", [None])[0] == "long":
+        ordered = statefold.order_events(pairs)
+        return {"envelope": "signaling-state/1", "served_at": now,
+                "viewers": 1, "latest": head, "users_from": now - 3600,
+                "series": statefold.long_series(
+                    ordered, now * 1000, samples)}
+    if "at" in query:
+        at = float(query["at"][0])
+        ordered = statefold.order_events(pairs)
+        counts = statefold.point_counts(ordered, at * 1000)
+        return {"envelope": "signaling-state/1", "served_at": now,
+                "viewers": 1, "latest": head, "at": at, **counts}
+    if "from_seq" in query:
+        cursor = int(query["from_seq"][0])
+        new = statefold.build_record(pairs, now=now, samples=samples)
+        old = statefold.build_record(
+            [p for p in pairs if p[0] <= cursor],
+            now=now, samples=[], subjects_only=True)
+        subjects, removals = statefold.diff_records(old, new)
+        transients = [statefold.served_event(event, seq)
+                      for seq, event in pairs if seq > cursor]
+        transients.sort(key=lambda e: (
+            statefold.ts_ms(e["occurred_at"]), e["seq"]))
+        return {"envelope": "signaling-state/1", "served_at": now,
+                "viewers": 1, "latest": head, "patch": True,
+                "from": cursor, "to": head, "subjects": subjects,
+                "removals": removals, "figures": new["figures"],
+                "counts": new["counts"], "series": new["series"],
+                "windowEvents": new["windowEvents"],
+                "transients": transients}
+    record = statefold.build_record(pairs, now=now, samples=samples)
+    return {"envelope": "signaling-state/1", "served_at": now,
+            "viewers": 1, "latest": head, "state": record}
+
+
+def _record_projection(events: list) -> dict:
+    """The state record projected into the page fold's own
+    shape, for the fold-level parity read: the same fields
+    the browser-side projection reads off fold(), computed
+    from the record the host's fold serialized."""
+    statefold = _statefold()
+    from gameright.signal.envelope import Event
+    pairs = [(e["seq"], Event.from_dict(e)) for e in events]
+    rec = statefold.build_record(pairs, now=0, samples=[],
+                                 subjects_only=True)
+    items = {}
+    for key, i in rec["items"].items():
+        items[key] = {
+            "repo": i["repo"], "number": i["number"],
+            "kind": i["kind"], "title": i["title"],
+            "prState": i["prState"], "desk": i["desk"],
+            "worker": i["worker"], "line": i["line"],
+            "lineSource": i["lineSource"],
+            "latest": i["latest"]["type"] if i["latest"] else None,
+            "latestAt": (i["latest"]["occurred_at"] * 1000
+                         if i["latest"] else None),
+            "workLatest": (i["workLatest"]["type"]
+                           if i["workLatest"] else None),
+        }
+
+    def prs_of(w):
+        # workerPrs, over the record: the PRs the fold ties
+        # to the worker's work in hand.
+        cur = None
+        if w["open"] and w["openItem"]:
+            cur = rec["items"].get(w["openItem"])
+        out = []
+        for item in rec["items"].values():
+            if item["kind"] != "pr":
+                continue
+            tied = item["worker"] and item["worker"] == w["name"]
+            if not tied and cur and item["key"] == cur["key"]:
+                tied = True
+            if not tied and cur and cur["kind"] != "job" and \
+                    item["repo"] == cur["repo"] and \
+                    cur["number"] is not None:
+                import re as _re
+                names = _re.compile(
+                    r"(?:#|issue )" + str(cur["number"]) + r"(\D|$)")
+                if names.search(item["title"] or ""):
+                    tied = True
+            if tied:
+                out.append(item)
+        out.sort(key=lambda i: -(i["latest"]["occurred_at"]
+                                 if i["latest"] else 0))
+        return out[:3]
+
+    def phase_of(w):
+        # workerPhase, over the record.
+        if w["statedPhase"]:
+            return {"phase": w["statedPhase"], "source": "stated"}
+        if not w["open"]:
+            return None
+        for pr in prs_of(w):
+            if pr["prState"] not in ("merged", "closed"):
+                return {"phase": "prove", "source": "derived"}
+        start = None
+        for lc in w["lifecycles"].values():
+            if lc["last"] == "worker started" and lc["startedAt"] and \
+                    (start is None or lc["startedAt"] < start):
+                start = lc["startedAt"]
+        if start is None and w["openItem"]:
+            cur = rec["items"].get(w["openItem"])
+            if cur and cur["kind"] == "job":
+                start = cur["jobStartedAt"]
+        if start is not None and w["directPastStart"]:
+            return {"phase": "implement", "source": "derived"}
+        return {"phase": "gather", "source": "derived"}
+
+    workers = {}
+    for key, w in rec["workers"].items():
+        face = dict(w["face"])
+        # workerFace's item half: the current item, else the
+        # newest the worker carries; the line falls back to
+        # the item's, and the reference is the record's own.
+        item = None
+        if w["open"] and w["openItem"]:
+            item = rec["items"].get(w["openItem"])
+        if item is None and w["items"]:
+            item = max((rec["items"][k] for k in w["items"]),
+                       key=lambda i: i["latest"]["occurred_at"])
+        line = face["line"] or (item["line"] if item else "")
+        cur = rec["items"].get(w["openItem"]) \
+            if (w["open"] and w["openItem"]) else None
+        if cur is not None and cur["repo"] and \
+                cur["number"] is not None:
+            ref = f"{cur['repo']} #{cur['number']}"
+        else:
+            ref = w["scanRef"]
+        workers[key] = {
+            "open": w["open"], "statedPhase": w["statedPhase"],
+            "statedDoor": w["statedDoor"], "shade": w["shade"],
+            "openItem": w["openItem"], "last": w["last"],
+            "lifecycles": w["lifecycles"], "items": w["items"],
+            "face": {"label": face["label"], "line": line,
+                     "activity": face["activity"],
+                     "screen": face["screen"]
+                     if face["screen"] and
+                     (time.time() * 1000 - face["screenAt"]
+                      <= 15 * 60 * 1000) else "",
+                     "screenStatus": face["screenStatus"]
+                     if face["screen"] and
+                     (time.time() * 1000 - face["screenAt"]
+                      <= 15 * 60 * 1000) else "",
+                     "lastMove": face["lastMove"]},
+            "ref": ref, "sortStart": w["sortStart"],
+            "phase": phase_of(w),
+        }
+    desks = {name: {"workers": d["workers"], "last": d["last"]}
+             for name, d in rec["desks"].items()}
+    jobs = {key: {f: job[f] for f in (
+        "id", "title", "cls", "issue", "status", "queuedAt",
+        "startedAt", "endedAt", "stagedNext", "feederEntry")}
+        for key, job in rec["gpu"]["jobs"].items()}
+    tenant = rec["gpu"]["tenant"]
+    return {
+        "items": items, "workers": workers, "desks": desks,
+        "jobs": jobs,
+        "tenant": jobs[tenant]["id"] if tenant else None,
+        "staged": [jobs[k]["id"] for k in rec["gpu"]["staged"]],
+        "rest": rec["gpu"]["rest"], "held": rec["gpu"]["held"],
+    }
 
 
 def _page_html() -> str:
@@ -1352,6 +1770,53 @@ class SignalingFitTests(unittest.TestCase):
               return document.getElementById('nodepanel').textContent;
             }""")
             self.assertNotIn("Door:", text)
+        finally:
+            page.close()
+
+    def test_a_resolved_door_bands_and_a_doorless_worker_stands_ungrouped(self):
+        holder = {"feed": resolved_door_feed()}
+        # The specimen opens at the Author's screen target,
+        # 720x1600: at the default phone size the fit thins
+        # the door labels away on this feed (the standing
+        # door specimen's recorded behavior), and the band
+        # head's standing is part of what this specimen
+        # witnesses.
+        page = self._open(holder, width=720, height=1600)
+        try:
+            facts = page.evaluate("""() => {
+              const facts = { workers: {}, labels: [] };
+              for (const id of ["GameRight|w-resolved-b",
+                                "GameRight|w-resolved-a",
+                                "GameRight|w-unresolved"]) {
+                const g = document.querySelector(
+                  '[data-node="worker:' + id + '"]');
+                const r = g.querySelector('.shape')
+                  .getBoundingClientRect();
+                facts.workers[id] = {
+                  top: r.top, cx: r.left + r.width / 2,
+                  door: g.getAttribute("data-door")
+                };
+              }
+              for (const t of document.querySelectorAll(
+                  '#tree .doorlabel')) {
+                facts.labels.push(t.textContent);
+              }
+              return facts;
+            }""")
+            w = facts["workers"]
+            # The resolved door bands its two workers at the
+            # sequence's head under the map's own name; the
+            # worker the supply resolved nothing for carries
+            # no door, heads no band, and stands after them.
+            self.assertEqual(w["GameRight|w-resolved-b"]["door"], "signal")
+            self.assertEqual(w["GameRight|w-resolved-a"]["door"], "signal")
+            self.assertIsNone(w["GameRight|w-unresolved"]["door"])
+            self.assertEqual(facts["labels"], ["signal"])
+            self.assertAlmostEqual(w["GameRight|w-resolved-b"]["top"],
+                                   w["GameRight|w-resolved-a"]["top"],
+                                   delta=2)
+            self.assertLess(w["GameRight|w-resolved-a"]["top"],
+                            w["GameRight|w-unresolved"]["top"])
         finally:
             page.close()
 
@@ -2519,6 +2984,155 @@ class SignalingFitTests(unittest.TestCase):
         page.set_content(self._html)
         return page
 
+    def _open_state(self, holder):
+        """Open the page against an endpoint that serves the
+        state form (GR #1260): the route answers the state
+        forms from the holder's journal through the host fold
+        itself (_state_answer), recording every query it is
+        asked; the feed route stands as a trap that records
+        and refuses, so a page living the state life proves
+        it by never asking the feed at all."""
+        import urllib.parse
+        page = self._browser.new_page(
+            viewport={"width": 360, "height": 800},
+            device_scale_factor=2)
+        page.route("**/*", lambda r: r.abort())
+        holder.setdefault("queries", [])
+        holder.setdefault("feed_queries", [])
+
+        def state_route(route):
+            url = route.request.url
+            query = url.split("?", 1)[1] if "?" in url else ""
+            holder["queries"].append(query)
+            if "wait=" in query:
+                # A wait answer stands briefly, the way the
+                # endpoint's own long-poll wait stands — an
+                # instant answer would spin the page's gather
+                # at a rate no live endpoint produces.
+                time.sleep(0.7)
+            answer = _state_answer(
+                holder, urllib.parse.parse_qs(query))
+            route.fulfill(status=200, content_type="application/json",
+                          headers=CORS, body=json.dumps(answer))
+
+        def feed_trap(route):
+            holder["feed_queries"].append(route.request.url)
+            route.fulfill(status=404, content_type="application/json",
+                          headers=CORS, body="{}")
+
+        page.route("**/state**", state_route)
+        page.route("**/feed**", feed_trap)
+        page.route("https://api.github.com/**", lambda r: r.fulfill(
+            status=200, content_type="application/json", body="{}"))
+        page.set_content(self._html)
+        page.wait_for_selector("#tree [data-node]", timeout=15000)
+        page.wait_for_timeout(700)
+        return page
+
+    def _scene_facts(self, page, flyouts=()) -> dict:
+        facts = page.evaluate("""() => {
+          const nodes = [...document.querySelectorAll(
+            '#tree [data-node]')].map(g => ({
+            id: g.getAttribute('data-node'),
+            aria: g.getAttribute('aria-label'),
+            phase: g.getAttribute('data-phase'),
+            phaseSource: g.getAttribute('data-phase-source'),
+            door: g.getAttribute('data-door'),
+            cls: g.getAttribute('class'),
+            texts: [...g.querySelectorAll('text')]
+              .map(t => t.textContent)
+          }));
+          nodes.sort((a, b) => a.id < b.id ? -1 : 1);
+          const monitors = [...document.querySelectorAll(
+            '#monitorsrow .monitor')].map(s => ({
+            name: s.querySelector('.mname').textContent,
+            count: s.querySelector('.mcount').textContent }));
+          const figures = [...document.querySelectorAll(
+            '#figstrip .widget')].map(w =>
+              w.querySelector('span').textContent + '=' +
+              w.querySelector('b').textContent);
+          const triggers = [...document.querySelectorAll(
+            '#triggerslot .trigger')].map(s => ({
+            name: s.querySelector('.tname').textContent,
+            state: s.querySelector('.tstate').textContent,
+            last: s.querySelector('.tlast').textContent }));
+          return { nodes, monitors, figures, triggers,
+            feedline: document.getElementById('feedline')
+              .textContent };
+        }""")
+        panels = {}
+        for node_id in flyouts:
+            panels[node_id] = page.evaluate("""(id) => {
+              const g = document.querySelector(
+                '[data-node="' + id + '"]');
+              if (!g) return null;
+              g.dispatchEvent(new MouseEvent('click',
+                {bubbles: true}));
+              const p = document.getElementById('nodepanel');
+              return p.hidden ? null : p.textContent;
+            }""", node_id)
+        facts["panels"] = panels
+        return facts
+
+    def _norm_facts(self, facts) -> str:
+        import re
+        text = json.dumps(facts, sort_keys=True)
+        text = re.sub(r"served .*? CST", "served T", text)
+        text = re.sub(r"\d+h \d+m|\d+d \d+h|\d+m|under a minute"
+                      r"|just now", "T", text)
+        return text
+
+    def _fold_projection(self, page, events) -> dict:
+        return page.evaluate("""(events) => {
+          const f = fold(events);
+          const items = {};
+          for (const [k, i] of f.items) items[k] = {
+            repo: i.repo, number: i.number, kind: i.kind,
+            title: i.title, prState: i.prState, desk: i.desk,
+            worker: i.worker, line: i.line,
+            lineSource: i.lineSource,
+            latest: i.latest ? i.latest.type : null,
+            latestAt: i.latest
+              ? tsMs(i.latest.occurred_at) : null,
+            workLatest: i.workLatest ? i.workLatest.type : null };
+          const workers = {};
+          for (const [k, w] of f.workers) {
+            const face = workerFace(w);
+            workers[k] = {
+              open: w.open, statedPhase: w.statedPhase,
+              statedDoor: w.statedDoor, shade: w.shade,
+              openItem: w.openItem ? w.openItem.key : null,
+              last: w.last,
+              lifecycles: Object.fromEntries(
+                [...w.lifecycles].map(([lk, lc]) => [lk, {
+                  last: lc.last, at: lc.at,
+                  startedAt: lc.startedAt,
+                  segmentAt: lc.segmentAt, phase: lc.phase,
+                  door: lc.door }])),
+              items: w.items.map(i => i.key),
+              face: { label: face.label, line: face.line,
+                activity: face.activity, screen: face.screen,
+                screenStatus: face.screenStatus,
+                lastMove: face.lastMove },
+              ref: workerRef(w), sortStart: workerSortStart(w),
+              phase: workerPhase(w, f.items) };
+          }
+          const desks = {};
+          for (const [k, d] of f.desks) desks[k] = {
+            workers: d.workers.map(w => w.key), last: d.last };
+          const jobs = {};
+          for (const [k, j] of f.gpu.jobs) jobs[k] = {
+            id: j.id, title: j.title, cls: j.cls,
+            issue: j.issue, status: j.status,
+            queuedAt: j.queuedAt, startedAt: j.startedAt,
+            endedAt: j.endedAt, stagedNext: j.stagedNext,
+            feederEntry: j.feederEntry };
+          return { items, workers, desks, jobs,
+            tenant: f.gpu.tenant ? f.gpu.tenant.id : null,
+            staged: f.gpu.staged.map(j => j.id),
+            rest: f.gpu.rest, held: f.gpu.held };
+        }""", events)
+
     def test_the_first_paint_is_staged_and_the_window_backfills(self):
         holder = {"feed": staged_feed()}
         page = self._open_staged(holder)
@@ -2637,6 +3251,157 @@ class SignalingFitTests(unittest.TestCase):
                 self.assertIsNone(page.query_selector(
                     f'#tree [data-node="worker:GameRight|{gone}"]'),
                     f"{gone} stands open over its finished event")
+        finally:
+            page.close()
+
+    def test_state_and_event_folds_agree_view_by_view(self):
+        # The parity gate (GR #1260, the build's acceptance
+        # spine): the same fixture journal, lived two ways —
+        # the legacy whole-feed life, the page folding the
+        # events itself; and the state life, the host's fold
+        # serving the record — and every rendered fact and
+        # every fold fact must agree, view by view, on both
+        # corpora. A future divergence between the two folds
+        # fails here, loudly, instead of drifting.
+        flyouts = ("worker:GameRight|w-alpha",
+                   "worker:GameRight|w-beta", "gpu",
+                   "trigger:warden")
+        for builder in (parity_feed, parity_day_feed):
+            feed = builder()
+            served = _served_corpus(feed["events"])
+            holder = {"feed": {**feed, "events": served}}
+            legacy = self._open(holder)
+            try:
+                legacy_facts = self._scene_facts(legacy, flyouts)
+                legacy_fold = self._fold_projection(
+                    legacy, served)
+            finally:
+                legacy.close()
+            state_holder = {"events": feed["events"],
+                            "served_at": feed["served_at"]}
+            state = self._open_state(state_holder)
+            try:
+                state_facts = self._scene_facts(state, flyouts)
+            finally:
+                state.close()
+            self.assertEqual(
+                self._norm_facts(legacy_facts),
+                self._norm_facts(state_facts),
+                f"the two lives render differently over "
+                f"{builder.__name__}")
+            self.assertEqual(
+                legacy_fold, _record_projection(feed["events"]),
+                f"the two folds disagree over {builder.__name__}")
+            self.assertEqual(state_holder["feed_queries"], [])
+
+    def test_the_state_life_asks_once_and_never_the_feed(self):
+        feed = parity_feed()
+        holder = {"events": feed["events"],
+                  "served_at": feed["served_at"]}
+        page = self._open_state(holder)
+        try:
+            # The first answer is the state form, asked once,
+            # bare; the scene stands complete from it — the
+            # worker whose start stands at the window's far
+            # end included, with no backfill behind the paint
+            # and no feed request ever made.
+            self.assertEqual(holder["queries"][0], "")
+            self.assertIsNotNone(page.query_selector(
+                '#tree [data-node="worker:GameRight|w-old"]'))
+            self.assertIsNotNone(page.query_selector(
+                '#tree [data-node^="gpu:gpu-tenant"]'))
+            self.assertEqual(holder["feed_queries"], [])
+            for q in holder["queries"][1:]:
+                self.assertTrue(q.startswith("from_seq="),
+                                f"a non-patch state ask stood: {q!r}")
+        finally:
+            page.close()
+
+    def test_the_monitors_default_to_ten_minutes_and_expand(self):
+        feed = parity_feed()
+        holder = {"events": feed["events"],
+                  "served_at": feed["served_at"]}
+        page = self._open_state(holder)
+        try:
+            series = page.evaluate(
+                "() => monitorSeries(null, lastFeed)")
+            self.assertEqual(series["t1"] - series["t0"], 600000)
+            self.assertEqual(len(series["pts"]), 41)
+            # The expansion act reaches the standing window:
+            # one on-demand answer, points only, and the
+            # chart's span becomes the day.
+            page.click('.mcell[data-monitor="workers"]')
+            page.wait_for_timeout(300)
+            page.click('.monitor[data-monitor="workers"]')
+            page.wait_for_function(
+                "stateLong && stateLong.latest === stateCursor",
+                timeout=15000)
+            page.wait_for_timeout(700)
+            series = page.evaluate(
+                "() => monitorSeries(null, lastFeed)")
+            self.assertEqual(series["t1"] - series["t0"],
+                             24 * 3600 * 1000)
+            self.assertEqual(len(series["pts"]), 97)
+            self.assertTrue(any(
+                q.startswith("series=long")
+                for q in holder["queries"]))
+        finally:
+            page.close()
+
+    def test_a_state_patch_moves_the_standing_scene(self):
+        now = int(time.time())
+
+        def ev(seq, type_, ago, **fields):
+            base = {
+                "event_id": f"patch-{seq}", "type": type_,
+                "occurred_at": now - ago, "observed_at": now - ago,
+                "provenance": "reported", "source_key": f"patch:{seq}",
+                "source_hash": "",
+                "ingress": "script-reader", "sub_contact": None,
+                "worker": None, "refs": {}, "summary": type_,
+                "repo": None, "seq": seq,
+            }
+            base.update(fields)
+            return base
+
+        holder = {
+            "events": [
+                ev(1, "worker started", 300, worker="w-first",
+                   sub_contact="GameRight",
+                   refs={"issue_ref": "GameRight#1260"},
+                   summary="worker started"),
+            ],
+            "served_at": now,
+        }
+        page = self._open_state(holder)
+        try:
+            page.wait_for_selector(
+                '#tree [data-node="worker:GameRight|w-first"]',
+                timeout=15000)
+            holder["events"].extend([
+                ev(2, "worker finished", 20, worker="w-first",
+                   sub_contact="GameRight",
+                   refs={"issue_ref": "GameRight#1260"},
+                   summary="worker finished"),
+                ev(3, "worker started", 10, worker="w-late",
+                   sub_contact="GameRight",
+                   refs={"issue_ref": "GameRight#1261"},
+                   summary="worker started"),
+            ])
+            # The patch gather applies what moved: the new
+            # worker stands, the finished one dissolves, and
+            # every ask after the first is a patch ask.
+            page.wait_for_selector(
+                '#tree [data-node="worker:GameRight|w-late"]',
+                timeout=20000)
+            page.wait_for_function(
+                "!document.querySelector("
+                "'#tree [data-node=\"worker:GameRight|w-first\"]')",
+                timeout=20000)
+            for q in holder["queries"][1:]:
+                self.assertTrue(q.startswith("from_seq="),
+                                f"a non-patch state ask stood: {q!r}")
+            self.assertEqual(holder["feed_queries"], [])
         finally:
             page.close()
 

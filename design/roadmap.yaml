@@ -47,6 +47,7 @@ pillars:
     stretch: true
   P4: The completion programme
   P5: Signaling
+  P6: The ground-up reassessment
 
 items:
   - id: define-once-registry
@@ -765,17 +766,14 @@ items:
     title: "Signaling: the shadow run — the journal's completeness, measured"
     pillar: P5
     issue: 1065
-    ahead: >-
-      The run stands open on its calendar: started 2026-12-17, its bars run to
-      2026-12-24 — at least seven days, at least thirty landings, at least ten
-      GPU transitions — read as a completeness measure that gates nothing.
-    status: in-progress
+    status: done
     group: shadow
     want: >-
-      The shadow run: the journal's completeness measured against the desks'
-      own records before any actuator trusts it; notify-only until the
-      evidence earns more. Its milestone is the dated shadow-run milestone; it
-      stands in this pillar by family grouping.
+      The shadow run stood as the journal's completeness measure (bars of
+      seven days, thirty landings, ten GPU transitions). Removed on the
+      Author's order, 2026-12-18 — the system works; the bars retired unmet,
+      and its tracking issue closed as removed. This line stands settled to
+      that truth.
   - id: signal-script-reader
     title: "Signaling: The script reader: the file-route worker relay"
     pillar: P5
@@ -969,7 +967,7 @@ items:
     title: "Signaling page: every signal trigger represented — the page shows the machinery's own pulse"
     pillar: P5
     issue: 1173
-    status: planned
+    status: done
     group: page
     want: >-
       Every signal trigger represented on the page — the webhooks, the three
@@ -1009,7 +1007,7 @@ items:
     title: "Deployment: the journal's backend switch — SQLite to Postgres, the evaluator on LISTEN"
     pillar: P5
     issue: 1180
-    status: planned
+    status: done
     group: journal
     want: >-
       The deployment's backend switch: SQLite to Postgres — history carried
@@ -1029,7 +1027,7 @@ items:
     title: "Signaling: the board-event router — comments and state changes delivered to the seat holding the work"
     pillar: P5
     issue: 1172
-    status: planned
+    status: done
     group: router
     want: >-
       The board-event router: comments and state changes delivered to the seat
@@ -1047,7 +1045,7 @@ items:
     title: "Board reconciler: flag families standing bare — no milestone, no grouping"
     pillar: P5
     issue: 1181
-    status: planned
+    status: done
     group: claims
     want: >-
       The board reconciler's grouping flags: a family standing bare — no
@@ -1059,7 +1057,7 @@ items:
     ahead: >-
       Claimed and in flight: the emission build was dispatched 2026-12-18, its
       claims read live on the board.
-    status: in-progress
+    status: done
     group: claims
     want: >-
       Triage flags as journal events on all three boards: every flag the board
@@ -1069,7 +1067,7 @@ items:
     title: Kill the pin literal — the watch-reconcile install resolves the latest published build at run time and records what it ran
     pillar: P5
     issue: 1194
-    status: planned
+    status: done
     group: claims
     want: >-
       The pin literal killed: the watch-reconcile install resolves the latest
@@ -1121,7 +1119,7 @@ items:
       The cut is claimed and in flight: the release seat works the standing
       procedure — the whole-suite verification, the assembly under the
       releaser's named version, the publish, and the by-name read-backs.
-    status: in-progress
+    status: done
     group: release
     want: >-
       The 0.3.5 release: an act, not a gate — the deployment package carrying
@@ -1132,7 +1130,7 @@ items:
     title: The releaser names the version — fragments feed the changelog only, derivation decides nothing
     pillar: P5
     issue: 1192
-    status: planned
+    status: done
     group: release
     want: >-
       The releaser names the version: fragments feed the changelog only and
@@ -1145,8 +1143,362 @@ items:
     ahead: >-
       This act: the issue stands claimed, and the pillar and its items are
       built through the roadmap tooling in the same act.
-    status: in-progress
+    status: done
     group: roadmap
     want: >-
       This item: the signaling family stands in the roadmap as a pillar of its
       own, so the status flow's roadmap read shows the family's state.
+  - id: correction-map-cluster
+    title: "The map cluster: doors state their jobs; standing jobs in one home"
+    pillar: P6
+    issue: 1201
+    status: done
+    group: roadmap
+    want: >-
+      The carried map lands: every door states its jobs, standing jobs stand
+      as the worker_jobs section, and door.job resolves in the tools.
+  - id: correction-starter
+    title: The starter writes filled routes in the map's form
+    pillar: P6
+    issue: 1232
+    status: done
+    group: roadmap
+    want: >-
+      The skeleton lays down filled routes — every door stating its jobs,
+      frame doors in the stated-empty form — so an adopting tree starts from
+      the map's shape.
+  - id: correction-skills-address
+    title: "Skills carry the address step: each of the 26 names its door.job"
+    pillar: P6
+    issue: 1226
+    status: done
+    group: roadmap
+    want: >-
+      Every skill file names the door.job address its work stands at,
+      resolvable through look, or states its exception with its reason.
+  - id: correction-prove-address
+    title: "Prove: verdicts and selection carry the door.job address"
+    pillar: P6
+    issue: 1227
+    status: done
+    group: ci
+    want: >-
+      Prove's verdicts state the door.job address of the work they judge, and
+      selection takes the address as its selector.
+  - id: correction-changelog-pair
+    title: "The changelog pair: entries toggleable; a held entry reads as held"
+    pillar: P6
+    issue: 1212, 1216
+    status: done
+    group: ci
+    want: >-
+      Changelog entries are a toggleable option in GameRight; with the toggle
+      off an entry-less change passes, and a held entry at a release reads
+      held, not pending.
+  - id: correction-generated-files
+    title: Generated files regenerate at commit time; CI checks, never authors
+    pillar: P6
+    issue: 1213
+    status: planned
+    group: ci
+    want: >-
+      Generated files regenerate at commit time through a pre-commit hook and
+      ride the same commit; CI checks the match and never authors — no
+      bot-authored commits.
+  - id: correction-generalize-persona
+    title: Generalize the old setup's named maintenance persona in the living texts
+    pillar: P6
+    issue: 1224
+    status: planned
+    group: roadmap
+    want: >-
+      The living texts carry the maintenance function generalized and
+      consolidated, not the old setup's proper noun.
+  - id: correction-packet-door-axis
+    title: The status packet carries the door axis
+    pillar: P6
+    issue: 1228
+    status: planned
+    group: roadmap
+    want: >-
+      The packet's work lines carry their door.job address, so a packet read
+      shows the programme by door as well as by repo.
+  - id: correction-signal-door-supply
+    title: The signal door supply chain states the map's doors in shipped code
+    pillar: P6
+    issue: 1229
+    status: planned
+    group: supply
+    want: >-
+      The signal door field resolves from the carried map through the journal
+      to the page's groupings, in shipped code.
+  - id: correction-reconciler-map
+    title: The reconciler's grouping axis re-points at the map and narrows
+    pillar: P6
+    issue: 1230
+    status: planned
+    group: roadmap
+    want: >-
+      The reconciler's grouping flags read the map's doors, and its scope
+      narrows to the flags the map cannot settle.
+  - id: correction-benchmark-summaries
+    title: Retire the benchmark summaries' standing form
+    pillar: P6
+    issue: 1231
+    status: planned
+    group: ci
+    want: >-
+      The five benchmark summaries' standing form retires: the record the
+      Author ruled poison does not stand in the tree or re-render.
+  - id: correction-map-gap
+    title: "Map gap: the status door carries no jobs for landing-check, orient, or pr-verify"
+    pillar: P6
+    issue: 1266
+    status: planned
+    group: roadmap
+    want: >-
+      The map names jobs for the status door's landing-check, orient, and
+      pr-verify work, or states why those stand at the door alone.
+  - id: correction-reader-cure
+    title: The status packet's roadmap reader learns the schema's ahead field
+    pillar: P6
+    issue: 1276
+    status: done
+    group: roadmap
+    want: >-
+      The packet's summary reader accepts the roadmap schema's full field set,
+      fenced by a parity suite, so the packet reads the roadmap live instead
+      of falling back to a carried figure.
+  - id: correction-roadmap-recut
+    title: The roadmap read against the board's live open set, re-cut to the programme
+    pillar: P6
+    issue: 1277
+    status: planned
+    group: roadmap
+    want: >-
+      The roadmap stands read against the board's live state and re-cut so its
+      lines are the current programme's true shape.
+  - id: signal-claims-door-question
+    title: "Design question: should the claims grammar's door slot bind to routes.yaml's doors?"
+    pillar: P5
+    issue: 1200
+    status: planned
+    group: claims
+    want: >-
+      The claims grammar's address aspect is settled against the carried map:
+      whether its door slot binds to the routes file's doors, decided on the
+      record.
+  - id: signal-router-timers
+    title: The router's timer engine is built but nothing runs it
+    pillar: P5
+    issue: 1204
+    status: planned
+    group: router
+    want: >-
+      A standing process runs the timer engine, so its catalogue kinds appear
+      in the journal and fire on their schedule.
+  - id: signal-finish-gate
+    title: The finish gate is unenforced in production
+    pillar: P5
+    issue: 1205
+    status: planned
+    group: supply
+    want: >-
+      A worker's finish is checked against its proof packet; proof-less
+      closure is detected, not reader-observed after the fact.
+  - id: signal-studio-flag-adapter
+    title: The studio flag adapter was never built
+    pillar: P5
+    issue: 1206
+    status: planned
+    group: supply
+    want: >-
+      The journal carries a flag kind, so smoke flags ride the signal system
+      instead of the heartbeat alone.
+  - id: signal-chain-audit-cluster
+    title: "Signal-chain audit: the recorded-but-not-executed cluster"
+    pillar: P5
+    issue: 1208
+    status: planned
+    group: core
+    want: >-
+      The audit's recorded-but-not-executed pieces — the question manager, the
+      handover generator, the gates-registry producer, the lost-waits census,
+      and the plan text's stale claim — each built or settled on the record.
+  - id: signal-page-vertical-space
+    title: Utilize the vertical space; the monitor area is one area
+    pillar: P5
+    issue: 1234
+    status: planned
+    group: page
+    want: >-
+      The scene uses the frame's vertical space, and what was three monitors
+      opening the same panel stands as one monitor area.
+  - id: signal-page-pan-zoom
+    title: Reposition and zoom the graph area, in the Theoviralogy graph's form
+    pillar: P5
+    issue: 1239
+    status: planned
+    group: page
+    want: >-
+      The graph area can be repositioned and zoomed, so the scene's layout can
+      be settled by eye.
+  - id: signal-actuator-testing
+    title: Actively test and ungate the actuators, one by one
+    pillar: P5
+    issue: 1248
+    status: planned
+    group: router
+    want: >-
+      Each actuator is actively tested against the scripted movement suite;
+      what passes without issue is ungated in the act, and the remainders
+      route through the board-event router.
+  - id: signal-gpu-staging-remainders
+    title: "GPU staging's remainders: the idle signal names an owner; the ordering clause made reachable"
+    pillar: P5
+    issue: 1251
+    status: planned
+    group: supply
+    want: >-
+      The none-staged critical signal names an owner, and the
+      verification-only ordering clause is proved or shown reachable.
+  - id: signal-router-dependents-scope
+    title: Scope the router's prerequisite dependents read
+    pillar: P5
+    issue: 1259
+    status: planned
+    group: router
+    want: >-
+      The prerequisite row's dependents read is scoped, so a delivery pass is
+      not held by a whole-board read.
+  - id: signal-state-feed
+    title: Serve the page its standing state, not the whole journal
+    pillar: P5
+    issue: 1260
+    status: planned
+    group: page
+    want: >-
+      The host computes the standing state and serves it compactly; the
+      monitors read the last ten minutes until expanded, and the delta gather
+      carries state patches.
+  - id: signal-trigger-routing-stale
+    title: The trigger routing lines state the router as building — it has landed
+    pillar: P5
+    issue: 1269
+    status: planned
+    group: page
+    want: >-
+      The census rows for the webhooks and the router state the router as it
+      stands: landed and delivering.
+  - id: signal-routing-on-graph
+    title: Show the triggers' routing on the graph itself
+    pillar: P5
+    issue: 1270
+    status: planned
+    group: page
+    want: >-
+      Each trigger point's routing class is visible on the graph at scene
+      scale, and the triggers stand placed where their functions belong.
+  - id: signal-card-label-remainder
+    title: The card shows the label and the line's remainder, not the opening twice
+    pillar: P5
+    issue: 1271
+    status: planned
+    group: page
+    want: >-
+      Where the label is the line's own opening, the card shows the label and
+      the remainder, in the flyout and the panel alike.
+  - id: signal-capture-staged-form
+    title: capture-review serves only the legacy feed form — the staged page captures nothing
+    pillar: P5
+    issue: 1278
+    status: planned
+    group: page
+    want: >-
+      The standing capture command takes the page's whole review set against
+      the staged feed form it now lives on.
+  - id: signal-worker-identity
+    title: Worker identity is not canonical in the state
+    pillar: P5
+    issue: 1282
+    status: planned
+    group: page
+    want: >-
+      The workers list holds each seat once, under its canonical identity;
+      finished seats do not stand in the open set.
+  - id: signal-boot-recovery-hook
+    title: Boot recovery on a hook, not the half-hour cron
+    pillar: P5
+    issue: 1283
+    status: planned
+    group: deployment
+    want: >-
+      The six deployment units are restored within minutes of a VM
+      replacement, fired by the event rather than the clock.
+  - id: grok-handover
+    title: "Grok benchmarks: hand the repo over to Grok Build to benchmark"
+    pillar: P4
+    issue: 820
+    status: planned
+    want: >-
+      The handover act: the repo, fully tested and benchmarked on its latest
+      published release, handed to Grok Build — the 0.4.0 line, reserved for
+      this act.
+  - id: benchmark-tuning-loop
+    title: Efficiency benchmark tuning loop, on a valid set-up surface
+    pillar: P4
+    issue: 941
+    status: planned
+    want: >-
+      The tuning loop resumes on the Author's word once the set-up surface is
+      valid and a release publishes: the bars named, the release measured,
+      tuned to the bars.
+  - id: benchmark-procedure-cures
+    title: "Benchmark procedure cures: the coverage audit's findings, cured as procedure"
+    pillar: P4
+    issue: 942
+    status: planned
+    want: >-
+      The benchmark procedure carries the coverage audit's cures, so the loop
+      measures a procedure that is itself sound.
+  - id: benchmark-counter-tool
+    title: A hardware-counter breakdown tool for the efficiency loop
+    pillar: P4
+    issue: 1090
+    status: planned
+    want: >-
+      A top-down per-function breakdown for the efficiency loop, refusing
+      where counters are not exposed.
+  - id: benchmark-external-corpus
+    title: Run an external benchmark corpus through the benchmark machinery
+    pillar: P4
+    issue: 1001
+    status: planned
+    want: >-
+      An external corpus (SkillsBench) runs through the benchmark machinery as
+      a gap candidate behind the tuning loop.
+  - id: reporting-chain-probes
+    title: "Reporting-chain probes: a logical test suite for the status-tool surfaces"
+    pillar: P1
+    issue: 963
+    status: planned
+    want: >-
+      The status-tool surfaces carry a logical probe suite, re-earned where
+      the surfaces change.
+  - id: pr-verify-check-table
+    title: "status pr-verify: print the judged per-check table"
+    pillar: P1
+    issue: 1236
+    status: planned
+    want: >-
+      pr-verify prints the per-check table it judged — name, status, and
+      conclusion per run.
+  - id: prove-subset-reader
+    title: prove's subset rules reader takes a list item whole
+    pillar: P1
+    issue: 1254
+    status: planned
+    want: >-
+      The subset rules reader reads a list item's marker, not the whole line
+      trailing comment and all, so a confession line can carry the release
+      check's marker.

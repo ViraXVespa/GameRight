@@ -12,15 +12,48 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
+from contextlib import contextmanager
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.core import cli  # noqa: E402
+from gameright.signal.journal import SqliteJournal  # noqa: E402
 from gameright.signal.runtimeadapter import RuntimeAdapter  # noqa: E402
+
+
+@contextmanager
+def _standing_in(root: Path):
+    """Run the wrapped acts standing in ``root``: the wrapper
+    resolves a stated door against the map of the tree it
+    stands in, so a door specimen stands in its fixture tree."""
+    previous = Path.cwd()
+    os.chdir(root)
+    try:
+        yield
+    finally:
+        os.chdir(previous)
+
+
+# A fixture tree's carried map: two doors — one dividing its
+# work into jobs, one stating its work whole — in the routes
+# file's own block style.
+FIXTURE_ROUTES = """\
+version: 1
+doors:
+  signal:
+    file: docs/signal.md
+    jobs:
+      journal: docs/signal.md
+      adapters: docs/signal.md
+  status:
+    file: docs/status.md
+    jobs: {}
+"""
 
 
 def _run(argv: list[str], log_root: Path) -> tuple[int, str]:
@@ -41,6 +74,14 @@ class EmitCommandTests(unittest.TestCase):
 
     def emit(self, *args: str) -> tuple[int, str]:
         return _run(["signal", "emit", *args], self.logs)
+
+    def fixture_tree(self) -> Path:
+        """A tree carrying the fixture map, standing in the
+        test's scratch ground beside the emissions file."""
+        tree = self.tmp_path / "tree"
+        (tree / "design").mkdir(parents=True)
+        (tree / "design" / "routes.yaml").write_text(FIXTURE_ROUTES, encoding="utf-8")
+        return tree
 
     def test_emit_writes_the_contract_shape_and_the_adapter_derives_it(self):
         adapter = RuntimeAdapter(emissions_path=str(self.emissions))
@@ -101,34 +142,109 @@ class EmitCommandTests(unittest.TestCase):
         self.assertEqual(events[0].phase, "gather")
         self.assertEqual(events[1].phase, "prove")
 
-    def test_a_stated_door_rides_the_emission_end_to_end(self):
-        # The #1157 specimen: a door stated at the wrapper by
-        # the dispatching desk stands in the contract record
-        # the wrapper writes, and the adapter's intake derives
-        # a lifecycle event carrying it — on both acts.
+    def test_a_stated_door_resolves_against_the_standing_map(self):
+        # The #1229 specimen (the #1157 specimen re-derived):
+        # a door stated at the wrapper resolves against the
+        # carried map of the tree the wrapper stands in — the
+        # record carries the resolved door, the adapter's
+        # intake derives lifecycle events carrying it, and
+        # the journal the events land in carries it too, on
+        # both acts. The finished act states the door.job
+        # address; the field carries the door it resolves to.
+        tree = self.fixture_tree()
         adapter = RuntimeAdapter(emissions_path=str(self.emissions))
         adapter.poll(now=100.0)  # baseline: the file does not stand yet
-        code, out = self.emit(
-            "started", "--worker", "w-4", "--issue", "GameRight#1157",
-            "--desk", "GameRight desk", "--line", "Supplying the door field",
-            "--door", "the rename chain", "--started-at", "110",
-            "--file", str(self.emissions))
-        self.assertEqual(code, 0, out)
-        code, out = self.emit(
-            "finished", "--worker", "w-4", "--issue", "GameRight#1157",
-            "--desk", "GameRight desk", "--line", "The door supply landed",
-            "--door", "the rename chain", "--proof", "PR #3",
-            "--started-at", "110", "--finished-at", "200",
-            "--file", str(self.emissions))
-        self.assertEqual(code, 0, out)
+        with _standing_in(tree):
+            code, out = self.emit(
+                "started", "--worker", "w-4", "--issue", "GameRight#1229",
+                "--desk", "GameRight desk", "--line", "Resolving the door field",
+                "--door", "signal", "--started-at", "110",
+                "--file", str(self.emissions))
+            self.assertEqual(code, 0, out)
+            self.assertIn("resolved against", out)
+            code, out = self.emit(
+                "finished", "--worker", "w-4", "--issue", "GameRight#1229",
+                "--desk", "GameRight desk", "--line", "The resolved door landed",
+                "--door", "signal.journal", "--proof", "PR #3",
+                "--started-at", "110", "--finished-at", "200",
+                "--file", str(self.emissions))
+            self.assertEqual(code, 0, out)
 
         first = json.loads(self.emissions.read_text(encoding="utf-8").splitlines()[0])
-        self.assertEqual(first["worker"]["door"], "the rename chain")
+        self.assertEqual(first["worker"]["door"], "signal")
 
         events = adapter.poll(now=210.0)
         self.assertEqual([e.type for e in events], ["worker.started", "worker.finished"])
-        self.assertEqual(events[0].door, "the rename chain")
-        self.assertEqual(events[1].door, "the rename chain")
+        self.assertEqual(events[0].door, "signal")
+        self.assertEqual(events[1].door, "signal")
+
+        journal = SqliteJournal(self.tmp_path / "journal.db")
+        for event in events:
+            journal.append(event)
+        stored = [event for _seq, event in journal.read().events]
+        self.assertEqual([e.door for e in stored], ["signal", "signal"])
+
+    def test_a_door_the_map_does_not_declare_is_refused_and_writes_nothing(self):
+        # The entry's stated behavior where a map stands: a
+        # name the map does not declare — the first supply's
+        # batch names among them — is refused in plain words
+        # naming the declared doors, and nothing is written.
+        tree = self.fixture_tree()
+        with _standing_in(tree):
+            code, out = self.emit(
+                "started", "--worker", "w-4", "--line", "A line stands here",
+                "--door", "the rename chain", "--file", str(self.emissions))
+        self.assertNotEqual(code, 0)
+        self.assertIn("the rename chain", out)
+        self.assertIn("signal", out)
+        self.assertIn("status", out)
+        self.assertFalse(self.emissions.exists())
+
+    def test_an_address_with_a_job_the_door_does_not_carry_is_refused(self):
+        # The job half of an address is checked against the
+        # jobs the door declares, never asserted past them:
+        # an undeclared job is refused naming the door's jobs,
+        # and a job under a door that states its work whole
+        # is refused on that ground.
+        tree = self.fixture_tree()
+        with _standing_in(tree):
+            code, out = self.emit(
+                "started", "--worker", "w-4", "--line", "A line stands here",
+                "--door", "signal.bogus", "--file", str(self.emissions))
+            self.assertNotEqual(code, 0)
+            self.assertIn("bogus", out)
+            self.assertIn("journal", out)
+            code, out = self.emit(
+                "started", "--worker", "w-4", "--line", "A line stands here",
+                "--door", "status.journal", "--file", str(self.emissions))
+            self.assertNotEqual(code, 0)
+            self.assertIn("states its work whole", out)
+        self.assertFalse(self.emissions.exists())
+
+    def test_a_stated_door_with_no_map_standing_is_not_carried(self):
+        # Where no map stands over the wrapper, the statement
+        # cannot resolve: the emission lands carrying no door,
+        # and the act's own lines state the door was not
+        # carried and why — the absence is stated, not
+        # papered over.
+        adapter = RuntimeAdapter(emissions_path=str(self.emissions))
+        adapter.poll(now=100.0)  # baseline: the file does not stand yet
+        with _standing_in(self.tmp_path):
+            code, out = self.emit(
+                "started", "--worker", "w-5", "--issue", "GameRight#1229",
+                "--desk", "GameRight desk", "--line", "Emitting with no map standing",
+                "--door", "signal", "--started-at", "110",
+                "--file", str(self.emissions))
+        self.assertEqual(code, 0, out)
+        self.assertIn("is not carried", out)
+        self.assertIn("no door", out)
+
+        first = json.loads(self.emissions.read_text(encoding="utf-8").splitlines()[0])
+        self.assertEqual(first["worker"]["door"], "")
+
+        events = adapter.poll(now=210.0)
+        self.assertEqual([e.type for e in events], ["worker.started"])
+        self.assertEqual(events[0].door, "")
 
     def test_emit_refuses_a_door_outside_the_grammar_and_writes_nothing(self):
         code, out = self.emit(

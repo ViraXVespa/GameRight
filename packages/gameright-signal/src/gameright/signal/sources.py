@@ -131,10 +131,12 @@ class WorkerRecord:
     # finished the step the work ended in. Stated by the
     # worker alone; an empty phase states nothing.
     phase: str = ""
-    # The worker's door (#1157): the dispatch batch its work
-    # belongs to, the batch's own name as the dispatching
-    # desk states it, carried on its lifecycle emissions.
-    # Stated by the dispatcher; an empty door states nothing.
+    # The worker's door (#1157, re-derived by #1229): a door
+    # of the carried map — the door the work's address
+    # resolves to — carried on its lifecycle emissions. The
+    # wrapper resolves the dispatcher's statement against
+    # the standing tree's map before the record is written;
+    # an empty door states nothing.
     door: str = ""
     # The worker that spawned this one, where the record knows
     # it (#1018): the emission form's parent field, and the

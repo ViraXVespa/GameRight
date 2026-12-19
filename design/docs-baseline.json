@@ -67,7 +67,7 @@
   },
  {
     "path": "README.md",
-    "bytes": 16361,
+    "bytes": 16440,
     "raises": [
       {
         "from": 13434,
@@ -134,12 +134,18 @@
         "to": 16361,
         "reason": "The roadmap render grows its surfaces with the signaling pillar's section (issue #1182): ROADMAP.md carries P5's standing items and done list, the README progress block gains the pillar's line",
         "issue": "#1182"
+      },
+      {
+        "from": 16361,
+        "to": 16440,
+        "reason": "The roadmap re-cut (issue #1277) adds the current programme's lines: ROADMAP.md and the doors component grow by the programme's own items",
+        "issue": "#1277"
       }
     ]
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 35483,
+    "bytes": 44990,
     "raises": [
       {
         "from": null,
@@ -278,6 +284,12 @@
         "to": 35668,
         "reason": "The roadmap render grows its surfaces with the signaling pillar's section (issue #1182): ROADMAP.md carries P5's standing items and done list, the README progress block gains the pillar's line",
         "issue": "#1182"
+      },
+      {
+        "from": 35483,
+        "to": 44990,
+        "reason": "The roadmap re-cut (issue #1277) adds the current programme's lines: ROADMAP.md and the doors component grow by the programme's own items",
+        "issue": "#1277"
       }
     ]
   },
@@ -426,7 +438,7 @@
       {
         "from": 33745,
         "to": 36334,
-        "reason": "the commit-time generation hook's documentation section in docs/core.md (issue #1213)",
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
@@ -953,7 +965,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 42292,
+    "bytes": 47527,
     "raises": [
       {
         "from": null,
@@ -1050,6 +1062,18 @@
         "to": 42292,
         "reason": "docs/signal.md",
         "issue": "#1246"
+      },
+      {
+        "from": 42292,
+        "to": 46340,
+        "reason": "docs/signal.md states the SQL-view form of the state feed: the view at the journal, the parity fixture, canonical worker identity (GR #1260)",
+        "issue": "#1260"
+      },
+      {
+        "from": 46340,
+        "to": 47527,
+        "reason": "the signal door denomination re-stated in the resolved form: the supply paragraph carries the resolution's three outcomes and the reader's derivation in the same form (GR #1229)",
+        "issue": "#1229"
       }
     ]
   },
@@ -1271,7 +1295,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 139668,
+    "bytes": 142016,
     "raises": [
       {
         "from": 63392,
@@ -1464,6 +1488,12 @@
         "to": 139771,
         "reason": "issue #1049: the dated-entry append stated in docs/status.md, composed on the tree merged with gate-check",
         "issue": "#1049"
+      },
+      {
+        "from": 139668,
+        "to": 142016,
+        "reason": "the status packet's door axis account in the status manual (issue #1228)",
+        "issue": "#1228"
       }
     ]
   },
@@ -1553,7 +1583,7 @@
   },
  {
     "component": "doors",
-    "bytes": 62290,
+    "bytes": 71876,
     "raises": [
       {
         "from": null,
@@ -1572,12 +1602,18 @@
         "to": 62475,
         "reason": "The roadmap render grows its surfaces with the signaling pillar's section (issue #1182): ROADMAP.md carries P5's standing items and done list, the README progress block gains the pillar's line",
         "issue": "#1182"
+      },
+      {
+        "from": 62290,
+        "to": 71876,
+        "reason": "The roadmap re-cut (issue #1277) adds the current programme's lines: ROADMAP.md and the doors component grow by the programme's own items",
+        "issue": "#1277"
       }
     ]
   },
  {
     "component": "guides",
-    "bytes": 739053,
+    "bytes": 746636,
     "raises": [
       {
         "from": null,
@@ -1959,8 +1995,26 @@
       },
       {
         "from": 736464,
-        "to": 739053,
-        "reason": "the commit-time generation hook's documentation section in docs/core.md (issue #1213)",
+        "to": 738812,
+        "reason": "the status packet's door axis account in the status manual (issue #1228)",
+        "issue": "#1228"
+      },
+      {
+        "from": 738812,
+        "to": 742860,
+        "reason": "docs/signal.md states the SQL-view form of the state feed: the view at the journal, the parity fixture, canonical worker identity (GR #1260)",
+        "issue": "#1260"
+      },
+      {
+        "from": 742860,
+        "to": 744047,
+        "reason": "the signal door denomination re-stated in the resolved form: the supply paragraph carries the resolution's three outcomes and the reader's derivation in the same form (GR #1229)",
+        "issue": "#1229"
+      },
+      {
+        "from": 744047,
+        "to": 746636,
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
       }
     ]
