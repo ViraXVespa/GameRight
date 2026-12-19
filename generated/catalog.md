@@ -2321,3 +2321,4 @@ Arguments:
 - `--agent` (option, str) — Agent name (for issue/revoke).
 - `--tokens` (option, str) — Token file path.
 - `--deployment` (option, str) — Deployment directory (reads its token file).
+# a hand edit the render would never make
