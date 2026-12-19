@@ -37,6 +37,10 @@ why, and worked examples.
 - [status.md](status.md) — status packets: polling watched
   repos (issues, PRs, roadmap progress) into one report-ready
   packet, windowed per requester, rolling or archived.
+- [filing.md](filing.md) — the board's filing form: families
+  as sub-issue membership, waits as native blocked-by links,
+  grouping in the milestone field, the prose substitutes the
+  reconciler flags, and the required Acceptance head.
 - [flow.md](flow.md) — the GUIP job cycle declared as data:
   the `design/flow.yaml` pipeline (steps, kinds, owners,
   toggles, step language) and the `flow check` coherence read
