@@ -180,6 +180,15 @@ checks:
       - "benchmarks/runner/skillrecord.py|SKILLS-SUMMARY.md"
       - "packages/gameright-core/tests/test_cisetup.py|SUMMARY.md"
       - "tests/test_benchmark_record.py|SUMMARY.md"
+      # And this file's own confession lines name the symbols in the
+      # act of confessing them; that naming is deliberate in the same
+      # way, stated here rather than exempted in the judge.
+      - "design/prove_rules.yaml|SUMMARY.md"
+      - "design/prove_rules.yaml|FLOW-SUMMARY.md"
+      - "design/prove_rules.yaml|PACKS-SUMMARY.md"
+      - "design/prove_rules.yaml|PROVE-SUMMARY.md"
+      - "design/prove_rules.yaml|SKILLS-SUMMARY.md"
+      - "design/prove_rules.yaml|benchmarks/results/SUMMARY.md"
   diff-claim:
     classes: [claim]
   diff-stale:
