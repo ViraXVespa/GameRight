@@ -49,6 +49,16 @@ independent semver:
   under the version heading the releaser names, writes that version
   into the package version files, and deletes the entry files. CI
   places the ``v<version>`` tag on the release PR's merge commit.
+- A version may stand **reserved** (issue #1327):
+  ``changelog/reservations`` declares it as data — the version, the
+  reason, the board conditions that lift it, and the issue a lift by
+  the Author's word stands on. ``assemble`` naming a reserved version
+  reads the conditions' state from the board itself at the act —
+  never from the tree, never from the caller — and refuses while
+  they stand unmet, naming each one; a board it cannot read refuses
+  the reserved version with the unreadability named. A version the
+  record does not name is never the guard's business: no board read,
+  nothing changes.
 - A version-line **restart** (a rename / new lineage) is a name
   below the standing line, chosen like any other name: the
   releaser states it at ``assemble``, and an entry carrying a
@@ -143,7 +153,7 @@ from .changelogpool import (
     read_entries_toggle,
     read_mode,
 )
-from .found import _git, _root, git_stand_down
+from .found import _gh_json, _git, _root, git_stand_down
 
 
 # The version-heading shapes derivation recognizes in a CHANGELOG.md:
@@ -1159,6 +1169,277 @@ def _compare_url(slug: str, base: Version | None, version: Version) -> str:
     return f"https://github.com/{slug}/compare/v{base}...v{version}"
 
 
+RESERVATIONS_REL = "changelog/reservations"
+
+# ---------------------------------------------------------------------------
+# reserved versions (issue #1327): a version the releaser may not cut
+# while its reservation stands. The declaration is data in the tree —
+# which version, why, the board conditions that lift it, and the issue
+# a lift by the Author's word stands on — beside ``changelog/mode``,
+# so it travels with the scheme to every tree that carries one. The
+# conditions' *state* is never read from the tree and never taken from
+# the caller: at the cutting act the guard reads the board itself
+# through the house's one gh seam, so the hand that cuts cannot edit
+# the evidence in the same act.
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class Reservation:
+    """One reserved version: its reason, the board conditions that
+    lift it (``(kind, issue number)`` pairs), and the issue a lift by
+    the Author's word stands on (``None``: conditions are the only
+    lift this reservation carries)."""
+
+    version: Version
+    reason: str
+    conditions: list[tuple[str, int]]
+    lift_issue: int | None
+
+
+_RESERVATION_CONDITIONS = ("issue-closed", "board-clear-except")
+
+
+def load_reservations(root: Path) -> tuple[list[Reservation], str | None]:
+    """The tree's reserved versions, or a problem naming why the
+    record cannot be read. No file: no reservations — the standing
+    form for a tree that reserves nothing. A file that stands but
+    cannot be parsed is a problem, never a silent empty set: a guard
+    that cannot read its record cannot show any version unreserved.
+
+    The grammar, one block per version::
+
+        version: 0.4.0
+        reason: <why the version stands reserved>
+        condition: issue-closed 820
+        condition: board-clear-except 820
+        lift-issue: 1327
+
+    A ``version:`` line opens a block; ``#`` lines and blank lines
+    are ignored. Anything else refuses the whole record, by line.
+    """
+    path = root / RESERVATIONS_REL
+    if not path.is_file():
+        return [], None
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return [], f"{RESERVATIONS_REL} is not readable: {exc}"
+    reservations: list[Reservation] = []
+    block: dict | None = None
+
+    def flush() -> str | None:
+        nonlocal block
+        if block is None:
+            return None
+        if not block["conditions"] and block["lift_issue"] is None:
+            return (
+                f"{RESERVATIONS_REL}: the reservation of "
+                f"{block['version']} names no conditions and no lift "
+                f"issue — a reservation nothing can lift is a ban, "
+                f"not a reservation"
+            )
+        reservations.append(
+            Reservation(
+                version=block["version"],
+                reason=block["reason"],
+                conditions=block["conditions"],
+                lift_issue=block["lift_issue"],
+            )
+        )
+        block = None
+        return None
+
+    for lineno, raw in enumerate(text.splitlines(), 1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        key, sep, value = line.partition(":")
+        key, value = key.strip(), value.strip()
+        if not sep or not value:
+            return [], f"{RESERVATIONS_REL}:{lineno}: not a 'key: value' line: {raw!r}"
+        if key == "version":
+            problem = flush()
+            if problem:
+                return [], problem
+            try:
+                version = parse_version(value)
+            except EntryError:
+                return [], f"{RESERVATIONS_REL}:{lineno}: {value!r} is not a version (M.m.p)"
+            if any(r.version == version for r in reservations):
+                return [], f"{RESERVATIONS_REL}:{lineno}: {version} is reserved twice"
+            block = {"version": version, "reason": "", "conditions": [], "lift_issue": None}
+            continue
+        if block is None:
+            return [], f"{RESERVATIONS_REL}:{lineno}: '{key}:' stands before any 'version:' block"
+        if key == "reason":
+            block["reason"] = value
+        elif key == "condition":
+            parts = value.split()
+            if len(parts) != 2 or parts[0] not in _RESERVATION_CONDITIONS:
+                return [], (
+                    f"{RESERVATIONS_REL}:{lineno}: a condition is "
+                    f"'condition: <kind> <issue>' with kind one of "
+                    f"{', '.join(_RESERVATION_CONDITIONS)}; read {value!r}"
+                )
+            try:
+                number = int(parts[1])
+            except ValueError:
+                return [], f"{RESERVATIONS_REL}:{lineno}: {parts[1]!r} is not an issue number"
+            block["conditions"].append((parts[0], number))
+        elif key == "lift-issue":
+            try:
+                block["lift_issue"] = int(value)
+            except ValueError:
+                return [], f"{RESERVATIONS_REL}:{lineno}: {value!r} is not an issue number"
+        else:
+            return [], f"{RESERVATIONS_REL}:{lineno}: unknown key {key!r}"
+    problem = flush()
+    if problem:
+        return [], problem
+    return reservations, None
+
+
+def _reservation_board(slug: str, reservation: Reservation) -> dict | None:
+    """The board's evidence for one reservation, read in the act
+    through the gh seam, or ``None`` when any part of it cannot be
+    read — the caller refuses on ``None``, naming the unreadability,
+    and never waves a reserved version through on a partial read."""
+    states: dict[int, str] = {}
+    for number in sorted({n for _kind, n in reservation.conditions}):
+        data = _gh_json("issue", "view", str(number), "-R", slug, "--json", "state")
+        if not isinstance(data, dict) or not isinstance(data.get("state"), str):
+            return None
+        states[number] = data["state"]
+    open_numbers: list[int] | None = None
+    if any(kind == "board-clear-except" for kind, _n in reservation.conditions):
+        data = _gh_json(
+            "issue", "list", "-R", slug, "--state", "open",
+            "--limit", "1000", "--json", "number",
+        )
+        if not isinstance(data, list) or any(
+            not isinstance(d, dict) or not isinstance(d.get("number"), int) for d in data
+        ):
+            return None
+        open_numbers = [d["number"] for d in data]
+    lift = False
+    if reservation.lift_issue is not None:
+        data = _gh_json(
+            "issue", "view", str(reservation.lift_issue), "-R", slug,
+            "--json", "comments",
+        )
+        if not isinstance(data, dict) or not isinstance(data.get("comments"), list):
+            return None
+        owner = slug.split("/", 1)[0]
+        marker = f"Reservation-Lift: {reservation.version}"
+        for comment in data["comments"]:
+            if not isinstance(comment, dict):
+                continue
+            author = comment.get("author")
+            if not isinstance(author, dict) or author.get("login") != owner:
+                continue
+            lines = [ln.strip() for ln in str(comment.get("body") or "").splitlines()]
+            if marker in lines:
+                lift = True
+    return {"states": states, "open": open_numbers, "lift": lift}
+
+
+def _unmet_conditions(reservation: Reservation, board: dict) -> list[str]:
+    """The reservation's conditions the board's evidence shows unmet,
+    each in plain words."""
+    unmet: list[str] = []
+    for kind, number in reservation.conditions:
+        if kind == "issue-closed":
+            if board["states"].get(number) != "CLOSED":
+                unmet.append(
+                    f"issue #{number} stands open — the condition is "
+                    f"that it stands closed"
+                )
+        elif kind == "board-clear-except":
+            others = sorted(n for n in (board["open"] or []) if n != number)
+            if others:
+                named = ", ".join(f"#{n}" for n in others[:10])
+                more = f" and {len(others) - 10} more" if len(others) > 10 else ""
+                unmet.append(
+                    f"the board carries open issues beyond #{number}: "
+                    f"{named}{more} — the condition is that every "
+                    f"other issue stands closed"
+                )
+    return unmet
+
+
+def reservation_verdict(root: Path, version: Version) -> tuple[bool, list[str]]:
+    """``(refused, lines)`` for naming ``version`` at assemble
+    (issue #1327). A version the record does not name is not the
+    guard's business: not refused, no lines, no board read. A
+    reserved version is refused while its conditions stand unmet on
+    the board, and refused — with the unreadability named — when the
+    record or the board cannot be read at all; it proceeds only on
+    evidence the act itself read: its conditions met on the board,
+    or the Author's word standing on the record in the lift form.
+    The two lifts are never confused: the line that lets a cut
+    proceed names which form lifted it."""
+    reservations, problem = load_reservations(root)
+    if problem:
+        return True, [
+            f"assemble is refused: {problem} — no version can be "
+            f"shown unreserved against a record the guard cannot "
+            f"read, so nothing was assembled"
+        ]
+    match = next((r for r in reservations if r.version == version), None)
+    if match is None:
+        return False, []
+    head = f"{version} stands reserved"
+    if match.reason:
+        head += f" — {match.reason}"
+    slug = _repo_slug(root)
+    if slug is None:
+        return True, [
+            f"assemble --version {version} is refused: {head}, and "
+            f"the guard could not read its conditions: the tree's "
+            f"origin is not a github.com remote whose board it can "
+            f"read. Nothing was assembled"
+        ]
+    board = _reservation_board(slug, match)
+    if board is None:
+        return True, [
+            f"assemble --version {version} is refused: {head}, and "
+            f"the guard could not read its conditions from the "
+            f"board ({slug}) in this act. Nothing was assembled"
+        ]
+    unmet = _unmet_conditions(match, board)
+    if not unmet:
+        return False, [
+            f"reservation: {head} — its conditions read met on the "
+            f"board ({slug}) in this act, and the reservation lifts "
+            f"on that evidence"
+        ]
+    if board["lift"]:
+        return False, [
+            f"reservation: {head} — lifted by the Author's word on "
+            f"the record: the line 'Reservation-Lift: {version}' "
+            f"stands in a comment by the repo's owner on issue "
+            f"#{match.lift_issue}"
+        ]
+    lines = [f"assemble --version {version} is refused: {head}"]
+    lines.extend(f"unmet condition: {entry}" for entry in unmet)
+    if match.lift_issue is not None:
+        lines.append(
+            f"the reservation lifts when its conditions read met "
+            f"on the board ({slug}), or when the Author's word "
+            f"lifts it on the record — the line 'Reservation-Lift: "
+            f"{version}' in a comment by the repo's owner on issue "
+            f"#{match.lift_issue}"
+        )
+    else:
+        lines.append(
+            f"the reservation lifts when its conditions read met "
+            f"on the board ({slug})"
+        )
+    lines.append("nothing was assembled")
+    return True, lines
+
+
 def render_section(version: Version, entries: list[Entry], date_str: str) -> str:
     """The CHANGELOG.md section for a release, in Keep-a-Changelog
     form (issue #850): a bracketed, dated heading — its compare
@@ -2009,6 +2290,23 @@ def changelog(ctx) -> tuple[str, dict]:
             "takes (doc changelog assemble --version); this suggestion "
             "names nothing and gates nothing"
         )
+        # A suggestion that lands on a reserved version says so
+        # (issue #1327): the pool's arithmetic proposing a reserved
+        # name with only this line between the derivation and a cut
+        # was the specimen the guard answers. Advice still — the
+        # guard itself judges at assemble, on the board's evidence.
+        _reservations, _res_problem = load_reservations(root)
+        if not _res_problem:
+            _match = next(
+                (r for r in _reservations if r.version == version), None
+            )
+            if _match is not None:
+                ctx.out.line(
+                    f"note: {version} stands reserved"
+                    + (f" — {_match.reason}" if _match.reason else "")
+                    + "; assemble will refuse it while its "
+                    "conditions stand unmet on the board"
+                )
         ctx.out.line(f"ships: {'yes' if ships else 'no'}")
         return ("FAIL" if problems else "INFO"), {
             "action": "next",
@@ -2044,6 +2342,20 @@ def changelog(ctx) -> tuple[str, dict]:
                 "(M.m.p); nothing was assembled"
             )
             return "FAIL", {"action": "assemble"}
+        # The reserved-version guard (issue #1327): a reserved name
+        # is judged before anything is computed or consumed — the
+        # refusal leaves the pool and the changelog exactly as they
+        # stood. An unreserved name passes with no lines and no
+        # board read.
+        refused, guard_lines = reservation_verdict(root, named_version)
+        for guard_line in guard_lines:
+            ctx.out.line(guard_line)
+        if refused:
+            return "FAIL", {
+                "action": "assemble",
+                "version": str(named_version),
+                "reserved": "refused",
+            }
         # The pool's suggestion, computed before the assembly
         # consumes the pool, so a name that departs from it can be
         # answered on the act's own face — as advice, never a stop.

@@ -325,7 +325,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 37371,
+    "bytes": 37990,
     "raises": [
       {
         "from": 15484,
@@ -476,6 +476,12 @@
         "to": 37371,
         "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
         "issue": "#1307"
+      },
+      {
+        "from": 37371,
+        "to": 37990,
+        "reason": "The reserved-version guard's documented form in docs/core.md (issue #1327)",
+        "issue": "#1327"
       }
     ]
   },
@@ -1667,7 +1673,7 @@
   },
  {
     "component": "guides",
-    "bytes": 746577,
+    "bytes": 747196,
     "raises": [
       {
         "from": null,
@@ -2082,6 +2088,12 @@
         "to": 746577,
         "reason": "docs/signal.md states the grouping axis in its narrowed form",
         "issue": "#1230"
+      },
+      {
+        "from": 746577,
+        "to": 747196,
+        "reason": "The reserved-version guard's documented form in docs/core.md (issue #1327)",
+        "issue": "#1327"
       }
     ]
   },
