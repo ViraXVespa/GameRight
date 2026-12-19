@@ -52,6 +52,7 @@ assert ids == [
     "doc changelog", "doc mcp", "doc mcp-providers", "doc mcp-verify", "doc routes", "doc skills", "flow about", "flow check",
     "flow gather", "flow implement", "flow prove", "flow review", "flow steps",
     "flow understand", "prove deps", "setup about", "setup ci", "setup hooks", "setup install-check", "setup merge-driver", "setup proof", "setup starter",
+    "setup verify",
     "shot about", "shot bake-check", "shot campaign", "shot capture", "shot crop",
     "shot diff", "shot flow", "shot flows", "shot fullmap",
     "shot gaps", "shot inspect", "shot movie", "shot ocr",

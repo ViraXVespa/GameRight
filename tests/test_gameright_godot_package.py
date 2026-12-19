@@ -71,6 +71,7 @@ assert ids == [
     "prove build", "prove deps", "prove dupes", "prove extract", "prove format", "prove gd-load",
     "prove import", "prove script-cap", "prove smoke", "prove style", "prove unused",
     "prove warnscan", "setup about", "setup ci", "setup hooks", "setup install-check", "setup merge-driver", "setup proof", "setup starter",
+    "setup verify",
     "ship about", "ship check", "ship export", "ship mips",
     "ship notes",  "ship postexport",  "status about",  "status active-check",  "status bullets-gather",  "status claim",  "status claims-check",  "status claims-event",  "status claims-sweep",
     "status closure-sweep",  "status decisions-check",  "status dispatch",  "status dispatch-check",  "status figures-check",  "status friction-scrape",  "status gate-check", "status gates-check",  "status gauges-check",
