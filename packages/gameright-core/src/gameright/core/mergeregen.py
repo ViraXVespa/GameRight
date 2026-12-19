@@ -65,16 +65,13 @@ from . import generate
 from .cisetup import (
     AUTORENDER_WORKFLOW_REL,
     BASELINE_RELS,
-    BENCHMARK_RESULTS_REL,
     RENDER_COMMANDS,
     SCRIPT_RENDER_COMMANDS,
     SWEEP_WORKFLOW_REL,
     WORKFLOW_REL,
     _file_digest,
-    benchmark_render_scripts,
     detect_surfaces,
     renderable_surfaces,
-    run_benchmark_renders,
     run_tree_workflows,
 )
 from .found import Found, _git, _missing_root, _root, code_roots, git_stand_down
@@ -120,22 +117,6 @@ class GeneratedSurface(NamedTuple):
     patterns: tuple[str, ...]
     sources: tuple[str, ...]
     tree_wide: bool = False
-
-
-def _benchmark_summary_paths(root: Path) -> tuple[str, ...]:
-    """The benchmark summaries standing in the tree, sorted —
-    the results half of the surface's detection (the recorders
-    are its other half, read by benchmark_render_scripts)."""
-    results = root / BENCHMARK_RESULTS_REL
-    if not results.is_dir():
-        return ()
-    return tuple(
-        sorted(
-            f"{BENCHMARK_RESULTS_REL}/{path.name}"
-            for path in results.glob("*.md")
-            if path.name.endswith("SUMMARY.md")
-        )
-    )
 
 
 def _showcase_paths(root: Path) -> tuple[str, ...]:
@@ -209,13 +190,6 @@ def surface_generated(root: Path) -> tuple[dict[str, GeneratedSurface], list[str
                 _showcase_paths(root),
                 (f"{SHOWCASE_DIR_REL}/**",),
                 (SHOWCASE_SCRIPT_REL, "packages/"),
-            )
-        elif key == "benchmark-summaries":
-            declared[key] = GeneratedSurface(
-                key,
-                _benchmark_summary_paths(root),
-                (f"{BENCHMARK_RESULTS_REL}/*SUMMARY.md",),
-                ("benchmarks/",),
             )
     return declared, []
 
@@ -291,8 +265,6 @@ def run_surface_render(root: Path, key: str) -> tuple[int, str]:
     if key == "workflows":
         ok, lines = run_tree_workflows(root)
         return (0 if ok else 1), "\n".join(lines)
-    if key == "benchmark-summaries":
-        return run_benchmark_renders(root)
     if key in SCRIPT_RENDER_COMMANDS:
         proc = subprocess.run(
             [
@@ -343,8 +315,6 @@ def _surface_digests(
     paths = list(surface.paths)
     if surface.key == "showcase":
         paths = list(_showcase_paths(root))
-    elif surface.key == "benchmark-summaries":
-        paths = list(_benchmark_summary_paths(root))
     return {rel: _file_digest(root, rel) for rel in paths}
 
 
@@ -667,8 +637,8 @@ def install_driver(root: Path, *, uninstall: bool = False) -> Found:
             lines=[
                 "This tree declares no generated surface with a "
                 "render — no roadmap, registry, code map, "
-                "baselines, workflows, showcase or benchmark "
-                "summaries stand in it — so there is no generated "
+                "baselines, workflows or showcase stand in it "
+                "— so there is no generated "
                 "file for a merge driver to own. Nothing was "
                 "written."
             ],
