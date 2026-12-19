@@ -1146,16 +1146,26 @@ def _state_answer(holder: dict, query: dict) -> dict:
                       for seq, event in pairs if seq > cursor]
         transients.sort(key=lambda e: (
             statefold.ts_ms(e["occurred_at"]), e["seq"]))
-        return {"envelope": "signaling-state/1", "served_at": now,
-                "viewers": 1, "latest": head, "patch": True,
-                "from": cursor, "to": head, "subjects": subjects,
-                "removals": removals, "figures": new["figures"],
-                "counts": new["counts"], "series": new["series"],
-                "windowEvents": new["windowEvents"],
-                "transients": transients}
+        answer = {"envelope": "signaling-state/1",
+                  "served_at": now,
+                  "viewers": 1, "latest": head, "patch": True,
+                  "from": cursor, "to": head, "subjects": subjects,
+                  "removals": removals, "figures": new["figures"],
+                  "counts": new["counts"], "series": new["series"],
+                  "windowEvents": new["windowEvents"],
+                  "transients": transients}
+        if "view_scope" in holder:
+            answer["view_scope"] = holder["view_scope"]
+        return answer
     record = statefold.build_record(pairs, now=now, samples=samples)
-    return {"envelope": "signaling-state/1", "served_at": now,
-            "viewers": 1, "latest": head, "state": record}
+    answer = {"envelope": "signaling-state/1", "served_at": now,
+              "viewers": 1, "latest": head, "state": record}
+    if "view_scope" in holder:
+        # The endpoint serves the scope on every answer
+        # (GR #1323); a holder carrying one stands for a
+        # scoped deployment.
+        answer["view_scope"] = holder["view_scope"]
+    return answer
 
 
 def _record_projection(events: list) -> dict:
@@ -4184,6 +4194,433 @@ class SignalingFitTests(unittest.TestCase):
                 self.assertTrue(q.startswith("from_seq="),
                                 f"a non-patch state ask stood: {q!r}")
             self.assertEqual(holder["feed_queries"], [])
+        finally:
+            page.close()
+
+    def test_detail_follows_the_zoom(self):
+        # The level of detail reads the view whole (GR
+        # #1344): the fit's scale and the reader's zoom
+        # together. The door specimen's fit deepens past
+        # the labels' band, so at rest the door labels
+        # stand thinned; zooming in carries the effective
+        # scale back over the band and the labels return —
+        # and no node's place moves at either crossing,
+        # in either direction: within a standing layer set
+        # a zoom changes only the dress.
+        page = self._open({"feed": door_tall_feed()}, dsf=2)
+        try:
+            rest = page.evaluate("""() => ({
+              s: treeFit.s,
+              doorLabels: document.querySelectorAll(
+                '#tree text.doorlabel').length,
+              places: [...nodeById.values()]
+                .map(n => n.id + '@' + n.x + ',' + n.y).sort()
+            })""")
+            self.assertLess(rest["s"], 0.62,
+                            "the specimen's fit deepens past "
+                            "the labels' band")
+            self.assertEqual(rest["doorLabels"], 0,
+                             "the door labels stand thinned "
+                             "at the fit's own scale")
+            page.mouse.move(180, 300)
+            for _ in range(40):
+                page.mouse.wheel(0, -120)
+                page.wait_for_timeout(60)
+                eff = page.evaluate(
+                    "() => treeFit.s * viewNav.k")
+                if eff >= 0.66:
+                    break
+            page.wait_for_timeout(400)
+            zoomed = page.evaluate("""() => ({
+              s: treeFit.s, k: viewNav.k,
+              doorLabels: document.querySelectorAll(
+                '#tree text.doorlabel').length,
+              places: [...nodeById.values()]
+                .map(n => n.id + '@' + n.x + ',' + n.y).sort()
+            })""")
+            self.assertGreaterEqual(zoomed["s"] * zoomed["k"],
+                                    0.62)
+            self.assertEqual(zoomed["s"], rest["s"],
+                             "the fit itself never moved")
+            self.assertGreater(zoomed["doorLabels"], 0,
+                               "the door labels stand again "
+                               "at reading size")
+            self.assertEqual(zoomed["places"], rest["places"],
+                             "no place moved across the "
+                             "tier crossing")
+            for _ in range(60):
+                page.mouse.wheel(0, 120)
+                page.wait_for_timeout(60)
+                eff = page.evaluate(
+                    "() => treeFit.s * viewNav.k")
+                if eff < 0.58:
+                    break
+            page.wait_for_timeout(400)
+            back = page.evaluate("""() => ({
+              doorLabels: document.querySelectorAll(
+                '#tree text.doorlabel').length,
+              places: [...nodeById.values()]
+                .map(n => n.id + '@' + n.x + ',' + n.y).sort()
+            })""")
+            self.assertEqual(back["doorLabels"], 0,
+                             "zooming back out sheds the "
+                             "labels again")
+            self.assertEqual(back["places"], rest["places"],
+                             "and still no place has moved")
+        finally:
+            page.close()
+
+    def test_the_layer_switches_redeal_the_scene(self):
+        # The layer switches (GR #1344): the triggers
+        # switch takes every trigger point out of the
+        # scene as a class — desk-homed, lane-homed, and
+        # the root's chains alike — while the desks, the
+        # workers, and the lane stand; the lanes switch
+        # takes the GPU block out whole, poller point
+        # with it; and each switch's return restores its
+        # class. The header's counts never move: a hidden
+        # class is hidden, not finished.
+        now = int(time.time())
+        feed = live_shaped_feed()
+        feed["events"].extend([
+            {"type": "trigger.fired", "occurred_at": now - 120,
+             "provenance": "reported", "ingress": "queue-poller",
+             "refs": {"trigger": "queue-poller",
+                      "outcome": "delivered"},
+             "summary": "Queue poller: the queue read landed."},
+            {"type": "trigger.fired", "occurred_at": now - 600,
+             "provenance": "reported", "ingress": "orchestrator",
+             "refs": {"trigger": "board-reconciler",
+                      "outcome": "refused",
+                      "detail": "a board read was refused"},
+             "summary": "Board reconciler: a board read was "
+                        "refused."},
+        ])
+        feed["events"].sort(key=lambda e: e["occurred_at"])
+        page = self._open({"feed": feed}, dsf=2)
+        try:
+            def scene():
+                return page.evaluate("""() => {
+                  const ids = [...document.querySelectorAll(
+                    '#tree [data-node]')]
+                    .map(g => g.getAttribute('data-node'));
+                  const mon = {};
+                  for (const s of document.querySelectorAll(
+                      '#monitorsrow .mstat')) {
+                    mon[s.querySelector('.mname').textContent] =
+                      s.querySelector('.mcount').textContent;
+                  }
+                  return { ids, mon };
+                }""")
+
+            def fits():
+                return self._fit_facts(page)
+
+            base = scene()
+            self.assertTrue(any(
+                i.startswith("trigger:") for i in base["ids"]),
+                "trigger points stand in the scene")
+            self.assertIn("gpu", base["ids"])
+            self.assertTrue(any(
+                i.startswith("gpu:") for i in base["ids"]),
+                "the lane's work stands under its head")
+            page.click("#settingsbtn")
+            page.wait_for_selector("#trigswitch", state="visible")
+            page.uncheck("#trigswitch")
+            page.wait_for_timeout(500)
+            off = scene()
+            self.assertFalse(any(
+                i.startswith("trigger:") for i in off["ids"]),
+                "triggers off: no point stands in any home")
+            self.assertIn("gpu", off["ids"],
+                          "the lane stands without its point")
+            self.assertTrue(any(
+                i.startswith("worker:") for i in off["ids"]),
+                "the workers stand")
+            self.assertEqual(off["mon"], base["mon"],
+                             "the counts never moved")
+            self.assertEqual(fits()["outside"], 0,
+                             "the re-dealt scene still fits")
+            page.uncheck("#laneswitch")
+            page.wait_for_timeout(500)
+            nolane = scene()
+            self.assertNotIn("gpu", nolane["ids"],
+                             "lanes off: the block does not "
+                             "stand")
+            self.assertFalse(any(
+                i.startswith("gpu") for i in nolane["ids"]))
+            self.assertEqual(nolane["mon"], base["mon"])
+            self.assertEqual(fits()["outside"], 0)
+            page.check("#trigswitch")
+            page.check("#laneswitch")
+            page.wait_for_timeout(500)
+            restored = scene()
+            self.assertEqual(sorted(restored["ids"]),
+                             sorted(base["ids"]),
+                             "both switches back: the whole "
+                             "set stands again")
+        finally:
+            page.close()
+
+    def test_the_lane_stands_congruent(self):
+        # The GPU lane's congruence (GR #1344): its head
+        # takes the place-head form — a square, desk-sized,
+        # in its own colour, its name centred beneath it —
+        # and its standing work is arranged by the stacking
+        # law in its standing order: the tenant first, then
+        # the staged work in queue order, in the law's rows
+        # for their count, centred on the lane's axis, at
+        # the lane points' own step. At the desks' depth
+        # the head stands alone, as a desk stands without
+        # its workers.
+        page = self._open({"feed": live_shaped_feed()}, dsf=2)
+        try:
+            facts = page.evaluate("""() => {
+              const head = nodeById.get('gpu');
+              const headG = document.querySelector(
+                '#tree [data-node="gpu"]');
+              const shape = headG.querySelector('.shape');
+              const name = [...headG.querySelectorAll('text')]
+                .map(t => t.textContent);
+              const pts = [];
+              for (const n of nodeById.values()) {
+                if (n.kind.indexOf('gpu-') === 0) {
+                  pts.push({ kind: n.kind, x: n.x, y: n.y,
+                    cell: n.stackCell || null });
+                }
+              }
+              return { hx: head.x, hy: head.y,
+                tag: shape.tagName,
+                w: shape.getAttribute('width'),
+                name, pts };
+            }""")
+            self.assertEqual(facts["tag"], "rect",
+                             "the lane's head is a square, "
+                             "not the retired diamond")
+            self.assertEqual(facts["w"], "28")
+            self.assertIn("GPU pipeline", facts["name"])
+            pts = facts["pts"]
+            self.assertEqual(len(pts), 4,
+                             "tenant and three staged stand")
+            self.assertEqual(pts[0]["kind"], "gpu-tenant")
+            rows = {}
+            for p in pts:
+                self.assertEqual(p["cell"], "seq:gpu",
+                                 "the lane's work is dealt "
+                                 "by the stacking law")
+                rows.setdefault(p["y"], []).append(p["x"])
+            self.assertEqual(len(rows), 2,
+                             "four points stack in the law's "
+                             "two rows of two")
+            for y, xs in rows.items():
+                self.assertEqual(len(xs), 2)
+                self.assertAlmostEqual(
+                    sum(xs) / 2, facts["hx"], places=6,
+                    msg="each row centres on the lane's axis")
+                self.assertAlmostEqual(
+                    abs(xs[0] - xs[1]), 128, places=6,
+                    msg="the lane's rows step by the "
+                        "points' label measure")
+            ys = sorted(rows)
+            # The vertical fill stretches every y alike, so
+            # the pitches read as their ratio: the rows
+            # pitch by the shared pitch (46) under the
+            # head's drop by the desks' drop (100).
+            self.assertAlmostEqual(
+                (ys[1] - ys[0]) / (ys[0] - facts["hy"]),
+                46 / 100, delta=0.01,
+                msg="the rows pitch by the shared pitch "
+                    "under the head's desk drop")
+            page.evaluate("setDepth(2, false)")
+            page.wait_for_timeout(500)
+            shallow = page.evaluate("""() => ({
+              head: !!nodeById.get('gpu'),
+              pts: [...nodeById.values()].filter(
+                n => n.kind.indexOf('gpu-') === 0).length
+            })""")
+            self.assertTrue(shallow["head"],
+                            "the lane's head stands at the "
+                            "desks' depth")
+            self.assertEqual(shallow["pts"], 0,
+                             "its work waits for the "
+                             "workers' depth, as a desk's does")
+        finally:
+            page.close()
+
+    def test_job_holders_draw_as_machinery(self):
+        # GR #1408's specimen, composed by GR #1344: a job
+        # holder draws as a diamond in its desk's colour —
+        # machinery, not a seat — so the drawing's
+        # worker-triangle count is the header's worker
+        # count by construction, and the holder is named
+        # as machinery in the legend and in its own card.
+        page = self._open({"feed": stale_shaped_feed()}, dsf=2)
+        try:
+            facts = page.evaluate("""() => {
+              const out = { triangles: 0, diamonds: 0,
+                holder: null, workers: null };
+              for (const g of document.querySelectorAll(
+                  '#tree [data-node^="worker:"]')) {
+                const shape = g.querySelector('.shape');
+                const pts = (shape.getAttribute('points') || '')
+                  .trim().split(/\\s+/).length;
+                if (pts === 3) out.triangles += 1;
+                if (pts === 4) out.diamonds += 1;
+                if (g.getAttribute('data-holder') === '1') {
+                  out.holder = g.getAttribute('data-node');
+                }
+              }
+              for (const s of document.querySelectorAll(
+                  '#monitorsrow .mstat')) {
+                if (s.querySelector('.mname').textContent ===
+                    'Workers') {
+                  out.workers = s.querySelector('.mcount')
+                    .textContent;
+                }
+              }
+              return out;
+            }""")
+            self.assertEqual(facts["holder"],
+                             "worker:DepthDriver|gpu-feeder")
+            self.assertEqual(facts["diamonds"], 1,
+                             "the holder stands as a diamond")
+            self.assertEqual(facts["triangles"], 2,
+                             "the live seat and the stale "
+                             "standing draw as triangles")
+            facts2 = page.evaluate("""() => {
+              document.getElementById('legendbtn').click();
+              const legend = document.getElementById(
+                'legendpop').textContent;
+              const g = document.querySelector(
+                '[data-node="worker:DepthDriver|gpu-feeder"]');
+              g.dispatchEvent(new MouseEvent('click',
+                { bubbles: true }));
+              const p = document.getElementById('nodepanel');
+              return { legend,
+                panel: p.hidden ? '' : p.textContent,
+                fig: p.querySelector('.fig').className };
+            }""")
+            self.assertIn("Job holder", facts2["legend"],
+                          "the legend names the form")
+            self.assertIn("job holder", facts2["panel"],
+                          "the holder's card names it "
+                          "machinery")
+            self.assertIn("diamond", facts2["fig"],
+                          "the card's figure is the diamond")
+            self.assertEqual(facts["workers"], "1",
+                             "the header counts the live "
+                             "seat alone — the stale standing "
+                             "and the holder are not seats "
+                             "at work")
+        finally:
+            page.close()
+
+    def test_the_orchestrator_draws_as_a_circle(self):
+        # The Orchestrator's own form (GR #1344): the
+        # circle its table has always denominated — the
+        # root's shape in the scene is a circle, and its
+        # card's figure with it, distinct from every
+        # desk's square at a glance.
+        page = self._open({"feed": live_shaped_feed()}, dsf=2)
+        try:
+            facts = page.evaluate("""() => {
+              const root = document.querySelector(
+                '#tree [data-node="root"] .shape');
+              const desk = document.querySelector(
+                '#tree [data-node^="desk:"] .shape');
+              const g = document.querySelector(
+                '#tree [data-node="root"]');
+              g.dispatchEvent(new MouseEvent('click',
+                { bubbles: true }));
+              const p = document.getElementById('nodepanel');
+              return { rootTag: root.tagName,
+                deskTag: desk.tagName,
+                fig: p.querySelector('.fig').className };
+            }""")
+            self.assertEqual(facts["rootTag"], "circle")
+            self.assertEqual(facts["deskTag"], "rect")
+            self.assertIn("circle", facts["fig"])
+        finally:
+            page.close()
+
+    def test_the_view_scope_narrows_the_drawing(self):
+        # GR #1323's scope, honored by GR #1344: the state
+        # answers carry a view scope naming one desk, and
+        # the drawing stands that desk alone — the other
+        # desk does not stand in the scene, in the counts,
+        # or in the tiles — while the frame stands whole:
+        # the Orchestrator and the lane are the house's,
+        # not a desk's.
+        now = int(time.time())
+
+        def ev(seq, type_, ago, **fields):
+            base = {
+                "event_id": f"scope-{seq}",
+                "type": type_,
+                "occurred_at": now - ago,
+                "observed_at": now - ago,
+                "provenance": "reported",
+                "source_key": f"scope:{seq}",
+                "source_hash": "",
+                "ingress": "script-reader",
+                "sub_contact": None,
+                "worker": None,
+                "refs": {},
+                "summary": type_,
+                "repo": None,
+                "seq": seq,
+            }
+            base.update(fields)
+            return base
+
+        holder = {"events": [
+            ev(1, "worker started", 900, worker="w-scope-gr",
+               sub_contact="GameRight",
+               refs={"issue_ref": "GameRight#1323"},
+               summary="worker started"),
+            ev(2, "worker started", 800, worker="w-scope-dd",
+               sub_contact="DepthDriver",
+               refs={"issue_ref": "DepthDriver#1323"},
+               summary="worker started"),
+            ev(3, "gpu.job_started", 700, worker="gpu-feeder",
+               sub_contact="DepthDriver",
+               refs={"job_id": "job-scope"},
+               summary="gpu.job_started"),
+        ], "served_at": now, "view_scope": ["GameRight"]}
+        page = self._open_state(holder)
+        try:
+            facts = page.evaluate("""() => {
+              const ids = [...document.querySelectorAll(
+                '#tree [data-node]')]
+                .map(g => g.getAttribute('data-node'));
+              const mon = {};
+              for (const s of document.querySelectorAll(
+                  '#monitorsrow .mstat')) {
+                mon[s.querySelector('.mname').textContent] =
+                  s.querySelector('.mcount').textContent;
+              }
+              return { ids, mon };
+            }""")
+            self.assertIn("desk:GameRight", facts["ids"])
+            self.assertNotIn("desk:DepthDriver", facts["ids"],
+                             "the unnamed desk does not stand")
+            self.assertFalse(any(
+                i.startswith("worker:DepthDriver")
+                for i in facts["ids"]),
+                "its workers go with it")
+            self.assertTrue(any(
+                i.startswith("worker:GameRight")
+                for i in facts["ids"]))
+            self.assertIn("root", facts["ids"],
+                          "the frame is not desk-scoped")
+            self.assertIn("gpu", facts["ids"],
+                          "the house's lane stands as it "
+                          "stands")
+            self.assertEqual(facts["mon"]["Desks"], "1",
+                             "the named desk alone stands "
+                             "in the count")
+            self.assertEqual(facts["mon"]["Workers"], "1",
+                             "the named desk's worker alone")
         finally:
             page.close()
 
