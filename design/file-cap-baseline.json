@@ -7451,12 +7451,24 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/workerset.py",
-    "bytes": 17268,
+    "bytes": 27012,
     "raises": [
       {
         "from": null,
         "to": 17268,
         "reason": "GR #1285: the standing worker-set check is one new shipped module (workerset.py) in the signal package; its size is the check itself \u2014 comparison, canonical join, and the firing form in the family's one-module form",
+        "issue": "#1285"
+      },
+      {
+        "from": 17268,
+        "to": 21891,
+        "reason": "GR #1285 extension: the worker-set check gains the desk-scale absence class \u2014 workerset.py grows by compare_desks and the by-desk firing form, and its specimen file crosses the cap with the six desk-class specimens",
+        "issue": "#1285"
+      },
+      {
+        "from": 21891,
+        "to": 27012,
+        "reason": "GR #1285 extension: the out-of-order fill class (GR #1325) joins workerset.py \u2014 compare_fills, the DeclaredOrder and Fill staged inputs, and the by-fill firing form, with its seven specimens in the test file",
         "issue": "#1285"
       }
     ]
@@ -7668,6 +7680,24 @@
         "to": 25403,
         "reason": "GR #1300: the state view's scale cure stages the facts and walks in session tables and adds the live-scale parity specimen; the three signal files grow by the cure and its proof",
         "issue": "#1300"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_workerset.py",
+    "bytes": 15018,
+    "raises": [
+      {
+        "from": null,
+        "to": 11594,
+        "reason": "GR #1285 extension: the worker-set check gains the desk-scale absence class \u2014 workerset.py grows by compare_desks and the by-desk firing form, and its specimen file crosses the cap with the six desk-class specimens",
+        "issue": "#1285"
+      },
+      {
+        "from": 11594,
+        "to": 15018,
+        "reason": "GR #1285 extension: the out-of-order fill class (GR #1325) joins workerset.py \u2014 compare_fills, the DeclaredOrder and Fill staged inputs, and the by-fill firing form, with its seven specimens in the test file",
+        "issue": "#1285"
       }
     ]
   },
@@ -8405,7 +8435,7 @@
   },
   {
     "component": "signal",
-    "bytes": 993192,
+    "bytes": 1008886,
     "raises": [
       {
         "from": null,
@@ -8580,6 +8610,18 @@
         "to": 993192,
         "reason": "the roadmap-currency check (roadmapcheck) and its tests join gameright-signal",
         "issue": "#1293"
+      },
+      {
+        "from": 993192,
+        "to": 1000341,
+        "reason": "GR #1285 extension: the worker-set check gains the desk-scale absence class \u2014 workerset.py grows by compare_desks and the by-desk firing form, and its specimen file crosses the cap with the six desk-class specimens",
+        "issue": "#1285"
+      },
+      {
+        "from": 1000341,
+        "to": 1008886,
+        "reason": "GR #1285 extension: the out-of-order fill class (GR #1325) joins workerset.py \u2014 compare_fills, the DeclaredOrder and Fill staged inputs, and the by-fill firing form, with its seven specimens in the test file",
+        "issue": "#1285"
       }
     ]
   }
