@@ -1031,7 +1031,7 @@
  },
  {
   "path": "docs/signal.md",
-  "bytes": 56358,
+  "bytes": 56761,
   "raises": [
    {
     "from": null,
@@ -1182,6 +1182,12 @@
     "to": 56358,
     "reason": "docs-size",
     "issue": "#1400"
+   },
+   {
+    "from": 56358,
+    "to": 56761,
+    "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+    "issue": "#1413"
    }
   ]
  },
@@ -1763,7 +1769,7 @@
  },
  {
   "component": "guides",
-  "bytes": 778662,
+  "bytes": 779779,
   "raises": [
    {
     "from": null,
@@ -2232,6 +2238,12 @@
     "to": 778662,
     "reason": "docs-size",
     "issue": "#1378"
+   },
+   {
+    "from": 778662,
+    "to": 779779,
+    "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+    "issue": "#1413"
    }
   ]
  },

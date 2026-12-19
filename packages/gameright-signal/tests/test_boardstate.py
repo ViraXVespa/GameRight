@@ -21,10 +21,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal.boardstate import (  # noqa: E402
-    FLAG_BLOCKED_UNNAMED, FLAG_GROUPING_NO_DOOR, FLAG_GROUPING_NO_MILESTONE,
-    FLAG_GROUPING_UNDECLARED_DOOR, FLAG_SPENT_LINK, FLAG_UNTRIAGED_FILING,
-    GROUPING_FLAG_FORMS, BlockerRef, BoardIssue, DoorReading, apply_plan,
-    flag_key, flag_record, named_bars, read_board, reconcile_board,
+    FLAG_BLOCKED_UNNAMED, FLAG_FILING_NO_ACCEPTANCE, FLAG_GROUPING_NO_DOOR,
+    FLAG_GROUPING_NO_MILESTONE, FLAG_GROUPING_UNDECLARED_DOOR,
+    FLAG_SPENT_LINK, FLAG_UNTRIAGED_FILING, FILING_FLAG_FORMS,
+    GROUPING_FLAG_FORMS, JOURNAL_FLAG_FORMS, BlockerRef, BoardIssue,
+    DoorReading, acceptance_head, apply_plan, flag_key, flag_record,
+    named_bars, read_board, reconcile_board,
 )
 from gameright.signal.sources import CommentRecord, FixtureGitHub, IssueRecord  # noqa: E402
 
@@ -33,27 +35,41 @@ NOW = 1_800_000_000.0
 DAY = 86400.0
 
 
+#: The standing Acceptance head the fixtures carry unless a
+#: specimen states its own face: the filing axis (issue
+#: #1413) judges every open filing past grace, so a fixture
+#: judging another axis carries the head and the filing axis
+#: stands silent on it — the filing axis's own specimens
+#: state their faces whole, below.
+HEADED = "\n\n## Acceptance\n\nThe fixture's stated act stands read back."
+
+
 def issue(number: int, **kw) -> BoardIssue:
     kw.setdefault("repo", R)
     kw.setdefault("number", number)
     kw.setdefault("created_at", NOW - 10 * DAY)
+    kw.setdefault("body", HEADED.lstrip())
     return BoardIssue(**kw)
 
 
 def audit_board() -> list[BoardIssue]:
-    """Tonight's audit board in miniature (see the docstring)."""
+    """Tonight's audit board in miniature (see the docstring).
+    Its faces carry the standing Acceptance head (HEADED):
+    the fixture judges the label/link axis, and the filing
+    axis — which reads every face — carries its own
+    specimens in AcceptanceBirthCheckTests."""
     return [
         # The #1052 form: blocked, its only blocker (#1051)
         # closed, a face full of references and no wait declared.
         issue(1052, labels=("blocked", "priority:medium"),
               body=("## The census\n\nMeasured at origin/main. The stored formats are "
                     "named below with their readers; the signal journal stands on "
-                    "GR #951's record, and the corpus keeps a single owner."),
+                    "GR #951's record, and the corpus keeps a single owner.") + HEADED,
               blocked_by=(BlockerRef(1051, "closed"),)),
         # The #941 form: blocker (#946) closed, but the face's
         # disposition states the bar has moved on.
         issue(941, labels=("blocked", "priority:high"),
-              body="## The commission\n\nThe efficiency benchmark tuning loop.",
+              body="## The commission\n\nThe efficiency benchmark tuning loop." + HEADED,
               comments=("## Disposition — staged: blocked\n\nThis loop stands halted "
                         "under the Author's benchmarking stop. Its bar, in order: the "
                         "set-up programme runs clean; a release publishes; the Author's "
@@ -66,22 +82,22 @@ def audit_board() -> list[BoardIssue]:
               body=("## The fact\n\nA distribution is missing from the index.\n\n"
                     "Staged behind the clearance programme's release step; the "
                     "release does not complete with this issue standing open "
-                    "against it."),
+                    "against it.") + HEADED,
               blocked_by=()),
         # The #1135 form cured: the link set, its blocker live.
         issue(1136, labels=("blocked", "priority:high"),
-              body="Blocked on the release carrying its cure.",
+              body="Blocked on the release carrying its cure." + HEADED,
               blocked_by=(BlockerRef(1139, "open"),)),
         # The #941 form cured: no link, the face names its bar.
         issue(1141, labels=("blocked", "priority:high"),
-              body="## The commission\n\nA halted loop.",
+              body="## The commission\n\nA halted loop." + HEADED,
               comments=("Triage cure: the spent link is removed. **The operative "
                         "bar, stated plainly: the Author's word, after the release "
                         "publishes.** The `blocked` label stands for that bar.",),
               blocked_by=()),
         # A live bar, plainly standing.
         issue(1053, labels=("blocked", "priority:medium"),
-              body="The stored-format rename; staged behind its predecessor.",
+              body="The stored-format rename; staged behind its predecessor." + HEADED,
               blocked_by=(BlockerRef(1052, "open"),)),
         # A fresh filing inside the grace window, no state yet.
         issue(1200, labels=(), created_at=NOW - 3600.0, blocked_by=()),
@@ -107,7 +123,7 @@ class AuditBoardTests(unittest.TestCase):
 
     def test_a_persons_word_is_a_bar_not_a_discharge(self):
         board = [issue(300, labels=("blocked",),
-                       body="Held for the Author's word until the release publishes.",
+                       body="Held for the Author's word until the release publishes." + HEADED,
                        blocked_by=(BlockerRef(299, "closed"),))]
         plan = reconcile_board(board, NOW)
         self.assertEqual(plan.reconcile, [])
@@ -115,14 +131,14 @@ class AuditBoardTests(unittest.TestCase):
 
     def test_a_calendar_bar_flags_spent_link(self):
         board = [issue(301, labels=("blocked",),
-                       body="Waiting for the 2026-12-24 window to close.",
+                       body="Waiting for the 2026-12-24 window to close." + HEADED,
                        blocked_by=(BlockerRef(299, "closed"),))]
         plan = reconcile_board(board, NOW)
         self.assertEqual([f.form for f in plan.flags], [FLAG_SPENT_LINK])
 
     def test_another_wait_label_flags_spent_link(self):
         board = [issue(302, labels=("blocked", "awaiting-verdict"),
-                       body="A rename, fully stated.",
+                       body="A rename, fully stated." + HEADED,
                        blocked_by=(BlockerRef(299, "closed"),))]
         plan = reconcile_board(board, NOW)
         self.assertEqual([f.form for f in plan.flags], [FLAG_SPENT_LINK])
@@ -158,7 +174,7 @@ class AuditBoardTests(unittest.TestCase):
         # The staged specimen: close the blocker, and the
         # dependent's stale label reconciles on the next run.
         board = [issue(400, labels=("blocked",),
-                       body="A rename, fully stated.",
+                       body="A rename, fully stated." + HEADED,
                        blocked_by=(BlockerRef(399, "open"),))]
         first = reconcile_board(board, NOW)
         self.assertEqual(first.reconcile, [])
@@ -168,7 +184,7 @@ class AuditBoardTests(unittest.TestCase):
 
     def test_a_wait_declared_about_another_issue_is_not_a_bar(self):
         board = [
-            issue(500, labels=("blocked",), body="A rename, fully stated.",
+            issue(500, labels=("blocked",), body="A rename, fully stated." + HEADED,
                   comments=("#501 is blocked by #499.",),
                   blocked_by=(BlockerRef(499, "closed"),)),
             issue(501, labels=("priority:low",), blocked_by=()),
@@ -265,6 +281,15 @@ class JournalCarryTests(unittest.TestCase):
         self.assertEqual(GROUPING_FLAG_FORMS, {
             FLAG_GROUPING_NO_MILESTONE, FLAG_GROUPING_NO_DOOR,
             FLAG_GROUPING_UNDECLARED_DOOR})
+
+    def test_the_journal_set_carries_the_grouping_and_filing_forms(self):
+        # Issue #1413: the filing form rides the #1368
+        # carriage beside the grouping forms; the label/link
+        # forms stand outside it — their posts stand.
+        self.assertEqual(FILING_FLAG_FORMS, {FLAG_FILING_NO_ACCEPTANCE})
+        self.assertEqual(JOURNAL_FLAG_FORMS,
+                         GROUPING_FLAG_FORMS | FILING_FLAG_FORMS)
+        self.assertNotIn(FLAG_BLOCKED_UNNAMED, JOURNAL_FLAG_FORMS)
 
     def test_grouping_flags_are_carried_not_posted(self):
         hand = FixtureHand()
@@ -557,6 +582,127 @@ class GroupingTests(unittest.TestCase):
         ]
         flags, _plan = self.forms(board)
         self.assertEqual(flags, {902: FLAG_GROUPING_NO_DOOR})
+
+
+class AcceptanceBirthCheckTests(unittest.TestCase):
+    """The filing axis — the Acceptance birth check (issue
+    #1413): a filing past the grace window whose body
+    carries no `## Acceptance` head, or an empty one, draws
+    `filing-no-acceptance`; the head standing clears it;
+    the flag rides the journal in the #1368 form and posts
+    nowhere."""
+
+    def test_a_filing_with_no_head_flags_past_grace(self):
+        board = [issue(800, labels=("priority:low",), blocked_by=(),
+                       body="## The ask\n\nA filing with no done-when.")]
+        plan = reconcile_board(board, NOW)
+        self.assertEqual([f.form for f in plan.flags],
+                         [FLAG_FILING_NO_ACCEPTANCE])
+        self.assertIn("no `## Acceptance` head", plan.flags[0].detail)
+        self.assertEqual(plan.standing, [])
+
+    def test_a_filing_inside_grace_is_in_flight_not_unfinished(self):
+        board = [issue(801, labels=("priority:low",), blocked_by=(),
+                       created_at=NOW - 3600.0,
+                       body="## The ask\n\nFiled an hour ago, head to come.")]
+        plan = reconcile_board(board, NOW)
+        self.assertEqual(plan.flags, [])
+        self.assertEqual([i.number for i in plan.standing], [801])
+
+    def test_an_empty_head_flags_and_differs_from_an_absent_one(self):
+        absent = reconcile_board(
+            [issue(802, labels=("priority:low",), blocked_by=(),
+                   body="## The ask\n\nNo head at all.")], NOW)
+        empty = reconcile_board(
+            [issue(802, labels=("priority:low",), blocked_by=(),
+                   body=("## The ask\n\nStated.\n\n## Acceptance\n\n"
+                         "## Provenance\n\nFiled by the desk."))], NOW)
+        self.assertEqual([f.form for f in empty.flags],
+                         [FLAG_FILING_NO_ACCEPTANCE])
+        self.assertIn("stands in its body but carries no statement",
+                      empty.flags[0].detail)
+        # The failure's shape is the fingerprint's basis: an
+        # absent head and an empty one are different states.
+        self.assertNotEqual(absent.flags[0].fingerprint,
+                            empty.flags[0].fingerprint)
+
+    def test_the_head_reading_itself(self):
+        self.assertIsNone(acceptance_head("## The ask\n\nNo head."))
+        self.assertEqual(acceptance_head("## Acceptance\n\n"), "")
+        self.assertEqual(
+            acceptance_head("## Acceptance\n\nDone when the read "
+                            "stands.\n\n## Next\n\nMore."),
+            "Done when the read stands.")
+        # A sub-heading is part of the head's own section.
+        self.assertEqual(
+            acceptance_head("## Acceptance\n\n### The bar\n\n"
+                            "0.5s, read back."),
+            "### The bar\n\n0.5s, read back.")
+
+    def test_the_head_standing_clears_the_flag(self):
+        board = [issue(803, labels=("priority:low",), blocked_by=(),
+                       body="## The ask\n\nNo head yet.")]
+        first = reconcile_board(board, NOW)
+        self.assertEqual([f.form for f in first.flags],
+                         [FLAG_FILING_NO_ACCEPTANCE])
+        board[0].body += HEADED
+        cured = reconcile_board(board, NOW + 60)
+        self.assertEqual(cured.flags, [])
+        self.assertEqual([i.number for i in cured.standing], [803])
+
+    def test_a_head_in_a_comment_is_not_the_filing_standing_whole(self):
+        # The head is read in the body alone: the filing act
+        # is the body's act, and a comment-supplied head is a
+        # cure recorded, not the filing itself.
+        board = [issue(804, labels=("priority:low",), blocked_by=(),
+                       body="## The ask\n\nNo head in the body.",
+                       comments=("## Acceptance\n\nSupplied later.",))]
+        plan = reconcile_board(board, NOW)
+        self.assertEqual([f.form for f in plan.flags],
+                         [FLAG_FILING_NO_ACCEPTANCE])
+
+    def test_the_flag_stands_beside_a_label_link_flag(self):
+        board = [issue(805, labels=("blocked",), blocked_by=(),
+                       body="## The ask\n\nBlocked, unnamed, headless.")]
+        plan = reconcile_board(board, NOW)
+        self.assertEqual([f.form for f in plan.flags],
+                         [FLAG_BLOCKED_UNNAMED, FLAG_FILING_NO_ACCEPTANCE])
+
+    def test_the_reconcile_set_is_exempt_this_run(self):
+        # The #1052 form with no head: the run's business is
+        # the discharge; the filing axis judges on the next
+        # read, once the label stands removed.
+        board = [issue(806, labels=("blocked",), body="No head here.",
+                       blocked_by=(BlockerRef(805, "closed"),))]
+        first = reconcile_board(board, NOW)
+        self.assertEqual([a.issue.number for a in first.reconcile], [806])
+        self.assertEqual(first.flags, [])
+        board[0].labels = ()
+        second = reconcile_board(board, NOW + 60)
+        self.assertEqual([f.form for f in second.flags],
+                         [FLAG_FILING_NO_ACCEPTANCE])
+
+    def test_the_flag_is_journal_carried_and_posts_nowhere(self):
+        board = [issue(807, labels=("priority:low",), blocked_by=(),
+                       body="## The ask\n\nNo head.")]
+        hand = FixtureHand()
+        plan = reconcile_board(board, NOW)
+        lines = apply_plan(plan, hand)
+        # The specimen face's comment count is unchanged:
+        # the journal carries the flag, in the #1368 form.
+        self.assertEqual(hand.comments, [])
+        self.assertEqual(
+            sum("carried by the journal" in ln for ln in lines), 1)
+        self.assertTrue(any(FLAG_FILING_NO_ACCEPTANCE in ln for ln in lines))
+
+    def test_a_run_that_journals_nothing_posts_the_filing_flag(self):
+        board = [issue(808, labels=("priority:low",), blocked_by=(),
+                       body="## The ask\n\nNo head.")]
+        hand = FixtureHand()
+        plan = reconcile_board(board, NOW)
+        apply_plan(plan, hand, journal_forms=frozenset())
+        self.assertEqual(len(hand.comments), 1)
+        self.assertIn(FLAG_FILING_NO_ACCEPTANCE, hand.comments[0][2])
 
 
 class ReadBoardTests(unittest.TestCase):

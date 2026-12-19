@@ -7175,7 +7175,7 @@
  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/boardstate.py",
-  "bytes": 35825,
+  "bytes": 41882,
   "raises": [
    {
     "from": null,
@@ -7200,6 +7200,12 @@
     "to": 35825,
     "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
     "issue": "#1368"
+   },
+   {
+    "from": 35825,
+    "to": 41882,
+    "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+    "issue": "#1413"
    }
   ]
  },
@@ -7217,7 +7223,7 @@
  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-  "bytes": 25712,
+  "bytes": 25787,
   "raises": [
    {
     "from": null,
@@ -7278,6 +7284,12 @@
     "to": 25712,
     "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
     "issue": "#1377"
+   },
+   {
+    "from": 25712,
+    "to": 25787,
+    "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+    "issue": "#1413"
    }
   ]
  },
@@ -7853,7 +7865,7 @@
  },
  {
   "path": "packages/gameright-signal/tests/test_boardstate.py",
-  "bytes": 29813,
+  "bytes": 37270,
   "raises": [
    {
     "from": null,
@@ -7878,6 +7890,12 @@
     "to": 29813,
     "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
     "issue": "#1368"
+   },
+   {
+    "from": 29813,
+    "to": 37270,
+    "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+    "issue": "#1413"
    }
   ]
  },
@@ -7913,7 +7931,7 @@
  },
  {
   "path": "packages/gameright-signal/tests/test_flagemit.py",
-  "bytes": 12841,
+  "bytes": 15448,
   "raises": [
    {
     "from": null,
@@ -7926,6 +7944,12 @@
     "to": 12841,
     "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
     "issue": "#1230"
+   },
+   {
+    "from": 12841,
+    "to": 15448,
+    "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+    "issue": "#1413"
    }
   ]
  },
@@ -8915,7 +8939,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1208660,
+    "bytes": 1224856,
     "raises": [
       {
         "from": null,
@@ -9174,6 +9198,12 @@
         "to": 1208660,
         "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's banked baseline after the PR #1397 merge",
         "issue": "#1389"
+      },
+      {
+        "from": 1208660,
+        "to": 1224856,
+        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+        "issue": "#1413"
       }
     ]
   }
