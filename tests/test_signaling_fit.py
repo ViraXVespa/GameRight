@@ -1578,9 +1578,9 @@ class SignalingFitTests(unittest.TestCase):
                 staged: document.querySelectorAll(
                   '[data-node^="gpu:gpu-staged"]').length,
                 jobWorker: !!document.querySelector(
-                  '[data-node="worker:DepthDriver HQ|gpu-feeder"]'),
+                  '[data-node="worker:DepthDriver|gpu-feeder"]'),
                 seatWorker: !!document.querySelector(
-                  '[data-node="worker:DepthDriver HQ|hq-seat"]')
+                  '[data-node="worker:DepthDriver|hq-seat"]')
               };
             }""")
             # One feeder entry is one work (#1179): the
@@ -1684,7 +1684,7 @@ class SignalingFitTests(unittest.TestCase):
               };
               return {
                 worker: read(
-                  '[data-node="worker:DepthDriver HQ|dd-w14"]'),
+                  '[data-node="worker:DepthDriver|dd-w14"]'),
                 tenant: read('[data-node="gpu:gpu-tenant:job-tenant"]')
               };
             }""")
@@ -1830,7 +1830,7 @@ class SignalingFitTests(unittest.TestCase):
               for (const id of ["GameRight|w-chain-b",
                                 "GameRight|w-chain-a",
                                 "GameRight|w-signal-a",
-                                "DepthDriver HQ|w-dd-chain"]) {
+                                "DepthDriver|w-dd-chain"]) {
                 const g = document.querySelector(
                   '[data-node="worker:' + id + '"]');
                 const r = g.querySelector('.shape')
@@ -1851,10 +1851,10 @@ class SignalingFitTests(unittest.TestCase):
             # sequence keeps its door-first order around it
             # — the chain's pair in the head row, the
             # family's worker in the row below.
-            self.assertEqual(w["DepthDriver HQ|w-dd-chain"]["door"],
+            self.assertEqual(w["DepthDriver|w-dd-chain"]["door"],
                              "the rename chain")
             self.assertGreater(
-                abs(w["DepthDriver HQ|w-dd-chain"]["cx"] -
+                abs(w["DepthDriver|w-dd-chain"]["cx"] -
                     w["GameRight|w-chain-b"]["cx"]), 30)
             self.assertAlmostEqual(w["GameRight|w-chain-b"]["top"],
                                    w["GameRight|w-chain-a"]["top"],
@@ -2711,7 +2711,7 @@ class SignalingFitTests(unittest.TestCase):
         try:
             facts = page.evaluate("""() => {
               const g = document.querySelector(
-                '[data-node="worker:DepthDriver HQ|dd-w14"]');
+                '[data-node="worker:DepthDriver|dd-w14"]');
               const before = g.getBoundingClientRect();
               g.dispatchEvent(new MouseEvent('click', {bubbles: true}));
               const panel = document.getElementById('nodepanel');
@@ -2753,12 +2753,12 @@ class SignalingFitTests(unittest.TestCase):
                 linedNode: !!document.querySelector(
                   '[data-node="worker:GameRight|w-lined"]'),
                 plainNode: !!document.querySelector(
-                  '[data-node="worker:DepthDriver HQ|w-plain"]'),
+                  '[data-node="worker:DepthDriver|w-plain"]'),
                 doneNode: !!document.querySelector(
                   '[data-node="worker:GameRight|w-done"]'),
                 lined: tap('[data-node="worker:GameRight|w-lined"]'),
                 plain: tap(
-                  '[data-node="worker:DepthDriver HQ|w-plain"]')
+                  '[data-node="worker:DepthDriver|w-plain"]')
               };
             }""")
             # The open set stands in the scene (§6.3, #1207),
@@ -2778,7 +2778,8 @@ class SignalingFitTests(unittest.TestCase):
             self.assertIn("Prove", facts["lined"])
             self.assertIn("stated by the worker", facts["lined"])
             self.assertIn("DepthDriver #2401", facts["plain"])
-            self.assertIn("DepthDriver HQ", facts["plain"])
+            self.assertIn("DepthDriver", facts["plain"])
+            self.assertNotIn("DepthDriver HQ", facts["plain"])
             self.assertIn("Gather", facts["plain"])
             self.assertNotIn("#1079", facts["lined"])
             # And the fit still holds with the flyout standing:
@@ -4060,7 +4061,7 @@ class SignalingFitTests(unittest.TestCase):
           return { monitors,
             stale: read(node('worker:GameRight|w-stale')),
             live: read(node('worker:GameRight|w-live')),
-            holder: read(node('worker:DepthDriver HQ|gpu-feeder')) };
+            holder: read(node('worker:DepthDriver|gpu-feeder')) };
         }""")
         self.assertEqual(facts["monitors"]["Workers"], "1")
         self.assertEqual(facts["monitors"]["Desks"], "2")

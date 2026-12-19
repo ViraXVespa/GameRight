@@ -7287,15 +7287,15 @@
       },
       {
         "from": 25712,
-        "to": 25784,
-        "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
-        "issue": "#1323"
-      },
-      {
-        "from": 25712,
         "to": 25787,
         "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
         "issue": "#1413"
+      },
+      {
+        "from": 25712,
+        "to": 25784,
+        "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
+        "issue": "#1323"
       },
       {
         "from": 25787,
@@ -7780,44 +7780,50 @@
   ]
  },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-  "bytes": 53419,
-  "raises": [
-   {
-    "from": null,
-    "to": 41796,
-    "reason": "the state fold and its route join the signal package",
-    "issue": "#1260"
-   },
-   {
-    "from": 41796,
-    "to": 46519,
-    "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
-    "issue": "#1354"
-   },
-   {
-    "from": 46519,
-    "to": 46766,
-    "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
-    "issue": "#1377"
-   },
-   {
-    "from": 46766,
-    "to": 49643,
-    "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
-    "issue": "#1365"
-   },
-   {
-    "from": 49643,
-    "to": 53419,
-    "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation",
-    "issue": "#1419"
-   }
-  ]
- },
+    "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
+    "bytes": 54410,
+    "raises": [
+      {
+        "from": null,
+        "to": 41796,
+        "reason": "the state fold and its route join the signal package",
+        "issue": "#1260"
+      },
+      {
+        "from": 41796,
+        "to": 46519,
+        "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
+        "issue": "#1354"
+      },
+      {
+        "from": 46519,
+        "to": 46766,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
+      },
+      {
+        "from": 46766,
+        "to": 49643,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
+      },
+      {
+        "from": 49643,
+        "to": 53419,
+        "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation",
+        "issue": "#1419"
+      },
+      {
+        "from": 53419,
+        "to": 54410,
+        "reason": "GR #1367: the desk-name cure, landed composed with GR #1419's landing",
+        "issue": "#1367"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-  "bytes": 87642,
+  "bytes": 88041,
   "raises": [
    {
     "from": null,
@@ -7848,6 +7854,12 @@
     "to": 87642,
     "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
     "issue": "#1365"
+   },
+   {
+    "from": 87642,
+    "to": 88041,
+    "reason": "GR #1367: the desk-name cure — signal_desk_name and the standing names in the SQL view, in parity with the fold",
+    "issue": "#1367"
    }
   ]
  },
@@ -8159,7 +8171,7 @@
   },
  {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 22596,
+    "bytes": 25534,
     "raises": [
       {
         "from": null,
@@ -8190,7 +8202,13 @@
         "to": 22596,
         "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
         "issue": "#1323"
-      }
+      },
+       {
+        "from": 22596,
+        "to": 25534,
+        "reason": "GR #1367: the desk-naming specimens — the retired stamps, the root's role name, the repo-derived desks, the labels",
+        "issue": "#1367"
+       }
     ]
   },
  {
@@ -9011,7 +9029,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1267980,
+    "bytes": 1272308,
     "raises": [
       {
         "from": null,
@@ -9273,9 +9291,21 @@
       },
       {
         "from": 1208660,
+        "to": 1224856,
+        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+        "issue": "#1413"
+      },
+      {
+        "from": 1208660,
         "to": 1218915,
         "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
         "issue": "#1323"
+      },
+      {
+        "from": 1224856,
+        "to": 1235111,
+        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+        "issue": "#1413"
       },
       {
         "from": 1208660,
@@ -9296,22 +9326,16 @@
         "issue": "#1419"
       },
       {
-        "from": 1208660,
-        "to": 1224856,
-        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
-        "issue": "#1413"
-      },
-      {
-        "from": 1224856,
-        "to": 1235111,
-        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
-        "issue": "#1413"
-      },
-      {
         "from": 1251784,
         "to": 1267980,
         "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation (worker and GPU halves)",
         "issue": "#1419"
+      },
+      {
+        "from": 1267980,
+        "to": 1272308,
+        "reason": "GR #1367: the desk-name cure, landed composed with GR #1419's landing",
+        "issue": "#1367"
       }
     ]
   }

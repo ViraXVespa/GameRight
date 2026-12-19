@@ -430,7 +430,12 @@ class SignalingPageTests(unittest.TestCase):
         for depth in ("1", "2", "3"):
             self.assertIn(f'data-depth="{depth}"', page)
         self.assertIn("Orchestrator", page)
-        self.assertNotIn("Main Chat", page)
+        # The root's desk is keyed Main Chat in the fold —
+        # since GR #1367 the alias table in the page spells
+        # that key, mapping the role name to it — while the
+        # label the levels show stays Orchestrator, the
+        # root row of the desk table.
+        self.assertIn('"Orchestrator", 45, 72, 46, "circle"', page)
         self.assertIn("+ Desks", page)
         self.assertIn("+ Workers", page)
 
@@ -554,7 +559,7 @@ class SignalingPageTests(unittest.TestCase):
         # repo's owning desk. A worker's name is never a desk.
         page = self._page()
         self.assertIn("REPO_DESKS", page)
-        self.assertIn('"DepthDriver": "DepthDriver HQ"', page)
+        self.assertIn('"DepthDriver": "DepthDriver"', page)
         self.assertIn("function deskFor(e, ref)", page)
         self.assertIn("name is never a desk", page)
         self.assertIn("deskItems", page)

@@ -352,7 +352,7 @@ class CountKindTests(unittest.TestCase):
 
     def test_a_job_only_standing_is_a_job_holder_not_a_worker(self):
         full = record(self.EVENTS)
-        feeder = full["workers"]["DepthDriver HQ|gpu-feeder"]
+        feeder = full["workers"]["DepthDriver|gpu-feeder"]
         self.assertTrue(feeder["open"])
         self.assertTrue(feeder["jobHolder"])
         seat = full["workers"]["GameRight desk|w1"]
@@ -455,7 +455,7 @@ class StaleAgingTests(unittest.TestCase):
                sub_contact="GameRight desk",
                refs={"issue_ref": "GameRight#1260"}),
         ])
-        feeder = rec["workers"]["DepthDriver HQ|gpu-feeder"]
+        feeder = rec["workers"]["DepthDriver|gpu-feeder"]
         self.assertTrue(feeder["jobHolder"])
         self.assertFalse(feeder["stale"])
         self.assertEqual(rec["counts"]["jobHolders"], 1)
@@ -514,6 +514,72 @@ class ServedShapeTests(unittest.TestCase):
         served = statefold.served_event(event, 3)
         self.assertNotIn("line", served)
         self.assertNotIn("label", served)
+
+
+class DeskNamingTests(unittest.TestCase):
+    """GR #1367: the desks' names are their repos' names.
+    A stamp in a retired name — the journal is append-only,
+    so history keeps them — folds to the standing name, and
+    one desk never stands as two."""
+
+    def test_retired_stamps_fold_to_the_standing_names(self):
+        rec = record([
+            ev("worker.started", NOW - 300, worker="w-old",
+               sub_contact="DepthDriver HQ",
+               refs={"issue_ref": "DepthDriver#1260"}),
+            ev("worker.started", NOW - 200, worker="w-new",
+               sub_contact="DepthDriver",
+               refs={"issue_ref": "DepthDriver#1261"}),
+            ev("worker.started", NOW - 100, worker="w-hub",
+               sub_contact="WDB hub",
+               refs={"issue_ref": "WhatDwellsBelow#326"}),
+        ])
+        self.assertIn("DepthDriver", rec["desks"])
+        self.assertNotIn("DepthDriver HQ", rec["desks"])
+        self.assertIn("WhatDwellsBelow", rec["desks"])
+        self.assertNotIn("WDB hub", rec["desks"])
+        dd = rec["desks"]["DepthDriver"]
+        self.assertEqual(
+            set(dd["workers"]), {"DepthDriver|w-old", "DepthDriver|w-new"})
+        self.assertIn("DepthDriver|w-old", rec["workers"])
+        self.assertIn("WhatDwellsBelow|w-hub", rec["workers"])
+
+    def test_the_root_role_name_folds_to_main_chat(self):
+        # The two-Orchestrators specimen: the root's own seat
+        # emitted under the role name stands in Main Chat's
+        # desk, not a second desk of its own.
+        rec = record([
+            ev("worker.started", NOW - 300, worker="w-root",
+               sub_contact="Orchestrator",
+               refs={"issue_ref": "GameRight#1380"}),
+            ev("worker.started", NOW - 200, worker="w-main",
+               sub_contact="Main Chat",
+               refs={"issue_ref": "GameRight#1381"}),
+        ])
+        self.assertNotIn("Orchestrator", rec["desks"])
+        main = rec["desks"]["Main Chat"]
+        self.assertEqual(
+            set(main["workers"]), {"Main Chat|w-root", "Main Chat|w-main"})
+        self.assertEqual(main["style"]["label"], "Orchestrator")
+
+    def test_repo_derived_desks_carry_the_standing_names(self):
+        rec = record([
+            ev("issue.opened", NOW - 300, repo="ViraXVespa/DepthDriver",
+               refs={"issue": 42}),
+            ev("issue.opened", NOW - 200,
+               repo="ViraXVespa/WhatDwellsBelow", refs={"issue": 43}),
+        ])
+        self.assertIn("DepthDriver", rec["desks"])
+        self.assertIn("WhatDwellsBelow", rec["desks"])
+
+    def test_desk_labels_read_the_repo_names(self):
+        self.assertEqual(
+            statefold.desk_style("DepthDriver")["label"], "DepthDriver")
+        self.assertEqual(
+            statefold.desk_style("WhatDwellsBelow")["label"],
+            "WhatDwellsBelow")
+        self.assertEqual(
+            statefold.desk_style("GameRight")["label"], "GameRight")
 
 
 if __name__ == "__main__":

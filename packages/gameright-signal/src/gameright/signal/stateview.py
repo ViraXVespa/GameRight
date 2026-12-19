@@ -137,10 +137,21 @@ TABLES_AND_HELPERS: tuple[str, ...] = (
     CREATE OR REPLACE FUNCTION signal_repo_desk(short text) RETURNS text
     LANGUAGE sql IMMUTABLE AS $$
         SELECT CASE short
-            WHEN 'DepthDriver' THEN 'DepthDriver HQ'
+            WHEN 'DepthDriver' THEN 'DepthDriver'
             WHEN 'GameRight' THEN 'GameRight'
-            WHEN 'WhatDwellsBelow' THEN 'WDB hub'
+            WHEN 'WhatDwellsBelow' THEN 'WhatDwellsBelow'
             ELSE NULL END
+    $$
+    """,
+    """
+    CREATE OR REPLACE FUNCTION signal_desk_name(nm text) RETURNS text
+    LANGUAGE sql IMMUTABLE AS $$
+        SELECT CASE nm
+            WHEN 'DepthDriver HQ' THEN 'DepthDriver'
+            WHEN 'WDB hub' THEN 'WhatDwellsBelow'
+            WHEN 'WhatDwellsBelow hub' THEN 'WhatDwellsBelow'
+            WHEN 'Orchestrator' THEN 'Main Chat'
+            ELSE nm END
     $$
     """,
     """
@@ -364,11 +375,11 @@ TABLES_AND_HELPERS: tuple[str, ...] = (
         IF nm ~* 'orchestrator|main' THEN
             RETURN '{"label":"Orchestrator","h":45,"s":72,"l":46,"shape":"circle","ord":0}'::jsonb;
         ELSIF nm ~* 'depthdriver|\\yhq\\y' THEN
-            RETURN '{"label":"DepthDriver HQ","h":18,"s":82,"l":46,"shape":"square","ord":1}'::jsonb;
+            RETURN '{"label":"DepthDriver","h":18,"s":82,"l":46,"shape":"square","ord":1}'::jsonb;
         ELSIF nm ~* 'gameright' THEN
-            RETURN '{"label":"GameRight desk","h":152,"s":52,"l":40,"shape":"square","ord":2}'::jsonb;
+            RETURN '{"label":"GameRight","h":152,"s":52,"l":40,"shape":"square","ord":2}'::jsonb;
         ELSIF nm ~* 'whatdwellsbelow|wdb' THEN
-            RETURN '{"label":"WhatDwellsBelow hub","h":252,"s":45,"l":62,"shape":"square","ord":3}'::jsonb;
+            RETURN '{"label":"WhatDwellsBelow","h":252,"s":45,"l":62,"shape":"square","ord":3}'::jsonb;
         ELSIF nm ~* 'market' THEN
             RETURN '{"label":"Marketing","h":332,"s":52,"l":52,"shape":"square","ord":4}'::jsonb;
         ELSIF nm ~* 'critic' THEN
@@ -450,7 +461,7 @@ FACTS_AND_WALKS: tuple[str, ...] = (
             nullif(env->>'sub_contact', ''),
             CASE
                 WHEN nullif(env->>'sub_contact', '') IS NOT NULL
-                    THEN env->>'sub_contact'
+                    THEN signal_desk_name(env->>'sub_contact')
                 WHEN ref IS NOT NULL AND coalesce(ref->>'repo', '') <> ''
                     THEN signal_repo_desk(ref->>'repo')
                 WHEN coalesce(env->>'repo', '') <> ''
