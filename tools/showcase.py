@@ -549,7 +549,13 @@ def render_site(
 # the triggers stand placed by function with their
 # routing class in each point's own label (#1270 — the
 # Boards and Staffing branches and the queue poller's
-# place in the lane, stated at TRIG_GROUPS). The monitor
+# place in the lane, stated at TRIG_GROUPS). GR #1343
+# then scattered the points through the flow on her
+# correction of the branches as a vertical list: the
+# branches dissolved, each point standing at the place
+# its function belongs — in its desk, in the lane, in a
+# chain off the root, or at the root alone — the homes
+# and their reasons stated at TRIG_CHAINS. The monitor
 # area in the same batch became one area (#1234): the
 # three counters and the three traces on the one surface,
 # in the bar and in the panel alike. A worker
@@ -3306,20 +3312,18 @@ function renderTriggers(feed) {
 // The triggers in the graph (GR #1233; the Author's form,
 // 2026-12-18: "Like... More points in the graph."): the
 // triggers stand in the scene's graph, in the GPU lane's
-// own form — a head point off the root and one point per
-// censused trigger chained down its branch's column —
-// integrated into the main area as points of the one
-// scene, not as a construct placed in it. Batch B
-// (#1270) placed them by function: the branches and the
-// lane's own point are stated at TRIG_GROUPS, and each
-// point's label carries its routing class in its own
-// line (nodeGroup), so the geography and the label state
-// the same routing fact. A point's
+// own form — one point per censused trigger, standing at
+// the place its function belongs (GR #1343: the homes
+// are stated at TRIG_CHAINS) — integrated into the main
+// area as points of the one scene, not as a construct
+// placed in it. Each point's label carries its routing
+// class in its own line (nodeGroup), so the geography
+// and the label state the same routing fact. A point's
 // state is the panel fold's state (triggerState) read in
 // the scene's language: the form the lane's points speak.
 // Firing stands filled in the scene's working green;
-// latched filled in the branch's own hue; quiet a hollow
-// ring in the branch's hue (the staged point's form —
+// latched filled in the triggers' own hue; quiet a hollow
+// ring in the triggers' hue (the staged point's form —
 // standing by); stale a hollow amber ring (the held
 // point's form); refused and failed filled in the scene's
 // defect red, the node carrying the blocked class; never
@@ -3349,53 +3353,88 @@ function triggerSceneState(row, f, now) {
   }
   return { form: "firing", cls: "move", word: "firing" };
 }
-// The branches' nodes, built from the feed — placed by
-// function (Batch B, #1270; the Author's direction of
-// 2026-12-18 18:48 CST: "You'll probably need to put the
-// triggers in places that make sense for their
-// functions."). The single column the #1233 build stood
-// listed the triggers; it did not place them. Now each
-// trigger stands near what it feeds, wakes, or acts on,
-// so the scene's geography carries the same routing fact
+// The points' homes, built from the feed — scattered
+// through the flow (GR #1343, stage 3 of #1336; the
+// Author's correction of 2026-12-19 05:05 CST: "your
+// triggers (boards and whatever) are still in a vertical
+// list on the right side of the screen. They should be
+// scattered throughout the rest of the graph where they
+// logically belong"). Batch B (#1270) placed the
+// triggers by function as taxonomy: two family branches,
+// Boards and Staffing, their heads standing as the
+// graph's last blocks. The correction reads placement
+// by function as placement in the flow — the branches
+// dissolve, no head stands over any point, and each
+// point stands at the place whose work it touches, so
+// the scene's geography carries the same routing fact
 // the points' classes state:
-// - the Boards branch, at the boards' boundary: the
-//   three webhooks (the boards' events arriving), the
-//   board-event router (carrying them onward to the seat
-//   holding the work), the board reconciler (posting its
-//   flags back to the boards), and the router timers —
-//   the router family's own engine, standing with its
-//   family because nothing runs it anywhere else;
-// - the Staffing branch, at the staffing chain: the
-//   Postgres notices that wake the listener, the listener
-//   that wakes the runner, the runner itself, then the
-//   chain's feeders — the runtime poller and the script
-//   reader — the safety pass that rides the reader's
-//   cycle, the activity poller reading the same runtime,
-//   the emit route the lifecycle enters the journal by,
-//   and the chain's keepers: the warden that relaunches
-//   the reader, the boot recovery that restores the
-//   units;
+// - each repo's webhook stands in its own desk's place,
+//   beside the workers whose board it is: a repo's board
+//   events arrive for the desk that works the repo, and
+//   nowhere else (the desk's repo is REPO_DESKS read in
+//   inverse);
+// - the assigner stands in the GameRight desk's place:
+//   it fires on landings in that pool alone and computes
+//   that pool's next assignment (TRIG_DESK_KEYS);
 // - the queue poller stands in the GPU lane's own
-//   column, behind the staged work: the queue it reads
-//   is the lane's own feeder.
-// Each branch's head stands at the desks' depth and its
-// points at the workers', each point carrying its census
-// row, its last firing, and its scene state, so the
-// drawing, the state read, and the flyout all read one
-// record. Within a branch the points stand in the order
-// above — the chain's own order, the story the geography
-// tells; the panel cards keep the census order, as the
-// record's form.
-const TRIG_GROUPS = [
-  { id: "boards", label: "Boards",
-    keys: ["webhook", "router-listen", "board-reconciler",
-      "router-timers"] },
-  { id: "staffing", label: "Staffing",
-    keys: ["postgres-notify", "staffing-listener",
-      "staffing-runner", "assigner", "runtime-poller", "script-reader",
-      "safety-pass", "activity-poller", "author-facepalm", "emit-route",
-      "warden", "boot-recovery"] }
+//   column, behind the staged work (#1270's placement,
+//   kept): the queue it reads is the lane's own feeder;
+// - the boards' round trip stands as a chain off the
+//   root: the board-event router (carrying board events
+//   onward to the seat holding the work), the router
+//   timers (the router family's own engine, standing
+//   with its family because nothing runs it anywhere
+//   else), and the board reconciler (posting its flags
+//   back to the boards). The three serve every board
+//   and every desk alike, so their place is the one
+//   place that is every desk's — the spanning is the
+//   placement's reason, named here rather than hidden
+//   in a branch, and the dealing scatters the chain
+//   among the desks' blocks as it deals every block;
+// - the wake chain stands as a chain off the root: the
+//   emit route (the lifecycle enters the journal by
+//   it), the Postgres notices each entry raises, the
+//   staffing listener each notice wakes, and the
+//   staffing runner the listener wakes — the chain in
+//   the order the wake itself travels;
+// - the runtime's readers stand as a chain off the
+//   root: the runtime poller and the script reader (the
+//   two standing readers of the workers' runtime, each
+//   delivered to the staffing evaluator), the safety
+//   pass that rides the reader's cycle, the activity
+//   poller reading the same runtime, and the chain's
+//   keepers — the warden that relaunches the reader,
+//   the boot recovery that restores the units the
+//   chain runs as;
+// - the Author's 🤦 stands off the root alone: it is
+//   her own signal, landed from her place — where a
+//   firing travels is the flow layer's account (#1345);
+//   its standing home is the Orchestrator's place.
+// A point homed in a desk stands when its desk stands —
+// the desk is its home, as the lane is the queue
+// poller's — and the panel's census carries every
+// trigger in every render, homed or not. Every point
+// stands at the workers' depth, as the points always
+// have; a home stands at its own. Within a chain the
+// points stand in the order above — the chain's own
+// order, the story the geography tells; the panel cards
+// keep the census order, as the record's form. Each
+// point carries its census row, its last firing, and
+// its scene state, so the drawing, the state read, and
+// the flyout all read one record.
+const TRIG_CHAINS = [
+  ["router-listen", "router-timers", "board-reconciler"],
+  ["emit-route", "postgres-notify", "staffing-listener",
+    "staffing-runner"],
+  ["runtime-poller", "script-reader", "safety-pass",
+    "activity-poller", "warden", "boot-recovery"]
 ];
+// The points homed in a desk beyond its repo's webhook,
+// keyed by the desk's repo (REPO_DESKS names the desk
+// from the repo): the assigner in the GameRight pool's
+// desk.
+const TRIG_DESK_KEYS = { "GameRight": ["assigner"] };
+const TRIG_ROOT_KEYS = ["author-facepalm"];
 const LANE_TRIGGER_KEYS = ["queue-poller"];
 function triggerPoint(row, ev, now) {
   const f = triggerFiring(row, ev);
@@ -3405,23 +3444,58 @@ function triggerPoint(row, ev, now) {
     kind: "trigger", label: row.name, style: TRIG_STYLE,
     desk: null, trig: { row, f, scene }, children: [] };
 }
-function triggerGroups(events, now) {
+function censusPoints(match, ev, now) {
+  const out = [];
+  for (const row of TRIGGERS) {
+    if (match(row)) out.push(triggerPoint(row, ev, now));
+  }
+  return out;
+}
+// The points homed in one desk (buildTree's desk loop):
+// the desk's own repo's webhook, and the desk's extra
+// keys (TRIG_DESK_KEYS). A desk no repo names — a desk
+// of the house's own, like Marketing — homes none.
+function deskTriggerPoints(deskName, events, now) {
   const ev = currentEvidence || triggerEvidence(events || []);
-  return TRIG_GROUPS.map(group => {
-    const head = { id: "triggers:" + group.id,
-      kind: "triggers", label: group.label,
-      style: TRIG_STYLE, desk: null,
-      trigPoints: [], children: [] };
-    for (const key of group.keys) {
-      for (const row of TRIGGERS) {
-        if (row.key !== key) continue;
+  let repo = null;
+  for (const r of Object.keys(REPO_DESKS)) {
+    if (REPO_DESKS[r] === deskName) repo = r;
+  }
+  const extra = repo ? (TRIG_DESK_KEYS[repo] || []) : [];
+  return censusPoints(row =>
+    (row.key === "webhook" && row.repo === repo) ||
+    extra.includes(row.key), ev, now);
+}
+// The chains off the root: each chain's points parented
+// one to the next in the chain's stated order, so the
+// layout chains them as it chains the lane's points and
+// the dealing takes each chain as one block among the
+// desks. Returns the chains' head points.
+function triggerChains(events, now) {
+  const ev = currentEvidence || triggerEvidence(events || []);
+  const byKey = new Map();
+  for (const row of TRIGGERS) {
+    if (!byKey.has(row.key)) byKey.set(row.key, []);
+    byKey.get(row.key).push(row);
+  }
+  return TRIG_CHAINS.map(keys => {
+    let head = null, tail = null;
+    for (const key of keys) {
+      for (const row of byKey.get(key) || []) {
         const n = triggerPoint(row, ev, now);
-        head.trigPoints.push(n);
-        head.children.push(n);
+        if (!head) head = n;
+        if (tail) tail.children.push(n);
+        tail = n;
       }
     }
     return head;
-  });
+  }).filter(Boolean);
+}
+// The points that stand off the root alone (TRIG_ROOT_KEYS).
+function rootTriggerPoints(events, now) {
+  const ev = currentEvidence || triggerEvidence(events || []);
+  return censusPoints(row => TRIG_ROOT_KEYS.includes(row.key),
+    ev, now);
 }
 function laneTriggerPoints(events, now) {
   const ev = currentEvidence || triggerEvidence(events || []);
@@ -3993,6 +4067,25 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
         openItems: ownItems.filter(itemOpen),
         children: vw };
       byId.set(n.id, n);
+      // The desk's homed trigger points (GR #1343): the
+      // desk's own repo's webhook, and its extra keys —
+      // the points stand in the desk's place beside its
+      // workers, at the workers' depth, as the queue
+      // poller stands in the lane's (the homes and their
+      // reasons are stated at TRIG_CHAINS).
+      if (depthLevel >= 3) {
+        for (const p of deskTriggerPoints(d.name,
+            events || [], now || Date.now())) {
+          // The point's home, for its drawn link: the
+          // layout chains it behind the desk's workers,
+          // but its link runs to the desk it serves, as
+          // a worker's runs to its desk — never to the
+          // worker the layout chained it behind.
+          p.home = n;
+          byId.set(p.id, p);
+          n.children.push(p);
+        }
+      }
       root.children.push(n);
     }
     for (const f of formations) {
@@ -4046,25 +4139,34 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
     }
     root.children.push(gn);
   }
-  // The trigger branches (#1233, placed by function in
-  // Batch B, #1270): the graph's machinery branches,
-  // standing beside the lane in the lane's own form —
-  // their heads at the desks' depth, their points at the
-  // workers' depth, each point a censused trigger with
-  // its state folded from the journal, placed near what
-  // it feeds, wakes, or acts on (the groups' order and
-  // homes are stated at TRIG_GROUPS). The points are the
-  // scene's own nodes: the layout chains them down their
-  // branches' columns and the fit takes them as it takes
-  // every point, so the graph grows down its area
+  // The triggers in the flow (GR #1343): no branch
+  // stands over them. The chains off the root and the
+  // Author's own point stand as blocks among the desks
+  // in the dealing, each point a censused trigger with
+  // its state folded from the journal, placed where its
+  // function lives (the homes and their reasons are
+  // stated at TRIG_CHAINS); the desk-homed points stand
+  // in their desks' places (the desk loop above), and
+  // the queue poller in the lane's (above). The points
+  // stand at the workers' depth, as they always have —
+  // below it the scene carries their homes alone. The
+  // points are the scene's own nodes: the layout chains
+  // them down their chains and the fit takes them as it
+  // takes every point, so the graph grows down its area
   // instead of standing short over dark room.
-  if (depthLevel >= 2) {
-    for (const tn of triggerGroups(events || [],
-        now || Date.now())) {
-      if (depthLevel < 3) tn.children = [];
-      else for (const p of tn.trigPoints) byId.set(p.id, p);
-      byId.set(tn.id, tn);
-      root.children.push(tn);
+  if (depthLevel >= 3) {
+    const at = now || Date.now();
+    const register = n => {
+      byId.set(n.id, n);
+      for (const c of n.children) register(c);
+    };
+    for (const head of triggerChains(events || [], at)) {
+      register(head);
+      root.children.push(head);
+    }
+    for (const p of rootTriggerPoints(events || [], at)) {
+      byId.set(p.id, p);
+      root.children.push(p);
     }
   }
   return { root, byId };
@@ -4093,26 +4195,6 @@ function nodeState(n) {
   if (n.kind === "trigger") {
     const sc = n.trig.scene;
     return { cls: sc.cls, word: sc.word };
-  }
-  if (n.kind === "triggers") {
-    // The head reads its points as the lane's head reads
-    // its channel: the worst standing state names it — a
-    // failure first, then a silence past its span — and
-    // otherwise the branch stands at its points' temper.
-    const forms = (n.trigPoints || []).map(p => p.trig.scene.form);
-    if (forms.includes("failed")) {
-      return { cls: "blocked", word: "a trigger has failed" };
-    }
-    if (forms.includes("stale")) {
-      return { cls: "wait", word: "a trigger is stale" };
-    }
-    if (forms.includes("firing") || forms.includes("latched")) {
-      return { cls: "move", word: "firing" };
-    }
-    if (forms.includes("quiet")) {
-      return { cls: "wait", word: "quiet" };
-    }
-    return { cls: "idle", word: "never fired" };
   }
   if (n.kind === "worker") {
     if (!n.w.open) return { cls: "idle", word: "finished" };
@@ -4482,12 +4564,16 @@ function layoutTree(root) {
   // deals each path's internal places, crossing nothing by
   // construction. The Orchestrator's own workers are a path
   // of their own, the GPU branch likewise (its tenant
-  // first, the staged work chained behind it). Non-worker
-  // children keep their parentage. The chain is a layout
+  // first, the staged work chained behind it). A desk's
+  // homed trigger points chain behind its worker sequence
+  // in the same way (GR #1343), and a trigger chain's
+  // points parent one to the next. Non-worker children
+  // otherwise keep their parentage. The chain is a layout
   // device only: the links the page draws are not the
   // chain — each worker's link runs to its own desk, or
   // to the convening it stands in (the pitch walk collects
-  // them so, #1219). Where a block stands is the dealing's
+  // them so, #1219), and a desk-homed point's link runs to
+  // its desk likewise. Where a block stands is the dealing's
   // (dealBlocks, below); the y is the page's pitch walk
   // over the chain (chainDrop), with the block's dealt
   // offset added at its head.
@@ -4496,10 +4582,19 @@ function layoutTree(root) {
     let chainTail = null;
     const gpuBranch = n.kind === "gpu" ||
       n.kind.indexOf("gpu-") === 0 ||
-      n.kind === "triggers" || n.kind === "trigger";
+      n.kind === "trigger";
     for (const c of n.children) {
       const cl = toLayout(c);
-      if (c.kind === "worker" || c.placeholder || gpuBranch) {
+      // A desk's homed trigger points chain behind its
+      // worker sequence (GR #1343), as the queue poller
+      // chains behind the lane's staged work: the desk's
+      // subtree stays the one leaf path it always was, so
+      // the desk keeps its axis over its workers and the
+      // points stand in its column beneath them. At the
+      // root a trigger child is a chain of its own — a
+      // block, never a link in the root's worker path.
+      if (c.kind === "worker" || c.placeholder || gpuBranch ||
+          (c.kind === "trigger" && n.kind !== "root")) {
         if (chainTail) chainTail.kids.push(cl);
         else ln.kids.push(cl);
         chainTail = cl;
@@ -4612,7 +4707,13 @@ function layoutTree(root) {
     let src = realParent;
     let desk = deskParent;
     if (!n.placeholder) {
-      const from = n.kind === "worker" ? deskParent : realParent;
+      // A desk-homed trigger point's link runs to its
+      // home (buildTree's p.home), not to the worker the
+      // layout chained it behind — the same law as the
+      // workers', one family over (GR #1343).
+      const from = n.kind === "worker" ? deskParent
+        : n.kind === "trigger" && n.home ? n.home
+        : realParent;
       if (from) edges.push([from, n]);
       src = n;
       if (n.kind !== "worker") desk = n;
@@ -4662,7 +4763,7 @@ function chainDrop(p, c) {
   else if (p.kind === "desk" || p.kind === "formation") {
     drop = DESK_DROP;
   }
-  else if (p.kind === "gpu" || p.kind === "triggers") drop = GPU_DROP;
+  else if (p.kind === "gpu") drop = GPU_DROP;
   else if (p.kind === "gpu-tenant" || p.kind === "gpu-held" ||
       p.kind === "gpu-rest") drop = GPU_TENANT_DROP;
   else if (c.kind === "trigger") drop = TRIG_ROW_PITCH;
@@ -4708,7 +4809,6 @@ function leftExt(n) {
   if (n.kind === "desk" || n.kind === "formation") {
     return deskHalf(n);
   }
-  if (n.kind === "triggers") return 30;
   // A trigger point's label, measured on the rendered
   // page, runs to 100 units at its widest line — and its
   // routing line (#1270) runs wider, to some 120 units
@@ -4729,7 +4829,6 @@ function rightExt(n) {
   if (n.kind === "desk" || n.kind === "formation") {
     return deskHalf(n);
   }
-  if (n.kind === "triggers") return 30;
   if (n.kind === "root" || n.kind === "gpu") {
     return 23 + (n.label ? n.label.length * 7.4 : 0);
   }
@@ -4769,7 +4868,6 @@ function bottomExt(n) {
   // A trigger point's label stands taller (#1270): its
   // name's lines and the routing line under them.
   if (n.kind === "trigger") return 62;
-  if (n.kind === "triggers") return 42;
   if (n.kind === "worker") return 22;
   return 20;
 }
@@ -5041,21 +5139,6 @@ function nodeGroup(n) {
       points: n.x + "," + (n.y - 16) + " " + (n.x + 16) + "," + n.y +
         " " + n.x + "," + (n.y + 16) + " " + (n.x - 16) + "," + n.y,
       fill: "hsl(262, 45%, 62%)" });
-  } else if (n.kind === "triggers") {
-    // The branch's head: a diamond in the branch's own
-    // hue, as the lane's head stands. Its name stands
-    // beneath it (the label case below), not at its side:
-    // the branch stands in the scene's last column, where
-    // a side label lands under the status indicator that
-    // floats over the scene's top right corner — measured
-    // on the rendered page, the word stood almost wholly
-    // behind the button. Beneath is the depth's other
-    // standing form, the desks' own.
-    shape = svgEl("polygon", { "class": "shape",
-      points: n.x + "," + (n.y - 16) + " " + (n.x + 16) + "," + n.y +
-        " " + n.x + "," + (n.y + 16) + " " + (n.x - 16) + "," + n.y,
-      fill: "hsl(" + TRIG_STYLE.h + ", " + TRIG_STYLE.s + "%, " +
-        TRIG_STYLE.l + "%)" });
   } else if (n.kind === "trigger") {
     // A trigger point: a circle whose form carries its
     // state, in the forms the lane's points speak (see
@@ -5250,15 +5333,6 @@ function nodeGroup(n) {
         (n.kind === "formation" ? " more desks" : " more in hand");
       g.appendChild(lt);
     }
-  } else if (n.kind === "triggers") {
-    // The branch head's name stands centred under its
-    // diamond, in the desks' form (see the shape's note):
-    // a side label in the last column stands under the
-    // status indicator.
-    const t = svgEl("text", { "class": "tlabel deskname",
-      x: n.x, y: n.y + 30 });
-    t.textContent = n.label;
-    g.appendChild(t);
   } else {
     const t = svgEl("text", { "class": "tlabel side",
       x: n.x + 23, y: n.y + 4 });
@@ -5808,43 +5882,9 @@ function showPanel(n, now) {
 // A trigger point's flyout (#1233): the card's facts —
 // its standing state, its last firing, its cadence, its
 // routing (#1246) — one tap away in the scene, as the
-// lane's points carry their channel's account. The branch head's flyout counts its
-// points by their standing words and names the ones in a
-// defect state, so the head's read is checkable against
-// its points.
+// lane's points carry their channel's account.
 function triggerPanelBody(n, now) {
   const box = el("div");
-  if (n.kind === "triggers") {
-    const counts = {};
-    for (const p of n.trigPoints) {
-      const w = p.trig.scene.word;
-      counts[w] = (counts[w] || 0) + 1;
-    }
-    const order = ["firing", "latched", "quiet", "stale",
-      "refused", "failed", "never fired"];
-    const parts = order.filter(w => counts[w])
-      .map(w => counts[w] + " " + w);
-    box.appendChild(el("p", "counts",
-      n.trigPoints.length + " triggers stand in this branch — " +
-      parts.join(", ") + "."));
-    const bad = n.trigPoints.filter(p =>
-      p.trig.scene.form === "failed" ||
-      p.trig.scene.form === "stale");
-    if (bad.length) {
-      const list = el("ul");
-      for (const p of bad) {
-        const li = el("li");
-        li.appendChild(document.createTextNode(
-          p.label + " — " + p.trig.scene.word));
-        list.appendChild(li);
-      }
-      box.appendChild(list);
-    }
-    box.appendChild(el("p", "counts",
-      "The panel's last section carries each trigger's " +
-      "firing, cadence, and detail."));
-    return box;
-  }
   const { row, f } = n.trig;
   const st = nodeState(n);
   box.appendChild(el("p", "counts",
