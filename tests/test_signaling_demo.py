@@ -422,13 +422,19 @@ class SignalingPageTests(unittest.TestCase):
     def test_the_monitors_stand_in_the_bar_and_the_panel(self):
         # The monitors in their cured form (§6.2, #1207, as
         # corrected by the Author's witness findings,
-        # #1219): the collapsed monitors show the monitors
-        # themselves, not numbers — three monitors — Users,
-        # Desks, Workers — standing in ONE widget in the
-        # monitor bar, each its name over its own small
-        # trace in its own colour, and each a bordered
-        # monitor in the panel the widget opens, where the
-        # counters stand housed. The movement figures stand
+        # #1219, and re-derived by Batch B, #1234): the
+        # monitor area is ONE area — Users, Desks, Workers
+        # carried whole on a single surface in ONE widget
+        # in the monitor bar, the three counters standing
+        # in one head, each name and count in its monitor's
+        # colour, over the one combined chart carrying the
+        # three traces together — and the same one area
+        # standing bordered in the panel the widget opens.
+        # The three-box form (three monitors, each a sliver
+        # of trace, the counters housed apart in the panel)
+        # is superseded on the Author's finding: most of
+        # the content the area should carry stood nowhere.
+        # The movement figures stand
         # housed in the panel under the monitors (#1165's
         # housing, carried into the derivation), and the
         # triggers view stands last among the panel's
@@ -473,12 +479,15 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("function renderMonitors(", page)
         self.assertIn("function renderTriggers(", page)
         self.assertIn(".mwidget {", page)
-        self.assertIn(".mcell {", page)
-        # The bar's cells are built as name over trace —
-        # no counter element is appended in the bar.
-        self.assertIn('b.appendChild(el("span", "mname", mon.name))',
+        self.assertIn(".marea {", page)
+        # The bar's one area is built as the counters in
+        # one head over the combined chart — the counts and
+        # the traces on the same surface (#1234).
+        self.assertIn('stat.appendChild(el("span", "mname", mon.name))',
                       page)
-        self.assertIn('mini.appendChild(chartSvg(series, mon.key))',
+        self.assertIn('stat.appendChild(el("b", "mcount",',
+                      page)
+        self.assertIn('mini.appendChild(chartSvgMulti(series))',
                       page)
         self.assertNotIn('id="tilepanel"', page)
         self.assertNotIn('id="monitorstoggle"', page)
@@ -1496,17 +1505,22 @@ class SignalingPageTests(unittest.TestCase):
     def test_the_triggers_stand_as_points_in_the_graph(self):
         # The triggers integrated into the main area (GR
         # #1233; the Author's form, 2026-12-18: "Like...
-        # More points in the graph."): the graph carries a
-        # triggers branch in the GPU lane's form — a head
+        # More points in the graph."): the graph carries
+        # the triggers in the GPU lane's form — a head
         # point off the root and one point per censused
         # trigger — built from the same census table the
         # panel's view reads, its states folded by the one
         # state function both surfaces share, and its forms
-        # spoken in the scene's language. The panel's
+        # spoken in the scene's language. Batch B (#1270)
+        # placed them by function: the Boards and Staffing
+        # branches, and the queue poller's point in the
+        # lane's own column (TRIG_GROUPS states the homes).
+        # The panel's
         # section stands untouched as the detail view: the
         # slot and its render stand as they stood.
         page = self._page()
-        self.assertIn("function triggerBranch(", page)
+        self.assertIn("function triggerGroups(", page)
+        self.assertIn("function laneTriggerPoints(", page)
         self.assertIn("function triggerSceneState(", page)
         self.assertIn("function triggerState(", page)
         self.assertIn("function foldFired(", page)
@@ -1514,10 +1528,11 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("const { state, cls } = triggerState(",
                       page)
         self.assertIn("const { state } = triggerState(", page)
-        # The branch stands in the tree's build, at the
-        # lane's depths, in census order.
+        # The branches stand in the tree's build, at the
+        # lane's depths, placed by function.
         self.assertIn('kind: "triggers"', page)
         self.assertIn('kind: "trigger"', page)
+        self.assertIn("const TRIG_GROUPS = [", page)
         self.assertIn("for (const row of TRIGGERS)", page)
         self.assertIn('"trigger:" + row.key', page)
         # The scene's state forms, in its own colours.
