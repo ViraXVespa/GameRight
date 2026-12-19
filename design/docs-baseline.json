@@ -1,7 +1,7 @@
 [
  {
     "path": "CHANGELOG.md",
-    "bytes": 881889,
+    "bytes": 887226,
     "raises": [
       {
         "from": 454098,
@@ -68,6 +68,12 @@
         "to": 881889,
         "reason": "Release 0.3.7 (issue #1291): the assembled 0.3.7 section grows CHANGELOG.md and the version stamp grows README.md; the growth is the release's own, declared in the release's act",
         "issue": "#1291"
+      },
+      {
+        "from": 881889,
+        "to": 887226,
+        "reason": "Release 0.3.8 (GR #1305): the assembled 0.3.8 section grows CHANGELOG.md; the roadmap render's re-derivation re-measures the docs surface.",
+        "issue": "#1305"
       }
     ]
   },
