@@ -1,9 +1,11 @@
 # Writing a changelog entry
 Skill: write-changelog-entry
-Version: 4
+Version: 5
 Applies when: a change is ready and needs its changelog entry — every change carries exactly one, in the same PR as the change
 Summary: Name the entry for the repo's mode — pooled derived label, sequential working name, or labelled provisional label — write the fence-less entry, and pass the changelog check.
 Routes: local, cloud
+
+Address: this work stands at `core.changelog` — resolve it with `gameright look route --job core.changelog` and read the manual it names.
 
 Every change — code, docs, CI, anything — adds exactly one entry file to `changelog/unreleased/`, in the same change as the work. How the file is named depends on the repo's derivation mode; in no mode is a version guessed or copied from a package version.
 

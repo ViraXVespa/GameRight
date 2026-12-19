@@ -1,8 +1,10 @@
 # Designing a measurement batch — fixture, ground truth, grading
 Skill: design-measurement-batch
-Version: 1
+Version: 2
 Applies when: an operation's acceptance is to be measured — a skill, a pack, a procedure under test — and someone must decide what the runs run on, what counts as the answer, and how the rows will be graded
 Summary: A measurement batch is designed before it is run: a genuine fixture rehearsed end to end, ground truth planted in it and graded from disk rather than from the agent's word, the operation stated into sub-items each carrying its exact answer, a control arm that cannot read the thing it controls for, drain probes on the fixed probe set, and every miss named on its row — with no re-run taken to improve a figure. The recorder mechanizes the rows; the design of what the rows measure is the judgement this skill carries.
+
+Address: a batch stands at the address of the operation it measures — the door and job that operation's work resolves to, named on the batch's record before the first run; the batch itself claims no door.
 
 1. Rehearse the fixture before any run counts: build the fixture the operation genuinely runs on — a real tree, real files, the operation's real inputs — and run the whole loop once end to end on throwaway ground before the batch opens. A fixture that has never carried the operation measures its own defects first and the operation second; the rehearsal is where the fixture's defects are found and fixed, so the batch's rows are about the operation.
 2. Plant the ground truth, and grade from disk: the answers the batch grades against are planted in the fixture before the runs and read back from the files at grading time — never from the agent's word about what it did. Truth that can move with the run, or that only the runner reports, grades nothing: the graded state is the state on disk, set against the planted state.
