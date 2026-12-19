@@ -2513,7 +2513,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 156642,
+    "bytes": 161206,
     "raises": [
       {
         "from": 98532,
@@ -2682,6 +2682,12 @@
         "to": 156642,
         "reason": "the status packet's door axis (issue #1228) on the merged tree: the new statusdoors module, the packet's integration growth composed over the ahead reader's, and the axis's packet-level tests",
         "issue": "#1228"
+      },
+      {
+        "from": 156642,
+        "to": 161206,
+        "reason": "the roadmap-currency check (roadmapcheck) and its tests join gameright-signal",
+        "issue": "#1293"
       }
     ]
   },
@@ -4759,7 +4765,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 94074,
+    "bytes": 98562,
     "raises": [
       {
         "from": 55822,
@@ -4838,6 +4844,12 @@
         "to": 94074,
         "reason": "the status packet's door axis (issue #1228) on the merged tree: the new statusdoors module, the packet's integration growth composed over the ahead reader's, and the axis's packet-level tests",
         "issue": "#1228"
+      },
+      {
+        "from": 94074,
+        "to": 98562,
+        "reason": "the roadmap-currency check (roadmapcheck) and its tests join gameright-signal",
+        "issue": "#1293"
       }
     ]
   },
@@ -7318,6 +7330,18 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/roadmapcheck.py",
+    "bytes": 10676,
+    "raises": [
+      {
+        "from": null,
+        "to": 10676,
+        "reason": "the roadmap-currency check (roadmapcheck) and its tests join gameright-signal",
+        "issue": "#1293"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/src/gameright/signal/router.py",
     "bytes": 40645,
     "raises": [
@@ -7697,7 +7721,7 @@
   },
  {
     "component": "core",
-    "bytes": 5005044,
+    "bytes": 5014096,
     "raises": [
       {
         "from": null,
@@ -8070,6 +8094,12 @@
         "to": 7991042,
         "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
         "issue": "#1213"
+      },
+      {
+        "from": 5005044,
+        "to": 5014096,
+        "reason": "the roadmap-currency check (roadmapcheck) and its tests join gameright-signal",
+        "issue": "#1293"
       }
     ]
   },
@@ -8405,7 +8435,7 @@
   },
  {
     "component": "signal",
-    "bytes": 975298,
+    "bytes": 993192,
     "raises": [
       {
         "from": null,
@@ -8574,6 +8604,12 @@
         "to": 975298,
         "reason": "GR #1285: the standing worker-set check is one new shipped module (workerset.py) in the signal package; its size is the check itself \u2014 comparison, canonical join, and the firing form in the family's one-module form",
         "issue": "#1285"
+      },
+      {
+        "from": 975298,
+        "to": 993192,
+        "reason": "the roadmap-currency check (roadmapcheck) and its tests join gameright-signal",
+        "issue": "#1293"
       }
     ]
   }
