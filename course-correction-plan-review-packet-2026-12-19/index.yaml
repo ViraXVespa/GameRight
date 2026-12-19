@@ -24,6 +24,7 @@ conventions:
   - "Record bodies stand verbatim from their house sources, including the Author's words with their transmission marks (typos preserved and noted in place, never cleaned up)."
   - "The Author's deliberations stand as her verbatim rulings with timestamps (chiefly in 00-timeline.md and inside the plan document's ruling records); the house's deliberations stand as the weighing records themselves, not summaries of them."
   - "Local workspace paths inside the records (~/workspace/...) stand as provenance references to the house's working tree; they name where a record lives, nothing more."
+  - "A correction after assembly is never a silent edit: the corrected wording stands in place with a dated correction note naming the review that caught it, and every correction is listed under corrections in this index."
 files:
   - file: 00-timeline.md
     id: timeline
@@ -104,6 +105,13 @@ pending:
     reason: "The landing record posts with GR #1334's landing; at assembly, PR #1366 stands in its second cure round (the first cure passed its check; the fuller test job surfaced a second red class of the same kind, and the desk owns the scope gap in the record)."
     pointer: "https://github.com/ViraXVespa/GameRight/pull/1366"
     disposition: "Added to this folder by a follow-up commit when the landing record posts; this index will be updated in the same commit."
+corrections:
+  - file: 02-demo-census.md
+    section: "§D30 (bot_status.py — the Bot punch list)"
+    date: "2026-12-19"
+    caught_by: "Grok Bot's outside review of this packet (GameRight PR #1383), which read the packet PR's red board: the tests and affected-tests checks failed the catalogs check on this statement"
+    verified: "Read against origin/main before the correction was written: generated/catalog.md carries the command as `gameright status bot-status`, and prove/definitions.py registers it with group \"status\" (module prove/botstatus.py)."
+    change: "The census copy named the command with the prove group; the group is status, not prove. The sentence stands corrected in place, with a dated correction note at §D30 (which states the wrong form in words rather than as a command reference — the catalogs check reads references literally, so a note quoting it would fail the same check). The packet's first local verification ran the changelog, file-cap, and YAML checks but not the catalogs check; the cure commit runs it."
 held:
   - item: "Internal agent id in GR #1347's claim and release comments"
     treatment: "Redacted in place in 04-improvisation-test-gr1347.md (replaced with '<redacted: internal agent id>')"
