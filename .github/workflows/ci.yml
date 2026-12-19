@@ -50,6 +50,22 @@ on:
 # What green means for a code change does not change: a
 # change the classifier or the derivation cannot judge runs
 # everything.
+#
+# Issue #1416: a skipped job never satisfies a required
+# status check, so a context branch protection requires
+# must never stand skipped on a pull request run — PR #1415
+# stood green on every context that ran and blocked on the
+# three the gating stood down. The required contexts this
+# workflow carries — read from branch protection on main,
+# which is the source of truth for the set — are: tests,
+# build-wheels, list-packages, wheelhouse, and each
+# package-independence leg (one context per package). Those
+# jobs therefore carry no job-level gate: where the
+# classification gates a required job's work off, the job
+# runs and its heavy steps stand down inside it, leaving a
+# single trivial step to report the stood-down sentence as
+# a pass. Non-required jobs keep the skip form, and the
+# classification's outputs and triggers are unchanged.
 
 permissions:
   contents: read
@@ -265,13 +281,17 @@ jobs:
           PYEOF
 
   tests:
+    # Issue #1416: `tests` is a required context, so the job
+    # itself never skips — the classification gates its steps
+    # instead, and the trivial step at the end reports the
+    # stood-down sentence as a pass when they all stand down.
     needs: changes
-    if: needs.changes.outputs.tests == 'true'
     runs-on: ubuntu-latest
     env:
       GODOT_VERSION: "4.7.2"
     steps:
       - uses: actions/checkout@v4
+        if: needs.changes.outputs.tests == 'true'
       # The pip download cache (issue #332, CI audit S5): every
       # job in this file restores pip's HTTP cache through
       # setup-python, keyed by the hash of the dependency
@@ -283,6 +303,7 @@ jobs:
       # names (Pillow, build, twine) resolve to new URLs when
       # they release, never to a stale cached file.
       - uses: actions/setup-python@v5
+        if: needs.changes.outputs.tests == 'true'
         with:
           python-version: "3.12"
           cache: pip
@@ -307,14 +328,17 @@ jobs:
       # cached run rendered the key with the version missing —
       # the run log is the evidence).
       - name: Name the runner image (for the apt cache key)
+        if: needs.changes.outputs.tests == 'true'
         id: runner-image
         run: echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
       - name: Restore the apt package archive cache
+        if: needs.changes.outputs.tests == 'true'
         uses: actions/cache@v4
         with:
           path: .apt-cache
           key: apt-${{ runner.os }}-${{ steps.runner-image.outputs.version }}-ffmpeg-xvfb-fontconfig-tesseract-ocr
       - name: Install declared external deps (deps.toml)
+        if: needs.changes.outputs.tests == 'true'
         run: |
           mkdir -p "$GITHUB_WORKSPACE/.apt-cache"
           sudo apt-get update
@@ -356,6 +380,7 @@ jobs:
       # installing it proves the umbrella installs cleanly over
       # what the loop put on the machine.
       - name: Install the tree's packages (membership and order derived from the tree)
+        if: needs.changes.outputs.tests == 'true'
         run: |
           set -euo pipefail
           python3 - > "$RUNNER_TEMP/install-order.txt" <<'PYEOF'
@@ -445,11 +470,13 @@ jobs:
       # verified against it, so a restored archive is never
       # trusted unverified.
       - name: Restore the Godot archive cache
+        if: needs.changes.outputs.tests == 'true'
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/godot-cache
           key: godot-${{ runner.os }}-${{ env.GODOT_VERSION }}
       - name: Install Godot (deps.toml)
+        if: needs.changes.outputs.tests == 'true'
         run: |
           set -euo pipefail
           base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
@@ -469,6 +496,7 @@ jobs:
           echo "GODOT_BIN=$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
           "$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" --version
       - name: Prove the declared deps are present
+        if: needs.changes.outputs.tests == 'true'
         run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright prove deps
       # On a pull request the suites below are the affected
       # selection, not the aggregation (issue #1399): the base
@@ -489,7 +517,7 @@ jobs:
       # step below stands unchanged: the full run is the
       # backstop.
       - name: Fetch the base ref for the diff
-        if: github.event_name == 'pull_request'
+        if: needs.changes.outputs.tests == 'true' && github.event_name == 'pull_request'
         env:
           BASE_BRANCH: ${{ github.base_ref || github.event.repository.default_branch }}
           HEAD_REF: ${{ github.ref }}
@@ -517,7 +545,7 @@ jobs:
           done
           echo "merge-base $base...HEAD = $prev"
       - name: Affected suites (the selection the change set derives)
-        if: github.event_name == 'pull_request'
+        if: needs.changes.outputs.tests == 'true' && github.event_name == 'pull_request'
         env:
           BASE_BRANCH: ${{ github.base_ref }}
         run: |
@@ -581,7 +609,7 @@ jobs:
       # or a dispatch this step stands exactly as it always
       # has — the full run, the backstop.
       - name: All suites (aggregated — every suite reports; membership and order derived from the tree)
-        if: always() && github.event_name != 'pull_request'
+        if: always() && needs.changes.outputs.tests == 'true' && github.event_name != 'pull_request'
         run: |
           set +e
           python3 - "$RUNNER_TEMP/suite-order.txt" <<'PYEOF'
@@ -825,6 +853,12 @@ jobs:
             exit 1
           fi
           echo "All suites passed."
+      # Issue #1416: the trivial form — every step above stood
+      # down under the classification, so this step reports
+      # the stood-down sentence as the job's pass.
+      - name: Stood down by the change set (trivial pass)
+        if: needs.changes.outputs.tests != 'true'
+        run: echo "tests stood down by the change set (issue #1399 classification; issue #1416 trivial pass): every changed path stands in the no-tests class, so no suite judges this change."
 
   # Step 7: the matrix is generated from the packages/ tree, never
   # hand-listed — a new toolset directory joins every leg below by
@@ -842,11 +876,18 @@ jobs:
     # job-level `if` over the matrix — the selection rides
     # the matrix derivation instead, the same shape as the
     # tests job's affected selection.)
+    # Issue #1416: each leg's context is required, so every
+    # leg must stand in the run — the matrix below consumes
+    # `legs` (every package), and a leg the change does not
+    # touch runs its trivial form inside the job instead of
+    # never standing. `affected` still names the legs whose
+    # real work runs.
     needs: changes
     runs-on: ubuntu-latest
     outputs:
       packages: ${{ steps.list.outputs.packages }}
       affected: ${{ steps.list.outputs.affected }}
+      legs: ${{ steps.list.outputs.legs }}
     steps:
       - uses: actions/checkout@v4
       - id: list
@@ -863,6 +904,7 @@ jobs:
               if (p / "pyproject.toml").is_file()
           )
           print(f"packages={json.dumps(names)}")
+          print(f"legs={json.dumps(names)}")
           try:
               indep = json.loads(os.environ.get("INDEP") or "{}")
           except ValueError:
@@ -885,14 +927,19 @@ jobs:
   # separate, later decision — this job builds and checks only.
   build-wheels:
     # Issue #1399: the wheels judge package code; a change
-    # touching no package path skips this job, the skip and
-    # its reason standing in the changes job's summary.
+    # touching no package path stands this job's work down,
+    # the reason standing in the changes job's summary.
+    # Issue #1416: `build-wheels` is a required context, so
+    # the job itself never skips — its steps stand down
+    # instead, and the trivial step reports the stood-down
+    # sentence as a pass.
     needs: changes
-    if: needs.changes.outputs.wheels == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        if: needs.changes.outputs.wheels == 'true'
       - uses: actions/setup-python@v5
+        if: needs.changes.outputs.wheels == 'true'
         with:
           python-version: "3.12"
           cache: pip
@@ -900,8 +947,10 @@ jobs:
             pyproject.toml
             packages/*/pyproject.toml
       - name: Install the build tooling
+        if: needs.changes.outputs.wheels == 'true'
         run: python3 -m pip install build twine
       - name: Build every distribution into the wheelhouse
+        if: needs.changes.outputs.wheels == 'true'
         run: |
           set -euo pipefail
           mkdir -p wheelhouse
@@ -911,11 +960,17 @@ jobs:
           done
           ls -1 wheelhouse
       - name: Check the built metadata (twine check)
+        if: needs.changes.outputs.wheels == 'true'
         run: python3 -m twine check wheelhouse/*
       - uses: actions/upload-artifact@v4
+        if: needs.changes.outputs.wheels == 'true'
         with:
           name: wheelhouse
           path: wheelhouse/
+      # Issue #1416: the trivial form (see the tests job).
+      - name: Stood down by the change set (trivial pass)
+        if: needs.changes.outputs.wheels != 'true'
+        run: echo "build-wheels stood down by the change set (issue #1399 classification; issue #1416 trivial pass): the change touches no package path, so no wheel is judged."
 
   # Per-package independence: the pick-and-choose promise, tested.
   # Each leg installs ONLY its package (plus its declared GameRight
@@ -929,24 +984,51 @@ jobs:
   # the wheelhouse job: third-party deps (Pillow/numpy/OpenCV) from
   # the index first, then the package with --no-index.
   package-independence:
-    # Issue #1399: the matrix consumes the affected list —
-    # a leg runs when the change touches its package or a
-    # package it depends on; a leg the change does not touch
-    # never stands in the run, and stands named as stood
-    # down in the list-packages derivation and the changes
-    # job's summary.
+    # Issue #1399: a leg's real work runs when the change
+    # touches its package or a package it depends on; a leg
+    # the change does not touch stands named as stood down
+    # in the list-packages derivation and the changes job's
+    # summary.
+    # Issue #1416: each leg's context is required, so the
+    # matrix consumes every package (the list-packages
+    # `legs` output) and the per-leg gate below stands the
+    # leg's steps down inside the job — a stood-down leg
+    # reports its trivial pass instead of never standing.
     needs: [list-packages, build-wheels, changes]
-    if: needs.changes.outputs.wheels == 'true'
     runs-on: ubuntu-latest
     env:
       GODOT_VERSION: "4.7.2"
     strategy:
       fail-fast: false
       matrix:
-        package: ${{ fromJSON(needs.list-packages.outputs.affected) }}
+        package: ${{ fromJSON(needs.list-packages.outputs.legs) }}
     steps:
+      # The per-leg gate: this package stands in the affected
+      # list the list-packages job derived from the changes
+      # job's classification, or it does not.
+      - name: Judge this leg against the change set
+        id: leg
+        env:
+          AFFECTED: ${{ needs.list-packages.outputs.affected }}
+          PACKAGE: ${{ matrix.package }}
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PYEOF'
+          import json
+          import os
+          try:
+              affected = json.loads(os.environ.get("AFFECTED") or "[]")
+          except ValueError:
+              affected = []
+          active = os.environ.get("PACKAGE", "") in affected
+          print(f"active={'true' if active else 'false'}")
+          PYEOF
+      - name: Stood down by the change set (trivial pass)
+        if: steps.leg.outputs.active != 'true'
+        run: echo "package-independence (${{ matrix.package }}) stood down by the change set (issue #1399 classification; issue #1416 trivial pass): the change touches neither this package nor a package it depends on."
       - uses: actions/checkout@v4
+        if: steps.leg.outputs.active == 'true'
       - uses: actions/setup-python@v5
+        if: steps.leg.outputs.active == 'true'
         with:
           python-version: "3.12"
           cache: pip
@@ -954,6 +1036,7 @@ jobs:
             pyproject.toml
             packages/*/pyproject.toml
       - uses: actions/download-artifact@v4
+        if: steps.leg.outputs.active == 'true'
         with:
           name: wheelhouse
           path: wheelhouse
@@ -963,14 +1046,17 @@ jobs:
       # tests job (issue #332) — same key, so the nine jobs share
       # one entry: the first job to save it warms the rest.
       - name: Name the runner image (for the apt cache key)
+        if: steps.leg.outputs.active == 'true'
         id: runner-image
         run: echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
       - name: Restore the apt package archive cache
+        if: steps.leg.outputs.active == 'true'
         uses: actions/cache@v4
         with:
           path: .apt-cache
           key: apt-${{ runner.os }}-${{ steps.runner-image.outputs.version }}-ffmpeg-xvfb-fontconfig-tesseract-ocr
       - name: Install declared external deps (deps.toml)
+        if: steps.leg.outputs.active == 'true'
         run: |
           mkdir -p "$GITHUB_WORKSPACE/.apt-cache"
           sudo apt-get update
@@ -987,13 +1073,13 @@ jobs:
       # keyed by the pinned version, checksums still fetched
       # fresh and verified in the install step below.
       - name: Restore the Godot archive cache
-        if: matrix.package == 'gameright-godot' || matrix.package == 'gameright-godot-shot'
+        if: steps.leg.outputs.active == 'true' && (matrix.package == 'gameright-godot' || matrix.package == 'gameright-godot-shot')
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/godot-cache
           key: godot-${{ runner.os }}-${{ env.GODOT_VERSION }}
       - name: Install Godot (deps.toml)
-        if: matrix.package == 'gameright-godot' || matrix.package == 'gameright-godot-shot'
+        if: steps.leg.outputs.active == 'true' && (matrix.package == 'gameright-godot' || matrix.package == 'gameright-godot-shot')
         run: |
           set -euo pipefail
           base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
@@ -1012,11 +1098,13 @@ jobs:
           install -m 0755 "Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$install_dir/"
           echo "GODOT_BIN=$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
       - name: Install only this package into a clean venv
+        if: steps.leg.outputs.active == 'true'
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install Pillow numpy opencv-python-headless
           "$RUNNER_TEMP/venv/bin/pip" install --no-index --find-links wheelhouse "${{ matrix.package }}"
       - name: Run this package's suite alone
+        if: steps.leg.outputs.active == 'true'
         env:
           # Packages excused from carrying their own suite, named here
           # so the excuse stands where a reader can challenge it.
@@ -1070,12 +1158,17 @@ jobs:
   wheelhouse:
     # Issue #1399: the wheelhouse smoke consumes the wheels;
     # it stands gated with the build that produces them.
+    # Issue #1416: `wheelhouse` is a required context, so the
+    # job itself never skips — its steps stand down with the
+    # build's gate, and the trivial step reports the
+    # stood-down sentence as a pass.
     needs: [build-wheels, changes]
-    if: needs.changes.outputs.wheelhouse == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        if: needs.changes.outputs.wheelhouse == 'true'
       - uses: actions/setup-python@v5
+        if: needs.changes.outputs.wheelhouse == 'true'
         with:
           python-version: "3.12"
           cache: pip
@@ -1083,17 +1176,24 @@ jobs:
             pyproject.toml
             packages/*/pyproject.toml
       - uses: actions/download-artifact@v4
+        if: needs.changes.outputs.wheelhouse == 'true'
         with:
           name: wheelhouse
           path: wheelhouse
       - name: Install the metapackage from the wheelhouse alone
+        if: needs.changes.outputs.wheelhouse == 'true'
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install Pillow numpy opencv-python-headless
           "$RUNNER_TEMP/venv/bin/pip" install --no-index --find-links wheelhouse gameright
       - name: Smoke the full registry from the installed metapackage
+        if: needs.changes.outputs.wheelhouse == 'true'
         run: |
           "$RUNNER_TEMP/venv/bin/python" - <<'PYEOF'
           from gameright.core.wheelsmoke import main
           raise SystemExit(main())
           PYEOF
+      # Issue #1416: the trivial form (see the tests job).
+      - name: Stood down by the change set (trivial pass)
+        if: needs.changes.outputs.wheelhouse != 'true'
+        run: echo "wheelhouse stood down by the change set (issue #1399 classification; issue #1416 trivial pass): it consumes the wheels the stood-down build did not produce."
