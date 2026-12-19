@@ -364,7 +364,7 @@ NOW_ISO = "2026-01-16T12:00:00Z"
 GOLDEN = """\
 Time Remaining Until Deadline: 84:00:00
 Time Since Last Report: 156:00:00
-gameright 0.3.6 — the current published release; no lag.
+gameright 0.3.7 — the current published release; no lag.
 
 Active Work:
 1 - widgets - Wiring the status report
