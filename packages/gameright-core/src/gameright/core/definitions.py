@@ -1919,3 +1919,99 @@ def register(registry: Registry) -> None:
             ),
         )
     )
+    register_about(registry, "slice")
+    registry.register(
+        Command(
+            name="open",
+            group="slice",
+            help="Open a worktree for one door.job and seed its session-plan card from the carried map (design/routes.yaml + design/code-map.md) before any work begins: git worktree add on the slice's branch (slice/<area>, or --branch), the card seeded in the new worktree, the packet written beside it (session-context.md), and both names recorded in the repo's .git/info/exclude — no tracked file edited, no week model, no agent config touched. The address is judged against the map before anything is created; a gather halt standing in the source tree (_logs/gather/halt) refuses the launch, naming its reason. Local only: it creates a worktree and writes files, and MCP refuses it.",
+            handler="gameright.core.sliceopen:open_slice",
+            args=(
+                Arg("area", kind="positional", help="The slice's area label: it names the worktree folder and the branch."),
+                Arg("root", help="The source tree to open the worktree from (default: the project tree the working directory is in)."),
+                Arg("door", help="Door name from the tree's routes.yaml."),
+                Arg("job", help="Job id, door.job, from the tree's routes.yaml."),
+                Arg("task", help="Task id stored in the card's identity; its task file (design/tasks/<id>.md) joins the seed's core when it stands."),
+                Arg("branch", help="Branch to create for the worktree (default: slice/<area>)."),
+                Arg("path", help="Where the worktree stands (default: the sibling folder <tree>-<area>)."),
+                Arg("run", help="A flow run id to name in the card's identity; expand then cites that run record's step states as the Latest results' source."),
+                Arg("no-decides", kind="flag", help="Seed the card with decides: no — this slice decides nothing, so its Approach needs no weighing. The opt-out stands in the identity, in every packet."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="start",
+            group="slice",
+            help="The door card that opens a slice inside a worktree: seed session-plan.md from the carried map when it is missing (the same seed as slice plan); when a card already stands, print the card's standing law (its header block) and its identity and write nothing — the standing card is the session's state, and resuming reads it, it is not re-seeded over.",
+            handler="gameright.core.sliceplan:start",
+            args=(
+                Arg("root", help="Tree to seed the card in (default: the project tree the working directory is in)."),
+                Arg("door", help="Door name from the tree's routes.yaml."),
+                Arg("job", help="Job id, door.job, from the tree's routes.yaml."),
+                Arg("task", help="Task id stored in the card's identity; its task file (design/tasks/<id>.md) joins the seed's core when it stands."),
+                Arg("area", help="Area label stored in the card (default: the job, else the door)."),
+                Arg("mode", help="Mode label stored in the card's identity."),
+                Arg("run", help="A flow run id to name in the card's identity; expand then cites that run record's step states as the Latest results' source."),
+                Arg("no-decides", kind="flag", help="Seed the card with decides: no — this slice decides nothing, so its Approach needs no weighing. The opt-out stands in the identity, in every packet."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="plan",
+            group="slice",
+            help="The mechanical seed: write session-plan.md for a named door or door.job from the carried map — identity, the job doc and the door's key files as core, the door doc and the files the job doc names as candidates with their conditions, and the route card. The seed is an index, never a paste. The address is resolved against the map before writing and the written card is read back and judged against it: an undeclared door, a job the door does not carry, a system the code-map does not, or a missing door/job doc refuses the seed, naming each miss. --refresh re-seeds the index and replays the logged adjustments (_logs/gather/delta.jsonl); --clean drops them instead. The kept heads above the marker are never dropped.",
+            handler="gameright.core.sliceplan:plan",
+            args=(
+                Arg("root", help="Tree to seed the card in (default: the project tree the working directory is in)."),
+                Arg("door", help="Door name from the tree's routes.yaml."),
+                Arg("job", help="Job id, door.job, from the tree's routes.yaml."),
+                Arg("task", help="Task id stored in the card's identity; its task file (design/tasks/<id>.md) joins the seed's core when it stands."),
+                Arg("area", help="Area label stored in the card (default: the job, else the door)."),
+                Arg("mode", help="Mode label stored in the card's identity."),
+                Arg("run", help="A flow run id to name in the card's identity; expand then cites that run record's step states as the Latest results' source."),
+                Arg("no-decides", kind="flag", help="Seed the card with decides: no — this slice decides nothing, so its Approach needs no weighing. The opt-out stands in the identity, in every packet."),
+                Arg("refresh", kind="flag", help="Re-seed the index and replay the logged adjustments. Keeps the sections above the marker."),
+                Arg("clean", kind="flag", help="With --refresh: drop the logged adjustments instead of replaying them."),
+                Arg("dry-run", kind="flag", help="Render the seed and report its size; write nothing."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="adjust",
+            group="slice",
+            help="Change the session-plan context index (below the gathered marker), logging every change in the same step (_logs/gather/delta.jsonl): add-func/add-file/add-doc/add-names, rem, promote, demote, set-condition, batch, report, and approach — the Approach head's only sanctioned writer. An Approach is refused when it is empty, over 4000 characters, or carries a ## heading; and while the card's identity carries decides: yes (the seed's default) an Approach without a --weighing (the far-side costs priced, the presumptions named, what would change the choice) is refused the same way. A candidate needs a condition (--when). Errors print in full, also under --dry-run, and a dry run writes no delta rows.",
+            handler="gameright.core.sliceadjust:adjust",
+            args=(
+                Arg("op", kind="positional", many=True, help="The op, then its arguments: add-func|add-file|add-doc|add-names|rem|rem-func|rem-file|rem-doc|promote|demote|set-condition|batch|report|approach, followed by the op's own arguments (a path, an id, a condition's words). approach and report take no arguments — their text rides --text."),
+                Arg("root", help="Tree whose card to adjust (default: the project tree the working directory is in)."),
+                Arg("cand", kind="flag", help="Add as a candidate (needs --when)."),
+                Arg("when", help="Candidate condition: read if / read when."),
+                Arg("why", help="Core note: why it is in context."),
+                Arg("lines", help="add-file / add-doc line range A-B."),
+                Arg("reason", help="Optional reason, logged with the op."),
+                Arg("text", help="report: the door/job judgment. approach: the edit, in the order to type it (max 4000 characters)."),
+                Arg("weighing", help="approach: the weighing the Approach carries (far-side costs, presumptions, what would change the choice); required while the card carries decides: yes."),
+                Arg("halt", help="report: halt reason; slice open then refuses to launch."),
+                Arg("batch-op", many=True, help="batch: one op as a quoted string (repeatable); no stdin or file needed."),
+                Arg("dry-run", kind="flag", help="Apply the ops in memory only: no card write, no delta rows."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="expand",
+            group="slice",
+            help="Build the context packet from the session-plan index: the kept heads first (Approach leading), then the identity, then core bodies pasted whole inside the budget, then the candidates listed with their conditions and the route card. Sources are declared — they are the index, nothing else is read in; bodies past --budget characters are listed with the --only that opens them, never silently dropped; an item that no longer resolves stands in the packet as UNRESOLVED and fails the run. --check resolves every item and writes nothing, FAIL listing the bad ones; --only ID opens named items (candidates too) on demand; --out FILE writes the packet to a file. Where the card's identity names a flow run, the packet cites that run record's step states as the Latest results' standing source.",
+            handler="gameright.core.sliceexpand:expand",
+            args=(
+                Arg("root", help="Tree whose card to expand (default: the project tree the working directory is in)."),
+                Arg("check", kind="flag", help="Resolve every item; write nothing; FAIL lists unresolved items."),
+                Arg("out", help="Write the packet to this file (relative to the root), e.g. session-context.md."),
+                Arg("only", help="Comma list of item ids or refs to expand (candidates too)."),
+                Arg("budget", type="int", default=60000, help="Characters of core bodies before the rest are listed only (default 60000)."),
+            ),
+        )
+    )

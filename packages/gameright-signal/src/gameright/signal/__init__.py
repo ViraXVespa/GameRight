@@ -11,4 +11,4 @@ every signal the router emits live-resolves its state from the
 source at handling time.
 """
 
-__version__ = "0.3.8"
+__version__ = "0.3.9"

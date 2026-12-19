@@ -1,8 +1,8 @@
 {
   "producer": {
-    "gameright": "0.3.8",
-    "commands": 191,
-    "registry_sha256": "26b6d4036adbff2bfb1a79e887d288e7d4aa83e8dca8f63977c11bdb02e4d46d"
+    "gameright": "0.3.9",
+    "commands": 197,
+    "registry_sha256": "480f90f6ad8cc3dd2d80830948cb9e975a8bc86cb8ba6a3b9271afba15853d05"
   },
   "tools": [
     {
@@ -439,6 +439,30 @@
               "staffing",
               "tail",
               "token"
+            ],
+            "description": "the command to run"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      }
+    },
+    {
+      "name": "gameright_slice",
+      "description": "The worker protocol: a slice's session-plan card seeded from the carried map, its tool-maintained context index, and the packet built from the index.\n\nOne root for the slice commands: call it with `op` set to a command name and that command's arguments beside it. `gameright_server` op `orient` serves any op's full input schema.\n\nOperations:\n- about \u2014 Describe the slice phase group and list its commands.\n- adjust \u2014 Change the session-plan context index (below the gathered marker), logging every change in the same step (_logs/gather/delta.jsonl): add-func/add-file/add-doc/add-names, rem, promote, demote, set-condition, batch, report, and approach \u2014 the Approach head's only sanctioned writer. An Approach is refused when it is empty, over 4000 characters, or carries a ## heading; and while the card's identity carries decides: yes (the seed's default) an Approach without a --weighing (the far-side costs priced, the presumptions named, what would change the choice) is refused the same way. A candidate needs a condition (--when). Errors print in full, also under --dry-run, and a dry run writes no delta rows. (its own `op` argument is passed as `adjust_op`: `op` selects the command)\n- expand \u2014 Build the context packet from the session-plan index: the kept heads first (Approach leading), then the identity, then core bodies pasted whole inside the budget, then the candidates listed with their conditions and the route card. Sources are declared \u2014 they are the index, nothing else is read in; bodies past --budget characters are listed with the --only that opens them, never silently dropped; an item that no longer resolves stands in the packet as UNRESOLVED and fails the run. --check resolves every item and writes nothing, FAIL listing the bad ones; --only ID opens named items (candidates too) on demand; --out FILE writes the packet to a file. Where the card's identity names a flow run, the packet cites that run record's step states as the Latest results' standing source.\n- open \u2014 Open a worktree for one door.job and seed its session-plan card from the carried map (design/routes.yaml + design/code-map.md) before any work begins: git worktree add on the slice's branch (slice/<area>, or --branch), the card seeded in the new worktree, the packet written beside it (session-context.md), and both names recorded in the repo's .git/info/exclude \u2014 no tracked file edited, no week model, no agent config touched. The address is judged against the map before anything is created; a gather halt standing in the source tree (_logs/gather/halt) refuses the launch, naming its reason. Local only: it creates a worktree and writes files, and MCP refuses it.\n- plan \u2014 The mechanical seed: write session-plan.md for a named door or door.job from the carried map \u2014 identity, the job doc and the door's key files as core, the door doc and the files the job doc names as candidates with their conditions, and the route card. The seed is an index, never a paste. The address is resolved against the map before writing and the written card is read back and judged against it: an undeclared door, a job the door does not carry, a system the code-map does not, or a missing door/job doc refuses the seed, naming each miss. --refresh re-seeds the index and replays the logged adjustments (_logs/gather/delta.jsonl); --clean drops them instead. The kept heads above the marker are never dropped.\n- start \u2014 The door card that opens a slice inside a worktree: seed session-plan.md from the carried map when it is missing (the same seed as slice plan); when a card already stands, print the card's standing law (its header block) and its identity and write nothing \u2014 the standing card is the session's state, and resuming reads it, it is not re-seeded over.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": [
+              "about",
+              "adjust",
+              "expand",
+              "open",
+              "plan",
+              "start"
             ],
             "description": "the command to run"
           }

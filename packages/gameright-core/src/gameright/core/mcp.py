@@ -428,6 +428,19 @@ ACCESS: dict[str, object] = {
     "watch label-check": "write",
     "watch queue": "write",
     "watch serve": "write",
+    # slice — the worker protocol: about reads; open creates
+    # a worktree and seeds its card, start and plan write the
+    # card, adjust writes the card and its delta log, expand
+    # writes the packet when --out names a file and is a
+    # write for the same safe-direction reason as sweep
+    # surface (its --check mode writes nothing, but the
+    # command's standing form writes). All writes.
+    "slice about": "read",
+    "slice open": "write",
+    "slice start": "write",
+    "slice plan": "write",
+    "slice adjust": "write",
+    "slice expand": "write",
     # sweep — the public-surface sweep: about reads; surface
     # edits public surfaces when it applies an excision, so
     # it is a write even though its queue classes are never
