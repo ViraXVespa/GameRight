@@ -398,6 +398,19 @@ record (step 22's item (e) cites this section). They are
 requirements on the carried form, not on any one build's
 internals.
 
+*Correction, 2026-12-19 — marked in place, per this
+packet's discipline:* the last sentence above stands superseded.
+CR1–CR4 are demoted from requirements to notes for step 22's
+Gather (Grok Bot's outside review of the packet, PR #1383,
+§3.4 and recommendation 8: the pass turned the Author's
+note — configurations will need to be accommodated — into a
+design surface before the first carry has landed). The
+living plan's §4 text stands amended in place with the
+demotion marked; the four items take force, if at all, only
+as the Gather adopts them after the reference form has been
+played (the plan's step 85). This file stands as the pass's
+record, read under the demotion.
+
 - **CR1 — The routing points are declared configuration,
   at tree grain.** Four points, from the demo's own
   variation (§1): (a) the *launcher actor* — what
@@ -577,7 +590,9 @@ changes (22, 23, 24, 35, 56, 65, 71, 72, 73), 0 premise
 moves; the remaining 67 steps searched and cleared by
 class, with steps 49 and 69 read and cleared in place.
 Configuration requirements CR1–CR4 stated for step 22's
-Gather. Two new-step candidates weighed, both declined
+Gather — read under the correction at §4 above: CR1–CR4
+stand demoted to notes for the Gather, not requirements.
+Two new-step candidates weighed, both declined
 with their change-conditions named. Escalation verdict
 bounded, no full round robin. Sources: the adopted plan
 whole (the reformulation, the runs-check integration, the

@@ -214,6 +214,13 @@ question this plan asks.
   shadow phase exists to settle the reading on evidence; it
   returns to her only if the evidence cannot. Its live flip
   remains hers.
+  *Correction, 2026-12-19 — marked in place, per this
+  packet's discipline:* the last sentence above stands
+  superseded by the Author's release-rule correction
+  (2026-12-19 06:57 CST): a clean shadow pass flips live
+  in the act without her approval, reported as a status
+  line; only an unreliable pass reaches her as a
+  decision. See the correction note at step 20 below.
 - **The blocked set stands blocked** until the settlement's
   steps land; the dispositions in §3 take effect as they land,
   and nothing blocked is worked meanwhile. The paused set
@@ -340,6 +347,21 @@ entered, what was amended, and what was checked and left.
     continuity (GR #1187).
 20. Run the assigner in shadow; the reading of "the chain" is
     settled by its evidence, and the live flip remains hers.
+    *Correction, 2026-12-19 — marked in place, per this
+    packet's discipline:* step 20's last clause above
+    stands superseded. On the Author's correction
+    (2026-12-19 06:57 CST) the flip follows her release
+    rule: the shadow proves itself on a few tests, and a
+    clean pass flips live in the act without her approval,
+    reported as a status line; only an unreliable pass
+    reaches her as a decision. The living plan's step 20
+    stands in that form (amended 2026-12-19 07:34 CST,
+    both instances); GR #1187's terms stand amended on
+    its face (comment 7867430860). This snapshot predates
+    the fix and is read under this note. Grok Bot's
+    outside review (PR #1383) caught the stale text; its
+    second look caught that the correction stood only in
+    the packet's index, not marked here.
 21. The house's dispatch skill takes the carried meaning:
     "door" means the map's doors, and a batch that is not a
     door is called a batch.
@@ -1348,6 +1370,15 @@ on its board or record evidence, as the rounds read it.
     settled by its evidence, and the live flip remains the
     Author's. — *Carrier: GR #1187.* — **In progress** (rides
     step 19's build; the flip is hers and is not in the build).
+    *Correction, 2026-12-19 — marked in place, per this
+    packet's discipline:* the flip terms above stand
+    superseded by the Author's release-rule correction
+    (2026-12-19 06:57 CST), as the correction note at
+    step 20 in the step list above states: a clean shadow
+    pass flips live in the act without her approval; only
+    an unreliable pass reaches her as a decision. The
+    living plan's step 20 stands in the corrected form
+    (amended 2026-12-19 07:34 CST).
 
 ### B. GameRight carries what the frame missed (new, except step 29)
 
@@ -2064,6 +2095,12 @@ step's face in §1.)
 | 71 | Verify GameRight's reformulated carry | Decision 2 in §2: the old verification's scope does not reach the new sections. |
 | 72 | Verify DepthDriver's reformulated adoption | Decision 2 in §2. |
 | 73 | Verify the game tree's reformulated adoption | Decision 2 in §2. |
+
+*Correction, 2026-12-19 — marked in place, per this packet's
+discipline:* row 20's state line in the table above ("the flip
+remains the Author's") stands superseded by the Author's
+release-rule correction (2026-12-19 06:57 CST), as the
+correction notes at step 20 in this file state.
 
 **Mapping shape, totalled:** 58 carried (56 unchanged in act,
 2 with narrowed scope — old 26 and old 46), 21 new, 0 split

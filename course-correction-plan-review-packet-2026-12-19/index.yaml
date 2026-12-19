@@ -36,7 +36,7 @@ files:
     id: plan-document
     date: "2026-12-18"
     kind: plan-document
-    role: "The operative plan document, whole: the 2026-12-18 derivation, both round robins, the census and carry sections, the reformulation (79 steps), the runs check's corrections, the adoption, and both scoped passes' integrations (82 steps). Integrations run through 2026-12-19."
+    role: "The plan document as adopted, whole — standing as history: the 2026-12-18 derivation, both round robins, the census and carry sections, the reformulation (79 steps), the runs check's corrections, the adoption, and both scoped passes' integrations (82 steps). Integrations run through 2026-12-19. The operative surface is 14-working-list.md; this file is the record the list is drawn from. (Role line corrected on Grok Bot's second look, 2026-12-19: the incorporation had made 14 the operative surface while this line still named 01.)"
     source: "house coordination record: coordination/course-correction-plan-2026-12-18.md"
   - file: 02-demo-census.md
     id: demo-census
@@ -123,19 +123,31 @@ corrections:
     date: "2026-12-19"
     caught_by: "Grok Bot's outside review of this packet (GameRight PR #1383), §3.2: the plan still said the assigner's live flip remains the Author's, against her 06:57 correction"
     verified: "The living plan document was corrected on 2026-12-19 at 07:34 CST — both instances of step 20 — in the act the correction was relayed, before the review's read: a clean shadow pass flips live in the act without her approval, reported as a status line; only an unreliable pass reaches her as a decision. GR #1187's terms stand amended on its face (comment 7867430860)."
-    change: "No edit to this file: 01 is the snapshot as assembled, and it predates the fix. The living text stands in the corrected form in the plan document (house coordination record); this entry records the correction and its location. Recorded in the incorporation act, 2026-12-19."
+    change: "At the incorporation, no edit to this file: 01 is the snapshot as assembled, and it predates the fix; this entry recorded the correction and its location, and the living text stands in the corrected form in the plan document (house coordination record). On Grok Bot's second look (2026-12-19) — which found the correction stood only here — the passages now stand marked in place in 01 itself: dated correction notes at step 20 in both step lists, at the §2 bullet on the chain, and after the mapping table for its row 20, each naming the release-rule correction and its record."
   - file: 02-demo-census.md
     section: "§F6 (coverage) — and the plan's step 25, the coverage instrument"
     date: "2026-12-19"
     caught_by: "Grok Bot's outside review of this packet (GameRight PR #1383), §3.1 and recommendation 7, and the Author's ruling on it (2026-12-19 08:08 CST, verbatim: 'I do not want the heavier form.')"
     verified: "Read against the demo in the review and again in the ruling act: the demo's coverage.md is a checklist of the game's nine build phases, not a port-carry account; the census's §F6 description and the standing account built on it (GR #1362) rested on the misreading."
-    change: "Incorporated by ruling: the coverage instrument takes its light form — a short carry checklist, run once per port or release, kept with the release it ran for; no standing account, and nothing in the reconciler family keeps or flags it. The living plan's step 25 stands amended in that form; GR #1362's amendment was routed to the GameRight desk in the same act. The census copy in this packet stands as written; its §F6 premise is corrected by this entry."
+    change: "Incorporated by ruling: the coverage instrument takes its light form — a short carry checklist, run once per port or release, kept with the release it ran for; no standing account, and nothing in the reconciler family keeps or flags it. The living plan's step 25 stands amended in that form; GR #1362's amendment was routed to the GameRight desk in the same act. At the incorporation the census copy stood as written, its §F6 premise corrected by this entry; on Grok Bot's second look (2026-12-19) the passage now stands marked in place at §F6 with a dated correction note naming the misdescription, the light-form ruling, and what stands of the grade."
   - file: 09-scoped-pass-qualification.md
     section: "§4 (the configuration requirements CR1–CR4) — and the plan's step 22, item (e)"
     date: "2026-12-19"
     caught_by: "Grok Bot's outside review of this packet (GameRight PR #1383), §3.4 and recommendation 8: the pass turned the Author's note — configurations will need to be accommodated — into four requirements, a new design surface added before the first carry has landed"
     verified: "Read against the living plan in the incorporation act: §4 stated CR1–CR4 as requirements on the carried form, for step 22's Gather to adopt or amend."
-    change: "Demoted: CR1–CR4 stand as notes for step 22's Gather, not requirements, until the reference form has been played (the plan's step 85). The living plan's §4 text stands amended in place with the demotion marked; this file stands as the pass's record, read under the demotion."
+    change: "Demoted: CR1–CR4 stand as notes for step 22's Gather, not requirements, until the reference form has been played (the plan's step 85). The living plan's §4 text stands amended in place with the demotion marked. At the incorporation this file stood as the pass's record, read under the demotion; on Grok Bot's second look (2026-12-19) the demotion now stands marked in place at §4 with a dated correction note, and the pass record's restatement of the requirements carries the pointer to it."
+  - file: 14-working-list.md
+    section: "the step list (numbering, omissions, and step 84's state)"
+    date: "2026-12-19"
+    caught_by: "Grok Bot's second look at this packet (relayed by the Author, 2026-12-19), items 1 and 4"
+    verified: "Read against the living plan before the cure: in the reformulated list, step 57 is DepthDriver's isolated-media skill set, step 67 is the game tree's GDScript law adoption (staged behind step 27), step 78 is the GameRight clearance programme (in progress), and step 79 is the game tree's census adoption sequence (in progress). Read against the boards: PR #1382 merged and GR #1368 closed; PR #1386 merged, GR #1369 standing open on its following-day count read."
+    change: "The list named the clearance as step 57 — the pre-reformulation numbering — and omitted steps 67, 78, and 79 entire. Cured in place: the step 57 entry now carries the isolated-media skill set; steps 67, 78, and 79 stand added, each in the list's form; step 84's entry reads at its true state (two of three carriers landed; the re-post cure and the closing 24-hour count remain); the list's head carries the refresh."
+  - file: index.yaml
+    section: "file 01's role line"
+    date: "2026-12-19"
+    caught_by: "Grok Bot's second look at this packet (relayed by the Author, 2026-12-19), item 3"
+    verified: "Read against the packet as incorporated: 14-working-list.md is the operative surface (its own head and the living plan's head both say so), while this index still described 01 as 'The operative plan document.'"
+    change: "01's role line corrected in this index: the plan document as adopted, standing as history; 14 is the operative surface."
 additions:
   - item: "Plan step 83 — the batch form, tracked"
     date: "2026-12-19"
@@ -144,7 +156,7 @@ additions:
   - item: "Plan step 84 — the comment-traffic dispositions, tracked"
     date: "2026-12-19"
     on: "Grok Bot's outside review (PR #1383), §3.3 and recommendation 4: the dispositions were filed, not landed, and carried by no step"
-    form: "A step in the living plan carrying the audit's three dispositions with their carriers: GR #1368 (the grouping flags move to the signal journal — in flight at the GameRight desk, seated), GR #1369 (the claim/release echoes cut — in flight, seated), GR #1392 (the re-post cure, filed in this incorporation). The step closes when all three stand landed and a 24-hour comment count reads against the audit's baseline."
+    form: "A step in the living plan carrying the audit's three dispositions with their carriers: GR #1368 (the grouping flags move to the signal journal — landed: PR #1382 merged, the issue closed), GR #1369 (the claim/release echoes cut — landed: PR #1386 merged; the issue stands open on its following-day count read), GR #1392 (the re-post cure, filed in this incorporation). The step closes when all three stand landed and a 24-hour comment count reads against the audit's baseline. (Carrier states refreshed 2026-12-19 on Grok Bot's second look: at the incorporation both stood in flight; both PRs have since merged.)"
   - item: "Plan step 85 — prove the carry by playing it"
     date: "2026-12-19"
     on: "Grok Bot's outside review (PR #1383), recommendation 6"
@@ -169,5 +181,6 @@ held:
     treatment: "Not copied; the packet carries the records the manifest names, whole"
     reason: "They carry material beyond this plan (other programmes, the Author's private context) that is not the review's subject; every record the packet's argument depends on stands in the folder."
 notes:
+  - "Steps 83–85 and step 22's Gather item (f) stand in the living plan document (house coordination record: coordination/course-correction-plan-2026-12-18.md), which is not itself a file in this packet: file 01 is the plan as adopted, before those amendments. The packet carries them through 14-working-list.md — the operative surface — and through the additions list in this index. A reader hunting the packet for their full texts should read 14 and this index, and the living plan for the texts themselves. (Stated on Grok Bot's second look, 2026-12-19, item 5.)"
   - "The GameRight repo is public. Before assembly, every source was scanned for credentials, authorization text, private strings, and personal material; none stands in any file in this folder. The one redaction is listed under held."
   - "Nothing in this packet was softened for the outside read: the failures are the house's, stated in the house's own records and in the timeline at 00-timeline.md."

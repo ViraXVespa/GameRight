@@ -12,7 +12,9 @@ sources:
 
 One page: what is being built, who owns it, and how each piece is
 checked by *running* it. Current state only, as read 2026-12-19
-08:16 CST. The long plan document (01) stands as history and the
+08:16 CST; refreshed the same day in the second-look cure act
+(the step numbering and the step 84 state below, as Grok Bot's
+second look caught them). The long plan document (01) stands as history and the
 steps' full texts; this list governs the present. The plan now
 carries 85 steps. The Author's standing order puts the GPU
 pipeline first and the signal page second; this plan's work
@@ -35,8 +37,12 @@ stages behind both.
   commits carrying #2477, #2516, #2517) · DepthDriver desk ·
   checked by the PR landed and the Studio redeployed and read
   in the browser.
-- **Step 84 — the comment dispositions** (GR #1368, #1369) ·
-  GameRight desk · checked by a 24-hour comment count against
+- **Step 84 — the comment dispositions** · GameRight desk ·
+  two of three carriers landed: GR #1368 (PR #1382 merged,
+  the issue closed) and GR #1369 (PR #1386 merged; its issue
+  stands open on the following-day count read). Remaining:
+  the re-post cure (GR #1392, under Filed and staged) and
+  the step's closing check — a 24-hour comment count against
   the audit's baseline: 1,903 comments, machinery two-thirds.
 
 ## Gather and decisions owed
@@ -72,8 +78,25 @@ stages behind both.
 - **Steps 58 and 68 — the coverage checklist adopted** ·
   staged behind step 25.
 - **Steps 66, 69, 70** — held behind their named triggers.
-- **Step 57 — the GameRight clearance** · in progress at the
-  desks · the board is its read.
+- **Step 57 — DepthDriver's isolated-media skill set** ·
+  DepthDriver desk · staged in DD's order, behind the #2340
+  chain · checked by the skills exercised on the attempts'
+  material, their reads standing as the build's record.
+- **Step 67 — the game tree adopts the GDScript law** ·
+  WhatDwellsBelow desk · staged behind step 27 · checked by
+  the law standing in the tree's boot set and the overlay
+  stood up in the same act, its warning configuration chosen
+  against the tree's own architecture with the rationale
+  written on the adoption's record.
+- **Step 78 — the GameRight clearance programme** ·
+  GameRight desk · in progress, in its own order · checked
+  by the board: the desk does not stand down until its
+  buildable set is empty.
+- **Step 79 — the game tree's census adoption sequence** ·
+  WhatDwellsBelow desk · in progress: its acts stand landed,
+  and its ship leg stands at its honest stop — the export
+  re-proof waits on the ship machinery's cure (GR #1321) ·
+  checked by that re-proof run when the cure lands.
 - **Steps 51, 52, 55** — open, in DepthDriver's order.
 - **Steps 30–35 — the house steps** · main · unblocked and
   unexecuted; each closes on its own read-back.
