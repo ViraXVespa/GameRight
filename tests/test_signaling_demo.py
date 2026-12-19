@@ -1402,6 +1402,43 @@ class SignalingPageTests(unittest.TestCase):
             page)
         self.assertIn("it folds into no item's", page)
 
+    def test_facepalm_events_fold_into_nothing(self):
+        # A facepalm event (#1377) is the principal's act in
+        # the direction's sense: the fold skips it whole —
+        # it moves no item's state, names no desk into
+        # standing, and holds no worker in hand. The
+        # traveller carries it under the mode, read from
+        # the events themselves.
+        page = self._page()
+        self.assertIn(
+            'if (normType(e.type) === "principal facepalm") continue;',
+            page)
+        self.assertIn("it folds into no item's state, no", page)
+
+    def test_a_facepalm_travels_only_under_the_mode(self):
+        # A fresh facepalm (#1377) travels to the desk it
+        # landed on as it arrives — from the root, in its
+        # own colour, its meta naming the Author as its
+        # source — under the direction gate's own terms.
+        # With the mode off it does not travel: off means
+        # absent, everywhere on the page. Where its desk
+        # does not stand in the tree, the firing stands at
+        # the root rather than nowhere.
+        page = self._page()
+        self.assertIn(
+            'const facepalm = normType(e.type) === "principal facepalm";',
+            page)
+        self.assertIn(
+            "if (principalLive && (!liveOn || "
+            "tsMs(e.occurred_at) < liveSince))", page)
+        self.assertIn('t.classList.add("facepalm")', page)
+        self.assertIn(
+            ".traveler.facepalm { border-left-color: "
+            "hsl(16, 80%, 55%); }", page)
+        self.assertIn('if (!target && facepalm)', page)
+        self.assertIn('key: "author-facepalm"', page)
+        self.assertIn("The Author's 🤦", page)
+
     def test_direction_is_never_collected_into_a_list(self):
         # Direction stands nowhere as a list (§6.3, #1207):
         # the moves section that carried it is retired, and
@@ -1432,10 +1469,10 @@ class SignalingPageTests(unittest.TestCase):
         # travel: off means absent, everywhere on the page.
         page = self._page()
         self.assertIn(
-            "if (directed && (!liveOn || tsMs(e.occurred_at) < liveSince))",
-            page)
+            "if (principalLive && (!liveOn || "
+            "tsMs(e.occurred_at) < liveSince))", page)
         self.assertIn('t.classList.add("direction")', page)
-        self.assertIn('directed ? "The Author"', page)
+        self.assertIn('principalLive ? "The Author"', page)
         self.assertIn(".traveler.direction { border-left-color: var(--live); }",
                       page)
 
@@ -1452,7 +1489,8 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("const TRIGGERS = [", page)
         keys = ["webhook", "queue-poller", "runtime-poller",
                 "script-reader", "safety-pass",
-                "activity-poller", "staffing-runner",
+                "activity-poller", "author-facepalm",
+                "staffing-runner",
                 "staffing-listener", "emit-route",
                 "board-reconciler", "warden", "boot-recovery",
                 "router-timers", "postgres-notify",
