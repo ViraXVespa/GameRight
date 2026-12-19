@@ -1185,12 +1185,6 @@
       },
       {
         "from": 56358,
-        "to": 56761,
-        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
-        "issue": "#1413"
-      },
-      {
-        "from": 56358,
         "to": 57446,
         "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
         "issue": "#1323"
@@ -2250,12 +2244,6 @@
         "to": 778662,
         "reason": "docs-size",
         "issue": "#1378"
-      },
-      {
-        "from": 778662,
-        "to": 779779,
-        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
-        "issue": "#1413"
       },
       {
         "from": 778662,
