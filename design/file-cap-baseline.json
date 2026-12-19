@@ -2302,7 +2302,7 @@
       {
         "from": null,
         "to": 24493,
-        "reason": "the status packet's door axis (issue #1228): the new statusdoors module, the packet's integration growth, and the axis's packet-level tests",
+        "reason": "the status packet's door axis (issue #1228) on the merged tree: the new statusdoors module, the packet's integration growth composed over the ahead reader's, and the axis's packet-level tests",
         "issue": "#1228"
       }
     ]
@@ -2643,12 +2643,6 @@
       },
       {
         "from": 151731,
-        "to": 153436,
-        "reason": "the status packet's door axis (issue #1228): the new statusdoors module, the packet's integration growth, and the axis's packet-level tests",
-        "issue": "#1228"
-      },
-      {
-        "from": 151731,
         "to": 154937,
         "reason": "the roadmap summary reader learns the schema's ahead field: the reader, its derivation mirror and the parity pin grow in place (GR #1276)",
         "issue": "#1276"
@@ -2656,7 +2650,7 @@
       {
         "from": 154937,
         "to": 156642,
-        "reason": "the status packet's door axis (issue #1228), re-declared at landing over the merged main: the new statusdoors module, the packet's integration growth, and the axis's packet-level tests",
+        "reason": "the status packet's door axis (issue #1228) on the merged tree: the new statusdoors module, the packet's integration growth composed over the ahead reader's, and the axis's packet-level tests",
         "issue": "#1228"
       }
     ]
@@ -4781,20 +4775,14 @@
       },
       {
         "from": 80046,
-        "to": 89756,
-        "reason": "the status packet's door axis (issue #1228): the new statusdoors module, the packet's integration growth, and the axis's packet-level tests",
-        "issue": "#1228"
-      },
-      {
-        "from": 80046,
         "to": 84364,
         "reason": "the roadmap summary reader learns the schema's ahead field: the reader, its derivation mirror and the parity pin grow in place (GR #1276)",
         "issue": "#1276"
       },
       {
-        "from": 89756,
+        "from": 84364,
         "to": 94074,
-        "reason": "the status packet's door axis (issue #1228), re-declared at landing over the merged main: the new statusdoors module, the packet's integration growth, and the axis's packet-level tests",
+        "reason": "the status packet's door axis (issue #1228) on the merged tree: the new statusdoors module, the packet's integration growth composed over the ahead reader's, and the axis's packet-level tests",
         "issue": "#1228"
       }
     ]
@@ -7881,20 +7869,14 @@
       },
       {
         "from": 4920249,
-        "to": 4965704,
-        "reason": "the status packet's door axis (issue #1228): the new statusdoors module, the packet's integration growth, and the axis's packet-level tests",
-        "issue": "#1228"
-      },
-      {
-        "from": 4920249,
         "to": 4927773,
         "reason": "the roadmap summary reader learns the schema's ahead field: the reader, its derivation mirror and the parity pin grow in place (GR #1276)",
         "issue": "#1276"
       },
       {
-        "from": 4965704,
+        "from": 4927773,
         "to": 4973228,
-        "reason": "the status packet's door axis (issue #1228), re-declared at landing over the merged main: the new statusdoors module, the packet's integration growth, and the axis's packet-level tests",
+        "reason": "the status packet's door axis (issue #1228) on the merged tree: the new statusdoors module, the packet's integration growth composed over the ahead reader's, and the axis's packet-level tests",
         "issue": "#1228"
       }
     ]
