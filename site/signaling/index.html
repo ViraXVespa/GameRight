@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.6 · registry: 189 commands · sha256: bcb3c3c8e726d3f0d6cedcfb852fead204cf2cb397258c9cab26878a03464092 -->
+<!-- producer: gameright 0.3.5 · registry: 189 commands · sha256: bcb3c3c8e726d3f0d6cedcfb852fead204cf2cb397258c9cab26878a03464092 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -262,8 +262,9 @@ body {
 /* The triggers view (§6.6; #1173): a two-column grid of
    trigger cards under a plain heading, last among the
    panel's sections. A card names its trigger, its state,
-   its last firing with its time, its cadence, and — where
-   the census denominates one — its note. */
+   its last firing with its time, its cadence, its routing
+   (#1246 — where its firing actually goes), and — where
+   the census names one — its note. */
 .trigtitle { margin-top: 8px; font-size: 11px;
   text-transform: uppercase; letter-spacing: .05em;
   color: var(--muted); }
@@ -281,7 +282,7 @@ body {
 .tstate.stale { color: #e8a33d; }
 .tstate.refused, .tstate.failed { color: #f04747; }
 .tlast { font-size: 11px; margin-top: 2px; }
-.tdetail, .tcad, .tnote { font-size: 11px;
+.tdetail, .tcad, .troute, .tnote { font-size: 11px;
   color: var(--muted); margin-top: 2px; }
 .strip { display: flex; gap: 6px; }
 .strip[hidden] { display: none; }
@@ -1907,66 +1908,112 @@ window.addEventListener("popstate", () => {
 // than its stated trace span, and a refused or failed
 // outcome stands as the row's state until a later firing
 // clears it.
+//
+// A trigger's routing — where its firing actually goes —
+// stands on its census row beside its cadence (GR #1246;
+// the routing census on #1233's face, read from the
+// system's live consumers): delivered to a named consumer,
+// acted on where it fires, journaled only, cannot fire, or
+// — the board-event router's row — still being built. The
+// row's `route` is the scene's short word for the fact,
+// carried in the point's own label beside its state; the
+// row's `routing` is the plain line the panel's card and
+// the point's flyout state, so a firing that reaches no
+// consumer reads as one at a glance, on both surfaces.
 const TRIGGERS = [
   { key: "webhook", repo: "GameRight", kind: "event",
     name: "GitHub webhook — GameRight",
-    cadence: "fires on each delivery" },
+    cadence: "fires on each delivery",
+    route: "journal only",
+    routing: "Journal only — the router that would carry it onward is being built (#1172)." },
   { key: "webhook", repo: "DepthDriver", kind: "event",
     name: "GitHub webhook — DepthDriver",
-    cadence: "fires on each delivery" },
+    cadence: "fires on each delivery",
+    route: "journal only",
+    routing: "Journal only — the router that would carry it onward is being built (#1172)." },
   { key: "webhook", repo: "WhatDwellsBelow", kind: "event",
     name: "GitHub webhook — WhatDwellsBelow",
-    cadence: "fires on each delivery" },
+    cadence: "fires on each delivery",
+    route: "journal only",
+    routing: "Journal only — the router that would carry it onward is being built (#1172)." },
   { key: "queue-poller", kind: "cycle", staleAfter: 900,
     name: "Queue poller",
-    cadence: "checks every 20 seconds; traces every 5 minutes" },
+    cadence: "checks every 20 seconds; traces every 5 minutes",
+    route: "acts where it fires",
+    routing: "Acts where it fires; the GPU facts it reads reach HQ through the smoke-fallback hook." },
   { key: "runtime-poller", kind: "cycle", staleAfter: 900,
     name: "Runtime poller",
-    cadence: "checks every 5 seconds; traces every 5 minutes" },
+    cadence: "checks every 5 seconds; traces every 5 minutes",
+    route: "reaches the evaluator",
+    routing: "Delivered to the staffing evaluator, whose mirror reads the lifecycle it lands." },
   { key: "script-reader", kind: "cycle", staleAfter: 900,
     name: "Script reader",
-    cadence: "reads every 3 seconds; traces every 5 minutes" },
+    cadence: "reads every 3 seconds; traces every 5 minutes",
+    route: "reaches the evaluator",
+    routing: "Delivered to the staffing evaluator; staffing is computed from its events." },
   { key: "safety-pass", kind: "event",
     name: "Safety pass",
-    cadence: "fires when a cycle holds a line back" },
+    cadence: "fires when a cycle holds a line back",
+    route: "acts where it fires",
+    routing: "Acts where it fires: the withholding itself is the act." },
   { key: "activity-poller", kind: "cycle", staleAfter: 900,
     name: "Activity poller",
-    cadence: "runs every 5 minutes" },
+    cadence: "runs every 5 minutes",
+    route: "journal only",
+    routing: "Recorded in the journal and shown here; nothing carries it onward." },
   { key: "staffing-runner", kind: "cycle", staleAfter: 900,
     name: "Staffing runner",
-    cadence: "checks every 5 minutes" },
+    cadence: "checks every 5 minutes",
+    route: "reaches the inbox only",
+    routing: "Delivered to the inbox of record; no consumer carries it onward yet." },
   { key: "staffing-listener", kind: "event",
     name: "Staffing listener",
     cadence: "wakes on each journal notice",
+    route: "acts where it fires",
+    routing: "Its wake is the act: each notice starts the staffing runner's cycle.",
     note: "stands with the Postgres switch (#1180): each " +
       "notice wakes the staffing cycle, which fires under " +
       "this key" },
   { key: "emit-route", kind: "event",
     name: "Emit route",
-    cadence: "fires on each emission and each refusal" },
+    cadence: "fires on each emission and each refusal",
+    route: "journal only",
+    routing: "A refusal is recorded in the journal; this page is its only reader." },
   { key: "board-reconciler", kind: "cycle", staleAfter: 3900,
     name: "Board reconciler",
-    cadence: "checks every 30 minutes" },
+    cadence: "checks every 30 minutes",
+    route: "acts where it fires",
+    routing: "Acts where it fires: its flags are posted to the boards themselves." },
   { key: "warden", kind: "event",
     name: "Warden",
-    cadence: "fires when it relaunches the reader" },
+    cadence: "fires when it relaunches the reader",
+    route: "acts where it fires",
+    routing: "Acts where it fires: it relaunches the reader." },
   { key: "boot-recovery", kind: "event",
     name: "Boot recovery",
-    cadence: "fires when it restores a link" },
+    cadence: "fires when it restores a link",
+    route: "acts where it fires",
+    routing: "Acts where it fires: it restores the deployment's units." },
   { key: "router-timers", kind: "event",
     name: "Router timers",
     cadence: "their own stated cadences",
+    route: "cannot fire",
+    routing: "Cannot fire: the engine is built and no standing process runs it (#1204).",
     note: "built under #881 and run by nothing yet — the " +
       "engine that runs them is #1204's build" },
   { key: "postgres-notify", kind: "event",
     name: "Postgres notices",
     cadence: "on each journal entry",
+    route: "reaches the listener",
+    routing: "Delivered to the staffing listener: every notice is its wake.",
     note: "stands with the Postgres switch (#1180): under " +
       "that backend every journal entry is a notice, and " +
       "the switch's act records its firings under this key" },
   { key: "router-listen", kind: "event",
     name: "Board-event router",
     cadence: "on each board event",
+    route: "being built",
+    routing: "Being built (#1172): it will carry board events to the seat holding the work.",
     note: "lands with the board-event router (#1172)" }
 ];
 // One trigger row's last firing, folded from the feed: the
@@ -2044,6 +2091,7 @@ function triggerSection(row, events, fired, now) {
     sec.appendChild(el("div", "tdetail", f.detail));
   }
   sec.appendChild(el("div", "tcad", row.cadence));
+  sec.appendChild(el("div", "troute", row.routing));
   if (row.note) sec.appendChild(el("div", "tnote", row.note));
   return sec;
 }
@@ -3397,11 +3445,17 @@ function nodeGroup(n) {
     st.cls === "move";
   const phaseCls = working && n.phase && fitDetail.phaseMotion
     ? " phase-" + n.phase : "";
+  // A trigger point's label carries its routing beside
+  // its state (#1246): the point names where its firing
+  // goes in its own label, as it names its state there.
+  const aria = n.kind === "trigger"
+    ? n.label + " — " + n.trig.row.route + " — " + st.word
+    : n.label + " — " + st.word;
   const g = svgEl("g", {
     "class": "tnode" + (st.cls === "blocked" ? " blocked" : "") +
       (working ? " working" : "") + phaseCls,
     "data-node": n.id, tabindex: "0", role: "button",
-    "aria-label": n.label + " — " + st.word });
+    "aria-label": aria });
   if (n.kind === "worker" && n.phase) {
     g.setAttribute("data-phase", n.phase);
     g.setAttribute("data-phase-source", n.phaseSource || "");
@@ -3410,7 +3464,7 @@ function nodeGroup(n) {
     g.setAttribute("data-door", n.door);
   }
   const title = svgEl("title", {});
-  title.textContent = n.label;
+  title.textContent = n.kind === "trigger" ? aria : n.label;
   g.appendChild(title);
   g.appendChild(svgEl("circle", { "class": "halo",
     cx: n.x, cy: n.y, r: 21 }));
@@ -3989,9 +4043,9 @@ function showPanel(n, now) {
   anchorPanel(n);
 }
 // A trigger point's flyout (#1233): the card's facts —
-// its standing state, its last firing, its cadence — one
-// tap away in the scene, as the lane's points carry their
-// channel's account. The branch head's flyout counts its
+// its standing state, its last firing, its cadence, its
+// routing (#1246) — one tap away in the scene, as the
+// lane's points carry their channel's account. The branch head's flyout counts its
 // points by their standing words and names the ones in a
 // defect state, so the head's read is checkable against
 // its points.
@@ -4039,6 +4093,7 @@ function triggerPanelBody(n, now) {
     box.appendChild(el("p", "counts", f.detail));
   }
   box.appendChild(el("p", "counts", row.cadence));
+  box.appendChild(el("p", "counts", row.routing));
   if (row.note) box.appendChild(el("p", "counts", row.note));
   return box;
 }

@@ -2176,6 +2176,114 @@ class SignalingFitTests(unittest.TestCase):
         finally:
             page.close()
 
+    def test_the_triggers_state_their_routing(self):
+        # The trigger points state their routing (GR #1246;
+        # the routing census on #1233's face): in a real
+        # browser at the Author's target, every trigger's
+        # point carries its routing in its own label beside
+        # its state — delivered to a named consumer, acted
+        # on where it fires, journaled only, cannot fire, or
+        # being built — its panel card states the routing in
+        # plain words, and its flyout states the same line,
+        # so a firing that reaches no consumer reads as one
+        # at a glance on both surfaces.
+        now = int(time.time())
+        feed = live_shaped_feed()
+        feed["events"].extend([
+            {"type": "trigger.fired", "occurred_at": now - 120,
+             "provenance": "reported", "ingress": "queue-poller",
+             "refs": {"trigger": "queue-poller",
+                      "outcome": "delivered"},
+             "summary": "Queue poller: the queue read landed."},
+        ])
+        feed["events"].sort(key=lambda e: e["occurred_at"])
+        holder = {"feed": feed}
+        page = self._open(holder, dsf=2)
+        try:
+            arias = page.evaluate("""() => {
+              const out = {};
+              for (const g of document.querySelectorAll(
+                  '#tree [data-node^="trigger:"]')) {
+                out[g.getAttribute('data-node')] =
+                  g.getAttribute('aria-label');
+              }
+              return out;
+            }""")
+            self.assertEqual(len(arias), 17,
+                             "every census trigger stands as a "
+                             "point in the graph")
+            self.assertIn("journal only",
+                          arias["trigger:webhook:GameRight"])
+            self.assertIn("acts where it fires",
+                          arias["trigger:queue-poller"])
+            self.assertTrue(
+                arias["trigger:queue-poller"].endswith("firing"))
+            self.assertIn("reaches the evaluator",
+                          arias["trigger:runtime-poller"])
+            self.assertIn("reaches the inbox only",
+                          arias["trigger:staffing-runner"])
+            self.assertIn("reaches the listener",
+                          arias["trigger:postgres-notify"])
+            self.assertIn("cannot fire",
+                          arias["trigger:router-timers"])
+            self.assertIn("being built",
+                          arias["trigger:router-listen"])
+            # The flyout states the routing in words.
+            text = page.evaluate("""() => {
+              const g = document.querySelector(
+                '[data-node="trigger:queue-poller"]');
+              g.dispatchEvent(new MouseEvent('click',
+                {bubbles: true}));
+              return document.getElementById('nodepanel')
+                .textContent;
+            }""")
+            self.assertIn("Acts where it fires; the GPU facts "
+                          "it reads reach HQ through the "
+                          "smoke-fallback hook.", text)
+            page.evaluate("""() => {
+              document.querySelector('.npanel-close')
+                .dispatchEvent(new MouseEvent('click',
+                  {bubbles: true}));
+            }""")
+            # The panel's cards state the routing too.
+            page.click('.mcell[data-monitor="desks"]')
+            page.wait_for_timeout(700)
+            routes = page.evaluate("""() => {
+              const out = {};
+              for (const sec of document.querySelectorAll(
+                  '#triggerslot .trigger')) {
+                const r = sec.querySelector('.troute');
+                out[sec.querySelector('.tname').textContent] =
+                  r ? r.textContent : '';
+              }
+              return out;
+            }""")
+            self.assertEqual(len(routes), 17,
+                             "every census trigger stands as a row")
+            self.assertEqual(
+                routes["GitHub webhook — GameRight"],
+                "Journal only — the router that would carry "
+                "it onward is being built (#1172).")
+            self.assertEqual(
+                routes["Staffing runner"],
+                "Delivered to the inbox of record; no "
+                "consumer carries it onward yet.")
+            self.assertEqual(
+                routes["Router timers"],
+                "Cannot fire: the engine is built and no "
+                "standing process runs it (#1204).")
+            self.assertEqual(
+                routes["Board-event router"],
+                "Being built (#1172): it will carry board "
+                "events to the seat holding the work.")
+            fit = self._fit_facts(page)
+            self.assertLessEqual(fit["docW"], fit["winW"])
+            self.assertLessEqual(fit["scrollW"], fit["clientW"])
+            self.assertLessEqual(fit["scrollH"], fit["clientH"])
+            self.assertEqual(fit["outside"], 0)
+        finally:
+            page.close()
+
     def _open_staged(self, holder):
         """Open the page against a feed endpoint that serves
         the sequence contract (#1223): the route answers the
