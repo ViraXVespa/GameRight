@@ -7498,6 +7498,18 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/workerset.py",
+    "bytes": 17268,
+    "raises": [
+      {
+        "from": null,
+        "to": 17268,
+        "reason": "GR #1285: the standing worker-set check is one new shipped module (workerset.py) in the signal package; its size is the check itself \u2014 comparison, canonical join, and the firing form in the family's one-module form",
+        "issue": "#1285"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/tests/measure_s13_settlement.py",
     "bytes": 27809,
     "raises": [
@@ -8423,7 +8435,7 @@
   },
  {
     "component": "signal",
-    "bytes": 966856,
+    "bytes": 993192,
     "raises": [
       {
         "from": null,
@@ -8589,7 +8601,13 @@
       },
       {
         "from": 948962,
-        "to": 966856,
+        "to": 975298,
+        "reason": "GR #1285: the standing worker-set check is one new shipped module (workerset.py) in the signal package; its size is the check itself \u2014 comparison, canonical join, and the firing form in the family's one-module form",
+        "issue": "#1285"
+      },
+      {
+        "from": 975298,
+        "to": 993192,
         "reason": "the roadmap-currency check (roadmapcheck) and its tests join gameright-signal",
         "issue": "#1293"
       }

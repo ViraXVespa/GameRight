@@ -16,6 +16,33 @@ are documented in `changelog/README.md`; the tooling is
 
 ## [Unreleased]
 
+## [0.3.8] - 2026-12-19
+
+### Added
+
+- Generated files regenerate at commit time (issue #1213, plan step 9). The new `gameright setup hooks` installs a pre-commit hook into the clone's hooks directory — a generated shim in the setup form, stamped with the writing version, refreshed on every install, read for drift by `--check`, removed by `--uninstall`, and never written over a hook the tool did not write. Inside a commit, the hook regenerates the surfaces whose inputs the commit touches — the merge driver's own declarations: the registry surfaces, the roadmap render, the code-map sync, the size baselines, the CI workflows, a carried showcase site; the benchmark summaries stand outside the set, under their own retirement grade — each rendering twice through the same dispatch the auto-render and the merge resolver run and required to settle, the roadmap's passes standing on one board snapshot, and what the renders change is staged into the commit being made. The baselines render is the landing derivation itself (MERGE_HEAD at a merge; the commit being formed, written as an unreachable claims commit, on an ordinary commit), so the shared baseline's declarations ride their own commits and growth beyond the change's recorded claims refuses the commit in the derivation's own words; a commit whose triggered surfaces carry changes standing outside it is likewise refused in plain words, since the renders read the working tree. The #1243 members riding this build land with it: the autorender landing-cure bot's authoring is superseded by generation at the commit that causes it (member 3), and with no bot-authored runs standing, the hand-approval of bot-authored runs ends with it (member 5). What the workflow itself does next — verify-only checking, and the authoring role's retirement — stands as the plan's steps 10 and 13, not this build.
+
+### Changed
+
+- This release takes the version 0.3.8 by declaration. The pool
+  carries a minor bump, and the pooled derivation from it would
+  name 0.4.0 — but 0.4.0 is reserved: it is the version the Grok
+  Build handover carries, cut only when everything stands cleared
+  and verified. The minor bump is not taken by this cut; it is
+  deferred to the line it belongs to, and its change releases here
+  under 0.3.8. Releases increment freely inside the 0.3.x line
+  until the handover.
+
+### Removed
+
+- The benchmark summaries' standing form retires (issue #1231). The Author's verdict over the benchmark record stands — "those benchmarks are poison" (2026-12-18) — so the five summaries under `benchmarks/results/` (SUMMARY.md, FLOW-SUMMARY.md, PACKS-SUMMARY.md, PROVE-SUMMARY.md, SKILLS-SUMMARY.md) leave the tree, and the machinery stops re-rendering them: the benchmark-summaries surface is removed from the setup-ci generation (detection, the renderable set, the workflow text and its scoping comment), from the generated-surface declarations the merge resolver reads, and from the landing watcher's reconcile act, whose summary re-render seam and summary-conflict form go with it. The generated workflow pair is regenerated through the tree's own generator carrying only this change. The benchmark rows and the runner that records them are a separate item and stand untouched — a conflict on a rows file still unions append-only at landing, as before. Citations settle to the standing record: the README's evidence passage now points at the rows under `benchmarks/results/`, and the manuals' surface lists no longer name the summaries.
+
+### Fixed
+
+- The #1213 landing cure: the auto-render on the landing's merge commit re-rendered the roadmap surfaces against the moved board (102 → 104 of 134 done as the landing's items closed) and its baselines save refused the one-byte growth that render gives README.md's generated block — baselines only move down without a deliberate raise, and a bot records none. This change carries the re-rendered surfaces (README.md, ROADMAP.md, roadmap-badge.json) and the docs baseline re-derived at landing with the README raise recorded deliberately under #1213, so the auto-render's fixed point stands on main again (issue #1213).
+
+- The Postgres state view's record computation, cured at the live journal's scale (GR #1300). The shipped form was quadratic — 75.9 seconds at 16,000 events on the production journal, its first call at 62,904 events past 400 seconds — and while it computed, the endpoint's other paths stopped answering. The facts and the three walks are now staged once per call in session tables and every consumer reads the staged rows; the subjects assembly's per-event pass is set-based; the facts derivation parses each envelope once and computes the item reference and the served line only where either can stand. The state reads run on their own connections, never the journal's lock, so /health, /feed, and appends stay live while a state computation runs. Measured on this change's bench: the record at 63,000 events answers in about five seconds, its output identical to the shipped form's on the same corpus. A live-scale specimen joins the parity suite — 63,000 events, the view's record held to the fold's field by field inside a sixty-second bound, and a plain count answering promptly mid-computation.
+
 ## [0.3.7] - 2026-12-19
 
 ### Added
@@ -12369,7 +12396,8 @@ Foundation scaffold:
   hard stdout budgets (lines and bytes) with overflow to a log file,
   and the exit-code conventions (0 ok / 1 findings / 2 usage).
 
-[Unreleased]: https://github.com/ViraXVespa/GameRight/compare/v0.3.7...HEAD
+[Unreleased]: https://github.com/ViraXVespa/GameRight/compare/v0.3.8...HEAD
+[0.3.8]: https://github.com/ViraXVespa/GameRight/compare/v0.3.7...v0.3.8
 [0.3.7]: https://github.com/ViraXVespa/GameRight/compare/v0.3.6...v0.3.7
 [0.3.6]: https://github.com/ViraXVespa/GameRight/compare/v0.3.5...v0.3.6
 [0.3.5]: https://github.com/ViraXVespa/GameRight/compare/v0.3.4...v0.3.5
