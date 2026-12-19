@@ -332,7 +332,11 @@ class PostgresHealthTests(unittest.TestCase):
         from gameright.signal.journal_postgres import PostgresJournal
 
         conn = psycopg.connect(self.dsn, autocommit=True)
-        conn.execute("DROP TABLE IF EXISTS events")
+        # CASCADE, as in test_journal_postgres' reset (GR
+        # #1304): the state view stands over the table once a
+        # journal has opened, and the journal constructed
+        # below re-states the schema whole.
+        conn.execute("DROP TABLE IF EXISTS events CASCADE")
         conn.close()
         return PostgresJournal(self.dsn)
 

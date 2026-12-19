@@ -8063,25 +8063,37 @@
   },
  {
   "path": "packages/gameright-signal/tests/test_health.py",
-  "bytes": 14289,
+  "bytes": 14519,
   "raises": [
    {
     "from": null,
     "to": 14289,
     "reason": "GR #1346: the health form \u2014 the incremental chain frontier in the three journal stores, the endpoint's health route and serving pump in publish.py, the frontier specimens, and the two standing endpoint tests re-shaped to the health contract the issue settles",
     "issue": "#1346"
+   },
+   {
+    "from": 14289,
+    "to": 14519,
+    "reason": "The Postgres fixture reset's cure adds its CASCADE form and its reason to the two signal test fixtures (GR #1304): test_journal_postgres.py grows 11505 to 11882 bytes and test_health.py 14289 to 14519 \u2014 the growth is the cure's own comment, declared in the act that causes it",
+    "issue": "#1304"
    }
   ]
  },
  {
   "path": "packages/gameright-signal/tests/test_journal_postgres.py",
-  "bytes": 11505,
+  "bytes": 11882,
   "raises": [
    {
     "from": null,
     "to": 11505,
     "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
     "issue": "#1091"
+   },
+   {
+    "from": 11505,
+    "to": 11882,
+    "reason": "The Postgres fixture reset's cure adds its CASCADE form and its reason to the two signal test fixtures (GR #1304): test_journal_postgres.py grows 11505 to 11882 bytes and test_health.py 14289 to 14519 \u2014 the growth is the cure's own comment, declared in the act that causes it",
+    "issue": "#1304"
    }
   ]
  },
@@ -9083,7 +9095,7 @@
   },
  {
     "component": "signal",
-    "bytes": 1272308,
+    "bytes": 1272915,
     "raises": [
       {
         "from": null,
@@ -9390,6 +9402,12 @@
         "to": 1272308,
         "reason": "GR #1367: the desk-name cure, landed composed with GR #1419's landing",
         "issue": "#1367"
+      },
+      {
+        "from": 1272308,
+        "to": 1272915,
+        "reason": "The Postgres fixture reset's cure adds its CASCADE form and its reason to the two signal test fixtures (GR #1304): test_journal_postgres.py grows 11505 to 11882 bytes and test_health.py 14289 to 14519 \u2014 the growth is the cure's own comment, declared in the act that causes it",
+        "issue": "#1304"
       }
     ]
   }
