@@ -532,7 +532,22 @@ def render_site(
 # either direction; past the fit's legibility floor the
 # tree's prose-like detail thins in a stated order
 # (layoutTree's stated order) rather than the tree ever
-# scrolling or a place ever moving. A worker
+# scrolling or a place ever moving. Batch B (2026-12-19)
+# re-derived the composition on her three directions of
+# 2026-12-18: the layout takes the area's whole height
+# (the vertical fill, #1234 — the tree no longer stands
+# short over dark room when the width binds the scale);
+# the graph area repositions and zooms in the
+# Theoviralogy graph's camera form (#1239 — the settled
+# initial view is the composed scene, and navigation is
+# how a reader reaches beyond it, the frame unmoved); and
+# the triggers stand placed by function with their
+# routing class in each point's own label (#1270 — the
+# Boards and Staffing branches and the queue poller's
+# place in the lane, stated at TRIG_GROUPS). The monitor
+# area in the same batch became one area (#1234): the
+# three counters and the three traces on the one surface,
+# in the bar and in the panel alike. A worker
 # stands only while its work is in hand, its state from its
 # own lifecycle alone; a desk stands only while it has work
 # in hand (her question of the same evening — settled
@@ -824,9 +839,12 @@ body {
 }
 .tree {
   flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden;
+  cursor: grab; touch-action: none;
   background:
     radial-gradient(120% 90% at 50% 0%, #171a21 0%, var(--paper) 62%);
 }
+.tree.navdrag { cursor: grabbing; }
+.tree.navdrag .treefit { transition: none; }
 .tree::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background:
@@ -893,6 +911,14 @@ body {
 #settingspanel[hidden] { display: none; }
 .depthset { margin-top: 10px; cursor: default; }
 .depthset > span { flex: 0 0 auto; }
+.navset { margin-top: 10px; cursor: default; }
+.navset > span { flex: 0 0 auto; }
+.navreset {
+  background: var(--card); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 6px 14px; font-size: 13px; cursor: pointer;
+  font: inherit;
+}
 .setrow { display: flex; align-items: center; gap: 10px;
   font-size: 14px; color: var(--ink); cursor: pointer; }
 .setrow input {
@@ -909,21 +935,19 @@ body {
 .setrow input:checked { background: hsl(152, 40%, 30%); }
 .setrow input:checked::before { left: 22px; background: var(--ink); }
 /* The monitor bar (§6.2, as corrected by the Author's
-   witness findings, #1219): the bar is one row carrying
-   ONE monitor widget and the settings gear. The widget
-   holds the three monitors themselves — Users, Desks,
-   Workers as small live views, each its name over its
-   own trace in its own colour — never their counters:
-   the counts stand in the panel the widget opens, where
-   §6.2 houses them. A monitor with nothing to monitor
-   stands inactive (dimmed, its trace flat — a heart
-   monitor with no one to monitor). The widget is the
-   control: tapping a monitor opens the panel on it;
-   while the panel stands open the selected monitor's
-   cell carries its name alone, widened in its place —
-   the widget has become the panel — and when the panel
-   collapses into a monitor, that monitor becomes the
-   resting bar's identity: its colour themes the bar. */
+   witness findings, #1219, and re-derived by Batch B,
+   #1234): the bar is one row carrying ONE monitor widget
+   and the settings gear. The widget is the one monitor
+   area itself — the three counters standing in one head,
+   each name and count in its monitor's colour, over the
+   one combined chart carrying the three traces together.
+   A reading with nothing to monitor stands inactive
+   (dimmed — a heart monitor with no one to monitor). The
+   widget is the control: tapping it opens the panel on
+   the area; while the panel stands, the widget's tap is
+   Back, as the strip's tap has always been; and when the
+   panel collapses into the widget, the area becomes the
+   resting bar's identity. */
 .monitorbar {
   display: flex; gap: 6px; align-items: stretch;
 }
@@ -931,37 +955,36 @@ body {
   flex: 1 1 auto; min-width: 0; display: flex;
   background: var(--card);
   border: 1px solid var(--line);
-  border-top: 3px solid var(--bt, transparent);
   border-radius: 8px; overflow: hidden;
   color: var(--ink); font: inherit;
 }
 .mwidget.identity { background: var(--card2); }
-.mcell {
-  flex: 1 1 0; min-width: 0; background: transparent;
-  border: 0;
+.marea {
+  flex: 1 1 auto; min-width: 0; background: transparent;
+  border: 0; display: block;
   color: var(--ink); font: inherit; cursor: pointer;
-  padding: 4px 6px 4px; text-align: left;
+  padding: 4px 8px 5px; text-align: left;
 }
-.mcell + .mcell { border-left: 1px solid var(--line); }
-.mcell .mname { display: block; color: var(--mc, var(--muted)); }
-.mcell .mchart { margin-top: 2px; }
-.mcell .mchart svg { height: 20px; }
-.mcell.idle { opacity: .45; }
-.mcell.named { flex: 2.4 1 0; display: flex;
-  align-items: center; justify-content: center; }
-.mcell.named .mchart { display: none; }
-.mcell.named .mname { font-size: 12px; color: var(--ink); }
-/* The panel (§6.2): the monitors standing bordered, each
-   with its counter and its chart; the selected monitor
-   marked by its background, the panel's own background
-   taking the selected widget's colour theme. Expanded, the
-   selected monitor fills the panel and its chart carries
-   labels and the scrub. The movement figures stand housed
-   in the panel under the monitors (#1165's corrected form,
-   carried into the derivation), and the triggers view
-   stands last among the panel's sections (§6.6; #1173) —
-   every named trigger in the chain with its last firing,
-   its cadence, and its state. */
+.marea .mchart { display: block; margin-top: 2px; }
+.marea .mchart svg { height: 20px; }
+.mstats { display: flex; align-items: baseline; gap: 14px; }
+.mstat { display: inline-flex; align-items: baseline;
+  gap: 5px; min-width: 0; }
+.mstat .mname { color: var(--mc, var(--muted)); }
+.mstat .mcount { margin-left: 0; }
+.mstat.idle { opacity: .45; }
+/* The panel (§6.2): the one monitor area standing
+   bordered, its counters and its combined chart on the
+   one surface; expanded, the area fills the panel and
+   its chart carries labels and the scrub. The panel
+   wears no single monitor's theme — the area has three
+   colours and borrows none for its ground. The movement
+   figures stand housed in the panel under the area
+   (#1165's corrected form, carried into the derivation),
+   and the triggers view stands last among the panel's
+   sections (§6.6; #1173) — every named trigger in the
+   chain with its last firing, its cadence, and its
+   state. */
 #monitorpanel {
   margin: 0 0 8px; border-radius: 10px; padding: 8px;
   background: linear-gradient(180deg,
@@ -971,14 +994,10 @@ body {
 #monitorpanel[hidden] { display: none; }
 .monitorsrow { display: flex; gap: 6px; }
 .monitor {
-  flex: 1 1 0; min-width: 0; background: var(--card);
-  border: 1px solid var(--line); border-top: 3px solid var(--mc, var(--line));
+  flex: 1 1 auto; min-width: 0; background: var(--card);
+  border: 1px solid var(--line);
   border-radius: 8px; padding: 6px 8px; cursor: pointer;
 }
-.monitor.selected { background: var(--card2);
-  border-color: var(--mc, var(--line)); }
-.monitorsrow.expanded .monitor { display: none; }
-.monitorsrow.expanded .monitor.expanded { display: block; }
 .mhead { display: flex; align-items: baseline; gap: 6px; }
 .mname { font-size: 11px; text-transform: uppercase;
   letter-spacing: .05em; color: var(--muted);
@@ -1102,6 +1121,7 @@ button.widget { cursor: pointer; }
 .tlabel.deskname { font-size: 13px; font-weight: 600; }
 .tlabel.deskitem { text-anchor: middle; font-size: 10.5px; fill: var(--muted); }
 .tlabel.doorlabel { font-size: 11px; font-weight: 600; letter-spacing: .04em; fill: var(--ink); opacity: .85; }
+.tlabel.route { font-size: 9.5px; font-weight: 600; letter-spacing: .05em; fill: hsl(190, 55%, 62%); opacity: .9; }
 .cimark circle.markdot { stroke: var(--paper); stroke-width: 1.5; }
 .cimark.ci-green circle.markdot { fill: var(--move); }
 .cimark.ci-red circle.markdot { fill: var(--blocked); }
@@ -1242,6 +1262,8 @@ agent(s) to begin!</p>
 <button type="button" data-depth="2">+ Desks</button>
 <button type="button" data-depth="3" class="on">+ Workers</button>
 </div></div>
+<div class="setrow navset"><span>Graph view</span>
+<button type="button" id="resetview" class="navreset">Reset view</button></div>
 </div>
 <div class="monitorbar" id="monitorbar">
 <div class="mwidget" id="monitorwidget" role="group"
@@ -1562,14 +1584,13 @@ let depthLevel = 3;
 let animOn = false;
 // The monitor panel's state (§6.2): the stage (0 shut,
 // 1 open, 2 the selected monitor expanded to fill the
-// panel), the selected monitor, the monitor the resting
-// bar stands identified with (none until a selection has
-// stood), how many stages this viewing pushed onto the
+// panel), the area the resting
+// bar stands identified with (none until the panel has
+// stood and collapsed), how many stages this viewing pushed onto the
 // history stack (Back unwinds the stages, in order), and
 // the series cache — the monitors' charts fold the feed's
 // own window, recomputed only when the feed itself moves.
 let panelStage = 0;
-let selectedMonitor = "desks";
 let barIdentity = null;
 let pushedStages = 0;
 let seriesCache = null;
@@ -2419,25 +2440,30 @@ function setDepth(n, scroll) {
 
 // ------------------------------------------------------------------
 // The monitors (§6.2, the re-derived form, #1207, as
-// corrected by the Author's witness findings, #1219):
-// Users, Desks, Workers — three monitors standing in ONE
-// widget in the monitor bar, and each a bordered monitor
-// in the panel the widget opens. The bar shows the
-// monitors themselves — each its name over its own small
-// trace, in its own colour — never their counters; the
-// counters stand in the panel, where §6.2 houses them.
-// The widget is the control: tapping a monitor slides it
-// up into the panel (the monitor's colour theme becomes
-// the panel's background, the monitor's name takes the
-// space its trace occupied in the widget); tapping
-// another monitor swaps the selection by background;
-// tapping the selected monitor expands it to fill the
-// whole panel, labels on its chart; a thumb-drag on the
-// expanded chart scrubs time, a tooltip telling the value
-// at that time; Back unwinds in stages — the first Back
-// shrinks the expanded chart, the second collapses the
-// panel into the selected monitor, which becomes the
-// resting bar's identity. The counters are the open set only,
+// corrected by the Author's witness findings, #1219, and
+// re-derived by Batch B, #1234): the monitor area is ONE
+// area — Users, Desks, Workers carried whole on a single
+// surface, in the bar's widget and in the panel it opens.
+// The Author's finding on the three-box form (2026-12-18):
+// three separate monitors, each a sliver of trace and all
+// opening the same panel, left most of the content the
+// monitor area should carry standing nowhere. So the one
+// area carries the monitors' content whole: the three
+// counters standing together, each in its own colour, and
+// the three traces drawn together on the one chart, each
+// in its monitor's colour — the counts and the traces on
+// the same surface at last, in the bar and in the panel
+// alike. The widget is the control: tapping it opens the
+// panel on the area; tapping the area in the panel
+// expands it to fill the panel, labels on its chart; a
+// thumb-drag on the expanded chart scrubs time, the
+// tooltip telling all three counts at that moment; Back
+// unwinds in stages — the first Back shrinks the expanded
+// chart, the second collapses the panel into the widget,
+// which becomes the resting bar's identity. A tap on the
+// widget while the panel stands is Back, as the strip's
+// tap has always been (item 10, #1219): one act with two
+// surfaces. The counters are the open set only,
 // as everywhere on this page: a finished worker dissolved
 // into its work and is never counted.
 // Users counts the audience the feed itself counts (the
@@ -2456,6 +2482,9 @@ const MONITORS = [
   { key: "workers", name: "Workers", hue: "#43b581", hueDeg: 152 }
 ];
 function monitorOf(key) {
+  // The census of the area's three readings: name and
+  // colour by key, for the surfaces that state one
+  // monitor's part of the whole (the stats, the traces).
   return MONITORS.find(m => m.key === key) || MONITORS[1];
 }
 // Desk-level in-hand work, keyed by desk: items a desk owns
@@ -2586,65 +2615,95 @@ function monitorSeries(events, feed) {
   seriesCache = { feed, series };
   return series;
 }
-// One monitor's chart: the count's trace over the window,
-// the area under it shaded in the monitor's colour. The
-// viewBox is the trace's own denomination (100 by 40 in the
-// panel's standing form); the expanded chart draws on the
-// same points at the panel's full width.
-function chartSvg(series, key) {
+// The one area's chart (#1234): the three monitors' traces
+// drawn together on the one surface, each in its monitor's
+// colour — the areas shaded under their traces as the
+// single chart shades its own, at the standing opacity,
+// so the three readings stand on one window and one scale
+// (the largest count among them), comparable at a glance
+// as three separate slivers never were.
+function chartSvgMulti(series) {
   const pts = series.pts;
   let max = 1;
-  for (const p of pts) if (p[key] > max) max = p[key];
-  const coords = pts.map((p, i) =>
-    (i / (pts.length - 1) * 100).toFixed(1) + "," +
-    (38 - p[key] / max * 34).toFixed(1));
+  for (const p of pts) {
+    for (const mon of MONITORS) {
+      if (p[mon.key] > max) max = p[mon.key];
+    }
+  }
   const svg = svgEl("svg", { viewBox: "0 0 100 40",
     preserveAspectRatio: "none", "aria-hidden": "true" });
-  svg.appendChild(svgEl("path", { class: "area",
-    d: "M0,40 L" + coords.join(" L") + " L100,40 Z" }));
-  svg.appendChild(svgEl("polyline", { class: "trace",
-    points: coords.join(" ") }));
+  for (const mon of MONITORS) {
+    const coords = pts.map((p, i) =>
+      (i / (pts.length - 1) * 100).toFixed(1) + "," +
+      (38 - p[mon.key] / max * 34).toFixed(1));
+    const area = svgEl("path", { class: "area",
+      d: "M0,40 L" + coords.join(" L") + " L100,40 Z" });
+    area.style.fill = mon.hue;
+    svg.appendChild(area);
+    const trace = svgEl("polyline", { class: "trace",
+      points: coords.join(" ") });
+    trace.style.stroke = mon.hue;
+    svg.appendChild(trace);
+  }
   return svg;
 }
-function monitorSection(mon, value, series) {
-  const sec = el("section", "monitor" +
-    (mon.key === selectedMonitor ? " selected" : "") +
-    (panelStage === 2 && mon.key === selectedMonitor
-      ? " expanded" : ""));
-  sec.dataset.monitor = mon.key;
-  sec.style.setProperty("--mc", mon.hue);
-  const head = el("div", "mhead");
-  head.appendChild(el("span", "mname", mon.name));
-  head.appendChild(el("b", "mcount",
-    value === null ? "—" : String(value)));
+// The panel's monitor section (#1234): the one area,
+// standing bordered in the panel as the monitors stood —
+// the three counters in one head, each name and count in
+// its monitor's colour, the one combined chart under
+// them, and at the expanded stage the window's labels:
+// its span and each monitor's peak over it, in words.
+// The section is the area's own surface in the panel: its
+// tap is the expansion act, as the selected monitor's tap
+// was — the bar's widget never expands anything.
+function monitorAreaSection(values, series) {
+  const sec = el("section", "monitor marea-sec" +
+    (panelStage === 2 ? " expanded" : ""));
+  sec.dataset.monitor = "area";
+  const head = el("div", "mhead mstats");
+  for (const mon of MONITORS) {
+    const stat = el("span", "mstat");
+    stat.dataset.monitor = mon.key;
+    stat.style.setProperty("--mc", mon.hue);
+    stat.appendChild(el("span", "mname", mon.name));
+    stat.appendChild(el("b", "mcount",
+      values[mon.key] === null ? "—" : String(values[mon.key])));
+    head.appendChild(stat);
+  }
   sec.appendChild(head);
   const chart = el("div", "mchart");
-  chart.appendChild(chartSvg(series, mon.key));
+  chart.appendChild(chartSvgMulti(series));
   sec.appendChild(chart);
   const labels = el("div", "mlabels");
-  let peak = 0;
-  for (const p of series.pts) if (p[mon.key] > peak) peak = p[mon.key];
+  const peaks = MONITORS.map(mon => {
+    let peak = 0;
+    for (const p of series.pts) {
+      if (p[mon.key] > peak) peak = p[mon.key];
+    }
+    return mon.name.toLowerCase() + " " + peak;
+  });
   labels.appendChild(el("span", null,
     fmtTime.format(new Date(series.t0))));
-  labels.appendChild(el("span", null, "peak " + peak));
+  labels.appendChild(el("span", null,
+    "peaks — " + peaks.join(", ")));
   labels.appendChild(el("span", null,
     fmtTime.format(new Date(series.t1))));
   sec.appendChild(labels);
   sec.addEventListener("click", () => {
     if (Date.now() - lastScrubEnd < 400) return;
-    monitorTap(mon.key);
+    areaTap(true);
   });
-  if (panelStage === 2 && mon.key === selectedMonitor) {
-    wireScrub(sec, chart, mon, series);
-  }
+  if (panelStage === 2) wireScrub(sec, chart, series);
   return sec;
 }
 // The scrub (§6.2): a thumb-drag on the expanded chart
-// reads the count at the dragged moment — the tooltip
-// follows the thumb and tells the value at that time,
-// folded from the journal at that moment, never read off
-// the trace's pixels.
-function wireScrub(sec, chart, mon, series) {
+// reads the counts at the dragged moment — the tooltip
+// follows the thumb and tells all three values at that
+// time (the one area's read, #1234: the monitors were
+// never three readings to scrub separately), folded from
+// the journal at that moment, never read off the traces'
+// pixels.
+function wireScrub(sec, chart, series) {
   let tip = null;
   const show = (ev) => {
     const r = chart.getBoundingClientRect();
@@ -2652,31 +2711,35 @@ function wireScrub(sec, chart, mon, series) {
     const frac = Math.min(1, Math.max(0,
       (ev.clientX - r.left) / r.width));
     const t = series.t0 + (series.t1 - series.t0) * frac;
-    let v;
-    if (mon.key === "users") v = usersAt(t);
-    else v = countsAt(lastFeed ? (lastFeed.events || []) : [], t)[mon.key];
+    const counts = countsAt(
+      lastFeed ? (lastFeed.events || []) : [], t);
+    const values = { users: usersAt(t),
+      desks: counts.desks, workers: counts.workers };
     if (!tip) {
       tip = el("div", "mtooltip");
       chart.appendChild(tip);
     }
     tip.hidden = false;
     tip.style.left = (frac * 100) + "%";
-    const paint = (value) => {
-      tip.textContent = value + " " +
-        (value === 1 ? mon.name.replace(/s$/, "") : mon.name) +
+    const paint = (vals) => {
+      tip.textContent = MONITORS.map(mon =>
+        mon.name + " " + vals[mon.key]).join(" · ") +
         " · " + fmtTime.format(new Date(t));
     };
-    paint(v);
-    if (stateLife && mon.key !== "users") {
-      // The scrub's exact read (#1260): the value above is
-      // the served series' sampled read; the host's point
-      // query folds the journal at the dragged moment
-      // itself, and its answer replaces the sample when it
-      // lands — a drag's last query is the one that stands.
+    paint(values);
+    if (stateLife) {
+      // The scrub's exact read (#1260): the values above
+      // are the served series' sampled read; the host's
+      // point query folds the journal at the dragged
+      // moment itself, and its answer replaces the desks
+      // and workers samples when it lands (the users read
+      // stands on the series' own samples, as it always
+      // has) — a drag's last query is the one that stands.
       const token = ++scrubToken;
       fetchStatePoint(t).then(counts => {
         if (token === scrubToken && tip && !tip.hidden) {
-          paint(counts[mon.key]);
+          paint({ users: values.users,
+            desks: counts.desks, workers: counts.workers });
         }
       }).catch(() => {});
     }
@@ -2701,42 +2764,41 @@ function wireScrub(sec, chart, mon, series) {
 }
 // The panel's standing form follows its state: shut, the
 // panel stands hidden and the bar's one widget shows the
-// monitors themselves, their counters standing in the
-// panel where §6.2 houses them; open, the selected
-// monitor's cell in the widget carries its name alone
-// (the widget has become the panel) and the panel wears
-// the selected monitor's colour theme; expanded, the
-// selected monitor fills the panel. The resting bar's
-// identity is the monitor the panel last collapsed into.
+// monitor area itself — the three counters and the one
+// combined chart; open, the panel carries the area whole
+// (the widget has become the panel); expanded, the area
+// fills the panel and its chart carries the labels and
+// the scrub. The panel wears no single monitor's theme —
+// the area has three colours and borrows none of them for
+// its ground. The resting bar's identity is the area the
+// panel last collapsed into.
 function applyPanelState() {
   const panel = document.getElementById("monitorpanel");
   panel.hidden = panelStage === 0;
   panel.classList.toggle("expanded", panelStage === 2);
-  const sel = monitorOf(selectedMonitor);
-  panel.style.setProperty("--ph", sel.hueDeg);
   const row = document.getElementById("monitorsrow");
   row.classList.toggle("expanded", panelStage === 2);
-  const bar = document.getElementById("monitorbar");
   const widgetEl = document.getElementById("monitorwidget");
-  widgetEl.style.setProperty("--bt",
-    barIdentity ? monitorOf(barIdentity).hue : "transparent");
   widgetEl.classList.toggle("identity", !!barIdentity);
   widgetEl.dataset.identity = barIdentity || "";
-  bar.querySelectorAll(".mcell").forEach(c => {
-    c.classList.toggle("named",
-      panelStage > 0 && c.dataset.monitor === selectedMonitor);
-  });
+  widgetEl.classList.toggle("open", panelStage > 0);
 }
-// A tap on a monitor in the panel (§6.2's selection
-// discipline): shut, the tap opens the panel on that
-// monitor; open on another, the selection swaps; open on
-// the selected, it expands to fill the panel. Each
-// opening stage pushes the history stack, so Back unwinds
-// the stages in order; a tap on the expanded monitor
-// unwinds a stage the same way. The bottom strip is the
-// other surface of the one Back act (stripTap, below):
-// its taps are not the panel's — the strip's selected
-// cell never expands anything.
+// A tap on the monitor area (§6.2's staged discipline,
+// re-derived for the one area, #1234): shut, the tap
+// opens the panel on the area; open, the area's tap in
+// the panel expands it to fill the panel. Each opening
+// stage pushes the history stack, so Back unwinds the
+// stages in order; a tap on the expanded area unwinds a
+// stage the same way. The bottom strip is the other
+// surface of the one Back act: the widget is the area's
+// strip surface, and its tap while the panel stands IS
+// Back (the Author's witness finding, #1219, item 10, and
+// her clarification: "The tap should do the same thing
+// as back, btw.") — it unwinds exactly one stage, the
+// same unwindStage Back itself performs, landing the
+// panel in the same state Back lands it in. The widget
+// never expands anything: expansion is the panel area's
+// own tap, in the panel.
 function pushStage() {
   try {
     history.pushState({ sigPanel: panelStage }, "");
@@ -2748,20 +2810,19 @@ function unwindStage() {
   if (pushedStages > 0) { history.back(); return; }
   if (panelStage > 0) {
     panelStage -= 1;
-    if (panelStage === 0) barIdentity = selectedMonitor;
+    if (panelStage === 0) barIdentity = "area";
     applyPanelState();
     if (lastFeed) render(lastFeed);
   }
 }
-function monitorTap(key) {
+function areaTap(fromPanel) {
   if (panelStage === 0) {
-    selectedMonitor = key;
-    barIdentity = key;
+    barIdentity = "area";
     panelStage = 1;
     pushStage();
-  } else if (key !== selectedMonitor) {
-    selectedMonitor = key;
-    barIdentity = key;
+  } else if (!fromPanel) {
+    unwindStage();
+    return;
   } else if (panelStage === 1) {
     panelStage = 2;
     pushStage();
@@ -2772,33 +2833,11 @@ function monitorTap(key) {
   applyPanelState();
   if (lastFeed) render(lastFeed);
 }
-// A tap on the bottom strip — the bar's widget cells
-// (the Author's witness finding, #1219, item 10, and her
-// clarification: "The tap should do the same thing as
-// back, btw."): the tap on the strip IS Back — one act
-// with two surfaces, not a separate close behavior. Shut,
-// a strip tap opens the panel on that monitor, as the
-// widget's tap has always done; open, a tap on another
-// monitor's cell swaps the selection; open, a tap on the
-// selected monitor's cell — the named cell standing in
-// the strip, the text at the bottom of the screen —
-// unwinds exactly one stage, the same unwindStage Back
-// itself performs, landing the panel in the same state
-// Back lands it in. It never toggles the monitor and
-// never expands: expansion is the panel monitor's own
-// tap, in the panel.
-function stripTap(key) {
-  if (panelStage > 0 && key === selectedMonitor) {
-    unwindStage();
-    return;
-  }
-  monitorTap(key);
-}
 window.addEventListener("popstate", () => {
   if (panelStage === 0) return;
   panelStage -= 1;
   if (pushedStages > 0) pushedStages -= 1;
-  if (panelStage === 0) barIdentity = selectedMonitor;
+  if (panelStage === 0) barIdentity = "area";
   applyPanelState();
   if (lastFeed) render(lastFeed);
 });
@@ -3079,11 +3118,16 @@ function renderTriggers(feed) {
 }
 // The triggers in the graph (GR #1233; the Author's form,
 // 2026-12-18: "Like... More points in the graph."): the
-// triggers stand as a branch of the scene's graph, in the
-// GPU lane's own form — a head point off the root and one
-// point per censused trigger chained down the branch's
-// column — integrated into the main area as points of the
-// one scene, not as a construct placed in it. A point's
+// triggers stand in the scene's graph, in the GPU lane's
+// own form — a head point off the root and one point per
+// censused trigger chained down its branch's column —
+// integrated into the main area as points of the one
+// scene, not as a construct placed in it. Batch B
+// (#1270) placed them by function: the branches and the
+// lane's own point are stated at TRIG_GROUPS, and each
+// point's label carries its routing class in its own
+// line (nodeGroup), so the geography and the label state
+// the same routing fact. A point's
 // state is the panel fold's state (triggerState) read in
 // the scene's language: the form the lane's points speak.
 // Firing stands filled in the scene's working green;
@@ -3118,40 +3162,103 @@ function triggerSceneState(row, f, now) {
   }
   return { form: "firing", cls: "move", word: "firing" };
 }
-// The branch's nodes, built from the feed: the head, and
-// at the workers' depth its points — each carrying its
-// census row, its last firing, and its scene state, so
-// the drawing, the state read, and the flyout all read
-// one record. Census order is the points' order, as it
-// is the panel cards'.
-function triggerBranch(events, now) {
-  const ev = currentEvidence || triggerEvidence(events || []);
-  const head = { id: "triggers", kind: "triggers",
-    label: "Triggers", style: TRIG_STYLE, desk: null,
-    trigPoints: [], children: [] };
-  for (const row of TRIGGERS) {
-    const f = triggerFiring(row, ev);
-    const scene = triggerSceneState(row, f, now);
-    const n = { id: "trigger:" + row.key +
-        (row.repo ? ":" + row.repo : ""),
-      kind: "trigger", label: row.name, style: TRIG_STYLE,
-      desk: null, trig: { row, f, scene }, children: [] };
-    head.trigPoints.push(n);
-    head.children.push(n);
-  }
-  return head;
+// The branches' nodes, built from the feed — placed by
+// function (Batch B, #1270; the Author's direction of
+// 2026-12-18 18:48 CST: "You'll probably need to put the
+// triggers in places that make sense for their
+// functions."). The single column the #1233 build stood
+// listed the triggers; it did not place them. Now each
+// trigger stands near what it feeds, wakes, or acts on,
+// so the scene's geography carries the same routing fact
+// the points' classes state:
+// - the Boards branch, at the boards' boundary: the
+//   three webhooks (the boards' events arriving), the
+//   board-event router (carrying them onward to the seat
+//   holding the work), the board reconciler (posting its
+//   flags back to the boards), and the router timers —
+//   the router family's own engine, standing with its
+//   family because nothing runs it anywhere else;
+// - the Staffing branch, at the staffing chain: the
+//   Postgres notices that wake the listener, the listener
+//   that wakes the runner, the runner itself, then the
+//   chain's feeders — the runtime poller and the script
+//   reader — the safety pass that rides the reader's
+//   cycle, the activity poller reading the same runtime,
+//   the emit route the lifecycle enters the journal by,
+//   and the chain's keepers: the warden that relaunches
+//   the reader, the boot recovery that restores the
+//   units;
+// - the queue poller stands in the GPU lane's own
+//   column, behind the staged work: the queue it reads
+//   is the lane's own feeder.
+// Each branch's head stands at the desks' depth and its
+// points at the workers', each point carrying its census
+// row, its last firing, and its scene state, so the
+// drawing, the state read, and the flyout all read one
+// record. Within a branch the points stand in the order
+// above — the chain's own order, the story the geography
+// tells; the panel cards keep the census order, as the
+// record's form.
+const TRIG_GROUPS = [
+  { id: "boards", label: "Boards",
+    keys: ["webhook", "router-listen", "board-reconciler",
+      "router-timers"] },
+  { id: "staffing", label: "Staffing",
+    keys: ["postgres-notify", "staffing-listener",
+      "staffing-runner", "runtime-poller", "script-reader",
+      "safety-pass", "activity-poller", "emit-route",
+      "warden", "boot-recovery"] }
+];
+const LANE_TRIGGER_KEYS = ["queue-poller"];
+function triggerPoint(row, ev, now) {
+  const f = triggerFiring(row, ev);
+  const scene = triggerSceneState(row, f, now);
+  return { id: "trigger:" + row.key +
+      (row.repo ? ":" + row.repo : ""),
+    kind: "trigger", label: row.name, style: TRIG_STYLE,
+    desk: null, trig: { row, f, scene }, children: [] };
 }
-// The monitors' render: the bar's one widget (the three
-// monitors themselves, each its name over its own small
-// trace — the writeup's heart monitors, inactive and flat
-// when there is nothing to monitor), the panel's sections
-// and charts carrying the counters, and the movement
-// figures housed in the panel under the monitors (#1165's
-// corrected form, carried into the derivation) — rates the
-// journal states from its own events, each figure labelled
-// in plain words with its window (the window is stated at
-// movementFigures). An empty journal states no figures —
-// the row stands hidden rather than zeroed.
+function triggerGroups(events, now) {
+  const ev = currentEvidence || triggerEvidence(events || []);
+  return TRIG_GROUPS.map(group => {
+    const head = { id: "triggers:" + group.id,
+      kind: "triggers", label: group.label,
+      style: TRIG_STYLE, desk: null,
+      trigPoints: [], children: [] };
+    for (const key of group.keys) {
+      for (const row of TRIGGERS) {
+        if (row.key !== key) continue;
+        const n = triggerPoint(row, ev, now);
+        head.trigPoints.push(n);
+        head.children.push(n);
+      }
+    }
+    return head;
+  });
+}
+function laneTriggerPoints(events, now) {
+  const ev = currentEvidence || triggerEvidence(events || []);
+  const out = [];
+  for (const row of TRIGGERS) {
+    if (!LANE_TRIGGER_KEYS.includes(row.key)) continue;
+    out.push(triggerPoint(row, ev, now));
+  }
+  return out;
+}
+// The monitors' render: the bar's one widget is the one
+// monitor area itself (#1234) — the three counters
+// standing in one head, each in its monitor's colour, and
+// the one combined chart under them (the writeup's heart
+// monitors, a reading inactive and flat when there is
+// nothing to monitor) — and the panel's one section
+// carries the same area whole, bordered, with its labels
+// and scrub at the expanded stage. The movement figures
+// stand housed in the panel under the area (#1165's
+// corrected form, carried into the derivation) — rates
+// the journal states from its own events, each figure
+// labelled in plain words with its window (the window is
+// stated at movementFigures). An empty journal states no
+// figures — the row stands hidden rather than zeroed.
 function renderMonitors(events, feed, now, counts) {
   if (typeof feed.viewers === "number") {
     const at = tsMs(feed.served_at) || now;
@@ -3166,24 +3273,30 @@ function renderMonitors(events, feed, now, counts) {
   };
   const series = monitorSeries(events, feed);
   const widgetEl = document.getElementById("monitorwidget");
-  widgetEl.replaceChildren(...MONITORS.map(mon => {
-    const b = el("button", "mcell" +
+  const area = el("button", "marea");
+  area.type = "button";
+  area.dataset.monitor = "area";
+  area.setAttribute("aria-label", "Monitor area");
+  const ahead = el("span", "mhead mstats");
+  for (const mon of MONITORS) {
+    const stat = el("span", "mstat" +
       (values[mon.key] === null || values[mon.key] === 0
         ? " idle" : ""));
-    b.type = "button";
-    b.dataset.monitor = mon.key;
-    b.style.setProperty("--mc", mon.hue);
-    b.setAttribute("aria-label", mon.name + " monitor");
-    b.appendChild(el("span", "mname", mon.name));
-    const mini = el("div", "mchart");
-    mini.appendChild(chartSvg(series, mon.key));
-    b.appendChild(mini);
-    b.addEventListener("click", () => stripTap(mon.key));
-    return b;
-  }));
+    stat.dataset.monitor = mon.key;
+    stat.style.setProperty("--mc", mon.hue);
+    stat.appendChild(el("span", "mname", mon.name));
+    stat.appendChild(el("b", "mcount",
+      values[mon.key] === null ? "—" : String(values[mon.key])));
+    ahead.appendChild(stat);
+  }
+  area.appendChild(ahead);
+  const mini = el("span", "mchart");
+  mini.appendChild(chartSvgMulti(series));
+  area.appendChild(mini);
+  area.addEventListener("click", () => areaTap(false));
+  widgetEl.replaceChildren(area);
   document.getElementById("monitorsrow").replaceChildren(
-    ...MONITORS.map(mon =>
-      monitorSection(mon, values[mon.key], series)));
+    monitorAreaSection(values, series));
   const figstrip = document.getElementById("figstrip");
   const figures = feed.state
     ? stateFigures(feed.state.figures, feed.state.windowEvents)
@@ -3631,24 +3744,38 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
         addGpu("gpu-rest", "At rest", null);
       }
       for (const j of g.staged) addGpu("gpu-staged", j.title, j);
+      // The queue poller stands in the lane's own column
+      // behind the staged work (#1270's placement): the
+      // queue it reads is the lane's feeder, so its point
+      // stands where its function lives — a trigger point
+      // in the lane's chain, in the triggers' own form.
+      for (const p of laneTriggerPoints(events || [], now)) {
+        byId.set(p.id, p);
+        gn.children.push(p);
+      }
     }
     root.children.push(gn);
   }
-  // The triggers branch (#1233): the graph's second
-  // machinery branch, standing beside the lane in the
-  // lane's own form — its head at the desks' depth, its
-  // points at the workers' depth, each point a censused
-  // trigger with its state folded from the journal. The
-  // points are the scene's own nodes: the layout chains
-  // them down the branch's column and the fit takes them
-  // as it takes every point, so the graph grows down its
-  // area instead of standing short over dark room.
+  // The trigger branches (#1233, placed by function in
+  // Batch B, #1270): the graph's machinery branches,
+  // standing beside the lane in the lane's own form —
+  // their heads at the desks' depth, their points at the
+  // workers' depth, each point a censused trigger with
+  // its state folded from the journal, placed near what
+  // it feeds, wakes, or acts on (the groups' order and
+  // homes are stated at TRIG_GROUPS). The points are the
+  // scene's own nodes: the layout chains them down their
+  // branches' columns and the fit takes them as it takes
+  // every point, so the graph grows down its area
+  // instead of standing short over dark room.
   if (depthLevel >= 2) {
-    const tn = triggerBranch(events || [], now || Date.now());
-    if (depthLevel < 3) tn.children = [];
-    else for (const p of tn.trigPoints) byId.set(p.id, p);
-    byId.set(tn.id, tn);
-    root.children.push(tn);
+    for (const tn of triggerGroups(events || [],
+        now || Date.now())) {
+      if (depthLevel < 3) tn.children = [];
+      else for (const p of tn.trigPoints) byId.set(p.id, p);
+      byId.set(tn.id, tn);
+      root.children.push(tn);
+    }
   }
   return { root, byId };
 }
@@ -3720,6 +3847,11 @@ const SLOT_W = 104, TOP_PAD = 30,
 const ROOT_DROP = 92, DESK_DROP = 100, ROW_PITCH = 46,
   GPU_DROP = 88, GPU_TENANT_DROP = 66, GPU_ROW_PITCH = 62,
   COL_PAD = 10;
+// A trigger point's pitch down its chain (#1270): the
+// point carries its name and, under it, its routing class
+// in its own line — the label stands taller than the
+// lane's, and the pitch gives it its room.
+const TRIG_ROW_PITCH = 76;
 // A door band's label stands in layout room of its own at
 // the band's head (#1162): the drop into a band's first
 // standing worker grows by this much, and the label stands
@@ -4163,9 +4295,8 @@ function chainDrop(p, c) {
   else if (p.kind === "gpu" || p.kind === "triggers") drop = GPU_DROP;
   else if (p.kind === "gpu-tenant" || p.kind === "gpu-held" ||
       p.kind === "gpu-rest") drop = GPU_TENANT_DROP;
-  else if (p.kind === "gpu-staged" || p.kind === "trigger") {
-    drop = GPU_ROW_PITCH;
-  }
+  else if (c.kind === "trigger") drop = TRIG_ROW_PITCH;
+  else if (p.kind === "gpu-staged") drop = GPU_ROW_PITCH;
   else drop = ROW_PITCH;
   if (p.stackCell !== undefined && c.stackCell !== undefined) {
     // Both ends stand in one worker sequence's stacking
@@ -4206,10 +4337,12 @@ function leftExt(n) {
   if (n.kind === "desk") return deskHalf(n);
   if (n.kind === "triggers") return 30;
   // A trigger point's label, measured on the rendered
-  // page, runs to 100 units at its widest line — the
-  // points' extent is that measure halved, with margin,
-  // not the GPU rows' wider measure.
-  if (n.kind === "trigger") return 52;
+  // page, runs to 100 units at its widest line — and its
+  // routing line (#1270) runs wider, to some 120 units
+  // ("reaches the evaluator" at the route line's own
+  // size) — the points' extent is the wider measure
+  // halved, with margin, not the GPU rows' measure.
+  if (n.kind === "trigger") return 62;
   if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
       n.kind === "gpu-rest" || n.kind === "gpu-held") return 62;
   // A worker's own left reach is its halo; a door band's
@@ -4228,7 +4361,7 @@ function rightExt(n) {
   if (n.kind === "worker") {
     return 19 + Math.min((n.tagText || "").length, 22) * 5.8;
   }
-  if (n.kind === "trigger") return 52;
+  if (n.kind === "trigger") return 62;
   if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
       n.kind === "gpu-rest" || n.kind === "gpu-held") return 62;
   return 21;
@@ -4249,8 +4382,10 @@ function bottomExt(n) {
     return 42 + lines * 13 + 4;
   }
   if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
-      n.kind === "gpu-rest" || n.kind === "gpu-held" ||
-      n.kind === "trigger") return 46;
+      n.kind === "gpu-rest" || n.kind === "gpu-held") return 46;
+  // A trigger point's label stands taller (#1270): its
+  // name's lines and the routing line under them.
+  if (n.kind === "trigger") return 62;
   if (n.kind === "triggers") return 42;
   if (n.kind === "worker") return 22;
   return 20;
@@ -4283,6 +4418,14 @@ function bottomExt(n) {
 // is stated in detailFor's order, never a node's place:
 // degradation draws less, it never re-lays out.
 const FIT_AREA_MIN = 240, FIT_FLOOR = 0.3;
+// The vertical fill's cap (#1234): the layout's drops
+// stretch by at most this much to take the area's
+// height. Past it the composition's own measures — drops
+// sized for the labels standing in them — would sprawl
+// past recognition; the cap is the fill's stated limit,
+// and a tree that reaches it has still grown threefold
+// into the room it was given.
+const FILL_CAP = 3;
 let treeFit = { s: 1, tx: 0, ty: 0 };
 let fitDetail = { deskItems: true, gpuSecondLine: true, tagChars: 22,
   phaseMotion: true, doorLabels: true };
@@ -4295,6 +4438,47 @@ function computeFit(w, h, aw, ah) {
   if (!w || !h || !aw || !ah) return { s: 1, tx: 0, ty: 0 };
   const s = Math.min(aw / w, ah / h);
   return { s, tx: (aw - w * s) / 2, ty: 0 };
+}
+// The vertical fill (#1234; the Author's direction of
+// 2026-12-18 14:30 CST, standing on the issue's face:
+// the vertical space was to be utilized, and the fit's
+// whole-tree scale left it standing dark under a short
+// tree whenever the width bound the scale). The scene's
+// layout is derived against the whole of its area: when
+// the fit's scale — the width's ratio, where it binds —
+// leaves the area's height standing unused, the layout's
+// drops stretch by the one factor that takes the height
+// whole, capped at FILL_CAP. The stretch is a function
+// of the laid-out tree and the area alone: a node's
+// column, its band, and its order never change — only
+// the air between the rows breathes — so position
+// stability stands as it stood under the fit, and the
+// shapes at the places are the layout's own, undistorted
+// (the stretch moves places; it never scales a drawing).
+// A tree already taller than its area keeps its layout
+// whole: the fit's scale and the reader's navigation
+// (#1239) are its room.
+function fillVertical(root, laid, area) {
+  if (!laid.width || !laid.height || !area.w || !area.h) {
+    return laid.height;
+  }
+  const s0 = Math.min(area.w / laid.width,
+    area.h / laid.height);
+  if (!(s0 > 0) || laid.height * s0 >= area.h) {
+    return laid.height;
+  }
+  const fill = Math.min(FILL_CAP,
+    (area.h / s0) / laid.height);
+  if (fill <= 1) return laid.height;
+  let bottom = 0;
+  (function stretch(n) {
+    n.y = TOP_PAD + (n.y - TOP_PAD) * fill;
+    if (!n.placeholder) {
+      bottom = Math.max(bottom, n.y + bottomExt(n));
+    }
+    for (const c of n.children) stretch(c);
+  })(root);
+  return bottom + 8;
 }
 // What thins as the fit deepens, in order (the floor's
 // stated order): first the prose-like extras — a desk's face
@@ -4415,8 +4599,10 @@ function nodeGroup(n) {
   const phaseCls = working && n.phase && fitDetail.phaseMotion
     ? " phase-" + n.phase : "";
   // A trigger point's label carries its routing beside
-  // its state (#1246): the point names where its firing
-  // goes in its own label, as it names its state there.
+  // its state (#1246, made visible on the graph by
+  // #1270): the point names where its firing goes in its
+  // own label — the route line under its name, drawn
+  // below — as it names its state there.
   const aria = n.kind === "trigger"
     ? n.label + " — " + n.trig.row.route + " — " + st.word
     : n.label + " — " + st.word;
@@ -4596,14 +4782,33 @@ function nodeGroup(n) {
         : n.tagText;
       g.appendChild(tag);
     }
-    wrapLabel(shortTitle(n.label), LABEL_CHARS + 4)
-      .slice(0, fitDetail.gpuSecondLine ? 2 : 1)
-      .forEach((ln, i) => {
+    const nameLines = wrapLabel(shortTitle(n.label),
+      LABEL_CHARS + 4)
+      .slice(0, fitDetail.gpuSecondLine ? 2 : 1);
+    nameLines.forEach((ln, i) => {
         const t = svgEl("text", { "class": "tlabel plain",
           x: n.x, y: n.y + 27 + i * 14 });
         t.textContent = ln;
         g.appendChild(t);
       });
+    if (n.kind === "trigger") {
+      // The point's routing, on the graph itself (#1270;
+      // the Author's question of 2026-12-18 18:42 CST:
+      // "What good does it do me to state their routing
+      // in a journal without showing it on the graph?"):
+      // the census's short word for where the firing goes
+      // stands in the point's own label, under its name,
+      // in its own line and its own style — legible at
+      // scene scale, no tap needed, as the point's state
+      // is legible in its form. The route line is the
+      // class's carrier, not prose: it stands at every
+      // scale the fit deals (the name's second line, the
+      // prose-like line, thins before it ever would).
+      const rt = svgEl("text", { "class": "tlabel route",
+        x: n.x, y: n.y + 27 + nameLines.length * 14 + 2 });
+      rt.textContent = n.trig.row.route;
+      g.appendChild(rt);
+    }
   } else if (n.kind === "desk") {
     // A desk's name stands centred under its square — the
     // columns form gives a desk one slot of width, and a
@@ -4696,26 +4901,31 @@ function renderTree(folded, deskItems, events, now) {
   const { root, byId } = buildTree(folded, deskItems, settlingKeys,
     events, now);
   nodeById = byId;
-  const { width, height, edges } = layoutTree(root);
-  treeBoxW = width;
-  treeBoxH = height;
+  const laidOut = layoutTree(root);
+  const edges = laidOut.edges;
+  const width = laidOut.width;
   // The fit, applied: the tree's area is set to the height
-  // the page leaves it (treeArea), and the tree is scaled
-  // whole into that area on the wrapper's transform — the
-  // wrapper's transition animates a rescale between renders
-  // on the compositor's property, and the box itself holds
-  // nothing to scroll. What the scale thins is settled
+  // the page leaves it (treeArea), the layout first takes
+  // the area's whole height (the vertical fill, #1234),
+  // and the tree is scaled whole into that area on the
+  // wrapper's transform — the wrapper's transition animates
+  // a rescale between renders on the compositor's
+  // property, and the box itself holds nothing to scroll.
+  // What the scale thins is settled
   // before anything is drawn (detailFor), and it never moves
-  // a place.
+  // a place. The reader's navigation (#1239) composes
+  // outside the fit on the same transform (applyView).
   const box = document.getElementById("tree");
   const area = treeArea();
+  const height = fillVertical(root, laidOut, area);
+  treeBoxW = width;
+  treeBoxH = height;
   treeFit = computeFit(width, height, area.w, area.h);
   fitDetail = detailFor(treeFit.s);
   const wrap = document.getElementById("treefit");
   wrap.style.width = width + "px";
   wrap.style.height = height + "px";
-  wrap.style.transform = "translate(" + treeFit.tx + "px, " +
-    treeFit.ty + "px) scale(" + treeFit.s + ")";
+  applyView();
   const svg = svgEl("svg", { viewBox: "0 0 " + width + " " + height,
     width, height, role: "img",
     "aria-label": "The house as a tree: the Orchestrator, its desks, their workers, the GPU channel, and the signal triggers" });
@@ -4760,6 +4970,124 @@ function renderTree(folded, deskItems, events, now) {
     }
   }
 }
+// The graph's navigation (#1239; the Author's direction
+// of 2026-12-18 15:31 CST: "the ability to reposition
+// and zoom the graph area of the signal page like can be
+// done on the Theoviralogy graph"). The prior art is
+// that graph's own camera, adopted: a view transform
+// {x, y, k} the reader drives directly — a drag
+// repositions, the wheel zooms about the pointer, a
+// two-finger pinch zooms about its midpoint, the zoom
+// clamped to the art's own span (0.3 to 3) — composing
+// OUTSIDE the fit, so the settled initial view is the
+// composed scene exactly as the fit deals it, and
+// navigation is how a reader reaches beyond it. The
+// frame never moves: the legend, the strip, the bar and
+// the panel stand outside the navigable area, as the
+// standing scene law holds. A tap is a tap, not a small
+// drag: the art's six-pixel threshold separates them,
+// and a tap restores the view it found, so taps never
+// drift the scene by their own micro-movement (the one
+// named departure from the art, whose camera has no
+// render cycle to drift against). The settings surface
+// carries the reset: a button naming its act, "Reset
+// view", returning the camera to the settled view.
+let viewNav = { k: 1, x: 0, y: 0 };
+function applyView() {
+  const wrap = document.getElementById("treefit");
+  if (!wrap) return;
+  wrap.style.transform =
+    "translate(" + viewNav.x + "px, " + viewNav.y + "px) " +
+    "scale(" + viewNav.k + ") " +
+    "translate(" + treeFit.tx + "px, " + treeFit.ty + "px) " +
+    "scale(" + treeFit.s + ")";
+}
+function resetView() {
+  viewNav = { k: 1, x: 0, y: 0 };
+  applyView();
+}
+function zoomViewAt(mx, my, f) {
+  const nk = Math.max(0.3, Math.min(3, viewNav.k * f));
+  const s = nk / viewNav.k;
+  viewNav.x = mx - (mx - viewNav.x) * s;
+  viewNav.y = my - (my - viewNav.y) * s;
+  viewNav.k = nk;
+  applyView();
+}
+(function wireTreeNav() {
+  const box = document.getElementById("tree");
+  if (!box) return;
+  const pointers = new Map();
+  let downAt = null, navMoved = false, navBefore = null,
+    lastPinch = 0;
+  box.addEventListener("pointerdown", ev => {
+    box.setPointerCapture(ev.pointerId);
+    pointers.set(ev.pointerId,
+      { x: ev.clientX, y: ev.clientY });
+    if (pointers.size === 1) {
+      downAt = { x: ev.clientX, y: ev.clientY };
+      navMoved = false;
+      navBefore = { k: viewNav.k, x: viewNav.x, y: viewNav.y };
+    }
+    box.classList.add("navdrag");
+  });
+  box.addEventListener("pointermove", ev => {
+    if (!pointers.has(ev.pointerId)) return;
+    const prev = pointers.get(ev.pointerId);
+    const dx = ev.clientX - prev.x, dy = ev.clientY - prev.y;
+    pointers.set(ev.pointerId,
+      { x: ev.clientX, y: ev.clientY });
+    if (downAt && Math.hypot(ev.clientX - downAt.x,
+        ev.clientY - downAt.y) > 6) navMoved = true;
+    if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x - pts[1].x,
+        pts[0].y - pts[1].y);
+      if (lastPinch) {
+        const r = box.getBoundingClientRect();
+        zoomViewAt((pts[0].x + pts[1].x) / 2 - r.left,
+          (pts[0].y + pts[1].y) / 2 - r.top, d / lastPinch);
+      }
+      lastPinch = d;
+      return;
+    }
+    viewNav.x += dx;
+    viewNav.y += dy;
+    applyView();
+  });
+  const endPointer = ev => {
+    pointers.delete(ev.pointerId);
+    if (pointers.size < 2) lastPinch = 0;
+    if (pointers.size) return;
+    box.classList.remove("navdrag");
+    if (!navMoved && navBefore) {
+      viewNav = navBefore;
+      applyView();
+    }
+    navBefore = null;
+    if (navMoved) {
+      // The click this drag ends in is not a tap: it is
+      // suppressed in the capture listener below, which
+      // reads this flag before the timeout clears it.
+      setTimeout(() => { navMoved = false; }, 80);
+    }
+  };
+  box.addEventListener("pointerup", endPointer);
+  box.addEventListener("pointercancel", endPointer);
+  box.addEventListener("click", ev => {
+    if (navMoved) {
+      ev.stopPropagation();
+      ev.preventDefault();
+      navMoved = false;
+    }
+  }, true);
+  box.addEventListener("wheel", ev => {
+    ev.preventDefault();
+    const r = box.getBoundingClientRect();
+    zoomViewAt(ev.clientX - r.left, ev.clientY - r.top,
+      ev.deltaY < 0 ? 1.08 : 0.93);
+  }, { passive: false });
+})();
 // Text travels to its recipient (#951, the Author's
 // directions of 2026-12-17 17:22–17:24 CST): a worker's text
 // does not stand on its node. When a poll brings a movement
@@ -5054,7 +5382,7 @@ function triggerPanelBody(n, now) {
     const parts = order.filter(w => counts[w])
       .map(w => counts[w] + " " + w);
     box.appendChild(el("p", "counts",
-      n.trigPoints.length + " triggers stand in the graph — " +
+      n.trigPoints.length + " triggers stand in this branch — " +
       parts.join(", ") + "."));
     const bad = n.trigPoints.filter(p =>
       p.trig.scene.form === "failed" ||
@@ -5583,6 +5911,12 @@ animSwitch.addEventListener("change", () => {
   animOn = animSwitch.checked;
   document.body.classList.toggle("noanim", !animOn);
 });
+// The graph view's reset (#1239): the settings surface
+// houses it with the other view settings — the button
+// names its act, and the camera returns to the settled
+// initial view the fit deals.
+document.getElementById("resetview")
+  .addEventListener("click", resetView);
 
 
 // The state record, rebuilt as the fold (GR #1260): the

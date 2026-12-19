@@ -2067,12 +2067,13 @@ class SignalingFitTests(unittest.TestCase):
         # input, held with the rest of the bottom panel's
         # form for the re-derived plan to govern. The
         # re-founded build's form (§6.2/§6.5, #1207), as
-        # cured on the Author's witness findings (#1219):
+        # cured on the Author's witness findings (#1219)
+        # and re-derived by Batch B (#1234):
         # the bottom UI is exactly one row — the monitors'
         # one widget and the settings gear — and the
         # controls this specimen measures are the dock's
-        # whole standing set: the widget's three monitors
-        # and the gear.
+        # whole standing set: the widget's one monitor
+        # area and the gear.
         holder = {"feed": live_shaped_feed()}
         page = self._open(holder, width=360, height=800, dsf=2)
         try:
@@ -2080,7 +2081,7 @@ class SignalingFitTests(unittest.TestCase):
                 return page.evaluate("""() => {
                   const dock = document.querySelector('.stripdock');
                   const controls = [...dock.querySelectorAll(
-                    '#monitorwidget .mcell, #settingsbtn')];
+                    '#monitorwidget .marea, #settingsbtn')];
                   return {
                     dpr: window.devicePixelRatio,
                     dockScrollW: dock.scrollWidth,
@@ -2097,7 +2098,7 @@ class SignalingFitTests(unittest.TestCase):
 
             for state in ("standing", "expanded"):
                 if state == "expanded":
-                    page.click('.mcell[data-monitor="desks"]')
+                    page.click('.marea')
                     # The panel's opening re-fits the tree;
                     # its transition settles before any box
                     # is measured.
@@ -2107,7 +2108,7 @@ class SignalingFitTests(unittest.TestCase):
                 self.assertLessEqual(facts["dockScrollW"],
                                      facts["dockClientW"] + 1.5)
                 self.assertLessEqual(facts["docScrollW"], 360 + 1.5)
-                self.assertEqual(len(facts["edges"]), 4)
+                self.assertEqual(len(facts["edges"]), 2)
                 for edge in facts["edges"]:
                     self.assertGreaterEqual(edge["left"], -1.5,
                                             edge["label"])
@@ -2305,14 +2306,12 @@ class SignalingFitTests(unittest.TestCase):
           const panel = document.getElementById('monitorpanel');
           const visible = e => !!e && e.getBoundingClientRect().height > 0;
           const counts = {};
-          for (const sec of document.querySelectorAll(
-              '#monitorsrow .monitor')) {
-            counts[sec.dataset.monitor] =
-              sec.querySelector('.mcount').textContent;
+          for (const stat of document.querySelectorAll(
+              '#monitorsrow .mstat')) {
+            counts[stat.dataset.monitor] =
+              stat.querySelector('.mcount').textContent;
           }
-          const sel = document.querySelector('.monitor.selected');
           const exp = document.querySelector('.monitor.expanded');
-          const named = document.querySelector('.mcell.named');
           const ident = document.querySelector(
             '#monitorwidget.identity');
           return {
@@ -2323,9 +2322,7 @@ class SignalingFitTests(unittest.TestCase):
               '#figstrip .widget').length,
             figuresVisible: visible(
               document.getElementById('figstrip')),
-            selected: sel ? sel.dataset.monitor : null,
             expanded: exp ? exp.dataset.monitor : null,
-            named: named ? named.dataset.monitor : null,
             identity: ident ? ident.dataset.identity : null
           };
         }""")
@@ -2338,13 +2335,13 @@ class SignalingFitTests(unittest.TestCase):
             # on the Author's witness findings (#1219) in a
             # real browser over a feed with movement in it:
             # the panel stands collapsed on load — the bar's
-            # one widget shows the monitors themselves, each
-            # its name over its trace, never their counters;
-            # the counters stand housed in the panel's
-            # monitors, exact over this feed (one desk
+            # one widget carries the monitor area whole, the
+            # three counters in one head over the combined
+            # chart; the counters stand exact over this feed
+            # (one desk
             # standing, two workers open of the three who
             # started, the feed's one viewer), read here
-            # from the sections themselves — and the fit
+            # from the panel area's own stats — and the fit
             # holds with the panel collapsed.
             facts = self._panel_facts(page)
             self.assertTrue(facts["panelHidden"])
@@ -2356,48 +2353,41 @@ class SignalingFitTests(unittest.TestCase):
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
             self.assertLessEqual(fit["scrollH"], fit["clientH"])
             self.assertEqual(fit["outside"], 0)
-            # The widget is the control: tapping the Desks
-            # monitor in the bar's widget opens the panel on
-            # Desks — its cell in the widget carrying its
-            # name alone — with the movement figures housed
+            # The widget is the control: tapping the area in
+            # the bar's widget opens the panel on the area —
+            # the widget carrying the area's identity — with
+            # the movement figures housed
             # under the monitors, and the tree re-fits to
             # the area the open panel leaves.
-            page.click('.mcell[data-monitor="desks"]')
+            page.click('.marea')
             page.wait_for_timeout(700)
             facts = self._panel_facts(page)
             self.assertFalse(facts["panelHidden"])
             self.assertTrue(facts["panelVisible"])
-            self.assertEqual(facts["selected"], "desks")
-            self.assertEqual(facts["named"], "desks")
+            self.assertEqual(facts["identity"], "area")
             self.assertEqual(facts["figures"], 5)
             self.assertTrue(facts["figuresVisible"])
             fit = self._fit_facts(page)
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
             self.assertLessEqual(fit["scrollH"], fit["clientH"])
             self.assertEqual(fit["outside"], 0)
-            # Tapping another monitor in the bar swaps the
-            # selection by background; the expansion tap
-            # lives on the panel's own section — the bar's
-            # tap on the selected monitor is Back (item 10),
-            # so the staged discipline's second tap is read
-            # where §6.2 puts it, on the monitor itself in
-            # the panel.
-            page.click('.mcell[data-monitor="workers"]')
-            page.wait_for_timeout(300)
-            facts = self._panel_facts(page)
-            self.assertEqual(facts["selected"], "workers")
-            self.assertEqual(facts["expanded"], None)
-            page.click('.monitor[data-monitor="workers"]')
+            # The expansion tap lives on the panel's own
+            # section — the bar's tap on the open area is
+            # Back (item 10), so the staged discipline's
+            # second tap is read where §6.2 puts it, on the
+            # area itself in the panel.
+            page.click('.monitor[data-monitor="area"]')
             page.wait_for_timeout(700)
             facts = self._panel_facts(page)
-            self.assertEqual(facts["expanded"], "workers")
+            self.assertEqual(facts["expanded"], "area")
             fit = self._fit_facts(page)
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
             self.assertLessEqual(fit["scrollH"], fit["clientH"])
             self.assertEqual(fit["outside"], 0)
             # The scrub: a thumb-drag on the expanded chart
-            # reads the count at the dragged moment — the
-            # tooltip follows the thumb and names the value.
+            # reads the counts at the dragged moment — the
+            # tooltip follows the thumb and names the values,
+            # all three on the one chart (#1234).
             chart = page.query_selector(
                 '.monitor.expanded .mchart')
             box = chart.bounding_box()
@@ -2410,11 +2400,12 @@ class SignalingFitTests(unittest.TestCase):
             tip = page.evaluate(
                 "document.querySelector('.monitor.expanded "
                 ".mtooltip')?.textContent || ''")
-            self.assertIn("Worker", tip)
+            self.assertIn("Workers", tip)
+            self.assertIn("Desks", tip)
             page.mouse.up()
             # Back unwinds in stages: the first Back shrinks
             # the expanded chart, the panel standing open on
-            # Workers still. Its landing state is recorded —
+            # the area still. Its landing state is recorded —
             # the strip walk below reads its own landings
             # against it.
             page.go_back()
@@ -2422,17 +2413,16 @@ class SignalingFitTests(unittest.TestCase):
             facts = self._panel_facts(page)
             self.assertEqual(facts["expanded"], None)
             self.assertFalse(facts["panelHidden"])
-            self.assertEqual(facts["selected"], "workers")
+            self.assertEqual(facts["identity"], "area")
             back_stage1 = {k: facts[k] for k in
-                           ("expanded", "panelHidden", "selected")}
+                           ("expanded", "panelHidden", "identity")}
             # The second Back collapses the panel into the
-            # selected monitor's widget, which becomes the
-            # resting bar's identity.
+            # area's widget, the resting bar's identity.
             page.go_back()
             page.wait_for_timeout(700)
             facts = self._panel_facts(page)
             self.assertTrue(facts["panelHidden"])
-            self.assertEqual(facts["identity"], "workers")
+            self.assertEqual(facts["identity"], "area")
             back_stage0 = {k: facts[k] for k in
                            ("panelHidden", "identity")}
             # The strip tap is Back (the Author's witness
@@ -2441,23 +2431,22 @@ class SignalingFitTests(unittest.TestCase):
             # thing as back, btw."). The panel re-opens by
             # the widget's tap and re-expands by its
             # section's, and then the bottom strip's own tap
-            # on the selected monitor's cell unwinds it —
+            # on the area unwinds it —
             # one act with two surfaces: each strip landing
             # reads exactly as the Back landing from the
-            # same stage read above, never a re-toggle of
-            # the monitor.
-            page.click('.mcell[data-monitor="workers"]')
+            # same stage read above.
+            page.click('.marea')
             page.wait_for_timeout(300)
-            page.click('.monitor[data-monitor="workers"]')
+            page.click('.monitor[data-monitor="area"]')
             page.wait_for_timeout(700)
             facts = self._panel_facts(page)
-            self.assertEqual(facts["expanded"], "workers")
-            page.click('.mcell[data-monitor="workers"]')
+            self.assertEqual(facts["expanded"], "area")
+            page.click('.marea')
             page.wait_for_timeout(700)
             facts = self._panel_facts(page)
             self.assertEqual(
                 {k: facts[k] for k in back_stage1}, back_stage1)
-            page.click('.mcell[data-monitor="workers"]')
+            page.click('.marea')
             page.wait_for_timeout(700)
             facts = self._panel_facts(page)
             self.assertEqual(
@@ -2471,7 +2460,7 @@ class SignalingFitTests(unittest.TestCase):
             # says so plainly) — and a tile's tap opens the
             # worker's flyout, the detail reached without
             # returning to the scene.
-            page.click('.mcell[data-monitor="desks"]')
+            page.click('.marea')
             page.wait_for_timeout(700)
             tiles = page.evaluate("""() => {
               const slot = document.getElementById('tilesslot');
@@ -2583,13 +2572,13 @@ class SignalingFitTests(unittest.TestCase):
               treeNodes: document.querySelectorAll(
                 '#tree [data-node]').length,
               panelCounts: [...document.querySelectorAll(
-                '#monitorsrow .monitor .mcount')].map(
+                '#monitorsrow .mstat .mcount')].map(
                   b => b.textContent),
               barNames: [...document.querySelectorAll(
-                '#monitorwidget .mcell .mname')].map(
+                '#monitorwidget .mstat .mname')].map(
                   s => s.textContent),
               barCounters: document.querySelectorAll(
-                '#monitorwidget .mcell b').length
+                '#monitorwidget .mstat b').length
             })""")
             # An empty journal states no figures: the rows
             # stand hidden rather than reading a stillness
@@ -2598,9 +2587,10 @@ class SignalingFitTests(unittest.TestCase):
             # earned by the first signal — and the empty
             # text stands over it; the monitor panel stands
             # collapsed over it, as it stands on every load,
-            # its counters reading the empty house, and the
-            # bar's widget shows the monitors themselves —
-            # their names, never a counter.
+            # the area's counters reading the empty house,
+            # and the bar's widget carries the one area
+            # whole — the three counters standing in its
+            # head as in the panel's (#1234).
             self.assertTrue(facts["panelHidden"])
             self.assertTrue(facts["figHidden"])
             self.assertEqual(facts["figCount"], 0)
@@ -2609,7 +2599,7 @@ class SignalingFitTests(unittest.TestCase):
             self.assertEqual(facts["panelCounts"], ["0", "0", "0"])
             self.assertEqual(facts["barNames"],
                              ["Users", "Desks", "Workers"])
-            self.assertEqual(facts["barCounters"], 0)
+            self.assertEqual(facts["barCounters"], 3)
         finally:
             page.close()
 
@@ -2649,7 +2639,7 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": feed}
         page = self._open(holder, dsf=2)
         try:
-            page.click('.mcell[data-monitor="desks"]')
+            page.click('.marea')
             page.wait_for_timeout(700)
             rows = page.evaluate("""() => {
               const out = {};
@@ -2694,8 +2684,11 @@ class SignalingFitTests(unittest.TestCase):
         # #1233; the Author's form, 2026-12-18: "Like...
         # More points in the graph."): in a real browser at
         # the Author's target, panel shut, the scene carries
-        # the triggers branch — its head and one point per
-        # censused trigger — each point reading its state
+        # the triggers placed by function (Batch B, #1270)
+        # — the Boards and Staffing branches' heads and one
+        # point per censused trigger, the queue poller's
+        # point in the lane's column — each point reading
+        # its state
         # on itself: a fresh delivered firing filled in the
         # scene's working green and named firing, a refusal
         # in the defect red under the blocked class, a quiet
@@ -2703,8 +2696,8 @@ class SignalingFitTests(unittest.TestCase):
         # past its trace span a hollow amber ring named
         # stale, and a trigger with no firing a hollow grey
         # ring named never fired. The whole graph still
-        # fits its area, and the depth law holds: the head
-        # stands at the desks' depth, the points only at
+        # fits its area, and the depth law holds: the heads
+        # stand at the desks' depth, the points only at
         # the workers'.
         now = int(time.time())
         feed = live_shaped_feed()
@@ -2755,15 +2748,25 @@ class SignalingFitTests(unittest.TestCase):
             self.assertEqual(len(points), 17,
                              "every census trigger stands as a "
                              "point in the graph")
-            head = page.evaluate("""() => {
-              const g = document.querySelector(
-                '#tree [data-node="triggers"]');
-              return g ? g.getAttribute('aria-label') : null;
+            heads = page.evaluate("""() => {
+              const out = {};
+              for (const id of ["triggers:boards",
+                                "triggers:staffing"]) {
+                const g = document.querySelector(
+                  '#tree [data-node="' + id + '"]');
+                out[id] = g ? g.getAttribute('aria-label')
+                  : null;
+              }
+              return out;
             }""")
-            self.assertIsNotNone(head,
-                                 "the branch's head stands in "
-                                 "the graph")
-            self.assertIn("a trigger has failed", head)
+            self.assertIsNotNone(heads["triggers:boards"],
+                                 "the Boards branch's head stands "
+                                 "in the graph")
+            self.assertIsNotNone(heads["triggers:staffing"],
+                                 "the Staffing branch's head "
+                                 "stands in the graph")
+            self.assertIn("a trigger has failed",
+                          heads["triggers:boards"])
             queue = points["trigger:queue-poller"]
             self.assertTrue(queue["aria"].endswith("firing"))
             self.assertEqual(queue["fill"], "rgb(67, 181, 129)")
@@ -2791,30 +2794,36 @@ class SignalingFitTests(unittest.TestCase):
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
             self.assertLessEqual(fit["scrollH"], fit["clientH"])
             self.assertEqual(fit["outside"], 0)
-            # The depth law: at the desks' depth the head
-            # stands and the points do not; at the
+            # The depth law: at the desks' depth the heads
+            # stand and the points do not; at the
             # Orchestrator's depth neither stands.
             page.click("#settingsbtn")
             page.wait_for_timeout(300)
             page.click('#settingspanel [data-depth="2"]')
             page.wait_for_timeout(700)
             depth2 = page.evaluate("""() => ({
-              head: !!document.querySelector(
-                '#tree [data-node="triggers"]'),
+              boards: !!document.querySelector(
+                '#tree [data-node="triggers:boards"]'),
+              staffing: !!document.querySelector(
+                '#tree [data-node="triggers:staffing"]'),
               points: document.querySelectorAll(
                 '#tree [data-node^="trigger:"]').length
             })""")
-            self.assertTrue(depth2["head"])
+            self.assertTrue(depth2["boards"])
+            self.assertTrue(depth2["staffing"])
             self.assertEqual(depth2["points"], 0)
             page.click('#settingspanel [data-depth="1"]')
             page.wait_for_timeout(700)
             depth1 = page.evaluate("""() => ({
-              head: !!document.querySelector(
-                '#tree [data-node="triggers"]'),
+              boards: !!document.querySelector(
+                '#tree [data-node="triggers:boards"]'),
+              staffing: !!document.querySelector(
+                '#tree [data-node="triggers:staffing"]'),
               points: document.querySelectorAll(
                 '#tree [data-node^="trigger:"]').length
             })""")
-            self.assertFalse(depth1["head"])
+            self.assertFalse(depth1["boards"])
+            self.assertFalse(depth1["staffing"])
             self.assertEqual(depth1["points"], 0)
         finally:
             page.close()
@@ -2829,7 +2838,12 @@ class SignalingFitTests(unittest.TestCase):
         # being built — its panel card states the routing in
         # plain words, and its flyout states the same line,
         # so a firing that reaches no consumer reads as one
-        # at a glance on both surfaces.
+        # at a glance on both surfaces. Batch B (#1270)
+        # carries the class onto the graph itself: the
+        # point's own visible label states the route word
+        # under its name at scene scale, no tap needed —
+        # the visible texts are read below alongside the
+        # labels.
         now = int(time.time())
         feed = live_shaped_feed()
         feed["events"].extend([
@@ -2847,8 +2861,11 @@ class SignalingFitTests(unittest.TestCase):
               const out = {};
               for (const g of document.querySelectorAll(
                   '#tree [data-node^="trigger:"]')) {
-                out[g.getAttribute('data-node')] =
-                  g.getAttribute('aria-label');
+                out[g.getAttribute('data-node')] = {
+                  aria: g.getAttribute('aria-label'),
+                  texts: [...g.querySelectorAll('text')]
+                    .map(t => t.textContent)
+                };
               }
               return out;
             }""")
@@ -2856,21 +2873,45 @@ class SignalingFitTests(unittest.TestCase):
                              "every census trigger stands as a "
                              "point in the graph")
             self.assertIn("journal only",
-                          arias["trigger:webhook:GameRight"])
+                          arias["trigger:webhook:GameRight"]
+                          ["aria"])
             self.assertIn("acts where it fires",
-                          arias["trigger:queue-poller"])
+                          arias["trigger:queue-poller"]["aria"])
             self.assertTrue(
-                arias["trigger:queue-poller"].endswith("firing"))
+                arias["trigger:queue-poller"]["aria"]
+                .endswith("firing"))
             self.assertIn("reaches the evaluator",
-                          arias["trigger:runtime-poller"])
+                          arias["trigger:runtime-poller"]["aria"])
             self.assertIn("reaches the inbox only",
-                          arias["trigger:staffing-runner"])
+                          arias["trigger:staffing-runner"]
+                          ["aria"])
             self.assertIn("reaches the listener",
-                          arias["trigger:postgres-notify"])
+                          arias["trigger:postgres-notify"]["aria"])
             self.assertIn("cannot fire",
-                          arias["trigger:router-timers"])
+                          arias["trigger:router-timers"]["aria"])
             self.assertIn("being built",
-                          arias["trigger:router-listen"])
+                          arias["trigger:router-listen"]["aria"])
+            # The routing stands on the graph itself
+            # (#1270): each point's visible label carries
+            # its route word, readable at scene scale.
+            self.assertIn("journal only",
+                          arias["trigger:webhook:GameRight"]
+                          ["texts"])
+            self.assertIn("acts where it fires",
+                          arias["trigger:queue-poller"]["texts"])
+            self.assertIn("reaches the evaluator",
+                          arias["trigger:runtime-poller"]
+                          ["texts"])
+            self.assertIn("reaches the inbox only",
+                          arias["trigger:staffing-runner"]
+                          ["texts"])
+            self.assertIn("reaches the listener",
+                          arias["trigger:postgres-notify"]
+                          ["texts"])
+            self.assertIn("cannot fire",
+                          arias["trigger:router-timers"]["texts"])
+            self.assertIn("being built",
+                          arias["trigger:router-listen"]["texts"])
             # The flyout states the routing in words.
             text = page.evaluate("""() => {
               const g = document.querySelector(
@@ -2889,7 +2930,7 @@ class SignalingFitTests(unittest.TestCase):
                   {bubbles: true}));
             }""")
             # The panel's cards state the routing too.
-            page.click('.mcell[data-monitor="desks"]')
+            page.click('.marea')
             page.wait_for_timeout(700)
             routes = page.evaluate("""() => {
               const out = {};
@@ -2924,6 +2965,66 @@ class SignalingFitTests(unittest.TestCase):
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
             self.assertLessEqual(fit["scrollH"], fit["clientH"])
             self.assertEqual(fit["outside"], 0)
+        finally:
+            page.close()
+
+    def test_the_graph_repositions_and_zooms(self):
+        # The graph's navigation (GR #1239; the Author's
+        # direction of 2026-12-18: "the ability to
+        # reposition and zoom the graph area of the signal
+        # page like can be done on the Theoviralogy
+        # graph"): in a real browser at the Author's
+        # target, the settled view stands as the fit deals
+        # it; a drag repositions the scene by the drag's
+        # own measure; the wheel zooms it about the
+        # pointer; a tap — a press with no travel — leaves
+        # the view exactly where it stood, so taps never
+        # drift the scene; and the settings surface's
+        # reset returns the settled view whole.
+        import re
+        holder = {"feed": live_shaped_feed()}
+        page = self._open(holder, dsf=2)
+        try:
+            def view():
+                raw = page.evaluate(
+                    "document.getElementById('treefit')"
+                    ".style.transform")
+                m = re.match(
+                    r"translate\((-?[\d.]+)px, (-?[\d.]+)px\) "
+                    r"scale\(([\d.]+)\)", raw)
+                return (float(m.group(1)), float(m.group(2)),
+                        float(m.group(3)))
+            settled = view()
+            self.assertEqual(settled, (0.0, 0.0, 1.0))
+            # A drag repositions by its own measure.
+            page.mouse.move(180, 400)
+            page.mouse.down()
+            page.mouse.move(230, 445, steps=5)
+            page.mouse.up()
+            page.wait_for_timeout(300)
+            moved = view()
+            self.assertAlmostEqual(moved[0], 50.0, delta=1.0)
+            self.assertAlmostEqual(moved[1], 45.0, delta=1.0)
+            self.assertEqual(moved[2], 1.0)
+            # The wheel zooms about the pointer.
+            page.mouse.move(180, 400)
+            page.mouse.wheel(0, -300)
+            page.wait_for_timeout(300)
+            zoomed = view()
+            self.assertGreater(zoomed[2], 1.0)
+            # A tap leaves the view exactly where it stood.
+            before = view()
+            page.mouse.move(60, 120)
+            page.mouse.down()
+            page.mouse.up()
+            page.wait_for_timeout(300)
+            self.assertEqual(view(), before)
+            # The reset returns the settled view.
+            page.click("#settingsbtn")
+            page.wait_for_timeout(300)
+            page.click("#resetview")
+            page.wait_for_timeout(300)
+            self.assertEqual(view(), settled)
         finally:
             page.close()
 
@@ -3044,7 +3145,7 @@ class SignalingFitTests(unittest.TestCase):
           }));
           nodes.sort((a, b) => a.id < b.id ? -1 : 1);
           const monitors = [...document.querySelectorAll(
-            '#monitorsrow .monitor')].map(s => ({
+            '#monitorsrow .mstat')].map(s => ({
             name: s.querySelector('.mname').textContent,
             count: s.querySelector('.mcount').textContent }));
           const figures = [...document.querySelectorAll(
@@ -3330,9 +3431,9 @@ class SignalingFitTests(unittest.TestCase):
             # The expansion act reaches the standing window:
             # one on-demand answer, points only, and the
             # chart's span becomes the day.
-            page.click('.mcell[data-monitor="workers"]')
+            page.click('.marea')
             page.wait_for_timeout(300)
-            page.click('.monitor[data-monitor="workers"]')
+            page.click('.monitor[data-monitor="area"]')
             page.wait_for_function(
                 "stateLong && stateLong.latest === stateCursor",
                 timeout=15000)
