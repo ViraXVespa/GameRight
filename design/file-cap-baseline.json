@@ -7523,13 +7523,19 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/setup.py",
-    "bytes": 13705,
+    "bytes": 15354,
     "raises": [
       {
         "from": null,
         "to": 13705,
         "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
         "issue": "#1091"
+      },
+      {
+        "from": 13705,
+        "to": 15354,
+        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's banked baseline after the PR #1397 merge",
+        "issue": "#1389"
       }
     ]
   },
@@ -7661,7 +7667,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/workerset.py",
-    "bytes": 27012,
+    "bytes": 33703,
     "raises": [
       {
         "from": null,
@@ -7680,6 +7686,12 @@
         "to": 27012,
         "reason": "GR #1285 extension: the out-of-order fill class (GR #1325) joins workerset.py \u2014 compare_fills, the DeclaredOrder and Fill staged inputs, and the by-fill firing form, with its seven specimens in the test file",
         "issue": "#1285"
+      },
+      {
+        "from": 27012,
+        "to": 33703,
+        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's banked baseline after the PR #1397 merge",
+        "issue": "#1389"
       }
     ]
   },
@@ -7985,7 +7997,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_workerset.py",
-    "bytes": 15018,
+    "bytes": 20258,
     "raises": [
       {
         "from": null,
@@ -7998,6 +8010,12 @@
         "to": 15018,
         "reason": "GR #1285 extension: the out-of-order fill class (GR #1325) joins workerset.py \u2014 compare_fills, the DeclaredOrder and Fill staged inputs, and the by-fill firing form, with its seven specimens in the test file",
         "issue": "#1285"
+      },
+      {
+        "from": 15018,
+        "to": 20258,
+        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's banked baseline after the PR #1397 merge",
+        "issue": "#1389"
       }
     ]
   },
@@ -8747,7 +8765,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1185274,
+    "bytes": 1208660,
     "raises": [
       {
         "from": null,
@@ -9000,6 +9018,12 @@
         "to": 1185274,
         "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
         "issue": "#1365"
+      },
+      {
+        "from": 1185274,
+        "to": 1208660,
+        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's banked baseline after the PR #1397 merge",
+        "issue": "#1389"
       }
     ]
   }
