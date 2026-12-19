@@ -567,9 +567,20 @@ class Fold:
                     w["last"] = item["latest"]["occurred_at"]
         # The open set: a worker stands only while its work is
         # in hand — a started lifecycle its finished has not
-        # matched, or a queue job still open.
+        # matched, or a queue job still open. The standing is
+        # kept in two kinds (GR #1365): a desk worker's — a
+        # lifecycle the desk's own movement opened (a ref-less
+        # lifecycle, or one keyed by an item that is not a
+        # queue job) — and a job holder's, whose standing
+        # comes only from queue jobs (the queue adapter's
+        # events carry the job's submitter as their worker:
+        # the feeder, a machinery job, a seat's spill — job
+        # identities, not desk seats). The header's count is
+        # the desk workers alone; the record keeps the two
+        # sets distinct so no consumer re-folds them.
         for w in self.workers.values():
             w["open"] = False
+            w["job_holder"] = False
             w["open_item"] = None
             w["stated_phase"] = ""
             w["stated_door"] = ""
@@ -577,17 +588,23 @@ class Fold:
             open_at = -1.0
             phase_at = -1.0
             door_at = -1.0
+            desk_open = False
+            job_open = False
             for lk, lc in w["lifecycles"].items():
                 if lc["last"] != "worker started":
                     continue
                 w["open"] = True
+                it = self.items.get(lk)
+                if not lk or it is None or it["kind"] != "job":
+                    desk_open = True
+                else:
+                    job_open = True
                 if lc["phase"] and lc["at"] >= phase_at:
                     phase_at = lc["at"]
                     w["stated_phase"] = lc["phase"]
                 if lc["door"] and lc["at"] >= door_at:
                     door_at = lc["at"]
                     w["stated_door"] = lc["door"]
-                it = self.items.get(lk)
                 if it is not None and \
                         ts_ms(it["latest"]["occurred_at"]) >= open_at:
                     open_at = ts_ms(it["latest"]["occurred_at"])
@@ -598,9 +615,12 @@ class Fold:
                 if item["kind"] == "job" and \
                         type_class(item["latest"]["type"]) != "terminal":
                     w["open"] = True
+                    job_open = True
                     if ts_ms(item["latest"]["occurred_at"]) >= open_at:
                         open_at = ts_ms(item["latest"]["occurred_at"])
                         open_item = item
+            w["job_holder"] = bool(w["open"] and job_open
+                                   and not desk_open)
             w["open_item"] = open_item
         for d in self.desks.values():
             for i, w in enumerate(d["workers"]):
@@ -652,18 +672,26 @@ class Fold:
     def counts(self) -> dict:
         """The monitors' counts as the page's countsAt reads
         them from a finished fold: standing desks (an open
-        worker, or desk-level items still open) and the open
-        set of workers."""
+        worker, or desk-level items still open), the open
+        set of desk workers, and the open job holders
+        beside it (GR #1365) — the header's worker count
+        is the desk workers alone, and the two sets stand
+        distinct in the record."""
         grouped = self._desk_items()
         desks = 0
         workers = 0
+        holders = 0
         for d in self.desks.values():
             own = grouped.get(d["name"]) or []
             if any(w["open"] for w in d["workers"]) or \
                     any(self._item_open(i) for i in own):
                 desks += 1
-            workers += sum(1 for w in d["workers"] if w["open"])
-        return {"desks": desks, "workers": workers}
+            workers += sum(1 for w in d["workers"]
+                           if w["open"] and not w["job_holder"])
+            holders += sum(1 for w in d["workers"]
+                           if w["open"] and w["job_holder"])
+        return {"desks": desks, "workers": workers,
+                "jobHolders": holders}
 
     def trigger_evidence(self) -> dict:
         """The triggers' latest records in the page's own
@@ -795,6 +823,7 @@ def _worker_record(w: dict) -> dict:
     return {
         "key": w["key"], "desk": w["desk"], "name": w["name"],
         "shade": w["shade"], "open": w["open"],
+        "jobHolder": w["job_holder"],
         "openItem": w["open_item"]["key"] if w["open_item"] else None,
         "statedPhase": w["stated_phase"], "statedDoor": w["stated_door"],
         "lifecycles": {lk: dict(lc) for lk, lc in w["lifecycles"].items()},
@@ -1012,3 +1041,69 @@ def diff_records(old: dict, new: dict) -> tuple[dict, dict]:
     if old.get("triggers") != new.get("triggers"):
         subjects["triggers"] = new["triggers"]
     return subjects, removals
+
+
+# ------------------------------------------------------------------
+# The bounded initial record (GR #1354): the first paint's
+# slice of the standing state, derived from the whole record
+# — never computed from the journal on its own, so the paint
+# and the record it previews cannot disagree about the
+# present. The Author's bar (2026-12-19, verbatim): "The
+# initial view should be like... 0.5 seconds. Tops." The
+# whole record costs a fold over the window and grows with
+# the journal; the bounded record is sized by the present —
+# the desks, the open set of workers with their standing
+# records whole, the items those workers hold (plus the
+# desk-level items still standing open, the counts' second
+# clause), the GPU channel whole, the triggers' latest
+# firing per trigger and repo (the only firing the page's
+# fold ever reads), and the small aggregates whole (the
+# counts, the figures, the default series, the window's
+# event count). What it leaves behind — finished workers,
+# closed items, the firings' history — arrives with the
+# whole record behind the paint, over the standing forms.
+# The SQL form (stateview.py's signal_bounded) derives the
+# same slice from the view's record; the parity fixture
+# holds the two derivations to the same output.
+# ------------------------------------------------------------------
+
+def bounded_record(record: dict) -> dict:
+    """The initial view's record: ``record`` bounded to the
+    present set, as derived above. The input is not mutated;
+    the carried subjects are the record's own objects."""
+    workers_all = record.get("workers") or {}
+    open_workers = {key: w for key, w in workers_all.items()
+                    if w.get("open")}
+    items_all = record.get("items") or {}
+    keep: set = set()
+    for w in open_workers.values():
+        keep.update(w.get("items") or [])
+    for key, item in items_all.items():
+        if item.get("worker") or not item.get("desk"):
+            continue
+        work = item.get("workLatest")
+        if work and type_class(work.get("type")) in (
+                "move", "wait", "blocked"):
+            keep.add(key)
+    items = {key: items_all[key] for key in items_all
+             if key in keep}
+    desks = {}
+    for name, d in (record.get("desks") or {}).items():
+        desks[name] = {**d, "workers": [
+            key for key in d.get("workers") or []
+            if key in open_workers]}
+    triggers = dict(record.get("triggers") or {})
+    latest: dict = {}
+    for f in triggers.get("fired") or []:
+        slot = (f.get("key") or "", f.get("repo") or "")
+        if slot not in latest or \
+                (f.get("at") or 0) >= (latest[slot].get("at") or 0):
+            latest[slot] = f
+    triggers["fired"] = sorted(
+        latest.values(), key=lambda f: f.get("at") or 0)
+    bounded = dict(record)
+    bounded["items"] = items
+    bounded["workers"] = open_workers
+    bounded["desks"] = desks
+    bounded["triggers"] = triggers
+    return bounded

@@ -1013,7 +1013,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 47769,
+    "bytes": 48428,
     "raises": [
       {
         "from": null,
@@ -1128,6 +1128,12 @@
         "to": 47769,
         "reason": "docs/signal.md states the grouping axis in its narrowed form",
         "issue": "#1230"
+      },
+      {
+        "from": 47769,
+        "to": 48428,
+        "reason": "GR #1354: the bounded initial view (stateview initial-cache family, the fold's derivation, the endpoint's initial form) and GR #1365's count kinds grow the signal package and its docs",
+        "issue": "#1354"
       }
     ]
   },
@@ -1685,7 +1691,7 @@
   },
  {
     "component": "guides",
-    "bytes": 747196,
+    "bytes": 747855,
     "raises": [
       {
         "from": null,
@@ -2106,6 +2112,12 @@
         "to": 747196,
         "reason": "The reserved-version guard's documented form in docs/core.md (issue #1327)",
         "issue": "#1327"
+      },
+      {
+        "from": 747196,
+        "to": 747855,
+        "reason": "GR #1354: the bounded initial view (stateview initial-cache family, the fold's derivation, the endpoint's initial form) and GR #1365's count kinds grow the signal package and its docs",
+        "issue": "#1354"
       }
     ]
   },

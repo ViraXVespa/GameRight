@@ -7223,7 +7223,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
-    "bytes": 17287,
+    "bytes": 18674,
     "raises": [
       {
         "from": null,
@@ -7242,6 +7242,12 @@
         "to": 17287,
         "reason": "GR #1346: the health form \u2014 the incremental chain frontier in the three journal stores, the endpoint's health route and serving pump in publish.py, the frontier specimens, and the two standing endpoint tests re-shaped to the health contract the issue settles",
         "issue": "#1346"
+      },
+      {
+        "from": 17287,
+        "to": 18674,
+        "reason": "GR #1354: the bounded initial view (stateview initial-cache family, the fold's derivation, the endpoint's initial form) and GR #1365's count kinds grow the signal package and its docs",
+        "issue": "#1354"
       }
     ]
   },
@@ -7259,7 +7265,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 45707,
+    "bytes": 48697,
     "raises": [
       {
         "from": null,
@@ -7326,6 +7332,12 @@
         "to": 45707,
         "reason": "GR #1346: the health form \u2014 the incremental chain frontier in the three journal stores, the endpoint's health route and serving pump in publish.py, the frontier specimens, and the two standing endpoint tests re-shaped to the health contract the issue settles",
         "issue": "#1346"
+      },
+      {
+        "from": 45707,
+        "to": 48697,
+        "reason": "GR #1354: the bounded initial view (stateview initial-cache family, the fold's derivation, the endpoint's initial form) and GR #1365's count kinds grow the signal package and its docs",
+        "issue": "#1354"
       }
     ]
   },
@@ -7499,19 +7511,25 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 41796,
+    "bytes": 46236,
     "raises": [
       {
         "from": null,
         "to": 41796,
         "reason": "the state fold and its route join the signal package",
         "issue": "#1260"
+      },
+      {
+        "from": 41796,
+        "to": 46236,
+        "reason": "GR #1354: the bounded initial view (stateview initial-cache family, the fold's derivation, the endpoint's initial form) and GR #1365's count kinds grow the signal package and its docs",
+        "issue": "#1354"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 76892,
+    "bytes": 84788,
     "raises": [
       {
         "from": null,
@@ -7524,6 +7542,12 @@
         "to": 76892,
         "reason": "GR #1300: the state view's scale cure stages the facts and walks in session tables and adds the live-scale parity specimen; the three signal files grow by the cure and its proof",
         "issue": "#1300"
+      },
+      {
+        "from": 76892,
+        "to": 84788,
+        "reason": "GR #1354: the bounded initial view (stateview initial-cache family, the fold's derivation, the endpoint's initial form) and GR #1365's count kinds grow the signal package and its docs",
+        "issue": "#1354"
       }
     ]
   },
@@ -7768,8 +7792,20 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/tests/test_statefold.py",
+    "bytes": 14057,
+    "raises": [
+      {
+        "from": null,
+        "to": 14057,
+        "reason": "GR #1354: the bounded initial view (stateview initial-cache family, the fold's derivation, the endpoint's initial form) and GR #1365's count kinds grow the signal package and its docs",
+        "issue": "#1354"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/tests/test_stateview.py",
-    "bytes": 25403,
+    "bytes": 30037,
     "raises": [
       {
         "from": null,
@@ -7788,6 +7824,12 @@
         "to": 25403,
         "reason": "GR #1300: the state view's scale cure stages the facts and walks in session tables and adds the live-scale parity specimen; the three signal files grow by the cure and its proof",
         "issue": "#1300"
+      },
+      {
+        "from": 25403,
+        "to": 30037,
+        "reason": "GR #1354: the bounded initial view (stateview initial-cache family, the fold's derivation, the endpoint's initial form) and GR #1365's count kinds grow the signal package and its docs",
+        "issue": "#1354"
       }
     ]
   },
@@ -8549,7 +8591,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1106082,
+    "bytes": 1133960,
     "raises": [
       {
         "from": null,
@@ -8760,6 +8802,12 @@
         "to": 1106082,
         "reason": "the shadow assigner's module joins the signal package (assigner.py) and the signal component grows by it",
         "issue": "#1187"
+      },
+      {
+        "from": 1106082,
+        "to": 1133960,
+        "reason": "GR #1354: the bounded initial view (stateview initial-cache family, the fold's derivation, the endpoint's initial form) and GR #1365's count kinds grow the signal package and its docs",
+        "issue": "#1354"
       }
     ]
   }
