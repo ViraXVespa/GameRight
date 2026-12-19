@@ -7046,8 +7046,20 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
+    "bytes": 14776,
+    "raises": [
+      {
+        "from": null,
+        "to": 14776,
+        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
+        "issue": "#1260"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 36698,
+    "bytes": 43327,
     "raises": [
       {
         "from": null,
@@ -7101,6 +7113,12 @@
         "from": 27134,
         "to": 36698,
         "reason": "the state fold and its route join the signal package",
+        "issue": "#1260"
+      },
+      {
+        "from": 36698,
+        "to": 43327,
+        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
         "issue": "#1260"
       }
     ]
@@ -7251,6 +7269,18 @@
         "from": null,
         "to": 41796,
         "reason": "the state fold and its route join the signal package",
+        "issue": "#1260"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
+    "bytes": 69551,
+    "raises": [
+      {
+        "from": null,
+        "to": 69551,
+        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
         "issue": "#1260"
       }
     ]
@@ -7426,6 +7456,18 @@
         "to": 12212,
         "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
         "issue": "#1056"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/tests/test_stateview.py",
+    "bytes": 14477,
+    "raises": [
+      {
+        "from": null,
+        "to": 14477,
+        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
+        "issue": "#1260"
       }
     ]
   },
@@ -8103,7 +8145,7 @@
   },
  {
     "component": "signal",
-    "bytes": 820778,
+    "bytes": 916248,
     "raises": [
       {
         "from": null,
@@ -8241,6 +8283,12 @@
         "from": 754923,
         "to": 820778,
         "reason": "the state fold and its route join the signal package",
+        "issue": "#1260"
+      },
+      {
+        "from": 820778,
+        "to": 916248,
+        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
         "issue": "#1260"
       }
     ]

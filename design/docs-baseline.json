@@ -941,7 +941,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 44944,
+    "bytes": 46340,
     "raises": [
       {
         "from": null,
@@ -1043,6 +1043,12 @@
         "from": 42292,
         "to": 44944,
         "reason": "docs/signal.md states the state form: the host fold, the /state forms, the patch life and the parity gate (GR #1260)",
+        "issue": "#1260"
+      },
+      {
+        "from": 44944,
+        "to": 46340,
+        "reason": "docs/signal.md states the SQL-view form of the state feed: the view at the journal, the parity fixture, canonical worker identity (GR #1260)",
         "issue": "#1260"
       }
     ]
@@ -1571,7 +1577,7 @@
   },
  {
     "component": "guides",
-    "bytes": 737651,
+    "bytes": 739047,
     "raises": [
       {
         "from": null,
@@ -1949,6 +1955,12 @@
         "from": 734999,
         "to": 737651,
         "reason": "docs/signal.md states the state form: the host fold, the /state forms, the patch life and the parity gate (GR #1260)",
+        "issue": "#1260"
+      },
+      {
+        "from": 737651,
+        "to": 739047,
+        "reason": "docs/signal.md states the SQL-view form of the state feed: the view at the journal, the parity fixture, canonical worker identity (GR #1260)",
         "issue": "#1260"
       }
     ]

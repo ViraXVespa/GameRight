@@ -343,6 +343,63 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
             while len(cursor_cache) > 8:
                 cursor_cache.pop(next(iter(cursor_cache)))
         return record
+
+    # The SQL-view path (GR #1260, the re-form): on the
+    # Postgres backend the journal itself computes the
+    # standing state — the signal_state view (stateview.py)
+    # returns it whole in one statement, the record and the
+    # head it stands at together — and the endpoint serves
+    # the view's rows, so the page stands complete from its
+    # first call. The fold above remains the serving path on
+    # the local backends (SQLite / JSONL, where no SQL view
+    # stands) and the parity fixture's judge on every
+    # backend.
+    view_backed = hasattr(journal, "state_record")
+
+    def view_head_record(served_at: float):
+        """The view's record under the state cache's own
+        rule (rebuilt when the head moves, or when the cache
+        has stood a minute — the window's edge moves with
+        the clock), with the head the record stands at."""
+        head = head_seq()
+        with state_lock:
+            if state_cache["record"] is not None and \
+                    state_cache["head"] == head and \
+                    served_at - state_cache["built"] < 60.0:
+                return head, state_cache["record"]
+        latest, record = journal.state_record(served_at)
+        with state_lock:
+            state_cache.update(head=latest, record=record,
+                               built=served_at)
+            cursor_cache[latest] = record
+        return latest, record
+
+    def view_cursor_record(seq: int, served_at: float) -> dict:
+        """A patch's other side on the view path: the
+        subjects standing at the cursor, from the journal's
+        own subjects function, kept in the same small cache."""
+        with state_lock:
+            record = cursor_cache.get(seq)
+        if record is not None:
+            return record
+        record = journal.state_subjects(
+            seq, served_at - FEED_WINDOW_SECONDS)
+        with state_lock:
+            cursor_cache[seq] = record
+            while len(cursor_cache) > 8:
+                cursor_cache.pop(next(iter(cursor_cache)))
+        return record
+
+    def note_read(identity: str, now: float) -> int:
+        """One public read's viewer note: the publisher's
+        count, and — on the view path — the sample noted in
+        the journal, where the view's Users series reads it."""
+        watching = note_viewers(identity, now)
+        if view_backed:
+            journal.note_viewer_sample(
+                now, watching,
+                now - FEED_WINDOW_SECONDS - 3600.0)
+        return watching
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -592,9 +649,13 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
         def _state(self, query: dict, served_at: float):
             """The state form's reads (GR #1260): the full
             record; the patch since a cursor, with its wait;
-            the long series; the point read. Every form is
-            computed from the same window read the feed serves,
-            folded by statefold — the page's own fold, host-side."""
+            the long series; the point read. On the Postgres
+            backend every form is the journal's own SQL view
+            and its functions (stateview.py) — one query
+            returning the standing state whole; on the local
+            backends the same forms are computed from the
+            window read the feed serves, folded by statefold
+            — the page's own fold, host-side."""
             def param(name):
                 values = query.get(name)
                 if not values:
@@ -604,7 +665,21 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 except ValueError:
                     return None
 
+            window_start = served_at - FEED_WINDOW_SECONDS
+            samples_floor = window_start - 3600.0
             if query.get("series", [None])[0] == "long":
+                if view_backed:
+                    series = journal.state_long_series(
+                        head_seq(), window_start, served_at,
+                        samples_floor)
+                    samples = journal.state_samples(samples_floor)
+                    return {
+                        "envelope": statefold.STATE_ENVELOPE,
+                        "served_at": served_at,
+                        "latest": head_seq(),
+                        "users_from": samples[0][0] if samples else None,
+                        "series": series,
+                    }
                 pairs = window_pairs(served_at)
                 ordered = statefold.order_events(pairs)
                 series = statefold.long_series(
@@ -624,6 +699,18 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 except ValueError:
                     at = None
                 if at is not None:
+                    if view_backed:
+                        counts = journal.state_counts_at(
+                            head_seq(), window_start, at,
+                            samples_floor)
+                        return {
+                            "envelope": statefold.STATE_ENVELOPE,
+                            "served_at": served_at,
+                            "latest": head_seq(),
+                            "at": at,
+                            "desks": counts["desks"],
+                            "workers": counts["workers"],
+                        }
                     pairs = window_pairs(served_at)
                     ordered = statefold.order_events(pairs)
                     counts = statefold.point_counts(ordered, at * 1000.0)
@@ -645,6 +732,53 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                         append_cond.wait_for(
                             lambda: append_count[0] != snapshot,
                             timeout=wait)
+                if view_backed:
+                    # The view's snapshot serves the whole
+                    # answer the same way: the record and the
+                    # head it stands at are one statement's
+                    # read, and the transients are read below
+                    # that head.
+                    head, record = view_head_record(served_at)
+                    first_seq = journal.state_window_first_seq(
+                        window_start)
+                    if from_seq > head or (
+                            first_seq is not None and
+                            from_seq < first_seq - 1):
+                        return {
+                            "envelope": statefold.STATE_ENVELOPE,
+                            "served_at": served_at,
+                            "latest": head,
+                            "reset": True,
+                            "from": from_seq,
+                            "to": head,
+                            "state": record,
+                        }
+                    old = view_cursor_record(from_seq, served_at)
+                    subjects, removals = statefold.diff_records(
+                        old, record)
+                    read = journal.read(from_seq=from_seq + 1)
+                    transients = [statefold.served_event(ev, seq)
+                                  for seq, ev in read.events
+                                  if ev.occurred_at >= window_start
+                                  and seq <= head]
+                    transients.sort(key=lambda e: (
+                        statefold.ts_ms(e.get("occurred_at")),
+                        e.get("seq") or 0))
+                    return {
+                        "envelope": statefold.STATE_ENVELOPE,
+                        "served_at": served_at,
+                        "latest": head,
+                        "patch": True,
+                        "from": from_seq,
+                        "to": head,
+                        "subjects": subjects,
+                        "removals": removals,
+                        "figures": record["figures"],
+                        "counts": record["counts"],
+                        "series": record["series"],
+                        "windowEvents": record["windowEvents"],
+                        "transients": transients,
+                    }
                 # One window read serves the whole answer — the
                 # record, the reset test and the transients all
                 # stand on the same read, so no transient can
@@ -692,6 +826,14 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     "windowEvents": record["windowEvents"],
                     "transients": transients,
                 }
+            if view_backed:
+                head, record = view_head_record(served_at)
+                return {
+                    "envelope": statefold.STATE_ENVELOPE,
+                    "served_at": served_at,
+                    "latest": head,
+                    "state": record,
+                }
             pairs = window_pairs(served_at)
             head = head_seq()
             record = head_record(pairs, head, served_at)
@@ -705,7 +847,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
         def do_GET(self) -> None:  # noqa: N802
             if self.path == "/state" or self.path.startswith("/state?"):
                 served_at = time.time()
-                watching = note_viewers(self._viewer_identity(), served_at)
+                watching = note_read(self._viewer_identity(), served_at)
                 query = urllib.parse.parse_qs(
                     urllib.parse.urlparse(self.path).query)
                 payload = self._state(query, served_at)
@@ -714,7 +856,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 return
             if self.path == "/feed" or self.path.startswith("/feed?"):
                 served_at = time.time()
-                watching = note_viewers(self._viewer_identity(), served_at)
+                watching = note_read(self._viewer_identity(), served_at)
                 query = urllib.parse.parse_qs(
                     urllib.parse.urlparse(self.path).query)
                 pairs, latest = self._feed_events(query, served_at)

@@ -655,7 +655,36 @@ as what it is. A parity fixture stands in the suites
 holding the host fold and the page's event fold to the
 same output on the same corpus, view by view, so a
 divergence between them fails loudly instead of
-drifting. The legacy whole-feed life remains as the
+drifting.
+
+On the Postgres backend — the deployment's — the state
+is computed **at the journal, as an SQL view** (the
+Author, 2026-12-18: "You should have an SQL view that
+gets everything it needs as the first call."). The
+`signal_state` view and its functions
+(`gameright.signal.stateview`, versioned with the package
+and applied when a Postgres journal opens) return the
+standing state whole in one statement — the record and
+the head it stands at together — and the endpoint serves
+the view's rows as its first call, so on refresh the
+page stands complete from that call and nothing arrives
+in phases behind it. The patch's other side is the same
+journal's subjects function at the reader's cursor; the
+expansion and the scrub are its series and point
+functions; the viewer samples stand in the journal's own
+table, noted by the endpoint on each read. The fold
+remains the parity fixture's judge and the serving form
+on the local backends (SQLite / JSONL), where no SQL
+view stands: a second fixture holds the view's record
+and the fold's record to the same output on the same
+corpus, field by field. Worker identity in the view is
+**canonical** (#1282): a seat's records join on the
+shortest prefix-related id standing in the window — the
+short form its desk's emissions carry and the full UUID
+the reader observes are one worker — so a finished
+landing on either form dissolves the seat.
+
+The legacy whole-feed life remains as the
 page's read of an endpoint that does not yet serve the
 state form, in Batch A's staged/delta form (#1223); the
 state life takes effect on the live page when the
