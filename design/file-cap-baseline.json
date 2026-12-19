@@ -6055,7 +6055,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/caseledger.py",
-    "bytes": 13225,
+    "bytes": 13908,
     "raises": [
       {
         "from": null,
@@ -6068,12 +6068,18 @@
         "to": 13225,
         "reason": "prove selection discipline (issue #747) on the tree merged with the component tier (issue #748): baselines re-derived over the merged tree",
         "issue": "#747"
+      },
+      {
+        "from": 13225,
+        "to": 13908,
+        "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
+        "issue": "#1227"
       }
     ]
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/caserunner.py",
-    "bytes": 16038,
+    "bytes": 16558,
     "raises": [
       {
         "from": null,
@@ -6092,6 +6098,12 @@
         "to": 16039,
         "reason": "issue #1008: verdict lines carry their door (doorjoin, the CHECK_SYSTEMS table, the umbrella and runner stamps) and its tests",
         "issue": "#1008"
+      },
+      {
+        "from": 16038,
+        "to": 16558,
+        "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
+        "issue": "#1227"
       }
     ]
   },
@@ -6143,7 +6155,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 26527,
+    "bytes": 27024,
     "raises": [
       {
         "from": 10352,
@@ -6240,12 +6252,18 @@
         "to": 26548,
         "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
         "issue": "#843"
+      },
+      {
+        "from": 26527,
+        "to": 27024,
+        "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
+        "issue": "#1227"
       }
     ]
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
-    "bytes": 29778,
+    "bytes": 31143,
     "raises": [
       {
         "from": 12726,
@@ -6306,6 +6324,12 @@
         "to": 29787,
         "reason": "issue #1008: verdict lines carry their door (doorjoin, the CHECK_SYSTEMS table, the umbrella and runner stamps) and its tests",
         "issue": "#1008"
+      },
+      {
+        "from": 29778,
+        "to": 31143,
+        "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
+        "issue": "#1227"
       }
     ]
   },
@@ -6418,6 +6442,18 @@
     ]
   },
  {
+    "path": "packages/gameright-prove/src/gameright/prove/jobrun.py",
+    "bytes": 16896,
+    "raises": [
+      {
+        "from": null,
+        "to": 16896,
+        "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
+        "issue": "#1227"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-prove/src/gameright/prove/loadgraph.py",
     "bytes": 54837
   },
@@ -6435,7 +6471,7 @@
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 24467,
+    "bytes": 25232,
     "raises": [
       {
         "from": 13871,
@@ -6538,12 +6574,18 @@
         "to": 24485,
         "reason": "issue #1008: verdict lines carry their door (doorjoin, the CHECK_SYSTEMS table, the umbrella and runner stamps) and its tests",
         "issue": "#1008"
+      },
+      {
+        "from": 24467,
+        "to": 25232,
+        "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
+        "issue": "#1227"
       }
     ]
   },
  {
     "path": "packages/gameright-prove/src/gameright/prove/ruleset.py",
-    "bytes": 24652,
+    "bytes": 26074,
     "raises": [
       {
         "from": 13965,
@@ -6586,6 +6628,12 @@
         "to": 24659,
         "reason": "issue #1008: verdict lines carry their door (doorjoin, the CHECK_SYSTEMS table, the umbrella and runner stamps) and its tests",
         "issue": "#1008"
+      },
+      {
+        "from": 24652,
+        "to": 26074,
+        "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
+        "issue": "#1227"
       }
     ]
   },
@@ -6876,6 +6924,18 @@
         "to": 130002,
         "reason": "the #946 witness loop's W2b forms: the docs-size plants take the stated byte form, the case-variant witness stated by its filesystem precondition",
         "issue": "#946"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-prove/tests/test_prove_address.py",
+    "bytes": 13724,
+    "raises": [
+      {
+        "from": null,
+        "to": 13724,
+        "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
+        "issue": "#1227"
       }
     ]
   },
@@ -8027,7 +8087,7 @@
   },
  {
     "component": "prove",
-    "bytes": 1201581,
+    "bytes": 1240910,
     "raises": [
       {
         "from": null,
@@ -8112,6 +8172,12 @@
         "to": 1201581,
         "reason": "the change judgement scoped to the change's own moves: the merge-base anchor, the scoped claim judge and the waypoint chain coverage in baselines.py, with their specimens",
         "issue": "#1243"
+      },
+      {
+        "from": 1201581,
+        "to": 1240910,
+        "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
+        "issue": "#1227"
       }
     ]
   },
