@@ -280,12 +280,66 @@ face with the question routed to the Author: the width
 steps up as the families grow, rows balanced descending
 as in the 7–9 family. A door band's label stands at its
 first group's head, centered on the column's axis. The
-GPU branch is not a worker group — its tenant and staged
-jobs are the queue's own chain of circles, not worker
-triangles — and keeps its form. The stacking stands
+GPU lane's standing work is not a worker group — its
+tenant and staged jobs are points, not worker triangles
+— but it is arranged by this same law (GR #1344, the
+lane's congruence): the tenant first, then the staged
+work in queue order, in the law's rows for their count,
+centered on the lane's axis, stepping across by the
+lane points' own label measure and down by the shared
+pitch, the lane's head dropping to its first point by
+the desks' drop. The stacking stands
 inside the fit's law as the banding does: the tree
 scales whole, in both states of the tiles' subpanel,
 and an arrangement is a place, standing at every scale.
+
+The **level of detail** is a function of the view whole
+(GR #1344, stage 4 of #1336): the fit's scale and the
+reader's zoom together — the effective scale — read
+against the one threshold table (the prose-like extras
+at 0.62, the tag length and the per-phase motion at
+0.45, the glanceable core at every scale). Zooming into
+a deep-fitted tree restores the dress the fit had
+thinned; zooming out sheds it; and no zoom ever moves
+a place — within a standing layer set only the dress
+changes. What changes the set re-deals: a depth change
+and a layer switch are new sets, and the dealing
+re-forms around what stands, every connection
+re-resolved from the live record with it. The settings
+surface carries the layer switches beside the depth
+bar: **Triggers** and **Lanes**, in the surface's
+switch form, both standing on. Triggers off, no trigger
+point stands in any home — desk, lane, or root — while
+the homes stand; lanes off, the GPU block does not
+stand and the dealing re-forms without it. The boards
+take no switch: a board stands as its desk, and the
+depth ladder's middle rung is the boards' own layer.
+
+The lane's head stands **congruent** with the rest of
+the graph (the Author's direction, GR #1344): the
+place-head form — a square in the lane's own colour,
+desk-sized, its name centred beneath it — dealt by the
+same rules, organized the same way, toggling as a lane,
+at home at every depth: its head at the desks' depth,
+its work at the workers'. Two forms complete the
+scene's grammar in this stage (GR #1408): a **job
+holder** — a worker identity whose standing comes only
+from machinery, a queue job still running — draws as a
+**diamond** in its desk's colour, so a triangle is a
+seat and a diamond is machinery, separable at a glance,
+and the drawing's triangle count is the header's
+worker count by construction; the legend names the
+form and a holder's card names it a job holder. The
+**Orchestrator** draws as the **circle** its table has
+always denominated, dark with its light edge, so root,
+convening, and desk stand as three distinct forms. And
+the state answers' **view scope** (GR #1323) is honored
+in the drawing: a desk the scope does not name does not
+stand — in the scene, in the counts, in the tiles —
+while the record is served whole, the fold untouched,
+and the frame (the Orchestrator, the lane, the chains
+off the root) stands as it stands, the frame being the
+house's, not a desk's.
 
 The board's **current-work view** (#1081, the Author's
 direction: "There's no way to view what's currently being

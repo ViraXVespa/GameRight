@@ -1055,7 +1055,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 60648,
+    "bytes": 63395,
     "raises": [
       {
         "from": null,
@@ -1242,6 +1242,12 @@
         "to": 60648,
         "reason": "docs",
         "issue": "#1343"
+      },
+      {
+        "from": 60648,
+        "to": 63395,
+        "reason": "Stage 4 of the graph's scale (issue #1344): docs/signal.md's stacking passage is corrected for the lane's congruence — the GPU lane's standing work arranged by the stacking law — and the level-of-detail denomination stands in its standing form: the effective scale, the layer switches with the boards slotted into depth, the lane's place-head form, the job holder's diamond and the Orchestrator's circle (issue #1408), and the view scope honored in the drawing (issue #1323)",
+        "issue": "#1344"
       }
     ]
   },
@@ -1823,7 +1829,7 @@
  },
  {
     "component": "guides",
-    "bytes": 783666,
+    "bytes": 786413,
     "raises": [
       {
         "from": null,
@@ -2328,6 +2334,12 @@
         "to": 783666,
         "reason": "docs",
         "issue": "#1343"
+      },
+      {
+        "from": 783666,
+        "to": 786413,
+        "reason": "docs-size",
+        "issue": "#1344"
       }
     ]
   },

@@ -141,10 +141,14 @@ body {
 .legend > span { display: flex; align-items: center; }
 .legend .sw { display: inline-block; width: 12px; height: 12px;
   border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
-.legend .sw.root { background: #0b0b0d; border: 1px solid var(--ink); }
+.legend .sw.root { background: #0b0b0d; border: 1px solid var(--ink);
+  border-radius: 50%; }
 .legend .sw.desk { background: hsl(152, 52%, 40%); }
 .legend .sw.wrkr { width: 13px; height: 12px; border-radius: 0;
   background: hsl(152, 52%, 58%); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.legend .sw.hldr { width: 11px; height: 11px; border-radius: 0;
+  background: hsl(152, 52%, 58%); transform: rotate(45deg);
+  margin: 0 9px 0 4px; }
 .legend .dash { display: inline-block; width: 18px; border-top: 2px dashed #e88bb0;
   margin-right: 5px; vertical-align: middle; }
 .depthbar { display: flex; gap: 6px; flex: 1 1 auto; min-width: 0; }
@@ -458,6 +462,7 @@ button.widget { cursor: pointer; }
 .fig { flex: 0 0 auto; width: 15px; height: 15px; background: hsl(var(--dh), var(--ds), var(--dl)); }
 .fig.square { border-radius: 3px; }
 .fig.circle { border-radius: 50%; }
+.fig.diamond { transform: rotate(45deg) scale(.82); border-radius: 2px; }
 .fig.tri {
   width: 16px; height: 14px; background: hsl(var(--dh), var(--ds), var(--wl, var(--dl)));
   clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 0;
@@ -490,6 +495,7 @@ a { color: #7aa5e8; }
 <span><span class="sw root"></span>Orchestrator</span>
 <span><span class="sw desk"></span>Desk</span>
 <span><span class="sw wrkr"></span>Worker</span>
+<span><span class="sw hldr"></span>Job holder</span>
 </div>
 </div>
 <button type="button" id="statusbtn" class="statusbtn"
@@ -527,6 +533,10 @@ agent(s) to begin!</p>
 <button type="button" data-depth="2">+ Desks</button>
 <button type="button" data-depth="3" class="on">+ Workers</button>
 </div></div>
+<label class="setrow"><span>Triggers</span>
+<input type="checkbox" id="trigswitch" role="switch" checked></label>
+<label class="setrow"><span>Lanes</span>
+<input type="checkbox" id="laneswitch" role="switch" checked></label>
 <div class="setrow navset"><span>Graph view</span>
 <button type="button" id="resetview" class="navreset">Reset view</button></div>
 </div>
@@ -865,6 +875,20 @@ function liveChip(key) {
 // pulses along the connector it crossed.
 let lastFeed = null;
 let depthLevel = 3;
+// The layer switches (GR #1344): which of the scene's
+// switchable classes stand — the trigger points and the
+// lanes — in the page's standing form both on. A switch
+// changes the standing set, so the dealing re-forms
+// around what remains; the boards take no switch (they
+// stand as their desks, on the depth ladder's own rung).
+let layerOn = { triggers: true, lanes: true };
+// The state answers' view scope (GR #1323, honored by
+// GR #1344): the deployment's desk names this viewing
+// narrows its drawing to, or null for the whole house.
+// Read from every state answer; the record itself is
+// served whole either way — the scope hides, it never
+// gates presence.
+let viewScope = null;
 // Animations stand OFF in the page's standing form: the
 // animations-off state is the working state (the re-derived
 // §6.7, #1207) — every element of the page stands and is
@@ -2874,6 +2898,23 @@ function render(feed) {
     }
   }
   const folded = feed.state ? stateToFold(feed.state) : fold(events);
+  // The view scope honored (GR #1323, by GR #1344): a
+  // desk the scope does not name does not stand in this
+  // drawing — not in the scene, not in the counts below,
+  // not in the work-in-hand tiles, and its homed points
+  // and convenings go with it. The fold itself is
+  // untouched and the record is served whole; the scope
+  // narrows the drawing alone. The frame is not
+  // desk-scoped: the Orchestrator always stands, and the
+  // house's shared machinery — the lane, the chains off
+  // the root — stands as it stands.
+  if (viewScope) {
+    const scoped = new Map();
+    for (const [name, d] of folded.desks) {
+      if (viewScope.indexOf(name) >= 0) scoped.set(name, d);
+    }
+    folded.desks = scoped;
+  }
   const { items, desks } = folded;
   lastItems = items;
   currentEvidence = feed.state
@@ -3283,8 +3324,10 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       // the points stand in the desk's place beside its
       // workers, at the workers' depth, as the queue
       // poller stands in the lane's (the homes and their
-      // reasons are stated at TRIG_CHAINS).
-      if (depthLevel >= 3) {
+      // reasons are stated at TRIG_CHAINS). The triggers
+      // layer switch governs them as a class (GR #1344):
+      // switched off, no point stands in any home.
+      if (depthLevel >= 3 && layerOn.triggers) {
         for (const p of deskTriggerPoints(d.name,
             events || [], now || Date.now())) {
           // The point's home, for its drawn link: the
@@ -3315,7 +3358,10 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
   // tenant stands first under it (or its rest, or the
   // idle-with-work-waiting defect), and the feeder's staged
   // work stands behind the tenant in the order it queued.
-  if (depthLevel >= 2) {
+  // The lanes layer switch governs the block as a class
+  // (GR #1344): switched off, the lane does not stand and
+  // the dealing re-forms without it.
+  if (depthLevel >= 2 && layerOn.lanes) {
     const gst = { h: 262, s: 45, l: 62 };
     const gn = { id: "gpu", kind: "gpu", label: "GPU pipeline",
       style: gst, gpu: folded.gpu, desk: null, children: [] };
@@ -3343,9 +3389,15 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       // queue it reads is the lane's feeder, so its point
       // stands where its function lives — a trigger point
       // in the lane's chain, in the triggers' own form.
-      for (const p of laneTriggerPoints(events || [], now)) {
-        byId.set(p.id, p);
-        gn.children.push(p);
+      // It is a trigger point homed in the lane, so the
+      // triggers switch governs it (GR #1344): triggers
+      // off leaves the lane standing without its point;
+      // lanes off takes the point with its home.
+      if (layerOn.triggers) {
+        for (const p of laneTriggerPoints(events || [], now)) {
+          byId.set(p.id, p);
+          gn.children.push(p);
+        }
       }
     }
     root.children.push(gn);
@@ -3364,8 +3416,11 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
   // points are the scene's own nodes: the layout chains
   // them down their chains and the fit takes them as it
   // takes every point, so the graph grows down its area
-  // instead of standing short over dark room.
-  if (depthLevel >= 3) {
+  // instead of standing short over dark room. The
+  // triggers layer switch governs the chains and the
+  // root's own point with the rest of the class (GR
+  // #1344).
+  if (depthLevel >= 3 && layerOn.triggers) {
     const at = now || Date.now();
     const register = n => {
       byId.set(n.id, n);
@@ -3442,11 +3497,15 @@ const SLOT_W = 104, TOP_PAD = 30,
 // The vertical pitches of the columns form, by the pair they
 // join: the root's drop to its row, a desk's drop to its
 // first worker (the desk's square, its name beneath it, and
-// its face lines stand in it), a worker's pitch down its
-// column, and the GPU branch's own drops (the tenant's and
-// the staged jobs' wrapped labels stand in theirs).
+// its face lines stand in it), and a worker's pitch down its
+// column. The GPU lane shares them (GR #1344): its head
+// drops to its first point by the desks' drop, and its
+// points pitch by the shared pitch within their stacking's
+// rows — the lane's private pitch set (GPU_DROP,
+// GPU_TENANT_DROP, GPU_ROW_PITCH) is retired, its wrapped
+// labels standing in the points' own extents as the
+// triggers' do.
 const ROOT_DROP = 92, DESK_DROP = 100, ROW_PITCH = 46,
-  GPU_DROP = 88, GPU_TENANT_DROP = 66, GPU_ROW_PITCH = 62,
   COL_PAD = 10;
 // The grouped dealing's measures (GR #1350): the air a
 // block's dealing leaves between two blocks standing side
@@ -3489,6 +3548,13 @@ const DOOR_LABEL_DROP = 18;
 // descending as in the 7–9 family. A group steps across
 // by the page's slot measure and down by its worker pitch.
 const STACK_STEP = SLOT_W;
+// The lane's stacking step (GR #1344): a lane point's
+// centred name runs wider than a worker's halo — its
+// extent is the triggers' measure (62 a side) — so the
+// lane's rows step by the labels' own measure, two
+// extents and their air. The law's form is the desks'
+// own; only the step is the points'.
+const LANE_STEP = 128;
 function stackRowsFor(count) {
   if (count <= 1) return [1];
   if (count === 2) return [1, 1];
@@ -3640,6 +3706,40 @@ function layoutTree(root) {
     if (!presentIds.has(k)) slotMemory.delete(k);
   }
   (function slotify(n) {
+    if (n.kind === "gpu") {
+      // The lane's standing work (GR #1344): the tenant,
+      // then the staged work in queue order — the lane's
+      // sequence, arranged by the stacking law as a
+      // desk's workers are arranged in theirs, in the one
+      // band, dealt fresh from the standing order at
+      // every render (no slots: the lane's points hold no
+      // places across folds, as a convening's do not).
+      // The queue poller is no part of the sequence: it
+      // chains behind the work as a desk's homed points
+      // chain behind its workers.
+      const points = n.children.filter(
+        c => c.kind.indexOf("gpu-") === 0);
+      if (points.length) {
+        const rows = stackRowsFor(points.length);
+        let k = 0;
+        rows.forEach((width, r) => {
+          for (let c = 0; c < width; c++, k++) {
+            points[k].stackCell = "seq:gpu";
+            points[k].stackRow = r;
+            points[k].stackDx =
+              (c - (width - 1) / 2) * LANE_STEP;
+          }
+        });
+        let placed = false;
+        const next = [];
+        for (const c of n.children) {
+          if (c.kind.indexOf("gpu-") === 0) {
+            if (!placed) { next.push(...points); placed = true; }
+          } else next.push(c);
+        }
+        n.children = next;
+      }
+    }
     const workers = n.children.filter(c => c.kind === "worker");
     if (workers.length) {
       // A convening's sequence (GR #1350): the
@@ -3974,11 +4074,14 @@ function chainDrop(p, c) {
   else if (p.kind === "desk" || p.kind === "formation") {
     drop = DESK_DROP;
   }
-  else if (p.kind === "gpu") drop = GPU_DROP;
-  else if (p.kind === "gpu-tenant" || p.kind === "gpu-held" ||
-      p.kind === "gpu-rest") drop = GPU_TENANT_DROP;
+  // The lane's head drops to its first point by the
+  // desks' drop (GR #1344): its square and its name
+  // beneath it stand in the room, as a desk's do. Its
+  // points pitch by the shared pitch — within their
+  // stacking's rows the cell rule below deals the drop,
+  // as it deals a desk's workers'.
+  else if (p.kind === "gpu") drop = DESK_DROP;
   else if (c.kind === "trigger") drop = TRIG_ROW_PITCH;
-  else if (p.kind === "gpu-staged") drop = GPU_ROW_PITCH;
   else drop = ROW_PITCH;
   if (p.stackCell !== undefined && c.stackCell !== undefined) {
     // Both ends stand in one worker sequence's stacking
@@ -4017,7 +4120,8 @@ function doorLabelHalf(n) {
   return half;
 }
 function leftExt(n) {
-  if (n.kind === "desk" || n.kind === "formation") {
+  if (n.kind === "desk" || n.kind === "formation" ||
+      n.kind === "gpu") {
     return deskHalf(n);
   }
   // A trigger point's label, measured on the rendered
@@ -4040,9 +4144,10 @@ function rightExt(n) {
   if (n.kind === "desk" || n.kind === "formation") {
     return deskHalf(n);
   }
-  if (n.kind === "root" || n.kind === "gpu") {
+  if (n.kind === "root") {
     return 23 + (n.label ? n.label.length * 7.4 : 0);
   }
+  if (n.kind === "gpu") return deskHalf(n);
   if (n.kind === "worker") {
     return 19 + Math.min((n.tagText || "").length, 22) * 5.8;
   }
@@ -4067,7 +4172,10 @@ function deskHalf(n) {
   return half;
 }
 function bottomExt(n) {
-  if (n.kind === "desk" || n.kind === "formation") {
+  if (n.kind === "desk" || n.kind === "formation" ||
+      n.kind === "gpu") {
+    // The lane's head (GR #1344) carries no face lines:
+    // its extent is the bare head's — square and name.
     const open = n.kind === "formation"
       ? (n.faceTexts || []) : (n.openItems || []);
     if (!open.length) return 36;
@@ -4172,21 +4280,29 @@ function fillVertical(root, laid, area) {
   })(root);
   return bottom + 8;
 }
-// What thins as the fit deepens, in order (the floor's
-// stated order): first the prose-like extras — a desk's face
-// lines and the GPU labels' second line, the longest text on
-// the tree, at 0.62 — and with them the door bands' labels
-// (#1162), text of the same kind standing over the columns;
-// the banding itself is a place, not text, and never thins.
-// Then the fallback name tags' length at 0.45, and with them
-// the working motion's per-phase character (#1079): past
-// 0.45 every working halo breathes the one standing motion,
-// the phase's own rate and depth being prose-like detail of
-// the same kind. A desk's and the root's names, the workers'
-// number tags, and the PR/CI discs stand at every scale:
-// they are the tree's identity and state, the glanceable
-// core, and are never the trade. All of it stands whole in
-// the flyout at any scale.
+// What thins as the view's scale shrinks, in order (the
+// floor's stated order): first the prose-like extras — a
+// desk's face lines and the GPU labels' second line, the
+// longest text on the tree, at 0.62 — and with them the
+// door bands' labels (#1162), text of the same kind
+// standing over the columns; the banding itself is a
+// place, not text, and never thins. Then the fallback
+// name tags' length at 0.45, and with them the working
+// motion's per-phase character (#1079): past 0.45 every
+// working halo breathes the one standing motion, the
+// phase's own rate and depth being prose-like detail of
+// the same kind. A desk's and the root's names, the
+// workers' number tags, and the PR/CI discs stand at
+// every scale: they are the tree's identity and state,
+// the glanceable core, and are never the trade. All of it
+// stands whole in the flyout at any scale. The scale the
+// table reads is the view whole (GR #1344): the fit's
+// scale and the reader's zoom together — the effective
+// scale — so a zoom into a deep-fitted tree restores the
+// dress the fit had thinned, and a zoom out sheds it,
+// and no zoom ever moves a place: the layout never reads
+// the scale, so within a standing layer set only the
+// dress changes.
 function detailFor(s) {
   return {
     deskItems: s >= 0.62,
@@ -4195,6 +4311,21 @@ function detailFor(s) {
     tagChars: s >= 0.45 ? 22 : 10,
     phaseMotion: s >= 0.45
   };
+}
+// The tier's signature: the zoom's crossing test. A zoom
+// or a reset re-renders only when the tier it lands in
+// differs from the tier standing — within a tier the
+// transform alone changes, so a zoom never re-deals the
+// scene under the reader's hand.
+let detailSig = "";
+function detailSignature(d) {
+  return [d.deskItems, d.gpuSecondLine, d.doorLabels,
+    d.tagChars, d.phaseMotion].join("|");
+}
+function refreshDetailTier() {
+  const sig = detailSignature(
+    detailFor(treeFit.s * viewNav.k));
+  if (sig !== detailSig && lastFeed) render(lastFeed);
 }
 function edgeId(id) {
   return "edge-" + id.replace(/[^a-zA-Z0-9]+/g, "-");
@@ -4313,6 +4444,12 @@ function nodeGroup(n) {
   if (n.kind === "worker" && n.door) {
     g.setAttribute("data-door", n.door);
   }
+  if (n.kind === "worker" && n.w.jobHolder) {
+    // The holder's machinery standing, readable off the
+    // node itself (GR #1408): its diamond form, and this
+    // mark for anything reading the scene.
+    g.setAttribute("data-holder", "1");
+  }
   if (staleW) {
     // The aged standing (GR #1365): the node stands in the
     // graph dimmed under a dashed halo — present, visibly
@@ -4327,8 +4464,14 @@ function nodeGroup(n) {
     cx: n.x, cy: n.y, r: 21 }));
   let shape;
   if (n.kind === "root") {
-    shape = svgEl("rect", { "class": "shape",
-      x: n.x - 16, y: n.y - 16, width: 32, height: 32, rx: 5,
+    // The Orchestrator's own form (GR #1344): the circle
+    // its table has always denominated — dark with its
+    // light edge, at the root's standing size — so the
+    // root, a convening (the dark square), and a desk
+    // (its colour's square) stand as three forms,
+    // separable at a glance.
+    shape = svgEl("circle", { "class": "shape",
+      cx: n.x, cy: n.y, r: 17,
       fill: "#0b0b0d", stroke: "#ece9e0", "stroke-width": 1.5 });
   } else if (n.kind === "desk") {
     const s = n.desk.style;
@@ -4346,9 +4489,14 @@ function nodeGroup(n) {
       x: n.x - 14, y: n.y - 14, width: 28, height: 28, rx: 4,
       fill: "#0b0b0d", stroke: "#ece9e0", "stroke-width": 1.5 });
   } else if (n.kind === "gpu") {
-    shape = svgEl("polygon", { "class": "shape",
-      points: n.x + "," + (n.y - 16) + " " + (n.x + 16) + "," + n.y +
-        " " + n.x + "," + (n.y + 16) + " " + (n.x - 16) + "," + n.y,
+    // The lane's head takes the place-head form (GR
+    // #1344): a square in its own colour, desk-sized —
+    // the form every other place's head carries, its
+    // colour and its name beneath it carrying which
+    // place it is. The diamond it used to wear passes to
+    // the job holders (below).
+    shape = svgEl("rect", { "class": "shape",
+      x: n.x - 14, y: n.y - 14, width: 28, height: 28, rx: 4,
       fill: "hsl(262, 45%, 62%)" });
   } else if (n.kind === "trigger") {
     // A trigger point: a circle whose form carries its
@@ -4394,6 +4542,23 @@ function nodeGroup(n) {
       cx: n.x, cy: n.y, r: 11, fill: "none",
       stroke: n.kind === "gpu-held" ? "#e0a52e" : "#7a8191",
       "stroke-width": 2 });
+  } else if (n.kind === "worker" && n.w.jobHolder) {
+    // A job holder's form (GR #1408, composed by GR
+    // #1344): the diamond — machinery standing in its
+    // desk's place, in its desk's colour, at a worker's
+    // size. A triangle is a seat and a diamond is not:
+    // the glance separates them, and the drawing's
+    // triangle count is the header's worker count by
+    // construction. Its halo, tag, and PR/CI disc stand
+    // as a worker's do (below) — its state is as
+    // glanceable as any seat's.
+    const s = n.desk.style;
+    shape = svgEl("polygon", { "class": "shape",
+      points: n.x + "," + (n.y - 13) + " " + (n.x + 12) + "," +
+        n.y + " " + n.x + "," + (n.y + 13) + " " +
+        (n.x - 12) + "," + n.y,
+      fill: "hsl(" + s.h + ", " + s.s + "%, " + n.w.shade + "%)",
+      opacity: n.w.open ? "1" : ".55" });
   } else {
     const s = n.desk.style;
     shape = svgEl("polygon", { "class": "shape",
@@ -4506,12 +4671,16 @@ function nodeGroup(n) {
       rt.textContent = n.trig.row.route;
       g.appendChild(rt);
     }
-  } else if (n.kind === "desk" || n.kind === "formation") {
+  } else if (n.kind === "desk" || n.kind === "formation" ||
+      n.kind === "gpu") {
     // A desk's name stands centred under its square — the
     // columns form gives a desk one slot of width, and a
     // side label would run into the next column. A
     // convening's name — its proceeding's short form —
-    // stands in the same place (GR #1350).
+    // stands in the same place (GR #1350). The lane's
+    // head stands in the same form (GR #1344): its name
+    // centred beneath its square, and no face lines — the
+    // lane's work stands as its points, below.
     const t = svgEl("text", { "class": "tlabel deskname",
       x: n.x, y: n.y + 30 });
     t.textContent = n.label;
@@ -4618,7 +4787,14 @@ function renderTree(folded, deskItems, events, now) {
   treeBoxW = width;
   treeBoxH = height;
   treeFit = computeFit(width, height, area.w, area.h);
-  fitDetail = detailFor(treeFit.s);
+  // The level of detail reads the view whole (GR #1344):
+  // the fit's scale and the reader's zoom together —
+  // the effective scale. A zoom into a deep-fitted tree
+  // restores the dress the fit had thinned, exactly as
+  // a shallower fit would have dealt it, and no place
+  // moves: the layout never reads the scale.
+  fitDetail = detailFor(treeFit.s * viewNav.k);
+  detailSig = detailSignature(fitDetail);
   const wrap = document.getElementById("treefit");
   wrap.style.width = width + "px";
   wrap.style.height = height + "px";
@@ -4702,6 +4878,11 @@ function applyView() {
 function resetView() {
   viewNav = { k: 1, x: 0, y: 0 };
   applyView();
+  // The reset returns the view to the fit's own scale:
+  // if the zoom had carried the scene into a richer
+  // tier, the dress returns to the fit's tier with it
+  // (GR #1344) — places untouched either way.
+  refreshDetailTier();
 }
 function zoomViewAt(mx, my, f) {
   const nk = Math.max(0.3, Math.min(3, viewNav.k * f));
@@ -4710,6 +4891,11 @@ function zoomViewAt(mx, my, f) {
   viewNav.y = my - (my - viewNav.y) * s;
   viewNav.k = nk;
   applyView();
+  // A zoom that crosses a detail tier re-renders the
+  // scene in the new tier's dress (GR #1344); within a
+  // tier the transform alone changes and nothing is
+  // re-dealt under the reader's hand.
+  refreshDetailTier();
 }
 (function wireTreeNav() {
   const box = document.getElementById("tree");
@@ -5055,10 +5241,19 @@ function showPanel(n, now) {
   panel.style.setProperty("--ds", style.s + "%");
   panel.style.setProperty("--dl", style.l + "%");
   const head = el("div", "npanel-head");
+  // The card's figure carries the node's own form (GR
+  // #1344): the Orchestrator's circle, a seat's triangle,
+  // a job holder's diamond, a place head's square — the
+  // lane's head with the desks' — and the points'
+  // circles.
   const fig = el("span",
-    "fig " + (n.kind === "worker" ? "tri"
-      : n.kind.indexOf("gpu") === 0 ||
-        n.kind.indexOf("trigger") === 0 ? "circle" : "square"));
+    "fig " + (n.kind === "root" ? "circle"
+      : n.kind === "worker"
+        ? (n.w.jobHolder ? "diamond" : "tri")
+        : n.kind === "gpu" ? "square"
+          : n.kind.indexOf("gpu") === 0 ||
+            n.kind.indexOf("trigger") === 0
+            ? "circle" : "square"));
   if (n.kind === "worker") {
     fig.style.setProperty("--wl", n.w.shade + "%");
   }
@@ -5294,6 +5489,15 @@ function workerPanelBody(n, now) {
         (ownMove ? " · last movement " + ago(ownMove, now) : "")
       : " · finished" + (ownMove
         ? " — last movement " + ago(ownMove, now) : ""))));
+  // A job holder is named as what it is (GR #1408): the
+  // machinery standing in its desk's place — the queue's
+  // standing work, not a desk seat — and its diamond in
+  // the scene says the same at a glance.
+  if (w.jobHolder) {
+    box.appendChild(el("p", "counts",
+      "A job holder: machinery standing in " + w.desk +
+      "'s place — the queue's work, not a desk seat."));
+  }
   // The worker's GUIP phase (#1079), named with the kind of
   // read it is: the worker's own statement, or the page's
   // coarse read of its standing work — the two are never
@@ -5596,6 +5800,26 @@ document.querySelectorAll(".depthbar button").forEach(btn => {
     setDepth(parseInt(btn.dataset.depth, 10), false));
 });
 
+// The layer switches (GR #1344) stand in the settings
+// surface beside the depth bar, in the surface's switch
+// form: the triggers switch governs every trigger point
+// as a class — in its desk home, in the lane, off the
+// root — and the lanes switch governs the GPU lane's
+// block. A switch changes the standing set, so the
+// scene re-renders from the last feed and the dealing
+// re-forms around what remains; the header's counts are
+// untouched (a hidden class is hidden, not finished).
+const trigSwitch = document.getElementById("trigswitch");
+trigSwitch.addEventListener("change", () => {
+  layerOn.triggers = trigSwitch.checked;
+  if (lastFeed) render(lastFeed);
+});
+const laneSwitch = document.getElementById("laneswitch");
+laneSwitch.addEventListener("change", () => {
+  layerOn.lanes = laneSwitch.checked;
+  if (lastFeed) render(lastFeed);
+});
+
 // The settings surface (§6.5's form rule, #1207, as
 // corrected by the witness findings, #1219): settings
 // live in a settings surface, opened by the gear button
@@ -5840,6 +6064,12 @@ function stateFeedObject(transients) {
 function applyStateAnswer(data) {
   feedServedAt = data.served_at;
   if (typeof data.viewers === "number") feedViewers = data.viewers;
+  // Every state answer carries the view scope (GR #1323):
+  // the deployment's desk names, or null for the whole
+  // house. The page reads it from each answer as it
+  // arrives — a scope that changes narrows or widens the
+  // next drawing with it.
+  if ("view_scope" in data) viewScope = data.view_scope || null;
   stateRecord = data.state;
   stateCursor = data.latest;
   render(stateFeedObject([]));
@@ -5847,6 +6077,7 @@ function applyStateAnswer(data) {
 function applyPatchAnswer(data) {
   feedServedAt = data.served_at;
   if (typeof data.viewers === "number") feedViewers = data.viewers;
+  if ("view_scope" in data) viewScope = data.view_scope || null;
   if (data.reset || !stateRecord) {
     applyStateAnswer(data);
     return;
