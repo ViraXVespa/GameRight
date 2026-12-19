@@ -5715,6 +5715,7 @@ function renderTree(folded, deskItems, events, now) {
   prevNodeIds = nodeIds;
   for (const k of settlingKeys) settleShown.add(k);
   prevOpenKeys = openKeys;
+  applyFlowMarks(svg);
   showTravelers(events, byId, folded);
   showFlow(events, byId, folded);
   if (selectedId) {
@@ -6088,7 +6089,16 @@ function showTravelers(events, byId, folded) {
 // the two points' places on the compositor's properties
 // (transform and opacity only), over FLOW_TRAVEL_MS,
 // and the receiving point takes the flowed form — its
-// halo lit in the flow's colour — for FLOW_HOLD_MS. A
+// halo lit in the flow's colour — for FLOW_HOLD_MS. The
+// mark is carried in the page's own accounting across
+// renders for its hold: a render rebuilds the scene
+// whole, and a form that stood only on the rebuilt
+// group would live and die inside one render's span —
+// in the state life, where patches land as they are
+// computed, that span can close before the eye arrives.
+// The mark therefore stands as state the render itself
+// re-applies, like the settle and the pops' accounting,
+// and lifts when its hold expires. A
 // firing whose act is where it fires rings its own
 // point instead of travelling. With animations stilled,
 // nothing travels: both points take the flowed form at
@@ -6107,17 +6117,45 @@ function showTravelers(events, byId, folded) {
 const FLOW_TRAVEL_MS = 900, FLOW_HOLD_MS = 2400,
   FLOW_FADE_MS = 450;
 let seenFlowIds = null;
+const flowMarks = new Map();
+function applyFlowMarks(svg) {
+  const now = Date.now();
+  for (const [id, mark] of flowMarks) {
+    if (mark.until <= now) {
+      flowMarks.delete(id);
+      continue;
+    }
+    const g = svg.querySelector(
+      '[data-node="' + id + '"]');
+    if (!g) continue;
+    g.classList.add("flowed");
+    if (mark.kind !== "firing") {
+      g.classList.add("flowed-" + mark.kind);
+    }
+  }
+}
 function flowMark(node, kind, delay) {
   const at = () => {
+    flowMarks.set(node.id, {
+      kind, until: Date.now() + FLOW_HOLD_MS });
     const g = document.querySelector(
       '#treefit svg [data-node="' + node.id + '"]');
-    if (!g) return;
-    g.classList.add("flowed");
-    if (kind !== "firing") g.classList.add("flowed-" + kind);
+    if (g) {
+      g.classList.add("flowed");
+      if (kind !== "firing") g.classList.add("flowed-" + kind);
+    }
     setTimeout(() => {
-      g.classList.remove("flowed");
-      g.classList.remove("flowed-" + kind);
-    }, FLOW_HOLD_MS);
+      const cur = flowMarks.get(node.id);
+      if (cur && cur.until <= Date.now()) {
+        flowMarks.delete(node.id);
+        const g2 = document.querySelector(
+          '#treefit svg [data-node="' + node.id + '"]');
+        if (g2) {
+          g2.classList.remove("flowed");
+          g2.classList.remove("flowed-" + kind);
+        }
+      }
+    }, FLOW_HOLD_MS + 50);
   };
   if (delay) setTimeout(at, delay); else at();
 }

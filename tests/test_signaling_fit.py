@@ -4697,6 +4697,16 @@ class SignalingFitTests(unittest.TestCase):
             self.assertTrue(facts["listener"],
                             "the consumer stands flowed as "
                             "the firing lands")
+            # The mark is state the render re-applies: a
+            # further render inside the hold does not wipe
+            # it — the state life rebuilds the scene as
+            # patches land, and the form must stand for its
+            # hold there too.
+            page.evaluate("load()")
+            facts = flow_facts(page)
+            self.assertTrue(facts["listener"],
+                            "the flowed form survives a "
+                            "re-render inside its hold")
         finally:
             page.close()
 
