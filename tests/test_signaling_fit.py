@@ -2412,6 +2412,86 @@ class SignalingFitTests(unittest.TestCase):
         finally:
             page.close()
 
+    def test_principal_events_travel_through_a_crowded_gather(self):
+        # The crowded gather (#1401): in the state life a
+        # patch batches everything the journal did while
+        # the patch was being computed, so a direction and
+        # a facepalm can arrive inside a crowd of ordinary
+        # movements. The traveller cap binds the movements;
+        # a principal event is not a movement in that
+        # traffic and never competes with it for the last
+        # six — the Author's word is not dropped by the
+        # crowd it arrived in. Both principal kinds travel
+        # out of one crowded gather, under the mode, in
+        # their own marks.
+        holder = {"feed": directed_feed()}
+        page = self._open(holder, url="http://signaling.test/")
+        try:
+            page.click("#settingsbtn")
+            page.check("#liveswitch")
+            self.assertTrue(page.evaluate("() => liveOn"))
+            page.wait_for_timeout(1200)
+            now = int(time.time())
+            feed = directed_feed()
+            feed["events"].append({
+                "type": "principal.directed", "event_id": "dir-crowd",
+                "occurred_at": now, "sub_contact": "GameRight",
+                "refs": {"issue_ref": "GameRight#1082"},
+                "line": "Hold the release until the audit lands",
+                "line_source": "authored",
+                "summary":
+                    "The Author directed GameRight at GameRight#1082"})
+            # The facepalm lands on a different desk than
+            # the direction: one traveller stands per
+            # target, so two principal events aimed at one
+            # node would replace each other by that standing
+            # discipline — the crowd, not the pairing, is
+            # what this specimen judges. Its desk stands
+            # nowhere in this feed's tree, so it lands at
+            # the root, as a marker that arrived is shown
+            # to have arrived.
+            feed["events"].append({
+                "type": "principal.facepalm", "event_id": "fp-crowd",
+                "occurred_at": now, "provenance": "observed",
+                "ingress": "orchestrator",
+                "sub_contact": "WhatDwellsBelow hub",
+                "refs": {"chat": "chat-wdb",
+                         "message": "msg-crowd",
+                         "form": "reaction"},
+                "summary": "The Author 🤦 in WhatDwellsBelow hub"})
+            for i in range(8):
+                feed["events"].append({
+                    "type": "worker activity",
+                    "event_id": f"crowd-{i}",
+                    "occurred_at": now,
+                    "sub_contact": "GameRight",
+                    "worker": "w-standing",
+                    "summary": f"Crowd movement {i} in the same gather"})
+            feed["events"].sort(key=lambda e: e["occurred_at"])
+            feed["served_at"] = now
+            holder["feed"] = feed
+            page.evaluate("load()")
+            page.wait_for_function(
+                "document.querySelectorAll("
+                "'#tree .traveler.direction').length === 1",
+                timeout=15000)
+            page.wait_for_function(
+                "document.querySelectorAll("
+                "'#tree .traveler.facepalm').length === 1",
+                timeout=15000)
+            texts = page.evaluate(
+                "[...document.querySelectorAll('#tree .traveler')]"
+                ".map(t => t.textContent)")
+            carried = [t for t in texts
+                       if "Hold the release" in t]
+            self.assertEqual(len(carried), 1)
+            self.assertIn("The Author", carried[0])
+            palmed = [t for t in texts if "🤦" in t]
+            self.assertEqual(len(palmed), 1)
+            self.assertIn("The Author", palmed[0])
+        finally:
+            page.close()
+
     def test_the_flyout_anchors_under_the_fit(self):
         holder = {"feed": live_shaped_feed()}
         page = self._open(holder)
