@@ -1055,7 +1055,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 63395,
+    "bytes": 63919,
     "raises": [
       {
         "from": null,
@@ -1246,8 +1246,14 @@
       {
         "from": 60648,
         "to": 63395,
-        "reason": "Stage 4 of the graph's scale (issue #1344): docs/signal.md's stacking passage is corrected for the lane's congruence — the GPU lane's standing work arranged by the stacking law — and the level-of-detail denomination stands in its standing form: the effective scale, the layer switches with the boards slotted into depth, the lane's place-head form, the job holder's diamond and the Orchestrator's circle (issue #1408), and the view scope honored in the drawing (issue #1323)",
+        "reason": "Stage 4 of the graph's scale (issue #1344): docs/signal.md's stacking passage is corrected for the lane's congruence \u2014 the GPU lane's standing work arranged by the stacking law \u2014 and the level-of-detail denomination stands in its standing form: the effective scale, the layer switches with the boards slotted into depth, the lane's place-head form, the job holder's diamond and the Orchestrator's circle (issue #1408), and the view scope honored in the drawing (issue #1323)",
         "issue": "#1344"
+      },
+      {
+        "from": 63395,
+        "to": 63919,
+        "reason": "The Livestream control's removal (#1449) restates docs/signal.md's mode passage to the removal form: the three-finding history and the inert storage key stand longer than the settings-toggle passage they replace",
+        "issue": "#1449"
       }
     ]
   },
@@ -1829,7 +1835,7 @@
  },
  {
     "component": "guides",
-    "bytes": 786413,
+    "bytes": 786937,
     "raises": [
       {
         "from": null,
@@ -2340,6 +2346,12 @@
         "to": 786413,
         "reason": "docs-size",
         "issue": "#1344"
+      },
+      {
+        "from": 786413,
+        "to": 786937,
+        "reason": "The Livestream control's removal (#1449) restates docs/signal.md's mode passage to the removal form: the three-finding history and the inert storage key stand longer than the settings-toggle passage they replace",
+        "issue": "#1449"
       }
     ]
   },

@@ -675,36 +675,46 @@ from the act of recording.
 recorded when it is received, whether or not any page is
 watching: the journal is the house's record, and its
 completeness does not depend on a viewing state. The
-mode gates only the page's carrying, and it is set by
-a **local toggle** alone: the switch in the page's
-settings surface, its state held in the visitor's own
-browser storage — off unless that browser's toggle
-stands on, and one browser's setting standing in no
-other. The denomination's history stands in two of the
-Author's findings: #1168 (her finding of 2026-12-18:
-"And a visible livestream button... Meaning other
-people can turn on livestream mode instead of just
-me") took the public control off the page whole, and
-its cure set the mode by the page's own URL — the
-`livestream` query parameter; #1400 (her ruling of
-2026-12-19: "Did you make the livestream mode
-enableable to anyone (instead of a local toggle)
+mode gates only the page's carrying, and **no control
+on the page sets it**: no button, no parameter, no
+switch, and no stored state — the mode's activation is
+by the Author's route alone, in whatever form she
+states when she states it, and until a viewing stands
+under it the mode stands off in every viewing the page
+serves. The denomination's history stands in three of
+the Author's findings: #1168 (her finding of
+2026-12-18: "And a visible livestream button...
+Meaning other people can turn on livestream mode
+instead of just me") took the public control off the
+page whole, and its cure set the mode by the page's
+own URL — the `livestream` query parameter; #1400 (her
+ruling of 2026-12-19: "Did you make the livestream
+mode enableable to anyone (instead of a local toggle)
 again?") named that route a public switch in its turn
 — a parameter anyone can append to a public URL is
-enableable by anyone — and the parameter now enables
-nothing: a URL carrying it behaves exactly like a URL
-without it. Nothing else turns the mode on — no event,
-no default, no link, and no other surface does. The
-toggle is a viewing state, not a lock, and the
+enableable by anyone — and set the mode by a switch in
+the page's settings surface, its state held in the
+visitor's own browser storage; #1449 (her correction
+of 2026-12-19: "Bro. I specifically told you twice not
+to make that accessible through the page at all.")
+named the switch the control's third form — a switch
+on the public page is a control on the public page, in
+whatever surface it stands — and the control stands
+removed whole. The parameter now enables nothing: a
+URL carrying it behaves exactly like a URL without it.
+The storage key the switch's form read
+(`signal-livestream`) is inert: nothing in the page
+reads it, and a value a browser still holds under it
+sets nothing. Nothing else turns the mode on — no
+event, no default, no link, and no other surface does.
+The mode is a viewing state, not a lock, and the
 denomination claims no more for it: the journal and
 its feed stand as they already stand, public as the
 plan states. While the mode stands on, the page
 carries direction events **live**: an event stands in
 the moves only where its moment is at or after the
-moment the mode was set in that viewing — the load's
-moment where the stored toggle stands on, the
-toggle's throw where it is set while viewing — so
-direction recorded while the mode stood off is never
+moment the mode was set in that viewing, so direction
+recorded while the mode stood off is never
 retro-shown — the mode is a livestream, not an
 archive. A fresh direction
 travels to its recipient on the tree as it arrives, the
