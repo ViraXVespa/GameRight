@@ -8031,15 +8031,15 @@
       },
       {
         "from": 4973228,
-        "to": 7991042,
-        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
-        "issue": "#1213"
-      },
-      {
-        "from": 4973228,
         "to": 7921232,
         "reason": "Release 0.3.7 (issue #1291): the assembled 0.3.7 section grows CHANGELOG.md and the version stamp grows README.md; the growth is the release's own, declared in the release's act",
         "issue": "#1291"
+      },
+      {
+        "from": 4973228,
+        "to": 7991042,
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
+        "issue": "#1213"
       }
     ]
   },

@@ -163,7 +163,7 @@
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 44869,
+    "bytes": 44934,
     "raises": [
       {
         "from": null,
@@ -308,6 +308,12 @@
         "to": 44990,
         "reason": "The roadmap re-cut (issue #1277) adds the current programme's lines: ROADMAP.md and the doors component grow by the programme's own items",
         "issue": "#1277"
+      },
+      {
+        "from": 44869,
+        "to": 44934,
+        "reason": "the cure carries main's standing ROADMAP.md rather than the re-rendered one: the re-render is 65 bytes smaller, and a shrink banks at landing, not in a change (the board's own docs-size rule) \u2014 so the file stands 65 bytes over this branch's interim render banking, exactly at main's recorded size; the re-render banks when the auto-render next runs on main",
+        "issue": "#1213"
       }
     ]
   },
@@ -1601,7 +1607,7 @@
   },
  {
     "component": "doors",
-    "bytes": 71697,
+    "bytes": 71762,
     "raises": [
       {
         "from": null,
@@ -1626,6 +1632,12 @@
         "to": 71876,
         "reason": "The roadmap re-cut (issue #1277) adds the current programme's lines: ROADMAP.md and the doors component grow by the programme's own items",
         "issue": "#1277"
+      },
+      {
+        "from": 71697,
+        "to": 71762,
+        "reason": "the cure carries main's standing ROADMAP.md rather than the re-rendered one: the re-render is 65 bytes smaller, and a shrink banks at landing, not in a change (the board's own docs-size rule) \u2014 so the file stands 65 bytes over this branch's interim render banking, exactly at main's recorded size; the re-render banks when the auto-render next runs on main",
+        "issue": "#1213"
       }
     ]
   },
