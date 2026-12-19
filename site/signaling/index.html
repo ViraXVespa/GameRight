@@ -369,6 +369,9 @@ button.widget { cursor: pointer; }
 .tnode:focus .halo, .tnode:hover .halo { opacity: .35; }
 .tnode .halo { fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0; }
 .tnode.blocked .shape { stroke: var(--blocked); stroke-width: 2; }
+.tnode.stale .shape { opacity: .4; }
+.tnode.stale .halo { stroke-dasharray: 3 3; opacity: .3; }
+.tnode.stale text { opacity: .55; }
 .tnode.working .workhalo { animation: workpulse 2.4s ease-in-out infinite; will-change: opacity; }
 @keyframes workpulse { 0%, 100% { opacity: .08; } 50% { opacity: .6; } }
 .tnode.working.phase-gather .workhalo { animation-name: workpulse-gather; animation-duration: 5.4s; }
@@ -880,7 +883,8 @@ function fold(events) {
     if (!workers.has(key)) {
       const w = { key, desk: deskName, name: workerName, items: [],
         direct: [], last: null, shade: 0, lifecycles: new Map(),
-        open: false, openItem: null, statedPhase: "",
+        open: false, jobHolder: false, stale: false,
+        staleSince: null, openItem: null, statedPhase: "",
         statedDoor: "" };
       workers.set(key, w);
       deskOf(deskName).workers.push(w);
@@ -1130,11 +1134,22 @@ function fold(events) {
   // item), or a queue job still open. A finished worker is not
   // counted, listed, or drawn: it dissolved into the work it
   // did, which the items carry.
+  // The standing is kept in two kinds (GR #1365, the host
+  // fold's own split): a desk worker's — a lifecycle the
+  // desk's own movement opened — and a job holder's, whose
+  // standing comes only from queue jobs (the queue's job
+  // events carry the job's submitter as their worker:
+  // machinery identities, not desk seats). The monitors'
+  // worker count is the desk workers alone.
   for (const w of workers.values()) {
     let openItem = null, openAt = -1, phaseAt = -1, doorAt = -1;
+    let deskOpen = false, jobOpen = false;
     for (const [lk, lc] of w.lifecycles) {
       if (lc.last !== "worker started") continue;
       w.open = true;
+      const held = items.get(lk) || null;
+      if (!lk || !held || held.kind !== "job") deskOpen = true;
+      else jobOpen = true;
       // The worker's stated phase (#1079): the newest phase
       // statement standing on an open lifecycle. A phase on a
       // closed lifecycle is history, not a standing signal.
@@ -1164,12 +1179,33 @@ function fold(events) {
       if (item.kind === "job" &&
           typeClass(item.latest.type) !== "terminal") {
         w.open = true;
+        jobOpen = true;
         if (tsMs(item.latest.occurred_at) >= openAt) {
           openAt = tsMs(item.latest.occurred_at); openItem = item;
         }
       }
     }
     w.openItem = openItem;
+    w.jobHolder = w.open && jobOpen && !deskOpen;
+  }
+  // The stale aging (GR #1365, the host fold's own): an open
+  // desk worker whose last movement stands more than the
+  // stale age (7200 seconds — the one named value in every
+  // form) behind the folded set's head moment no longer
+  // counts as running; it stands aged in the graph, dimmed
+  // and dashed, and the monitors' count passes it by. A
+  // movement landing on it un-ages it in the next fold.
+  let headMs = 0;
+  for (const e of events) {
+    const at = tsMs(e.occurred_at);
+    if (at > headMs) headMs = at;
+  }
+  for (const w of workers.values()) {
+    if (w.open && !w.jobHolder && w.last &&
+        headMs - tsMs(w.last) > 7200 * 1000) {
+      w.stale = true;
+      w.staleSince = w.last;
+    }
   }
   for (const d of desks.values()) {
     d.workers.forEach((w, i) => { w.shade = SHADE_STEPS[i % SHADE_STEPS.length]; });
@@ -2664,10 +2700,15 @@ function render(feed) {
   // seats with work in hand — the open set — because they are
   // the only workers on the page: a finished worker dissolved
   // into the work it did and stands nowhere here (#951, as
-  // corrected by the Author).
+  // corrected by the Author). The count is the desk workers
+  // alone (GR #1365): a job holder's standing is machinery,
+  // not a seat, and a stale worker — aged out by its silence
+  // — stands in the graph aged, not in the count as running.
   let workerTotal = 0;
   for (const d of desks.values()) {
-    for (const w of d.workers) if (w.open) workerTotal += 1;
+    for (const w of d.workers) {
+      if (w.open && !w.jobHolder && !w.stale) workerTotal += 1;
+    }
   }
   // Desk-level in-hand work: items a desk owns that no worker
   // holds — a PR in review on the desk's repo, an issue its
@@ -3847,7 +3888,8 @@ function nodeGroup(n) {
   // carries its phase and the read's kind as data attributes
   // — the same facts its flyout names in plain words — and
   // its door likewise (#1162), where its desk stated one.
-  const working = n.kind === "worker" && n.w.open &&
+  const staleW = n.kind === "worker" && !!n.w.stale;
+  const working = n.kind === "worker" && n.w.open && !staleW &&
     st.cls === "move";
   const phaseCls = working && n.phase && fitDetail.phaseMotion
     ? " phase-" + n.phase : "";
@@ -3861,7 +3903,8 @@ function nodeGroup(n) {
     : n.label + " — " + st.word;
   const g = svgEl("g", {
     "class": "tnode" + (st.cls === "blocked" ? " blocked" : "") +
-      (working ? " working" : "") + phaseCls,
+      (working ? " working" : "") + (staleW ? " stale" : "") +
+      phaseCls,
     "data-node": n.id, tabindex: "0", role: "button",
     "aria-label": aria });
   if (n.kind === "worker" && n.phase) {
@@ -3870,6 +3913,13 @@ function nodeGroup(n) {
   }
   if (n.kind === "worker" && n.door) {
     g.setAttribute("data-door", n.door);
+  }
+  if (staleW) {
+    // The aged standing (GR #1365): the node stands in the
+    // graph dimmed under a dashed halo — present, visibly
+    // not running — and names its state to the reader.
+    g.setAttribute("data-stale", "1");
+    g.setAttribute("aria-label", aria + " — stale");
   }
   const title = svgEl("title", {});
   title.textContent = n.kind === "trigger" ? aria : n.label;
@@ -5212,7 +5262,9 @@ function stateToFold(record) {
     const w = { key: r.key, desk: r.desk, name: r.name,
       items: [], direct: [], last: r.last, shade: r.shade,
       lifecycles: new Map(Object.entries(r.lifecycles || {})),
-      open: !!r.open, openItem: null,
+      open: !!r.open, jobHolder: !!r.jobHolder,
+      stale: !!r.stale,
+      staleSince: r.staleSince ?? null, openItem: null,
       statedPhase: r.statedPhase || "",
       statedDoor: r.statedDoor || "", face: r.face || null,
       scanRef: r.scanRef, sortStart: r.sortStart,

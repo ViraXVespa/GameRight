@@ -8639,7 +8639,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 46766,
+    "bytes": 49643,
     "raises": [
       {
         "from": null,
@@ -8658,12 +8658,18 @@
         "to": 46766,
         "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
         "issue": "#1377"
+      },
+      {
+        "from": 46766,
+        "to": 49643,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 85548,
+    "bytes": 87642,
     "raises": [
       {
         "from": null,
@@ -8688,6 +8694,12 @@
         "to": 85548,
         "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
         "issue": "#1377"
+      },
+      {
+        "from": 85548,
+        "to": 87642,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
       }
     ]
   },
@@ -8957,7 +8969,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 15533,
+    "bytes": 21091,
     "raises": [
       {
         "from": null,
@@ -8970,6 +8982,18 @@
         "to": 15533,
         "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
         "issue": "#1377"
+      },
+      {
+        "from": 15533,
+        "to": 21046,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
+      },
+      {
+        "from": 21046,
+        "to": 21091,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
       }
     ]
   },
@@ -9773,7 +9797,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1174745,
+    "bytes": 1185274,
     "raises": [
       {
         "from": null,
@@ -10014,6 +10038,18 @@
         "to": 1174745,
         "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
         "issue": "#1377"
+      },
+      {
+        "from": 1174745,
+        "to": 1185229,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
+      },
+      {
+        "from": 1185229,
+        "to": 1185274,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
       }
     ]
   }
