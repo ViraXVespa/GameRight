@@ -7247,7 +7247,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
-    "bytes": 17287,
+    "bytes": 18674,
     "raises": [
       {
         "from": null,
@@ -7266,6 +7266,12 @@
         "to": 17287,
         "reason": "GR #1346: the health form \u2014 the incremental chain frontier in the three journal stores, the endpoint's health route and serving pump in publish.py, the frontier specimens, and the two standing endpoint tests re-shaped to the health contract the issue settles",
         "issue": "#1346"
+      },
+      {
+        "from": 17287,
+        "to": 18674,
+        "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
+        "issue": "#1354"
       }
     ]
   },
@@ -7283,7 +7289,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 45707,
+    "bytes": 48697,
     "raises": [
       {
         "from": null,
@@ -7350,6 +7356,12 @@
         "to": 45707,
         "reason": "GR #1346: the health form \u2014 the incremental chain frontier in the three journal stores, the endpoint's health route and serving pump in publish.py, the frontier specimens, and the two standing endpoint tests re-shaped to the health contract the issue settles",
         "issue": "#1346"
+      },
+      {
+        "from": 45707,
+        "to": 48697,
+        "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
+        "issue": "#1354"
       }
     ]
   },
@@ -7553,19 +7565,25 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 41796,
+    "bytes": 46519,
     "raises": [
       {
         "from": null,
         "to": 41796,
         "reason": "the state fold and its route join the signal package",
         "issue": "#1260"
+      },
+      {
+        "from": 41796,
+        "to": 46519,
+        "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
+        "issue": "#1354"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 76892,
+    "bytes": 85434,
     "raises": [
       {
         "from": null,
@@ -7578,6 +7596,12 @@
         "to": 76892,
         "reason": "GR #1300: the state view's scale cure stages the facts and walks in session tables and adds the live-scale parity specimen; the three signal files grow by the cure and its proof",
         "issue": "#1300"
+      },
+      {
+        "from": 76892,
+        "to": 85434,
+        "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
+        "issue": "#1354"
       }
     ]
   },
@@ -7846,8 +7870,20 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/tests/test_statefold.py",
+    "bytes": 14057,
+    "raises": [
+      {
+        "from": null,
+        "to": 14057,
+        "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
+        "issue": "#1354"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/tests/test_stateview.py",
-    "bytes": 25403,
+    "bytes": 30037,
     "raises": [
       {
         "from": null,
@@ -7866,6 +7902,12 @@
         "to": 25403,
         "reason": "GR #1300: the state view's scale cure stages the facts and walks in session tables and adds the live-scale parity specimen; the three signal files grow by the cure and its proof",
         "issue": "#1300"
+      },
+      {
+        "from": 25403,
+        "to": 30037,
+        "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
+        "issue": "#1354"
       }
     ]
   },
@@ -8627,7 +8669,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1129486,
+    "bytes": 1158293,
     "raises": [
       {
         "from": null,
@@ -8854,6 +8896,18 @@
       {
         "from": 1122078,
         "to": 1129486,
+        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+        "issue": "#1368"
+      },
+      {
+        "from": 1122078,
+        "to": 1150885,
+        "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
+        "issue": "#1354"
+      },
+      {
+        "from": 1150885,
+        "to": 1158293,
         "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
         "issue": "#1368"
       }

@@ -650,10 +650,23 @@ serves its output as one compact record: the standing
 items, the open set of workers with their standing
 records, the desks, the GPU tenant and staged jobs, the
 triggers' latest records, the figures' counts, and the
-monitors' default series. The page's first answer is that
-record — sized by the subjects standing in the window,
-not by the window's events — and the scene paints
-complete from it; no backfill stands behind the paint.
+monitors' default series. The page's first answer is
+that record's bounded slice (`?initial=1`, #1354): the
+desks, the open set of workers whole, the items they
+hold and the desk-level items still standing open, the
+GPU channel, the triggers' latest firing per trigger,
+and the small aggregates — derived from the whole
+record by one derivation, so the paint and the record
+it previews cannot disagree about the present. On the
+Postgres backend the slice is maintained in the
+journal and refreshed on the append cadence; the
+initial read is the maintained row alone, inside the
+Author's half-second at any journal scale, because its
+cost is the present's size. The whole record follows
+behind the paint as the next answer — sized by the
+subjects standing in the window, not by the window's
+events — and the scene stands complete from it; no
+backfill stands behind the paint.
 The monitors' default window is the **last 10 minutes**:
 41 computed points at 15-second spacing. Expansion
 reaches the standing 24-hour window on demand as 97

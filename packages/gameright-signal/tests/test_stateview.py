@@ -532,6 +532,107 @@ class StateViewTests(unittest.TestCase):
             f"a plain count waited {count_elapsed:.1f}s "
             "behind a state computation")
 
+    def test_bounded_view_matches_the_fold_derivation(self):
+        # GR #1354: the SQL derivation and the fold's own
+        # derivation bound the same record to the same
+        # slice, on every parity corpus.
+        for builder in _corpus_builders():
+            with self.subTest(corpus=builder.__name__):
+                self._fresh_journal()
+                feed = builder()
+                pairs, now = self._load(feed)
+                samples = self._samples(now)
+                head = pairs[-1][0]
+                fold_record = statefold.build_record(
+                    pairs, now=now, samples=samples)
+                view_record = self._view_record(head, now, samples)
+                row = self.db.execute(
+                    "SELECT signal_bounded(%s::jsonb)",
+                    (json.dumps(view_record),)).fetchone()
+                self.assertEqual(
+                    statefold.bounded_record(fold_record), row[0],
+                    f"the two derivations disagree over "
+                    f"{builder.__name__}")
+
+    def test_the_initial_cache_serves_the_bounded_record(self):
+        # GR #1354: the refresh stores the bounded record
+        # at the head; the initial read is that row — the
+        # record the whole state stands at, bounded by the
+        # one derivation.
+        builder = _corpus_builders()[0]
+        feed = builder()
+        pairs, now = self._load(feed)
+        samples = self._samples(now)
+        head = pairs[-1][0]
+        seq, cached, computed_at = self.journal.state_initial()
+        self.assertEqual((seq, cached), (0, {}))
+        self.assertEqual(self.journal.refresh_initial(now), head)
+        seq, cached, computed_at = self.journal.state_initial()
+        self.assertEqual(seq, head)
+        self.assertEqual(computed_at, now)
+        fold_record = statefold.build_record(
+            pairs, now=now, samples=samples)
+        self.assertEqual(
+            cached, statefold.bounded_record(fold_record))
+
+    def test_the_initial_read_holds_the_bar_at_live_scale(self):
+        # GR #1354, the Author's bar (2026-12-19, verbatim):
+        # "The initial view should be like... 0.5 seconds.
+        # Tops." The whole record at this scale is #1300's
+        # specimen above (seconds, growing with the
+        # journal); the initial read is the maintained
+        # cache's row alone, so its cost is the present's
+        # size. The refresh that maintains it is timed and
+        # reported, not barred — it is the pump's act, off
+        # the read's path.
+        events, now = _scale_feed(63000)
+        rows = []
+        prev = GENESIS
+        pairs = []
+        for e in events:
+            raw = Event.from_dict(e)
+            event = dataclasses.replace(raw, repo=raw.repo or "")
+            prev = _chain(prev, event)
+            pairs.append((e["seq"], event))
+            rows.append((e["seq"], event.event_id,
+                         event.dedupe_key, event.type,
+                         event.occurred_at, event.observed_at,
+                         event.provenance, event.repo,
+                         event.canonical(), prev))
+        with self.db.cursor() as cur:
+            cur.executemany(
+                "INSERT INTO events (seq, event_id, dedupe_key,"
+                " type, occurred_at, observed_at, provenance,"
+                " repo, envelope, chain)"
+                " VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)", rows)
+        samples = self._samples(now)
+        started = time.perf_counter()
+        self.journal.refresh_initial(now)
+        refresh = time.perf_counter() - started
+        started = time.perf_counter()
+        seq, bounded, _at = self.journal.state_initial()
+        elapsed = time.perf_counter() - started
+        self.assertEqual(seq, pairs[-1][0])
+        self.assertLess(
+            elapsed, 0.5,
+            f"the initial read took {elapsed:.3f}s at "
+            f"{len(pairs)} events — the bounded form is not "
+            f"a read of the maintained row")
+        fold_record = statefold.build_record(
+            pairs, now=now, samples=samples)
+        self.assertEqual(
+            bounded, statefold.bounded_record(fold_record))
+        whole = len(json.dumps(fold_record))
+        sliced = len(json.dumps(bounded))
+        self.assertLess(
+            sliced, whole // 4,
+            f"the bounded record is {sliced} of the whole "
+            f"record's {whole} bytes — the slice is not "
+            f"bounded by the present")
+        print(f"initial-view scale specimen: refresh "
+              f"{refresh:.1f}s, read {elapsed:.3f}s, "
+              f"bounded {sliced} of {whole} bytes")
+
     def test_canonical_worker_identity_joins_a_seats_two_forms(self):
         # GR #1282: the desk's emissions carry the seat's
         # started and finished under its short id; the

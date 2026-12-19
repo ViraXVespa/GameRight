@@ -1019,7 +1019,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 48748,
+    "bytes": 49407,
     "raises": [
       {
         "from": null,
@@ -1139,6 +1139,18 @@
         "from": 47769,
         "to": 48748,
         "reason": "GR #1368: the grouping flags' move stated in the reconciler's passages \u2014 the flag set's split, the journal bullet's audit numbers, the census routing line",
+        "issue": "#1368"
+      },
+      {
+        "from": 47769,
+        "to": 48428,
+        "reason": "GR #1354: the bounded initial view (stateview initial-cache family, the fold's derivation, the endpoint's initial form) and GR #1365's count kinds grow the signal package and its docs",
+        "issue": "#1354"
+      },
+      {
+        "from": 48748,
+        "to": 49407,
+        "reason": "GR #1368: the grouping flags' move stated in the reconciler's passages",
         "issue": "#1368"
       }
     ]
@@ -1703,7 +1715,7 @@
   },
  {
     "component": "guides",
-    "bytes": 748175,
+    "bytes": 748834,
     "raises": [
       {
         "from": null,
@@ -2129,6 +2141,18 @@
         "from": 747196,
         "to": 748175,
         "reason": "GR #1368: the grouping flags' move stated in the reconciler's passages \u2014 the flag set's split, the journal bullet's audit numbers, the census routing line",
+        "issue": "#1368"
+      },
+      {
+        "from": 747196,
+        "to": 747855,
+        "reason": "GR #1354: the bounded initial view (stateview initial-cache family, the fold's derivation, the endpoint's initial form) and GR #1365's count kinds grow the signal package and its docs",
+        "issue": "#1354"
+      },
+      {
+        "from": 748175,
+        "to": 748834,
+        "reason": "GR #1368: the grouping flags' move stated in the reconciler's passages",
         "issue": "#1368"
       }
     ]

@@ -677,6 +677,46 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
 
             window_start = served_at - FEED_WINDOW_SECONDS
             samples_floor = window_start - 3600.0
+            if query.get("initial", [None])[0] is not None:
+                # The bounded initial read (GR #1354): the
+                # first paint's slice of the standing state,
+                # inside the Author's bar — "The initial view
+                # should be like... 0.5 seconds. Tops." On
+                # the view path the answer is the maintained
+                # cache's row alone (the pump refreshes it on
+                # the append cadence; a cold cache refreshes
+                # once here), so the read's cost is the
+                # present's size, never the journal's. On the
+                # local backends the same slice is derived
+                # from the head record the fold computes.
+                # The whole record follows behind the paint
+                # over the standing forms, unbroken.
+                if view_backed:
+                    seq, bounded, computed_at = \
+                        journal.state_initial()
+                    if not bounded:
+                        journal.refresh_initial(served_at)
+                        seq, bounded, computed_at = \
+                            journal.state_initial()
+                    return {
+                        "envelope": statefold.STATE_ENVELOPE,
+                        "served_at": served_at,
+                        "latest": seq,
+                        "initial": True,
+                        "initial_age": (served_at - computed_at
+                                        if computed_at else None),
+                        "state": bounded,
+                    }
+                pairs = window_pairs(served_at)
+                head = head_seq()
+                record = head_record(pairs, head, served_at)
+                return {
+                    "envelope": statefold.STATE_ENVELOPE,
+                    "served_at": served_at,
+                    "latest": head,
+                    "initial": True,
+                    "state": statefold.bounded_record(record),
+                }
             if query.get("series", [None])[0] == "long":
                 if view_backed:
                     series = journal.state_long_series(
@@ -943,6 +983,26 @@ def _verification_pump(journal, stop: threading.Event) -> None:
         stop.wait(0.05 if moved >= PUMP_ADVANCE_CHUNK else 0.5)
 
 
+def _initial_pump(journal, stop: threading.Event) -> None:
+    """Keep the bounded initial record at the journal's
+    head (GR #1354): refresh when the head has moved past
+    the cached record, on a short cadence — the refresh is
+    the whole record's one computation, done here, never
+    on an initial read's path. A store that raises is
+    rested on, not spun against."""
+    while not stop.is_set():
+        try:
+            seq, _record, _at = journal.state_initial()
+            top = journal.tail(1)
+            head = top.events[0][0] if top.events else 0
+            if head != seq:
+                journal.refresh_initial(time.time())
+        except Exception:
+            stop.wait(1.0)
+            continue
+        stop.wait(1.0)
+
+
 def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, port: int,
           config: AdapterConfig | None = None) -> None:
     journal = open_journal(journal_path)
@@ -954,6 +1014,12 @@ def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, p
         daemon=True, name="signal-chain-verifier",
     )
     pump.start()
+    if hasattr(journal, "refresh_initial"):
+        initial_pump = threading.Thread(
+            target=_initial_pump, args=(journal, stop),
+            daemon=True, name="signal-initial-refresh",
+        )
+        initial_pump.start()
     try:
         server.serve_forever()
     finally:
