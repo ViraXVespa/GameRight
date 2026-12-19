@@ -323,7 +323,7 @@ def _job_setup_steps(
     """A job's header and setup steps: the runner, the steps
     opening, and the setup prefix in the tree's form. Every
     generated job — ciworkflow's checks and cisetup's
-    auto-render alike — opens with exactly these lines; what
+    sweep workflows alike — opens with exactly these lines; what
     differs between jobs (the ``if:`` guard above them, the
     check steps below) stays with the job's own builder.
     ``full_history`` is the coupled form's diff-driven jobs:

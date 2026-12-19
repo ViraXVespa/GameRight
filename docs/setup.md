@@ -571,8 +571,9 @@ python = "3.13"   # the interpreter the generated jobs run
 ```
 
 Absent, the jobs run the generator's standing default. The
-auto-render workflow, when generated, installs in the same
-form — its runner is the tree's tooling too.
+generated-surfaces job, when the tree carries a surface with
+a render, installs in the same form — the verify read is the
+tree's tooling too.
 
 The coupled form also stands each job on the install that
 must run it (issue #826). A coupled install carries exactly
@@ -586,9 +587,9 @@ its first run without saying anything about the tree, the
 deps shape above on the toolset axis. The surface is still
 detected and reported, a comment in the workflow stands
 where its job would have stood, and the report names the
-toolset to consume to wire it. The auto-render skips a
-render on the same terms. The published form's install
-carries every toolset, so its wiring is unchanged.
+toolset to consume to wire it. The verify read names a
+surface not verified on the same terms. The published form's
+install carries every toolset, so its wiring is unchanged.
 
 A tree that declares its guards — a `GUARD_INPUTS` registry
 in its `tools/affected_tests.py`, naming which surfaces a
@@ -625,108 +626,90 @@ could not stand at all: the generated file carried none of
 its stated shapes, so committing the render would
 have reverted them, and the consumer's landing carry
 judged the standing workflow's *correspondence* to the
-generation instead. With the form generated, the pair is
-the generator's render there too, and the landing
-regeneration (below) commits it like any other tree's.
+generation instead. With the form generated, the workflow
+is the generator's render there too, and the commit-time
+regeneration (below) carries it like any other tree's.
 
-### Keeping generated surfaces fresh: the auto-render
+### Keeping generated surfaces fresh: the commit-time hook and the verify read
 
-Generated surfaces are derived content, and derived content
-pays no adjudication: the PR checks never fail a change for a
-render that is behind its source — `doc roadmap check` names
-each behind surface as a regeneration note and passes (it
-still fails the source's own defects). Freshness is instead
-the landing's office. Merge a change to `design/roadmap.yaml`
-without rendering, and the default branch's surfaces
-(ROADMAP.md, the README block and roadmap-badge.json) sit
-behind their source until the auto-render regenerates them —
-mechanically, on the push itself.
+Generated surfaces are derived content. They are kept fresh
+where they are caused — at commit time — and CI's part is to
+check that they were, authoring nothing.
 
-`gameright setup ci --auto-render` is that regeneration.
-Beside the checks workflow it generates a second workflow,
-`.github/workflows/gameright-autorender.yml` — separate so the
-checks workflow stays read-only and the one workflow that writes
-is small, carries `contents: write` alone, and can be deleted
-without touching the checks. On every push to the default branch
-it runs the runner:
+`gameright setup hooks` installs a pre-commit hook: a commit
+that touches a generated surface's inputs regenerates the
+surface — twice, the second pass changing nothing the first
+did not already settle (the double-render idempotence law) —
+and stages what the render changed into the commit being
+made, so the surfaces ride the commit that causes them. No
+bot authors them after the fact. The hook's discipline
+stands under `gameright setup hooks` in docs/core.md.
+
+CI verifies, and only verifies. A tree carrying a surface
+with a render gets a `generated` job in its checks workflow,
+running the one verify-only read:
 
 ```
-python3 -m gameright.core.cisetup autorender --root . --branch <branch>
+gameright setup verify --root .
 ```
 
-The runner re-renders the tree's generated surfaces (today: the
-roadmap render, the code-map sync, and — for a tree carrying
-`tools/showcase.py` and its committed `site/` — the showcase
-site, whose render is the tree's own script run with the
-runner's interpreter: the generator runs where no toolset is
-installed, so it was never a gameright command; and the
-generated CI workflows themselves —
-`.github/workflows/gameright.yml` and the
-auto-render workflow beside it — whose render is the
-tree's own `setup ci` generator, so a check-set change
-carries the generator's inputs, never its output, and no
-PR-time job taxes the committed copies' freshness: the
-pair is regenerated at landing and verified clean on the
-landed tree, and `gameright setup ci --check` is the
-drift read there) **twice**: the
-second pass must change nothing the first did not already
-settle — the same changed paths, byte for byte — or the run
-fails and commits nothing. That is the
-verification the old per-PR freshness tax approximated, moved
-to where it belongs: the regeneration is proved idempotent on
-the landed tree itself. If the passes settle and rendering
-changed anything, it commits the regenerated files back —
-`Regenerate surfaces (gameright setup ci)` — and delivers the
-commit: by direct push where the branch allows it, or, on the
-protected default branch, as a landing-cure pull request from
-the standing cure branch (`autorender/landing-cure`), so the
-fixed point is restored by a merge rather than a push the
-branch must refuse. If the
-tree was already fresh it no-ops, which is the loop guard: the
-workflow's own push re-triggers it, the re-run finds nothing to
-commit, and the chain stops. It refuses, in plain words, over a
-tree with uncommitted changes of its own: its commit holds
-regenerated files and nothing else.
+The read renders every declared surface twice in a scratch
+worktree of the committed tree — one worktree per surface,
+so each surface is judged against the judged tree alone,
+the two passes standing on one board snapshot — and compares
+the committed files against the settled render. Each surface
+is judged in its own adjudicated form: a tree-input surface
+(the registry surfaces, the code map, the size baselines,
+the CI workflows, the showcase site) standing behind its
+render fails the job, naming the surface and its stale
+paths; a render that does not settle fails as a render
+defect; the roadmap, whose render takes the live board —
+an input outside the tree — is named as a regeneration note
+when it stands behind the board read, never a failure (the
+roadmap check's standing discipline). The judged tree is
+never written, and each scratch worktree is removed in the
+act. The same read runs by hand: it is the catch for a
+commit made without the hook (never installed, or git's own
+`--no-verify`).
 
-One part of the render the run never delivers itself: the
-workflow files. The platform refuses a push that creates or
-updates a file under `.github/workflows/` unless the pushing
-identity holds the workflows right (the refusal is GH013),
-and that right is an App permission the job's own token can
-never hold — so the run's commit excludes the workflow files,
-a render carrying them lands everything else and names the
-held files in its output (and in the landing-cure pull
-request's body, on that route), and the workflow files move
-by seat-carried regeneration pull requests instead: a worker
-running `gameright setup ci` under an identity that holds
-the right, which is the form every consumer tree's workflow
-files already arrived by. A push that still meets the
-refusal — a route outside the run's split — fails under its
-own named class, `push-refused-workflows`, with the seat
-route named as the cure.
+This division replaced the auto-render (issue #1308): the
+workflow that re-rendered the surfaces on every push to the
+default branch and committed the result back — by direct
+push, or as a landing-cure pull request from the standing
+cure branch where branch protection refused the push — is
+retired, and with it every bot-authored commit and
+bot-authored pull request this setup produced. A tree still
+carrying `.github/workflows/gameright-autorender.yml`
+carries the retirement's leftover: `gameright setup ci
+--check` names it as such. Delete the file. The workflow
+files themselves move the way they always did on the seat
+route: a worker running `gameright setup ci` under an
+identity that holds the workflows right, in a regeneration
+pull request — the platform refuses a workflow-file push
+from a job's own token (GH013), so no job ever pushed one.
 
-So the pair divides the work: **the PR checks judge the
-authored content; the auto-render owns the derived content's
-freshness**, and the default branch is never behind for longer
-than the push that landed the change. One case remains, and it
-is a thirty-second fix: two live branches that both change the
-source and render can still conflict on the generated files
-when they merge. Resolve it by re-rendering the merged source
-once (`gameright doc roadmap render`) and committing the
-result; the conflict was never in the generated files, only in
-which render of the merged source is current.
+One case remains, and it is a thirty-second fix: two live
+branches that both change the source and render can still
+conflict on the generated files when they merge. Resolve it
+by re-rendering the merged source once (`gameright doc
+roadmap render`) and committing the result; the conflict
+was never in the generated files, only in which render of
+the merged source is current. The merge driver
+(`gameright setup merge-driver`) automates exactly that for
+the surfaces it declares.
 
-Other CI systems: the runner is one command (above). Run it from
-a job that fires on pushes to the default branch, in a checkout
-with push credentials, and the same freshness holds.
+Other CI systems: the read is one command (above). Run it
+from a job that fires on pull requests and pushes, in a
+checkout of the tree, and the same verification holds.
 
 ### The PR sweep's workflow
 
-A third generated workflow stands apart from the pair: a tree
+A second generated workflow stands apart from the checks
+workflow: a tree
 that carries the PR sweep's settings file, `.github/pr-sweep.yml`,
 earns `.github/workflows/gameright-pr-sweep.yml` from the same
 `setup ci` generation — written, drift-read by `--check`, and
-regenerated at landing on the same terms. It is not a check on
+regenerated at commit time on the same terms. It is not a check on
 the tree's changes, so no job for it stands in the checks
 workflow (a comment there says why, where its job would have
 stood): `gameright status pr-sweep` is a scheduled actor over

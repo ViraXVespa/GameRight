@@ -88,9 +88,8 @@ from pathlib import Path
 
 DECLARATIONS_REL = "design/ci-deviations.toml"
 WORKFLOW_REL = ".github/workflows/gameright.yml"
-AUTORENDER_WORKFLOW_REL = ".github/workflows/gameright-autorender.yml"
 SWEEP_WORKFLOW_REL = ".github/workflows/gameright-pr-sweep.yml"
-WORKFLOW_RELS = (WORKFLOW_REL, AUTORENDER_WORKFLOW_REL, SWEEP_WORKFLOW_REL)
+WORKFLOW_RELS = (WORKFLOW_REL, SWEEP_WORKFLOW_REL)
 DEFAULT_FILE = WORKFLOW_REL
 ACTIONS = ("removed", "added")
 _ENTRY_KEYS = {"job", "action", "reason", "file"}

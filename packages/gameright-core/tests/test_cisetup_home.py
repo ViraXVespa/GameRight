@@ -24,7 +24,6 @@ from gameright.core.ciform import HomeForm
 from gameright.core.cisetup import (
     WORKFLOW_REL,
     build_ci,
-    render_autorender_workflow,
     render_sweep_workflow,
     render_workflow,
 )
@@ -150,8 +149,8 @@ class HomeBuildTests(unittest.TestCase):
         self.assertIn("Install gameright (this checkout)", text)
         self.assertNotIn("Install gameright (latest)", text)
 
-    def test_the_autorender_and_sweep_install_from_the_checkout(self):
-        for render in (render_autorender_workflow, render_sweep_workflow):
+    def test_the_sweep_installs_from_the_checkout(self):
+        for render in (render_sweep_workflow,):
             with self.subTest(render=render.__name__):
                 text = render("9.9.9", HOME)
                 self.assertIn("Install gameright (this checkout)", text)

@@ -489,7 +489,7 @@ What the starter does **not** write as static text is
 everything a generator owns: the roadmap comes from
 `doc roadmap init` + `render`, the task surface and its first
 task from `doc task new`, and the CI wiring from `setup ci`
-itself (with `--auto-render`) — so the load-graph and task
+itself — so the load-graph and task
 checks run in CI from day one, the lesson of the demo's
 checker that had no automated trigger (issue #141). The run
 finishes by passing the laid-down tree's own checks
@@ -647,10 +647,10 @@ saying so — never a PASS over an empty universe.
 Remember rule 3: with no map at all, this command **fails**
 (`error=missing-code-map`) rather than degrading — that
 failure is the signal to author the first table, which for
-most projects is a few rows. Upkeep is the landing sync's
-(`gameright doc code-map sync --root .` reconciles the
-ticks mechanically, and the auto-render runs it on push to
-the default branch); `gameright doc code-map patch --system
+most projects is a few rows. Upkeep is the commit-time
+sync's (`gameright doc code-map sync --root .` reconciles
+the ticks mechanically, and the pre-commit hook runs it in
+the commits that touch the map's inputs); `gameright doc code-map patch --system
 Player --add scripts/ui.gd --root .` is for placing a file
 in a row other than its folder's owner — patch maintains
 rows that exist; it cannot create the first one, which is
@@ -1139,8 +1139,9 @@ repo:
   `design/roadmap.yaml` holds the plan — laid down by
   `doc roadmap init`, rendered to `ROADMAP.md`, the README
   block, and the badge — and `doc roadmap check` holds the
-  source true while the auto-render keeps the renders fresh
-  at landing. A project adopting fully plans in it; the
+  source true while the pre-commit hook keeps the renders
+  fresh at commit time and the verify read checks them in
+  CI. A project adopting fully plans in it; the
   surface is engine-free and is adopted exactly as a game
   adopts it.
 - **The remaining doc surfaces are adopted wholesale**:
