@@ -8895,12 +8895,6 @@
       },
       {
         "from": 1122078,
-        "to": 1129486,
-        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
-        "issue": "#1368"
-      },
-      {
-        "from": 1122078,
         "to": 1150885,
         "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
         "issue": "#1354"
