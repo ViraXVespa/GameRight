@@ -33,8 +33,8 @@ cure's home is the view, and this specimen is its proof.
 The server class stands only where
 ``GAMERIGHT_TEST_POSTGRES_DSN`` names a reachable server
 the run may create a scratch database on; elsewhere it
-skips with the reason named, in the standing discipline of
-test_journal_postgres.
+skips with the reason named, in the standing discipline
+of the Postgres journal store's own suite.
 """
 
 from __future__ import annotations
