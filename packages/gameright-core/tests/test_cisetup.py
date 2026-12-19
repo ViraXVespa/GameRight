@@ -277,11 +277,15 @@ class SurfaceDetectionTests(unittest.TestCase):
             surfaces, _ = detect_surfaces(Path(root))
         self.assertNotIn("benchmark-summaries", surfaces)
 
-    def test_benchmark_summaries_is_not_renderable_and_gets_no_job(self):
-        # Issue #1231: the retired surface is in no render
-        # set and no job set — naming it earns nothing.
+    def test_benchmark_summaries_is_not_renderable(self):
+        # Issue #1231: the retired surface stands in no
+        # render set — naming it renders nothing. (Its old
+        # no-job carve-out is gone with it: the name is in
+        # no declaration set at all, so nothing anywhere
+        # singles it out.)
         self.assertEqual(renderable_surfaces(["benchmark-summaries"]), [])
-        self.assertEqual(job_surfaces(["benchmark-summaries"]), [])
+        self.assertNotIn("benchmark-summaries", cisetup.SURFACE_ORDER)
+        self.assertNotIn("benchmark-summaries", cisetup.NO_JOB_SURFACES)
 
     def test_code_map_surface_is_the_map_file(self):
         # doc code-map check INFO-skips over a missing map, so
