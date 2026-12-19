@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.7 · registry: 189 commands · sha256: aae3a0d89112cadc8da1a265e04ca87f52002acc0e9b9290b756ece5ba5e4cab -->
+<!-- producer: gameright 0.3.7 · registry: 190 commands · sha256: 8e85ea0ac89a877afcf54589888f0dcee50812b610fed1a9a787d14ed3eec97d -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -34,6 +34,16 @@ RESULT INFO group=setup</pre>
 <p>Generate the GitHub Actions workflow for this tree&#x27;s GameRight checks (.github/workflows/gameright.yml); --auto-render also generates the workflow that keeps generated surfaces fresh on the default branch. A tree serving the shared scenario profile (recorded in SETUP_NOTES.md) that declares its coordination config in design/status.yaml also gets the coordination checks (status claims-check, status decisions-check, status gates-check) as jobs.</p>
 <p class="label">What it produces</p>
 <p>Writes .github/workflows/gameright.yml tailored to the tree&#x27;s surfaces — plus the auto-render workflow with --auto-render; --check reports drift instead of writing.</p>
+<p class="label">Who it is for</p>
+<p class="who">For trees adopting the harness: the CI wiring is generated from the tree&#x27;s actual surfaces, and a --check mode reports drift instead of letting it accumulate.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/setup.md">the setup docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-setup-hooks" data-command="setup hooks">
+<h3><code>gameright setup hooks</code></h3>
+<p>Generated files, regenerated at commit time (issue #1213): a pre-commit hook regenerates the generated surfaces a commit touches and stages what they change into the commit being made, so the surfaces ride the commit that causes them and no bot authors them after the fact. The surfaces are the merge driver&#x27;s own declarations (the registry surfaces, the roadmap render, the code-map sync, the size baselines, the CI workflows, a carried showcase site; the benchmark summaries stand outside the set, under their own retirement grade), a surface&#x27;s inputs are its declared sources and its own outputs, and each triggered surface renders twice through the same dispatch the auto-render and the merge resolver run and must settle. The hook&#x27;s act refuses a commit — in plain words, naming the paths — whose triggered surfaces&#x27; inputs or outputs carry changes standing outside the commit (the renders read the working tree; the baselines derivation measures all of it), and a baselines derivation that measures growth beyond the change&#x27;s recorded claims refuses the commit in the derivation&#x27;s own words: a raise still takes its recorded, deliberate act before the commit, never a silent banking by the hook. With no flag, the install: the hook (a generated shim naming the installing interpreter, stamped with its version) is written into this clone&#x27;s hooks directory — hooks are the clone&#x27;s own, never committed — and refreshed on every run; an existing hook this tool did not write is never overwritten, and refuses the install in plain words. --check reads the installed hook against a fresh generation (current, missing, drifted or foreign) and writes nothing; --uninstall removes the hook this tool wrote and leaves any other exactly as it stands.</p>
+<p class="label">What it produces</p>
+<p>Installs this clone&#x27;s pre-commit hook (a generated shim naming the installing interpreter): a commit touching a generated surface&#x27;s inputs regenerates the surface through the standing render dispatch and stages what changes into the same commit, so no bot authors generated files after the fact; --check reads the installed hook&#x27;s drift and --uninstall removes only the hook this tool wrote — a hook it did not write is refused, never overwritten.</p>
 <p class="label">Who it is for</p>
 <p class="who">For trees adopting the harness: the CI wiring is generated from the tree&#x27;s actual surfaces, and a --check mode reports drift instead of letting it accumulate.</p>
 <p class="label">Try it</p>

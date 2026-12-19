@@ -129,6 +129,7 @@ GATE_SPECIMENS: dict[str, tuple[dict, dict]] = {
     "doc task": ({"action": "new"}, {"action": "list"}),
     "doc tunable": ({"action": "set"}, {"action": "get"}),
     "setup ci": ({}, {"check": True}),
+    "setup hooks": ({}, {"check": True}),
     "setup merge-driver": ({}, {"list": True}),
     "setup proof": ({"record": True}, {}),
     "status bot-status": ({}, {"dry_run": True}),

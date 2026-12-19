@@ -270,6 +270,9 @@ ACCESS: dict[str, object] = {
     # the closing set whole.
     "setup about": "read",
     "setup ci": lambda a: not _flag(a, "check"),
+    # `hooks` installs and uninstalls — both write — except
+    # a --check run, which only reads the hook back.
+    "setup hooks": lambda a: not _flag(a, "check"),
     "setup install-check": "read",  # reads the install back; writes nothing
     # `merge-driver` resolves and installs — both write — except
     # a --list run, which only prints the declarations.
