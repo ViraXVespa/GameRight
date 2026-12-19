@@ -20,7 +20,16 @@ except ImportError:  # pragma: no cover - non-POSIX
     fcntl = None  # type: ignore[assignment]
 
 from .envelope import Event, UnknownSchema
-from .journal import GENESIS, AppendResult, ReadResult, VerifyResult, _chain
+from .journal import (
+    GENESIS,
+    HEALTH_ADVANCE_BUDGET,
+    AppendResult,
+    ChainFrontier,
+    HealthResult,
+    ReadResult,
+    VerifyResult,
+    _chain,
+)
 
 
 class JsonlJournal:
@@ -36,6 +45,7 @@ class JsonlJournal:
         self._lock = threading.Lock()
         self._last_chain = GENESIS
         self._count = 0
+        self._frontier = ChainFrontier()
         self._refresh_tail()
 
     def _lines(self) -> list[str]:
@@ -134,6 +144,45 @@ class JsonlJournal:
             prev = row["chain"]
             checked += 1
         return VerifyResult(True, checked)
+
+    def _chain_rows(self, after_seq: int, limit: int) -> list:
+        """The frontier's bounded fetch (GR #1346): the stored
+        rows after ``after_seq`` — a row's seq is its line's
+        position, as ``verify`` walks them — at most ``limit``
+        of them, in order. A line that does not parse as a row
+        stands in the slice with no envelope, and the frontier
+        reads it as unreadable, as ``verify`` does."""
+        rows = []
+        for idx, line in enumerate(self._lines(), start=1):
+            if idx <= after_seq or not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+                rows.append((idx, json.dumps(row["event"]), row.get("chain")))
+            except (ValueError, KeyError, TypeError):
+                rows.append((idx, None, None))
+            if len(rows) >= limit:
+                break
+        return rows
+
+    def advance_verification(self, max_rows: int) -> int:
+        """Move the chain frontier forward over at most
+        ``max_rows`` unverified rows (GR #1346); returns how
+        many rows it moved over."""
+        if not self._frontier.ok:
+            return 0
+        rows = self._chain_rows(self._frontier.through, max_rows)
+        return self._frontier.advance_rows(rows)
+
+    def health(self) -> HealthResult:
+        """The health answer's facts (GR #1346): the count is
+        the bounded probe — a store that cannot answer it does
+        not answer health either, and the raise says so — and
+        the chain's standing is the frontier's, advanced by at
+        most HEALTH_ADVANCE_BUDGET rows on this call."""
+        events = self.count()
+        self.advance_verification(HEALTH_ADVANCE_BUDGET)
+        return self._frontier.result(events)
 
     def close(self) -> None:
         pass

@@ -36,7 +36,16 @@ from dataclasses import dataclass
 
 from . import stateview
 from .envelope import Event, UnknownSchema
-from .journal import GENESIS, AppendResult, ReadResult, VerifyResult, _chain
+from .journal import (
+    GENESIS,
+    HEALTH_ADVANCE_BUDGET,
+    AppendResult,
+    ChainFrontier,
+    HealthResult,
+    ReadResult,
+    VerifyResult,
+    _chain,
+)
 
 #: The channel appends NOTIFY on — one channel per journal.
 NOTIFY_CHANNEL = "gameright_journal"
@@ -110,6 +119,7 @@ class PostgresJournal:
         for statement in stateview.SCHEMA_STATEMENTS:
             self._db.execute(statement)
         self._db.commit()
+        self._frontier = ChainFrontier()
 
     def append(self, event: Event) -> AppendResult:
         with self._lock:
@@ -225,6 +235,37 @@ class PostgresJournal:
                 return VerifyResult(False, seq - 1, seq, "chain hash mismatch — history altered or reordered")
             prev = chain
         return VerifyResult(True, len(rows), None, "chain intact")
+
+    def _chain_rows(self, after_seq: int, limit: int) -> list:
+        """The frontier's bounded fetch (GR #1346): the stored
+        rows after ``after_seq``, at most ``limit`` of them, in
+        seq order — fetched under the journal lock like every
+        read on this connection; the walk runs outside it."""
+        with self._lock:
+            return self._db.execute(
+                "SELECT seq, envelope, chain FROM events WHERE seq > %s"
+                " ORDER BY seq LIMIT %s",
+                (after_seq, limit),
+            ).fetchall()
+
+    def advance_verification(self, max_rows: int) -> int:
+        """Move the chain frontier forward over at most
+        ``max_rows`` unverified rows (GR #1346); returns how
+        many rows it moved over."""
+        if not self._frontier.ok:
+            return 0
+        rows = self._chain_rows(self._frontier.through, max_rows)
+        return self._frontier.advance_rows(rows)
+
+    def health(self) -> HealthResult:
+        """The health answer's facts (GR #1346): the count is
+        the bounded probe — a store that cannot answer it does
+        not answer health either, and the raise says so — and
+        the chain's standing is the frontier's, advanced by at
+        most HEALTH_ADVANCE_BUDGET rows on this call."""
+        events = self.count()
+        self.advance_verification(HEALTH_ADVANCE_BUDGET)
+        return self._frontier.result(events)
 
     # -- the state view (GR #1260, the SQL-view form) --------
     # The standing state the page consumes is computed at the

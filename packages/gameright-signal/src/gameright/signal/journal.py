@@ -4,8 +4,8 @@ The journal is **not** a state store. It records that things
 happened, never what is true now; if it were deleted tomorrow the
 house loses signal history and nothing else — truth lives in the
 systems of record. That asymmetry is deliberate, and the API keeps
-it: a journal offers ``append``, ``read``, ``tail``, ``count`` and
-``verify`` — no update, no delete, at any layer.
+it: a journal offers ``append``, ``read``, ``tail``, ``count``,
+``verify`` and ``health`` — no update, no delete, at any layer.
 
 Every row carries a chain hash over the previous row's chain and
 its own canonical envelope, so a shortened, reordered or edited
@@ -36,6 +36,7 @@ import re
 import secrets
 import sqlite3
 import threading
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -85,6 +86,116 @@ def _chain(prev_chain: str, event: Event) -> str:
 GENESIS = "genesis"
 
 
+@dataclass
+class HealthResult:
+    """The health answer's facts (GR #1346): the journal's size,
+    and the chain's standing as the incremental frontier has
+    verified it. The frontier's position and the moment it last
+    advanced ride along, so the answer states its own staleness
+    in numbers instead of implying a whole-journal walk it did
+    not do."""
+
+    events: int
+    chain_ok: bool
+    chain_verified_through: int
+    chain_verified_at: float
+    chain_first_bad_seq: int | None = None
+    chain_detail: str = ""
+
+
+#: The most rows one health answer verifies on its own call
+#: (GR #1346): bounded, so an answer's cost is a constant, not
+#: the journal's size. In steady state the rows appended since
+#: the last answer are a handful, and the serving path's pump
+#: keeps the frontier at the head besides — an answer's own
+#: advance is normally zero rows.
+HEALTH_ADVANCE_BUDGET = 2048
+
+#: The serving pump's slice (GR #1346): the rows one pump pass
+#: verifies while the frontier stands behind the head.
+PUMP_ADVANCE_CHUNK = 8192
+
+
+class ChainFrontier:
+    """The chain's verification, incremental (GR #1346).
+
+    ``verify`` walks the whole journal — the audit act, kept:
+    the CLI, the setup check and the reconciler call it, and a
+    shortened or edited history fails it whole. The health path
+    cannot pay that walk per answer at live scale (measured:
+    the walk is the answer's whole cost — 11.5s over a
+    90,000-row journal on the desk's VM, ~7.5s a call on the
+    live endpoint at the same size, ~19s a call under the live
+    request mix in GR #1315's series), so the
+    frontier walks it once, in bounded slices: each advance
+    verifies the next rows after the frontier and moves it, and
+    a row is re-verified exactly once, shortly after it lands.
+    A failure latches — an append-only history's break never
+    heals — with the first bad seq named. The frontier's
+    position is part of the health answer, so what has and has
+    not been re-verified is stated, never implied. Rows past
+    the frontier are not unattested: the append path chained
+    each over the head it re-read inside its own transaction
+    (the #983 discipline) — the frontier is the audit catching
+    up at a bounded pace, off the answer's path."""
+
+    def __init__(self) -> None:
+        self.through = 0
+        self.prev = GENESIS
+        self.ok = True
+        self.first_bad_seq: int | None = None
+        self.detail = ""
+        self.verified_at = 0.0
+        self._lock = threading.Lock()
+
+    def advance_rows(self, rows) -> int:
+        """Verify the next slice of stored rows — (seq, envelope
+        text, stored chain) in seq order, starting after the
+        frontier; a row whose envelope text is None stands
+        unreadable. Returns how many rows the frontier moved
+        over. Rows at or behind the frontier are skipped, so
+        overlapping slices from concurrent advances are safe:
+        the walk is serialized here and ``prev`` always names
+        the last row the frontier stands over."""
+        with self._lock:
+            if not self.ok:
+                return 0
+            moved = 0
+            for seq, envelope_text, chain in rows:
+                if seq <= self.through:
+                    continue
+                event = None
+                unreadable = "unreadable row"
+                if envelope_text is not None:
+                    try:
+                        event = Event.from_dict(json.loads(envelope_text))
+                    except (UnknownSchema, ValueError, TypeError) as exc:
+                        unreadable = f"unreadable row: {exc}"
+                if event is None:
+                    self.ok = False
+                    self.first_bad_seq = seq
+                    self.detail = unreadable
+                    break
+                if _chain(self.prev, event) != chain:
+                    self.ok = False
+                    self.first_bad_seq = seq
+                    self.detail = "chain hash mismatch — history altered or reordered"
+                    break
+                self.prev = chain
+                self.through = seq
+                moved += 1
+            if moved:
+                self.verified_at = time.time()
+            return moved
+
+    def result(self, events: int) -> HealthResult:
+        with self._lock:
+            return HealthResult(
+                events, self.ok, self.through, self.verified_at,
+                self.first_bad_seq, self.detail,
+            )
+
+
 class SqliteJournal:
     """The settled store (§13 item 1): SQLite in WAL mode with full
     synchronous commits — stdlib, single-file, safe for concurrent
@@ -121,6 +232,7 @@ class SqliteJournal:
         self._db.commit()
         row = self._db.execute("SELECT chain FROM events ORDER BY seq DESC LIMIT 1").fetchone()
         self._last_chain = row[0] if row else GENESIS
+        self._frontier = ChainFrontier()
 
     def append(self, event: Event) -> AppendResult:
         with self._lock:
@@ -239,6 +351,37 @@ class SqliteJournal:
                 return VerifyResult(False, seq - 1, seq, "chain hash mismatch — history altered or reordered")
             prev = chain
         return VerifyResult(True, len(rows), None, "chain intact")
+
+    def _chain_rows(self, after_seq: int, limit: int) -> list:
+        """The frontier's bounded fetch: the stored rows after
+        ``after_seq``, at most ``limit`` of them, in seq order.
+        The fetch is the only part under the journal lock; the
+        walk itself runs outside it."""
+        with self._lock:
+            return self._db.execute(
+                "SELECT seq, envelope, chain FROM events WHERE seq > ?"
+                " ORDER BY seq LIMIT ?",
+                (after_seq, limit),
+            ).fetchall()
+
+    def advance_verification(self, max_rows: int) -> int:
+        """Move the chain frontier forward over at most
+        ``max_rows`` unverified rows (GR #1346); returns how
+        many rows it moved over."""
+        if not self._frontier.ok:
+            return 0
+        rows = self._chain_rows(self._frontier.through, max_rows)
+        return self._frontier.advance_rows(rows)
+
+    def health(self) -> HealthResult:
+        """The health answer's facts (GR #1346): the count is
+        the bounded probe — a store that cannot answer it does
+        not answer health either, and the raise says so — and
+        the chain's standing is the frontier's, advanced by at
+        most HEALTH_ADVANCE_BUDGET rows on this call."""
+        events = self.count()
+        self.advance_verification(HEALTH_ADVANCE_BUDGET)
+        return self._frontier.result(events)
 
     def close(self) -> None:
         with self._lock:
