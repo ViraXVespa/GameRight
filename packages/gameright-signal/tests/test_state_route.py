@@ -1,0 +1,139 @@
+"""The state route (GR #1260): the state form's contract
+over HTTP — the full record, the patch since a cursor and
+its reset, the long series as points only, the point read —
+and the size class of the first answer against the feed's
+whole-window answer on the same journal.
+
+The suite in unittest form — CI's suites run unittest
+discovery in a plain interpreter, the house's standing form.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import threading
+import time
+import unittest
+import urllib.request
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from gameright.signal.envelope import make_event  # noqa: E402
+from gameright.signal.journal import SqliteJournal  # noqa: E402
+from gameright.signal.publish import make_handler  # noqa: E402
+from gameright.signal.tokens import TokenStore  # noqa: E402
+
+NOW = time.time()
+
+
+def event(source_key, type_, at, **fields):
+    fields.setdefault("provenance", "reported")
+    fields.setdefault("ingress", "test")
+    return make_event(type_, occurred_at=at, observed_at=at,
+                      source_key=source_key, source_record={}, **fields)
+
+
+class StateRouteTests(unittest.TestCase):
+    def setUp(self):
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self.tmp_path = Path(self._tmpdir.name)
+        self.journal = SqliteJournal(self.tmp_path / "journal.db")
+        tokens = TokenStore(self.tmp_path / "tokens.json")
+        tokens.issue("reader")
+        self.server = ThreadingHTTPServer(
+            ("127.0.0.1", 0), make_handler(self.journal, tokens, "hook-secret")
+        )
+        self.port = self.server.server_address[1]
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.journal.append(event(
+            "s1", "worker.started", NOW - 120, worker="w1",
+            sub_contact="GameRight desk",
+            refs={"issue_ref": "GameRight#1260"},
+            summary="worker started", line="Building the state feed"))
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.journal.close()
+        self._tmpdir.cleanup()
+
+    def get(self, path):
+        with urllib.request.urlopen(
+                f"http://127.0.0.1:{self.port}{path}", timeout=30) as r:
+            return r.status, json.loads(r.read())
+
+    def test_the_full_record_is_the_state_forms_shape(self):
+        status, data = self.get("/state")
+        self.assertEqual(status, 200)
+        self.assertEqual(data["envelope"], "signaling-state/1")
+        self.assertEqual(data["latest"], 1)
+        state = data["state"]
+        worker = state["workers"]["GameRight desk|w1"]
+        self.assertTrue(worker["open"])
+        self.assertEqual(worker["face"]["line"],
+                         "Building the state feed")
+        self.assertEqual(state["counts"]["workers"], 1)
+        self.assertEqual(len(state["series"]["pts"]), 41)
+        self.assertNotIn("events", data)
+
+    def test_a_patch_carries_only_what_moved(self):
+        _, before = self.get("/state")
+        self.journal.append(event(
+            "s2", "worker.finished", time.time(), worker="w1",
+            sub_contact="GameRight desk",
+            refs={"issue_ref": "GameRight#1260"},
+            summary="worker finished"))
+        _, patch = self.get("/state?from_seq=1")
+        self.assertTrue(patch["patch"])
+        self.assertEqual(patch["from"], 1)
+        self.assertEqual(patch["to"], 2)
+        worker = patch["subjects"]["workers"]["GameRight desk|w1"]
+        self.assertFalse(worker["open"])
+        self.assertEqual(len(patch["transients"]), 1)
+        self.assertEqual(patch["transients"][0]["type"],
+                         "worker.finished")
+        self.assertEqual(before["latest"], 1)
+
+    def test_a_cursor_ahead_of_the_head_resets(self):
+        _, data = self.get("/state?from_seq=99")
+        self.assertTrue(data["reset"])
+        self.assertIn("state", data)
+        self.assertNotIn("patch", data)
+
+    def test_the_long_series_is_points_and_no_events(self):
+        _, data = self.get("/state?series=long")
+        self.assertEqual(len(data["series"]["pts"]), 97)
+        self.assertNotIn("events", json.dumps(data))
+
+    def test_the_point_read_folds_at_the_moment(self):
+        _, before = self.get(f"/state?at={NOW - 200}")
+        _, after = self.get(f"/state?at={NOW}")
+        self.assertEqual(before["workers"], 0)
+        self.assertEqual(after["workers"], 1)
+
+    def test_the_first_answer_is_a_fraction_of_the_feed(self):
+        # A bulk journal in the live window's shape: two
+        # thousand movements over a handful of standing
+        # subjects. The feed's whole-window answer carries
+        # every event; the state answer carries the fold.
+        base = time.time() - 3000
+        for i in range(2000):
+            self.journal.append(event(
+                f"bulk-{i}", "worker.activity", base + i,
+                worker="w1", sub_contact="GameRight desk",
+                summary=f"step {i}"))
+        with urllib.request.urlopen(
+                f"http://127.0.0.1:{self.port}/feed", timeout=60) as r:
+            feed_bytes = len(r.read())
+        with urllib.request.urlopen(
+                f"http://127.0.0.1:{self.port}/state", timeout=60) as r:
+            state_bytes = len(r.read())
+        self.assertLess(state_bytes, feed_bytes // 4,
+                        f"state {state_bytes} vs feed {feed_bytes}")
+
+
+if __name__ == "__main__":
+    unittest.main()
