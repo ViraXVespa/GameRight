@@ -73,7 +73,7 @@
   },
  {
     "path": "README.md",
-    "bytes": 16381,
+    "bytes": 16382,
     "raises": [
       {
         "from": 13434,
@@ -152,6 +152,12 @@
         "to": 16441,
         "reason": "Release 0.3.7 (issue #1291): the assembled 0.3.7 section grows CHANGELOG.md and the version stamp grows README.md; the growth is the release's own, declared in the release's act",
         "issue": "#1291"
+      },
+      {
+        "from": 16381,
+        "to": 16382,
+        "reason": "the #1213 landing closed its roadmap items; the roadmap re-render on the composed tree grows README.md's rendered block by one byte (102 -> 104 of 134 done at the landing, 105 with #1231's closing) \u2014 the growth is the landing's own, recorded at its landing cure",
+        "issue": "#1213"
       }
     ]
   },
@@ -1595,7 +1601,7 @@
   },
  {
     "component": "doors",
-    "bytes": 71761,
+    "bytes": 71762,
     "raises": [
       {
         "from": null,
@@ -1620,6 +1626,12 @@
         "to": 71876,
         "reason": "The roadmap re-cut (issue #1277) adds the current programme's lines: ROADMAP.md and the doors component grow by the programme's own items",
         "issue": "#1277"
+      },
+      {
+        "from": 71761,
+        "to": 71762,
+        "reason": "the #1213 landing closed its roadmap items; the roadmap re-render on the composed tree grows README.md's rendered block by one byte (102 -> 104 of 134 done at the landing, 105 with #1231's closing) \u2014 the growth is the landing's own, recorded at its landing cure",
+        "issue": "#1213"
       }
     ]
   },
