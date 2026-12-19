@@ -207,6 +207,48 @@ class RefusalLatch:
             return suppressed
 
 
+#: The orphan-finish flag's event type (GR #1419): a
+#: ``worker.finished`` that lands with no standing start
+#: under its key — mis-keyed away from its own start, a
+#: duplicate of a finish already recorded, or an orphan
+#: with no start anywhere — is flagged in the journal in
+#: the act, by the intake that accepted it. The finish
+#: itself stands as published (a refusal would strand the
+#: publisher's outbox on an event the journal has already
+#: judged); the flag is what makes the orphan visible
+#: instead of silent. Its refs carry the worker, the
+#: finish's item key, the failure's form, and the finish's
+#: own journal sequence; its source key is the finish's
+#: event id, so the flag dedupes with its finish.
+ORPHAN_FINISH = "worker.orphan_finish"
+
+
+def orphan_finish_event(finish: Event, *, form: str, finish_seq: int,
+                        desk: str, now: float) -> Event:
+    """One ``worker.orphan_finish`` flag for a finish that
+    landed with no standing start (GR #1419)."""
+    key = (finish.refs or {}).get("issue_ref") or ""
+    return make_event(
+        ORPHAN_FINISH,
+        occurred_at=now,
+        observed_at=now,
+        provenance="derived",
+        source_key=f"worker-orphan-finish:{finish.event_id}",
+        source_record={"worker": finish.worker, "desk": desk,
+                       "issue_ref": key, "form": form,
+                       "finish_seq": finish_seq,
+                       "finish_source_key": finish.source_key},
+        ingress="endpoint",
+        sub_contact=desk,
+        worker=finish.worker,
+        refs={"issue_ref": key, "form": form,
+              "finish_seq": finish_seq},
+        summary=(f"Worker {finish.worker}: a finish landed on "
+                 f"{key or 'no item'} with no standing start "
+                 f"({form}) — flagged in the act (GR #1419)."),
+    )
+
+
 def webhook_receipt(*, outcome: str, detail: str, summary: str,
                     source_key: str, repo: str = "",
                     now: float) -> Event:
@@ -297,6 +339,107 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
             append_count[0] += 1
             append_cond.notify_all()
         return result
+
+    # The orphan-finish watch (GR #1419): one LifecycleBook
+    # per (desk, worker), built from the journal the handler
+    # serves and kept current by this endpoint's own appends
+    # (the endpoint is the journal's intake — every reported
+    # movement lands here). A worker.finished the book reads
+    # as landing with no standing start earns its flag in the
+    # act (orphan_finish_event above). A watch that cannot be
+    # built stands None and no finish is ever flagged on a
+    # guess: the book's silence is a refusal to judge, never
+    # a judgment. Appends another process makes to the same
+    # journal are not seen by the book; a finish whose worker
+    # the book has never seen is re-read against the journal
+    # before it is judged, so a stale book flags nothing it
+    # has not verified.
+    watch_lock = threading.Lock()
+
+    def _watch_apply(books: dict, event) -> dict | None:
+        n = statefold.norm_type(event.type)
+        if n not in ("worker started", "worker finished") or not event.worker:
+            return None
+        data = event.to_dict()
+        ref = statefold.item_ref(data)
+        desk = statefold.desk_for(data, ref)
+        if not desk:
+            return None
+        book = books.setdefault((desk, event.worker),
+                                statefold.LifecycleBook())
+        return book.apply(ref["key"] if ref else "", n,
+                          event.occurred_at or 0.0)
+
+    def _build_watch(before_seq: int | None = None) -> dict | None:
+        try:
+            books: dict = {}
+            seq = 1
+            while True:
+                page = journal.read(from_seq=seq, limit=4096)
+                if not page.events:
+                    break
+                for s, ev in page.events:
+                    if before_seq is not None and s >= before_seq:
+                        return books
+                    _watch_apply(books, ev)
+                seq = page.events[-1][0] + 1
+                if len(page.events) < 4096:
+                    break
+            return books
+        except Exception:
+            return None
+
+    watch = _build_watch()
+
+    def _watch_note(event, result) -> None:
+        """Keep the watch current with one appended event,
+        and judge a finish in the act. A start simply enters
+        the book; a finish is _judge_finish's subject."""
+        if watch is None or not result.inserted:
+            return
+        if statefold.norm_type(event.type) == "worker finished":
+            _judge_finish(event, result)
+            return
+        try:
+            with watch_lock:
+                _watch_apply(watch, event)
+        except Exception:
+            pass
+
+    def _judge_finish(event, result) -> None:
+        """Flag a just-appended finish that landed with no
+        standing start. Best-effort at the append point, as
+        the webhook receipts are: the finish's own response
+        stands whether or not the flag lands."""
+        nonlocal watch
+        if watch is None or not result.inserted:
+            return
+        data = event.to_dict()
+        ref = statefold.item_ref(data)
+        desk = statefold.desk_for(data, ref)
+        if not desk:
+            return
+        try:
+            with watch_lock:
+                if (desk, event.worker) not in watch:
+                    # A worker the book has never seen: re-read
+                    # its movements from the journal before
+                    # judging — the book may predate them. The
+                    # re-read stops before this finish's own
+                    # sequence: the finish is the act being
+                    # judged, not evidence standing before it.
+                    fresh = _build_watch(before_seq=result.seq)
+                    if fresh is None:
+                        return
+                    watch = fresh
+                reading = _watch_apply(watch, event)
+            if reading is None or reading["standing_start"]:
+                return
+            append_and_signal(orphan_finish_event(
+                event, form=reading["form"] or "orphan",
+                finish_seq=result.seq, desk=desk, now=time.time()))
+        except Exception:
+            pass
 
     # The viewer samples (GR #1260): every public read notes
     # its viewer count with its moment, and the state form's
@@ -526,6 +669,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     self._send(400, {"error": f"the event body is not a valid envelope: {exc}"})
                     return
                 result = append_and_signal(event)
+                _watch_note(event, result)
                 self._send(202, {"seq": result.seq, "inserted": result.inserted, "event_id": event.event_id})
                 return
             if self.path == "/webhooks/github":

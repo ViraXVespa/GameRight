@@ -358,6 +358,93 @@ def desk_for(e: dict, ref: dict | None):
 # The fold itself.
 # ------------------------------------------------------------------
 
+class LifecycleBook:
+    """One worker's lifecycles under the fold's matching
+    (#1222), kept as a standalone book (GR #1419).
+
+    The fold's ``_lifecycle`` is the same rules over its own
+    worker record; this book is those rules with no fold
+    around them, for a reader that holds one worker's
+    movements and must judge the next one in the act — the
+    publish intake judging a finish against the starts the
+    journal already holds. ``apply`` carries one movement
+    (its item key — ``""`` for a ref-less movement — its
+    normalized kind, and its moment) and returns the
+    movement's reading: the key it landed on, and for a
+    finish, whether a start stood open under the key it
+    landed on at its moment, and the form of its failure
+    where none stood:
+
+    - ``mis-keyed`` — a start stands open under another key:
+      the finish was keyed away from its own start.
+    - ``duplicate`` — the key's lifecycle already finished:
+      a second finish for a closed lifecycle.
+    - ``orphan`` — no lifecycle stands under the key at all.
+
+    The adoption rules are the fold's: a keyed movement
+    adopts a standing ref-less lifecycle, and a ref-less
+    finish closes the worker's latest standing lifecycle.
+    """
+
+    def __init__(self) -> None:
+        self.lifecycles: dict[str, dict] = {}
+
+    def apply(self, lk: str, n: str, at: float) -> dict:
+        lifecycles = self.lifecycles
+        if lk and "" in lifecycles:
+            loose = lifecycles[""]
+            if loose["last"] == "worker started" and lk not in lifecycles:
+                lifecycles[lk] = loose
+                del lifecycles[""]
+            elif loose["last"] == "worker started" and \
+                    n == "worker finished" and \
+                    lifecycles.get(lk, {}).get("last") != "worker started":
+                lk = ""
+        if not lk and n == "worker finished":
+            standing_key = None
+            standing_at = -1.0
+            for key, lc in lifecycles.items():
+                if lc["last"] == "worker started" and lc["at"] >= standing_at:
+                    standing_key, standing_at = key, lc["at"]
+            if standing_key is not None:
+                lk = standing_key
+        prev = lifecycles.get(lk)
+        standing = None
+        form = None
+        if n == "worker finished":
+            standing = prev is not None and prev["last"] == "worker started"
+            if not standing:
+                if any(lc["last"] == "worker started"
+                       for lc in lifecycles.values()):
+                    form = "mis-keyed"
+                elif prev is not None:
+                    form = "duplicate"
+                else:
+                    form = "orphan"
+        if prev is None or at >= prev["at"]:
+            started_at = prev["startedAt"] if prev else None
+            segment_at = prev["segmentAt"] if prev else None
+            if n == "worker started":
+                if prev is None or prev["last"] == "worker finished":
+                    started_at, segment_at = at, at
+                else:
+                    started_at = started_at if (
+                        started_at is not None and started_at < at) else at
+                    segment_at = at
+            lifecycles[lk] = {
+                "last": n, "at": at, "startedAt": started_at,
+                "segmentAt": segment_at,
+                "phase": prev["phase"] if prev else "",
+                "door": prev["door"] if prev else "",
+            }
+        return {"key": lk, "standing_start": standing, "form": form}
+
+    def open_keys(self) -> list[str]:
+        """The keys whose lifecycle stands open in this book."""
+        return [k for k, lc in self.lifecycles.items()
+                if lc["last"] == "worker started"]
+
+
 class Fold:
     """The page's fold, run host-side over served events in
     the page's own order (occurred_at, then seq). ``add``

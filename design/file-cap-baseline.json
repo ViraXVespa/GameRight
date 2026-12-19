@@ -7287,15 +7287,15 @@
       },
       {
         "from": 25712,
-        "to": 25784,
-        "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
-        "issue": "#1323"
-      },
-      {
-        "from": 25712,
         "to": 25787,
         "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
         "issue": "#1413"
+      },
+      {
+        "from": 25712,
+        "to": 25784,
+        "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
+        "issue": "#1323"
       },
       {
         "from": 25787,
@@ -7475,7 +7475,7 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 50667,
+    "bytes": 56737,
     "raises": [
       {
         "from": null,
@@ -7554,6 +7554,18 @@
         "to": 50667,
         "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
         "issue": "#1323"
+      },
+      {
+        "from": 48697,
+        "to": 54767,
+        "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation",
+        "issue": "#1419"
+      },
+      {
+        "from": 54767,
+        "to": 56737,
+        "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation (worker and GPU halves)",
+        "issue": "#1419"
       }
     ]
   },
@@ -7768,41 +7780,47 @@
   ]
  },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-  "bytes": 50634,
-  "raises": [
-   {
-    "from": null,
-    "to": 41796,
-    "reason": "the state fold and its route join the signal package",
-    "issue": "#1260"
-   },
-   {
-    "from": 41796,
-    "to": 46519,
-    "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
-    "issue": "#1354"
-   },
-   {
-    "from": 46519,
-    "to": 46766,
-    "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
-    "issue": "#1377"
-   },
-   {
-    "from": 46766,
-    "to": 49643,
-    "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
-    "issue": "#1365"
-   },
-   {
-    "from": 49643,
-    "to": 50634,
-    "reason": "GR #1367: the desk-name cure — the standing repo names in the repo table and the style labels, the retired-stamp alias read in desk_for",
-    "issue": "#1367"
-   }
-  ]
- },
+    "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
+    "bytes": 54410,
+    "raises": [
+      {
+        "from": null,
+        "to": 41796,
+        "reason": "the state fold and its route join the signal package",
+        "issue": "#1260"
+      },
+      {
+        "from": 41796,
+        "to": 46519,
+        "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
+        "issue": "#1354"
+      },
+      {
+        "from": 46519,
+        "to": 46766,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
+      },
+      {
+        "from": 46766,
+        "to": 49643,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
+      },
+      {
+        "from": 49643,
+        "to": 53419,
+        "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation",
+        "issue": "#1419"
+      },
+      {
+        "from": 53419,
+        "to": 54410,
+        "reason": "GR #1367: the desk-name cure, landed composed with GR #1419's landing",
+        "issue": "#1367"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
   "bytes": 88041,
@@ -7845,6 +7863,18 @@
    }
   ]
  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/workerclose.py",
+    "bytes": 10408,
+    "raises": [
+      {
+        "from": null,
+        "to": 10408,
+        "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation (worker and GPU halves)",
+        "issue": "#1419"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/workerset.py",
     "bytes": 33703,
@@ -8999,7 +9029,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1239439,
+    "bytes": 1272308,
     "raises": [
       {
         "from": null,
@@ -9278,9 +9308,33 @@
         "issue": "#1413"
       },
       {
-        "from": 1235111,
-        "to": 1239439,
-        "reason": "GR #1367: the desk-name cure, landed composed with GR #1413's and GR #1350's landings",
+        "from": 1208660,
+        "to": 1234469,
+        "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation",
+        "issue": "#1419"
+      },
+      {
+        "from": 1234469,
+        "to": 1241529,
+        "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation (worker and GPU halves)",
+        "issue": "#1419"
+      },
+      {
+        "from": 1241529,
+        "to": 1251784,
+        "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation (worker and GPU halves)",
+        "issue": "#1419"
+      },
+      {
+        "from": 1251784,
+        "to": 1267980,
+        "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation (worker and GPU halves)",
+        "issue": "#1419"
+      },
+      {
+        "from": 1267980,
+        "to": 1272308,
+        "reason": "GR #1367: the desk-name cure, landed composed with GR #1419's landing",
         "issue": "#1367"
       }
     ]
