@@ -68,6 +68,7 @@ distributions are published on PyPI.
 | `gameright-signal` | generic | The excludable movement-signaling module: an append-only journal of movement events over the systems of record, the router that turns movement into signals, and the reconciler that checks the journal against the sources | [docs/signal.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md) |
 | `gameright-godot` | Godot | The Godot halves of look and prove, the runtime gates, the lint writers, the ship group (release exports: Pages and itch.io targets), and the godot-qa kit, folded in | [docs/godot.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md) |
 | `gameright-godot-shot` | Godot | Screenshots and image evidence through the shot protocol | [docs/godot-shot.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md) |
+| `gameright-signal` | generic | The excludable signaling module: an append-only journal of movement over the systems of record, the router that turns movement into signals, and the reconciler that checks the journal against the sources — adopt it per repo or leave it out entire; `gameright-core` never imports it | [docs/signal.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md) |
 | `gameright` (metapackage) | — | Installs every toolset at the unified version; a pure metapackage — pins only, no code of its own | — |
 
 Installing only gameright-core gives a working CLI carrying core's
@@ -75,6 +76,20 @@ own commands; each installed toolset adds its groups, and every
 group's `about` command describes the group and lists its commands
 from the registry. The full generated reference is the
 [command catalog](https://github.com/ViraXVespa/GameRight/blob/main/generated/catalog.md).
+
+**Textbook parts, an assembly we couldn't find.** Every piece of
+GameRight's signaling module is a known pattern — an append-only
+journal, event sourcing, webhooks with a polling reconciler,
+actuators that notify instead of acting. The claim is only the
+assembly: a journal of movement alone, with no state store of its
+own — every display live-resolves from the source, and the source
+wins — a standing census of waits that got lost, and actuators
+promoted one by one, each on its own evidence, all of it in a
+module you can leave out entirely. It has since kept every event
+through six machine replacements (restoring itself inside two
+minutes each time), a GitHub rate limit, and a tunnel that died
+every five minutes — and it caught two of its own defects through
+its own signals, both fixed the same night.
 
 ## How the tools behave
 

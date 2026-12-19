@@ -79,7 +79,7 @@
   },
  {
     "path": "README.md",
-    "bytes": 16382,
+    "bytes": 17607,
     "raises": [
       {
         "from": 13434,
@@ -164,6 +164,12 @@
         "to": 16382,
         "reason": "the #1213 landing closed its roadmap items; the roadmap re-render on the composed tree grows README.md's rendered block by one byte (102 -> 104 of 134 done at the landing, 105 with #1231's closing) \u2014 the growth is the landing's own, recorded at its landing cure",
         "issue": "#1213"
+      },
+      {
+        "from": 16382,
+        "to": 17607,
+        "reason": "README gains the signaling module's front-door presence (GR #1317): the gameright-signal toolsets row (restoring the row the #1022 landing recorded, lost in a later re-cut) and the assembly paragraph the Author asked Marketing to make \u2014 the growth is the copy itself, Critic-passed",
+        "issue": "#1317"
       }
     ]
   },
@@ -1607,7 +1613,7 @@
   },
  {
     "component": "doors",
-    "bytes": 71697,
+    "bytes": 72922,
     "raises": [
       {
         "from": null,
@@ -1638,6 +1644,12 @@
         "to": 71762,
         "reason": "the #1213 landing closed its roadmap items; the roadmap re-render on the composed tree grows README.md's rendered block by one byte (102 -> 104 of 134 done at the landing, 105 with #1231's closing) \u2014 the growth is the landing's own, recorded at its landing cure",
         "issue": "#1213"
+      },
+      {
+        "from": 71697,
+        "to": 72922,
+        "reason": "README gains the signaling module's front-door presence (GR #1317): the gameright-signal toolsets row (restoring the row the #1022 landing recorded, lost in a later re-cut) and the assembly paragraph the Author asked Marketing to make \u2014 the growth is the copy itself, Critic-passed",
+        "issue": "#1317"
       }
     ]
   },
