@@ -2209,7 +2209,13 @@ const TRIGGERS = [
     cadence: "on each board event",
     route: "being built",
     routing: "Being built (#1172): it will carry board events to the seat holding the work.",
-    note: "lands with the board-event router (#1172)" }
+    note: "lands with the board-event router (#1172)" },
+  { key: "assigner", kind: "event",
+    name: "Assigner (shadow)",
+    cadence: "fires on each landing in the GameRight pool",
+    route: "journal only",
+    routing: "Journal only — the shadow's record: it computes the freed seat's next assignment from the board's declarations and standing order and dispatches nothing. The live flip is the Author's, on the record (#1187).",
+    note: "stands with the shadow assigner (#1187): its computations and comparisons stand in the journal as assignment.shadow events" }
 ];
 // The triggers' evidence, in the shape triggerFiring
 // reads: the firing events, the latest webhook delivery per
@@ -2437,7 +2443,7 @@ const TRIG_GROUPS = [
       "router-timers"] },
   { id: "staffing", label: "Staffing",
     keys: ["postgres-notify", "staffing-listener",
-      "staffing-runner", "runtime-poller", "script-reader",
+      "staffing-runner", "assigner", "runtime-poller", "script-reader",
       "safety-pass", "activity-poller", "emit-route",
       "warden", "boot-recovery"] }
 ];

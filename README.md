@@ -5,13 +5,15 @@
 
 A portable **agent coding harness for game development**,
 built to be token-efficient — a claim this project tests in
-the open, negative results included: a modular CLI with a
-generated MCP surface for
-lookup, proof and evidence, and design documentation — the jobs
-an AI agent doing much of the work on a game needs, behind one
-short-output command surface that leaves verifiable evidence
-instead of flooding a session's context.
-
+the open, negative results included. Its tools share one
+discipline: bounded commands returning summaries instead of
+dumps, each run ending in one RESULT line; refusals that name
+their reason rather than improvise a fallback; bypasses
+recorded as labelled confessions — a baseline raise carrying
+its reason and issue, a failed check its failure classes —
+never a quiet pass. Behind it sit the jobs an agent doing
+much of a game's work needs: lookup, proof and evidence, and
+design documentation.
 GameRight is organized so people can pick and choose: subpackages
 split into **generic** tooling — useful to any project, on any
 engine — and **Godot-specific** tooling, installable one toolset
@@ -268,15 +270,15 @@ single source of truth; the block below is generated from it by
 ![roadmap](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ViraXVespa/GameRight/main/roadmap-badge.json)
 
 <!-- roadmap:begin -->
-**105 of 134 pieces done (78%), and 0 in the holding pen (8 done), and 3 stretch items beyond the plan.**
+**108 of 134 pieces done (81%), and 0 in the holding pen (8 done), and 3 stretch items beyond the plan.**
 
-████████░░ 78%
+████████░░ 81%
 
 - P1 — The harness: 10 of 13 done (In Progress)
 - P2 — Portability in practice: 3 of 3 done (Done)
 - P3 — Reach and discovery: 0 of 0 done (Stretch)
 - P4 — The completion programme: 35 of 40 done (In Progress)
-- P5 — Signaling: 46 of 64 done (In Progress)
+- P5 — Signaling: 49 of 64 done (In Progress)
 - P6 — The ground-up reassessment: 11 of 14 done (In Progress)
 - Holding pen — 0 open (8 done), not yet assigned to a pillar
 
