@@ -2252,7 +2252,7 @@
         "issue": "#1323"
       },
       {
-        "from": 779779,
+        "from": 779750,
         "to": 780867,
         "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
         "issue": "#1413"
