@@ -210,7 +210,7 @@ def register(registry: Registry) -> None:
         Command(
             name="prove",
             group="prove",
-            help="Diff-driven verification: pick the checks a change set needs, run them, one verdict. Selection, the docs-size limit and the failure classes (drift / claim / stale) come from the tree's design/prove_rules.yaml when it carries one; without one, the built-in default ruleset selects as it always has. The tree's prove cases — declared in design/prove_cases.yaml and derived from the shot flows on disk — whose routes fire over the change set run after the checks, judged by their judge kinds and recorded in the verdict ledger (design/prove-ledger.jsonl), a failed case's failure classes joining the run's failed_classes; --case runs one named case alone.",
+            help="Diff-driven verification: pick the checks a change set needs, run them, one verdict. Selection, the docs-size limit and the failure classes (drift / claim / stale) come from the tree's design/prove_rules.yaml when it carries one; without one, the built-in default ruleset selects as it always has. The tree's prove cases — declared in design/prove_cases.yaml and derived from the shot flows on disk — whose routes fire over the change set run after the checks, judged by their judge kinds and recorded in the verdict ledger (design/prove-ledger.jsonl), a failed case's failure classes joining the run's failed_classes; --case runs one named case alone; --job runs the work standing at one address instead of the change set's selection.",
             handler="gameright.prove.prove:prove",
             args=(
                 prove_root,
@@ -220,6 +220,7 @@ def register(registry: Registry) -> None:
                 Arg("baseline-base", help="Judge each selected baseline check's (docs-size / file-cap / script-cap) standing baseline against its version at this git ref, overriding any per-check baseline-base the tree's prove ruleset declares (issue #828)."),
                 Arg("change-base", help="Judge each selected baseline check (docs-size / file-cap / script-cap) as a change against the baseline at this git ref (issue #873), overriding any per-check change-base the tree's prove ruleset declares: the working baseline files are read only as claims, new and grown debt against the ref's baselines fails, and stale is reported, never taxed, because it banks at landing."),
                 Arg("case", help="Run only this one prove case by name — declared in design/prove_cases.yaml, or derived from the shot flows on disk (shot-<flow>) — whatever the change set selects: one case, one verdict, recorded in the ledger."),
+                Arg("job", help="Run the prove work standing at this address (issue #1227): a door.job from the tree's design/routes.yaml — the checks and cases whose verdicts carry the address — or a bare door for every address under it. No change set is read; an address the routes do not carry is refused, and gd-load still needs --gates. Names a different run than --case; the two together are refused."),
             ),
         )
     )

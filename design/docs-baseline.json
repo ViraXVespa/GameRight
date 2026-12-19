@@ -563,7 +563,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 61820,
+    "bytes": 63285,
     "raises": [
       {
         "from": 22672,
@@ -726,6 +726,12 @@
         "to": 61820,
         "reason": "docs/prove.md's change-base passage rewritten to state the scoped claim judgement this change builds",
         "issue": "#1243"
+      },
+      {
+        "from": 61820,
+        "to": 63285,
+        "reason": "Issue #1227 (plan step 7): the prove manual's verdict passage now states the whole door.job address and the selection by address",
+        "issue": "#1227"
       }
     ]
   },
@@ -1565,7 +1571,7 @@
   },
  {
     "component": "guides",
-    "bytes": 734999,
+    "bytes": 736464,
     "raises": [
       {
         "from": null,
@@ -1938,6 +1944,12 @@
         "to": 734999,
         "reason": "docs/signal.md",
         "issue": "#1246"
+      },
+      {
+        "from": 734999,
+        "to": 736464,
+        "reason": "Issue #1227 (plan step 7): the prove manual's verdict passage now states the whole door.job address and the selection by address",
+        "issue": "#1227"
       }
     ]
   },

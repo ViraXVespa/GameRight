@@ -689,24 +689,51 @@ adopting tree runs the umbrella under a declared ruleset
 from its first day.
 
 Beside the classes, every verdict line carries its owning
-door where the tree's routes state one (issue #1008):
-`check load-graph: FAIL (claim, drift, door: prove)`,
-`check file-cap: PASS (door: prove)`. The door is the one
-the row→door join in `design/routes.yaml` names — a door's
-`systems:` list governs the code-map row the verdict answers
-to: for a check, the package that implements it (the generic
-half is gameright-prove's, script-cap and gd-load are
-gameright-godot's); for a case, the rows its `covers` name.
-The stamp is read from the routes at the run, not declared
-in the ruleset, and it is independent of the classes: it
-rides PASS and INFO lines as well as FAIL, ruleset or no
-ruleset. A verdict whose row the join does not govern — no
-routes file, no join declared, a doorless or undecided row —
-carries no door: the owner is the tree's stated form, and
-an unstamped line says the tree has not made it, never a
-guessed door. A report (the triage report, a desk) routes a
-verdict from the line itself, without joining check →
-package → door by hand.
+address where the tree's routes state one (issue #1008):
+`check load-graph: FAIL (claim, drift, door: prove.static-checks)`,
+`check file-cap: PASS (door: prove.static-checks)`. The
+address is the one the row→door join in `design/routes.yaml`
+names — a door's `systems:` list governs the code-map row
+the verdict answers to: for a check, the package that
+implements it (the generic half is gameright-prove's,
+script-cap and gd-load are gameright-godot's); for a case,
+the rows its `covers` name. The stamp carries the whole
+`door.job` where the joined door carries the job the work
+answers to (issue #1227) — for a check, the job of prove's
+own division (the static checks, the selection's diff
+detectors, script-cap under its own name on the Godot side,
+gd-load among the runtime gates); for a case, the cases
+job — and the door alone where the door carries no such
+job: the address is checked against the map at the read,
+never asserted past it. The ledger rows a case's verdict
+records carry the same address. The stamp is read from the
+routes at the run, not declared in the ruleset, and it is
+independent of the classes: it rides PASS and INFO lines
+as well as FAIL, ruleset or no ruleset. A verdict whose
+row the join does not govern — no routes file, no join
+declared, a doorless or undecided row — carries no
+address: the owner is the tree's stated form, and an
+unstamped line says the tree has not made it, never a
+guessed address. A report (the triage report, a desk)
+routes a verdict from the line itself, without joining
+check → package → address by hand.
+
+The selection itself can key on the address (issue
+#1227): `gameright prove prove --job prove.selection` runs
+the checks and cases whose verdicts carry that address —
+a bare door (`--job prove`) runs every address under it —
+and reads no change set. The work at an address is derived
+from the same join the verdicts stamp, so the work a
+verdict names is the work the address runs. An address the
+routes do not carry is refused in plain words before
+anything runs; an address that resolves but stands over
+no prove work (a door's documentation job, say) runs
+nothing and says so, an INFO rather than a vacuous pass.
+gd-load keeps its `--gates` switch over this selector too:
+naming the gate's address selects it without switching it
+on, and a run that cannot start it for want of `--gates`
+names it unrun on its face. `--job` and `--case` name two
+different runs; given together they are refused.
 
 ## Affected-test selection: `gameright prove affected-tests`
 

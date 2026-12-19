@@ -36,7 +36,12 @@ from .caserunner import (
 )
 from .catalogs import catalogs_check
 from .contracts import contracts_check
-from .doorjoin import case_doors, check_doors, routes_join
+from .doorjoin import (
+    case_addresses,
+    check_addresses,
+    routes_jobs_by_door,
+    routes_join,
+)
 from .diffsemantics import diff_claim, diff_drift, diff_stale
 from .docssize import docs_size
 from .filecap import file_cap
@@ -164,6 +169,7 @@ def prove_diff(
     registry: Registry | None = None,
     gates: bool = False,
     case_id: str | None = None,
+    job: str | None = None,
     baseline_base: str | None = None,
     change_base: str | None = None,
 ) -> Found:
@@ -198,6 +204,15 @@ def prove_diff(
     beside the ruleset checks' own. With ``case_id``, only
     that one named case runs — no change set is read and no
     built-in check is selected.
+
+    With ``job`` (issue #1227), the selection keys on the
+    address instead: the checks and cases whose verdicts
+    carry the named ``door.job`` (or every address under a
+    bare ``door``) run, and no change set is read — the
+    run jobrun performs, dispatched from here so the one
+    command carries both selectors. ``case_id`` and
+    ``job`` name two different runs; given together they
+    are refused, neither performed.
 
     The run discipline (issue #747, the borrowable core of
     Atlas ADE's test stage) stands over the whole
@@ -234,6 +249,22 @@ def prove_diff(
         return bad
     if not root.is_dir():
         return _missing_root(root, "a change set")
+    if case_id is not None and job is not None:
+        return Found(
+            lines=[
+                "--case and --job name two different runs: one "
+                "case by its name, or the work standing at one "
+                "address. Supply one selector. Nothing was run.",
+            ],
+            status="FAIL",
+            fields={"case": case_id, "address": job, "error": "two-selectors"},
+        )
+    if job is not None:
+        from .jobrun import prove_job
+
+        return prove_job(
+            root, job, registry=registry, timeout=timeout, gates=gates
+        )
     if case_id is not None:
         return run_one_case(root, case_id, registry=registry, timeout=timeout)
     code, _, _err = _git(root, "rev-parse", "--git-dir")
@@ -618,18 +649,21 @@ def prove_diff(
                 "ruleset states these checks to run on every "
                 "change set"
             )
-    # The verdict lines carry their owning door (issue
-    # #1008): the tree's row→door join (design/routes.yaml's
-    # `systems:` lists, read once here via doorjoin) over each
-    # check's implementing system and each case's covers, so a
-    # report routes a verdict from the verdict's own fields.
-    # A system or area the join does not govern stamps
-    # nothing — the owner is the tree's stated form, never
-    # a guess made here.
+    # The verdict lines carry their owning address (issue
+    # #1008's door, at its job since issue #1227): the
+    # tree's row→door join (design/routes.yaml's `systems:`
+    # lists, read once here via doorjoin) over each check's
+    # implementing system and each case's covers, the whole
+    # door.job where the joined door carries the job the
+    # work answers to, so a report routes a verdict from the
+    # verdict's own fields. A system or area the join does
+    # not govern stamps nothing — the owner is the tree's
+    # stated form, never a guess made here.
     join = routes_join(root)
-    doors_by_check = check_doors(join)
-    doors_by_case = {
-        outcome.case.id: case_doors(outcome.case, join)
+    jobs = routes_jobs_by_door(root)
+    addresses_by_check = check_addresses(join, jobs)
+    addresses_by_case = {
+        outcome.case.id: case_addresses(outcome.case, join, jobs)
         for outcome in case_outcomes
     }
     failed = 0
@@ -640,7 +674,10 @@ def prove_diff(
         if rules is not None and found.status == "FAIL" and rules[name]["classes"]:
             parts += rules[name]["classes"]
             failed_classes.update(rules[name]["classes"])
-        parts += [f"door: {door}" for door in doors_by_check.get(name, ())]
+        parts += [
+            f"door: {address}"
+            for address in addresses_by_check.get(name, ())
+        ]
         label = f"check {name}: {found.status}"
         if parts:
             label += f" ({', '.join(parts)})"
@@ -682,7 +719,8 @@ def prove_diff(
             )
         for outcome in case_outcomes:
             lines += outcome_lines(
-                outcome, doors=doors_by_case.get(outcome.case.id, ())
+                outcome,
+                addresses=addresses_by_case.get(outcome.case.id, ()),
             )
             if outcome.mark == "flaky":
                 case_flaky += 1
