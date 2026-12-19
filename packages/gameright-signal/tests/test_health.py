@@ -63,7 +63,7 @@ def event(source_key: str, occurred_at: float):
 
 def bulk_fill(journal: SqliteJournal, count: int, base: float = 1000.0) -> None:
     """Rows in the append path's own shape, inserted in bulk —
-    the standing scale-specimen build (see test_stateview)."""
+    the standing scale-specimen build."""
     prev = GENESIS
     rows = []
     for i in range(count):
@@ -280,9 +280,8 @@ class HealthScaleTests(unittest.TestCase):
 
 class PostgresHealthTests(unittest.TestCase):
     """The health form against the live backend, gated the
-    standing way (test_journal_postgres): no DSN, no proof —
-    board CI carries none; the witness stands where a server
-    is named."""
+    standing way: no DSN, no proof — board CI carries none;
+    the witness stands where a server is named."""
 
     DSN_ENV = "GAMERIGHT_TEST_POSTGRES_DSN"
 
