@@ -2215,6 +2215,84 @@ class SignalingFitTests(unittest.TestCase):
         finally:
             page.close()
 
+    def test_a_facepalm_travels_only_under_the_mode(self):
+        # The facepalm (#1377) rides the livestream gate on
+        # the direction's own terms: off, it stands nowhere;
+        # on her route, a marker recorded before the load is
+        # not retro-shown, and a fresh one travels to the
+        # desk it landed on as it arrives — in its own
+        # colour, its mechanical summary as its text, its
+        # meta naming the Author as its source.
+        def facepalm_feed():
+            feed = directed_feed()
+            feed["events"] = [
+                e for e in feed["events"]
+                if e["type"] != "principal.directed"]
+            return feed
+
+        def fresh_facepalm(now):
+            return {
+                "type": "principal.facepalm",
+                "event_id": "fp-fresh", "occurred_at": now,
+                "provenance": "observed",
+                "ingress": "orchestrator",
+                "sub_contact": "GameRight",
+                "refs": {"chat": "chat-gr",
+                         "message": "msg-fresh",
+                         "form": "reaction"},
+                "summary": "The Author 🤦 in GameRight"}
+
+        def traveller_facts(page) -> dict:
+            return page.evaluate("""() => {
+              const items = [...document.querySelectorAll(
+                '#tree .traveler')];
+              return {
+                texts: items.map(t => t.textContent),
+                facepalms: items.filter(t =>
+                  t.classList.contains('facepalm')).length,
+                liveOn
+              };
+            }""")
+
+        holder = {"feed": facepalm_feed()}
+        page = self._open(holder)
+        try:
+            facts = traveller_facts(page)
+            self.assertFalse(facts["liveOn"])
+            self.assertEqual(facts["facepalms"], 0)
+        finally:
+            page.close()
+
+        page = self._open(
+            holder, url="http://signaling.test/?livestream=1")
+        try:
+            facts = traveller_facts(page)
+            self.assertTrue(facts["liveOn"])
+            self.assertEqual(facts["facepalms"], 0)
+            page.wait_for_timeout(1200)
+            now = int(time.time())
+            feed = facepalm_feed()
+            feed["events"].append(fresh_facepalm(now))
+            feed["events"].sort(key=lambda e: e["occurred_at"])
+            feed["served_at"] = now
+            holder["feed"] = feed
+            page.evaluate("load()")
+            page.wait_for_function(
+                "document.querySelectorAll("
+                "'#tree .traveler.facepalm').length === 1",
+                timeout=15000)
+            facts = traveller_facts(page)
+            self.assertEqual(facts["facepalms"], 1)
+            carried = [t for t in facts["texts"] if "🤦" in t]
+            self.assertEqual(len(carried), 1)
+            self.assertIn("The Author", carried[0])
+            fit = self._fit_facts(page)
+            self.assertLessEqual(fit["scrollW"], fit["clientW"])
+            self.assertLessEqual(fit["scrollH"], fit["clientH"])
+            self.assertEqual(fit["outside"], 0)
+        finally:
+            page.close()
+
     def test_the_flyout_anchors_under_the_fit(self):
         holder = {"feed": live_shaped_feed()}
         page = self._open(holder)

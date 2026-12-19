@@ -7085,7 +7085,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 23816,
+    "bytes": 25712,
     "raises": [
       {
         "from": null,
@@ -7140,6 +7140,12 @@
         "to": 23816,
         "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
         "issue": "#1368"
+      },
+      {
+        "from": 23816,
+        "to": 25712,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
       }
     ]
   },
@@ -7157,7 +7163,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 13455,
+    "bytes": 13922,
     "raises": [
       {
         "from": null,
@@ -7188,12 +7194,18 @@
         "to": 13455,
         "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
         "issue": "#1368"
+      },
+      {
+        "from": 13455,
+        "to": 13922,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
-    "bytes": 16869,
+    "bytes": 20509,
     "raises": [
       {
         "from": null,
@@ -7212,6 +7224,12 @@
         "to": 16869,
         "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
         "issue": "#1229"
+      },
+      {
+        "from": 16869,
+        "to": 20509,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
       }
     ]
   },
@@ -7516,7 +7534,7 @@
       {
         "from": 13705,
         "to": 15354,
-        "reason": "GR #1389's build: the ingressmodes module, the workerset reported comparison, and their specimens grow the signal package's recorded sizes",
+        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's own banked baseline after the PR #1395 merge",
         "issue": "#1389"
       }
     ]
@@ -7583,7 +7601,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 46519,
+    "bytes": 46766,
     "raises": [
       {
         "from": null,
@@ -7596,12 +7614,18 @@
         "to": 46519,
         "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
         "issue": "#1354"
+      },
+      {
+        "from": 46519,
+        "to": 46766,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 85434,
+    "bytes": 85548,
     "raises": [
       {
         "from": null,
@@ -7620,6 +7644,12 @@
         "to": 85434,
         "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
         "issue": "#1354"
+      },
+      {
+        "from": 85434,
+        "to": 85548,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
       }
     ]
   },
@@ -7648,7 +7678,7 @@
       {
         "from": 27012,
         "to": 33703,
-        "reason": "GR #1389's build: the ingressmodes module, the workerset reported comparison, and their specimens grow the signal package's recorded sizes",
+        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's own banked baseline after the PR #1395 merge",
         "issue": "#1389"
       }
     ]
@@ -7895,13 +7925,19 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 14057,
+    "bytes": 15533,
     "raises": [
       {
         "from": null,
         "to": 14057,
         "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
         "issue": "#1354"
+      },
+      {
+        "from": 14057,
+        "to": 15533,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
       }
     ]
   },
@@ -7954,7 +7990,7 @@
       {
         "from": 15018,
         "to": 20258,
-        "reason": "GR #1389's build: the ingressmodes module, the workerset reported comparison, and their specimens grow the signal package's recorded sizes",
+        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's own banked baseline after the PR #1395 merge",
         "issue": "#1389"
       }
     ]
@@ -8705,7 +8741,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1181679,
+    "bytes": 1198131,
     "raises": [
       {
         "from": null,
@@ -8943,8 +8979,14 @@
       },
       {
         "from": 1158293,
-        "to": 1181679,
-        "reason": "GR #1389's build: the ingressmodes module, the workerset reported comparison, and their specimens grow the signal package's recorded sizes",
+        "to": 1174745,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
+      },
+      {
+        "from": 1174745,
+        "to": 1198131,
+        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's own banked baseline after the PR #1395 merge",
         "issue": "#1389"
       }
     ]

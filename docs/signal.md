@@ -482,6 +482,14 @@ journal presence, and its gap, as denominated on
   exits. Its routing is journaled and displayed beyond
   its ingress act: this page reads it; the evaluator
   reads lifecycle, not activity.
+- **The Author's 🤦** (key `author-facepalm`): a firing
+  per marker the facepalm reader lands — one
+  `trigger.fired` (delivered) beside each
+  `principal.facepalm` event, in the firing form below.
+  Its routing is shown live: the firing's own event
+  travels on the signal page under livestream mode,
+  to the desk the marker landed on; with the mode off,
+  the marker and its trace stand in the journal only.
 - **Staffing runner** (key `staffing-runner`): a firing
   per five-minute cycle — latched when it fires,
   quiet when staffed, failed on defects. Its routing is
@@ -611,6 +619,73 @@ movement of any item — they fold into no item's state,
 no desk, and no worker on the board; they stand beside
 the movement, as the principal's word, or they do not
 stand at all.
+
+The mode carries a second principal event beside the
+direction: the **facepalm event**, `principal.facepalm`
+(issue #1377, the Author's commission of 2026-12-19:
+"I'mma incorporate this into a live signal chain so you
+can watch my disappointment in the clankers happen in
+real time"). A 🤦 she lands in a work chat — as a
+reaction on a message, or in her own message's text —
+becomes one journal event, derived by a deterministic
+reader: an agent-turn poll of the runtime's own record
+on a two-minute cadence (the runtime's store is
+agent-mediated, the activity poller's standing fact),
+whose deterministic half is a deployment ingest in the
+activity poller's form — a durable cursor over the two
+source forms, events written to a durable outbox before
+delivery, delivery verified by the journal's read-back
+anchored at the publish answer's own seq, and state
+advancing only after the events stand in the outbox.
+The cursor initializes at the reader's first run: the
+chain carries markers from the reader's standing
+forward, and no history is backfilled. The event
+states the desk the chat belongs to (in `sub_contact`,
+from the deployment's chat map; a chat the map does not
+name falls back to the chat's own title, and a firing
+is never dropped for a missing name) and, in `refs`,
+the chat, the message the marker stands on (for a
+reaction, the message reacted to; for text, her message
+itself), and its form. Its provenance is `observed` —
+derived from the runtime's record, reported by no desk
+— and its summary is the deriver's mechanical statement
+("The Author 🤦 in {desk}"), built from the event's own
+fields: the chain carries that she landed the marker,
+and where — never what she said, and no model's reading
+stands anywhere in the path. The form is enforced in
+the envelope at every door: a facepalm naming no desk,
+carrying no chat or no message, or naming a form
+outside the two is refused in plain words. A desk
+records one through the publish route (`gameright
+signal publish principal.facepalm --desk ... --chat ...
+--message ... --form reaction|message`, to an endpoint
+or straight into a journal); the standing reader builds
+through the deriver directly, with its source record
+hashed into the envelope in the family's form.
+
+**Recording is not gated by the mode**, for the
+facepalm as for the direction: the reader lands every
+marker whether or not any page is watching, and the
+mode gates only the page's carrying, on the direction
+gate's own terms — a facepalm stands on the page only
+where its moment is at or after the moment the mode
+was set in that viewing, so a marker recorded while
+the mode stood off is never retro-shown. A fresh
+facepalm travels from the root to the desk it landed
+on as it arrives — to the root itself where that desk
+does not stand in the tree, so a firing that arrived is
+shown to have arrived — in its own colour, its
+mechanical summary as its text, its meta naming the
+Author and the desk it landed on. With the mode off
+the page carries no facepalm events and shows no
+placeholder for them: off means absent. Facepalm events
+are not movement of any item — they fold into no
+item's state, no desk, and no worker on the board; they
+stand beside the movement, as the principal's act, or
+they do not stand at all. Each landed marker also fires
+the census's `author-facepalm` trace (above), so the
+trigger stands represented with its firings like every
+other signal in the chain.
 
 The app screen's text joins the board through the
 **activity poller**: an agent-mediated poll of the

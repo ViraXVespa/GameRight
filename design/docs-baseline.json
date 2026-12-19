@@ -1019,7 +1019,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 51889,
+    "bytes": 55759,
     "raises": [
       {
         "from": null,
@@ -1155,8 +1155,14 @@
       },
       {
         "from": 49407,
-        "to": 51889,
-        "reason": "GR #1388 and #1389's batch: the contract's outside-form naming and the reported-path-only section grow docs/signal.md, and the outside ingress's self-setup guide joins the guides total",
+        "to": 53277,
+        "reason": "GR #1377: docs/signal.md gains the facepalm event's denomination \u2014 its reader, its form, its livestream carry beside the direction, and the author-facepalm census row",
+        "issue": "#1377"
+      },
+      {
+        "from": 53277,
+        "to": 55759,
+        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's own banked baseline after the PR #1395 merge",
         "issue": "#1389"
       }
     ]
@@ -1720,14 +1726,14 @@
       {
         "from": 72398,
         "to": 72678,
-        "reason": "GR #1388 and #1389's batch: the contract's outside-form naming and the reported-path-only section grow docs/signal.md, and the outside ingress's self-setup guide joins the guides total",
+        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's own banked baseline after the PR #1395 merge",
         "issue": "#1389"
       }
     ]
   },
  {
     "component": "guides",
-    "bytes": 759295,
+    "bytes": 763165,
     "raises": [
       {
         "from": null,
@@ -2169,8 +2175,14 @@
       },
       {
         "from": 748834,
-        "to": 759295,
-        "reason": "GR #1388 and #1389's batch: the contract's outside-form naming and the reported-path-only section grow docs/signal.md, and the outside ingress's self-setup guide joins the guides total",
+        "to": 752704,
+        "reason": "GR #1377: docs/signal.md gains the facepalm event's denomination \u2014 its reader, its form, its livestream carry beside the direction, and the author-facepalm census row",
+        "issue": "#1377"
+      },
+      {
+        "from": 752704,
+        "to": 763165,
+        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's own banked baseline after the PR #1395 merge",
         "issue": "#1389"
       }
     ]

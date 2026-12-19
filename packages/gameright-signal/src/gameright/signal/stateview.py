@@ -586,7 +586,8 @@ FACTS_AND_WALKS: tuple[str, ...] = (
                 ORDER BY f.item_key, f.occurred_at, f.seq) AS rn
             FROM sv_facts f
             WHERE f.item_key IS NOT NULL
-              AND f.ntype <> 'principal directed';
+              AND f.ntype NOT IN ('principal directed',
+                              'principal facepalm');
         CREATE TEMP TABLE sv_item_steps (
             item_key text, seq bigint,
             occurred_at double precision, state jsonb);
@@ -1142,7 +1143,8 @@ SUBJECTS: tuple[str, ...] = (
                        'last', max(occurred_at)) AS dval
             FROM sv_facts
             WHERE desk IS NOT NULL
-              AND ntype <> 'principal directed'
+              AND ntype NOT IN ('principal directed',
+                            'principal facepalm')
             GROUP BY desk
         ) t;
 
