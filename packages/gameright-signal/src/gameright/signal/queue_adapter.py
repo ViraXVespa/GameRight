@@ -164,7 +164,7 @@ from .queue_model import (
     SECTIONS, StagedEntry, classify_job, epoch_of)
 from .queue_source import (
     DictQueueSource, LiveQueueSource, QueueSource, live_ps,
-    snapshot_from_state)
+    snapshot_from_state, watch_ps)
 
 INGRESS = "gpu-queue"
 
