@@ -1271,12 +1271,14 @@ function workerPhase(w, items) {
   }
   const start = workerStart(w);
   if (start !== null) {
-    for (const e of w.direct) {
-      if (tsMs(e.occurred_at) > start &&
-          normType(e.type) !== "worker started") {
-        return { phase: "implement", source: "derived" };
-      }
-    }
+    // In the state life (#1260) the worker's direct list
+    // stands on the host; its fold carries this scan's
+    // result as a field, and the read is the same.
+    const past = typeof w.directPastStart === "boolean"
+      ? w.directPastStart
+      : w.direct.some(e => tsMs(e.occurred_at) > start &&
+          normType(e.type) !== "worker started");
+    if (past) return { phase: "implement", source: "derived" };
   }
   return { phase: "gather", source: "derived" };
 }
@@ -1348,6 +1350,11 @@ function workerStart(w) {
   if (start !== null) return start;
   const cur = workerCurrent(w);
   if (cur && cur.kind === "job") {
+    // The state life carries the scan's result as the item's
+    // jobStartedAt (#1260): the earliest job-started moment
+    // the host's fold read on the item, or null where none
+    // stands — the scan below is the legacy read of it.
+    if (cur.jobStartedAt !== undefined) return cur.jobStartedAt;
     let start = null;
     for (const e of cur.events) {
       if (normType(e.type) === "job started") {
@@ -1392,6 +1399,10 @@ function workerRef(w) {
   if (cur && cur.repo && cur.number != null) {
     return cur.repo + " #" + cur.number;
   }
+  // The state life carries the scan's result as a field
+  // (#1260): the newest reference the worker's own movements
+  // carry, read by the host's fold in this scan's own order.
+  if (typeof w.scanRef === "string") return w.scanRef;
   for (let i = w.direct.length - 1; i >= 0; i--) {
     const r = itemRef(w.direct[i]);
     if (r && r.kind !== "job" && r.repo && r.number != null) {
@@ -1495,21 +1506,37 @@ function workerFace(w) {
   let label = "", line = "", activity = "";
   let screen = "", screenStatus = "", screenAt = 0;
   let lastMove = null, lastMoveMs = 0;
-  for (const e of w.direct) {
-    if (e.label && !isScaffoldLabel(e.label)) label = e.label;
-    if (e.line) line = e.line;
-    if (tsMs(e.occurred_at) > lastMoveMs) {
-      lastMoveMs = tsMs(e.occurred_at);
-      lastMove = e.occurred_at;
-    }
-    if (normType(e.type) === "worker activity" &&
-        !TURN_STATES.has(String(e.summary || "").trim())) {
-      activity = e.summary || "";
-    }
-    if (normType(e.type) === "worker screen") {
-      screen = e.summary || "";
-      screenStatus = (e.refs && e.refs.screen_status) || "";
-      screenAt = tsMs(e.occurred_at);
+  if (w.face) {
+    // The state life (#1260): the worker's direct list
+    // stands on the host, and its fold carries the face's
+    // direct-derived fields — the same reads this loop
+    // makes, stated once where the list stands. The face's
+    // item-dependent half (the name, the line's fallback)
+    // runs below over the standing records, unchanged.
+    label = w.face.label || "";
+    line = w.face.line || "";
+    activity = w.face.activity || "";
+    screen = w.face.screen || "";
+    screenStatus = w.face.screenStatus || "";
+    screenAt = w.face.screenAt || 0;
+    lastMove = w.face.lastMove;
+  } else {
+    for (const e of w.direct) {
+      if (e.label && !isScaffoldLabel(e.label)) label = e.label;
+      if (e.line) line = e.line;
+      if (tsMs(e.occurred_at) > lastMoveMs) {
+        lastMoveMs = tsMs(e.occurred_at);
+        lastMove = e.occurred_at;
+      }
+      if (normType(e.type) === "worker activity" &&
+          !TURN_STATES.has(String(e.summary || "").trim())) {
+        activity = e.summary || "";
+      }
+      if (normType(e.type) === "worker screen") {
+        screen = e.summary || "";
+        screenStatus = (e.refs && e.refs.screen_status) || "";
+        screenAt = tsMs(e.occurred_at);
+      }
     }
   }
   if (!screen || Date.now() - screenAt > SCREEN_FRESH_MS) {
@@ -1570,6 +1597,39 @@ function figRate(count, hours) {
   if (Number.isInteger(r)) return String(r);
   const s = r.toFixed(1);
   return s.endsWith(".0") ? s.slice(0, -2) : s;
+}
+// The figures in the state life (#1260): the host's fold
+// counted the kinds over the window (its figures record —
+// the hour's and the day's counts, in FIG_KINDS' order);
+// the window choice and the rate are the page's own words,
+// run exactly as movementFigures runs them. An empty
+// window states no figures, as an empty feed states none.
+function stateFigures(fig, windowEvents) {
+  if (!windowEvents || !fig) return [];
+  // The counts are matched to the kinds by the kinds' own
+  // type lists, which the record carries beside them — an
+  // order change in either fold cannot silently reassign
+  // a count to the wrong figure.
+  const counted = FIG_KINDS.map((k, i) => {
+    let hour = fig.hour[i] || 0, day = fig.day[i] || 0;
+    if (Array.isArray(fig.types)) {
+      hour = 0; day = 0;
+      fig.types.forEach((types, j) => {
+        if (types.join(" ") === k.types.join(" ")) {
+          hour = fig.hour[j] || 0;
+          day = fig.day[j] || 0;
+        }
+      });
+    }
+    return { kind: k, hour, day };
+  });
+  const hourTotal = counted.reduce((s, c) => s + c.hour, 0);
+  const day = hourTotal === 0;
+  return counted.map(c => ({
+    label: c.kind.label + (day ? " · last day" : " · last hour"),
+    value: figRate(day ? c.day : c.hour, day ? 24 : 1),
+    hue: c.kind.hue
+  }));
 }
 function movementFigures(events, now) {
   if (!events.length) return [];
@@ -1661,9 +1721,37 @@ function deskItemsOf(items) {
   }
   return m;
 }
+// The series the page currently reads, in the state life
+// (#1260): the host's computed points — the default series
+// standing in the state record, or the long series while
+// the expanded chart stands and the fetched expansion
+// matches the cursor. Null in the legacy life, where the
+// page folds its own.
+function currentSeries(feed) {
+  if (!feed || !feed.state) return null;
+  if (panelStage === 2 && stateLong &&
+      stateLong.latest === stateCursor) {
+    return stateLong.series;
+  }
+  return feed.state.series;
+}
+// A served series' counts at a moment: the last point at
+// or before it, else the first point — the points are the
+// host's prefix folds, so the read is the fold's, sampled.
+function seriesCountsAt(series, t) {
+  let desks = series.pts.length ? series.pts[0].desks : 0;
+  let workers = series.pts.length ? series.pts[0].workers : 0;
+  for (const p of series.pts) {
+    if (p.t <= t) { desks = p.desks; workers = p.workers; }
+    else break;
+  }
+  return { desks, workers };
+}
 // The counts as they stood at a moment: the journal's
 // events up to that moment, folded by the page's own fold.
 function countsAt(events, t) {
+  const served = currentSeries(lastFeed);
+  if (served) return seriesCountsAt(served, t);
   const prefix = [];
   for (const e of events) {
     if (tsMs(e.occurred_at) <= t) prefix.push(e);
@@ -1680,7 +1768,19 @@ function countsAt(events, t) {
 // The Users count as this viewing observed it at a moment:
 // the last sample at or before it, else the first sample —
 // a viewing knows the audience only from its own servings.
+// In the state life the samples are the endpoint's own read
+// samples, carried on the served series' points (#1260);
+// the read is the same shape over them.
 function usersAt(t) {
+  const served = currentSeries(lastFeed);
+  if (served) {
+    if (!served.pts.length) return 0;
+    let v = served.pts[0].users;
+    for (const p of served.pts) {
+      if (p.t <= t) v = p.users; else break;
+    }
+    return v;
+  }
   if (!viewerSamples.length) return 0;
   let v = viewerSamples[0].v;
   for (const s of viewerSamples) {
@@ -1693,6 +1793,23 @@ function usersAt(t) {
 // the serving, the window padded to at least ten minutes so
 // a young journal still draws a trace with room in it.
 function monitorSeries(events, feed) {
+  if (feed && feed.state) {
+    // The state life (#1260): the series is the host's —
+    // the default window stands in the record (the last 10
+    // minutes, per the derivation), and the expansion's
+    // long series is fetched at the expansion act and read
+    // while it matches the cursor. The widget traces read
+    // the default series; the expanded chart reads the
+    // long one while the panel stands expanded.
+    if (panelStage === 2) {
+      fetchLongSeries();
+      if (stateLong && stateLong.latest === stateCursor) {
+        return stateLong.series;
+      }
+    }
+    const s = feed.state.series;
+    return { t0: s.t0, t1: s.t1, pts: s.pts };
+  }
   if (seriesCache && seriesCache.feed === feed) {
     return seriesCache.series;
   }
@@ -1791,9 +1908,25 @@ function wireScrub(sec, chart, mon, series) {
     }
     tip.hidden = false;
     tip.style.left = (frac * 100) + "%";
-    tip.textContent = v + " " +
-      (v === 1 ? mon.name.replace(/s$/, "") : mon.name) +
-      " · " + fmtTime.format(new Date(t));
+    const paint = (value) => {
+      tip.textContent = value + " " +
+        (value === 1 ? mon.name.replace(/s$/, "") : mon.name) +
+        " · " + fmtTime.format(new Date(t));
+    };
+    paint(v);
+    if (stateLife && mon.key !== "users") {
+      // The scrub's exact read (#1260): the value above is
+      // the served series' sampled read; the host's point
+      // query folds the journal at the dragged moment
+      // itself, and its answer replaces the sample when it
+      // lands — a drag's last query is the one that stands.
+      const token = ++scrubToken;
+      fetchStatePoint(t).then(counts => {
+        if (token === scrubToken && tip && !tip.hidden) {
+          paint(counts[mon.key]);
+        }
+      }).catch(() => {});
+    }
   };
   let dragged = false;
   chart.addEventListener("pointerdown", (ev) => {
@@ -2054,13 +2187,51 @@ const TRIGGERS = [
     routing: "Being built (#1172): it will carry board events to the seat holding the work.",
     note: "lands with the board-event router (#1172)" }
 ];
-// One trigger row's last firing, folded from the feed: the
-// latest of its firing events and, where the census names
-// one, its payload evidence (see the table's head comment).
-// A firing's `at` stands in the envelope's own terms (epoch
-// seconds as served) — the page's time helpers convert at
-// the boundary, as they do for every event the page folds.
-function triggerFiring(row, events, fired) {
+// The triggers' evidence, in the shape triggerFiring
+// reads: the firing events, the latest webhook delivery per
+// short repo, and the latest reported event (the emit
+// route's payload evidence). Two sources build it — the
+// page's own fold over the feed's events (the legacy life),
+// and the host's fold, whose state record carries the same
+// three reads (#1260) — so a trigger's state is one fold's
+// output under either life, never two derivations.
+let currentEvidence = null;
+function triggerEvidence(events) {
+  const webhooks = new Map();
+  let reported = null;
+  for (const e of events) {
+    if (e.ingress === "github-webhook") {
+      const short = shortRepo(e.repo || "");
+      const ms = tsMs(e.occurred_at);
+      if (ms && (!webhooks.has(short) ||
+          ms >= tsMs(webhooks.get(short)))) {
+        webhooks.set(short, e.occurred_at);
+      }
+    }
+    if (e.provenance === "reported") {
+      const ms = tsMs(e.occurred_at);
+      if (ms && (reported === null || ms >= tsMs(reported))) {
+        reported = e.occurred_at;
+      }
+    }
+  }
+  return { fired: foldFired(events), webhooks, reported };
+}
+function stateEvidence(trig) {
+  const webhooks = new Map();
+  const src = (trig && trig.webhooks) || {};
+  for (const k of Object.keys(src)) webhooks.set(k, src[k]);
+  return { fired: (trig && trig.fired) || [], webhooks,
+    reported: trig ? trig.reported : null };
+}
+// One trigger row's last firing, folded from the evidence:
+// the latest of its firing events and, where the census
+// names one, its payload evidence (see the table's head
+// comment). A firing's `at` stands in the envelope's own
+// terms (epoch seconds as served) — the page's time helpers
+// convert at the boundary, as they do for every event the
+// page folds.
+function triggerFiring(row, ev) {
   let best = null;
   const take = (at, outcome, detail) => {
     const ms = tsMs(at);
@@ -2068,7 +2239,7 @@ function triggerFiring(row, events, fired) {
       best = { at, outcome, detail: detail || "" };
     }
   };
-  for (const f of fired) {
+  for (const f of ev.fired) {
     if (f.key !== row.key) continue;
     if (row.repo) {
       if (f.repo && shortRepo(f.repo) !== row.repo) continue;
@@ -2077,20 +2248,11 @@ function triggerFiring(row, events, fired) {
     }
     take(f.at, f.outcome, f.detail);
   }
-  if (row.repo) {
-    for (const e of events) {
-      if (e.ingress === "github-webhook" &&
-          shortRepo(e.repo || "") === row.repo) {
-        take(e.occurred_at, "delivered", "");
-      }
-    }
+  if (row.repo && ev.webhooks.has(row.repo)) {
+    take(ev.webhooks.get(row.repo), "delivered", "");
   }
-  if (row.key === "emit-route") {
-    for (const e of events) {
-      if (e.provenance === "reported") {
-        take(e.occurred_at, "delivered", "");
-      }
-    }
+  if (row.key === "emit-route" && ev.reported != null) {
+    take(ev.reported, "delivered", "");
   }
   return best;
 }
@@ -2113,9 +2275,9 @@ function triggerState(row, f, now) {
   }
   return { state: "standing", cls: "ok" };
 }
-function triggerSection(row, events, fired, now) {
+function triggerSection(row, ev, now) {
   const sec = el("section", "trigger");
-  const f = triggerFiring(row, events, fired);
+  const f = triggerFiring(row, ev);
   const { state, cls } = triggerState(row, f, now);
   const head = el("div", "thead");
   head.appendChild(el("span", "tname", row.name));
@@ -2152,12 +2314,12 @@ function renderTriggers(feed) {
   const slot = document.getElementById("triggerslot");
   const events = (feed && feed.events) || [];
   const now = tsMs(feed && feed.served_at) || Date.now();
-  const fired = foldFired(events);
+  const ev = currentEvidence || triggerEvidence(events);
   const wrap = el("div", "triggerswrap");
   wrap.appendChild(el("div", "trigtitle", "Triggers"));
   const grid = el("div", "triggers");
   for (const row of TRIGGERS) {
-    grid.appendChild(triggerSection(row, events, fired, now));
+    grid.appendChild(triggerSection(row, ev, now));
   }
   wrap.appendChild(grid);
   slot.replaceChildren(wrap);
@@ -2210,12 +2372,12 @@ function triggerSceneState(row, f, now) {
 // one record. Census order is the points' order, as it
 // is the panel cards'.
 function triggerBranch(events, now) {
-  const fired = foldFired(events);
+  const ev = currentEvidence || triggerEvidence(events || []);
   const head = { id: "triggers", kind: "triggers",
     label: "Triggers", style: TRIG_STYLE, desk: null,
     trigPoints: [], children: [] };
   for (const row of TRIGGERS) {
-    const f = triggerFiring(row, events, fired);
+    const f = triggerFiring(row, ev);
     const scene = triggerSceneState(row, f, now);
     const n = { id: "trigger:" + row.key +
         (row.repo ? ":" + row.repo : ""),
@@ -2270,7 +2432,9 @@ function renderMonitors(events, feed, now, counts) {
     ...MONITORS.map(mon =>
       monitorSection(mon, values[mon.key], series)));
   const figstrip = document.getElementById("figstrip");
-  const figures = movementFigures(events, now);
+  const figures = feed.state
+    ? stateFigures(feed.state.figures, feed.state.windowEvents)
+    : movementFigures(events, now);
   figstrip.hidden = figures.length === 0;
   figstrip.replaceChildren(...figures.map(f =>
     widget(f.label, f.value, f.hue)));
@@ -2342,7 +2506,14 @@ function render(feed) {
   const events = (feed.events || []).slice();
   const feedline = document.getElementById("feedline");
   const stale = document.getElementById("stale");
-  if (!events.length) {
+  // In the state life (#1260) the feed object carries the
+  // host's state record and only the transient movements as
+  // its events: the journal stands behind the record, so
+  // the page's presence reads the record, not the list.
+  const hasJournal = feed.state
+    ? (feed.state.windowEvents || 0) > 0
+    : events.length > 0;
+  if (!hasJournal) {
     feedline.textContent = "The journal is empty — no movements recorded yet.";
     stale.hidden = true;
     setStatusDot("");
@@ -2364,9 +2535,12 @@ function render(feed) {
       setStatusDot("live");
     }
   }
-  const folded = fold(events);
+  const folded = feed.state ? stateToFold(feed.state) : fold(events);
   const { items, desks } = folded;
   lastItems = items;
+  currentEvidence = feed.state
+    ? stateEvidence(feed.state.triggers)
+    : triggerEvidence(events);
   // Counters — the monitors (§6.2). The workers count names
   // seats with work in hand — the open set — because they are
   // the only workers on the page: a finished worker dissolved
@@ -2494,6 +2668,9 @@ function mainDeskOf(desks) {
 // walk). The desks stand in their table's order for the
 // same reason.
 function workerSortStart(w) {
+  // The state life carries the read as a field (#1260),
+  // computed by the host's fold in this function's own form.
+  if (typeof w.sortStart === "number") return w.sortStart;
   let start = null;
   for (const lc of w.lifecycles.values()) {
     if (lc.startedAt && (start === null || lc.startedAt < start)) {
@@ -3737,8 +3914,15 @@ function renderTree(folded, deskItems, events, now) {
   // signal the scene stands empty — no root, no channel —
   // and the empty text stands over it alone. Presence is
   // earned by the first signal: the Orchestrator appears
-  // when it arrives, and the scene grows from there.
-  if (!events.length) {
+  // when it arrives, and the scene grows from there. In the
+  // state life the events list carries only a patch's
+  // transients, so presence reads the state record instead:
+  // the record's window count, not the transient list.
+  const standing = stateLife
+    ? !!(lastFeed && lastFeed.state &&
+         (lastFeed.state.windowEvents || 0) > 0)
+    : events.length > 0;
+  if (!standing) {
     document.getElementById("treefit").replaceChildren();
     nodeById = new Map();
     prevNodeIds = new Set();
@@ -4648,6 +4832,68 @@ animSwitch.addEventListener("change", () => {
 });
 
 
+// The state record, rebuilt as the fold (GR #1260): the
+// host's fold serializes its output in the fold's own
+// vocabulary — items, workers, desks and the channel as
+// keyed records — and this adapter stands the page's maps
+// back up from them, cross-linked, so every view reads the
+// same objects it read from the page's own fold. A worker's
+// direct list stands on the host; the fields the views
+// derived from it (the face's direct half, the reference
+// scan, the sort start, the past-start read) ride the
+// worker's record, and the reads above take them from there.
+function stateToFold(record) {
+  const items = new Map();
+  for (const key of Object.keys(record.items || {})) {
+    const r = record.items[key];
+    items.set(key, { key: r.key, repo: r.repo,
+      number: r.number, kind: r.kind, url: r.url || "",
+      title: r.title || "", latest: r.latest,
+      workLatest: r.workLatest, prState: r.prState || "",
+      desk: r.desk, worker: r.worker, events: [],
+      line: r.line || "", lineSource: r.lineSource || "",
+      jobStartedAt: r.jobStartedAt });
+  }
+  const workers = new Map();
+  for (const key of Object.keys(record.workers || {})) {
+    const r = record.workers[key];
+    const w = { key: r.key, desk: r.desk, name: r.name,
+      items: [], direct: [], last: r.last, shade: r.shade,
+      lifecycles: new Map(Object.entries(r.lifecycles || {})),
+      open: !!r.open, openItem: null,
+      statedPhase: r.statedPhase || "",
+      statedDoor: r.statedDoor || "", face: r.face || null,
+      scanRef: r.scanRef, sortStart: r.sortStart,
+      directPastStart: r.directPastStart };
+    w.items = (r.items || []).map(k => items.get(k))
+      .filter(Boolean);
+    w.openItem = r.openItem ? (items.get(r.openItem) || null)
+      : null;
+    workers.set(key, w);
+  }
+  const desks = new Map();
+  for (const name of Object.keys(record.desks || {})) {
+    const r = record.desks[name];
+    const d = { name: r.name, style: r.style, workers: [],
+      last: r.last };
+    d.workers = (r.workers || []).map(k => workers.get(k))
+      .filter(Boolean);
+    desks.set(name, d);
+  }
+  const jobs = new Map();
+  const gj = (record.gpu && record.gpu.jobs) || {};
+  for (const key of Object.keys(gj)) jobs.set(key, gj[key]);
+  const gpu = { jobs,
+    tenant: record.gpu && record.gpu.tenant
+      ? (jobs.get(record.gpu.tenant) || null) : null,
+    staged: ((record.gpu && record.gpu.staged) || [])
+      .map(k => jobs.get(k)).filter(Boolean),
+    idle: record.gpu ? record.gpu.idle : null,
+    rest: record.gpu ? record.gpu.rest : true,
+    held: record.gpu ? record.gpu.held : false };
+  return { items, desks, workers, gpu };
+}
+
 // The page's data path (#1223, the Author's mechanism
 // direction of 2026-12-18 12:40 CST): staged gathers and
 // delta gathers, never a whole-window fetch after the first
@@ -4664,10 +4910,25 @@ animSwitch.addEventListener("change", () => {
 // is read by its shape and the page lives the old
 // whole-feed life against it, whole: the published page
 // stays correct on either contract.
+//
+// The state life (GR #1260) stands ahead of that path: the
+// first load asks the endpoint for its state form, and an
+// endpoint that serves it is lived against the record —
+// the first answer is the standing state whole, no backfill
+// stands behind the paint, and staying current costs
+// patches (the changed records, the removals, the fresh
+// aggregates) plus the transient movements, on the same
+// long-poll wake. An endpoint that does not serve the state
+// form — the standing deployment, until it upgrades onto a
+// release carrying this build — is read by its shape, and
+// the page lives the staged/delta life below against it,
+// whole: the legacy whole-feed life remains as the read of
+// a deployment that does not yet serve the state form, in
+// Batch A's stated fallback form.
 const FIRST_SLICE = 1500;
 const BACKFILL_STAGE = 4000;
 const DELTA_WAIT = 20;
-let feedMode = "start";       // start | staged | delta | legacy
+let feedMode = "start";       // start | state-try | state | staged | delta | legacy
 let feedEvents = [];
 let feedEventIds = new Set();
 let feedCursor = 0;           // the highest seq applied
@@ -4675,6 +4936,121 @@ let feedEarliest = 0;         // the lowest seq held
 let feedServedAt = null;
 let feedViewers = null;
 let deltaLoopId = 0;
+// The state life's standing state: the record as applied,
+// the journal sequence it stands at, the long series the
+// expansion fetched (keyed by the cursor it was read at),
+// and whether this viewing lives the state life at all.
+const STATE_URL = JOURNAL_URL.replace(/\/feed$/, "/state");
+let stateLife = false;
+let stateRecord = null;
+let stateCursor = 0;
+let stateLong = null;
+let stateLongFlight = false;
+let stateLoopId = 0;
+let scrubToken = 0;
+function stateShapeOk(data) {
+  return !!(data && data.envelope === "signaling-state/1" &&
+    data.state && typeof data.latest === "number");
+}
+function fetchState(query) {
+  return fetch(STATE_URL + (query || ""), { cache: "no-store" })
+    .then(resp => {
+      if (!resp.ok) throw new Error(resp.status);
+      return resp.json();
+    });
+}
+function fetchStatePoint(tMs) {
+  return fetchState("?at=" + (tMs / 1000)).then(data => {
+    if (!data || typeof data.desks !== "number" ||
+        typeof data.workers !== "number") {
+      throw new Error("the point answer is not in the shape the contract states");
+    }
+    return data;
+  });
+}
+function fetchLongSeries() {
+  if (!stateLife || stateLongFlight) return;
+  if (stateLong && stateLong.latest === stateCursor) return;
+  stateLongFlight = true;
+  fetchState("?series=long")
+    .then(data => {
+      stateLongFlight = false;
+      if (data && data.series && data.series.pts) {
+        stateLong = { latest: data.latest, series: data.series };
+        if (lastFeed) render(lastFeed);
+      }
+    })
+    .catch(() => { stateLongFlight = false; });
+}
+function stateFeedObject(transients) {
+  return { envelope: "signaling-journal/1",
+    served_at: feedServedAt, viewers: feedViewers,
+    events: transients || [], state: stateRecord };
+}
+function applyStateAnswer(data) {
+  feedServedAt = data.served_at;
+  if (typeof data.viewers === "number") feedViewers = data.viewers;
+  stateRecord = data.state;
+  stateCursor = data.latest;
+  render(stateFeedObject([]));
+}
+function applyPatchAnswer(data) {
+  feedServedAt = data.served_at;
+  if (typeof data.viewers === "number") feedViewers = data.viewers;
+  if (data.reset || !stateRecord) {
+    applyStateAnswer(data);
+    return;
+  }
+  const subjects = data.subjects || {};
+  const removals = data.removals || {};
+  for (const section of ["items", "workers", "desks"]) {
+    const changed = subjects[section] || {};
+    for (const k of Object.keys(changed)) {
+      stateRecord[section][k] = changed[k];
+    }
+    for (const k of removals[section] || []) {
+      delete stateRecord[section][k];
+    }
+  }
+  if (subjects.gpu) stateRecord.gpu = subjects.gpu;
+  if (subjects.triggers) stateRecord.triggers = subjects.triggers;
+  stateRecord.figures = data.figures;
+  stateRecord.counts = data.counts;
+  stateRecord.series = data.series;
+  stateRecord.windowEvents = data.windowEvents;
+  stateCursor = data.to;
+  render(stateFeedObject(data.transients || []));
+}
+function startStateLoop() {
+  const id = ++stateLoopId;
+  (async () => {
+    while (id === stateLoopId && feedMode === "state" &&
+           !document.hidden) {
+      try {
+        const data = await fetchState("?from_seq=" + stateCursor +
+          "&wait=" + DELTA_WAIT);
+        if (!data || data.envelope !== "signaling-state/1" ||
+            !(data.patch || data.reset)) {
+          throw new Error("the state answer is not in the shape the contract states");
+        }
+        applyPatchAnswer(data);
+      } catch (err) {
+        await new Promise(r => setTimeout(r, 5000));
+      }
+    }
+  })();
+}
+function gatherStateNow() {
+  if (feedMode !== "state") return;
+  fetchState("?from_seq=" + stateCursor)
+    .then(data => {
+      if (data && (data.patch || data.reset)) {
+        applyPatchAnswer(data);
+      }
+      startStateLoop();
+    })
+    .catch(() => startStateLoop());
+}
 function feedShapeOk(data) {
   return !!(data && Array.isArray(data.events) && data.served_at);
 }
@@ -4835,6 +5211,7 @@ function load() {
     setStatusDot("down");
     return;
   }
+  if (feedMode === "state") { gatherStateNow(); return; }
   if (feedMode === "delta") { gatherDeltaNow(); return; }
   if (feedMode === "staged") return;
   if (feedMode === "legacy") {
@@ -4843,7 +5220,30 @@ function load() {
       .catch(feedDown);
     return;
   }
-  // The first load: the newest slice, painted as it lands.
+  if (feedMode === "state-try") return;
+  // The first load asks for the state form first (#1260):
+  // an endpoint that serves it is lived against the record,
+  // whole — the scene paints complete from the first answer
+  // and no backfill stands behind it. An endpoint that does
+  // not serve it (its answer is not in the state shape, or
+  // the route does not stand) is read by its shape, and the
+  // page falls to the staged life below, whole.
+  feedMode = "state-try";
+  fetchState("")
+    .then(data => {
+      if (!stateShapeOk(data)) {
+        throw new Error("the endpoint does not serve the state form");
+      }
+      feedMode = "state";
+      stateLife = true;
+      applyStateAnswer(data);
+      startStateLoop();
+    })
+    .catch(() => { loadStaged(); });
+}
+function loadStaged() {
+  // The staged life's first load: the newest slice, painted
+  // as it lands, the window backfilled behind the paint.
   feedMode = "staged";
   fetchFeed("?limit=" + FIRST_SLICE)
     .then(data => {

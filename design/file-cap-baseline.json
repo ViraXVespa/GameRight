@@ -7047,7 +7047,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 27134,
+    "bytes": 36698,
     "raises": [
       {
         "from": null,
@@ -7096,6 +7096,12 @@
         "to": 27134,
         "reason": "Batch A: the feed's staged forms and the page's derivations (issues #1223, #1222)",
         "issue": "#1223"
+      },
+      {
+        "from": 27134,
+        "to": 36698,
+        "reason": "the state fold and its route join the signal package",
+        "issue": "#1260"
       }
     ]
   },
@@ -7234,6 +7240,18 @@
         "to": 14995,
         "reason": "Issue #1045: the sustained-condition primitive \u2014 the new sustained.py module and its specimens, the staffing evaluation's delegation to it, and the signal component's growth by exactly this change",
         "issue": "#1045"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
+    "bytes": 41796,
+    "raises": [
+      {
+        "from": null,
+        "to": 41796,
+        "reason": "the state fold and its route join the signal package",
+        "issue": "#1260"
       }
     ]
   },
@@ -8085,7 +8103,7 @@
   },
  {
     "component": "signal",
-    "bytes": 754923,
+    "bytes": 820778,
     "raises": [
       {
         "from": null,
@@ -8218,6 +8236,12 @@
         "to": 754923,
         "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
         "issue": "#1238"
+      },
+      {
+        "from": 754923,
+        "to": 820778,
+        "reason": "the state fold and its route join the signal package",
+        "issue": "#1260"
       }
     ]
   }

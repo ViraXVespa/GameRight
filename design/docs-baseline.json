@@ -923,7 +923,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 42292,
+    "bytes": 44944,
     "raises": [
       {
         "from": null,
@@ -1020,6 +1020,12 @@
         "to": 42292,
         "reason": "docs/signal.md",
         "issue": "#1246"
+      },
+      {
+        "from": 42292,
+        "to": 44944,
+        "reason": "docs/signal.md states the state form: the host fold, the /state forms, the patch life and the parity gate (GR #1260)",
+        "issue": "#1260"
       }
     ]
   },
@@ -1547,7 +1553,7 @@
   },
  {
     "component": "guides",
-    "bytes": 734999,
+    "bytes": 737651,
     "raises": [
       {
         "from": null,
@@ -1920,6 +1926,12 @@
         "to": 734999,
         "reason": "docs/signal.md",
         "issue": "#1246"
+      },
+      {
+        "from": 734999,
+        "to": 737651,
+        "reason": "docs/signal.md states the state form: the host fold, the /state forms, the patch life and the parity gate (GR #1260)",
+        "issue": "#1260"
       }
     ]
   },

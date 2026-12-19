@@ -75,6 +75,32 @@ One small HTTP service, standard library only:
   which behind a same-host proxy is the proxy's own loopback).
   Everyone behind one forwarded address collapses into one
   identity; the field names the count, never the identities.
+- ``GET /state`` — **the state-shaped read** (GR #1260): the
+  host computes the standing state (statefold.py — the page's
+  own fold, run host-side) and serves it as one compact record:
+  the subjects (items, workers, desks, the GPU channel), the
+  triggers' latest records, the movement figures' counts, and
+  the monitors' default series (the last 10 minutes, computed
+  points). Public, same CORS origin as the feed. Three further
+  forms stand beside the full record: ``?from_seq=N`` serves
+  the patch since the reader's cursor — the subjects whose
+  standing record changed, the removals, the fresh aggregates,
+  and the transient movements themselves — and with ``&wait=S``
+  (capped at 30) that answer waits on the same append signal
+  the feed's delta gather waits on; a cursor the host cannot
+  honor (ahead of the head, or older than the window's first
+  standing sequence) is answered with a fresh full record
+  under ``reset`` rather than a wrong patch. ``?series=long``
+  serves the monitors' expansion: the standing 24-hour window
+  as 97 computed points at 15-minute spacing, points and
+  counts only, no event payload. ``?at=T`` (epoch seconds)
+  serves the counts as they stood at one moment — the scrub's
+  exact read. The Users series reads the endpoint's own read
+  samples: every /feed and /state read notes its viewer count
+  with its moment, and a series point carries the last sample
+  at or before it (the long answer names the first retained
+  sample's moment as ``users_from``, so a span the samples do
+  not reach reads as what it is).
 - ``GET /health`` — journal count and chain state.
 
 The endpoint is transport-agnostic: the house deployment reaches it
@@ -94,40 +120,18 @@ import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from . import statefold
 from .envelope import Event, make_event
 from .githubadapter import AdapterConfig
 from .github_webhook import events_from_webhook
 from .journal import open_journal
-from .lines import served_fields
 from .tokens import TokenStore
 
-
-def _served_event(event: Event, seq: int | None = None) -> dict:
-    """One event as a served item: the envelope's fields, with
-    the derivation's viewer-line fields standing in place of the
-    stored authored field. An item that carries a line carries
-    ``line`` and ``line_source``; an item that carries none
-    carries neither — the stored envelope's bare ``line`` field
-    (the authored input, empty for most events) is an intake
-    shape, not a served one. Where the serving read knows the
-    event's journal sequence it rides as ``seq`` — the cursor
-    the delta gather stands on (GR #1223); a read that cannot
-    name one (the tail route's shape is its own) serves none."""
-    data = event.to_dict()
-    fields = served_fields(event)
-    if fields:
-        data.update(fields)
-    else:
-        data.pop("line", None)
-    if not data.get("label"):
-        data.pop("label", None)
-    if not data.get("phase"):
-        data.pop("phase", None)
-    if not data.get("door"):
-        data.pop("door", None)
-    if seq is not None:
-        data["seq"] = seq
-    return data
+# The one served shape (statefold.served_event): the envelope's
+# fields with the line derivation's fields standing in place of
+# the stored authored field, and the journal sequence riding as
+# ``seq`` where the serving read knows it.
+_served_event = statefold.served_event
 
 FEED_ENVELOPE = "signaling-journal/1"
 FEED_WINDOW_SECONDS = 24 * 60 * 60
@@ -263,6 +267,82 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
             append_count[0] += 1
             append_cond.notify_all()
         return result
+
+    # The viewer samples (GR #1260): every public read notes
+    # its viewer count with its moment, and the state form's
+    # Users series reads them back (the last sample at or
+    # before a point, else the first). Samples older than the
+    # feed window plus an hour are pruned on each note — the
+    # long series' reach is the window, and the prune keeps
+    # the log the window's size, not the deployment's age.
+    viewer_samples: list = []
+    samples_lock = threading.Lock()
+
+    def note_viewers(identity: str, now: float) -> int:
+        watching = viewers.note(identity, now)
+        with samples_lock:
+            viewer_samples.append((now, watching))
+            floor = now - FEED_WINDOW_SECONDS - 3600.0
+            while viewer_samples and viewer_samples[0][0] < floor:
+                viewer_samples.pop(0)
+        return watching
+
+    def samples_snapshot() -> list:
+        with samples_lock:
+            return list(viewer_samples)
+
+    # The state cache (GR #1260): a record is a fold of the
+    # window, keyed by the journal sequence it stands at. The
+    # head record rebuilds when the head moves (or when the
+    # cache has stood a minute — the window's edge moves with
+    # the clock even when the journal does not); a patch's
+    # cursor records are kept beside it, a small dict, so the
+    # standing delta costs no fold at all.
+    state_cache: dict = {"head": None, "record": None, "built": 0.0}
+    cursor_cache: dict = {}
+    state_lock = threading.Lock()
+
+    def window_pairs(served_at: float):
+        return journal.read_window(served_at - FEED_WINDOW_SECONDS).events
+
+    def head_seq() -> int:
+        top = journal.tail(1)
+        return top.events[0][0] if top.events else 0
+
+    def record_at(pairs: list, seq: int, served_at: float, *,
+                  full: bool) -> dict:
+        """The state record standing at a journal sequence:
+        the fold over the window's events at or below it.
+        ``full`` carries the figures and the default series;
+        a cursor record carries the subjects alone."""
+        below = [(s, ev) for s, ev in pairs if s <= seq]
+        return statefold.build_record(
+            below, now=served_at, samples=samples_snapshot(),
+            subjects_only=not full)
+
+    def head_record(pairs: list, head: int, served_at: float) -> dict:
+        with state_lock:
+            if state_cache["record"] is not None and \
+                    state_cache["head"] == head and \
+                    served_at - state_cache["built"] < 60.0:
+                return state_cache["record"]
+        record = record_at(pairs, head, served_at, full=True)
+        with state_lock:
+            state_cache.update(head=head, record=record, built=served_at)
+            cursor_cache[head] = record
+        return record
+
+    def cursor_record(pairs: list, seq: int, served_at: float) -> dict:
+        with state_lock:
+            record = cursor_cache.get(seq)
+        if record is not None:
+            return record
+        record = record_at(pairs, seq, served_at, full=False)
+        with state_lock:
+            cursor_cache[seq] = record
+            while len(cursor_cache) > 8:
+                cursor_cache.pop(next(iter(cursor_cache)))
+        return record
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -509,10 +589,132 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
             read = journal.read_window(window_start)
             return list(read.events), head_seq()
 
+        def _state(self, query: dict, served_at: float):
+            """The state form's reads (GR #1260): the full
+            record; the patch since a cursor, with its wait;
+            the long series; the point read. Every form is
+            computed from the same window read the feed serves,
+            folded by statefold — the page's own fold, host-side."""
+            def param(name):
+                values = query.get(name)
+                if not values:
+                    return None
+                try:
+                    return int(values[0])
+                except ValueError:
+                    return None
+
+            if query.get("series", [None])[0] == "long":
+                pairs = window_pairs(served_at)
+                ordered = statefold.order_events(pairs)
+                series = statefold.long_series(
+                    ordered, served_at * 1000.0, samples_snapshot())
+                samples = samples_snapshot()
+                return {
+                    "envelope": statefold.STATE_ENVELOPE,
+                    "served_at": served_at,
+                    "latest": head_seq(),
+                    "users_from": samples[0][0] if samples else None,
+                    "series": series,
+                }
+            at_raw = query.get("at", [None])[0]
+            if at_raw is not None:
+                try:
+                    at = float(at_raw)
+                except ValueError:
+                    at = None
+                if at is not None:
+                    pairs = window_pairs(served_at)
+                    ordered = statefold.order_events(pairs)
+                    counts = statefold.point_counts(ordered, at * 1000.0)
+                    return {
+                        "envelope": statefold.STATE_ENVELOPE,
+                        "served_at": served_at,
+                        "latest": head_seq(),
+                        "at": at,
+                        "desks": counts["desks"],
+                        "workers": counts["workers"],
+                    }
+            from_seq = param("from_seq")
+            if from_seq is not None:
+                wait = param("wait") or 0
+                wait = max(0, min(wait, 30))
+                if wait and head_seq() <= from_seq:
+                    snapshot = append_count[0]
+                    with append_cond:
+                        append_cond.wait_for(
+                            lambda: append_count[0] != snapshot,
+                            timeout=wait)
+                # One window read serves the whole answer — the
+                # record, the reset test and the transients all
+                # stand on the same read, so no transient can
+                # ride past the head the record stands at.
+                pairs = window_pairs(served_at)
+                head = head_seq()
+                record = head_record(pairs, head, served_at)
+                first_seq = pairs[0][0] if pairs else None
+                if from_seq > head or (
+                        first_seq is not None and
+                        from_seq < first_seq - 1):
+                    # A cursor the host cannot honor: the patch
+                    # would be computed against a fold the reader
+                    # never stood on. The answer is a fresh full
+                    # record under reset, never a wrong patch.
+                    return {
+                        "envelope": statefold.STATE_ENVELOPE,
+                        "served_at": served_at,
+                        "latest": head,
+                        "reset": True,
+                        "from": from_seq,
+                        "to": head,
+                        "state": record,
+                    }
+                old = cursor_record(pairs, from_seq, served_at)
+                subjects, removals = statefold.diff_records(old, record)
+                transients = [statefold.served_event(ev, seq)
+                              for seq, ev in pairs
+                              if seq > from_seq]
+                transients.sort(key=lambda e: (
+                    statefold.ts_ms(e.get("occurred_at")),
+                    e.get("seq") or 0))
+                return {
+                    "envelope": statefold.STATE_ENVELOPE,
+                    "served_at": served_at,
+                    "latest": head,
+                    "patch": True,
+                    "from": from_seq,
+                    "to": head,
+                    "subjects": subjects,
+                    "removals": removals,
+                    "figures": record["figures"],
+                    "counts": record["counts"],
+                    "series": record["series"],
+                    "windowEvents": record["windowEvents"],
+                    "transients": transients,
+                }
+            pairs = window_pairs(served_at)
+            head = head_seq()
+            record = head_record(pairs, head, served_at)
+            return {
+                "envelope": statefold.STATE_ENVELOPE,
+                "served_at": served_at,
+                "latest": head,
+                "state": record,
+            }
+
         def do_GET(self) -> None:  # noqa: N802
+            if self.path == "/state" or self.path.startswith("/state?"):
+                served_at = time.time()
+                watching = note_viewers(self._viewer_identity(), served_at)
+                query = urllib.parse.parse_qs(
+                    urllib.parse.urlparse(self.path).query)
+                payload = self._state(query, served_at)
+                payload["viewers"] = watching
+                self._send(200, payload, cors_origin=FEED_ORIGIN)
+                return
             if self.path == "/feed" or self.path.startswith("/feed?"):
                 served_at = time.time()
-                watching = viewers.note(self._viewer_identity(), served_at)
+                watching = note_viewers(self._viewer_identity(), served_at)
                 query = urllib.parse.parse_qs(
                     urllib.parse.urlparse(self.path).query)
                 pairs, latest = self._feed_events(query, served_at)
