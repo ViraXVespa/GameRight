@@ -4456,29 +4456,35 @@
   ]
  },
  {
-  "path": "packages/gameright-core/tests/test_skillpacks.py",
-  "bytes": 15101,
-  "raises": [
-   {
-    "from": null,
-    "to": 14745,
-    "reason": "merge-in of origin/main (PR #740) into the pack-configuration branch: shared files carry both landings' growth; this change's share is the pack mechanism's",
-    "issue": "#713"
-   },
-   {
-    "from": 14745,
-    "to": 14938,
-    "reason": "issue #726: test_skillpacks.py grows by the comment recording why the #663-fixed membership changed at this landing (the retired member's reconciliation)",
-    "issue": "#726"
-   },
-   {
-    "from": 14938,
-    "to": 15107,
-    "reason": "the prove triage command's handler, registration, MCP classification and pack pin (issue #728), re-derived on the merged tree after #769 landed",
-    "issue": "#728"
-   }
-  ]
- },
+    "path": "packages/gameright-core/tests/test_skillpacks.py",
+    "bytes": 15319,
+    "raises": [
+      {
+        "from": null,
+        "to": 14745,
+        "reason": "merge-in of origin/main (PR #740) into the pack-configuration branch: shared files carry both landings' growth; this change's share is the pack mechanism's",
+        "issue": "#713"
+      },
+      {
+        "from": 14745,
+        "to": 14938,
+        "reason": "issue #726: test_skillpacks.py grows by the comment recording why the #663-fixed membership changed at this landing (the retired member's reconciliation)",
+        "issue": "#726"
+      },
+      {
+        "from": 14938,
+        "to": 15107,
+        "reason": "the prove triage command's handler, registration, MCP classification and pack pin (issue #728), re-derived on the merged tree after #769 landed",
+        "issue": "#728"
+      },
+      {
+        "from": 15101,
+        "to": 15319,
+        "reason": "issue #1405: test_skillpacks.py grows by the comment recording why the #663-fixed prove-pack membership changed at this landing (run-a-size-sweep joins the pack) and the member line itself",
+        "issue": "#1405"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_skillplace.py",
   "bytes": 12438,
@@ -8267,7 +8273,7 @@
   },
  {
     "component": "core",
-    "bytes": 5095232,
+    "bytes": 5095712,
     "raises": [
       {
         "from": null,
@@ -8694,6 +8700,12 @@
         "to": 5095232,
         "reason": "the workflows render judges as-deviated: deviated_render and its segment split in cideviations, the regeneration's deviation application in cisetup, and their specimens",
         "issue": "#1412"
+      },
+      {
+        "from": 5095232,
+        "to": 5095712,
+        "reason": "issue #1405: test_skillpacks.py grows by the comment recording why the #663-fixed prove-pack membership changed at this landing (run-a-size-sweep joins the pack) and the member line itself",
+        "issue": "#1405"
       }
     ]
   },

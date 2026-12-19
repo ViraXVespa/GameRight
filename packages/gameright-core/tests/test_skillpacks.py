@@ -330,6 +330,10 @@ class BundledPackTests(unittest.TestCase):
         # triage-prove-failures left the bundled set there
         # (mechanized as `prove triage`), so the prove pack
         # names the four skills that remain.
+        # Reconciled again at #1405's landing:
+        # run-a-size-sweep joined the bundled set there
+        # (the size sweep as a skill), so the prove pack
+        # names five.
         packs = {pack.name: pack for pack in load_packs()}
         self.assertEqual(
             packs["landing"].members,
@@ -347,6 +351,7 @@ class BundledPackTests(unittest.TestCase):
                 "stand-up-prove-coverage",
                 "sweep-docs-budget",
                 "resolve-dupes",
+                "run-a-size-sweep",
             ),
         )
         self.assertEqual(
