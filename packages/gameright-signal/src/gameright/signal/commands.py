@@ -83,7 +83,8 @@ def serve_cmd(ctx) -> tuple[str, dict]:
             claim_boards=dict(config.get("claim_boards", {})),
         )
         serve(config["journal"], config["tokens"], config["webhook_secret"], config["host"],
-              int(config["port"]), adapter_config)
+              int(config["port"]), adapter_config,
+              view_scope=tuple(config.get("view_scope") or ()) or None)
     else:
         serve(
             getattr(ctx.args, "journal"),

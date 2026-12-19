@@ -142,6 +142,18 @@ def test_workers_join_parentage_labels_and_finishes(tmp_path):
     assert grandchild.state == "running"
 
 
+def test_an_undeclared_lineage_stands_under_its_presence_key(tmp_path):
+    # GR #1323: presence is automatic — a lineage no declared
+    # map names is not desk-less. Its workers carry the
+    # lineage's presence key (the root's own agent id), at
+    # every depth, so the desk stands on the board from its
+    # chain activity alone, with no provisioning act.
+    source = SessionFilesSource(build_tree(tmp_path))
+    workers = by_id(source.workers())
+    assert workers[CHILD].sub_contact == ROOT
+    assert workers[GRANDCHILD].sub_contact == ROOT
+
+
 def test_frontier_advances_and_rereads_are_incremental(tmp_path):
     root = build_tree(tmp_path)
     source = SessionFilesSource(root)

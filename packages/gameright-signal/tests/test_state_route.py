@@ -166,5 +166,125 @@ class StateRouteTests(unittest.TestCase):
                         f"state {state_bytes} vs feed {feed_bytes}")
 
 
+class AutomaticPresenceRouteTests(unittest.TestCase):
+    """GR #1323: presence is automatic at the endpoint, and
+    the view scope is opt-in configuration the state form
+    carries — never a filter on the record.
+
+    The specimen desk is a publisher the deployment never
+    provisioned: it holds a token and publishes a worker
+    event naming no desk. Its worker stands on the board
+    under the publisher's own name, with no desk
+    declaration anywhere in the path."""
+
+    def setUp(self):
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self.tmp_path = Path(self._tmpdir.name)
+        self.journal = SqliteJournal(self.tmp_path / "journal.db")
+        self.tokens = TokenStore(self.tmp_path / "tokens.json")
+        self.grok_token = self.tokens.issue("grok")
+        self.server = ThreadingHTTPServer(
+            ("127.0.0.1", 0),
+            make_handler(self.journal, self.tokens, "hook-secret",
+                         view_scope=("GameRight desk",)))
+        self.port = self.server.server_address[1]
+        threading.Thread(target=self.server.serve_forever,
+                         daemon=True).start()
+        self.journal.append(event(
+            "s1", "worker.started", NOW - 120, worker="w1",
+            sub_contact="GameRight desk",
+            refs={"issue_ref": "GameRight#1323"},
+            summary="worker started", line="Wiring automatic presence"))
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.journal.close()
+        self._tmpdir.cleanup()
+
+    def get(self, path):
+        with urllib.request.urlopen(
+                f"http://127.0.0.1:{self.port}{path}", timeout=30) as r:
+            return r.status, json.loads(r.read())
+
+    def post_event(self, body, token):
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/events",
+            data=json.dumps(body).encode("utf-8"),
+            headers={"Authorization": f"Bearer {token}",
+                     "Content-Type": "application/json"},
+            method="POST")
+        with urllib.request.urlopen(request, timeout=30) as r:
+            return r.status, json.loads(r.read())
+
+    def test_a_deskless_worker_event_stands_under_its_publisher(self):
+        status, _ = self.post_event({
+            "type": "worker.started",
+            "source_key": "grok:w1:started",
+            "occurred_at": NOW - 60,
+            "worker": "grok-w1",
+            "summary": "Worker grok-w1 started",
+        }, self.grok_token)
+        self.assertEqual(status, 202)
+        _, data = self.get("/state")
+        state = data["state"]
+        self.assertIn("grok", state["desks"])
+        worker = state["workers"]["grok|grok-w1"]
+        self.assertTrue(worker["open"])
+        self.assertEqual(state["counts"]["desks"], 2)
+        self.assertEqual(state["counts"]["workers"], 2)
+
+    def test_a_stated_desk_is_kept_over_the_publishers_name(self):
+        status, _ = self.post_event({
+            "type": "worker.started",
+            "source_key": "grok:w2:started",
+            "occurred_at": NOW - 60,
+            "worker": "grok-w2",
+            "sub_contact": "Isekai",
+            "summary": "Worker grok-w2 started",
+        }, self.grok_token)
+        self.assertEqual(status, 202)
+        _, data = self.get("/state")
+        self.assertIn("Isekai", data["state"]["desks"])
+        self.assertIn("Isekai|grok-w2", data["state"]["workers"])
+
+    def test_the_view_scope_rides_the_answer_and_filters_nothing(self):
+        _, data = self.get("/state")
+        self.assertEqual(data["view_scope"], ["GameRight desk"])
+        # The record is served whole: the scope is the
+        # viewer's to honor, never the server's filter.
+        self.assertIn("GameRight desk", data["state"]["desks"])
+        _, initial = self.get("/state?initial=1")
+        self.assertEqual(initial["view_scope"], ["GameRight desk"])
+
+
+class WholeHouseDefaultTests(unittest.TestCase):
+    """GR #1323: with no scope declared, the state form's
+    answer carries none — the whole house is the default
+    view, all desks and all workers at all times."""
+
+    def setUp(self):
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self.tmp_path = Path(self._tmpdir.name)
+        self.journal = SqliteJournal(self.tmp_path / "journal.db")
+        tokens = TokenStore(self.tmp_path / "tokens.json")
+        tokens.issue("reader")
+        self.server = ThreadingHTTPServer(
+            ("127.0.0.1", 0), make_handler(self.journal, tokens, "hook-secret")
+        )
+        self.port = self.server.server_address[1]
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.journal.close()
+        self._tmpdir.cleanup()
+
+    def test_no_scope_declared_reads_as_the_whole_house(self):
+        with urllib.request.urlopen(
+                f"http://127.0.0.1:{self.port}/state", timeout=30) as r:
+            data = json.loads(r.read())
+        self.assertIsNone(data["view_scope"])
+
+
 if __name__ == "__main__":
     unittest.main()

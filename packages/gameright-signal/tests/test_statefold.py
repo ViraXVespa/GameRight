@@ -262,6 +262,41 @@ class BoundedRecordTests(unittest.TestCase):
         self.assertEqual(len(full["triggers"]["fired"]), 2)
 
 
+class AutomaticPresenceTests(unittest.TestCase):
+    """GR #1323: presence is automatic — chain activity
+    under a desk key no provisioning ever named stands
+    present in the record whole: the desk in the desk set,
+    its workers counted, the bounded first paint carrying
+    both. The Isekai specimen: a desk that was never
+    provisioned, present from its activity alone."""
+
+    EVENTS = [
+        ev("worker.started", NOW - 600, worker="w-isekai-1",
+           sub_contact="Isekai", refs={}),
+        ev("worker.activity", NOW - 300, worker="w-isekai-1",
+           sub_contact="Isekai", refs={}),
+        ev("worker.started", NOW - 500, worker="w-gr-1",
+           sub_contact="GameRight desk",
+           refs={"issue_ref": "GameRight#1323"}),
+    ]
+
+    def test_the_never_provisioned_desk_stands_present(self):
+        rec = record(self.EVENTS)
+        self.assertIn("Isekai", rec["desks"])
+        self.assertEqual(rec["desks"]["Isekai"]["workers"],
+                         ["Isekai|w-isekai-1"])
+        worker = rec["workers"]["Isekai|w-isekai-1"]
+        self.assertTrue(worker["open"])
+        self.assertEqual(worker["desk"], "Isekai")
+        self.assertEqual(rec["counts"]["desks"], 2)
+        self.assertEqual(rec["counts"]["workers"], 2)
+
+    def test_the_bounded_record_carries_the_new_desk(self):
+        bounded = statefold.bounded_record(record(self.EVENTS))
+        self.assertIn("Isekai", bounded["desks"])
+        self.assertIn("Isekai|w-isekai-1", bounded["workers"])
+
+
 class FacepalmFoldTests(unittest.TestCase):
     """GR #1377: a facepalm event is the principal's act,
     not movement of any item — the fold skips it whole, as

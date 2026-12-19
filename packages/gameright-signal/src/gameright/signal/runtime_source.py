@@ -60,12 +60,17 @@ into product form.
   and a cut label over the screen's 120-character cap yields
   none either. A name is refused, never trimmed; no label is
   stated where the brief yields no clean first line.
-- **The desk is the deployment's declared mapping.** Which
-  desk a worker belongs to is read from its lineage root
-  through the ``sub_contacts`` map the deployment declares
-  (root agent id → desk name), as the queue adapter's
-  sub-contact map is. A lineage the map does not name carries
-  no sub_contact. Transcripts state no issue ref, and
+- **Presence is automatic; the declared map only names.**
+  Which desk a worker belongs to is read from its lineage
+  root. The ``sub_contacts`` map the deployment declares
+  (root agent id → desk name) names the desk where it
+  speaks — but a lineage the map does not name still stands
+  present, under the presence key the lineage itself
+  carries: the root's own agent id (``presence_key``).
+  Presence never waits on a declaration (GR #1323: the
+  Author's correction — it is automatic whenever an agent
+  is in the signal chain; configuration names and scopes,
+  it never gates). Transcripts state no issue ref, and
   the record carries none.
 
 What this source does not state: the ``worker.activity``
@@ -248,6 +253,17 @@ def derive_label(brief: str) -> str:
 
 # --- the source ---------------------------------------------------------------
 
+def presence_key(root_agent_id: str) -> str:
+    """The presence key of a lineage no declared map names
+    (GR #1323): the root's own agent id, the one identity
+    the substrate itself carries for the lineage. A desk
+    stands present under this key from its chain activity
+    alone; a deployment's ``sub_contacts`` declaration may
+    name it properly, and the naming replaces the key —
+    presence never waits on it."""
+    return root_agent_id
+
+
 class _Session:
     """One transcript's accumulated read: the header's birth,
     the last own item's moment, the joins and the finish the
@@ -275,10 +291,16 @@ class SessionFilesSource:
     folder per agent, each holding its ``sessions``); it is
     configuration, as the queue source's argv is — this module
     hard-codes no host path. ``sub_contacts`` maps a lineage
-    root's agent id to its desk's name."""
+    root's agent id to its desk's name, where a deployment
+    declares one; an undeclared lineage stands under its
+    presence key instead (``presence_key``)."""
 
     def __init__(self, root, sub_contacts: dict[str, str] | None = None):
         self.root = Path(root)
+        # The declared map is a naming layer over an
+        # automatic presence (GR #1323): a root it names
+        # stands under that name; a root it does not name
+        # stands under its presence key, never nowhere.
         self.sub_contacts = dict(sub_contacts or {})
         self._sessions: dict[str, _Session] = {}
         self._handoffs: dict[str, dict] = {}  # worker id -> finish
@@ -420,9 +442,11 @@ class SessionFilesSource:
             if session.created_at is None:
                 continue
             finish = session.finish
+            root = self._root_of(session)
             out.append(WorkerRecord(
                 worker_id=session.session_id,
-                sub_contact=self.sub_contacts.get(self._root_of(session), ""),
+                sub_contact=self.sub_contacts.get(root)
+                or presence_key(root),
                 state="finished" if finish else "running",
                 started_at=session.created_at,
                 last_heartbeat=session.last_item_at or session.created_at,
