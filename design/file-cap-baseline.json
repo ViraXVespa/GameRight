@@ -7541,12 +7541,18 @@
   },
  {
     "path": "packages/gameright-signal/tests/test_stateview.py",
-    "bytes": 14477,
+    "bytes": 14494,
     "raises": [
       {
         "from": null,
         "to": 14477,
         "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
+        "issue": "#1260"
+      },
+      {
+        "from": 14477,
+        "to": 14494,
+        "reason": "the claim-check cure's rewording grows the state-view suite by its lines (GR #1260)",
         "issue": "#1260"
       }
     ]
@@ -8243,7 +8249,7 @@
   },
  {
     "component": "signal",
-    "bytes": 916248,
+    "bytes": 916265,
     "raises": [
       {
         "from": null,
@@ -8387,6 +8393,12 @@
         "from": 820778,
         "to": 916248,
         "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
+        "issue": "#1260"
+      },
+      {
+        "from": 916248,
+        "to": 916265,
+        "reason": "the claim-check cure's rewording grows the state-view suite by its lines (GR #1260)",
         "issue": "#1260"
       }
     ]
