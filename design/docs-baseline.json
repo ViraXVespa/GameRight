@@ -283,7 +283,7 @@
   },
  {
     "path": "docs/core.md",
-    "bytes": 33745,
+    "bytes": 36334,
     "raises": [
       {
         "from": 15484,
@@ -422,6 +422,12 @@
         "to": 33745,
         "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text. Re-banked on the composed tree after the #1173, #1181 and #1207-figures landings.",
         "issue": "#1192"
+      },
+      {
+        "from": 33745,
+        "to": 36334,
+        "reason": "the commit-time generation hook's documentation section in docs/core.md (issue #1213)",
+        "issue": "#1213"
       }
     ]
   },
@@ -1571,7 +1577,7 @@
   },
  {
     "component": "guides",
-    "bytes": 736464,
+    "bytes": 739053,
     "raises": [
       {
         "from": null,
@@ -1950,6 +1956,12 @@
         "to": 736464,
         "reason": "Issue #1227 (plan step 7): the prove manual's verdict passage now states the whole door.job address and the selection by address",
         "issue": "#1227"
+      },
+      {
+        "from": 736464,
+        "to": 739053,
+        "reason": "the commit-time generation hook's documentation section in docs/core.md (issue #1213)",
+        "issue": "#1213"
       }
     ]
   },

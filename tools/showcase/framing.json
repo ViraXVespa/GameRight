@@ -375,6 +375,9 @@
     "setup ci": {
       "produces": "Writes .github/workflows/gameright.yml tailored to the tree's surfaces — plus the auto-render workflow with --auto-render; --check reports drift instead of writing."
     },
+    "setup hooks": {
+      "produces": "Installs this clone's pre-commit hook (a generated shim naming the installing interpreter): a commit touching a generated surface's inputs regenerates the surface through the standing render dispatch and stages what changes into the same commit, so no bot authors generated files after the fact; --check reads the installed hook's drift and --uninstall removes only the hook this tool wrote — a hook it did not write is refused, never overwritten."
+    },
     "setup merge-driver": {
       "produces": "Generated files merged by regeneration instead of as text: --install wires the clone's merge driver (.gitattributes routing plus the git config naming it); the resolver regenerates every conflicted generated file from the merged tree, verifies it convergent, and stages it — a delete against a change, a still-conflicted source, a failed render and a non-converging regeneration each refused in plain words and left conflicted."
     },
