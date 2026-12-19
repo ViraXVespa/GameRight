@@ -74,8 +74,12 @@ stages behind both.
   in the harness's own tests.
 - **Step 85 — play the carry** · staged behind PR #1366 ·
   a real multi-file task played through the new slice
-  commands as a Build session and as the Bot, compared
-  against the played-runs record.
+  commands as sessions under this house's carried form,
+  compared against the simulated-runs record (GR #1358).
+  The playing proves the carried form as this house can
+  run it; it does not stand in for a Build session or a
+  Bot session, whose direction is their Authors' when the
+  bridge comes.
 - **Steps 56 and 65 — DepthDriver and the game tree adopt
   the session system** · staged behind step 85's playing ·
   each adoption played under its desk's declared

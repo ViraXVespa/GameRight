@@ -349,7 +349,7 @@
  },
  {
     "path": "design/course-correction-working-list.md",
-    "bytes": 8860,
+    "bytes": 9070,
     "raises": [
       {
         "from": null,
@@ -361,6 +361,12 @@
         "from": 8478,
         "to": 8860,
         "reason": "design/course-correction-working-list.md grows to record the handoff form's settlement on the Author's word (2026-12-19), closing this list's own open item; the working list is the plan's living record and its growth is the record's own",
+        "issue": "#1431"
+      },
+      {
+        "from": 8860,
+        "to": 9070,
+        "reason": "design/course-correction-working-list.md grows: its step-85 entry takes the step's cured text from the multi-house re-audit (the playing as sessions under this house's carried form, not a stand-in for a Build or Bot session)",
         "issue": "#1431"
       }
     ]
