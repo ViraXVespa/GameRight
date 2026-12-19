@@ -125,5 +125,64 @@ class DerivationTests(unittest.TestCase):
         self.assertEqual(first[0].source_key, second[0].source_key)
 
 
+def gpu_event(kind: str, job_id: str, at: float, source_key: str,
+              title: str = "a job"):
+    return make_event(
+        kind,
+        occurred_at=at, observed_at=at, provenance="observed",
+        source_key=source_key, source_record={},
+        ingress="queue-poller", worker="feeder-worker",
+        refs={"job_id": job_id, "job_title": title,
+              "job_class": "gpu", "issue": "DepthDriver#2340"},
+        summary=f"{title} {kind}",
+    )
+
+
+class GpuDerivationTests(unittest.TestCase):
+    def setUp(self):
+        self.now = time.time()
+        self.queued = gpu_event("gpu.job_queued", "job-1",
+                                self.now - 3600, "gpu:1")
+
+    def test_a_withdrawn_entry_derives_a_terminal_the_fold_accepts(self):
+        record = record_of([self.queued], self.now)
+        candidates = workerclose.queued_candidates(record)
+        self.assertEqual([c["id"] for c in candidates], ["job-1"])
+        events = workerclose.derive_gpu_closings(
+            record, lambda candidate: "staged-withdrawn", self.now)
+        self.assertEqual(len(events), 1)
+        closing = events[0]
+        self.assertEqual(closing.type, "gpu.job_finished")
+        self.assertEqual(closing.provenance, "derived")
+        self.assertEqual(closing.refs["job_id"], "job-1")
+        after = record_of([self.queued, closing], self.now)
+        job = after["gpu"]["jobs"]["job-1"]
+        self.assertEqual(job["status"], "finished")
+        self.assertNotIn("job-1", after["gpu"]["staged"])
+
+    def test_dispatched_pending_and_unnamed_states_derive_nothing(self):
+        record = record_of([self.queued], self.now)
+        for state in ("staged-dispatched", "pending", "running",
+                      "staged", None, ""):
+            self.assertEqual(
+                workerclose.derive_gpu_closings(
+                    record, lambda candidate, s=state: s, self.now),
+                [])
+
+    def test_done_and_absent_derive_a_terminal(self):
+        record = record_of([self.queued], self.now)
+        for state in ("done", "absent"):
+            events = workerclose.derive_gpu_closings(
+                record, lambda candidate, s=state: s, self.now)
+            self.assertEqual(len(events), 1)
+            self.assertEqual(events[0].refs["queue_state"], state)
+
+    def test_a_started_job_is_not_a_candidate(self):
+        started = gpu_event("gpu.job_started", "job-1",
+                            self.now - 1800, "gpu:2")
+        record = record_of([self.queued, started], self.now)
+        self.assertEqual(workerclose.queued_candidates(record), [])
+
+
 if __name__ == "__main__":
     unittest.main()

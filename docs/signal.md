@@ -1029,7 +1029,22 @@ deployment next upgrades onto a release carrying it.
   ref-less lifecycles are never candidates: a holder's
   standing comes from queue jobs and stands as designed,
   and a ref-less lifecycle names no item the board can be
-  asked about.
+  asked about. The census's third class — a `gpu.job_queued`
+  the queue never progressed — takes the same derivation
+  judged by the live queue instead of the board: a queued
+  job the queue shows terminal (its staged entry
+  withdrawn, or the job itself in the queue's done) or
+  absent from every queue section receives a derived
+  `gpu.job_finished` on the same cycle, so its holder
+  records dissolve and the channel's staged list carries
+  only live entries. The terminal derivation stands over a
+  visible aging because a withdrawn entry is the queue's
+  positive showing that the job will never run — a
+  terminal fact, not a silence. A dispatched staged entry
+  is neither absent nor terminal (the queue handed the
+  work to a job under another identity and records no
+  link), so it derives nothing and stands named in the
+  census until the queue's record turns or links it.
 - **The review capture** (`signal capture-review`, issue
   #1238) photographs the page itself for review: one run
   takes the page's named views — the scene at its three
