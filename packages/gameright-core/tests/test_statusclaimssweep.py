@@ -298,16 +298,41 @@ class CollisionNamingTests(unittest.TestCase):
         self.assertEqual(sweep(gh), [(7, "already-named")])
         self.assertEqual(len(gh.posted), 1)
 
-    def test_a_cleared_collision_is_lifted(self):
+    def test_a_cleared_collision_lifts_silently(self):
+        # Issue #1369: the lift posts no comment — the
+        # release block and the standing claim are the
+        # record, and a comment restating the resolution
+        # is the echo the comment-traffic audit cut.
         gh = self.collision_board()
         sweep(gh)
+        self.assertEqual(len(gh.posted), 1)
         gh.issues[7]["comments"].append(
             release_block("cutter", NOW - timedelta(minutes=30))
         )
-        self.assertEqual(sweep(gh), [(7, "collision-lifted")])
-        self.assertIn("gr-claims-sweep:collisionlift", gh.posted[-1][1])
-        # And the lift itself does not re-fire.
         self.assertEqual(sweep(gh), [(7, "held")])
+        self.assertEqual(len(gh.posted), 1)
+        # And a repeat pass stays silent too.
+        self.assertEqual(sweep(gh), [(7, "held")])
+        self.assertEqual(len(gh.posted), 1)
+
+    def test_a_completed_cycle_posts_no_echo(self):
+        # Issue #1369's acceptance specimen: a full
+        # claim -> release cycle stands on its two
+        # binding blocks alone. The sweep reconciles
+        # the labels the release leaves standing and
+        # posts nothing — no confirmation, no restated
+        # end state — on either of two passes.
+        gh = FakeGh([
+            issue(7, [
+                claim_block("hq", NOW - timedelta(hours=5)),
+                release_block("hq", NOW - timedelta(hours=1)),
+            ], labels=["claimed", "active"])
+        ])
+        sweep(gh)
+        self.assertEqual(gh.posted, [])
+        self.assertEqual(gh.issues[7]["labels"], [])
+        sweep(gh)
+        self.assertEqual(gh.posted, [])
 
     def test_a_quoted_marker_in_a_persons_comment_is_not_state(self):
         gh = self.collision_board()

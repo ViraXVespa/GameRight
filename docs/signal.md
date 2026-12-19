@@ -486,9 +486,10 @@ journal presence, and its gap, as denominated on
   fired, quiet when none, refused on a board-read
   refusal. Its flags stand in this census as a named
   trigger source, beside the other triggers. Its
-  routing is acted-on where it fires: the flags posted
-  to the boards' faces and labels are the delivery
-  itself.
+  routing is acted-on where it fires: the reconcile
+  acts and the label/link flags land on the boards'
+  faces; the grouping flags' delivery is the journal
+  itself (issue #1368).
 - **Warden** (key `warden`): a firing at each relaunch
   of the reader, naming the exit it answers.
   Its routing is acted-on where it fires: the relaunch
@@ -820,11 +821,13 @@ deployment next upgrades onto a release carrying it.
   `blocked` label whose native blockers have all closed and
   whose face names no other bar — and under `--apply` the
   label is removed and the act recorded on the face. The
-  **flag set** is the judgment residue, posted on the face for
-  the desk's cure: a `blocked` label with no link and no bar
-  named, a spent link whose face's stated bar has moved on,
-  and a filing carrying no triage state past a stated
-  grace window (24 hours by default). The read also carries
+  **flag set** is the judgment residue: the label/link
+  flags, posted on the face for the desk's cure — a
+  `blocked` label with no link and no bar named, a spent
+  link whose face's stated bar has moved on, and a filing
+  carrying no triage state past a stated grace window (24
+  hours by default) — and the grouping flags, which stand
+  in the journal instead. The read also carries
   each issue's milestone and parent, and the flag set
   extends to the grouping axis (#1181), narrowed to the
   map's terms (#1230): an issue standing in a family — a
@@ -841,13 +844,27 @@ deployment next upgrades onto a release carrying it.
   shares the grace window, and the reconciler flags the
   bare family — it does not assign its grouping. Computing and applying
   are separate acts; without `--apply` the run only reports,
-  and a flag is never re-posted while the state it was
-  computed from stands unchanged.
+  and a posted flag is never re-posted while the state it was
+  computed from stands unchanged. The grouping axis's flags
+  are not posted at all (issue #1368): the journal is their
+  channel — the next bullet's emission, latched per
+  episode — and a cycle over a board carrying them posts
+  nothing. A grouping flag a caller names as one that must
+  reach a human posts once on its face, as the exception,
+  and stands; the standing deployment names none. A run
+  with no journal named states so, and its faces carry the
+  grouping flags as before — no run silently drops a flag.
 - **The reconciler's flags as journal events** (#1183): a
   flag raised on a face arrived nowhere as a signal, so
   triage decay stayed silent until the Author's eyeball
-  found it. Under `--apply` with a journal named, each flag
-  an apply run raises is also written into the signal
+  found it. The grouping axis's flags now live in the
+  journal outright (issue #1368): their face posts were
+  the comment traffic audit's largest class — 838
+  reconciler flag comments in 24 hours, 694 of them the
+  one grouping kind, cycles re-posting what should stand
+  once — and the journal was already their only real
+  reader. Under `--apply` with a journal named, each flag
+  an apply run raises is written into the signal
   journal as an event at the moment it is raised — type
   `triage.flagged`, the flag's kind, board, issue, and
   evidence carried whole — and routed to the board's owning
