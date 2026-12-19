@@ -1,7 +1,7 @@
 [
  {
     "path": "CHANGELOG.md",
-    "bytes": 887226,
+    "bytes": 906275,
     "raises": [
       {
         "from": 454098,
@@ -74,6 +74,12 @@
         "to": 887226,
         "reason": "Release 0.3.8 (GR #1305): the assembled 0.3.8 section grows CHANGELOG.md; the roadmap render's re-derivation re-measures the docs surface.",
         "issue": "#1305"
+      },
+      {
+        "from": 887226,
+        "to": 906275,
+        "reason": "docs-size",
+        "issue": "#1359"
       }
     ]
   },
