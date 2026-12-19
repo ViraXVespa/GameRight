@@ -65,6 +65,9 @@ def register(registry: Registry) -> None:
             Arg("issue-ref", help="The work's reference in the desks' form, e.g. GameRight#951 (carried as the record's issue_ref)."),
             Arg("desk", help="The desk the movement names (the envelope's sub_contact) — for a direction event (type principal.directed, issue #1082), the desk the Author directed."),
             Arg("worker", help="The worker the movement names — for a direction event, the worker the Author directed, where the direction was aimed at one."),
+            Arg("chat", help="For a facepalm event (type principal.facepalm, issue #1377), the chat the Author's marker landed in (carried as the record's chat ref)."),
+            Arg("message", help="For a facepalm event, the message the marker stands on (carried as the record's message ref) — for a reaction, the message reacted to; for text, her message itself."),
+            Arg("form", help="For a facepalm event, the marker's form: reaction or message."),
             Arg("source-key", help="The source record's identity (default: a CLI-stamped key)."),
             Arg("ingress", help="Ingress name for a direct journal publish (default: cli)."),
             Arg("url", help="Deployment endpoint base URL (with --token)."),
@@ -114,12 +117,13 @@ def register(registry: Registry) -> None:
     ))
     registry.register(_cmd(
         "board-reconcile",
-        "The board-state reconciler (issue #1140): one run over the named repos' boards — the reconcile set (blocked labels whose bars have discharged) and the flag set (judgment cases), reported; under --apply, acted and posted. Under --apply with a journal named, the flags are also emitted into the journal as events and routed (issue #1183).",
+        "The board-state reconciler (issue #1140): one run over the named repos' boards — the reconcile set (blocked labels whose bars have discharged) and the flag set (judgment cases), reported; under --apply, acted and posted. Under --apply with a journal named, the flags are also emitted into the journal as events and routed (issue #1183), and the grouping axis's flags are journal-carried, not posted (issue #1368).",
         "board_reconcile_cmd",
         args=(
             Arg("repos", help="Comma-separated repos, e.g. owner/repo,owner/repo."),
             Arg("grace-hours", type="float", help="The untriaged-filing grace window in hours (default 24)."),
-            Arg("apply", kind="flag", help="Act the plan: remove the discharged blocked labels, record the acts, post the flags — and, with a journal named, emit the flags as journal events. Without it the run only reports."),
+            Arg("apply", kind="flag", help="Act the plan: remove the discharged blocked labels, record the acts, post the flags — and, with a journal named, emit the flags as journal events (the grouping flags journal-carried, not posted). Without it the run only reports."),
+            Arg("face-exception", help="Comma-separated grouping flags that must reach a human, each in the form owner/repo#number:form — the named exception to the grouping flags' journal carry (issue #1368): each posts once on its face and stands."),
             Arg("deployment", help="Deployment directory (for the emission's journal, inbox, and board_desks record)."),
             Arg("journal", help="Journal path for the emission (without --deployment)."),
             Arg("desks", help="Board-desks record file (JSON: repo -> the owning desk's name); default: the deployment's board_desks."),

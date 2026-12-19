@@ -51,6 +51,27 @@ journal too (``viewer_samples``): the endpoint notes its
 read count there, so the view's series is the journal's own
 data, not the publisher's memory.
 
+The bounded initial record (GR #1354) stands here too:
+``signal_bounded`` derives the first paint's slice from
+the whole record (statefold.bounded_record's SQL form),
+and ``signal_initial_cache`` holds it as a maintained
+row — refreshed by the publisher's pump on the append
+cadence through ``signal_refresh_initial`` — so the
+initial read is that row alone, inside the Author's
+half-second at any journal scale. The counts the record
+carries keep the desk workers and the job holders as
+distinct sets (GR #1365): a standing that comes only
+from queue jobs is a job holder's, and the header's
+worker count is the desk-worker open set alone. The
+record ages that set too (GR #1365): an open desk worker
+whose last movement stands more than the stale age —
+7200 seconds, statefold.STALE_AGE_SECONDS, the same
+named value in both forms — behind the window's head
+moment is marked stale on its record and counted in
+``workersStale`` beside the running figure, never in
+it; the series and the point read keep the structural
+counts, as the fold's do.
+
 Postgres 15 is the floor (the deployment's server;
 regexp_instr-era functions are avoided, but the schema
 leans on jsonb and recursive CTEs throughout).
@@ -573,7 +594,8 @@ FACTS_AND_WALKS: tuple[str, ...] = (
                 ORDER BY f.item_key, f.occurred_at, f.seq) AS rn
             FROM sv_facts f
             WHERE f.item_key IS NOT NULL
-              AND f.ntype <> 'principal directed';
+              AND f.ntype NOT IN ('principal directed',
+                              'principal facepalm');
         CREATE TEMP TABLE sv_item_steps (
             item_key text, seq bigint,
             occurred_at double precision, state jsonb);
@@ -1044,6 +1066,7 @@ SUBJECTS: tuple[str, ...] = (
         cur jsonb; key text; lk text; entry jsonb;
         at_ms double precision; ms double precision;
         open_flag boolean; open_item text; open_at double precision;
+        desk_open boolean; job_open boolean; job_holders int := 0;
         stated_phase text; stated_door text;
         phase_at double precision; door_at double precision;
         wstart double precision; sort_start double precision;
@@ -1052,6 +1075,9 @@ SUBJECTS: tuple[str, ...] = (
         desk_workers jsonb; rec jsonb;
         standing_desks text[] := '{}';
         open_workers int := 0;
+        stale_workers int := 0;
+        head_at double precision;
+        stale_flag boolean;
         workers jsonb := '{}'::jsonb;
         desks jsonb := '{}'::jsonb;
         lc_map jsonb; lc_ord jsonb;
@@ -1069,6 +1095,13 @@ SUBJECTS: tuple[str, ...] = (
         -- scale; this form costs a handful of sorts over
         -- the staged facts, once.
         PERFORM signal_stage(p_max_seq, p_since);
+
+        -- The window's head moment (GR #1365): the latest
+        -- movement the staged facts carry — the stale
+        -- aging's clock, the corpus's own, so the fold and
+        -- the view age a record identically over the same
+        -- window.
+        SELECT max(occurred_at) INTO head_at FROM sv_facts;
 
         SELECT coalesce(jsonb_agg(x ORDER BY occurred_at, seq),
                         '[]'::jsonb)
@@ -1128,7 +1161,8 @@ SUBJECTS: tuple[str, ...] = (
                        'last', max(occurred_at)) AS dval
             FROM sv_facts
             WHERE desk IS NOT NULL
-              AND ntype <> 'principal directed'
+              AND ntype NOT IN ('principal directed',
+                            'principal facepalm')
             GROUP BY desk
         ) t;
 
@@ -1331,12 +1365,27 @@ SUBJECTS: tuple[str, ...] = (
             lc_map := coalesce(entry->'map', '{}'::jsonb);
             lc_ord := coalesce(entry->'order', '[]'::jsonb);
             open_flag := false; open_item := NULL; open_at := -1;
+            desk_open := false; job_open := false;
             stated_phase := ''; stated_door := '';
             phase_at := -1; door_at := -1;
             FOR lk IN SELECT jsonb_array_elements_text(lc_ord) LOOP
                 e2 := lc_map->lk;
                 IF e2->>'last' = 'worker started' THEN
                     open_flag := true;
+                    -- The standing's kind (GR #1365, the
+                    -- fold's own rule): a lifecycle keyed by
+                    -- no item, or by an item that is not a
+                    -- queue job, is a desk worker's; a
+                    -- standing that comes only from queue
+                    -- jobs is a job holder's.
+                    IF lk = '' OR items->lk IS NULL
+                       OR items->lk = 'null'::jsonb
+                       OR coalesce(items->lk->>'kind', '')
+                          <> 'job' THEN
+                        desk_open := true;
+                    ELSE
+                        job_open := true;
+                    END IF;
                     IF coalesce(e2->>'phase', '') <> ''
                        AND (e2->>'at')::double precision >= phase_at THEN
                         phase_at := (e2->>'at')::double precision;
@@ -1363,6 +1412,7 @@ SUBJECTS: tuple[str, ...] = (
                    AND signal_type_class(rec->'latest'->>'type')
                        <> 'terminal' THEN
                     open_flag := true;
+                    job_open := true;
                     IF (rec->'latest'->>'occurred_at')::double precision
                            * 1000.0 >= open_at THEN
                         open_at := (rec->'latest'->>'occurred_at')
@@ -1418,10 +1468,33 @@ SUBJECTS: tuple[str, ...] = (
                     sort_start := 0;
                 END IF;
             END IF;
+            -- The stale aging (GR #1365): an open desk
+            -- worker whose last movement stands more than
+            -- the stale age (7200 seconds —
+            -- statefold.STALE_AGE_SECONDS, the same named
+            -- value in both forms) behind the window's head
+            -- moment no longer counts as running; it stands
+            -- marked, and counted beside the running
+            -- figure. A job holder's standing is the
+            -- queue's own story and never ages here.
+            stale_flag := open_flag
+                AND NOT (job_open AND NOT desk_open)
+                AND cur->'last' IS NOT NULL
+                AND cur->'last' <> 'null'::jsonb
+                AND head_at IS NOT NULL
+                AND head_at - (cur->>'last')::double precision
+                    > 7200.0;
             rec := jsonb_build_object(
                 'key', key, 'desk', cur->>'desk',
                 'name', cur->>'name', 'shade', 0,
-                'open', open_flag, 'openItem', open_item,
+                'open', open_flag,
+                'jobHolder', open_flag AND job_open
+                             AND NOT desk_open,
+                'stale', stale_flag,
+                'staleSince', CASE WHEN stale_flag
+                                   THEN cur->'last'
+                                   ELSE 'null'::jsonb END,
+                'openItem', open_item,
                 'statedPhase', stated_phase,
                 'statedDoor', stated_door,
                 'lifecycles', lc_map, 'last', cur->'last',
@@ -1438,7 +1511,18 @@ SUBJECTS: tuple[str, ...] = (
                 'directPastStart', past_start);
             workers := jsonb_set(workers, ARRAY[key], rec);
             IF open_flag THEN
-                open_workers := open_workers + 1;
+                -- The counts' worker figure is the desk
+                -- workers alone (GR #1365); the job holders
+                -- stand counted beside it, distinct — and
+                -- the stale-aged beside both (GR #1365),
+                -- never inside the running figure.
+                IF job_open AND NOT desk_open THEN
+                    job_holders := job_holders + 1;
+                ELSIF stale_flag THEN
+                    stale_workers := stale_workers + 1;
+                ELSE
+                    open_workers := open_workers + 1;
+                END IF;
                 IF NOT ((cur->>'desk') = ANY(standing_desks)) THEN
                     standing_desks := standing_desks
                                       || (cur->>'desk');
@@ -1511,7 +1595,9 @@ SUBJECTS: tuple[str, ...] = (
                                  ELSE reported->'at' END),
             'counts', jsonb_build_object(
                 'desks', coalesce(array_length(standing_desks, 1), 0),
-                'workers', open_workers),
+                'workers', open_workers,
+                'jobHolders', job_holders,
+                'workersStale', stale_workers),
             'windowEvents', (SELECT count(*) FROM events
                              WHERE occurred_at >= p_since
                                AND seq <= p_max_seq));
@@ -1550,19 +1636,43 @@ SERIES_AND_VIEW: tuple[str, ...] = (
         CREATE TEMP TABLE sv_steps (
             at double precision, seq bigint, kind text,
             wkey text, wdesk text, wopen boolean,
+            wdesk_open boolean,
             ikey text, ikind text, iworker text, idesk text,
             ilatest_class text, iwork_class text
         ) ON COMMIT DROP;
         CREATE TEMP TABLE sv_lc (
-            wkey text PRIMARY KEY, desk text, open boolean
+            wkey text PRIMARY KEY, desk text, open boolean,
+            desk_open boolean
         ) ON COMMIT DROP;
         CREATE TEMP TABLE sv_items (
             ikey text PRIMARY KEY, kind text, worker text,
             desk text, latest_class text, work_class text
         ) ON COMMIT DROP;
-        INSERT INTO sv_steps (at, seq, kind, wkey, wdesk, wopen)
+        DROP TABLE IF EXISTS sv_item_kind;
+        CREATE TEMP TABLE sv_item_kind (
+            ikey text PRIMARY KEY, kind text
+        ) ON COMMIT DROP;
+        INSERT INTO sv_item_kind
+            SELECT DISTINCT ON (item_key) item_key,
+                   state->>'kind'
+            FROM signal_item_steps(p_max_seq, p_since)
+            ORDER BY item_key, seq;
+        INSERT INTO sv_steps (at, seq, kind, wkey, wdesk, wopen,
+                              wdesk_open)
             SELECT occurred_at, seq, 'lc', worker_key, desk,
-                   open_after > 0
+                   open_after > 0,
+                   EXISTS (
+                       SELECT 1
+                       FROM jsonb_each(
+                                coalesce(
+                                    state->worker_key->'map',
+                                    '{}'::jsonb)) m
+                       WHERE m.value->>'last' = 'worker started'
+                         AND (m.key = ''
+                              OR coalesce(
+                                     (SELECT kind FROM sv_item_kind
+                                      WHERE ikey = m.key), '')
+                                 <> 'job'))
             FROM signal_lifecycle_steps(p_max_seq, p_since)
             WHERE occurred_at <= max_moment;
         INSERT INTO sv_steps (at, seq, kind, ikey, ikind,
@@ -1582,9 +1692,11 @@ SERIES_AND_VIEW: tuple[str, ...] = (
             FOR s IN SELECT * FROM sv_steps
                      WHERE at <= moment ORDER BY at, seq LOOP
                 IF s.kind = 'lc' THEN
-                    INSERT INTO sv_lc VALUES (s.wkey, s.wdesk, s.wopen)
+                    INSERT INTO sv_lc VALUES (
+                        s.wkey, s.wdesk, s.wopen, s.wdesk_open)
                     ON CONFLICT (wkey)
-                    DO UPDATE SET open = EXCLUDED.open;
+                    DO UPDATE SET open = EXCLUDED.open,
+                        desk_open = EXCLUDED.desk_open;
                 ELSE
                     INSERT INTO sv_items VALUES (
                         s.ikey, s.ikind, s.iworker, s.idesk,
@@ -1598,13 +1710,12 @@ SERIES_AND_VIEW: tuple[str, ...] = (
                 END IF;
             END LOOP;
             DELETE FROM sv_steps WHERE at <= moment;
-            SELECT count(*) INTO wcount FROM (
-                SELECT wkey FROM sv_lc WHERE open
-                UNION
-                SELECT desk || '|' || worker FROM sv_items
-                WHERE kind = 'job' AND latest_class <> 'terminal'
-                  AND worker IS NOT NULL AND desk IS NOT NULL
-            ) u;
+            -- The workers figure is the desk workers alone
+            -- (GR #1365): a standing that comes only from
+            -- queue jobs is a job holder's, counted in the
+            -- record's counts, not in the series' workers.
+            SELECT count(*) INTO wcount
+            FROM sv_lc WHERE desk_open;
             SELECT count(*) INTO dcount FROM (
                 SELECT desk FROM sv_lc WHERE open
                 UNION
@@ -1634,6 +1745,7 @@ SERIES_AND_VIEW: tuple[str, ...] = (
         DROP TABLE IF EXISTS sv_steps;
         DROP TABLE IF EXISTS sv_lc;
         DROP TABLE IF EXISTS sv_items;
+        DROP TABLE IF EXISTS sv_item_kind;
         RETURN jsonb_build_object(
             't0', p_moments[1] * 1000.0,
             't1', p_moments[array_length(p_moments, 1)] * 1000.0,
@@ -1725,8 +1837,141 @@ SERIES_AND_VIEW: tuple[str, ...] = (
 )
 
 
+#: The bounded initial record and its maintained cache
+#: (GR #1354). Appended last: the derivation reads the
+#: helpers and the record function the earlier families
+#: define.
+INITIAL_VIEW: tuple[str, ...] = (
+    # ------------------------------------------------------
+    # The cache: one row, the bounded record as last
+    # refreshed, the head it stands at, and the moment it
+    # was computed. The refresh is the pump's act (the
+    # publisher's, on the append signal's cadence); the
+    # initial read is this row alone — one indexed read of
+    # a present-sized record, inside the Author's 0.5s bar
+    # at any journal scale, because its cost is the
+    # present's size, never the journal's.
+    # ------------------------------------------------------
+    """
+    CREATE TABLE IF NOT EXISTS signal_initial_cache (
+        id INT PRIMARY KEY,
+        seq BIGINT NOT NULL,
+        record JSONB NOT NULL,
+        computed_at DOUBLE PRECISION NOT NULL
+    )
+    """,
+    # ------------------------------------------------------
+    # The derivation: statefold.bounded_record, in SQL —
+    # the whole record bounded to the present set (the
+    # open workers whole, their items and the desk-level
+    # items still standing open, the desks with their
+    # worker lists bounded to the open set, the triggers'
+    # latest firing per trigger and repo, and the small
+    # aggregates whole). A pure function of the record, so
+    # the paint and the record it previews cannot disagree.
+    # ------------------------------------------------------
+    """
+    CREATE OR REPLACE FUNCTION signal_bounded(r jsonb)
+    RETURNS jsonb LANGUAGE plpgsql IMMUTABLE AS $$
+    DECLARE
+        open_workers jsonb;
+        items jsonb;
+        desks jsonb := '{}'::jsonb;
+        fired jsonb;
+        d record;
+        kept_workers jsonb;
+    BEGIN
+        SELECT coalesce(jsonb_object_agg(key, value),
+                        '{}'::jsonb)
+            INTO open_workers
+        FROM jsonb_each(coalesce(r->'workers', '{}'::jsonb))
+        WHERE (value->>'open')::boolean;
+        SELECT coalesce(jsonb_object_agg(key, value),
+                        '{}'::jsonb)
+            INTO items
+        FROM jsonb_each(coalesce(r->'items', '{}'::jsonb)) e
+        WHERE key IN (
+                SELECT jsonb_array_elements_text(w->'items')
+                FROM jsonb_each(open_workers) AS o(k, w))
+           OR (nullif(e.value->>'worker', '') IS NULL
+               AND nullif(e.value->>'desk', '') IS NOT NULL
+               AND signal_type_class(signal_norm_type(
+                       e.value->'workLatest'->>'type'))
+                   IN ('move', 'wait', 'blocked'));
+        FOR d IN SELECT key, value
+                 FROM jsonb_each(coalesce(r->'desks',
+                                          '{}'::jsonb))
+        LOOP
+            SELECT coalesce(jsonb_agg(x ORDER BY ord),
+                            '[]'::jsonb)
+                INTO kept_workers
+            FROM (SELECT x, ord
+                  FROM jsonb_array_elements_text(
+                           coalesce(d.value->'workers',
+                                    '[]'::jsonb))
+                       WITH ORDINALITY AS t(x, ord)
+                  WHERE open_workers ? x) s;
+            desks := jsonb_set(desks, ARRAY[d.key],
+                (d.value - 'workers')
+                || jsonb_build_object('workers', kept_workers));
+        END LOOP;
+        SELECT coalesce(jsonb_agg(f ORDER BY at),
+                        '[]'::jsonb)
+            INTO fired
+        FROM (
+            SELECT DISTINCT ON (k, rp) f,
+                   (f->>'at')::double precision AS at
+            FROM (
+                SELECT f,
+                       coalesce(f->>'key', '') AS k,
+                       coalesce(f->>'repo', '') AS rp
+                FROM jsonb_array_elements(
+                    coalesce(r->'triggers'->'fired',
+                             '[]'::jsonb)) AS f
+            ) s
+            ORDER BY k, rp,
+                     (f->>'at')::double precision DESC
+        ) t;
+        RETURN r || jsonb_build_object(
+            'items', items,
+            'workers', open_workers,
+            'desks', desks,
+            'triggers', coalesce(r->'triggers', '{}'::jsonb)
+                || jsonb_build_object('fired', fired));
+    END $$
+    """,
+    # ------------------------------------------------------
+    # The refresh: the whole record at the head, bounded,
+    # stored. One statement's snapshot throughout — the
+    # stage stands as the first act, per the staged
+    # family's discipline (GR #1300).
+    # ------------------------------------------------------
+    """
+    CREATE OR REPLACE FUNCTION signal_refresh_initial(
+        p_max_seq bigint, p_since double precision,
+        p_now double precision, p_samples jsonb)
+    RETURNS bigint LANGUAGE plpgsql AS $$
+    DECLARE
+        rec jsonb;
+    BEGIN
+        PERFORM signal_stage(p_max_seq, p_since);
+        rec := signal_bounded(signal_record(
+            p_max_seq, p_since, p_now, p_samples));
+        INSERT INTO signal_initial_cache
+            (id, seq, record, computed_at)
+        VALUES (1, p_max_seq, rec, p_now)
+        ON CONFLICT (id) DO UPDATE
+            SET seq = EXCLUDED.seq,
+                record = EXCLUDED.record,
+                computed_at = EXCLUDED.computed_at;
+        RETURN p_max_seq;
+    END $$
+    """,
+)
+
+
 #: The schema, in application order.
 SCHEMA_STATEMENTS: tuple[str, ...] = (
     TABLES_AND_HELPERS + FACTS_AND_WALKS + ITEMS_AND_FIGURES
-    + SUBJECTS + SERIES_AND_VIEW
+    + SUBJECTS + SERIES_AND_VIEW + INITIAL_VIEW
 )

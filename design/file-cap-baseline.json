@@ -2245,7 +2245,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusactive.py",
-    "bytes": 23910,
+    "bytes": 23972,
     "raises": [
       {
         "from": 21896,
@@ -2264,6 +2264,12 @@
         "to": 23910,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+        "from": 23910,
+        "to": 23972,
+        "reason": "GR #1369: the claims sweep's echo-cut specimens grow the sweep suite; the core component total grows by the same act",
+        "issue": "#1369"
       }
     ]
   },
@@ -2323,7 +2329,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusclaimssweep.py",
-    "bytes": 34746,
+    "bytes": 34171,
     "raises": [
       {
         "from": null,
@@ -4511,7 +4517,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusclaimssweep.py",
-    "bytes": 22154,
+    "bytes": 23188,
     "raises": [
       {
         "from": null,
@@ -4524,6 +4530,12 @@
         "to": 22154,
         "reason": "Issue #1184: the claims label pair \u2014 the claim act and release carry the active companion through statusclaimboard/statusclaimact/statusclaimrelease, the sweep reconciles the pair in statusclaimssweep, the cisetup denominations name the pair, and the claims test family grows its pair cases",
         "issue": "#1184"
+      },
+      {
+        "from": 22154,
+        "to": 23188,
+        "reason": "GR #1369: the claims sweep's echo-cut specimens grow the sweep suite; the core component total grows by the same act",
+        "issue": "#1369"
       }
     ]
   },
@@ -7031,7 +7043,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/boardstate.py",
-    "bytes": 32648,
+    "bytes": 35825,
     "raises": [
       {
         "from": null,
@@ -7050,6 +7062,12 @@
         "to": 32648,
         "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
         "issue": "#1230"
+      },
+      {
+        "from": 32648,
+        "to": 35825,
+        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+        "issue": "#1368"
       }
     ]
   },
@@ -7067,7 +7085,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 23190,
+    "bytes": 25712,
     "raises": [
       {
         "from": null,
@@ -7116,6 +7134,18 @@
         "to": 23190,
         "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
         "issue": "#1230"
+      },
+      {
+        "from": 23190,
+        "to": 23816,
+        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+        "issue": "#1368"
+      },
+      {
+        "from": 23816,
+        "to": 25712,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
       }
     ]
   },
@@ -7133,7 +7163,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 13074,
+    "bytes": 13922,
     "raises": [
       {
         "from": null,
@@ -7158,12 +7188,24 @@
         "to": 13074,
         "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
         "issue": "#1229"
+      },
+      {
+        "from": 13074,
+        "to": 13455,
+        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+        "issue": "#1368"
+      },
+      {
+        "from": 13455,
+        "to": 13922,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
-    "bytes": 16869,
+    "bytes": 20509,
     "raises": [
       {
         "from": null,
@@ -7182,6 +7224,12 @@
         "to": 16869,
         "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
         "issue": "#1229"
+      },
+      {
+        "from": 16869,
+        "to": 20509,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
       }
     ]
   },
@@ -7229,7 +7277,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
-    "bytes": 17287,
+    "bytes": 18674,
     "raises": [
       {
         "from": null,
@@ -7248,6 +7296,12 @@
         "to": 17287,
         "reason": "GR #1346: the health form \u2014 the incremental chain frontier in the three journal stores, the endpoint's health route and serving pump in publish.py, the frontier specimens, and the two standing endpoint tests re-shaped to the health contract the issue settles",
         "issue": "#1346"
+      },
+      {
+        "from": 17287,
+        "to": 18674,
+        "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
+        "issue": "#1354"
       }
     ]
   },
@@ -7265,7 +7319,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 45707,
+    "bytes": 48697,
     "raises": [
       {
         "from": null,
@@ -7332,6 +7386,12 @@
         "to": 45707,
         "reason": "GR #1346: the health form \u2014 the incremental chain frontier in the three journal stores, the endpoint's health route and serving pump in publish.py, the frontier specimens, and the two standing endpoint tests re-shaped to the health contract the issue settles",
         "issue": "#1346"
+      },
+      {
+        "from": 45707,
+        "to": 48697,
+        "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
+        "issue": "#1354"
       }
     ]
   },
@@ -7535,19 +7595,37 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 41796,
+    "bytes": 49643,
     "raises": [
       {
         "from": null,
         "to": 41796,
         "reason": "the state fold and its route join the signal package",
         "issue": "#1260"
+      },
+      {
+        "from": 41796,
+        "to": 46519,
+        "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
+        "issue": "#1354"
+      },
+      {
+        "from": 46519,
+        "to": 46766,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
+      },
+      {
+        "from": 46766,
+        "to": 49643,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 76892,
+    "bytes": 87642,
     "raises": [
       {
         "from": null,
@@ -7560,6 +7638,24 @@
         "to": 76892,
         "reason": "GR #1300: the state view's scale cure stages the facts and walks in session tables and adds the live-scale parity specimen; the three signal files grow by the cure and its proof",
         "issue": "#1300"
+      },
+      {
+        "from": 76892,
+        "to": 85434,
+        "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
+        "issue": "#1354"
+      },
+      {
+        "from": 85434,
+        "to": 85548,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
+      },
+      {
+        "from": 85548,
+        "to": 87642,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
       }
     ]
   },
@@ -7613,7 +7709,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_boardstate.py",
-    "bytes": 26589,
+    "bytes": 29813,
     "raises": [
       {
         "from": null,
@@ -7632,6 +7728,12 @@
         "to": 26589,
         "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
         "issue": "#1230"
+      },
+      {
+        "from": 26589,
+        "to": 29813,
+        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+        "issue": "#1368"
       }
     ]
   },
@@ -7822,8 +7924,38 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/tests/test_statefold.py",
+    "bytes": 21091,
+    "raises": [
+      {
+        "from": null,
+        "to": 14057,
+        "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
+        "issue": "#1354"
+      },
+      {
+        "from": 14057,
+        "to": 15533,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
+      },
+      {
+        "from": 15533,
+        "to": 21046,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
+      },
+      {
+        "from": 21046,
+        "to": 21091,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/tests/test_stateview.py",
-    "bytes": 25403,
+    "bytes": 30037,
     "raises": [
       {
         "from": null,
@@ -7842,6 +7974,12 @@
         "to": 25403,
         "reason": "GR #1300: the state view's scale cure stages the facts and walks in session tables and adds the live-scale parity specimen; the three signal files grow by the cure and its proof",
         "issue": "#1300"
+      },
+      {
+        "from": 25403,
+        "to": 30037,
+        "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
+        "issue": "#1354"
       }
     ]
   },
@@ -7865,7 +8003,7 @@
   },
   {
     "component": "core",
-    "bytes": 4961772,
+    "bytes": 4962293,
     "raises": [
       {
         "from": null,
@@ -8268,6 +8406,12 @@
         "to": 4961772,
         "reason": "The reserved-version guard in changelog.py and its specimens in test_changelog.py (issue #1327)",
         "issue": "#1327"
+      },
+      {
+        "from": 4961772,
+        "to": 4962293,
+        "reason": "GR #1369: the claims sweep's echo-cut specimens grow the sweep suite; the core component total grows by the same act",
+        "issue": "#1369"
       }
     ]
   },
@@ -8603,7 +8747,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1122078,
+    "bytes": 1185274,
     "raises": [
       {
         "from": null,
@@ -8826,6 +8970,36 @@
         "to": 1122078,
         "reason": "chain precedence (issue #1326): the queue adapter reads the chain-route declaration record and the CPU lane \u2014 queue_model and queue_source cross the cap with the new snapshot sections, queue_adapter grows by the chain-stall derivation, its tests by the claim's cases",
         "issue": "#1326"
+      },
+      {
+        "from": 1122078,
+        "to": 1150885,
+        "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
+        "issue": "#1354"
+      },
+      {
+        "from": 1150885,
+        "to": 1158293,
+        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+        "issue": "#1368"
+      },
+      {
+        "from": 1158293,
+        "to": 1174745,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
+      },
+      {
+        "from": 1174745,
+        "to": 1185229,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
+      },
+      {
+        "from": 1185229,
+        "to": 1185274,
+        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+        "issue": "#1365"
       }
     ]
   }

@@ -125,7 +125,9 @@ class FiguresAndSeriesTests(unittest.TestCase):
         # FIG order: issues, PRs, landings, started, finished.
         self.assertEqual(rec["figures"]["hour"], [0, 0, 0, 1, 0])
         self.assertEqual(rec["figures"]["day"], [1, 0, 0, 2, 0])
-        self.assertEqual(rec["counts"], {"desks": 1, "workers": 2})
+        self.assertEqual(rec["counts"], {"desks": 1, "workers": 2,
+                                         "jobHolders": 0,
+                                         "workersStale": 0})
 
     def test_the_default_series_reads_the_last_ten_minutes(self):
         rec = record(self.EVENTS)
@@ -190,6 +192,273 @@ class PatchTests(unittest.TestCase):
             record(events), record(events))
         self.assertEqual(subjects, {})
         self.assertEqual(removals, {})
+
+
+class BoundedRecordTests(unittest.TestCase):
+    """GR #1354: the bounded initial record — the first
+    paint's slice of the standing state, derived from the
+    whole record, so the paint and the record it previews
+    cannot disagree about the present."""
+
+    EVENTS = [
+        ev("worker.started", NOW - 600, worker="w1",
+           sub_contact="GameRight desk",
+           refs={"issue_ref": "GameRight#1260"}),
+        ev("worker.started", NOW - 500, worker="w2",
+           sub_contact="GameRight desk",
+           refs={"issue_ref": "GameRight#1261"}),
+        ev("worker.finished", NOW - 100, worker="w2",
+           sub_contact="GameRight desk",
+           refs={"issue_ref": "GameRight#1261"}),
+        ev("issue.opened", NOW - 300,
+           sub_contact="GameRight desk",
+           repo="ViraXVespa/GameRight",
+           refs={"issue": 77},
+           summary="Issue #77 opened — A desk-level thing"),
+        ev("trigger.fired", NOW - 400,
+           refs={"trigger": "warden", "outcome": "delivered"}),
+        ev("trigger.fired", NOW - 200,
+           refs={"trigger": "warden", "outcome": "delivered"}),
+    ]
+
+    def test_the_bounded_record_carries_the_open_set_whole(self):
+        full = record(self.EVENTS)
+        bounded = statefold.bounded_record(full)
+        self.assertEqual(
+            bounded["workers"],
+            {k: w for k, w in full["workers"].items() if w["open"]})
+        self.assertIn("GameRight desk|w1", bounded["workers"])
+        self.assertNotIn("GameRight desk|w2", bounded["workers"])
+        for desk in bounded["desks"].values():
+            self.assertTrue(all(
+                key in bounded["workers"] for key in desk["workers"]))
+
+    def test_the_bounded_record_keeps_what_the_paint_reads(self):
+        full = record(self.EVENTS)
+        bounded = statefold.bounded_record(full)
+        self.assertEqual(bounded["counts"], full["counts"])
+        self.assertEqual(bounded["gpu"], full["gpu"])
+        self.assertEqual(bounded["figures"], full["figures"])
+        self.assertEqual(bounded["series"], full["series"])
+        self.assertEqual(bounded["windowEvents"],
+                         full["windowEvents"])
+        # The open worker's item rides; the finished
+        # worker's does not; the desk-level item still
+        # standing open does.
+        self.assertIn("GameRight#1260", bounded["items"])
+        self.assertNotIn("GameRight#1261", bounded["items"])
+        self.assertIn("GameRight#77", bounded["items"])
+        # The triggers' evidence is the latest firing per
+        # trigger: the page's fold reads no other.
+        self.assertEqual(len(bounded["triggers"]["fired"]), 1)
+        self.assertEqual(
+            bounded["triggers"]["fired"][0]["at"],
+            full["triggers"]["fired"][-1]["at"])
+
+    def test_the_bounded_record_does_not_mutate_the_whole(self):
+        full = record(self.EVENTS)
+        statefold.bounded_record(full)
+        self.assertIn("GameRight desk|w2", full["workers"])
+        self.assertEqual(len(full["triggers"]["fired"]), 2)
+
+
+class FacepalmFoldTests(unittest.TestCase):
+    """GR #1377: a facepalm event is the principal's act,
+    not movement of any item — the fold skips it whole, as
+    it skips a direction: it names no desk into standing,
+    holds no worker, and moves no desk's last movement."""
+
+    FACEPALM = None  # built per test (the helper keys on fields)
+
+    def _facepalm(self, at):
+        return ev("principal.facepalm", at, provenance="observed",
+                  ingress="orchestrator", sub_contact="GameRight",
+                  refs={"chat": "chat-1", "message": "msg-1",
+                        "form": "reaction"},
+                  summary="The Author 🤦 in GameRight")
+
+    def test_a_facepalm_alone_stands_nowhere_in_the_record(self):
+        rec = record([self._facepalm(NOW - 60)])
+        self.assertEqual(rec["desks"], {})
+        self.assertEqual(rec["workers"], {})
+        self.assertEqual(rec["items"], {})
+        self.assertEqual(rec["counts"],
+                         {"desks": 0, "workers": 0, "jobHolders": 0,
+                          "workersStale": 0})
+
+    def test_a_facepalm_moves_no_standing_desk(self):
+        started = ev("worker.started", NOW - 600, worker="w1",
+                     sub_contact="GameRight desk",
+                     refs={"issue_ref": "GameRight#1260"})
+        base = record([started])
+        with_fp = record([started, self._facepalm(NOW - 60)])
+        self.assertEqual(with_fp["desks"], base["desks"])
+        self.assertEqual(with_fp["counts"], base["counts"])
+
+
+class CountKindTests(unittest.TestCase):
+    """GR #1365 (its count half, folded into GR #1354's
+    build): the header's worker count is the desk-worker
+    open set alone. A standing that comes only from queue
+    jobs — the queue adapter carries the job's submitter
+    as its worker: the feeder, a machinery job, a seat's
+    spill — is a job holder's, kept distinct in the record
+    so no consumer re-folds the two sets."""
+
+    EVENTS = [
+        ev("worker.started", NOW - 600, worker="w1",
+           sub_contact="GameRight desk",
+           refs={"issue_ref": "GameRight#1260"}),
+        ev("job.started", NOW - 500, worker="gpu-feeder",
+           sub_contact="DepthDriver HQ",
+           refs={"job_id": "job-1", "job_title": "the harvest",
+                 "issue": "DepthDriver#2340"}),
+    ]
+
+    def test_a_job_only_standing_is_a_job_holder_not_a_worker(self):
+        full = record(self.EVENTS)
+        feeder = full["workers"]["DepthDriver HQ|gpu-feeder"]
+        self.assertTrue(feeder["open"])
+        self.assertTrue(feeder["jobHolder"])
+        seat = full["workers"]["GameRight desk|w1"]
+        self.assertTrue(seat["open"])
+        self.assertFalse(seat["jobHolder"])
+        self.assertEqual(full["counts"]["workers"], 1)
+        self.assertEqual(full["counts"]["jobHolders"], 1)
+
+    def test_a_finished_job_releases_the_holder(self):
+        events = self.EVENTS + [
+            ev("job.finished", NOW - 100, worker="gpu-feeder",
+               sub_contact="DepthDriver HQ",
+               refs={"job_id": "job-1"}),
+        ]
+        full = record(events)
+        self.assertEqual(full["counts"]["workers"], 1)
+        self.assertEqual(full["counts"]["jobHolders"], 0)
+
+    def test_the_series_counts_desk_workers_alone(self):
+        ordered = statefold.order_events(
+            [(i + 1, e) for i, e in enumerate(self.EVENTS)])
+        counts = statefold.point_counts(ordered, NOW * 1000)
+        self.assertEqual(counts["workers"], 1)
+
+
+class StaleAgingTests(unittest.TestCase):
+    """GR #1365 (its stale half): an open desk worker whose
+    last movement stands more than the stale age behind
+    the record's head moment no longer counts as running —
+    it stands in the record marked stale, and the counts
+    carry it in workersStale beside the running figure.
+    The age is the count's backstop, not a verdict: the
+    workerset flag remains the entry's reconciliation
+    path, and a fresh movement un-ages the worker."""
+
+    def test_a_worker_silent_past_the_age_is_stale(self):
+        rec = record([
+            ev("worker.started", NOW - 3 * 3600, worker="w-stale",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1255"}),
+            ev("worker.started", NOW - 300, worker="w-live",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1260"}),
+        ])
+        stale = rec["workers"]["GameRight desk|w-stale"]
+        self.assertTrue(stale["open"])
+        self.assertTrue(stale["stale"])
+        self.assertEqual(stale["staleSince"], NOW - 3 * 3600)
+        live = rec["workers"]["GameRight desk|w-live"]
+        self.assertFalse(live["stale"])
+        self.assertIsNone(live["staleSince"])
+        self.assertEqual(rec["counts"]["workers"], 1)
+        self.assertEqual(rec["counts"]["workersStale"], 1)
+        self.assertEqual(rec["counts"]["jobHolders"], 0)
+
+    def test_exactly_the_age_is_not_stale(self):
+        # The rule is *more than* the age: a worker whose
+        # silence stands at the age exactly still counts.
+        rec = record([
+            ev("worker.started", NOW - 7500, worker="w-edge",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1255"}),
+            ev("worker.started", NOW - 300, worker="w-live",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1260"}),
+        ])
+        edge = rec["workers"]["GameRight desk|w-edge"]
+        self.assertFalse(edge["stale"])
+        self.assertEqual(rec["counts"]["workers"], 2)
+        self.assertEqual(rec["counts"]["workersStale"], 0)
+
+    def test_a_fresh_movement_unages_the_worker(self):
+        rec = record([
+            ev("worker.started", NOW - 5 * 3600, worker="w-back",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1255"}),
+            ev("worker.activity", NOW - 120, worker="w-back",
+               sub_contact="GameRight desk",
+               summary="Resumed after a long quiet build"),
+            ev("worker.started", NOW - 300, worker="w-live",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1260"}),
+        ])
+        back = rec["workers"]["GameRight desk|w-back"]
+        self.assertTrue(back["open"])
+        self.assertFalse(back["stale"])
+        self.assertEqual(rec["counts"]["workers"], 2)
+        self.assertEqual(rec["counts"]["workersStale"], 0)
+
+    def test_a_job_holder_never_ages(self):
+        # A job holder's standing is the queue's own story:
+        # however long its silence, it is not the worker
+        # count's to age.
+        rec = record([
+            ev("job.started", NOW - 5 * 3600, worker="gpu-feeder",
+               sub_contact="DepthDriver HQ",
+               refs={"job_id": "job-1", "job_title": "the harvest",
+                     "issue": "DepthDriver#2340"}),
+            ev("worker.started", NOW - 300, worker="w-live",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1260"}),
+        ])
+        feeder = rec["workers"]["DepthDriver HQ|gpu-feeder"]
+        self.assertTrue(feeder["jobHolder"])
+        self.assertFalse(feeder["stale"])
+        self.assertEqual(rec["counts"]["jobHolders"], 1)
+        self.assertEqual(rec["counts"]["workersStale"], 0)
+
+    def test_the_series_and_point_reads_keep_the_structural_count(self):
+        # The aging is the standing record's tense: the
+        # series and the point read answer for a moment and
+        # count the open set structurally, stale or not.
+        events = [
+            ev("worker.started", NOW - 3 * 3600, worker="w-stale",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1255"}),
+            ev("worker.started", NOW - 300, worker="w-live",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1260"}),
+        ]
+        ordered = statefold.order_events(
+            [(i + 1, e) for i, e in enumerate(events)])
+        counts = statefold.point_counts(ordered, NOW * 1000)
+        self.assertEqual(counts["workers"], 2)
+        rec = record(events)
+        self.assertEqual(rec["series"]["pts"][-1]["workers"], 2)
+
+    def test_the_bounded_record_carries_the_aging(self):
+        full = record([
+            ev("worker.started", NOW - 3 * 3600, worker="w-stale",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1255"}),
+            ev("worker.started", NOW - 300, worker="w-live",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1260"}),
+        ])
+        bounded = statefold.bounded_record(full)
+        stale = bounded["workers"]["GameRight desk|w-stale"]
+        self.assertTrue(stale["stale"])
+        self.assertEqual(bounded["counts"]["workers"], 1)
+        self.assertEqual(bounded["counts"]["workersStale"], 1)
 
 
 class ServedShapeTests(unittest.TestCase):

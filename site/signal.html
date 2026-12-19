@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.8 · registry: 191 commands · sha256: c8290533a87e5283473b9ca75dd9fd9e6070314bce89c411d7ba4c164ba54779 -->
+<!-- producer: gameright 0.3.8 · registry: 191 commands · sha256: b2069ce95a45353127946432c2b1c1b01e5702c4cce8892dbfff36a9e36afa0e -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -26,7 +26,7 @@
 </article>
 <article class="card" id="cmd-signal-board-reconcile" data-command="signal board-reconcile">
 <h3><code>gameright signal board-reconcile</code></h3>
-<p>The board-state reconciler (issue #1140): one run over the named repos&#x27; boards — the reconcile set (blocked labels whose bars have discharged) and the flag set (judgment cases), reported; under --apply, acted and posted. Under --apply with a journal named, the flags are also emitted into the journal as events and routed (issue #1183).</p>
+<p>The board-state reconciler (issue #1140): one run over the named repos&#x27; boards — the reconcile set (blocked labels whose bars have discharged) and the flag set (judgment cases), reported; under --apply, acted and posted. Under --apply with a journal named, the flags are also emitted into the journal as events and routed (issue #1183), and the grouping axis&#x27;s flags are journal-carried, not posted (issue #1368).</p>
 <p class="label">What it produces</p>
 <p>The board-state reconciler&#x27;s one run over the named repos&#x27; boards: the reconcile set — blocked labels whose native blockers have all closed and whose faces name no other bar — and the flag set (a blocked label with no link and no bar named, a spent link whose stated bar has moved on, a filing with no triage state past the grace window), reported, and under --apply acted and posted.</p>
 <p class="label">Who it is for</p>

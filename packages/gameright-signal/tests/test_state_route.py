@@ -97,6 +97,37 @@ class StateRouteTests(unittest.TestCase):
                          "worker.finished")
         self.assertEqual(before["latest"], 1)
 
+    def test_the_initial_answer_is_bounded_and_previews_the_record(self):
+        # GR #1354: the first paint's own read — the bounded
+        # slice, marked as such, standing at the same head
+        # as the whole record it previews, its open subjects
+        # the record's own, value for value.
+        self.journal.append(event(
+            "s2", "worker.started", NOW - 60, worker="w2",
+            sub_contact="GameRight desk",
+            refs={"issue_ref": "GameRight#1261"},
+            summary="worker started"))
+        self.journal.append(event(
+            "s3", "worker.finished", NOW - 30, worker="w2",
+            sub_contact="GameRight desk",
+            refs={"issue_ref": "GameRight#1261"},
+            summary="worker finished"))
+        status, data = self.get("/state?initial=1")
+        self.assertEqual(status, 200)
+        self.assertTrue(data["initial"])
+        _, full = self.get("/state")
+        self.assertEqual(data["latest"], full["latest"])
+        bounded = data["state"]
+        self.assertEqual(
+            list(bounded["workers"]), ["GameRight desk|w1"])
+        self.assertEqual(
+            bounded["workers"]["GameRight desk|w1"],
+            full["state"]["workers"]["GameRight desk|w1"])
+        self.assertEqual(bounded["counts"],
+                         full["state"]["counts"])
+        self.assertNotIn("GameRight#1261", bounded["items"])
+        self.assertIn("GameRight#1260", bounded["items"])
+
     def test_a_cursor_ahead_of_the_head_resets(self):
         _, data = self.get("/state?from_seq=99")
         self.assertTrue(data["reset"])

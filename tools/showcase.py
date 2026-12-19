@@ -643,6 +643,20 @@ def render_site(
 # carries none and shows no placeholder for them: off
 # means absent.
 #
+# The facepalm events (principal.facepalm, #1377 — the
+# Author's commission of 2026-12-19: her 🤦 incorporated
+# into the live signal chain so her disappointment can
+# be watched as it happens) ride the same gate, in their
+# own colour: a fresh one travels from the root to the
+# desk it landed on — to the root itself where that desk
+# does not stand in the tree — its text the deriver's
+# mechanical summary, its meta naming the Author and the
+# desk. The fold skips them whole, as it skips
+# directions: the marker is her act, not movement of any
+# item. Recording is not gated by the mode either: the
+# reader lands every marker in the journal, and the mode
+# gates only this page's carrying.
+#
 # The bottom panel, re-derived (the page batch of
 # 2026-12-18, #1167 — her finding: "And the bottom
 # pannel has 19 UI items, none of which are where they
@@ -1140,6 +1154,9 @@ button.widget { cursor: pointer; }
 .tnode:focus .halo, .tnode:hover .halo { opacity: .35; }
 .tnode .halo { fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0; }
 .tnode.blocked .shape { stroke: var(--blocked); stroke-width: 2; }
+.tnode.stale .shape { opacity: .4; }
+.tnode.stale .halo { stroke-dasharray: 3 3; opacity: .3; }
+.tnode.stale text { opacity: .55; }
 .tnode.working .workhalo { animation: workpulse 2.4s ease-in-out infinite; will-change: opacity; }
 @keyframes workpulse { 0%, 100% { opacity: .08; } 50% { opacity: .6; } }
 .tnode.working.phase-gather .workhalo { animation-name: workpulse-gather; animation-duration: 5.4s; }
@@ -1162,6 +1179,7 @@ button.widget { cursor: pointer; }
 }
 .traveler .trav-meta { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
 .traveler.direction { border-left-color: var(--live); }
+.traveler.facepalm { border-left-color: hsl(16, 80%, 55%); }
 .prline { display: block; font-size: 13px; margin: 3px 0; }
 .prline .ci-green { color: var(--move); }
 .prline .ci-red { color: var(--blocked); }
@@ -1606,6 +1624,9 @@ let lastScrubEnd = 0;
 // that carries the parameter — the page carries
 // direction events live from that moment, and
 // direction recorded before it is never retro-shown.
+// The facepalm events (#1377) ride the same gate on the
+// same terms: live from the load's moment, never
+// retro-shown, absent whole with the mode off.
 // The parameter is a route, not a lock: it gates this
 // page's carrying, never the journal's record.
 const liveRoute = new URLSearchParams(window.location.search)
@@ -1644,7 +1665,8 @@ function fold(events) {
     if (!workers.has(key)) {
       const w = { key, desk: deskName, name: workerName, items: [],
         direct: [], last: null, shade: 0, lifecycles: new Map(),
-        open: false, openItem: null, statedPhase: "",
+        open: false, jobHolder: false, stale: false,
+        staleSince: null, openItem: null, statedPhase: "",
         statedDoor: "" };
       workers.set(key, w);
       deskOf(deskName).workers.push(w);
@@ -1733,6 +1755,12 @@ function fold(events) {
     // under livestream mode, read from the events
     // themselves; the fold skips it whole.
     if (normType(e.type) === "principal directed") continue;
+    // A facepalm event (#1377) is the principal's act in
+    // the same sense: it folds into no item's state, no
+    // desk, and no worker. The traveller carries it
+    // under livestream mode, read from the events
+    // themselves; the fold skips it whole.
+    if (normType(e.type) === "principal facepalm") continue;
     const ref = itemRef(e);
     const desk = deskFor(e, ref);
     let item = null;
@@ -1888,11 +1916,22 @@ function fold(events) {
   // item), or a queue job still open. A finished worker is not
   // counted, listed, or drawn: it dissolved into the work it
   // did, which the items carry.
+  // The standing is kept in two kinds (GR #1365, the host
+  // fold's own split): a desk worker's — a lifecycle the
+  // desk's own movement opened — and a job holder's, whose
+  // standing comes only from queue jobs (the queue's job
+  // events carry the job's submitter as their worker:
+  // machinery identities, not desk seats). The monitors'
+  // worker count is the desk workers alone.
   for (const w of workers.values()) {
     let openItem = null, openAt = -1, phaseAt = -1, doorAt = -1;
+    let deskOpen = false, jobOpen = false;
     for (const [lk, lc] of w.lifecycles) {
       if (lc.last !== "worker started") continue;
       w.open = true;
+      const held = items.get(lk) || null;
+      if (!lk || !held || held.kind !== "job") deskOpen = true;
+      else jobOpen = true;
       // The worker's stated phase (#1079): the newest phase
       // statement standing on an open lifecycle. A phase on a
       // closed lifecycle is history, not a standing signal.
@@ -1922,12 +1961,33 @@ function fold(events) {
       if (item.kind === "job" &&
           typeClass(item.latest.type) !== "terminal") {
         w.open = true;
+        jobOpen = true;
         if (tsMs(item.latest.occurred_at) >= openAt) {
           openAt = tsMs(item.latest.occurred_at); openItem = item;
         }
       }
     }
     w.openItem = openItem;
+    w.jobHolder = w.open && jobOpen && !deskOpen;
+  }
+  // The stale aging (GR #1365, the host fold's own): an open
+  // desk worker whose last movement stands more than the
+  // stale age (7200 seconds — the one named value in every
+  // form) behind the folded set's head moment no longer
+  // counts as running; it stands aged in the graph, dimmed
+  // and dashed, and the monitors' count passes it by. A
+  // movement landing on it un-ages it in the next fold.
+  let headMs = 0;
+  for (const e of events) {
+    const at = tsMs(e.occurred_at);
+    if (at > headMs) headMs = at;
+  }
+  for (const w of workers.values()) {
+    if (w.open && !w.jobHolder && w.last &&
+        headMs - tsMs(w.last) > 7200 * 1000) {
+      w.stale = true;
+      w.staleSince = w.last;
+    }
   }
   for (const d of desks.values()) {
     d.workers.forEach((w, i) => { w.shade = SHADE_STEPS[i % SHADE_STEPS.length]; });
@@ -2924,6 +2984,11 @@ const TRIGGERS = [
     cadence: "runs every 5 minutes",
     route: "journal only",
     routing: "Recorded in the journal and shown here; nothing carries it onward." },
+  { key: "author-facepalm", kind: "event",
+    name: "The Author's 🤦",
+    cadence: "fires when she lands one, in a chat or on a message",
+    route: "shown live",
+    routing: "Shown live on the page's livestream route: a firing travels to the desk it landed on while the mode stands on; with the mode off it stands in the journal only." },
   { key: "staffing-runner", kind: "cycle", staleAfter: 900,
     name: "Staffing runner",
     cadence: "checks every 5 minutes",
@@ -3212,7 +3277,7 @@ const TRIG_GROUPS = [
   { id: "staffing", label: "Staffing",
     keys: ["postgres-notify", "staffing-listener",
       "staffing-runner", "assigner", "runtime-poller", "script-reader",
-      "safety-pass", "activity-poller", "emit-route",
+      "safety-pass", "activity-poller", "author-facepalm", "emit-route",
       "warden", "boot-recovery"] }
 ];
 const LANE_TRIGGER_KEYS = ["queue-poller"];
@@ -3417,10 +3482,15 @@ function render(feed) {
   // seats with work in hand — the open set — because they are
   // the only workers on the page: a finished worker dissolved
   // into the work it did and stands nowhere here (#951, as
-  // corrected by the Author).
+  // corrected by the Author). The count is the desk workers
+  // alone (GR #1365): a job holder's standing is machinery,
+  // not a seat, and a stale worker — aged out by its silence
+  // — stands in the graph aged, not in the count as running.
   let workerTotal = 0;
   for (const d of desks.values()) {
-    for (const w of d.workers) if (w.open) workerTotal += 1;
+    for (const w of d.workers) {
+      if (w.open && !w.jobHolder && !w.stale) workerTotal += 1;
+    }
   }
   // Desk-level in-hand work: items a desk owns that no worker
   // holds — a PR in review on the desk's repo, an issue its
@@ -4600,7 +4670,8 @@ function nodeGroup(n) {
   // carries its phase and the read's kind as data attributes
   // — the same facts its flyout names in plain words — and
   // its door likewise (#1162), where its desk stated one.
-  const working = n.kind === "worker" && n.w.open &&
+  const staleW = n.kind === "worker" && !!n.w.stale;
+  const working = n.kind === "worker" && n.w.open && !staleW &&
     st.cls === "move";
   const phaseCls = working && n.phase && fitDetail.phaseMotion
     ? " phase-" + n.phase : "";
@@ -4614,7 +4685,8 @@ function nodeGroup(n) {
     : n.label + " — " + st.word;
   const g = svgEl("g", {
     "class": "tnode" + (st.cls === "blocked" ? " blocked" : "") +
-      (working ? " working" : "") + phaseCls,
+      (working ? " working" : "") + (staleW ? " stale" : "") +
+      phaseCls,
     "data-node": n.id, tabindex: "0", role: "button",
     "aria-label": aria });
   if (n.kind === "worker" && n.phase) {
@@ -4623,6 +4695,13 @@ function nodeGroup(n) {
   }
   if (n.kind === "worker" && n.door) {
     g.setAttribute("data-door", n.door);
+  }
+  if (staleW) {
+    // The aged standing (GR #1365): the node stands in the
+    // graph dimmed under a dashed halo — present, visibly
+    // not running — and names its state to the reader.
+    g.setAttribute("data-stale", "1");
+    g.setAttribute("aria-label", aria + " — stale");
   }
   const title = svgEl("title", {});
   title.textContent = n.kind === "trigger" ? aria : n.label;
@@ -5200,9 +5279,12 @@ function showTravelers(events, byId, folded) {
     // carry it under. With the mode off, or for a moment
     // before the mode was set in this viewing, it does
     // not travel: off means absent, everywhere on the
-    // page.
+    // page. A facepalm event (#1377) travels under the
+    // same gate on the same terms, in its own colour.
     const directed = normType(e.type) === "principal directed";
-    if (directed && (!liveOn || tsMs(e.occurred_at) < liveSince)) {
+    const facepalm = normType(e.type) === "principal facepalm";
+    const principalLive = directed || facepalm;
+    if (principalLive && (!liveOn || tsMs(e.occurred_at) < liveSince)) {
       continue;
     }
     const desk = deskFor(e, itemRef(e));
@@ -5210,7 +5292,7 @@ function showTravelers(events, byId, folded) {
     if (e.worker && desk) {
       target = byId.get("worker:" + desk + "|" + e.worker) || null;
     }
-    if (!target && directed && desk &&
+    if (!target && principalLive && desk &&
         deskStyle(desk).label === "Orchestrator") {
       target = byId.get("root") || null;
     }
@@ -5226,11 +5308,19 @@ function showTravelers(events, byId, folded) {
         !byId.get("worker:" + desk + "|" + (e.worker || ""))) {
       target = byId.get("desk:" + desk) || null;
     }
+    // A facepalm lands where she landed it: on the desk
+    // its chat belongs to — and where that desk does not
+    // stand in the tree, the firing stands at the root
+    // rather than nowhere: a marker that arrived is
+    // shown to have arrived.
+    if (!target && facepalm) {
+      target = byId.get("root") || null;
+    }
     if (!target) continue;
     // A direction travels from the root: the Author stands
     // above the desks, and her word arrives from there,
     // not from the recipient's own desk.
-    const source = directed ? byId.get("root")
+    const source = principalLive ? byId.get("root")
       : (target.kind === "worker"
       ? (byId.get("desk:" + target.desk.name) || byId.get("root"))
       : byId.get("root"));
@@ -5241,10 +5331,11 @@ function showTravelers(events, byId, folded) {
     if (old) old.remove();
     const t = el("div", "traveler");
     if (directed) t.classList.add("direction");
+    if (facepalm) t.classList.add("facepalm");
     t.appendChild(document.createTextNode(text));
     const targetName = target.kind === "worker"
       ? workerFace(target.w).name : target.label;
-    const metaLine = (directed ? "The Author"
+    const metaLine = (principalLive ? "The Author"
       : (source.kind === "root" ? "Orchestrator"
       : source.label)) + " → " + targetName +
       (meta ? " · " + meta : "");
@@ -5953,7 +6044,9 @@ function stateToFold(record) {
     const w = { key: r.key, desk: r.desk, name: r.name,
       items: [], direct: [], last: r.last, shade: r.shade,
       lifecycles: new Map(Object.entries(r.lifecycles || {})),
-      open: !!r.open, openItem: null,
+      open: !!r.open, jobHolder: !!r.jobHolder,
+      stale: !!r.stale,
+      staleSince: r.staleSince ?? null, openItem: null,
       statedPhase: r.statedPhase || "",
       statedDoor: r.statedDoor || "", face: r.face || null,
       scanRef: r.scanRef, sortStart: r.sortStart,
@@ -6314,15 +6407,24 @@ function load() {
     return;
   }
   if (feedMode === "state-try") return;
-  // The first load asks for the state form first (#1260):
-  // an endpoint that serves it is lived against the record,
-  // whole — the scene paints complete from the first answer
-  // and no backfill stands behind it. An endpoint that does
-  // not serve it (its answer is not in the state shape, or
-  // the route does not stand) is read by its shape, and the
-  // page falls to the staged life below, whole.
+  // The first load asks for the state form first (#1260),
+  // in its bounded initial shape (#1354): the endpoint's
+  // maintained slice of the present — the desks, the open
+  // workers, the channel, the counts — answered inside the
+  // Author's half-second, so the scene paints at once. The
+  // whole record follows behind the paint as the next
+  // answer, and the patch loop takes over from its head:
+  // the paint is a preview of the record, derived from it,
+  // never a different state. An endpoint that does not
+  // serve the bounded shape answers the initial ask with
+  // the whole record itself (its answer carries no initial
+  // mark), and the page lives against it as it did. An
+  // endpoint that does not serve the state form at all (its
+  // answer is not in the state shape, or the route does not
+  // stand) is read by its shape, and the page falls to the
+  // staged life below, whole.
   feedMode = "state-try";
-  fetchState("")
+  fetchState("?initial=1")
     .then(data => {
       if (!stateShapeOk(data)) {
         throw new Error("the endpoint does not serve the state form");
@@ -6330,7 +6432,16 @@ function load() {
       feedMode = "state";
       stateLife = true;
       applyStateAnswer(data);
-      startStateLoop();
+      if (!data.initial) {
+        startStateLoop();
+        return;
+      }
+      fetchState("")
+        .then(full => {
+          if (stateShapeOk(full)) applyStateAnswer(full);
+        })
+        .catch(() => {})
+        .then(() => startStateLoop());
     })
     .catch(() => { loadStaged(); });
 }

@@ -138,6 +138,12 @@ and asserting the rendered facts:
   queue's surfaces folds into one job — one tenant, no
   staged twin, the work's title standing once on the
   graph (issue #1179);
+- the worker count is the live desk-worker open set
+  (GR #1365): a machinery job holder planted in the
+  graph changes no worker count anywhere, and a desk
+  worker silent past the stale age stands in the graph
+  aged — dimmed, dashed, named stale — not in the count
+  as running, in both lives;
 - the triggers view stands in the panel (§6.6, #1173):
   every census trigger as a row — a firing standing
   with its time, a refusal standing as its row's state,
@@ -382,6 +388,58 @@ def feeder_pair_feed() -> dict:
         {"type": "gpu.job_started", "occurred_at": now - 1000,
          "sub_contact": "DepthDriver HQ", "worker": "gpu-feeder",
          "refs": {**base, "job_id": "job-2340-r6"}},
+    ]
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
+def stale_shaped_feed() -> dict:
+    """The stale specimen (GR #1365): one desk with a live
+    worker and a worker whose started stands three hours
+    behind the feed's head with no movement since — past
+    the stale age, twice over — and, on a second desk, a
+    machinery identity whose standing comes only from a
+    queue job still running. Three standings stand open;
+    the monitors' worker count is the live desk worker
+    alone: the job holder is machinery, not a seat, and
+    the stale worker stands in the graph aged, not in the
+    count as running."""
+    now = int(time.time())
+
+    def ev(seq, type_, at, **fields):
+        base = {
+            "event_id": f"stale-{seq}",
+            "type": type_,
+            "occurred_at": at,
+            "observed_at": at,
+            "provenance": "reported",
+            "source_key": f"stale:{seq}",
+            "source_hash": "",
+            "ingress": "script-reader",
+            "sub_contact": None,
+            "worker": None,
+            "refs": {},
+            "summary": type_,
+            "repo": None,
+            "seq": seq,
+        }
+        base.update(fields)
+        return base
+
+    events = [
+        ev(1, "worker started", now - 3 * 3600, worker="w-stale",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1255"},
+           summary="worker started"),
+        ev(2, "gpu.job_started", now - 1500, worker="gpu-feeder",
+           sub_contact="DepthDriver HQ",
+           refs={"job_id": "job-1365",
+                 "job_title": "a long render",
+                 "issue": "DepthDriver#2340"},
+           summary="gpu.job_started"),
+        ev(3, "worker started", now - 300, worker="w-live",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1365"},
+           summary="worker started"),
     ]
     return {"events": events, "served_at": now, "viewers": 1}
 
@@ -1139,7 +1197,9 @@ def _record_projection(events: list) -> dict:
         else:
             ref = w["scanRef"]
         workers[key] = {
-            "open": w["open"], "statedPhase": w["statedPhase"],
+            "open": w["open"], "jobHolder": w["jobHolder"],
+            "stale": w["stale"], "staleSince": w["staleSince"],
+            "statedPhase": w["statedPhase"],
             "statedDoor": w["statedDoor"], "shade": w["shade"],
             "openItem": w["openItem"], "last": w["last"],
             "lifecycles": w["lifecycles"], "items": w["items"],
@@ -2215,6 +2275,84 @@ class SignalingFitTests(unittest.TestCase):
         finally:
             page.close()
 
+    def test_a_facepalm_travels_only_under_the_mode(self):
+        # The facepalm (#1377) rides the livestream gate on
+        # the direction's own terms: off, it stands nowhere;
+        # on her route, a marker recorded before the load is
+        # not retro-shown, and a fresh one travels to the
+        # desk it landed on as it arrives — in its own
+        # colour, its mechanical summary as its text, its
+        # meta naming the Author as its source.
+        def facepalm_feed():
+            feed = directed_feed()
+            feed["events"] = [
+                e for e in feed["events"]
+                if e["type"] != "principal.directed"]
+            return feed
+
+        def fresh_facepalm(now):
+            return {
+                "type": "principal.facepalm",
+                "event_id": "fp-fresh", "occurred_at": now,
+                "provenance": "observed",
+                "ingress": "orchestrator",
+                "sub_contact": "GameRight",
+                "refs": {"chat": "chat-gr",
+                         "message": "msg-fresh",
+                         "form": "reaction"},
+                "summary": "The Author 🤦 in GameRight"}
+
+        def traveller_facts(page) -> dict:
+            return page.evaluate("""() => {
+              const items = [...document.querySelectorAll(
+                '#tree .traveler')];
+              return {
+                texts: items.map(t => t.textContent),
+                facepalms: items.filter(t =>
+                  t.classList.contains('facepalm')).length,
+                liveOn
+              };
+            }""")
+
+        holder = {"feed": facepalm_feed()}
+        page = self._open(holder)
+        try:
+            facts = traveller_facts(page)
+            self.assertFalse(facts["liveOn"])
+            self.assertEqual(facts["facepalms"], 0)
+        finally:
+            page.close()
+
+        page = self._open(
+            holder, url="http://signaling.test/?livestream=1")
+        try:
+            facts = traveller_facts(page)
+            self.assertTrue(facts["liveOn"])
+            self.assertEqual(facts["facepalms"], 0)
+            page.wait_for_timeout(1200)
+            now = int(time.time())
+            feed = facepalm_feed()
+            feed["events"].append(fresh_facepalm(now))
+            feed["events"].sort(key=lambda e: e["occurred_at"])
+            feed["served_at"] = now
+            holder["feed"] = feed
+            page.evaluate("load()")
+            page.wait_for_function(
+                "document.querySelectorAll("
+                "'#tree .traveler.facepalm').length === 1",
+                timeout=15000)
+            facts = traveller_facts(page)
+            self.assertEqual(facts["facepalms"], 1)
+            carried = [t for t in facts["texts"] if "🤦" in t]
+            self.assertEqual(len(carried), 1)
+            self.assertIn("The Author", carried[0])
+            fit = self._fit_facts(page)
+            self.assertLessEqual(fit["scrollW"], fit["clientW"])
+            self.assertLessEqual(fit["scrollH"], fit["clientH"])
+            self.assertEqual(fit["outside"], 0)
+        finally:
+            page.close()
+
     def test_the_flyout_anchors_under_the_fit(self):
         holder = {"feed": live_shaped_feed()}
         page = self._open(holder)
@@ -3200,7 +3338,9 @@ class SignalingFitTests(unittest.TestCase):
           for (const [k, w] of f.workers) {
             const face = workerFace(w);
             workers[k] = {
-              open: w.open, statedPhase: w.statedPhase,
+              open: w.open, jobHolder: w.jobHolder,
+              stale: w.stale, staleSince: w.staleSince,
+              statedPhase: w.statedPhase,
               statedDoor: w.statedDoor, shade: w.shade,
               openItem: w.openItem ? w.openItem.key : null,
               last: w.last,
@@ -3394,6 +3534,65 @@ class SignalingFitTests(unittest.TestCase):
                 legacy_fold, _record_projection(feed["events"]),
                 f"the two folds disagree over {builder.__name__}")
             self.assertEqual(state_holder["feed_queries"], [])
+
+    def test_the_worker_count_is_the_live_desk_open_set(self):
+        # GR #1365's acceptance on the page itself: three
+        # standings stand open over the specimen feed — a
+        # live desk worker, a desk worker silent three
+        # hours behind the head, and a machinery identity
+        # whose standing comes only from a running queue
+        # job. The Workers monitor reads the live desk
+        # worker alone, in both lives: the planted job
+        # holder changes no count, and the stale worker
+        # stands in the graph aged, not counted as running.
+        feed = stale_shaped_feed()
+        served = _served_corpus(feed["events"])
+        holder = {"feed": {**feed, "events": served}}
+        page = self._open(holder, width=720, height=1600)
+        try:
+            self._assert_the_live_desk_open_set(page)
+        finally:
+            page.close()
+        state_holder = {"events": feed["events"],
+                        "served_at": feed["served_at"]}
+        page = self._open_state(state_holder)
+        try:
+            self._assert_the_live_desk_open_set(page)
+        finally:
+            page.close()
+
+    def _assert_the_live_desk_open_set(self, page):
+        facts = page.evaluate("""() => {
+          const node = id => document.querySelector(
+            '[data-node="' + id + '"]');
+          const read = g => g ? {
+            cls: g.getAttribute('class'),
+            stale: g.getAttribute('data-stale'),
+            aria: g.getAttribute('aria-label')
+          } : null;
+          const monitors = {};
+          for (const s of document.querySelectorAll(
+              '#monitorsrow .mstat')) {
+            monitors[s.querySelector('.mname').textContent] =
+              s.querySelector('.mcount').textContent;
+          }
+          return { monitors,
+            stale: read(node('worker:GameRight|w-stale')),
+            live: read(node('worker:GameRight|w-live')),
+            holder: read(node('worker:DepthDriver HQ|gpu-feeder')) };
+        }""")
+        self.assertEqual(facts["monitors"]["Workers"], "1")
+        self.assertEqual(facts["monitors"]["Desks"], "2")
+        self.assertIsNotNone(facts["holder"])
+        self.assertIsNotNone(facts["stale"])
+        self.assertIn(" stale", " " + facts["stale"]["cls"])
+        self.assertEqual(facts["stale"]["stale"], "1")
+        self.assertTrue(
+            facts["stale"]["aria"].endswith("— stale"),
+            facts["stale"]["aria"])
+        self.assertIsNotNone(facts["live"])
+        self.assertNotIn(" stale", " " + facts["live"]["cls"])
+        self.assertIsNone(facts["live"]["stale"])
 
     def test_the_state_life_asks_once_and_never_the_feed(self):
         feed = parity_feed()

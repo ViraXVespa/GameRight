@@ -1025,7 +1025,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 47769,
+    "bytes": 53277,
     "raises": [
       {
         "from": null,
@@ -1140,6 +1140,30 @@
         "to": 47769,
         "reason": "docs/signal.md states the grouping axis in its narrowed form",
         "issue": "#1230"
+      },
+      {
+        "from": 47769,
+        "to": 48748,
+        "reason": "GR #1368: the grouping flags' move stated in the reconciler's passages \u2014 the flag set's split, the journal bullet's audit numbers, the census routing line",
+        "issue": "#1368"
+      },
+      {
+        "from": 47769,
+        "to": 48428,
+        "reason": "GR #1354: the bounded initial view (stateview initial-cache family, the fold's derivation, the endpoint's initial form) and GR #1365's count kinds grow the signal package and its docs",
+        "issue": "#1354"
+      },
+      {
+        "from": 48748,
+        "to": 49407,
+        "reason": "GR #1368: the grouping flags' move stated in the reconciler's passages",
+        "issue": "#1368"
+      },
+      {
+        "from": 49407,
+        "to": 53277,
+        "reason": "GR #1377: docs/signal.md gains the facepalm event's denomination \u2014 its reader, its form, its livestream carry beside the direction, and the author-facepalm census row",
+        "issue": "#1377"
       }
     ]
   },
@@ -1703,7 +1727,7 @@
   },
  {
     "component": "guides",
-    "bytes": 747196,
+    "bytes": 752704,
     "raises": [
       {
         "from": null,
@@ -2124,6 +2148,30 @@
         "to": 747196,
         "reason": "The reserved-version guard's documented form in docs/core.md (issue #1327)",
         "issue": "#1327"
+      },
+      {
+        "from": 747196,
+        "to": 748175,
+        "reason": "GR #1368: the grouping flags' move stated in the reconciler's passages \u2014 the flag set's split, the journal bullet's audit numbers, the census routing line",
+        "issue": "#1368"
+      },
+      {
+        "from": 747196,
+        "to": 747855,
+        "reason": "GR #1354: the bounded initial view (stateview initial-cache family, the fold's derivation, the endpoint's initial form) and GR #1365's count kinds grow the signal package and its docs",
+        "issue": "#1354"
+      },
+      {
+        "from": 748175,
+        "to": 748834,
+        "reason": "GR #1368: the grouping flags' move stated in the reconciler's passages",
+        "issue": "#1368"
+      },
+      {
+        "from": 748834,
+        "to": 752704,
+        "reason": "GR #1377: docs/signal.md gains the facepalm event's denomination \u2014 its reader, its form, its livestream carry beside the direction, and the author-facepalm census row",
+        "issue": "#1377"
       }
     ]
   },

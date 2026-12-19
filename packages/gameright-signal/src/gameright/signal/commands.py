@@ -15,10 +15,11 @@ from pathlib import Path
 from gameright.core.found import Found
 
 from .boardstate import (
-    BlockerRef, apply_plan, plan_lines, read_board, reconcile_board,
+    GROUPING_FLAG_FORMS, BlockerRef, apply_plan, plan_lines, read_board,
+    reconcile_board,
 )
 from .census import run_census
-from .envelope import DIRECTED_TYPE, make_event
+from .envelope import DIRECTED_TYPE, FACEPALM_TYPE, make_event
 from .finish import generate_handover
 from .githubadapter import AdapterConfig
 from .journal import open_journal
@@ -143,6 +144,45 @@ def publish_cmd(ctx) -> tuple[str, dict]:
             lines=[f"journaled at seq {result.seq} (inserted: {result.inserted})"],
             status="PASS", fields={"seq": result.seq, "inserted": result.inserted},
         ))
+    if event_type == FACEPALM_TYPE:
+        # A facepalm event (issue #1377) builds through its
+        # deriver, so its key and record line take the
+        # denominated form, and the envelope's refusal of a
+        # malformed one is named here in plain words rather
+        # than raised through the dispatch. Its clock is the
+        # caller's stamp only in this door's form: the
+        # deployment's reader builds through the deriver
+        # directly, with the source record's own moment.
+        from .facepalm import facepalm_event
+
+        try:
+            event = facepalm_event(
+                desk=desk,
+                chat=getattr(ctx.args, "chat", "") or "",
+                message=getattr(ctx.args, "message", "") or "",
+                form=getattr(ctx.args, "form", "") or "",
+                occurred_at=now, ingress=getattr(ctx.args, "ingress", "") or "cli",
+                source_key=getattr(ctx.args, "source_key") or "",
+            )
+        except ValueError as exc:
+            return _emit(ctx, Found(
+                lines=[f"refused: {exc}"],
+                status="FAIL", fields={"ok": False, "reason": "facepalm refused"},
+            ))
+        if url:
+            result = publish_event(url, getattr(ctx.args, "token") or "",
+                                   event.to_dict())
+            return _emit(ctx, Found(
+                lines=[f"published at seq {result['seq']} (inserted: {result['inserted']})"],
+                status="PASS", fields={"seq": result["seq"], "inserted": result["inserted"]},
+            ))
+        journal, _config = _journal_for(ctx)
+        result = journal.append(event)
+        journal.close()
+        return _emit(ctx, Found(
+            lines=[f"journaled at seq {result.seq} (inserted: {result.inserted})"],
+            status="PASS", fields={"seq": result.seq, "inserted": result.inserted},
+        ))
     if url:
         result = publish_event(url, getattr(ctx.args, "token") or "", {
             "type": event_type, "occurred_at": now, "provenance": "reported",
@@ -229,7 +269,11 @@ def board_reconcile_cmd(ctx) -> tuple[str, dict]:
     flags into the journal as events and routes their signals
     (issue #1183, flagemit.py's stated form): emission is an
     act of the apply run, so a report run raises nothing
-    anywhere."""
+    anywhere. With a journal named, the grouping axis's flags
+    are journal-carried and not posted (issue #1368); a
+    grouping flag named under --face-exception posts once as
+    the human exception. Without a journal the faces carry
+    every flag, as they did before the move."""
     repos = _split(getattr(ctx.args, "repos", ""))
     if not repos:
         return _emit(ctx, Found(lines=["name the repos to reconcile (--repos owner/repo,...)"],
@@ -275,10 +319,18 @@ def board_reconcile_cmd(ctx) -> tuple[str, dict]:
         "applied": False, "emitted": 0,
     }
     if getattr(ctx.args, "apply", False):
-        lines.extend(apply_plan(plan, acts))
-        fields["applied"] = True
         journal_named = (getattr(ctx.args, "deployment", None)
                          or getattr(ctx.args, "journal", None))
+        exceptions = frozenset(
+            part.strip() for part in
+            (getattr(ctx.args, "face_exception", "") or "").split(",")
+            if part.strip())
+        lines.extend(apply_plan(
+            plan, acts,
+            journal_forms=(GROUPING_FLAG_FORMS if journal_named
+                           else frozenset()),
+            face_exceptions=exceptions))
+        fields["applied"] = True
         if journal_named:
             outcome = _emit_flag_events(ctx, plan)
             if isinstance(outcome, Found):
