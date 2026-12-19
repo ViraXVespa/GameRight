@@ -6358,113 +6358,119 @@
   "bytes": 15371
  },
  {
-  "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-  "bytes": 27024,
-  "raises": [
-   {
-    "from": 10352,
-    "to": 11530,
-    "reason": "Prove programme S1 (issue #545), re-banked on the merged tree after #543/#544/#539 landed: the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage); test_cases.py's second raise is its two CLI dispatch tests, required by the command-coverage guard (issue #310).",
-    "issue": "#545"
-   },
-   {
-    "from": 11530,
-    "to": 12068,
-    "reason": "Prove programme S2 (issue #545): the case runner's umbrella integration and the ledger-fed coverage read grow diffprove, casecoverage, prove, definitions and test_cases at family size; the new runner modules and their tests land under the floor",
-    "issue": "#545"
-   },
-   {
-    "from": 12068,
-    "to": 12121,
-    "reason": "Prove programme S3 (issue #545): casecoverage.py grows by the fourth zero itself (shot-state counting replacing the not-counted); cases.py, prove.py, definitions.py and test_cases.py grow by the slice's wording \u2014 the shot judge's S3 semantics on the help and doc surfaces and the updated coverage pins",
-    "issue": "#545"
-   },
-   {
-    "from": 12121,
-    "to": 12677,
-    "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
-    "issue": "#545"
-   },
-   {
-    "from": 12677,
-    "to": 12745,
-    "reason": "Issue #551: bot-status gains the task-queue section (the queue measure, its docstring record and the staged-brief disposition) and its tests",
-    "issue": "#551"
-   },
-   {
-    "from": 12745,
-    "to": 13601,
-    "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
-    "issue": "#661"
-   },
-   {
-    "from": 13601,
-    "to": 15264,
-    "reason": "Issue #640: the caption-correspondence registration (prove definitions), its handler and layout entry (prove.py), and its MCP read classification line (core mcp.py) \u2014 additive growth on the three composition files this command must touch",
-    "issue": "#640"
-   },
-   {
-    "from": 15264,
-    "to": 17144,
-    "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
-    "issue": "#725"
-   },
-   {
-    "from": 17144,
-    "to": 18818,
-    "reason": "the prove triage command's handler, registration, MCP classification and pack pin (issue #728), re-derived on the merged tree after #769 landed",
-    "issue": "#728"
-   },
-   {
-    "from": 18818,
-    "to": 19943,
-    "reason": "the #735 build's own growth on the baselined surfaces it extends",
-    "issue": "#735"
-   },
-   {
-    "from": 19943,
-    "to": 21724,
-    "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
-    "issue": "#760"
-   },
-   {
-    "from": 21058,
-    "to": 21319,
-    "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
-    "issue": "#828"
-   },
-   {
-    "from": 21319,
-    "to": 23686,
-    "reason": "Issue #844: the affected-tests command registration in definitions.py and its handler/re-exports in prove.py are the new command's own growth",
-    "issue": "#844"
-   },
-   {
-    "from": 23111,
-    "to": 24382,
-    "reason": "message-scan (issue #839) lands composed with affected-tests (issue #844): the prove registry, handler module and docs carry both commands; the size baselines re-derive over the merged tree",
-    "issue": "#839"
-   },
-   {
-    "from": 24382,
-    "to": 25794,
-    "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
-    "issue": "#873"
-   },
-   {
-    "from": 25794,
-    "to": 26548,
-    "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
-    "issue": "#843"
-   },
-   {
-    "from": 26527,
-    "to": 27024,
-    "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
-    "issue": "#1227"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
+    "bytes": 27960,
+    "raises": [
+      {
+        "from": 10352,
+        "to": 11530,
+        "reason": "Prove programme S1 (issue #545), re-banked on the merged tree after #543/#544/#539 landed: the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage); test_cases.py's second raise is its two CLI dispatch tests, required by the command-coverage guard (issue #310).",
+        "issue": "#545"
+      },
+      {
+        "from": 11530,
+        "to": 12068,
+        "reason": "Prove programme S2 (issue #545): the case runner's umbrella integration and the ledger-fed coverage read grow diffprove, casecoverage, prove, definitions and test_cases at family size; the new runner modules and their tests land under the floor",
+        "issue": "#545"
+      },
+      {
+        "from": 12068,
+        "to": 12121,
+        "reason": "Prove programme S3 (issue #545): casecoverage.py grows by the fourth zero itself (shot-state counting replacing the not-counted); cases.py, prove.py, definitions.py and test_cases.py grow by the slice's wording \u2014 the shot judge's S3 semantics on the help and doc surfaces and the updated coverage pins",
+        "issue": "#545"
+      },
+      {
+        "from": 12121,
+        "to": 12677,
+        "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
+        "issue": "#545"
+      },
+      {
+        "from": 12677,
+        "to": 12745,
+        "reason": "Issue #551: bot-status gains the task-queue section (the queue measure, its docstring record and the staged-brief disposition) and its tests",
+        "issue": "#551"
+      },
+      {
+        "from": 12745,
+        "to": 13601,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
+      },
+      {
+        "from": 13601,
+        "to": 15264,
+        "reason": "Issue #640: the caption-correspondence registration (prove definitions), its handler and layout entry (prove.py), and its MCP read classification line (core mcp.py) \u2014 additive growth on the three composition files this command must touch",
+        "issue": "#640"
+      },
+      {
+        "from": 15264,
+        "to": 17144,
+        "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
+        "issue": "#725"
+      },
+      {
+        "from": 17144,
+        "to": 18818,
+        "reason": "the prove triage command's handler, registration, MCP classification and pack pin (issue #728), re-derived on the merged tree after #769 landed",
+        "issue": "#728"
+      },
+      {
+        "from": 18818,
+        "to": 19943,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
+      },
+      {
+        "from": 19943,
+        "to": 21724,
+        "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
+        "issue": "#760"
+      },
+      {
+        "from": 21058,
+        "to": 21319,
+        "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
+        "issue": "#828"
+      },
+      {
+        "from": 21319,
+        "to": 23686,
+        "reason": "Issue #844: the affected-tests command registration in definitions.py and its handler/re-exports in prove.py are the new command's own growth",
+        "issue": "#844"
+      },
+      {
+        "from": 23111,
+        "to": 24382,
+        "reason": "message-scan (issue #839) lands composed with affected-tests (issue #844): the prove registry, handler module and docs carry both commands; the size baselines re-derive over the merged tree",
+        "issue": "#839"
+      },
+      {
+        "from": 24382,
+        "to": 25794,
+        "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
+        "issue": "#873"
+      },
+      {
+        "from": 25794,
+        "to": 26548,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
+      },
+      {
+        "from": 26527,
+        "to": 27024,
+        "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
+        "issue": "#1227"
+      },
+      {
+        "from": 27024,
+        "to": 27960,
+        "reason": "the facade-graph check lands as one new module with its suite; the registry and facade growth is the command's own registration",
+        "issue": "#1406"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
   "bytes": 31143,
@@ -6592,6 +6598,18 @@
   ]
  },
  {
+    "path": "packages/gameright-prove/src/gameright/prove/facadegraph.py",
+    "bytes": 31059,
+    "raises": [
+      {
+        "from": null,
+        "to": 31059,
+        "reason": "the facade-graph check lands as one new module with its suite; the registry and facade growth is the command's own registration",
+        "issue": "#1406"
+      }
+    ]
+  },
+ {
   "path": "packages/gameright-prove/src/gameright/prove/filecap.py",
   "bytes": 30088,
   "raises": [
@@ -6674,119 +6692,125 @@
   ]
  },
  {
-  "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-  "bytes": 25232,
-  "raises": [
-   {
-    "from": 13871,
-    "to": 14807,
-    "reason": "Prove programme S1 (issue #545), re-banked on the merged tree after #543/#544/#539 landed: the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage); test_cases.py's second raise is its two CLI dispatch tests, required by the command-coverage guard (issue #310).",
-    "issue": "#545"
-   },
-   {
-    "from": 14807,
-    "to": 15783,
-    "reason": "Prove programme S2 (issue #545): the case runner's umbrella integration and the ledger-fed coverage read grow diffprove, casecoverage, prove, definitions and test_cases at family size; the new runner modules and their tests land under the floor",
-    "issue": "#545"
-   },
-   {
-    "from": 15783,
-    "to": 15885,
-    "reason": "Prove programme S3 (issue #545): casecoverage.py grows by the fourth zero itself (shot-state counting replacing the not-counted); cases.py, prove.py, definitions.py and test_cases.py grow by the slice's wording \u2014 the shot judge's S3 semantics on the help and doc surfaces and the updated coverage pins",
-    "issue": "#545"
-   },
-   {
-    "from": 15885,
-    "to": 16333,
-    "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
-    "issue": "#545"
-   },
-   {
-    "from": 16333,
-    "to": 16909,
-    "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
-    "issue": "#546"
-   },
-   {
-    "from": 16909,
-    "to": 18144,
-    "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
-    "issue": "#661"
-   },
-   {
-    "from": 18144,
-    "to": 18761,
-    "reason": "Issue #640: the caption-correspondence registration (prove definitions), its handler and layout entry (prove.py), and its MCP read classification line (core mcp.py) \u2014 additive growth on the three composition files this command must touch",
-    "issue": "#640"
-   },
-   {
-    "from": 18761,
-    "to": 19457,
-    "reason": "the prove triage command's handler, registration, MCP classification and pack pin (issue #728), re-derived on the merged tree after #769 landed",
-    "issue": "#728"
-   },
-   {
-    "from": 19457,
-    "to": 19505,
-    "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
-    "issue": "#748"
-   },
-   {
-    "from": 19505,
-    "to": 20321,
-    "reason": "prove selection discipline (issue #747) on the tree merged with the component tier (issue #748): baselines re-derived over the merged tree",
-    "issue": "#747"
-   },
-   {
-    "from": 20321,
-    "to": 20424,
-    "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
-    "issue": "#828"
-   },
-   {
-    "from": 20424,
-    "to": 21880,
-    "reason": "Issue #844: the affected-tests command registration in definitions.py and its handler/re-exports in prove.py are the new command's own growth",
-    "issue": "#844"
-   },
-   {
-    "from": 21880,
-    "to": 22859,
-    "reason": "message-scan (issue #839) lands composed with affected-tests (issue #844): the prove registry, handler module and docs carry both commands; the size baselines re-derive over the merged tree",
-    "issue": "#839"
-   },
-   {
-    "from": 22859,
-    "to": 23075,
-    "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
-    "issue": "#873"
-   },
-   {
-    "from": 23075,
-    "to": 23747,
-    "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
-    "issue": "#843"
-   },
-   {
-    "from": 23747,
-    "to": 24043,
-    "reason": "the source-control posture governance lands in the standing files",
-    "issue": "#944"
-   },
-   {
-    "from": 24043,
-    "to": 24485,
-    "reason": "issue #1008: verdict lines carry their door (doorjoin, the CHECK_SYSTEMS table, the umbrella and runner stamps) and its tests",
-    "issue": "#1008"
-   },
-   {
-    "from": 24467,
-    "to": 25232,
-    "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
-    "issue": "#1227"
-   }
-  ]
- },
+    "path": "packages/gameright-prove/src/gameright/prove/prove.py",
+    "bytes": 25980,
+    "raises": [
+      {
+        "from": 13871,
+        "to": 14807,
+        "reason": "Prove programme S1 (issue #545), re-banked on the merged tree after #543/#544/#539 landed: the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage); test_cases.py's second raise is its two CLI dispatch tests, required by the command-coverage guard (issue #310).",
+        "issue": "#545"
+      },
+      {
+        "from": 14807,
+        "to": 15783,
+        "reason": "Prove programme S2 (issue #545): the case runner's umbrella integration and the ledger-fed coverage read grow diffprove, casecoverage, prove, definitions and test_cases at family size; the new runner modules and their tests land under the floor",
+        "issue": "#545"
+      },
+      {
+        "from": 15783,
+        "to": 15885,
+        "reason": "Prove programme S3 (issue #545): casecoverage.py grows by the fourth zero itself (shot-state counting replacing the not-counted); cases.py, prove.py, definitions.py and test_cases.py grow by the slice's wording \u2014 the shot judge's S3 semantics on the help and doc surfaces and the updated coverage pins",
+        "issue": "#545"
+      },
+      {
+        "from": 15885,
+        "to": 16333,
+        "reason": "Prove programme S4 (issue #545): derivation + classes \u2014 caseledger/caserunner carry the ledger origin+classes keys, casecoverage/cases/diffprove/prove/definitions carry the derived universe and class rendering, test_casederive.py is the slice's test file",
+        "issue": "#545"
+      },
+      {
+        "from": 16333,
+        "to": 16909,
+        "reason": "Issue #546: the diff-semantic detectors land \u2014 the new diffsemantics module and its tests, at the size this package's check modules stand at; growth on the standing prove entries the same change touches",
+        "issue": "#546"
+      },
+      {
+        "from": 16909,
+        "to": 18144,
+        "reason": "issue #661: the landing derivation lands in the shared baseline writers, the three checks' saves, and the acceptance fixtures",
+        "issue": "#661"
+      },
+      {
+        "from": 18144,
+        "to": 18761,
+        "reason": "Issue #640: the caption-correspondence registration (prove definitions), its handler and layout entry (prove.py), and its MCP read classification line (core mcp.py) \u2014 additive growth on the three composition files this command must touch",
+        "issue": "#640"
+      },
+      {
+        "from": 18761,
+        "to": 19457,
+        "reason": "the prove triage command's handler, registration, MCP classification and pack pin (issue #728), re-derived on the merged tree after #769 landed",
+        "issue": "#728"
+      },
+      {
+        "from": 19457,
+        "to": 19505,
+        "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
+        "issue": "#748"
+      },
+      {
+        "from": 19505,
+        "to": 20321,
+        "reason": "prove selection discipline (issue #747) on the tree merged with the component tier (issue #748): baselines re-derived over the merged tree",
+        "issue": "#747"
+      },
+      {
+        "from": 20321,
+        "to": 20424,
+        "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
+        "issue": "#828"
+      },
+      {
+        "from": 20424,
+        "to": 21880,
+        "reason": "Issue #844: the affected-tests command registration in definitions.py and its handler/re-exports in prove.py are the new command's own growth",
+        "issue": "#844"
+      },
+      {
+        "from": 21880,
+        "to": 22859,
+        "reason": "message-scan (issue #839) lands composed with affected-tests (issue #844): the prove registry, handler module and docs carry both commands; the size baselines re-derive over the merged tree",
+        "issue": "#839"
+      },
+      {
+        "from": 22859,
+        "to": 23075,
+        "reason": "Issue #873: the change-judgement build itself \u2014 the baselines module's new section, the three checks' change form, the generator's baselines surface and their tests grow the standing files they land in",
+        "issue": "#873"
+      },
+      {
+        "from": 23075,
+        "to": 23747,
+        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+        "issue": "#843"
+      },
+      {
+        "from": 23747,
+        "to": 24043,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
+      },
+      {
+        "from": 24043,
+        "to": 24485,
+        "reason": "issue #1008: verdict lines carry their door (doorjoin, the CHECK_SYSTEMS table, the umbrella and runner stamps) and its tests",
+        "issue": "#1008"
+      },
+      {
+        "from": 24467,
+        "to": 25232,
+        "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
+        "issue": "#1227"
+      },
+      {
+        "from": 25232,
+        "to": 25980,
+        "reason": "the facade-graph check lands as one new module with its suite; the registry and facade growth is the command's own registration",
+        "issue": "#1406"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-prove/src/gameright/prove/ruleset.py",
   "bytes": 26074,
@@ -6995,6 +7019,18 @@
    }
   ]
  },
+ {
+    "path": "packages/gameright-prove/tests/test_facadegraph.py",
+    "bytes": 11405,
+    "raises": [
+      {
+        "from": null,
+        "to": 11405,
+        "reason": "the facade-graph check lands as one new module with its suite; the registry and facade growth is the command's own registration",
+        "issue": "#1406"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-prove/tests/test_file_cap.py",
   "bytes": 91549,
@@ -8944,101 +8980,107 @@
   ]
  },
  {
-  "component": "prove",
-  "bytes": 1240910,
-  "raises": [
-   {
-    "from": null,
-    "to": 1136567,
-    "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
-    "issue": "#887"
-   },
-   {
-    "from": 1136567,
-    "to": 1139413,
-    "reason": "the case-runner quoting fix (issue #925): the subset reader's double-quoted escape decoder, the declaration-time split validation, and their witnesses",
-    "issue": "#925"
-   },
-   {
-    "from": 1139413,
-    "to": 1155877,
-    "reason": "issue #924's cure: size-baseline entries are judged and banked against measured sizes; the growth is the fix and its witnesses",
-    "issue": "#924"
-   },
-   {
-    "from": 1155877,
-    "to": 1159040,
-    "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
-    "issue": "#946"
-   },
-   {
-    "from": 1159040,
-    "to": 1160005,
-    "reason": "the source-control posture governance lands in the standing files",
-    "issue": "#944"
-   },
-   {
-    "from": 1160005,
-    "to": 1161725,
-    "reason": "the CI runner naming: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
-    "issue": "#946"
-   },
-   {
-    "from": 1161725,
-    "to": 1162347,
-    "reason": "the #946 witness loop's W2 case forms: the prove case fixtures declare the interpreter single-quoted, the grammar witnesses write it escaped",
-    "issue": "#946"
-   },
-   {
-    "from": 1162347,
-    "to": 1163063,
-    "reason": "the #946 witness loop's W2b forms: the docs-size plants take the stated byte form, the case-variant witness stated by its filesystem precondition",
-    "issue": "#946"
-   },
-   {
-    "from": 1163063,
-    "to": 1165481,
-    "reason": "Issue #1011: the unmeasured-state naming in the affected run (the empty selection's named state, the measured state on a run, and their specimen tests) is this change's own code",
-    "issue": "#1011"
-   },
-   {
-    "from": 1165481,
-    "to": 1166808,
-    "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger naming and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
-    "issue": "#1010"
-   },
-   {
-    "from": 1166728,
-    "to": 1180863,
-    "reason": "issue #1008: verdict lines carry their door (doorjoin, the CHECK_SYSTEMS table, the umbrella and runner stamps) and its tests",
-    "issue": "#1008"
-   },
-   {
-    "from": 1180558,
-    "to": 1181969,
-    "reason": "Issue #1243: the growth checks' failure texts rewritten in baselines.py \u2014 the ratchet's closings, the same-act helper, and the header's rewording",
-    "issue": "#1243"
-   },
-   {
-    "from": 1181969,
-    "to": 1183415,
-    "reason": "Issue #1243: the cure's specimen tests grow test_file_cap.py, and the prove component total carries both growths",
-    "issue": "#1243"
-   },
-   {
-    "from": 1183415,
-    "to": 1201581,
-    "reason": "the change judgement scoped to the change's own moves: the merge-base anchor, the scoped claim judge and the waypoint chain coverage in baselines.py, with their specimens",
-    "issue": "#1243"
-   },
-   {
-    "from": 1201581,
-    "to": 1240910,
-    "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
-    "issue": "#1227"
-   }
-  ]
- },
+    "component": "prove",
+    "bytes": 1285058,
+    "raises": [
+      {
+        "from": null,
+        "to": 1136567,
+        "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
+        "issue": "#887"
+      },
+      {
+        "from": 1136567,
+        "to": 1139413,
+        "reason": "the case-runner quoting fix (issue #925): the subset reader's double-quoted escape decoder, the declaration-time split validation, and their witnesses",
+        "issue": "#925"
+      },
+      {
+        "from": 1139413,
+        "to": 1155877,
+        "reason": "issue #924's cure: size-baseline entries are judged and banked against measured sizes; the growth is the fix and its witnesses",
+        "issue": "#924"
+      },
+      {
+        "from": 1155877,
+        "to": 1159040,
+        "reason": "the declared-command splitting migration to the platform grammar at its six sites, with its per-site witness tests, issue #946's second act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      },
+      {
+        "from": 1159040,
+        "to": 1160005,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
+      },
+      {
+        "from": 1160005,
+        "to": 1161725,
+        "reason": "the CI runner naming: the platform module's runner form, its threading through the workflow builders and setup, the provisioning steps' windows form, and their witness tests, issue #946's third act, re-banked on the combined tree at the landing merge",
+        "issue": "#946"
+      },
+      {
+        "from": 1161725,
+        "to": 1162347,
+        "reason": "the #946 witness loop's W2 case forms: the prove case fixtures declare the interpreter single-quoted, the grammar witnesses write it escaped",
+        "issue": "#946"
+      },
+      {
+        "from": 1162347,
+        "to": 1163063,
+        "reason": "the #946 witness loop's W2b forms: the docs-size plants take the stated byte form, the case-variant witness stated by its filesystem precondition",
+        "issue": "#946"
+      },
+      {
+        "from": 1163063,
+        "to": 1165481,
+        "reason": "Issue #1011: the unmeasured-state naming in the affected run (the empty selection's named state, the measured state on a run, and their specimen tests) is this change's own code",
+        "issue": "#1011"
+      },
+      {
+        "from": 1165481,
+        "to": 1166808,
+        "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger naming and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
+        "issue": "#1010"
+      },
+      {
+        "from": 1166728,
+        "to": 1180863,
+        "reason": "issue #1008: verdict lines carry their door (doorjoin, the CHECK_SYSTEMS table, the umbrella and runner stamps) and its tests",
+        "issue": "#1008"
+      },
+      {
+        "from": 1180558,
+        "to": 1181969,
+        "reason": "Issue #1243: the growth checks' failure texts rewritten in baselines.py \u2014 the ratchet's closings, the same-act helper, and the header's rewording",
+        "issue": "#1243"
+      },
+      {
+        "from": 1181969,
+        "to": 1183415,
+        "reason": "Issue #1243: the cure's specimen tests grow test_file_cap.py, and the prove component total carries both growths",
+        "issue": "#1243"
+      },
+      {
+        "from": 1183415,
+        "to": 1201581,
+        "reason": "the change judgement scoped to the change's own moves: the merge-base anchor, the scoped claim judge and the waypoint chain coverage in baselines.py, with their specimens",
+        "issue": "#1243"
+      },
+      {
+        "from": 1201581,
+        "to": 1240910,
+        "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
+        "issue": "#1227"
+      },
+      {
+        "from": 1240910,
+        "to": 1285058,
+        "reason": "the facade-graph check lands as one new module with its suite; the registry and facade growth is the command's own registration",
+        "issue": "#1406"
+      }
+    ]
+  },
  {
     "component": "signal",
     "bytes": 1272308,
