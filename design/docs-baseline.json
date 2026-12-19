@@ -1031,7 +1031,7 @@
  },
  {
   "path": "docs/signal.md",
-  "bytes": 53876,
+  "bytes": 56358,
   "raises": [
    {
     "from": null,
@@ -1175,6 +1175,18 @@
     "from": 53277,
     "to": 53876,
     "reason": "docs/signal.md: the livestream mode's denomination restated in the local toggle's terms \u2014 the gate's history in two of the Author's findings and the corrected form, under GR #1400",
+    "issue": "#1400"
+   },
+   {
+    "from": 53277,
+    "to": 55759,
+    "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's own banked baseline after the PR #1395 merge",
+    "issue": "#1389"
+   },
+   {
+    "from": 55759,
+    "to": 56358,
+    "reason": "docs-size",
     "issue": "#1400"
    }
   ]
@@ -1685,7 +1697,7 @@
  },
  {
   "component": "doors",
-  "bytes": 72601,
+  "bytes": 72881,
   "raises": [
    {
     "from": null,
@@ -1740,12 +1752,18 @@
     "to": 72601,
     "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
     "issue": "#1334"
+   },
+   {
+    "from": 72601,
+    "to": 72881,
+    "reason": "docs-size",
+    "issue": "#1388"
    }
   ]
  },
  {
   "component": "guides",
-  "bytes": 760178,
+  "bytes": 770639,
   "raises": [
    {
     "from": null,
@@ -2199,7 +2217,13 @@
    },
    {
     "from": 759579,
-    "to": 760178,
+    "to": 770040,
+    "reason": "docs-size",
+    "issue": "#1388"
+   },
+   {
+    "from": 770040,
+    "to": 770639,
     "reason": "docs-size",
     "issue": "#1400"
    }
