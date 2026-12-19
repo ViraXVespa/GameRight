@@ -199,12 +199,17 @@ an export. These tests pin the promises the page now makes:
   settings live in the settings surface — the animations
   switch among them, the page loading stilled, since
   animations-off is the working state (§6.7).
-  Livestream mode is set by a local toggle alone — the
-  switch in the settings surface, its state held in the
-  visitor's own browser storage (#1400) — and the
-  `livestream` query parameter enables nothing; the
-  mode's display discipline (live only, never
-  retro-shown) stands as #1082 denominated it;
+  No livestream control stands on the page at all
+  (#1449): no button, no parameter, no settings switch,
+  no stored state — the control's three forms (the dock
+  switch, #1168; the query parameter, its cure; the
+  settings switch, #1400) each stood as a control any
+  visitor could flip, and her correction of 2026-12-19
+  took the control off the page whole; the mode's
+  activation is by her route alone, in the form she
+  states when she states it, and its display discipline
+  (live only, never retro-shown) stands as #1082
+  denominated it;
 - the tree's hierarchy is d3-hierarchy's, vendored and pinned
   in-tree and inlined by the generator (no CDN); the places
   are the page's own — the library's spread deals the
@@ -925,13 +930,13 @@ class SignalingPageTests(unittest.TestCase):
         # key does not go there (it stands in the scene).
         # The dock carries, in order, the monitor panel
         # (collapsed), the settings surface, and the one
-        # row. The gear houses the animations, livestream
-        # AND depth settings: all stand in its surface —
-        # the livestream switch among them as a local
-        # toggle, its state held in the browser's own
-        # storage (#1400; the public switch #1168 took off
-        # the page does not return — no standing chrome
-        # carries it). Every
+        # row. The gear houses the animations AND depth
+        # settings: both stand in its surface — and no
+        # livestream control stands there or anywhere on
+        # the page (#1449: the settings switch the #1400
+        # cure housed here was the control's third form;
+        # her correction took the control off the page
+        # whole, and no standing chrome carries it). Every
         # control stands under the form rule: a button
         # names its act (the gear, by its icon), and state
         # shows in the control's own form — no
@@ -959,7 +964,8 @@ class SignalingPageTests(unittest.TestCase):
         settings = dock.split('id="settingspanel"', 1)[1].split(
             'id="monitorbar"', 1)[0]
         self.assertIn('id="animswitch"', settings)
-        self.assertIn('id="liveswitch"', settings)
+        self.assertNotIn('id="liveswitch"', settings)
+        self.assertNotIn('id="liveswitch"', page)
         self.assertIn('class="depthbar"', settings)
         self.assertIn('aria-label="Settings"', dock)
         self.assertNotIn('id="animtoggle"', dock)
@@ -1392,46 +1398,49 @@ class SignalingPageTests(unittest.TestCase):
         page = self._page()
         self.assertIn('n.indexOf("gpu ") === 0', page)
 
-    def test_livestream_mode_is_set_by_the_local_toggle_alone(self):
+    def test_no_livestream_control_stands_on_the_page(self):
         # Her ask (#1082, 2026-12-17 12:10 CST): livestream
-        # mode is off by default, hers alone. It stood as a
-        # switch in the dock until her finding (#1168,
-        # 2026-12-18: "And a visible livestream button...
-        # Meaning other people can turn on livestream mode
-        # instead of just me") took the control off the
-        # public page whole; that cure set the mode by her
-        # route alone — the `livestream` query parameter on
-        # the page's own URL — until her ruling (#1400,
-        # 2026-12-19: "Did you make the livestream mode
-        # enableable to anyone (instead of a local toggle)
-        # again?") named the route a public switch in its
-        # turn. The mode is now set by a local toggle
-        # alone: the switch in the settings surface, its
-        # state held in this browser's own storage — off
-        # unless that browser's toggle stands on, and the
-        # query parameter reads nowhere in the page, so a
-        # URL carrying it behaves exactly like a URL
-        # without it. The mode's moment in a viewing is
-        # the load's moment where the stored toggle stands
-        # on, the toggle's throw where it is set while
-        # viewing — so the display discipline is #1082's
-        # unchanged: live only, never retro-shown. The
-        # denomination stands on the page for exactly what
-        # the toggle is: a viewing state, not a lock — it
-        # gates this page's carrying, never the journal's
-        # record.
+        # mode is off by default, hers alone. The control
+        # stood three times on the public page, and she
+        # took it off three times: the dock switch (her
+        # finding, #1168, 2026-12-18: "And a visible
+        # livestream button... Meaning other people can
+        # turn on livestream mode instead of just me"); the
+        # `livestream` query parameter that cure set the
+        # mode by (her ruling, #1400, 2026-12-19: "Did you
+        # make the livestream mode enableable to anyone
+        # (instead of a local toggle) again?"); and the
+        # settings surface's switch that cure built in its
+        # turn (her correction, #1449, 2026-12-19: "Bro. I
+        # specifically told you twice not to make that
+        # accessible through the page at all."). The
+        # control stands removed whole (#1449): no button,
+        # no parameter, no switch, and no stored state —
+        # the storage key the switch's form read stands
+        # nowhere in the page, so a value a browser still
+        # holds under it is inert, read by nothing. The
+        # mode's state stands in the page as off and
+        # unmoved — liveOn false, liveSince zero — and its
+        # activation is by her route alone, in whatever
+        # form she states when she states it; no third
+        # form is invented here. The display discipline
+        # the mode carries where it stands on is #1082's
+        # unchanged — live only, never retro-shown — and
+        # the denomination stands on the page for exactly
+        # what the mode is: a viewing state, not a lock —
+        # it gates this page's carrying, never the
+        # journal's record.
         page = self._page()
         self.assertNotIn('id="livetoggle"', page)
+        self.assertNotIn('id="liveswitch"', page)
         self.assertNotIn("Livestream:", page)
+        self.assertNotIn("<span>Livestream</span>", page)
         self.assertNotIn('.get("livestream")', page)
-        self.assertIn('id="liveswitch"', page)
-        self.assertIn('const LIVE_KEY = "signal-livestream";',
-                      page)
-        self.assertIn(
-            "window.localStorage.getItem(LIVE_KEY)", page)
-        self.assertIn("let liveOn = liveStored();", page)
-        self.assertIn(
-            "let liveSince = liveOn ? Date.now() : 0;", page)
+        self.assertNotIn("signal-livestream", page)
+        self.assertNotIn("liveStored", page)
+        self.assertIn("let liveOn = false;", page)
+        self.assertIn("let liveSince = 0;", page)
+        self.assertIn("No control on this page sets it", page)
         self.assertIn("a viewing state, not a lock", page)
         self.assertIn("never the journal's record", page)
 
