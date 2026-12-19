@@ -1110,7 +1110,9 @@ items:
     want: >-
       Programmatic assignment for the GameRight pool: on a landing, the first
       open issue in the chain not held by an active worker is handed to a new
-      worker — shadow assignments first, then live on the evidence.
+      worker — shadow assignments first, then live on the evidence. The
+      pool's standing order stands as its own board record (also cites
+      #1348), read by the assigner beside the faces' successor declarations.
   - id: signal-release-035
     title: "Release 0.3.5: the set-up programme's output, published on a clean confirming sweep"
     pillar: P5
