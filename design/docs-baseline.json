@@ -1271,7 +1271,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 139668,
+    "bytes": 142016,
     "raises": [
       {
         "from": 63392,
@@ -1464,6 +1464,12 @@
         "to": 139771,
         "reason": "issue #1049: the dated-entry append stated in docs/status.md, composed on the tree merged with gate-check",
         "issue": "#1049"
+      },
+      {
+        "from": 139668,
+        "to": 142016,
+        "reason": "the status packet's door axis account in the status manual (issue #1228)",
+        "issue": "#1228"
       }
     ]
   },
@@ -1577,7 +1583,7 @@
   },
  {
     "component": "guides",
-    "bytes": 740512,
+    "bytes": 742860,
     "raises": [
       {
         "from": null,
@@ -1959,7 +1965,13 @@
       },
       {
         "from": 736464,
-        "to": 740512,
+        "to": 738812,
+        "reason": "the status packet's door axis account in the status manual (issue #1228)",
+        "issue": "#1228"
+      },
+      {
+        "from": 738812,
+        "to": 742860,
         "reason": "docs/signal.md states the SQL-view form of the state feed: the view at the journal, the parity fixture, canonical worker identity (GR #1260)",
         "issue": "#1260"
       }
