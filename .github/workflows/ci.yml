@@ -858,7 +858,8 @@ jobs:
       # the stood-down sentence as the job's pass.
       - name: Stood down by the change set (trivial pass)
         if: needs.changes.outputs.tests != 'true'
-        run: echo "tests stood down by the change set (issue #1399 classification; issue #1416 trivial pass): every changed path stands in the no-tests class, so no suite judges this change."
+        run: |
+          echo "tests stood down by the change set (issue #1399 classification; issue #1416 trivial pass): every changed path stands in the no-tests class, so no suite judges this change."
 
   # Step 7: the matrix is generated from the packages/ tree, never
   # hand-listed — a new toolset directory joins every leg below by
@@ -970,7 +971,8 @@ jobs:
       # Issue #1416: the trivial form (see the tests job).
       - name: Stood down by the change set (trivial pass)
         if: needs.changes.outputs.wheels != 'true'
-        run: echo "build-wheels stood down by the change set (issue #1399 classification; issue #1416 trivial pass): the change touches no package path, so no wheel is judged."
+        run: |
+          echo "build-wheels stood down by the change set (issue #1399 classification; issue #1416 trivial pass): the change touches no package path, so no wheel is judged."
 
   # Per-package independence: the pick-and-choose promise, tested.
   # Each leg installs ONLY its package (plus its declared GameRight
@@ -1024,7 +1026,8 @@ jobs:
           PYEOF
       - name: Stood down by the change set (trivial pass)
         if: steps.leg.outputs.active != 'true'
-        run: echo "package-independence (${{ matrix.package }}) stood down by the change set (issue #1399 classification; issue #1416 trivial pass): the change touches neither this package nor a package it depends on."
+        run: |
+          echo "package-independence (${{ matrix.package }}) stood down by the change set (issue #1399 classification; issue #1416 trivial pass): the change touches neither this package nor a package it depends on."
       - uses: actions/checkout@v4
         if: steps.leg.outputs.active == 'true'
       - uses: actions/setup-python@v5
@@ -1196,4 +1199,5 @@ jobs:
       # Issue #1416: the trivial form (see the tests job).
       - name: Stood down by the change set (trivial pass)
         if: needs.changes.outputs.wheelhouse != 'true'
-        run: echo "wheelhouse stood down by the change set (issue #1399 classification; issue #1416 trivial pass): it consumes the wheels the stood-down build did not produce."
+        run: |
+          echo "wheelhouse stood down by the change set (issue #1399 classification; issue #1416 trivial pass): it consumes the wheels the stood-down build did not produce."
