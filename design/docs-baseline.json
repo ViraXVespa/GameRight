@@ -349,13 +349,19 @@
  },
  {
     "path": "design/course-correction-working-list.md",
-    "bytes": 8478,
+    "bytes": 8860,
     "raises": [
       {
         "from": null,
         "to": 8478,
         "reason": "design/course-correction-working-list.md enters the measured set at 8478 bytes carrying the plan steps 80/81 completion record (PR #1431) \u2014 the working list is the plan's living record and its growth is the record's own; first entry banked deliberately, future growth raises on the same terms",
         "issue": "#1413"
+      },
+      {
+        "from": 8478,
+        "to": 8860,
+        "reason": "design/course-correction-working-list.md grows to record the handoff form's settlement on the Author's word (2026-12-19), closing this list's own open item; the working list is the plan's living record and its growth is the record's own",
+        "issue": "#1431"
       }
     ]
   },

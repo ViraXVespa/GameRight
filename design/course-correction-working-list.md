@@ -146,10 +146,17 @@ GR #1201's face.
 
 ## Open items — no step carries these
 
-- **The handoff form is unwritten.** Nobody has written down
-  how the Author, Grok Build, and Grok Bot pick up, run, and
-  hand off work under the new card (the review, §3.6). Main
-  drafts it; the Author's word settles it.
+- **The handoff form stands settled.** The form — how the
+  Author, Grok Build, Grok Bot, and Muse pick up, run, and
+  hand off work — was drafted, re-audited against the
+  Author's multi-house model, and settled on her word
+  2026-12-19: "I just assume this (handoff plan) is good at
+  this point. Incorporate/implement it and I'll hope it
+  doesn't bite me later." Assumed good on the re-audited
+  text, her caveat part of the settlement; it stands in
+  force as the standing form, and a change to it requires
+  her word. GR #1390's trial terms and GR #820's handover
+  terms stand under it unchanged.
 - **The game tree has no session tooling yet.** The new
   WhatDwellsBelow repo carries no slice.py, session.py, or
   .grok/skills (the review's read at main @ 14bc327). That is
