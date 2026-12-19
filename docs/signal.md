@@ -103,62 +103,83 @@ advances: Gather slowest and shallowest, Prove quickest
 and deepest), thinning to the one standing motion under a
 deep fit, in the fit's own order.
 
-A worker's **door** — the dispatch batch its work belongs
-to, the deconfliction line it was dispatched along — rides
-its lifecycle emissions as the `door` field (#1157), in the
-`phase` field's form. For a long while the journal carried
-no door at all (#1080): no event field, no reference, and
-no brief line stated the batch a worker was
-dispatched in, and the one dispatch fact the record did
-carry — the issue — groups nothing (across the live
-journal at that read, exactly one issue had ever carried
-more than one worker, and it carried them in sequence,
-never standing together), so the board drew no door/job
+A worker's **door** — a door of the carried map
+(`design/routes.yaml`), the door the work's address
+resolves to, the deconfliction line it was dispatched
+along — rides its lifecycle emissions as the `door`
+field (#1157, re-derived by #1229), in the `phase`
+field's form. For a long while the journal carried no
+door at all (#1080): no event field, no reference, and
+no brief line stated the door a worker was dispatched
+under, and the one dispatch fact the record did carry —
+the issue — groups nothing (across the live journal at
+that read, exactly one issue had ever carried more than
+one worker, and it carried them in sequence, never
+standing together), so the board drew no door/job
 groupings rather than inventing them. The supply that
-cured it is the dispatcher's own statement: a door name is
-the batch's own name as the dispatching desk states it, in
-plain words — at most 120 characters, a single line, no
-control or format characters — and a name outside that
-grammar is refused in plain words at every entry. The
-dispatch/finish wrapper takes it on both acts
-(`gameright signal emit started --door ...`): the desk
-names the batch it is dispatching, the way it names the
-issue. The script reader derives it at the spawn join
-where the worker's brief states one — a `Door:` line
-in the brief's opening block, the block that carries its
-task line — under the same safety screen as the label and
-issue-reference derivations: a brief stating no door
-yields no field, and nothing infers one. The field is
-optional and additive — an emission without one is
-complete as it stands, and a door-less event canonicalizes
-exactly as before. One standing is named plainly. The
-live deployment's carry rides its package upgrade in the
-release flow (#1139), the gate the phase field's carry
-rides: the desks' emit form writes the door into the
-emissions record now, and the deployment's readers pass it
-into the journal once the envelope they run holds the
-field.
+first cured it (#1157) carried a substitute: the dispatch
+batch's own name, stated by the dispatching desk in plain
+words and bound to nothing in the map, so the groupings
+banded workers under names no system declared. The
+re-derivation binds the field to the map, in the form
+the system's other addresses take: the dispatcher states
+the door — its name, or the `door.job` address the work
+was dispatched under — and the dispatch/finish wrapper
+(`gameright signal emit started --door ...`), standing
+in the work's tree, resolves the statement against that
+tree's carried map before it rides the record. A
+statement that resolves rides as the door alone, in the
+map's own spelling — an address's job half is checked
+against the jobs the door declares, never asserted past
+them. A statement a standing map does not declare — a
+door it does not carry, a job the door does not hold, a
+map that cannot be read — is refused in plain words at
+the entry and nothing is written, as a phase outside the
+loop's four steps is refused. Where no map stands over
+the wrapper, the statement cannot resolve: the emission
+lands carrying no door, and the act's own lines state
+that the door was not carried and why. The name's form
+stands under the envelope's grammar at every entry — at
+most 120 characters, a single line, no control or format
+characters — and the envelope guards that form only: it
+holds no map, resolves nothing, and carries the resolved
+door verbatim. The script reader derives the field at
+the spawn join where the worker's brief states one — a
+`Door:` line in the brief's opening block, the block
+that carries its task line, stating the door in the same
+resolved form — under the same safety screen as the
+label and issue-reference derivations: a brief stating
+no door yields no field, and nothing infers one. The
+field is optional and additive — an emission without
+one is complete as it stands, and a door-less event
+canonicalizes exactly as before. One standing is named
+plainly. The live deployment's carry rides its package
+upgrade in the release flow (#1139), the gate the phase
+field's carry rides: the desks' emit form writes the
+door into the emissions record now, and the deployment's
+readers pass it into the journal once the envelope they
+run holds the field.
 
 The board draws the groupings the supply names (#1162,
 the step #1080's landing record denominated): a desk's
 workers stand banded by their standing door in the desk's
 own column — a labelled sub-band per door standing in
 that desk, its workers under their line, the door's name
-in plain words as the dispatching desk stated it. A
-worker's standing door is the door stated on its open
-lifecycle, in the phase field's own form — the newest
-statement standing, a door on a closed lifecycle history,
-and a settling worker ungrouped for its one settle render,
-a placement, not a claim. Where a worker stands in more
-than one batch at once, the band it stands under is the
-batch its newest open lifecycle names — the same
+in plain words as the map declares it. A worker's
+standing door is the door stated on its open lifecycle,
+in the phase field's own form — the newest statement
+standing, a door on a closed lifecycle history, and a
+settling worker ungrouped for its one settle render, a
+placement, not a claim. Where a worker stands under
+more than one door at once, the band it stands under is
+the door its newest open lifecycle names — the same
 newest-statement rule the phase read uses. There is no
-derived door: the board groups by the dispatcher's
-statement or not at all, and a worker carrying no door
-stands ungrouped in its desk's column, each under its own
-number tag — for every worker dispatched before its desk
-named a batch, the absence is the record's, stated, not
-papered over.
+derived door: the board groups by the resolved door the
+supply carries or not at all, and a worker carrying no
+door stands ungrouped in its desk's column, each under
+its own number tag — for every worker dispatched before
+the supply resolved one, the absence is the record's,
+stated, not papered over.
 
 The composition is denominated: door is the dispatch
 structure, phase is the work's step, so the grouping is
@@ -180,12 +201,13 @@ order, with the desk face lines at 0.62, the prose-like
 extras; the banding itself is a place, not text, and
 stands at every scale, as do the names, the number tags,
 and the PR/CI discs the floor protects. A grouped
-worker's flyout names its door in plain words. Until the
-deployment's carry lands in the release flow, the live
-journal carries no doors and the live columns stand
-ungrouped, as they did before the supply: the groupings
-stand proven on specimens, and draw live when the journal
-carries doors.
+worker's flyout names its door in plain words. The doors
+standing in the live journal under the first supply's
+form are the record's history — batch names, carried as
+they were stated; the resolved form rides the release
+flow from #1229's build, and the groupings draw under
+the map's doors as the resolved supply reaches the
+journal.
 
 Within a column, each group of workers — one band of the
 composition above, an empty slot standing in its band as

@@ -214,6 +214,28 @@ def door_shaped_feed() -> dict:
     return {"events": events, "served_at": now, "viewers": 1}
 
 
+def resolved_door_feed() -> dict:
+    """The resolved-door specimen (#1229): one desk whose
+    workers carry the door the re-derived supply carries —
+    "signal", a door of GameRight's carried map, the value
+    the wrapper's resolution writes — and one worker
+    carrying no door at all, the record of a statement that
+    never resolved. The two resolved workers band under the
+    map's door; the door-less worker stands ungrouped after
+    them, under no label."""
+    now = int(time.time())
+    events = [
+        _worker("GameRight", "w-resolved-b", "GameRight#1229",
+                now - 3000, phase="gather", door="signal"),
+        _worker("GameRight", "w-resolved-a", "GameRight#1229",
+                now - 1800, phase="prove", door="signal"),
+        _worker("GameRight", "w-unresolved", "GameRight#1229",
+                now - 1200, phase="gather"),
+    ]
+    events.sort(key=lambda e: e["occurred_at"])
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
 def door_two_desk_feed() -> dict:
     """The per-desk specimen (#1162): two desks carrying a
     door of the same name. Grouping is per desk — the
@@ -1748,6 +1770,53 @@ class SignalingFitTests(unittest.TestCase):
               return document.getElementById('nodepanel').textContent;
             }""")
             self.assertNotIn("Door:", text)
+        finally:
+            page.close()
+
+    def test_a_resolved_door_bands_and_a_doorless_worker_stands_ungrouped(self):
+        holder = {"feed": resolved_door_feed()}
+        # The specimen opens at the Author's screen target,
+        # 720x1600: at the default phone size the fit thins
+        # the door labels away on this feed (the standing
+        # door specimen's recorded behavior), and the band
+        # head's standing is part of what this specimen
+        # witnesses.
+        page = self._open(holder, width=720, height=1600)
+        try:
+            facts = page.evaluate("""() => {
+              const facts = { workers: {}, labels: [] };
+              for (const id of ["GameRight|w-resolved-b",
+                                "GameRight|w-resolved-a",
+                                "GameRight|w-unresolved"]) {
+                const g = document.querySelector(
+                  '[data-node="worker:' + id + '"]');
+                const r = g.querySelector('.shape')
+                  .getBoundingClientRect();
+                facts.workers[id] = {
+                  top: r.top, cx: r.left + r.width / 2,
+                  door: g.getAttribute("data-door")
+                };
+              }
+              for (const t of document.querySelectorAll(
+                  '#tree .doorlabel')) {
+                facts.labels.push(t.textContent);
+              }
+              return facts;
+            }""")
+            w = facts["workers"]
+            # The resolved door bands its two workers at the
+            # sequence's head under the map's own name; the
+            # worker the supply resolved nothing for carries
+            # no door, heads no band, and stands after them.
+            self.assertEqual(w["GameRight|w-resolved-b"]["door"], "signal")
+            self.assertEqual(w["GameRight|w-resolved-a"]["door"], "signal")
+            self.assertIsNone(w["GameRight|w-unresolved"]["door"])
+            self.assertEqual(facts["labels"], ["signal"])
+            self.assertAlmostEqual(w["GameRight|w-resolved-b"]["top"],
+                                   w["GameRight|w-resolved-a"]["top"],
+                                   delta=2)
+            self.assertLess(w["GameRight|w-resolved-a"]["top"],
+                            w["GameRight|w-unresolved"]["top"])
         finally:
             page.close()
 
