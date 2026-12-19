@@ -74,8 +74,12 @@ stages behind both.
   in the harness's own tests.
 - **Step 85 — play the carry** · staged behind PR #1366 ·
   a real multi-file task played through the new slice
-  commands as a Build session and as the Bot, compared
-  against the played-runs record.
+  commands as sessions under this house's carried form,
+  compared against the simulated-runs record (GR #1358).
+  The playing proves the carried form as this house can
+  run it; it does not stand in for a Build session or a
+  Bot session, whose direction is their Authors' when the
+  bridge comes.
 - **Steps 56 and 65 — DepthDriver and the game tree adopt
   the session system** · staged behind step 85's playing ·
   each adoption played under its desk's declared
@@ -109,8 +113,25 @@ stages behind both.
   run over the reformulated whole, in the configurations
   actually declared — run, not read.
 - **Steps 80 and 81 — the native-fields and Acceptance-head
-  disciplines** · in force · adoption read on the boards:
-  the reconciler's flags, and filings carrying their heads.
+  disciplines** · **complete** · the completion read ran
+  2026-12-19 (the GameRight desk): `docs/filing.md` stands
+  in the tree carrying both clauses — the discipline whole,
+  and the Acceptance head's required form with its birth
+  check as the document's second clause — and the landed
+  reconciler machinery, run whole from origin/main against
+  the live GameRight board, judges in the document's terms:
+  the `filing-no-acceptance` set (17 filings) and the
+  `grouping-no-milestone` set (empty) each equal an
+  independent census computed from the raw board under the
+  document's stated rules, and the one `blocked-unnamed`
+  difference reconciled on its specimen (the filing's face
+  names its bar in its comments — the machinery's read
+  stands). The door forms judge beside them
+  (`grouping-no-door` 7, `grouping-undeclared-door` 2 —
+  GR #1378's filed class, cured on its own order). The
+  flags standing are the discipline working, not a bar to
+  the steps' completion, whose terms are the document
+  standing and the flags judging against it.
 - **Step 82** — its cure stands landed on the WhatDwellsBelow
   board (the native milestones); the general form rides
   step 80.
@@ -129,10 +150,17 @@ GR #1201's face.
 
 ## Open items — no step carries these
 
-- **The handoff form is unwritten.** Nobody has written down
-  how the Author, Grok Build, and Grok Bot pick up, run, and
-  hand off work under the new card (the review, §3.6). Main
-  drafts it; the Author's word settles it.
+- **The handoff form stands settled.** The form — how the
+  Author, Grok Build, Grok Bot, and Muse pick up, run, and
+  hand off work — was drafted, re-audited against the
+  Author's multi-house model, and settled on her word
+  2026-12-19: "I just assume this (handoff plan) is good at
+  this point. Incorporate/implement it and I'll hope it
+  doesn't bite me later." Assumed good on the re-audited
+  text, her caveat part of the settlement; it stands in
+  force as the standing form, and a change to it requires
+  her word. GR #1390's trial terms and GR #820's handover
+  terms stand under it unchanged.
 - **The game tree has no session tooling yet.** The new
   WhatDwellsBelow repo carries no slice.py, session.py, or
   .grok/skills (the review's read at main @ 14bc327). That is

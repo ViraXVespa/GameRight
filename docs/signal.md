@@ -404,20 +404,28 @@ shut one.
 
 The triggers also stand **in the graph itself** (#1233,
 the Author's form, 2026-12-18: "Like... More points in
-the graph."): a branch of the scene's graph in the GPU
-lane's own form — a head point off the root, and one
-point per censused trigger chained down the branch's
-column — integrated into the main area as points of
-the one scene, present without opening the panel. A
+the graph."): one point per censused trigger in the GPU
+lane's own form, scattered through the graph's flow at
+the place its function belongs (#1343, the Author's
+correction of 2026-12-19: the triggers "should be
+scattered throughout the rest of the graph where they
+logically belong") — each repo's webhook in its own
+desk's place, the assigner in the GameRight desk's, the
+queue poller in the lane, the boards' round trip and
+the staffing chains standing as chains off the root, the
+Author's own point at the root alone — integrated into
+the main area as points of the one scene, present
+without opening the panel. No branch stands over them
+and no vertical list of them stands anywhere. A
 point's state is the view's own fold read in the
 scene's language: firing filled in the working green,
-latched filled in the branch's hue, quiet a hollow
-ring in the branch's hue, stale a hollow amber ring,
+latched filled in the triggers' hue, quiet a hollow
+ring in the triggers' hue, stale a hollow amber ring,
 refused and failed filled in the defect red, never
 fired a hollow grey ring; its name stands beneath it,
 and a tap opens its flyout with the card's facts. The
-head stands at the desks' depth, the points at the
-workers', as the lane's do. The panel's view stands
+points stand at the workers' depth, their homes at
+their own, as the lane's do. The panel's view stands
 as the detail view; the graph's points are the same
 triggers standing in the scene she opens to.
 

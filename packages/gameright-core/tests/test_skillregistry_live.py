@@ -194,8 +194,13 @@ class LiveRegistrationTests(unittest.TestCase):
         # standalones to the pack members (thirteen pack
         # members and twelve doc-named when this change
         # opened; fourteen and eleven as it lands; the
-        # store stands at twenty-five skills).
-        self.assertEqual(counts[PACK_MEMBER], 14)
+        # store stands at twenty-five skills), and as
+        # #1405's run-a-size-sweep joins the store as a
+        # prove pack member (fourteen pack members and
+        # eleven doc-named when this change opened;
+        # fifteen and eleven as it lands; the store
+        # stands at twenty-six skills).
+        self.assertEqual(counts[PACK_MEMBER], 15)
         self.assertEqual(counts[CORPUS_MEASURED], 0)
         self.assertEqual(counts[DOC_STANDALONE], 11)
         self.assertNotIn(None, counts)

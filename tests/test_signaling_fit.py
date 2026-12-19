@@ -3175,21 +3175,28 @@ class SignalingFitTests(unittest.TestCase):
         # #1233; the Author's form, 2026-12-18: "Like...
         # More points in the graph."): in a real browser at
         # the Author's target, panel shut, the scene carries
-        # the triggers placed by function (Batch B, #1270)
-        # — the Boards and Staffing branches' heads and one
-        # point per censused trigger, the queue poller's
-        # point in the lane's column — each point reading
+        # the triggers scattered through the flow where
+        # they logically belong (GR #1343, stage 3 of
+        # #1336; the Author's correction of 2026-12-19:
+        # the Boards and Staffing branches dissolved, no
+        # branch head standing anywhere) — one point per
+        # censused trigger at its home: each repo's webhook
+        # in its own desk's place, the assigner in the
+        # GameRight desk's, the queue poller's point in the
+        # lane's column, the boards' round trip and the
+        # staffing chains chained off the root, the Author's
+        # own point off the root alone — each point reading
         # its state
         # on itself: a fresh delivered firing filled in the
         # scene's working green and named firing, a refusal
         # in the defect red under the blocked class, a quiet
-        # cycle a hollow ring in the branch's hue, a cycle
+        # cycle a hollow ring in the triggers' hue, a cycle
         # past its trace span a hollow amber ring named
         # stale, and a trigger with no firing a hollow grey
         # ring named never fired. The whole graph still
-        # fits its area, and the depth law holds: the heads
-        # stand at the desks' depth, the points only at
-        # the workers'.
+        # fits its area, and the depth law holds: the points
+        # stand only at the workers' depth, their homes at
+        # their own.
         now = int(time.time())
         feed = live_shaped_feed()
         feed["events"].extend([
@@ -3243,21 +3250,141 @@ class SignalingFitTests(unittest.TestCase):
               const out = {};
               for (const id of ["triggers:boards",
                                 "triggers:staffing"]) {
-                const g = document.querySelector(
+                out[id] = !!document.querySelector(
                   '#tree [data-node="' + id + '"]');
-                out[id] = g ? g.getAttribute('aria-label')
-                  : null;
               }
               return out;
             }""")
-            self.assertIsNotNone(heads["triggers:boards"],
-                                 "the Boards branch's head stands "
-                                 "in the graph")
-            self.assertIsNotNone(heads["triggers:staffing"],
-                                 "the Staffing branch's head "
-                                 "stands in the graph")
-            self.assertIn("a trigger has failed",
-                          heads["triggers:boards"])
+            self.assertFalse(heads["triggers:boards"],
+                             "no Boards branch head stands in "
+                             "the graph")
+            self.assertFalse(heads["triggers:staffing"],
+                             "no Staffing branch head stands "
+                             "in the graph")
+            # The scatter, read off the scene's own drawn
+            # lineage and geometry: a desk-homed point's
+            # link runs to its own desk; a chain's points
+            # share one column, descend in the chain's
+            # order, and link one to the next off the root;
+            # the queue poller stands in the lane's column;
+            # the Author's point hangs off the root.
+            geo = page.evaluate("""() => {
+              const centre = g => {
+                const s = g.querySelector('.shape');
+                if (!s) return null;
+                if (s.tagName === 'circle') return {
+                  x: +s.getAttribute('cx'),
+                  y: +s.getAttribute('cy') };
+                if (s.tagName === 'rect') return {
+                  x: +s.getAttribute('x') +
+                    (+s.getAttribute('width')) / 2,
+                  y: +s.getAttribute('y') +
+                    (+s.getAttribute('height')) / 2 };
+                const p = s.getAttribute('points')
+                  .split(' ')[0].split(',').map(Number);
+                return { x: p[0], y: p[1] };
+              };
+              const at = id => {
+                const g = document.querySelector(
+                  '#tree [data-node="' + id + '"]');
+                return g ? centre(g) : null;
+              };
+              const out = { points: {}, desks: {},
+                parents: {}, root: at('root'), lane: null };
+              for (const g of document.querySelectorAll(
+                  '#tree [data-node^="desk:"]')) {
+                out.desks[g.getAttribute('data-node')] =
+                  centre(g);
+              }
+              for (const g of document.querySelectorAll(
+                  '#tree [data-node^="trigger:"]')) {
+                const id = g.getAttribute('data-node');
+                out.points[id] = centre(g);
+                const edge = document.getElementById(
+                  'edge-' + id.replace(/[^a-zA-Z0-9]+/g, '-'));
+                if (edge) {
+                  const m = edge.getAttribute('d')
+                    .match(/M ([\\d.-]+) ([\\d.-]+)/);
+                  out.parents[id] = { x: +m[1],
+                    y: +m[2] - 16 };
+                }
+              }
+              const staged = document.querySelector(
+                '#tree [data-node^="gpu:gpu-staged"]');
+              out.lane = staged ? centre(staged) : null;
+              return out;
+            }""")
+
+            def parent_is(pid, home):
+                par = geo["parents"][pid]
+                return (abs(par["x"] - home["x"]) < 0.6 and
+                        abs(par["y"] - home["y"]) < 0.6)
+
+            self.assertTrue(
+                parent_is("trigger:webhook:GameRight",
+                          geo["desks"]["desk:GameRight"]),
+                "the GameRight webhook hangs off the "
+                "GameRight desk")
+            self.assertTrue(
+                parent_is("trigger:webhook:DepthDriver",
+                          geo["desks"]["desk:DepthDriver"]),
+                "the DepthDriver webhook hangs off the "
+                "DepthDriver desk")
+            self.assertTrue(
+                parent_is("trigger:webhook:WhatDwellsBelow",
+                          geo["desks"]["desk:WhatDwellsBelow"]),
+                "the WhatDwellsBelow webhook hangs off the "
+                "WDB desk")
+            self.assertTrue(
+                parent_is("trigger:assigner",
+                          geo["desks"]["desk:GameRight"]),
+                "the assigner hangs off the GameRight desk")
+            for chain in (
+                    ["trigger:router-listen",
+                     "trigger:router-timers",
+                     "trigger:board-reconciler"],
+                    ["trigger:emit-route",
+                     "trigger:postgres-notify",
+                     "trigger:staffing-listener",
+                     "trigger:staffing-runner"],
+                    ["trigger:runtime-poller",
+                     "trigger:script-reader",
+                     "trigger:safety-pass",
+                     "trigger:activity-poller",
+                     "trigger:warden",
+                     "trigger:boot-recovery"]):
+                xs = [geo["points"][pid]["x"] for pid in chain]
+                ys = [geo["points"][pid]["y"] for pid in chain]
+                self.assertTrue(
+                    all(abs(x - xs[0]) < 0.5 for x in xs),
+                    "a chain's points share one column: " +
+                    chain[0])
+                self.assertTrue(
+                    all(b > a for a, b in zip(ys, ys[1:])),
+                    "a chain's points descend in its order: " +
+                    chain[0])
+                self.assertTrue(
+                    parent_is(chain[0], geo["root"]),
+                    "a chain hangs off the root: " + chain[0])
+                for prev, pid in zip(chain, chain[1:]):
+                    self.assertTrue(
+                        parent_is(pid, geo["points"][prev]),
+                        "each point in a chain hangs off the "
+                        "one before it: " + pid)
+            self.assertEqual(
+                geo["points"]["trigger:queue-poller"]["x"],
+                geo["lane"]["x"],
+                "the queue poller stands in the lane's own "
+                "column")
+            self.assertEqual(
+                geo["parents"]["trigger:queue-poller"]["x"],
+                geo["lane"]["x"],
+                "the queue poller hangs in the lane's chain")
+            self.assertTrue(
+                parent_is("trigger:author-facepalm",
+                          geo["root"]),
+                "the Author's point hangs off the root, at "
+                "the Orchestrator's place")
             queue = points["trigger:queue-poller"]
             self.assertTrue(queue["aria"].endswith("firing"))
             self.assertEqual(queue["fill"], "rgb(67, 181, 129)")
@@ -3285,9 +3412,11 @@ class SignalingFitTests(unittest.TestCase):
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
             self.assertLessEqual(fit["scrollH"], fit["clientH"])
             self.assertEqual(fit["outside"], 0)
-            # The depth law: at the desks' depth the heads
-            # stand and the points do not; at the
-            # Orchestrator's depth neither stands.
+            # The depth law: the points stand only at the
+            # workers' depth — at the desks' depth and at
+            # the Orchestrator's depth the scene carries
+            # their homes alone, and no branch head stands
+            # at any depth.
             page.click("#settingsbtn")
             page.wait_for_timeout(300)
             page.click('#settingspanel [data-depth="2"]')
@@ -3300,8 +3429,8 @@ class SignalingFitTests(unittest.TestCase):
               points: document.querySelectorAll(
                 '#tree [data-node^="trigger:"]').length
             })""")
-            self.assertTrue(depth2["boards"])
-            self.assertTrue(depth2["staffing"])
+            self.assertFalse(depth2["boards"])
+            self.assertFalse(depth2["staffing"])
             self.assertEqual(depth2["points"], 0)
             page.click('#settingspanel [data-depth="1"]')
             page.wait_for_timeout(700)

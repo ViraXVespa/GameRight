@@ -1180,8 +1180,14 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn('kind: "formation"', page)
         self.assertIn("function toLayout", page)
         self.assertIn("function chainDrop", page)
-        self.assertIn('n.kind === "worker" ? deskParent : realParent',
+        # The link-source rule, as GR #1343 composed it: a
+        # worker links to its desk; a desk-homed trigger
+        # point links to its home desk (n.home); everything
+        # else to its layout parent.
+        self.assertIn('n.kind === "worker" ? deskParent', page)
+        self.assertIn(': n.kind === "trigger" && n.home ? n.home',
                       page)
+        self.assertIn(": realParent;", page)
         self.assertNotIn("separateColumns", page)
         self.assertNotIn("fan out", page)
         self.assertNotIn("LEVEL_H", page)
@@ -1615,20 +1621,24 @@ class SignalingPageTests(unittest.TestCase):
         # The triggers integrated into the main area (GR
         # #1233; the Author's form, 2026-12-18: "Like...
         # More points in the graph."): the graph carries
-        # the triggers in the GPU lane's form — a head
-        # point off the root and one point per censused
-        # trigger — built from the same census table the
-        # panel's view reads, its states folded by the one
-        # state function both surfaces share, and its forms
-        # spoken in the scene's language. Batch B (#1270)
-        # placed them by function: the Boards and Staffing
-        # branches, and the queue poller's point in the
-        # lane's own column (TRIG_GROUPS states the homes).
-        # The panel's
+        # the triggers in the GPU lane's form — one point
+        # per censused trigger — built from the same census
+        # table the panel's view reads, its states folded
+        # by the one state function both surfaces share,
+        # and its forms spoken in the scene's language.
+        # Batch B (#1270) placed them by function as two
+        # family branches; GR #1343 scattered them through
+        # the flow on the Author's correction: the branches
+        # dissolved, each point standing at the place its
+        # function belongs — in its desk, in the lane, in
+        # a chain off the root, or at the root alone
+        # (TRIG_CHAINS states the homes). The panel's
         # section stands untouched as the detail view: the
         # slot and its render stand as they stood.
         page = self._page()
-        self.assertIn("function triggerGroups(", page)
+        self.assertIn("function triggerChains(", page)
+        self.assertIn("function deskTriggerPoints(", page)
+        self.assertIn("function rootTriggerPoints(", page)
         self.assertIn("function laneTriggerPoints(", page)
         self.assertIn("function triggerSceneState(", page)
         self.assertIn("function triggerState(", page)
@@ -1637,11 +1647,14 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("const { state, cls } = triggerState(",
                       page)
         self.assertIn("const { state } = triggerState(", page)
-        # The branches stand in the tree's build, at the
-        # lane's depths, placed by function.
-        self.assertIn('kind: "triggers"', page)
+        # The points stand in the tree's build at their
+        # homes, placed by function; no branch head stands
+        # anywhere.
+        self.assertNotIn('kind: "triggers"', page)
+        self.assertNotIn("const TRIG_GROUPS = [", page)
         self.assertIn('kind: "trigger"', page)
-        self.assertIn("const TRIG_GROUPS = [", page)
+        self.assertIn("const TRIG_CHAINS = [", page)
+        self.assertIn("const TRIG_DESK_KEYS = {", page)
         self.assertIn("for (const row of TRIGGERS)", page)
         self.assertIn('"trigger:" + row.key', page)
         # The scene's state forms, in its own colours.
