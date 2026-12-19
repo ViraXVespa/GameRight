@@ -1019,7 +1019,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 49407,
+    "bytes": 53277,
     "raises": [
       {
         "from": null,
@@ -1152,6 +1152,12 @@
         "to": 49407,
         "reason": "GR #1368: the grouping flags' move stated in the reconciler's passages",
         "issue": "#1368"
+      },
+      {
+        "from": 49407,
+        "to": 53277,
+        "reason": "GR #1377: docs/signal.md gains the facepalm event's denomination \u2014 its reader, its form, its livestream carry beside the direction, and the author-facepalm census row",
+        "issue": "#1377"
       }
     ]
   },
@@ -1721,7 +1727,7 @@
   },
  {
     "component": "guides",
-    "bytes": 755709,
+    "bytes": 759579,
     "raises": [
       {
         "from": null,
@@ -2163,7 +2169,13 @@
       },
       {
         "from": 748834,
-        "to": 755709,
+        "to": 752704,
+        "reason": "GR #1377: docs/signal.md gains the facepalm event's denomination \u2014 its reader, its form, its livestream carry beside the direction, and the author-facepalm census row",
+        "issue": "#1377"
+      },
+      {
+        "from": 752704,
+        "to": 759579,
         "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
         "issue": "#1334"
       }

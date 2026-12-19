@@ -111,6 +111,34 @@ house's record, and a direction is recorded when it is
 received whether or not any page is watching; the switch
 gates only the page's carrying (docs/signal.md states the
 mode's whole denomination).
+
+A second principal type stands beside it: the **facepalm
+event** (``principal.facepalm``, issue #1377, the Author's
+commission of 2026-12-19: her 🤦 incorporated into the live
+signal chain so her disappointment in the clankers can be
+watched as it happens). The Author lands a 🤦 in a work
+chat — as a reaction on a message, or in her own message's
+text — and a deterministic reader derives one event per
+source record: the desk the chat belongs to in
+``sub_contact``, and in ``refs`` the chat, the message the
+marker stands on (for a reaction, the message reacted to;
+for text, her message itself), and the form
+(``reaction`` or ``message``). Its provenance is
+``observed`` — derived from the runtime's own record by a
+reader, never reported by a desk — and its summary is the
+deriver's mechanical statement ("The Author 🤦 in
+{desk}"), built from the event's own fields: it carries
+no chat text, no authored line, and no model's reading.
+The form is enforced here, in plain words, at every door:
+a facepalm naming no desk, carrying no chat or no
+message, or naming a form outside the two the source
+stands in is refused rather than recorded half-stated.
+Like a direction, a facepalm is the principal's act, not
+movement of any item: it folds into no item's state, no
+desk, and no worker, and the page carries it only under
+livestream mode, live, under the direction gate's own
+terms (docs/signal.md states the mode's whole
+denomination).
 """
 
 from __future__ import annotations
@@ -180,6 +208,53 @@ def door_refusal(door: str) -> str:
 #: adapter's ``principal.commented``; this one is the desks'
 #: own record, and no adapter derives it.
 DIRECTED_TYPE = "principal.directed"
+
+#: The facepalm event's type (issue #1377): the Author's
+#: 🤦 landed in a work chat, derived by a reader from the
+#: runtime's own record of her reaction or her message.
+FACEPALM_TYPE = "principal.facepalm"
+
+#: The two source forms a facepalm stands in: the marker
+#: as a reaction on a message, or in her message's text.
+FACEPALM_FORMS = ("reaction", "message")
+
+
+def facepalm_refusal(*, sub_contact: str, refs: dict) -> str:
+    """Why this facepalm event stands outside the form, in
+    plain words, or "" where it stands inside it (issue
+    #1377): a facepalm event states the desk it landed on
+    (``sub_contact``) and, in ``refs``, the chat it landed
+    in, the message it stands on, and its form — a reaction
+    on a message, or the marker in her message's own text.
+    The envelope raises this refusal and the publish doors
+    name it, so the form stands in one place."""
+    if not sub_contact:
+        return (
+            "a facepalm event names the desk it landed on — the "
+            "desk its chat belongs to (--desk); this one names "
+            "none, and a marker that landed nowhere is not a "
+            "facepalm in the chain"
+        )
+    if not refs.get("chat"):
+        return (
+            "a facepalm event names the chat it landed in "
+            "(refs' chat, carried by --chat); this one names "
+            "none, and a marker with no chat stands nowhere"
+        )
+    if not refs.get("message"):
+        return (
+            "a facepalm event names the message it stands on "
+            "(refs' message, carried by --message — for a "
+            "reaction, the message reacted to; for text, her "
+            "message itself); this one names none"
+        )
+    if refs.get("form") not in FACEPALM_FORMS:
+        return (
+            "a facepalm event names its form — \"reaction\" or "
+            "\"message\" (--form), the two forms the marker "
+            "stands in; this one names neither"
+        )
+    return ""
 
 
 def direction_refusal(*, sub_contact: str, worker: str, refs: dict,
@@ -314,6 +389,11 @@ class Event:
             refusal = direction_refusal(
                 sub_contact=self.sub_contact, worker=self.worker,
                 refs=self.refs, line=self.line)
+            if refusal:
+                raise ValueError(refusal)
+        if self.type == FACEPALM_TYPE:
+            refusal = facepalm_refusal(
+                sub_contact=self.sub_contact, refs=self.refs)
             if refusal:
                 raise ValueError(refusal)
         if self.line.strip() and line_word_count(self.line) > LINE_WORD_LIMIT:
