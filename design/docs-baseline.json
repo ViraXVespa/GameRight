@@ -348,6 +348,18 @@
   ]
  },
  {
+    "path": "design/course-correction-working-list.md",
+    "bytes": 8478,
+    "raises": [
+      {
+        "from": null,
+        "to": 8478,
+        "reason": "design/course-correction-working-list.md enters the measured set at 8478 bytes carrying the plan steps 80/81 completion record (PR #1431) \u2014 the working list is the plan's living record and its growth is the record's own; first entry banked deliberately, future growth raises on the same terms",
+        "issue": "#1413"
+      }
+    ]
+  },
+ {
   "path": "docs/core.md",
   "bytes": 37990,
   "raises": [
