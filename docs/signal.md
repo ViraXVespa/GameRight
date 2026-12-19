@@ -968,7 +968,14 @@ deployment next upgrades onto a release carrying it.
   derivation record resolves to no door of the board's
   carried map where its body of work resolves doors; and a
   record naming a row or door the map does not declare.
-  The label vocabulary the axis first grouped by (the
+  The flag set extends once more to the filing axis
+  (#1413): the Acceptance birth check the filing form
+  (docs/filing.md) states — an open filing past the grace
+  window whose body carries no `## Acceptance` head, or
+  whose head stands empty, draws `filing-no-acceptance`,
+  journal-carried on the grouping forms' precedent (#1368),
+  clearing on the run that reads the head standing in the
+  body. The label vocabulary the axis first grouped by (the
   `task:` and `row:` families) is retired as evidence, and
   with it the `grouping-no-task` form. The umbrella itself
   stands exempt from the no-door form (it is the family);

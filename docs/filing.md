@@ -131,6 +131,17 @@ exception, and stands:
   evidence is needed; the record itself fails against the
   map, and no issue is exempt.
 
+The filing flag (GR #1413), journal-carried on the
+grouping forms' precedent — a cycle posts nothing for it;
+the named human exception posts it once, as theirs:
+
+- **`filing-no-acceptance`** — an open filing past the
+  grace window whose body carries no `## Acceptance`
+  head, or whose head stands empty. It clears on the run
+  that reads the head standing in the body; the head is
+  read in the body alone, the filing act being the body's
+  act. The section below states the head it checks.
+
 An issue draws at most one grouping flag per run, in the
 order undeclared-door, no-milestone, no-door. The retired
 form **`grouping-no-task`** stands named here so its
@@ -159,7 +170,11 @@ that would pass anyway states nothing.
 
 The head is **checked at birth, by the same family that
 checks the rest of the filing form** — the reconciler
-family above. An issue filed without one is an unfinished
+family above, whose flag for it is `filing-no-acceptance`
+(GR #1413): an open filing past the grace window with no
+head in its body, or an empty one, draws the flag in the
+signal journal, and the flag clears when the head stands.
+An issue filed without one is an unfinished
 filing, returned the way a landing without a successor is
 returned: the filing act is not complete until the head
 stands. At landing, the landing record cites the head or
