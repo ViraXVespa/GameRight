@@ -2634,7 +2634,7 @@ def _gh_list(
 
 
 def _read_repo(
-    repo: str, since: datetime | None
+    repo: str, since: datetime | None, records_out: dict | None = None
 ) -> tuple[dict, str, dict[int, str]]:
     """(section, problem, issue_states) for one repo's issues
     and PRs.
@@ -2649,7 +2649,14 @@ def _read_repo(
     windows until a short read proves the set whole (see
     :func:`_gh_list`), so the board is the repo's full issue
     set, and a cited issue absent from it is a partial read,
-    and the summary degrades accordingly."""
+    and the summary degrades accordingly.
+
+    The issue read also carries each issue's ``body`` and the
+    PR read each PR's ``files`` — the door axis's witnesses
+    (issue #1228): a caller that passes ``records_out`` gets
+    the read's full records in it (``issues`` / ``prs``), so
+    the axis derives from this same read, never a second one
+    that could disagree with it."""
     if not _gh_on_path():
         return {}, (
             "the GitHub CLI (`gh`) is not on PATH; the packet reads "
@@ -2658,16 +2665,19 @@ def _read_repo(
         ), {}
     issues, problem = _gh_list(
         repo, "issue", "issues",
-        "number,title,state,createdAt,closedAt",
+        "number,title,state,createdAt,closedAt,body",
     )
     if issues is None:
         return {}, problem, {}
     prs, problem = _gh_list(
         repo, "pr", "PRs",
-        "number,title,state,createdAt,mergedAt",
+        "number,title,state,createdAt,mergedAt,files",
     )
     if prs is None:
         return {}, problem, {}
+    if records_out is not None:
+        records_out["issues"] = issues
+        records_out["prs"] = prs
     issue_records = _entries(issues)
     pr_records = _entries(prs)
 
@@ -3006,6 +3016,17 @@ def _repo_summary_line(
             summary += f" — {_provenance_words(rm['checkout'])}"
         if "derivation" in rm:
             summary += f"; {_derivation_words(rm['derivation'])}"
+    if "doors" in section:
+        # The door axis (issue #1228): the section's counts
+        # by door, in the line's compact form — absent
+        # whole when the section carries no axis (a repo
+        # with no map, or a stamp from before the axis
+        # stood), never an empty clause.
+        from . import statusdoors
+
+        clause = statusdoors.axis_clause(section["doors"])
+        if clause:
+            summary += f"; {clause}"
     if since is None:
         summary += " (first packet for this requester: baseline set, deltas count from this run)"
     return summary
@@ -3325,7 +3346,7 @@ def build_packet(
     # provenance, computed once and carried in the packet and
     # the summary alike, so the lag is named wherever this
     # run's output is read.
-    from . import statustool
+    from . import statusdoors, statustool
 
     tool = statustool.section_for_packet()
     sections: list[dict] = []
@@ -3405,7 +3426,10 @@ def build_packet(
             )
             sections.append(section)
             continue
-        section, read_problem, issue_states = _read_repo(repo, since)
+        records: dict = {}
+        section, read_problem, issue_states = _read_repo(
+            repo, since, records
+        )
         notes: list[str] = []
         if read_problem:
             failed.append(repo)
@@ -3420,6 +3444,21 @@ def build_packet(
                 "until": _iso(moment),
                 "baseline": since is None,
             }
+            # The door axis (issue #1228): the section's
+            # counts resolved by door, derived from the
+            # repo's own map and this same read's records,
+            # attached before the run stamp is built so a
+            # reused section carries its axis with it. The
+            # axis is additive — its failure is a note on
+            # the section, never a failed read.
+            axis, axis_note = statusdoors.section_axis(
+                root, config, repo, watch.read_for(repo),
+                records, section,
+            )
+            if axis is not None:
+                section["doors"] = axis
+            if axis_note:
+                notes.append(axis_note)
             roadmap, note, roadmap_failed = _roadmap_section(
                 root, config, repo, moment.date(), watch.read_for(repo),
                 issue_states, stamp,

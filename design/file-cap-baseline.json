@@ -2296,6 +2296,18 @@
     "bytes": 37889
   },
  {
+    "path": "packages/gameright-core/src/gameright/core/statusdoors.py",
+    "bytes": 24493,
+    "raises": [
+      {
+        "from": null,
+        "to": 24493,
+        "reason": "the status packet's door axis (issue #1228): the new statusdoors module, the packet's integration growth, and the axis's packet-level tests",
+        "issue": "#1228"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-core/src/gameright/core/statusfigures.py",
     "bytes": 27605,
     "raises": [
@@ -2471,7 +2483,7 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 151731,
+    "bytes": 153436,
     "raises": [
       {
         "from": 98532,
@@ -2628,6 +2640,12 @@
         "to": 151732,
         "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
         "issue": "#1049"
+      },
+      {
+        "from": 151731,
+        "to": 153436,
+        "reason": "the status packet's door axis (issue #1228): the new statusdoors module, the packet's integration growth, and the axis's packet-level tests",
+        "issue": "#1228"
       }
     ]
   },
@@ -4681,7 +4699,7 @@
   },
  {
     "path": "packages/gameright-core/tests/test_statuspacket.py",
-    "bytes": 80046,
+    "bytes": 89756,
     "raises": [
       {
         "from": 55822,
@@ -4748,6 +4766,12 @@
         "to": 80046,
         "reason": "the run stamp (issue #875): the stamp, its probes and reuse in statuspacket.py, its witnesses in test_statuspacket.py, and the manual's stamp paragraph in docs/status.md",
         "issue": "#875"
+      },
+      {
+        "from": 80046,
+        "to": 89756,
+        "reason": "the status packet's door axis (issue #1228): the new statusdoors module, the packet's integration growth, and the axis's packet-level tests",
+        "issue": "#1228"
       }
     ]
   },
@@ -7473,7 +7497,7 @@
   },
  {
     "component": "core",
-    "bytes": 4920249,
+    "bytes": 4965704,
     "raises": [
       {
         "from": null,
@@ -7822,6 +7846,12 @@
         "to": 4920249,
         "reason": "GR #1257: the board-snapshot seam in the roadmap render and its specimens",
         "issue": "#1257"
+      },
+      {
+        "from": 4920249,
+        "to": 4965704,
+        "reason": "the status packet's door axis (issue #1228): the new statusdoors module, the packet's integration growth, and the axis's packet-level tests",
+        "issue": "#1228"
       }
     ]
   },
