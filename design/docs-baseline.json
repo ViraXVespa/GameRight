@@ -1,7 +1,7 @@
 [
  {
     "path": "CHANGELOG.md",
-    "bytes": 846406,
+    "bytes": 870822,
     "raises": [
       {
         "from": 454098,
@@ -44,6 +44,24 @@
         "to": 846406,
         "reason": "The 0.3.5 release section grows by the dock-width specimen entry consumed from PR #1202 (issue #1139); the growth is the release's own record.",
         "issue": "#1139"
+      },
+      {
+        "from": 846406,
+        "to": 867906,
+        "reason": "the 0.3.6 release assembles its section into CHANGELOG.md \u2014 the changelog grows by its own releases, and this cut's 21 entries are that growth",
+        "issue": "#1255"
+      },
+      {
+        "from": 867906,
+        "to": 868778,
+        "reason": "the 0.3.6 section takes up the trigger-routing entry (issue #1246) that landed on main after the assembly \u2014 the release leaves no entries pending, so its text joins the section and the changelog grows by it",
+        "issue": "#1255"
+      },
+      {
+        "from": 868778,
+        "to": 870822,
+        "reason": "the 0.3.6 section takes up two more entries that landed on main after the assembly (Batch C's lane labels and light cards, the auto-render's one-board passes) \u2014 the release leaves no entries pending, so their text joins the section and the changelog grows by it",
+        "issue": "#1255"
       }
     ]
   },
@@ -121,7 +139,7 @@
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 35504,
+    "bytes": 35483,
     "raises": [
       {
         "from": null,
@@ -1523,7 +1541,7 @@
   },
  {
     "component": "doors",
-    "bytes": 62311,
+    "bytes": 62290,
     "raises": [
       {
         "from": null,
