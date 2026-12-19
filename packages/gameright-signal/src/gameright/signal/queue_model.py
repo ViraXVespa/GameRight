@@ -161,6 +161,18 @@ class StagedEntry:
         """Staged and not yet dispatched/withdrawn: queued work."""
         return self.status == "staged"
 
+    @property
+    def route(self) -> str | None:
+        """The entry's declared route (the queue record's field,
+        read from the raw entry — the feeder's own denomination)."""
+        return self.raw.get("route")
+
+    @property
+    def class_effective(self) -> str | None:
+        """The entry's lane stamp (cpu / gpu), read from the raw
+        entry — the queue client's stage-time derivation."""
+        return self.raw.get("class_effective")
+
     def as_job(self) -> JobRecord:
         """The entry in job shape, for class derivation."""
         return JobRecord(
@@ -170,7 +182,8 @@ class StagedEntry:
             issue=self.issue, args=self.args, raw=self.raw)
 
 
-SECTIONS = ("pending", "running", "done", "staged")
+SECTIONS = ("pending", "running", "done", "staged",
+            "pending_cpu", "running_cpu", "chain_routes")
 
 
 @dataclass
@@ -183,6 +196,13 @@ class QueueSnapshot:
     done: dict = field(default_factory=dict)      # job id -> ResultRecord
     staged: dict = field(default_factory=dict)    # entry id -> StagedEntry
     jobs: dict = field(default_factory=dict)      # job id -> JobRecord (any set)
+    # The CPU lane's folders and the chain-route declaration
+    # record (GameRight #1326): read for the chain-stall
+    # derivation — a chain entry's running set is both lanes',
+    # and its claim stands only under a standing declaration.
+    pending_cpu: dict = field(default_factory=dict)  # job id -> JobRecord
+    running_cpu: dict = field(default_factory=dict)  # job id -> JobRecord
+    chain_routes: dict = field(default_factory=dict)  # route -> declaration
     # Per-section read integrity: False names a section this read
     # could not read whole (never silently an empty section).
     sections_ok: dict = field(
