@@ -923,7 +923,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 38727,
+    "bytes": 39696,
     "raises": [
       {
         "from": null,
@@ -1008,6 +1008,12 @@
         "to": 38727,
         "reason": "docs/signal.md's triggers-in-the-graph passage (GR #1233) grows the guides total by its 947 bytes, standing on the total the merged main records \u2014 the releaser-names-the-version banking (GR #1192) included; the growth is this change's own, declared in this change",
         "issue": "#1233"
+      },
+      {
+        "from": 38727,
+        "to": 39696,
+        "reason": "GR #1238: docs/signal.md names the standing capture command in its pieces",
+        "issue": "#1238"
       }
     ]
   },
@@ -1535,7 +1541,7 @@
   },
  {
     "component": "guides",
-    "bytes": 731434,
+    "bytes": 732403,
     "raises": [
       {
         "from": null,
@@ -1896,6 +1902,12 @@
         "to": 731434,
         "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
         "issue": "#1232"
+      },
+      {
+        "from": 731434,
+        "to": 732403,
+        "reason": "GR #1238: docs/signal.md names the standing capture command in its pieces",
+        "issue": "#1238"
       }
     ]
   },

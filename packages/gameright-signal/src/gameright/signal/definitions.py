@@ -162,6 +162,21 @@ def register(registry: Registry) -> None:
             Arg("gates", help="Gates registry file to read gates from."),
         ),
     ))
+    registry.register(Command(
+        name="capture-review", group="signal",
+        help="Capture the signaling page's review set: its named views — the scene at its three depths, a worker's flyout, the panel standing, every trigger's card, the panel expanded — photographed in one run at the Author's screen target (720x1600 device px), stamped with the build they are of, filed as one set with its manifest (issue #1238).",
+        handler="gameright.signal.capturereview:capture_review",
+        args=(
+            Arg("set", required=True, help="The set's name: its folder under --out, swapped in whole when the run completes."),
+            Arg("build", required=True, help="The build head (or state name) the captures are of: stamped on every capture and the set's manifest. With --root, a head given as a sha must match the tree's HEAD."),
+            Arg("url", help="The page to capture (default: the published signaling page)."),
+            Arg("root", help="A local build tree instead of a URL: its site/ is served on a loopback port and its signaling page captured, against the same live feed the page itself reads."),
+            Arg("out", help="The review folder the sets land in (default: ~/workspace/gameright-chat, the desk's standing capture folder)."),
+            Arg("target", default="720x1600", help="The capture target in device pixels, WxH (default: 720x1600, the Author's screen target)."),
+            Arg("dpr", type="int", default=2, help="The device pixel ratio the target is photographed at (default: 2); the target must divide by it exactly."),
+            Arg("wait", type="int", default=700, help="Milliseconds to let the page settle after each state change before its capture (default: 700)."),
+        ),
+    ))
     registry.register(_cmd(
         "token",
         "Manage per-agent publish tokens: issue (shown once), revoke, list.",
