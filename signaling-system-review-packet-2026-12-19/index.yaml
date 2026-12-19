@@ -1,0 +1,120 @@
+packet: signaling-system-review-packet
+subject: "The signaling system as designed and as built — its plan, its shipped contract, its two ingress points, its governing rulings, and its open defects — for a feasibility review"
+assembled: "2026-12-19"
+assembled_by: "a seat at the main desk (Muse), on the Author's commission"
+commission:
+  date: "2026-12-19 07:48 CST"
+  words: >-
+    Should I ask Refactorer to look over the signaling system to see if
+    what you have setup is even possible to implement with Grok Bot?
+  staging:
+    date: "2026-12-19 07:49 CST"
+    words: "Stage the signaling packet for Grok"
+  security_reinforcement:
+    date: "2026-12-19 07:49 CST"
+    words: "Make sure you don't put any private security stuff in that one."
+    effect: >-
+      The deployment's security surface stays out entire (see held).
+      The packet carries the contract — event kinds, emit grammar,
+      journal and endpoint semantics, ingress design — with the
+      deployment described only as its shape (a journal, an endpoint,
+      a page), never its coordinates.
+reader: "Grok Bot — an outside reader asked whether it can implement and operate this contract with the tools it actually has"
+question: "Can Grok Bot implement and operate this contract with the tools it actually has — the emit forms, the journal read, the two ingress points — and what, if anything, quietly assumes Muse machinery?"
+reading_order: "00-the-question.md first (the question and the contract at a glance), then the records in numeric order; each record stands whole and can also be read alone"
+conventions:
+  - "Every Markdown file carries front matter: id, date, kind, sources."
+  - "Record bodies stand verbatim from their sources, including the Author's words with their transmission marks, except for the standing scrubs under held — every redaction is marked in place, never silent."
+  - "The Author's deliberations stand as her verbatim rulings with timestamps (06-governing-rulings.md); the house's deliberations stand as the records themselves, not summaries of them."
+  - "The deployment is described only as its shape: a journal, an endpoint, a page. Its coordinates stand nowhere in this folder."
+files:
+  - file: 00-the-question.md
+    id: the-question
+    date: "2026-12-19"
+    kind: opening
+    bytes: 5533
+    role: "The commission, the question on the packet's face, the reading order, the contract at a glance (envelope, event-kind families, emit and read forms), what the packet deliberately does not carry, and the three named suspects (the runtime source, per-agent setup, the observed path's unexercised honesty rules) stated as questions, not conclusions. Written for this packet."
+    source: "written for this packet from the house's records"
+  - file: 01-plan-document.md
+    id: plan-document
+    date: "2026-12-16"
+    kind: plan-document
+    bytes: 117595
+    role: "The signaling system's living plan document, whole: the derivation, the addenda carrying the Author's corrections, the signal catalogue, the coverage table (including the external-ingress bounds), the page derivation, the actuator gates, and the source-layer addendum that replaced emission with the runtime reader. Integrations run through 2026-12-19."
+    source: "house coordination record: coordination/signaling-system-plan-2026-12-16.md (the Space 'The Signaling System — Plan' is this document's published snapshot)"
+  - file: 02-contract-doc.md
+    id: contract-doc
+    date: "2026-12-19"
+    kind: contract-doc
+    bytes: 47938
+    role: "The shipped contract as documented in the repo: docs/signal.md — the endpoint's routes and semantics, the event-kind registry, the state view, the triggers view, the deployment's declared form at contract level."
+    source: "GameRight repo: docs/signal.md (at origin/main when this packet was assembled)"
+  - file: 03-package-readme.md
+    id: package-readme
+    date: "2026-12-19"
+    kind: package-readme
+    bytes: 17562
+    role: "The signal package's README: the five-step setup (deployment record, endpoint check, publish, read back, webhooks), the emit and read forms as an operator meets them, and the journal-store settlement — SQLite default by measurement, JSONL as interchange, per-ingress authentication with the ingress stamped from the authenticated agent."
+    source: "GameRight repo: packages/gameright-signal/README.md (at origin/main when this packet was assembled)"
+  - file: 04-contract-source.md
+    id: contract-source
+    date: "2026-12-19"
+    kind: contract-source
+    bytes: 80990
+    role: "The contract's code, whole: envelope.py (the envelope and its validation), emit.py (the emit form), definitions.py (the command definitions — the emit grammar's surface), journal.py (the store and its authentication), journal_jsonl.py and journal_postgres.py (the other two stores). Each module stands under its repo path."
+    source: "GameRight repo: packages/gameright-signal/src/gameright/signal/{envelope,emit,definitions,journal,journal_jsonl,journal_postgres}.py (at origin/main when this packet was assembled)"
+  - file: 05-ingress-points.md
+    id: ingress-points
+    date: "2026-12-19"
+    kind: ingress-design-and-build
+    bytes: 4704
+    role: "The two ingress points as designed and as built: the reported path (an agent publishes; per-ingress authentication; the voluntary beacon) and the observed path (GitHub webhooks primary, polling as reconciliation fallback; the honesty rules for external workers, marked observed). What 'two at once' means in the build, and the gap stated plainly: neither point has ever been exercised by Grok. Written for this packet from 01, 03, and 04."
+    source: "written for this packet from the plan document, the package README, and the house's operations record"
+  - file: 06-governing-rulings.md
+    id: governing-rulings
+    date: "2026-12-19"
+    kind: rulings
+    bytes: 4909
+    role: "The Author's governing rulings for the system, verbatim with timestamps: its purpose and design inputs, the GameRight inclusion (modular/excludeable), the diagnostic purpose, freshness as the bar, current-state-only surfaces, finished workers absent, the release rule for its actuators, the shadow run's removal, and the 🤦 livestream feature (GR #1377). Written for this packet."
+    source: "the house's memory and operations records; GitHub issue GR #1377"
+  - file: 07-open-defects.md
+    id: open-defects
+    date: "2026-12-19"
+    kind: open-defects
+    bytes: 5436
+    role: "The freshness chain, named plainly at contract level: GR #1346 (endpoint /health latency at live scale — cycles refuse a live endpoint), GR #1354 with GR #1365's count half (the initial view at 22.3s and 7.4 MB against her 0.5s bar; the WORKERS count folding machinery and stale entries), GR #1356 (the reconciler's four unexplained solo deaths), and what each means for a Grok reader today. GR #1377 staged behind the chain. Written for this packet."
+    source: "GitHub issues GR #1346, GR #1354, GR #1365, GR #1356, GR #1377 (read 2026-12-19)"
+held:
+  - item: "The live deployment's coordinates and routes"
+    treatment: "Redacted in place in the packet copies (marked '<held: deployment route>'); the deployment is described only as its shape — a journal, an endpoint, a page"
+    reason: "The Author's reinforcement (2026-12-19 07:49 CST): no tunnel endpoints or routes, no SSH aliases or host details, no ports-and-addresses of the live deployment. The feasibility question turns on the contract, not on where the house's instance runs."
+    dependence: "01's where-it-runs and dependency passages lose their concrete routes; their design content (what runs, what it depends on in kind) stands. Nothing in the contract files (02–04) depends on a held route."
+  - item: "Local machine paths and usernames in source documents"
+    treatment: "Redacted in place (marked '<held: local machine path>'): the agent runtime's per-session transcript location, the house's coordination storage paths, a per-desk capture folder default, the Author's submitted writeup's file path"
+    reason: "Local machine paths and usernames do not stand on public surfaces. One redaction carries a contract fact with it, stated in place: the runtime source reads the runtime's per-session transcript files — the path is held, the substrate's nature is the review's first suspect (00)."
+  - item: "Webhook signing material and credential shapes"
+    treatment: "The README's setup passage naming the deployment's webhook-secret variable is redacted in place (marked '<held: webhook signing material>'); the package's credential modules (tokens.py, setup.py) are not copied at all"
+    reason: "No webhook secrets or signing material, and no credential or token shapes, per the Author's reinforcement. The contract the credential modules serve — per-ingress authentication, hashes only at rest, the authenticated agent stamped as ingress, per-agent revocability — stands in 03's settlement section and 04's journal.py."
+  - item: "Database connection details"
+    treatment: "The README's example connection string is redacted in place (marked '<held: example connection string>'); DSN scheme forms (a postgres:// URI or keyword conninfo selects the Postgres store) stand, as semantics"
+    reason: "No database connection details for the live deployment. The store-selection semantics are contract; any actual connection string is a coordinate."
+  - item: "The endpoint's port numeral and bind host in packet copies of shipped code and docs"
+    treatment: "Redacted in place (marked '<held: endpoint port>' / '<held: endpoint host>') in 03 and 04: five port spots, two host help strings"
+    reason: "The numeral is the live deployment's port as shipped-default, and the Author's instruction names ports-and-addresses of the live deployment as held. The repo's own source outside this folder stands as published; the packet copies do not republish the numeral. The emit grammar's shape (a host and a port, from the deployment record) stands everywhere it matters."
+  - item: "The banned word family in source documents"
+    treatment: "Replaced in place in the packet copies with its plain equivalents (named / names / naming), 31 spots across 01–04; the originals stand in their sources"
+    reason: "The Author's standing order (2026-12-15): the word family is banned in anything she reads and was scrubbed from the repos; a packet copy does not reintroduce it. This is a wording scrub, not a content redaction — no fact is held by it."
+  - item: "The desks' private working records behind the cited sources (desk continuity files, chat transcripts, the house's memory files)"
+    treatment: "Not copied; the packet carries the records this manifest names"
+    reason: "They carry material beyond this system (other programmes, the Author's private context) that is not the review's subject; every record the packet's argument depends on stands in the folder or in the repo beside it."
+not_copied:
+  - item: "The signal package's remaining modules (adapters, router, reconciler, assigner, staffing, state view, capture and review tooling, and the rest)"
+    treatment: "Not copied; they stand in the repo at packages/gameright-signal/src/gameright/signal/, beside this folder's sources"
+    reason: "The packet copies the contract's core (envelope, emit, command definitions, journal and its stores) and the contract's docs; the derived-machinery modules are the implementation the contract feeds, readable in place. tokens.py and setup.py are the exception — held, above, not merely not copied."
+  - item: "The deployment's own tooling (the house's pollers, reader, and router wrappers)"
+    treatment: "Not copied and not described beyond shape"
+    reason: "It is the house's instance machinery, carrying the deployment's coordinates in its substance; the contract it operates stands in 02–04."
+notes:
+  - "The GameRight repo is public. Before assembly, every source was scanned for credentials, tokens, authorization text, private strings, local paths, route names, and connection details; the redactions found necessary are listed under held, each marked in place."
+  - "GR #1334's landing record and the plan packet (PR #1379, the course-correction-plan-review-packet-2026-12-19/ folder) are this packet's siblings, not its contents; the signaling system's design history inside the plan debacle stands in that folder."
+  - "Nothing in this packet was softened for the outside read: the open defects (07) are stated as they stand on their issues, and the ingress gap (05) is stated in the packet's own opening file."
