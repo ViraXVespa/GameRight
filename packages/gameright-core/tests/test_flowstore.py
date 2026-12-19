@@ -117,13 +117,13 @@ def read(root: Path, experiment=None):
 # assembly implementation's contract statement, and
 # flow-prove stands at 2 since #724 reduced it likewise.
 EXPECTED_VERSIONS = {
-    "flow-gather-assembly": 2,
-    "flow-gather-agent": 1,
-    "flow-gather-agent-terse": 1,
-    "flow-understand": 1,
-    "flow-understand-terse": 1,
-    "flow-implement": 1,
-    "flow-prove": 2,
+    "flow-gather-assembly": 3,
+    "flow-gather-agent": 2,
+    "flow-gather-agent-terse": 2,
+    "flow-understand": 2,
+    "flow-understand-terse": 2,
+    "flow-implement": 2,
+    "flow-prove": 3,
 }
 
 
@@ -452,7 +452,7 @@ class FormatDisciplineTests(unittest.TestCase):
         )
         status, fields = skills_mod.skills(ctx)
         self.assertEqual(status, "PASS")
-        self.assertEqual(fields["version"], 1)
+        self.assertEqual(fields["version"], 2)
         self.assertIn("Summary:", "\n".join(out.buffered))
 
 

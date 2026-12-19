@@ -1,9 +1,11 @@
 # Implement — the named outcome
 Skill: flow-implement
-Version: 1
+Version: 2
 Applies when: a flow run reaches the implement step — the task and the approach (or its recorded absence) are in hand and the diff is owed
 Summary: Implement the named outcome, not a guessed cause: inside the approach's scope, mapped assertions updated for behaviour changed, the record kept as facts land.
 Routes: local, cloud
+
+Address: this step stands at `job-cycle.implement` — resolve it with `gameright look route --job job-cycle.implement` and read the manual it names.
 
 1. Implement the named outcome the approach states. With understand off there is no approach: the task and the packet are the whole brief, and the record says so.
 2. Stay inside the approach's declared scope. A file outside it is touched only with the reason recorded in the same turn — scope discovered, never scope drifted.

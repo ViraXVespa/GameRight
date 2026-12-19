@@ -133,9 +133,9 @@ class BundledSkillsTests(unittest.TestCase):
         names = [skill.name for skill in load_skills()]
         self.assertIn("oversized-files", names)
 
-    def test_oversized_files_is_v2_and_claims_all_three_routes(self):
+    def test_oversized_files_is_v3_and_claims_all_three_routes(self):
         skill = next(s for s in load_skills() if s.name == "oversized-files")
-        self.assertEqual(skill.version, 2)
+        self.assertEqual(skill.version, 3)
         self.assertEqual(skill.routes, ROUTES)
 
     def test_flow_prove_is_the_reduced_contract(self):
@@ -145,7 +145,7 @@ class BundledSkillsTests(unittest.TestCase):
         # that runs the step and the one judgement in its
         # loop, and carries no procedure of its own.
         skill = next(s for s in load_skills() if s.name == "flow-prove")
-        self.assertEqual(skill.version, 2)
+        self.assertEqual(skill.version, 3)
         self.assertIn("gameright flow prove", skill.text)
         self.assertIn("corrective edit", skill.text)
 
@@ -157,7 +157,7 @@ class BundledSkillsTests(unittest.TestCase):
         # sizes cannot give (a deliberate raise's
         # authorization), and carries no procedure of its own.
         skill = next(s for s in load_skills() if s.name == "re-save-baseline")
-        self.assertEqual(skill.version, 2)
+        self.assertEqual(skill.version, 3)
         self.assertIn("gameright prove baselines", skill.text)
         self.assertIn("--allow-raise", skill.text)
 
@@ -177,7 +177,7 @@ class BundledSkillsTests(unittest.TestCase):
         skill = next(
             s for s in load_skills() if s.name == "run-landing-check"
         )
-        self.assertEqual(skill.version, 3)
+        self.assertEqual(skill.version, 4)
         self.assertIn("gameright status landing-check", skill.text)
         self.assertIn("requester", skill.text)
         self.assertIn("the gate runs twice", skill.text)
@@ -191,7 +191,7 @@ class BundledSkillsTests(unittest.TestCase):
         # an edit, or a returned patch), from a seat that
         # is never the builder's.
         skill = next(s for s in load_skills() if s.name == "review-the-diff")
-        self.assertEqual(skill.version, 1)
+        self.assertEqual(skill.version, 2)
         self.assertIn("done line", skill.text)
         self.assertIn("APPROVE", skill.text)
         self.assertIn("never the builder", skill.text)
@@ -204,7 +204,7 @@ class BundledSkillsTests(unittest.TestCase):
         # the live source before they file, absences proved
         # rather than inferred, one filing per finding.
         skill = next(s for s in load_skills() if s.name == "run-a-census")
-        self.assertEqual(skill.version, 1)
+        self.assertEqual(skill.version, 2)
         self.assertIn("live source", skill.text)
         self.assertIn("never a bucket-sort", skill.text)
         self.assertIn("one item per verified finding", skill.text)
@@ -219,7 +219,7 @@ class BundledSkillsTests(unittest.TestCase):
         skill = next(
             s for s in load_skills() if s.name == "design-measurement-batch"
         )
-        self.assertEqual(skill.version, 1)
+        self.assertEqual(skill.version, 2)
         self.assertIn("ground truth", skill.text)
         self.assertIn("grade from disk", skill.text)
         self.assertIn("not a control", skill.text)
@@ -259,7 +259,7 @@ class HandlerTests(unittest.TestCase):
         ctx, out = _ctx("oversized-files")
         status, fields = skills_mod.skills(ctx)
         self.assertEqual(status, "PASS")
-        self.assertEqual(fields["version"], 2)
+        self.assertEqual(fields["version"], 3)
         skill = next(s for s in load_skills() if s.name == "oversized-files")
         self.assertEqual("\n".join(out.buffered), "\n".join(skill.text.splitlines()))
 
