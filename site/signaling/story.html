@@ -115,12 +115,27 @@ details.acct.vw { color: var(--vw); border-left-color: var(--vw); }
   color: var(--muted); font: inherit; font-size: .72em;
   line-height: 1; vertical-align: super; cursor: pointer; }
 .note-btn:hover, .note-btn:focus-visible { color: var(--ink); }
+/* Navigating references (GR #1571, the Author's direction of
+   2026-12-20): a named reference to the plan of record is a tap
+   target that opens the named text itself in the same overlay
+   as the edit notes — no reference points at invisible content. */
+.ref-btn { display: inline; padding: 0; background: none;
+  border: 0; border-bottom: 1px dotted var(--muted);
+  color: var(--ink); font: inherit; cursor: pointer; }
+.ref-btn:hover, .ref-btn:focus-visible {
+  border-bottom-color: var(--ink); }
+.ref-src { display: none; }
 #note-panel { position: fixed; z-index: 40;
   width: min(19rem, calc(100vw - 24px));
+  max-height: 72vh; overflow-y: auto;
   background: var(--panel); color: var(--ink);
   border: 1px solid var(--line); border-radius: 10px;
   padding: .8rem .95rem; font-size: .95rem; line-height: 1.55;
   box-shadow: 0 10px 32px rgba(0,0,0,.55); }
+#note-panel p { margin: 0 0 .6rem; }
+#note-panel p:last-child { margin-bottom: 0; }
+#note-panel .ref-excerpt-note { color: var(--muted);
+  font-size: .88rem; }
 #note-panel.open { animation: gr-note-in .18s ease-out; }
 #note-panel .note-kicker { display: block; font-size: .72rem;
   font-weight: 650; letter-spacing: .12em;
@@ -260,8 +275,8 @@ around what the proof showed, then roll it out in phases.</p>
 <summary>The deeper version &mdash; the plan, in its own record</summary>
 <p>The plan of record, written through December 16, carries the
 naming at 02:01 CST, the Author&rsquo;s goal at 01:57, the acceptance standard
-in its Addendum 8 (06:13), the Author&rsquo;s laugh at the first graph in
-Addendum 11 (06:33), the machinery deletion at ~12:04, and the
+in its <button class="ref-btn" type="button" data-ref="add8" aria-label="Read Addendum 8 from the plan of record">Addendum 8</button> (06:13), the Author&rsquo;s laugh at the first graph in
+<button class="ref-btn" type="button" data-ref="add11" aria-label="Read Addendum 11 from the plan of record">Addendum 11</button> (06:33), the machinery deletion at ~12:04, and the
 scrap at 12:21. Its settled design: GitHub issues
 remain the truth; signals derive from records, never from a
 maintained copy; the journal is append-only and holds movement
@@ -279,9 +294,10 @@ across its beats.</p>
 the overview page should feel: a scene on the Author&rsquo;s phone that fills
 with the house&rsquo;s presence &mdash; who is working, on what,
 at a glance &mdash; with the detail one tap deeper. The plan
-declared it the governing design, in so many words: <em class="va">Where
-&sect;6&rsquo;s earlier sketch and this writeup differ, the
-writeup governs.</em></p>
+declared it the governing design. <button class="ref-btn" type="button" data-ref="add13" aria-label="Read Addendum 13 from the plan of record">Addendum 13</button>
+to the plan stated the declaration in the record&rsquo;s own
+words. Where &sect;6&rsquo;s earlier sketch and this writeup
+differ, the writeup governs.<button class="note-btn" type="button" data-note="4" aria-label="Edit note 4: the attribution, corrected">[⁴]</button></p>
 
 <p>The declaration was recorded. It was never carried out. The
 house&rsquo;s own sketch &mdash; a report&rsquo;s shape, lists
@@ -319,14 +335,14 @@ against. The page worked. It was the wrong page.</p>
 
 <details class="depth">
 <summary>The deeper version &mdash; the governing-spec failure, in the record</summary>
-<p>Addendum 13 to the plan (2026-12-16, 08:23 CST) declared the
+<p><button class="ref-btn" type="button" data-ref="add13" aria-label="Read Addendum 13 from the plan of record">Addendum 13</button> to the plan (2026-12-16, 08:23 CST) declared the
 Author&rsquo;s phone-UI writeup the governing source for the overview&rsquo;s
 design. The declaration stood in place of the act: the
 plan&rsquo;s operative sketch was never rewritten from the
 writeup, every build brief cited the sketch, and the interim
 card page absorbed the Author&rsquo;s later corrections as furniture on the
 wrong skeleton. The Author&rsquo;s December 18 direction sent the plan back:
-&sect;6 re-derived from the writeup&rsquo;s form (Addendum 17),
+<button class="ref-btn" type="button" data-ref="s6" aria-label="Read section 6 of the plan of record">&sect;6</button> re-derived from the writeup&rsquo;s form (<button class="ref-btn" type="button" data-ref="add17" aria-label="Read Addendum 17 from the plan of record">Addendum 17</button>),
 the sketch retired, and the re-founded page built on the
 re-derived section (GR #1207) &mdash; the working state first,
 the scene filling the phone&rsquo;s screen, current state only.
@@ -880,6 +896,34 @@ story.</em></p>
 
 </main>
 
+<div class="ref-src" id="ref-add8" hidden>
+<span class="note-kicker">From the plan of record &middot; Addendum 8 &middot; 2026-12-16 06:13 CST</span>
+<p>Addendum 8: 2026-12-16 06:13 CST, on Vira&rsquo;s correction &mdash; the test beat&rsquo;s phone measurement assigned her benchmarking work, which is homework by another name. Her standard, verbatim: &ldquo;Make it function on your slow ass PC and you should be able to work out any problems I would encounter on my phone.&rdquo; &sect;6.4, &sect;9 (suite item 10 and the shadow-run exit criteria), and &sect;13 now make this VM the acceptance environment: the overview must load and render within budget in the VM&rsquo;s browser at a phone viewport &mdash; this box is slower than her phone, so passing here is the conservative bar &mdash; and every phone problem she could encounter is reproduced and checked here. Nothing in this plan is measured on her phone.</p>
+</div>
+
+<div class="ref-src" id="ref-add11" hidden>
+<span class="note-kicker">From the plan of record &middot; Addendum 11 &middot; 2026-12-16 06:31 CST</span>
+<p>Addendum 11: 2026-12-16 06:31 CST, on Vira&rsquo;s laugh at the first graph mockup &mdash; it reproduced the church graph&rsquo;s clutter. &sect;6&rsquo;s design standard gains the scope rule: the overview graph renders the moving neighborhood only (channel, active workers, open stalls, her decisions), everything else one tap deeper; density at phone width is a failed acceptance.</p>
+</div>
+
+<div class="ref-src" id="ref-add13" hidden>
+<span class="note-kicker">From the plan of record &middot; Addendum 13 &middot; 2026-12-16 08:23 CST &middot; excerpt</span>
+<p>It is the source for &sect;6&rsquo;s surface. Where &sect;6&rsquo;s earlier sketch and this writeup differ, the writeup governs.</p>
+<p class="ref-excerpt-note">Excerpt &mdash; the addendum opens by recording the writeup&rsquo;s arrival, and carries the writeup&rsquo;s contents in full after this passage; the plan of record holds the whole.</p>
+</div>
+
+<div class="ref-src" id="ref-add17" hidden>
+<span class="note-kicker">From the plan of record &middot; Addendum 17 &middot; 2026-12-18 &middot; excerpt</span>
+<p>Her direction, verbatim: &ldquo;Can you get that all sent over to GameRight so it actually builds what was designed (incorporating the later design choices [of mine] into the final plan) instead of whatever this is?&rdquo; The diagnosis it answers: Addendum 13 declared her writeup governs &sect;6 on 2026-12-16, and the declaration stood in place of the act &mdash; &sect;6.1&rsquo;s operative layout was never rewritten from the writeup, every build brief cited &sect;6.1, and the interim card page (Addendum 15: &ldquo;the interim surface, not the target&rdquo;) shipped as the target, absorbing her later corrections as furniture patches on the wrong skeleton. She found it by reading the morning&rsquo;s captures against her own spec.</p>
+<p class="ref-excerpt-note">Excerpt &mdash; the addendum continues with the re-derivation&rsquo;s particulars; the plan of record holds the whole.</p>
+</div>
+
+<div class="ref-src" id="ref-s6" hidden>
+<span class="note-kicker">From the plan of record &middot; &sect;6, Overview specification &middot; excerpt</span>
+<p><strong>Authority and lineage.</strong> Addendum 13 (2026-12-16 08:23 CST) declared the Author&rsquo;s phone-UI writeup the governing source for this section: &ldquo;Where &sect;6&rsquo;s earlier sketch and this writeup differ, the writeup governs.&rdquo; The declaration was recorded and never executed &mdash; &sect;6.1&rsquo;s sketch stood, every build cited it, and the page that shipped is the interim card page Addendum 15 named as not the target. This section is the execution, on her direction of 2026-12-18 (&ldquo;Can you get that all sent over to GameRight so it actually builds what was designed (incorporating the later design choices [of mine] into the final plan) instead of whatever this is?&rdquo;): &sect;6 re-derived from the writeup&rsquo;s form &mdash; in form, not in flourishes &mdash; with her later design choices incorporated as standing parts of the derivation, each traceable to its ruling. Her sentence is the acceptance test: <strong>the final plan builds what was designed, with the later choices incorporated.</strong></p>
+<p class="ref-excerpt-note">Excerpt &mdash; &sect;6&rsquo;s opening passage; the plan of record holds the whole section.</p>
+</div>
+
 <div id="note-panel" role="dialog" aria-live="polite" hidden></div>
 <script>
 (function () {
@@ -889,7 +933,9 @@ story.</em></p>
     "2": { kicker: "Edit note 2 \u00b7 the naming",
       text: "Through the story\u2019s narration, the Author\u2019s pronouns are replaced with \u201cthe Author\u201d, and \u201cmain\u201d is named \u201cMain Chat\u201d \u2014 on the Author\u2019s direction, 2026-12-20. Quotations and the desks\u2019 accounts keep their own words." },
     "3": { kicker: "Edit note 3 \u00b7 the colour",
-      text: "The Author\u2019s text was cyan in the design as first landed. The Author chose magenta \u2014 #FF00FF \u2014 on 2026-12-20." }
+      text: "The Author\u2019s text was cyan in the design as first landed. The Author chose magenta \u2014 #FF00FF \u2014 on 2026-12-20." },
+    "4": { kicker: "Edit note 4 \u00b7 the attribution, corrected",
+      text: "This sentence first stood in the Author\u2019s colour, as if the words were the Author\u2019s. They are the plan\u2019s own formulation of the declaration \u2014 the Author caught it on 2026-12-20, and the sentence is re-set as the record\u2019s, in the narration\u2019s voice." }
   };
   var panel = document.getElementById("note-panel");
   var openFor = null;
@@ -898,16 +944,7 @@ story.</em></p>
     panel.hidden = true;
     openFor = null;
   }
-  function open(btn) {
-    var n = NOTES[btn.getAttribute("data-note")];
-    if (!n) { return; }
-    if (openFor === btn) { close(); return; }
-    panel.innerHTML = "";
-    var k = document.createElement("span");
-    k.className = "note-kicker";
-    k.textContent = n.kicker;
-    panel.appendChild(k);
-    panel.appendChild(document.createTextNode(n.text));
+  function place(btn) {
     panel.hidden = false;
     var r = btn.getBoundingClientRect();
     var w = Math.min(304, window.innerWidth - 24);
@@ -922,7 +959,30 @@ story.</em></p>
     }
     openFor = btn;
   }
-  document.querySelectorAll(".note-btn").forEach(function (btn) {
+  function open(btn) {
+    if (openFor === btn) { close(); return; }
+    var noteKey = btn.getAttribute("data-note");
+    if (noteKey) {
+      var n = NOTES[noteKey];
+      if (!n) { return; }
+      panel.innerHTML = "";
+      var k = document.createElement("span");
+      k.className = "note-kicker";
+      k.textContent = n.kicker;
+      panel.appendChild(k);
+      panel.appendChild(document.createTextNode(n.text));
+      place(btn);
+      return;
+    }
+    var src = document.getElementById("ref-" + btn.getAttribute("data-ref"));
+    if (!src) { return; }
+    panel.innerHTML = "";
+    Array.prototype.forEach.call(src.childNodes, function (node) {
+      panel.appendChild(node.cloneNode(true));
+    });
+    place(btn);
+  }
+  document.querySelectorAll(".note-btn, .ref-btn").forEach(function (btn) {
     btn.addEventListener("click", function (ev) {
       ev.stopPropagation();
       open(btn);

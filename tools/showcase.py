@@ -8726,12 +8726,27 @@ details.acct.vw { color: var(--vw); border-left-color: var(--vw); }
   color: var(--muted); font: inherit; font-size: .72em;
   line-height: 1; vertical-align: super; cursor: pointer; }
 .note-btn:hover, .note-btn:focus-visible { color: var(--ink); }
+/* Navigating references (GR #1571, the Author's direction of
+   2026-12-20): a named reference to the plan of record is a tap
+   target that opens the named text itself in the same overlay
+   as the edit notes — no reference points at invisible content. */
+.ref-btn { display: inline; padding: 0; background: none;
+  border: 0; border-bottom: 1px dotted var(--muted);
+  color: var(--ink); font: inherit; cursor: pointer; }
+.ref-btn:hover, .ref-btn:focus-visible {
+  border-bottom-color: var(--ink); }
+.ref-src { display: none; }
 #note-panel { position: fixed; z-index: 40;
   width: min(19rem, calc(100vw - 24px));
+  max-height: 72vh; overflow-y: auto;
   background: var(--panel); color: var(--ink);
   border: 1px solid var(--line); border-radius: 10px;
   padding: .8rem .95rem; font-size: .95rem; line-height: 1.55;
   box-shadow: 0 10px 32px rgba(0,0,0,.55); }
+#note-panel p { margin: 0 0 .6rem; }
+#note-panel p:last-child { margin-bottom: 0; }
+#note-panel .ref-excerpt-note { color: var(--muted);
+  font-size: .88rem; }
 #note-panel.open { animation: gr-note-in .18s ease-out; }
 #note-panel .note-kicker { display: block; font-size: .72rem;
   font-weight: 650; letter-spacing: .12em;
