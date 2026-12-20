@@ -9557,7 +9557,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1382524,
+    "bytes": 1395515,
     "raises": [
       {
         "from": null,
