@@ -3793,7 +3793,12 @@ class SignalingFitTests(unittest.TestCase):
               }
               return out;
             }""")
-            self.assertEqual(len(rows), 19,
+            # The count is the census's own (GR #1531, the
+            # form GR #1523 asks): the page's TRIGGERS
+            # length, read here, so the numeral moves when
+            # the census does.
+            census = page.evaluate("() => TRIGGERS.length")
+            self.assertEqual(len(rows), census,
                              "every census trigger stands as a row")
             queue = rows["Queue poller"]
             self.assertEqual(queue["state"], "standing")
@@ -3890,14 +3895,13 @@ class SignalingFitTests(unittest.TestCase):
               }
               return out;
             }""")
-            # The count is the census's own (GR #1531):
-            # TRIGGERS in tools/showcase.py stands at 18
-            # rows, re-counted at GR #1566's landing (the
-            # author-facepalm row retired with its kind) —
-            # the numeral is re-derived from the census
-            # when the census changes, never re-litigated
-            # as behaviour.
-            self.assertEqual(len(points), 18,
+            # The count is the census's own (GR #1531, the
+            # form GR #1523 asks): the page's TRIGGERS
+            # length, read here, so the numeral moves when
+            # the census does. A restated constant is how
+            # 18 survived GR #1566 after the census grew.
+            census = page.evaluate("() => TRIGGERS.length")
+            self.assertEqual(len(points), census,
                              "every census trigger stands as a "
                              "point in the graph")
             heads = page.evaluate("""() => {
@@ -4222,7 +4226,12 @@ class SignalingFitTests(unittest.TestCase):
               }
               return out;
             }""")
-            self.assertEqual(len(arias), 19,
+            # The count is the census's own (GR #1531, the
+            # form GR #1523 asks): the page's TRIGGERS
+            # length, read here, so the numeral moves when
+            # the census does.
+            census = page.evaluate("() => TRIGGERS.length")
+            self.assertEqual(len(arias), census,
                              "every census trigger stands as a "
                              "point in the graph")
             self.assertIn("journal only",
@@ -4298,7 +4307,7 @@ class SignalingFitTests(unittest.TestCase):
               }
               return out;
             }""")
-            self.assertEqual(len(routes), 19,
+            self.assertEqual(len(routes), census,
                              "every census trigger stands as a row")
             self.assertEqual(
                 routes["GitHub webhook — GameRight"],
