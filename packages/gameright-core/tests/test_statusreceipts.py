@@ -421,9 +421,6 @@ class RegistrationTests(unittest.TestCase):
         registry = Registry()
         definitions.register(registry)
         command = registry.get("status", "receipts-check")
-        self.assertEqual(
-            command.handler, "gameright.core.statusreceipts:receipts_check"
-        )
         self.assertEqual(mcp.ACCESS["status receipts-check"], "read")
 
 

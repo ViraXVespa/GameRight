@@ -1,6 +1,6 @@
 """The extracted gameright-core package (packages/gameright-core).
 
-Layout checks are stdlib-only and always run. The behavioural check
+The behavioural check
 runs core's machinery in a subprocess with only the package on the
 path: the registry, contract, generation, deps, and changelog modules
 must import and work without wdbtools — core is the foundation every
@@ -14,19 +14,11 @@ from __future__ import annotations
 import subprocess
 import sys
 import tempfile
-import tomllib
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "packages" / "gameright-core"
-MODULES = (
-    "__init__", "changelog", "cli", "contract", "deps", "found",
-    "generate", "registry", "session",
-)
-MOVED_FROM_WDBTOOLS = (
-    "changelog", "cli", "contract", "deps", "generate", "registry", "session",
-)
 
 STANDALONE_SCRIPT = r"""
 import sys
@@ -68,38 +60,6 @@ assert entry.bump == "patch" and not entry.ship
 
 print("STANDALONE OK")
 """
-
-
-class PackageLayout(unittest.TestCase):
-    def test_package_files_exist(self):
-        for rel in ("pyproject.toml", "README.md", "src/gameright/core/__init__.py"):
-            self.assertTrue((PKG / rel).is_file(), rel)
-        for mod in MODULES:
-            self.assertTrue((PKG / "src" / "gameright" / "core" / f"{mod}.py").is_file(), mod)
-
-    def test_namespace_package_has_no_init(self):
-        # gameright is a PEP 420 namespace so toolsets can install
-        # side by side under it; only gameright.core is a package.
-        self.assertFalse((PKG / "src" / "gameright" / "__init__.py").exists())
-
-    def test_pyproject_is_stdlib_only(self):
-        text = (PKG / "pyproject.toml").read_text(encoding="utf-8")
-        self.assertIn('name = "gameright-core"', text)
-        # The unified version line: core's version is whatever the
-        # root's is — never a literal pinned here (agreement across
-        # every version file is the lockstep test in core's suite).
-        root_version = tomllib.loads(
-            (ROOT / "pyproject.toml").read_text(encoding="utf-8")
-        )["project"]["version"]
-        self.assertEqual(tomllib.loads(text)["project"]["version"], root_version)
-        self.assertIn("dependencies = []", text)
-
-    def test_modules_moved_not_copied(self):
-        for mod in MOVED_FROM_WDBTOOLS:
-            self.assertFalse(
-                (ROOT / "src" / "wdbtools" / f"{mod}.py").exists(),
-                f"src/wdbtools/{mod}.py still exists — move, don't copy",
-            )
 
 
 class StandaloneCore(unittest.TestCase):

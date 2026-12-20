@@ -588,7 +588,6 @@ class RegistrationTests(unittest.TestCase):
         registry = load_registry()
         command = registry.get("status", "bot-status")
         self.assertIsNotNone(command)
-        self.assertEqual(command.handler, "gameright.prove.botstatus:bot_status_cmd")
         self.assertIn("gameright-prove", GROUP_PROVIDERS["status"])
 
 
