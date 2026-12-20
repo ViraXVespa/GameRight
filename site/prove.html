@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.9 · registry: 203 commands · sha256: fcb351516f995cc70ea29d7de87e3829104c2ac608989854c49ec44277dee522 -->
+<!-- producer: gameright 0.3.9 · registry: 203 commands · sha256: 07a252b8c834d040b77f6b4169c47f2f3b48cd1b2257f49c7dfbe633561bc5bc -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -281,7 +281,7 @@ RESULT INFO checked=0 roots=scripts,tools/data</pre>
 </article>
 <article class="card" id="cmd-prove-re-gate" data-command="prove re-gate">
 <h3><code>gameright prove re-gate</code></h3>
-<p>The delta-scoped re-gate (issue #1480): prove the union delta since the ref the seat last gated at — --since, or the tree&#x27;s re-gate marker (a git-directory state file a green re-gate writes) — as one umbrella run over &lt;since&gt;...HEAD, which after a merge of current main is exactly the seat&#x27;s own advance plus main&#x27;s whole advance over the span. The verdict is the umbrella&#x27;s own selection over that range, unweakened; the run reports the delta&#x27;s size and main&#x27;s side of it, and the marker advances to HEAD only on green. No --since and no marker refuses in plain words.</p>
+<p>The delta-scoped re-gate (issue #1480): prove the delta since the ref the seat last gated at — --since, or the tree&#x27;s re-gate marker (a git-directory state file a green re-gate writes, carrying the last-gated head and the main point it was gated against). The delta separates into the branch&#x27;s own advance, main&#x27;s advance and their intersection (issue #1544): a main-side-only delta that touches nothing the branch changed and no shared surface (the changelog fragments, the growth ledgers) carries the marker&#x27;s verdict with no run at all, the marker advancing to the new head and main point; any other delta is judged by the umbrella over the branch-side span &lt;main&gt;...HEAD — the span the PR-range check reads — with its selection scoped to the branch&#x27;s own advance plus the intersection, so base-side material is never judged as the branch&#x27;s change. A span that cannot be separated falls back to the union range &lt;since&gt;...HEAD, named as the fallback. The verdict is the umbrella&#x27;s own selection, unweakened; the run reports the separation&#x27;s counts, and the marker advances to HEAD only on green. No --since and no marker refuses in plain words.</p>
 <p class="label">What it produces</p>
 <p>The delta-scoped re-gate&#x27;s verdict (issue #1480): the prove umbrella over exactly the union range since the last green proof — the seat&#x27;s own commits plus what main merged meanwhile, both counts on the verdict&#x27;s face — the umbrella&#x27;s selection, always-run set and safe defaults untouched, so the verdict is unweakened and only the range is scoped. The point comes from --since or from the marker the previous green re-gate left beside the tree&#x27;s git dir; neither standing is a refusal naming the remedy, never a silent full re-prove, and the marker advances to HEAD only on green, so a red span is re-covered by the next re-gate.</p>
 <p class="label">Who it is for</p>

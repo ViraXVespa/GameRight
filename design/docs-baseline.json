@@ -683,7 +683,7 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 64476,
+    "bytes": 65949,
     "raises": [
       {
         "from": 22672,
@@ -858,6 +858,12 @@
         "to": 64476,
         "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
         "issue": "#1480"
+      },
+      {
+        "from": 64476,
+        "to": 65949,
+        "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
+        "issue": "#1544"
       }
     ]
   },
@@ -1328,6 +1334,12 @@
         "issue": "#1309"
       },
       {
+        "from": 70105,
+        "to": 70372,
+        "reason": "GR #1479: the settled-red derivation's sentence in the signal doc",
+        "issue": "#1479"
+      },
+      {
         "from": 69349,
         "to": 70166,
         "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
@@ -1338,12 +1350,6 @@
         "to": 70922,
         "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
         "issue": "#1464"
-      },
-      {
-        "from": 70105,
-        "to": 70372,
-        "reason": "GR #1479: the settled-red derivation's sentence in the signal doc",
-        "issue": "#1479"
       },
       {
         "from": 70922,
@@ -1967,7 +1973,7 @@
   },
   {
     "component": "guides",
-    "bytes": 807601,
+    "bytes": 809074,
     "raises": [
       {
         "from": null,
@@ -2558,28 +2564,10 @@
         "issue": "#1309"
       },
       {
-        "from": 802382,
-        "to": 803199,
-        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
-        "issue": "#1464"
-      },
-      {
-        "from": 803199,
-        "to": 803955,
-        "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
-        "issue": "#1464"
-      },
-      {
         "from": 803138,
         "to": 803405,
         "reason": "GR #1479: the settled-red derivation's sentence in the signal doc",
         "issue": "#1479"
-      },
-      {
-        "from": 803955,
-        "to": 804222,
-        "reason": "Merge composition: the signal design record carries GR #1479's check-run chain passage (landed on main in PR #1527) alongside GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
-        "issue": "#1464"
       },
       {
         "from": 801670,
@@ -2612,10 +2600,34 @@
         "issue": "#1441"
       },
       {
+        "from": 802382,
+        "to": 803199,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
+      },
+      {
+        "from": 803199,
+        "to": 803955,
+        "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
+        "issue": "#1464"
+      },
+      {
+        "from": 803955,
+        "to": 804222,
+        "reason": "Merge composition: the signal design record carries GR #1479's check-run chain passage (landed on main in PR #1527) alongside GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
+        "issue": "#1464"
+      },
+      {
         "from": 806004,
         "to": 806821,
         "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws and budget judgment, skills' struck-form parse judgment, the widened serve plumbing, the assembly's valued-configuration refusal and pairing guard, docs/skills.md's valued-form account, and the mode specimens in the skills test modules",
         "issue": "#1441"
+      },
+      {
+        "from": 806821,
+        "to": 808294,
+        "reason": "the merged tree's guides total carries this change's declared docs growth (docs/prove.md's re-gate separation record) over the pulled main's banked total (issue #1544)",
+        "issue": "#1544"
       },
       {
         "from": 806821,
@@ -2624,8 +2636,14 @@
         "issue": "#1461"
       },
       {
-        "from": 806969,
-        "to": 807601,
+        "from": 808294,
+        "to": 808442,
+        "reason": "the merged tree's guides total carries the pulled main's landed growth (GR #1461's chain-head docs) over this change's banked total (issue #1544)",
+        "issue": "#1544"
+      },
+      {
+        "from": 808442,
+        "to": 809074,
         "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
         "issue": "#1514"
       }
