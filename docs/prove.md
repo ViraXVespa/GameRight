@@ -10,7 +10,7 @@ godot-qa bridges) ships in the Godot toolset and is covered in
 [godot.md](godot.md); `gameright prove deps` is core's and is
 covered in [core.md](core.md) and [setup.md](setup.md).
 
-## The prove static checks: `gameright prove <contracts|catalogs|load-graph|docs-size|file-cap|selftests|affected-tests|prove>`
+## The prove static checks: `gameright prove <contracts|catalogs|load-graph|docs-size|file-cap|facade-graph|selftests|affected-tests|prove>`
 
 The first batch of the prove group: the demo's `check.py` static checks
 rebuilt as one verification surface. Each takes `--root <tree>` the
@@ -207,6 +207,48 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
   toolset's `script-cap`, which stays Godot-shaped by design:
   file-cap has no stray-file rule — its universe is the tree's
   `code_roots`, full stop.
+- `facade-graph` — the dependency graph of a tree's Python,
+  judged in the units the tree's facade discipline actually
+  ships (issue #1406). A per-module reachability read misjudges
+  a split surface both ways: a piece imported only by its
+  facade looks like a leaf, and — the failure that commissioned
+  this check, from an early size sweep — connectivity alone
+  certifies a wired-but-bloated whole as clean, because in a
+  facade/registry tree everything is connected by construction.
+  So the graph forms *units* first: a module whose every
+  non-test importer is one front door (or another member of
+  that door's unit, transitively) is a piece of that door, and
+  the unit — facade plus pieces — is what gets a verdict. A
+  module imported by two unrelated modules is a shared library
+  and stands as its own unit; a package's `__init__` fronts its
+  submodules by the same rule. Edges are imports plus *string
+  edges*: a string literal naming a tree module, or a
+  `module:attr` handler string, wires its target the way the
+  registry wires command modules — a module can be fully live
+  with no import edge pointing at it. Roots are the declared
+  entry points (every `pyproject.toml`'s scripts and entry
+  points), `__main__` modules and modules carrying a `__main__`
+  guard, and the tree's test modules as test roots. Verdicts
+  are per unit: `live` (a non-test root reaches it by imports),
+  `string-reached` (only string edges reach it — reported,
+  never dead), `test-only`, and `dead`; the check FAILs only on
+  a dead unit, and `--all` prints every unit, not just facade
+  units and findings. Beside the verdicts, each facade unit
+  gets the shape reads a honing pass acts on — reported, not
+  failed: `layered` (a piece that itself fronts further pieces
+  inside the unit, the chain named), `hollow` (a piece defining
+  no top-level names — a pure re-export layer), `duplicated`
+  (normalized code blocks repeated inside the unit, scored at
+  the repeated-block floor the Godot dupes judge uses), and
+  `parallel` (function families sharing a name suffix across
+  differing prefixes — one protocol implemented several times
+  side by side — with the lines beyond the largest
+  implementation stated beside the verbatim figure, the two
+  never merged). The universe is the tree's declared
+  `code_roots`, the same one file-cap judges; a tree with no
+  Python under them is INFO. The check is a sweep instrument,
+  invoked directly like the Godot dupes/unused judges; it is
+  not part of the diff-driven umbrella's selection.
 - `selftests` — run a target repo's own selftests: its `tests/`
   unittest suite plus any standalone `--selftest` scripts. A script
   declares itself with a `# gameright: selftest` comment line, which
