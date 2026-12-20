@@ -214,6 +214,11 @@ class HealthRouteTests(unittest.TestCase):
         self.assertEqual(body["chain_verified_through"], 3)
         self.assertGreater(body["chain_verified_at"], 0)
         self.assertIsNone(body["chain_first_bad_seq"])
+        # The store's own standing rides along (GR #1535): a
+        # store that supervises its connection states it here;
+        # the local stores stand ok.
+        self.assertEqual(body["store"], "ok")
+        self.assertEqual(body["store_detail"], "")
 
     def test_health_route_first_answer_is_bounded_at_scale(self):
         bulk_fill(self.journal, HEALTH_ADVANCE_BUDGET + 500)
@@ -276,6 +281,46 @@ class HealthScaleTests(unittest.TestCase):
             f"{total} events — the walk is back on the path")
         journal.close()
         tmpdir.cleanup()
+
+
+class StoreWatchTests(unittest.TestCase):
+    """The serve's own watch over its store (GR #1535): while
+    the store's recovery stands inside its bound the serve
+    serves on; a store that declares its connection lost ends
+    the serve, so the deployment's restart-on-failure
+    supervision fires — a live process serving nothing is the
+    hang the issue files."""
+
+    def test_the_watch_stops_the_server_when_the_store_gives_up(self):
+        from gameright.signal.publish import _store_watch
+
+        class FatalJournal:
+            def __init__(self):
+                self.fatal = False
+
+            def connection_fatal(self):
+                return self.fatal
+
+        class RecordingServer:
+            def __init__(self):
+                self.stopped = threading.Event()
+
+            def shutdown(self):
+                self.stopped.set()
+
+        journal = FatalJournal()
+        server = RecordingServer()
+        stop = threading.Event()
+        watch = threading.Thread(
+            target=_store_watch, args=(journal, server, stop), daemon=True)
+        watch.start()
+        try:
+            self.assertFalse(server.stopped.wait(0.3))
+            journal.fatal = True
+            self.assertTrue(server.stopped.wait(5))
+        finally:
+            stop.set()
+            watch.join(timeout=5)
 
 
 class PostgresHealthTests(unittest.TestCase):
