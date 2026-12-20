@@ -93,7 +93,15 @@ class HealthResult:
     verified it. The frontier's position and the moment it last
     advanced ride along, so the answer states its own staleness
     in numbers instead of implying a whole-journal walk it did
-    not do."""
+    not do.
+
+    A store that supervises its own connection (the Postgres
+    backend, GR #1535) also states that connection's standing:
+    ``store_state`` — ``ok``, ``recovering`` or ``lost`` — and
+    ``store_detail``, the state's own account (the recovery
+    bound, the outage's elapsed span). The local stores hold
+    no connection that can be lost in this sense; their state
+    stands ``ok``."""
 
     events: int
     chain_ok: bool
@@ -101,6 +109,8 @@ class HealthResult:
     chain_verified_at: float
     chain_first_bad_seq: int | None = None
     chain_detail: str = ""
+    store_state: str = "ok"
+    store_detail: str = ""
 
 
 #: The most rows one health answer verifies on its own call
