@@ -4465,7 +4465,9 @@ class SignalingFitTests(unittest.TestCase):
             ])
             # The patch gather applies what moved: the new
             # worker stands, the finished one dissolves, and
-            # every ask after the first is a patch ask.
+            # every ask after the bounded initial and the
+            # whole record behind the paint is a patch ask
+            # (the standing sequence, GR #1354).
             page.wait_for_selector(
                 '#tree [data-node="worker:GameRight|w-late"]',
                 timeout=20000)
@@ -4473,7 +4475,9 @@ class SignalingFitTests(unittest.TestCase):
                 "!document.querySelector("
                 "'#tree [data-node=\"worker:GameRight|w-first\"]')",
                 timeout=20000)
-            for q in holder["queries"][1:]:
+            self.assertEqual(holder["queries"][0], "initial=1")
+            self.assertEqual(holder["queries"][1], "")
+            for q in holder["queries"][2:]:
                 self.assertTrue(q.startswith("from_seq="),
                                 f"a non-patch state ask stood: {q!r}")
             self.assertEqual(holder["feed_queries"], [])
