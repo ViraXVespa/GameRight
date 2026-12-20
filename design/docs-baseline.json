@@ -1376,6 +1376,12 @@
         "issue": "#1461"
       },
       {
+        "from": 71337,
+        "to": 71969,
+        "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
+        "issue": "#1514"
+      },
+      {
         "from": 63919,
         "to": 64939,
         "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
@@ -1404,12 +1410,6 @@
         "to": 72357,
         "reason": "docs/signal.md gains the censorship passage (GR #1471)",
         "issue": "#1471"
-      },
-      {
-        "from": 71337,
-        "to": 71969,
-        "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
-        "issue": "#1514"
       },
       {
         "from": 72357,
@@ -2708,6 +2708,12 @@
         "issue": "#1406"
       },
       {
+        "from": 811022,
+        "to": 811654,
+        "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
+        "issue": "#1514"
+      },
+      {
         "from": 786937,
         "to": 787957,
         "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
@@ -2730,12 +2736,6 @@
         "to": 812042,
         "reason": "docs/signal.md gains the censorship passage (GR #1471)",
         "issue": "#1471"
-      },
-      {
-        "from": 811022,
-        "to": 811654,
-        "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
-        "issue": "#1514"
       },
       {
         "from": 812042,
