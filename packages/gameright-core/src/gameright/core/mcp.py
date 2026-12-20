@@ -148,6 +148,7 @@ ACCESS: dict[str, object] = {
     "prove docs-size": lambda a: bool(_value(a, "save_baseline")),
     "prove dupes": "read",
     "prove extract": "read",
+    "prove facade-graph": "read",  # judges facade units; writes nothing
     "prove file-cap": lambda a: bool(_value(a, "save_baseline")),
     "prove floor-check": "read",  # judges declared floors; writes nothing
     "prove format": "read",
