@@ -1,0 +1,83 @@
+# This tree's affected-test declaration (issue #1563): the
+# run plan's own configuration — the test roots the selection
+# ranges over, the full triggers, the always-run suite, the
+# no-tests classes, and the door keying for the paths the
+# import graph cannot key. Read by `gameright prove
+# affected-tests`; the derivation's defaults stand where this
+# file is silent, and this file governs where it speaks.
+#
+# The keying half is the door system's: suites key to the
+# doors design/routes.yaml joins to their systems (derived
+# there, never restated here), and the paths: entries below
+# key the change-set paths no test imports — each address
+# judged against the routes map at the read, a door or
+# door.job the map does not carry refused in plain words.
+
+version: 1
+
+# test_roots: the suites, as the board's aggregated run
+# derives them — the root suite plus one per package.
+test_roots:
+  - tests
+  - packages/gameright-core/tests
+  - packages/gameright-doc/tests
+  - packages/gameright-godot/tests
+  - packages/gameright-godot-shot/tests
+  - packages/gameright-img/tests
+  - packages/gameright-look/tests
+  - packages/gameright-media/tests
+  - packages/gameright-prove/tests
+  - packages/gameright-signal/tests
+
+# full_triggers: a change to any of these judges the whole
+# corpus — the workflows are the run plan itself, the root
+# build declaration carries the install chain, and the two
+# design files are the selection's own declaration and the
+# map it keys from.
+full_triggers:
+  - .github/workflows/
+  - pyproject.toml
+  - setup.cfg
+  - design/affected.yaml
+  - design/routes.yaml
+
+# always_suites: the root suite — the tree's guard layer
+# (the package guards, the command-coverage map, the
+# metapackage records). The routes map declares it
+# doorless because its verdict depends on the tree as a
+# whole; the PR selection therefore unions it whole, the
+# standing tax the precision figure names apart from the
+# change's own selection.
+always_suites: [tests]
+
+# no_tests: words and generated surfaces — changes that no
+# suite judges. The generated surfaces' freshness is the
+# generated job's own read; the benchmark subjects and the
+# sample project are fixtures other machinery judges (their
+# readers stand in the always-run root suite); the site is
+# assembled output.
+no_tests:
+  - docs/
+  - "*.md"
+  - changelog/
+  - .gitignore
+  - LICENSE
+  - generated/
+  - site/
+  - benchmarks/
+  - examples/
+
+# paths: the keying for what the import graph cannot reach.
+# The design baselines and rules are the prove door's
+# machinery — a growth declaration banks against prove's
+# checks, and the suites that judge them are prove's. The
+# tree's tools (the showcase generator and its kin) are the
+# core door's surface, on the record of the showcase work
+# (issue #736). Everything else keys by standing joins: a
+# package's files to its doors, a suite's files to its
+# suite's doors — and a path no join and no entry here keys
+# keeps the safe default, the whole suite.
+paths:
+  "design/*.json": [prove]
+  "design/*.yaml": [prove]
+  "tools/": [core]

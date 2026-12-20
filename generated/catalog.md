@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 204 commands · sha256: 11734e6a8e5d3bd1c8e337927cda8511633a1ef4a9065087e0d3e703c39bff5c
+Producer: gameright 0.3.9 · registry: 204 commands · sha256: 0ffccb57c570f22f81f2a7b381e1a0c7bac79c098ec5bb961860358389444ad5
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -148,7 +148,7 @@ Arguments: none.
 
 ### `gameright prove affected-tests`
 
-Affected-test selection for adopter CI (issue #844), the coupled form of a tree's tools/affected_tests.py placeholder: select the tests a change set touches, derived from the tree's own import graph and its design/affected.yaml declaration, each selected test named with its derivation. A full trigger or an unmapped change selects the whole suite; --pr unions the always-run set; --run runs the selection; --guard/--guards and --e2e-needed answer the gates; --emit-ci writes the generated CI workflow.
+Affected-test selection for adopter CI (issue #844), the coupled form of a tree's tools/affected_tests.py placeholder: select the tests a change set touches, derived from the tree's own import graph and its design/affected.yaml declaration, each selected test named with its derivation. Where the graph is silent the door keying answers (issue #1563): a file no test imports selects the suites of the doors it keys to in design/routes.yaml. A full trigger or an unmapped change selects the whole suite; --pr unions the always-run set and states the run plan at suite grain with its precision figure; --suites-out writes the plan's suites; --misses reads a main full run's failing suites against a range's selection and names the selection misses; --run runs the selection; --guard/--guards and --e2e-needed answer the gates; --emit-ci writes the generated CI workflow.
 
 Arguments:
 
@@ -162,6 +162,10 @@ Arguments:
 - `--guards` (flag) — Print the guards the change can stale, one per line.
 - `--e2e-needed` (flag) — Print true/false: does the change touch the declaration's e2e patterns?
 - `--emit-ci` (option, str) — Write the generated CI workflow to this repo-relative path and stop.
+- `--suites-out` (option, str) — With --pr: also write the run plan's suite directories, one per line, to this path (repo-relative or absolute) — the list a board run then executes, so the PR runs its selection and nothing else (issue #1563).
+- `--misses` (flag) — The main-side miss read (issue #1563): with --base naming the last full run's head, read the merged range's PR selection and name the suites in --failed-suites that stand outside it — selection defects against the keying.
+- `--failed-suites` (option, str) — Comma-separated suite directories a main full run failed; read by --misses.
+- `--misses-out` (option, str) — With --misses: also write the miss suite directories, one per line, to this path (repo-relative or absolute).
 
 ### `gameright prove baselines`
 
@@ -2343,6 +2347,9 @@ Arguments:
 - `--issue-ref` (option, str) — The work's reference in the desks' form, e.g. GameRight#951 (carried as the record's issue_ref).
 - `--desk` (option, str) — The desk the movement names (the envelope's sub_contact) — for a direction event (type principal.directed, issue #1082), the desk the Author directed.
 - `--worker` (option, str) — The worker the movement names — for a direction event, the worker the Author directed, where the direction was aimed at one.
+- `--chat` (option, str) — For a facepalm event (type principal.facepalm, issue #1377), the chat the Author's marker landed in (carried as the record's chat ref).
+- `--message` (option, str) — For a facepalm event, the message the marker stands on (carried as the record's message ref) — for a reaction, the message reacted to; for text, her message itself.
+- `--form` (option, str) — For a facepalm event, the marker's form: reaction or message.
 - `--source-key` (option, str) — The source record's identity (default: a CLI-stamped key).
 - `--ingress` (option, str) — Ingress name for a direct journal publish (default: cli).
 - `--url` (option, str) — Deployment endpoint base URL (with --token).

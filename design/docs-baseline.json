@@ -683,7 +683,7 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 68529,
+    "bytes": 71212,
     "raises": [
       {
         "from": 22672,
@@ -876,6 +876,12 @@
         "to": 68529,
         "reason": "the prove manual grows with the facade-graph passage (GR #1406)",
         "issue": "#1406"
+      },
+      {
+        "from": 68529,
+        "to": 71212,
+        "reason": "guides",
+        "issue": "#1563"
       }
     ]
   },
@@ -1103,7 +1109,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 72332,
+    "bytes": 76202,
     "raises": [
       {
         "from": null,
@@ -2003,7 +2009,7 @@
   },
   {
     "component": "guides",
-    "bytes": 812017,
+    "bytes": 818570,
     "raises": [
       {
         "from": null,
@@ -2724,6 +2730,12 @@
         "to": 815887,
         "reason": "Merge composition: GR #1351's panel-system passage on the main GR #1514's quiet-receipt landing (PR #1568); each side's recorded claim covered its own growth, and the merged file measures them together",
         "issue": "#1351"
+      },
+      {
+        "from": 815887,
+        "to": 818570,
+        "reason": "guides",
+        "issue": "#1563"
       }
     ]
   },

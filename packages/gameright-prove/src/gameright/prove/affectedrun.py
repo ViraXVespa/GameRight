@@ -16,6 +16,19 @@ repo-relative dotted name from the tree root — could not go
 green on a substantive selection: no tests directory stood on
 the path, so sibling cross-imports failed wholesale, and one
 suite's imports poisoned another's verdicts.
+
+The run plan (issue #1563): the PR selection is also stated
+at suite grain — the suites the selection's files stand in,
+the always-run suites named apart, and the suites the
+change touches by the pure import reach — with the
+precision figure (selected suites that touch the change,
+and the touched suites the plan covers) in the same bounded
+lines, so a run's aim is measured on its face, never
+asserted. The main-side counterpart reads the same plan
+backwards: given the suites a full run on main failed, the
+miss read names the ones the merged range's selection never
+ran — a selection defect against the keying, filed against
+the map, not against the change that landed.
 """
 from __future__ import annotations
 
@@ -132,6 +145,29 @@ def changed_files(root: Path, base: str | None = None) -> tuple[list[str], str]:
     return sorted(out), ""
 
 
+def _plan_figures(
+    decl: Declaration, selection: Selection
+) -> tuple[list[str], list[str], list[str], list[str]]:
+    """(run-plan suites, affected suites, always suites,
+    touched suites) for a PR selection, at suite grain
+    (issue #1563). The run plan is every suite the selection
+    runs; the affected suites are the ones the change itself
+    selected, the always-run suites named apart so the
+    precision figure judges the selection's aim and not the
+    standing tax; the touched suites are the pure import
+    reach's, the yardstick both figures read."""
+    run_suites = sorted({_suite_of(decl, t) for t in selection.selected})
+    always = sorted(s for s in decl.always_suites if s in decl.test_roots)
+    affected_suites = [s for s in run_suites if s not in always]
+    touched_suites = sorted({_suite_of(decl, t) for t in selection.touched})
+    return run_suites, affected_suites, always, touched_suites
+
+
+def _resolve_out(root: Path, out: str) -> Path:
+    path = Path(out)
+    return path if path.is_absolute() else root / path
+
+
 def affected(
     root: Path,
     *,
@@ -144,6 +180,10 @@ def affected(
     guards: bool = False,
     e2e: bool = False,
     emit_ci: str | None = None,
+    suites_out: str | None = None,
+    misses: bool = False,
+    failed_suites: str | None = None,
+    misses_out: str | None = None,
     timeout: int = 600,
 ) -> Found:
     decl, problem = load_declaration(root)
@@ -178,6 +218,54 @@ def affected(
         files, problem = changed_files(root, base)
     if problem:
         return Found(lines=[f"affected: {problem}"], status="FAIL", fields={"error": "changed-files"})
+    if misses:
+        # The main-side miss read (issue #1563): the change
+        # set is the range since the last full run (the
+        # caller's --base), its PR selection is what the
+        # merged changes were judged by, and a suite the full
+        # run failed that stands outside that selection is a
+        # selection miss — the keying's defect, named against
+        # the map. The read is a report: the full run's own
+        # verdict already carries the failure.
+        selection = select_affected(root, decl, files, pr=True)
+        run_suites, _affected_suites, _always, _touched = _plan_figures(decl, selection)
+        failed = sorted(
+            {s.strip() for s in (failed_suites or "").split(",") if s.strip()}
+        )
+        miss_list = [s for s in failed if s not in run_suites]
+        lines = [
+            f"affected: miss read over {len(files)} changed file(s): the merged "
+            f"range's selection ran {len(run_suites)} suite(s); "
+            f"{len(failed)} suite(s) failed on main."
+        ]
+        for suite in miss_list:
+            lines.append(
+                f"  selection miss: {suite} — failed on main, and the range's "
+                "selection never ran it: a selection defect against the "
+                "keying (design/affected.yaml, design/routes.yaml), not "
+                "against the change that landed."
+            )
+        if not miss_list:
+            lines.append(
+                "  no selection misses: every failing suite stood inside "
+                "the selection that judged its change."
+            )
+        if misses_out is not None:
+            target = _resolve_out(root, misses_out)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(
+                "".join(f"{s}\n" for s in miss_list), encoding="utf-8"
+            )
+        return Found(
+            lines=lines,
+            status="PASS",
+            fields={
+                "misses": miss_list,
+                "failed_suites": failed,
+                "run_suites": run_suites,
+                "changed": files,
+            },
+        )
     if guard is not None:
         if guard not in decl.guards:
             known = ", ".join(sorted(decl.guards)) or "none declared"
@@ -245,6 +333,57 @@ def affected(
         "full_suite": selection.full_suite,
         "changed": files,
     }
+    if pr and not all_tests:
+        # The run plan and its precision (issue #1563),
+        # stated at suite grain in bounded lines: counts and
+        # the suites' own names (a tree's suites are few),
+        # never the selected files' list — that list is the
+        # lines above, and the figure is what a reader judges
+        # the plan by.
+        run_suites, affected_suites, always, touched_suites = _plan_figures(
+            decl, selection
+        )
+        on_target = [s for s in affected_suites if s in touched_suites]
+        covered = [s for s in touched_suites if s in run_suites]
+        lines.append(
+            f"affected: run plan — {len(run_suites)} of {len(decl.test_roots)} "
+            f"suite(s) run ({len(affected_suites)} selected by the change, "
+            f"{len(always)} always-run)."
+        )
+        for suite in run_suites:
+            keying = (
+                "always-run" if suite in always else "selected by the change"
+            )
+            lines.append(f"  suite: {suite} — {keying}")
+        if affected_suites:
+            lines.append(
+                f"affected: precision — {len(on_target)} of "
+                f"{len(affected_suites)} selected suite(s) touch the change; "
+                f"coverage — {len(covered)} of {len(touched_suites)} touched "
+                "suite(s) run."
+            )
+        else:
+            lines.append(
+                "affected: precision — the change itself selected no suite; "
+                f"coverage — {len(covered)} of {len(touched_suites)} touched "
+                "suite(s) run."
+            )
+        fields["suites"] = run_suites
+        fields["suites_affected"] = affected_suites
+        fields["suites_always"] = always
+        fields["suites_touched"] = touched_suites
+        fields["precision"] = (
+            [len(on_target), len(affected_suites)] if affected_suites else None
+        )
+        fields["coverage"] = (
+            [len(covered), len(touched_suites)] if touched_suites else None
+        )
+        if suites_out is not None:
+            target = _resolve_out(root, suites_out)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(
+                "".join(f"{s}\n" for s in run_suites), encoding="utf-8"
+            )
     if run:
         if not modules:
             # An empty selection is not a measurement (issue
