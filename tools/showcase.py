@@ -8602,12 +8602,15 @@ SIGNALING_STORY_CSS = """\
    hues are the signal page's own desk hues (its DESK_TABLE:
    main 45, DepthDriver 18, GameRight 152, WhatDwellsBelow 252),
    lightened until each reads as text on coal; the Author, who
-   has no desk, takes cyan. Every colour below measures at
-   least 7:1 against every ground it sits on. */
+   has no desk, takes magenta — #FF00FF, her own naming of
+   2026-12-20, standing as given. It measures 6.29:1 on coal,
+   6.17:1 on deep, 6.04:1 on the account ground and 5.93:1 on
+   panel — under the 7:1 floor every other colour below holds
+   against every ground it sits on. */
 :root {
   --coal: #0a0a10; --panel: #12121c; --deep: #0d0d14;
   --line: #343444; --ink: #e8e6df; --muted: #a9b4c8;
-  --va: #63dff2; --vm: #f5c542; --vg: #5ed69f;
+  --va: #FF00FF; --vm: #f5c542; --vg: #5ed69f;
   --vd: #f2814d; --vw: #ab9cf2;
 }
 body { background: var(--coal); color: var(--ink); }
