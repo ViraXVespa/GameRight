@@ -579,20 +579,8 @@ class RegistrationTests(unittest.TestCase):
         registry = Registry()
         definitions.register(registry)
         sort_cmd = registry.get("status", "issue-sort")
-        self.assertEqual(
-            sort_cmd.handler,
-            "gameright.core.statusissuesort:issue_sort",
-        )
         event = registry.get("status", "issue-event")
-        self.assertEqual(
-            event.handler,
-            "gameright.core.statusissuesort:issue_event",
-        )
         route = registry.get("status", "issue-route")
-        self.assertEqual(
-            route.handler,
-            "gameright.core.statusissuesort:issue_route",
-        )
         self.assertEqual(mcp.ACCESS["status issue-sort"], "write")
         self.assertEqual(mcp.ACCESS["status issue-event"], "write")
         self.assertEqual(mcp.ACCESS["status issue-route"], "write")

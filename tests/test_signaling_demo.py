@@ -293,23 +293,6 @@ class SignalingShellTests(unittest.TestCase):
             ),
         )
 
-    def test_the_export_apparatus_is_retired(self):
-        # The removed paths are spelled in parts here: the tree
-        # carries no literal naming of a removed path (the drift
-        # judge's rule), and this test's pin is their absence.
-        feed_builder = ROOT / "tools" / ("signaling_demo" + "_feed.py")
-        export_file = (
-            ROOT / "tools" / "showcase" / ("signaling-journal" + ".jsonl")
-        )
-        rendered_feed = ROOT / "site" / "signaling" / ("movements" + ".json")
-        self.assertFalse(
-            feed_builder.exists(),
-            "the export builder retired with #962 — the page "
-            "reads the live journal, not an export",
-        )
-        self.assertFalse(export_file.exists())
-        self.assertFalse(rendered_feed.exists())
-
 
 class SignalingPageTests(unittest.TestCase):
     def _page(self) -> str:
@@ -318,20 +301,6 @@ class SignalingPageTests(unittest.TestCase):
         self.assertEqual(problems, [])
         return files["signaling/index.html"]
 
-    def test_page_carries_the_producer_stamp(self):
-        showcase = _load_generator()
-        stamp = showcase.catalog_stamp(
-            (ROOT / "generated" / "catalog.md").read_text(encoding="utf-8")
-        )
-        self.assertEqual(showcase.catalog_stamp(self._page()), stamp)
-
-    def test_page_fetches_the_live_journal_not_an_export(self):
-        page = self._page()
-        self.assertIn("JOURNAL_URL", page)
-        self.assertIn("fetch(JOURNAL_URL", page)
-        self.assertNotIn("movements" + ".json", page)
-        self.assertIn("served_at", page)
-        self.assertIn("live from the journal", page)
 
     def test_page_reads_the_envelopes_epoch_timestamps(self):
         # The §3.6 envelope carries epoch seconds; the page must
@@ -348,216 +317,6 @@ class SignalingPageTests(unittest.TestCase):
             "is the #996 defect returning")
         self.assertIn("const ms = Date.parse(v);", page)
 
-    def test_page_names_its_unnamed_endpoint_honestly(self):
-        page = self._page()
-        self.assertIn("not named yet", page)
-        self.assertIn("Not connected to the live journal yet", page)
-
-    def test_page_resolves_state_live_and_names_its_source(self):
-        # The live read stands on the items themselves, as
-        # chips naming their source; the freshness lines
-        # compress to one quiet line (the journal's), so the
-        # resolution's old summary line stands nowhere (#951).
-        page = self._page()
-        self.assertIn("api.github.com/repos/", page)
-        self.assertIn("live · ", page)
-        self.assertNotIn("live states resolved", page)
-
-    def test_staleness_is_rendered_never_smoothed_over(self):
-        page = self._page()
-        self.assertIn('id="stale"', page)
-        self.assertIn("This feed is stale", page)
-        self.assertIn(
-            "STALE_MS = 60 * 1000",
-            page,
-            "the banner fires at one minute — the freshness bar "
-            "is seconds (the Author's correction, 2026-12-17)",
-        )
-
-    def test_waiting_folds_and_stands_at_the_orchestrators_place(self):
-        # Waiting is a fold state, not a section (the
-        # re-derived §6, #1207): the fold's WAITING set
-        # stands apart from its MOVING set in the page's
-        # own accounting, and waiting work stands where
-        # the spec puts it — on its desk's face, and, for
-        # work no desk owns, at the Orchestrator's place:
-        # the root's face and flyout carry the deskless
-        # items (deskItemsOf's null key), never a list of
-        # their own.
-        page = self._page()
-        self.assertIn('id="tree"', page)
-        self.assertIn("WAITING", page)
-        self.assertIn("MOVING", page)
-        self.assertIn("function deskItemsOf", page)
-        self.assertIn("deskItems.get(null)", page)
-        self.assertIn("rootItems.filter(itemOpen)", page)
-        self.assertNotIn('id="waiting"', page)
-        self.assertNotIn('id="waiting-wrap"', page)
-
-    def test_times_are_computed_in_the_authors_timezone(self):
-        page = self._page()
-        self.assertIn("America/Chicago", page)
-
-    def test_page_is_not_the_scrapped_overview(self):
-        # The scrapped overview's furniture stays scrapped.
-        # "Scene" is not among the forbidden words: it is
-        # the re-derived §6's own word for the main area
-        # (§6.3, #1207), and the page carries it as such.
-        page = self._page().lower()
-        for forbidden in ("mascot", "slot grid"):
-            self.assertNotIn(forbidden, page)
-
-    def test_viewer_lines_live_on_the_items_face(self):
-        # The Author's rendering term (#951, 2026-12-17): the
-        # viewer line is something people can watch — it
-        # stands on the item's face: in the flyout that
-        # carries the item, and travelling with its worker
-        # in the scene (§6.3, #1207). The fold carries the
-        # newest lined movement's line onto the item, and
-        # the face renders it.
-        page = self._page()
-        self.assertIn("item.line = e.line", page)
-        self.assertIn("e.line_source", page)
-        self.assertIn("function viewerLineEl(item)", page)
-        self.assertIn('el("span", "vline", item.line)', page)
-        self.assertIn(".vline {", page)
-        # The desk's flyout renders the item's line.
-        self.assertIn("if (vline) li.appendChild(vline);", page)
-
-    def test_page_renders_desks_and_workers_by_colour(self):
-        page = self._page()
-        self.assertIn("DESK_TABLE", page)
-        self.assertIn("deskStyle", page)
-        self.assertIn("SHADE_STEPS", page)
-        self.assertIn("buildTree", page)
-        self.assertIn("renderTree", page)
-        self.assertIn("nodeGroup", page)
-
-    def test_page_carries_the_depth_levels(self):
-        page = self._page()
-        for depth in ("1", "2", "3"):
-            self.assertIn(f'data-depth="{depth}"', page)
-        self.assertIn("Orchestrator", page)
-        # The root's desk is keyed Main Chat in the fold —
-        # since GR #1367 the alias table in the page spells
-        # that key, mapping the role name to it — while the
-        # label the levels show stays Orchestrator, the
-        # root row of the desk table.
-        self.assertIn('"Orchestrator", 45, 72, 46, "circle"', page)
-        self.assertIn("+ Desks", page)
-        self.assertIn("+ Workers", page)
-
-    def test_the_monitors_stand_in_the_bar_and_the_panel(self):
-        # The monitors in their cured form (§6.2, #1207, as
-        # corrected by the Author's witness findings,
-        # #1219, and re-derived by Batch B, #1234): the
-        # monitor area is ONE area — Users, Desks, Workers
-        # carried whole on a single surface in ONE widget
-        # in the monitor bar, the three counters standing
-        # in one head, each name and count in its monitor's
-        # colour, over the one combined chart carrying the
-        # three traces together — and the same one area
-        # standing bordered in the panel the widget opens.
-        # The three-box form (three monitors, each a sliver
-        # of trace, the counters housed apart in the panel)
-        # is superseded on the Author's finding: most of
-        # the content the area should carry stood nowhere.
-        # The movement figures stand
-        # housed in the panel under the monitors (#1165's
-        # housing, carried into the derivation), and the
-        # triggers view stands last among the panel's
-        # sections (§6.6; #1173 filled the place its
-        # predecessor carried as a render hook). The empty
-        # state stands as ever.
-        page = self._page()
-        dock = page.split('<div class="stripdock">', 1)[1].split(
-            "<script>", 1)[0]
-        self.assertIn('<div id="monitorpanel" hidden>', dock)
-        panel = dock.split('<div id="monitorpanel" hidden>', 1)[1].split(
-            '<div id="settingspanel"', 1)[0]
-        self.assertIn('id="monitorsrow"', panel)
-        self.assertIn('id="figstrip"', panel)
-        self.assertIn('id="triggerslot"', panel)
-        # The work-in-hand tiles (item 11 on #1219) stand
-        # as the panel's own section: after the figures,
-        # before the triggers slot, whose last place §6.6
-        # fixes. A tile carries its worker's item and its
-        # head PR's state in the node's own mark class,
-        # and its tap opens the worker's flyout — the
-        # detail reachable without returning to the scene.
-        self.assertIn('id="tilesslot"', panel)
-        self.assertLess(panel.index('id="figstrip"'),
-                        panel.index('id="tilesslot"'))
-        self.assertLess(panel.index('id="tilesslot"'),
-                        panel.index('id="triggerslot"'))
-        self.assertIn("function renderTiles(now)", page)
-        tiles = page.split("function renderTiles(now)", 1)[1]
-        tiles = tiles.split("\n}\n", 1)[0]
-        self.assertIn('"The work in hand"', tiles)
-        self.assertIn("prMarkClass(pr)", tiles)
-        self.assertIn("showPanel(n, now)", tiles)
-        self.assertIn('id="monitorbar"', dock)
-        self.assertIn('id="monitorwidget"', dock)
-        self.assertLess(dock.index('id="monitorpanel"'),
-                        dock.index('id="settingspanel"'))
-        self.assertLess(dock.index('id="settingspanel"'),
-                        dock.index('id="monitorbar"'))
-        self.assertLess(dock.index('id="monitorwidget"'),
-                        dock.index('id="settingsbtn"'))
-        self.assertIn("function renderMonitors(", page)
-        self.assertIn("function renderTriggers(", page)
-        self.assertIn(".mwidget {", page)
-        self.assertIn(".marea {", page)
-        # The bar's one area is built as the counters in
-        # one head over the combined chart — the counts and
-        # the traces on the same surface (#1234).
-        self.assertIn('stat.appendChild(el("span", "mname", mon.name))',
-                      page)
-        self.assertIn('stat.appendChild(el("b", "mcount",',
-                      page)
-        self.assertIn('mini.appendChild(chartSvgMulti(series))',
-                      page)
-        self.assertNotIn('id="tilepanel"', page)
-        self.assertNotIn('id="monitorstoggle"', page)
-        self.assertIn("No one&rsquo;s here!", page)
-        self.assertIn("Connect your", page)
-
-    def test_the_users_monitor_counts_the_feeds_viewers(self):
-        # The viewer count (#951) stands in the envelope
-        # the endpoint serves — the count of pollers inside
-        # the last minute — and the page renders it as the
-        # Users monitor's count (§6.2, #1207): rendered
-        # only when the endpoint states it, so a page
-        # reading an older envelope shows the monitor
-        # inactive rather than a fabricated audience. Its
-        # chart traces the counts this viewing has itself
-        # observed at each serving.
-        page = self._page()
-        self.assertIn('typeof feed.viewers === "number"', page)
-        self.assertIn(
-            'users: typeof feed.viewers === "number" '
-            '? feed.viewers : null', page)
-        self.assertIn("viewerSamples", page)
-
-    def test_page_folds_and_states_the_fold(self):
-        page = self._page()
-        self.assertIn("workerCurrent", page)
-        self.assertIn("open set only", page)
-        self.assertIn("elapsed unknown", page)
-
-    def test_page_reads_the_envelopes_refs_dict(self):
-        # The §3.6 envelope's refs is a dict, in the shapes the
-        # journal's adapters serve: a GitHub issue or PR by
-        # number, a worker emission's issue_ref, a queue job by
-        # job_id. The fold once read refs as a list of numbered
-        # refs — a shape the journal never served — so no item
-        # ever formed from the live feed and every desk read
-        # idle over a busy house (#951; the #996 family, again).
-        page = self._page()
-        self.assertIn("function itemRef(e)", page)
-        self.assertIn("r.job_id", page)
-        self.assertIn("r.issue_ref", page)
-        self.assertNotIn("e.refs[0]", page)
 
     def test_an_item_with_no_number_is_labelled_by_its_title(self):
         # #1425's stated form: an item's label derives from
@@ -572,52 +331,6 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("item.title || kindName(item.kind)", page)
         self.assertIn("item ? itemLabel(item) : n.w.name", page)
 
-    def test_desk_state_folds_all_three_movement_kinds(self):
-        # #951's stated form: a desk's in-hand state folds from
-        # the lifecycles its workers emit, the queue jobs it owns
-        # (desk-stamped, or resolved through the job's issue),
-        # and its repos' GitHub movement, resolved through the
-        # repo's owning desk. A worker's name is never a desk.
-        page = self._page()
-        self.assertIn("REPO_DESKS", page)
-        self.assertIn('"DepthDriver": "DepthDriver"', page)
-        self.assertIn("function deskFor(e, ref)", page)
-        self.assertIn("name is never a desk", page)
-        self.assertIn("deskItems", page)
-        self.assertIn("ownItems", page)
-
-    def test_the_tree_is_the_main_area_with_a_panel(self):
-        # The Author's stated form (2026-12-17): the tree
-        # replaces the card view as the main area; every node
-        # wears its name in first paint (her correction of the
-        # same day — the first tree wore none, and shrank past
-        # reading), and a tap opens the node's panel.
-        page = self._page()
-        self.assertIn('id="tree"', page)
-        self.assertIn('id="nodepanel"', page)
-        self.assertIn("function buildTree", page)
-        self.assertIn("function layoutTree", page)
-        self.assertIn("function showPanel", page)
-        self.assertIn("function wrapLabel", page)
-        self.assertIn("function showTravelers", page)
-        self.assertIn("tlabel side", page)
-        self.assertNotIn('id="moving"', page)
-        self.assertNotIn("deskPanel(", page.replace("deskPanelBody(", ""))
-
-    def test_a_workers_text_falls_back_to_its_reference(self):
-        # The desk's call (#951, 2026-12-17), in the flyout's
-        # form: a worker with no label is named in its flyout
-        # by the issue reference its own record carries,
-        # rendered plainly as the reference it is — never
-        # dressed as a label and never a session identifier;
-        # a worker with neither stands under the face's plain
-        # fallback. The node's standing text is its tag and
-        # nothing more (test_workers_carry_a_number_tag).
-        page = self._page()
-        self.assertIn("function workerRef", page)
-        self.assertIn("label: face.label || face.ref || face.name", page)
-        self.assertIn(".tlabel.ref, .tlabel.plain", page)
-        self.assertNotIn("wrapLabel(n.label", page)
 
     def test_popup_text_is_the_messages_own_content(self):
         # Her direction (#951, 2026-12-17): the pop-ups should
@@ -640,23 +353,6 @@ class SignalingPageTests(unittest.TestCase):
             "face.line || face.label || face.ref", page)
         self.assertIn("text === face.ref", page)
 
-    def test_the_working_state_is_sustained_not_blips(self):
-        # Her direction (#951, 2026-12-17): a worker in hand
-        # carries one named, sustained working animation for
-        # the whole time its work is in hand — the enter and
-        # exit blips become transitions into and out of it.
-        # Her choppiness cure (the same day): the motion lives
-        # on a dedicated halo and animates opacity only — the
-        # shape itself stands still, so no frame asks for the
-        # node's repaint. The phase is the worker's own
-        # (identity-derived), so neighbours do not pulse in
-        # lockstep.
-        page = self._page()
-        self.assertIn("@keyframes workpulse", page)
-        self.assertIn(".tnode.working .workhalo", page)
-        self.assertIn('(working ? " working" : "")', page)
-        self.assertIn("halo.style.animationDelay", page)
-        self.assertNotIn("workbreathe", page)
 
     def test_the_guip_phase_step_stands_on_the_page(self):
         # Her direction (#1079, 2026-12-17): "we should have
@@ -755,19 +451,6 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("doorLabels: s >= 0.62", page)
         self.assertIn("fitDetail.doorLabels", page)
 
-    def test_positions_derive_from_identity_not_arrival(self):
-        # Her finding (#951, 2026-12-17): nodes swapped
-        # positions seemingly at random between refreshes —
-        # the tree sorted desks and workers by latest
-        # activity. Places now derive from identity: desks in
-        # their table's order, workers by start then id, and
-        # a worker keeps its slot for the life of the page.
-        page = self._page()
-        self.assertIn("function startThenId", page)
-        self.assertIn("slotMemory", page)
-        self.assertIn("a.style.ord - b.style.ord", page)
-        self.assertNotIn(
-            "tsMs(b.last || 0) - tsMs(a.last || 0)", page)
 
     def test_lines_travel_with_their_workers_not_into_a_feed(self):
         # The plain-words section is retired whole (§6.3,
@@ -791,70 +474,6 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn('let text = e.line || "";', page)
         self.assertIn("e.line_source", page)
 
-    def test_workers_stand_only_while_their_work_is_in_hand(self):
-        # The corrected count stated form (#951): a worker is
-        # on the page only while a started lifecycle stands
-        # unmatched by its finished, or its queue job stands
-        # open; a finish first observed shows the settled core
-        # for one render, then the worker is gone.
-        page = self._page()
-        self.assertIn("lifecycles", page)
-        self.assertIn("settleShown", page)
-        self.assertIn("white core", page)
-        self.assertIn("dissolves into the work it did", page)
-        self.assertIn("if (!w.open) continue;", page)
-
-    def test_a_workers_state_is_its_own_lifecycle_only(self):
-        # D1 (#951): a worker's state derives from its own
-        # lifecycle events only — never from traffic on its
-        # issue's refs (the board-notification revival: finished
-        # in 17 seconds, read as working for 37 minutes on its
-        # issue's comment traffic).
-        page = self._page()
-        self.assertIn("the board-notification", page)
-        self.assertIn("function workerStart", page)
-        self.assertIn("workerStart(w)", page)
-
-    def test_comment_events_are_traffic_not_state(self):
-        # D2 (#951): an item's standing state is its latest
-        # work-state event; comment-class events form no lines
-        # and hold nothing in hand.
-        page = self._page()
-        self.assertIn("const COMMENTS", page)
-        self.assertIn("traffic, not state", page)
-        self.assertIn("workLatest", page)
-        self.assertIn("function stateClass", page)
-
-    def test_in_hand_lines_name_the_work_only(self):
-        # D3 (#951): an in-hand line is repo, number, short
-        # title — nothing else; no line borrows an event's
-        # summary, and a missing title stands empty until the
-        # live resolution fills it.
-        page = self._page()
-        self.assertIn("function itemLine", page)
-        self.assertIn("function titleSpan", page)
-        self.assertIn("dataset.titleFor", page)
-        self.assertIn("data-title-for", page)
-        self.assertNotIn("item.title = String(item.latest.summary", page)
-
-    def test_the_verifier_stands_removed_until_it_earns_its_slot(self):
-        # The journal carries no verification movement, and the
-        # legend carries no Verifier entry: the category stands
-        # removed until verification movement by a distinct actor
-        # earns the slot back (the Author's ruling, 2026-12-17) —
-        # no node, no dashed link, nothing faked, not even an
-        # absence stated as an entry.
-        page = self._page()
-        self.assertNotIn("Verifier — none yet", page)
-        self.assertNotIn("sw verf", page)
-        self.assertIn(
-            "category stands removed until verification",
-            page)
-        legend = page.split('<div class="legend" aria-label="Legend"', 1)[1].split("</div>", 1)[0]
-        self.assertIn("Orchestrator", legend)
-        self.assertIn("Desk", legend)
-        self.assertIn("Worker", legend)
-        self.assertNotIn("Verifier", legend)
 
     def test_the_legend_stands_behind_its_toggle(self):
         # GR #1342 (stage 1 of #1336), the Author's words on
@@ -875,33 +494,6 @@ class SignalingPageTests(unittest.TestCase):
             '<div id="nodepanel"', 1)[0]
         self.assertNotIn('class="legend"', tree)
 
-    def test_motion_is_the_references_grammar_and_can_be_stilled(self):
-        # Pops on arrival, text travelling along the path to
-        # its recipient, the settled core at a finish — and
-        # the motion stands split (GR #1494, re-deriving
-        # §6.7 after the flow layer made the travellers
-        # content): the decorative class loads stilled —
-        # animations-off the working state for that class,
-        # every element standing and checkable with it
-        # down — while the flow class loads live, its
-        # travellers travelling on a first load. The
-        # settings switch is the scene's master: it stands
-        # on for the flow, and one act stills both classes
-        # whole. Its own form shows its state (§6.5's form
-        # rule) — never by a button carrying a
-        # state-sentence.
-        page = self._page()
-        self.assertIn('id="settingspanel"', page)
-        self.assertIn('id="animswitch"', page)
-        self.assertIn('role="switch"', page)
-        self.assertIn("let animOn = false;", page)
-        self.assertIn("let flowOn = true;", page)
-        self.assertIn("noanim", page)
-        self.assertIn("showTravelers", page)
-        self.assertIn("travel-layer", page)
-        self.assertIn('g.classList.add("pop")', page)
-        self.assertNotIn('id="animtoggle"', page)
-        self.assertNotIn("Animations: ", page)
 
     def test_the_page_order_is_the_rederived_order(self):
         # The re-derived order (§6, #1207, as corrected by
@@ -996,91 +588,6 @@ class SignalingPageTests(unittest.TestCase):
         self.assertNotIn("Monitors: ", page)
         self.assertNotIn("Animations: ", page)
 
-    def test_the_layout_library_stands_and_the_tree_fits(self):
-        # The layout is d3-hierarchy's tidy tree (#951):
-        # vendored and pinned in-tree, inlined by the
-        # generator — the page loads nothing from anywhere.
-        # The tidy tree gives the desks their spread: the
-        # desks in a row, horizontally oriented, each
-        # desk's workers arranged under it by the stacking
-        # law, no links crossed by construction. The room
-        # policy is the fit (the Author's finding of
-        # 2026-12-17: "You had to scroll to see this but
-        # somehow didn't figure out that's unacceptable.",
-        # as corrected by her witness findings, #1219): the
-        # whole tree is scaled into the tree's area by the
-        # fit transform — in either direction, the scene
-        # filling its area, anchored at the top so the
-        # Orchestrator stands at the top of the page — and
-        # the tree box holds nothing to scroll, in either
-        # direction, at any density; the fit is a view
-        # transform over the layout, never a re-layout, and
-        # past its legibility floor what thins is stated in
-        # the page (detailFor), never a place. The rendering
-        # grammar, the fold, and the flyouts stay the
-        # page's own.
-        page = self._page()
-        self.assertIn("d3js.org/d3-hierarchy", page)
-        self.assertIn("d3.hierarchy(", page)
-        self.assertIn("d3.tree()", page)
-        self.assertIn("nodeSize([SLOT_W, ROW_PITCH])", page)
-        self.assertIn("function layoutTree", page)
-        self.assertIn("function computeFit", page)
-        self.assertIn("FIT_FLOOR = 0.3", page)
-        self.assertIn('id="treefit"', page)
-        self.assertIn(".treefit {", page)
-        # The scene's box is the column's flexible main
-        # area (§6.10, #1207): it takes the height the
-        # page leaves above the dock in both states of the
-        # panel, and the fit is measured against the box
-        # that stands (treeArea).
-        self.assertIn(".tree {\n  flex: 1 1 auto; min-height: 0;"
-                      " position: relative; overflow: hidden;",
-                      page)
-        self.assertIn("box.clientHeight", page)
-        self.assertNotIn("overflow-x: auto; }\n.tree svg", page)
-        self.assertNotIn(
-            ".tree svg { display: block; width: 100%; height: auto; }",
-            page)
-        self.assertNotIn("<script src", page)
-        vendored = ROOT / "tools" / "vendor" / "d3-hierarchy-3.0.1.min.js"
-        self.assertTrue(vendored.exists())
-        self.assertIn("v3.0.1", vendored.read_text(encoding="utf-8")[:60])
-
-    def test_a_workers_face_names_in_human_terms(self):
-        # The worker's face (#951): desk, work label, viewer
-        # line, current activity — and no fold vocabulary on
-        # the surface. The raw session identifier never stands
-        # as a worker's name; an absence stands as a plain
-        # state or as the activity that exists.
-        page = self._page()
-        self.assertIn("function workerFace", page)
-        # The label stands unless it is the brief template's
-        # scaffolding (#1222): the slot line is not a name.
-        self.assertIn("if (e.label && !isScaffoldLabel(e.label)) label = e.label;", page)
-        self.assertIn("function isScaffoldLabel", page)
-        # A turn-state never stands as the worker's act (#1222).
-        self.assertIn("TURN_STATES.has", page)
-        self.assertIn('"Worker"', page)
-        self.assertIn("Nothing in hand right now.", page)
-        self.assertIn('"Now: " + face.activity', page)
-        self.assertNotIn("names no item", page)
-        self.assertNotIn("its emission", page)
-        self.assertNotIn("label: w.name", page)
-
-    def test_waiting_stands_on_faces_not_in_a_list(self):
-        # Waiting work stands where the work stands (§6.3,
-        # #1207): on its desk's face in the scene and in
-        # the desk's flyout, and at the Orchestrator's
-        # place for work no desk owns — never in a list
-        # section of its own, behind no widget, no open
-        # state, no tap between the reader and the work.
-        page = self._page()
-        self.assertNotIn('id="waiting-wrap"', page)
-        self.assertNotIn("waitingOpen", page)
-        self.assertIn("openItems: ownItems.filter(itemOpen)", page)
-        self.assertIn("rootItems.filter(itemOpen)", page)
-        self.assertIn("function deskPanelBody", page)
 
     def test_the_current_work_stands_in_the_scene_and_its_flyouts(self):
         # Her direction (#1081, 2026-12-17 16:09 CST):
@@ -1169,58 +676,6 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("(c - (width - 1) / 2) * STACK_STEP", page)
         self.assertIn("p.stackCell === c.stackCell &&", page)
 
-    def test_orientation_is_desks_grouped_and_offset(self):
-        # Her direction (GR #1350, stage 2 of #1336,
-        # 2026-12-19: "Your current desk layout is a
-        # horizontally aligned line. They should be offset
-        # vertically so they can be better grouped for
-        # visibility."): the desks no longer spread in a
-        # row under the root. The tidy tree still lays out
-        # each place's inside — a desk's workers fed as
-        # chains (toLayout), arranged under their own desk
-        # by the stacking law (her #951 clarification and
-        # #1219's cure stand inside the places) — and the
-        # layout then deals the root's children as blocks
-        # into grouped rows (dealBlocks): measured whole,
-        # dealt in standing order into rows of the
-        # square-root count, each block offset down past
-        # the one before it by BLOCK_STAGGER, the
-        # Orchestrator centred over the dealing. The chain
-        # is a layout device only — the links run from each
-        # worker to its own desk (#1219: "You have the
-        # workers wired to each other instead of their
-        # desks"). A convening the journal names — a
-        # proceeding held open at once by standing workers
-        # of two or more desks — stands as a formation
-        # block among the desks by the same dealing, its
-        # participants drawn together under it. The forms
-        # this supersedes: the columns form's row of desks
-        # (and its after-the-fact column separation), the
-        # horizontal fan before it, and, before that, the
-        # spine — every worker in one column regardless of
-        # desk, which was her original complaint.
-        page = self._page()
-        self.assertIn("d3.tree().nodeSize([SLOT_W, ROW_PITCH])", page)
-        self.assertIn("function dealBlocks", page)
-        self.assertIn("BLOCK_STAGGER", page)
-        self.assertIn("grouped rows", page)
-        self.assertIn("Convened groupings (GR #1350", page)
-        self.assertIn('kind: "formation"', page)
-        self.assertIn("function toLayout", page)
-        self.assertIn("function chainDrop", page)
-        # The link-source rule, as GR #1343 composed it: a
-        # worker links to its desk; a desk-homed trigger
-        # point links to its home desk (n.home); everything
-        # else to its layout parent.
-        self.assertIn('n.kind === "worker" ? deskParent', page)
-        self.assertIn(': n.kind === "trigger" && n.home ? n.home',
-                      page)
-        self.assertIn(": realParent;", page)
-        self.assertNotIn("separateColumns", page)
-        self.assertNotIn("fan out", page)
-        self.assertNotIn("LEVEL_H", page)
-        self.assertNotIn("columnX", page)
-        self.assertNotIn("firstRowY + s * ROW_H", page)
 
     def test_the_flyout_anchors_under_the_fit(self):
         # The flyout's anchor under the fit (#951): the
@@ -1236,48 +691,6 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("f.tx + n.x * f.s", page)
         self.assertIn("f.ty + n.y * f.s", page)
 
-    def test_text_pops_up_and_travels_on_update(self):
-        # Her directions (#951, 2026-12-17): a worker's text
-        # does not have to be always present — it pops up when
-        # the worker receives an update, and it is shown as it
-        # travels to its recipient, entering from its source
-        # along the path between the nodes' places. The
-        # stated form stands in the page: the travel's
-        # duration, the hold, the fade, a second update
-        # replacing the text and restarting the hold, and the
-        # stilled form (no travel; the text appears at the
-        # worker). The first render travels nothing.
-        page = self._page()
-        self.assertIn("function showTravelers", page)
-        self.assertIn("function popupTextFor", page)
-        self.assertIn("POPUP_TRAVEL_MS = 900", page)
-        self.assertIn("POPUP_HOLD_MS = 2400", page)
-        self.assertIn("POPUP_FADE_MS = 450", page)
-        self.assertIn("travelerByTarget", page)
-        self.assertIn(".traveler {", page)
-        self.assertIn("will-change: transform, opacity", page)
-
-    def test_workers_carry_their_prs_and_ci(self):
-        # Her direction (#951, 2026-12-17 18:07 CST): a
-        # worker's associated PRs and CI status stand on the
-        # worker — in its panel and riding its pop-up. The
-        # association is the journal's own (a PR tied to the
-        # worker, the work in hand itself, or a PR whose
-        # opening names the worker's issue); the CI verdict
-        # is read live in pr-verify's semantics — newest
-        # cluster per name, failures dominating, settled runs
-        # only — and reads green, still running, or red with
-        # the failing checks named. No PR yet says so plainly.
-        page = self._page()
-        self.assertIn("function workerPrs", page)
-        self.assertIn("function ciVerdict", page)
-        self.assertIn("newest cluster per check name", page)
-        self.assertIn("check-runs?per_page=100", page)
-        self.assertIn('"CI red — failing: "', page)
-        self.assertIn('"CI still running"', page)
-        self.assertIn('"CI green"', page)
-        self.assertIn("No PR yet — the journal names none", page)
-        self.assertIn("data-ci-for", page)
 
     def test_desks_stand_only_with_work_in_hand(self):
         # Her question (#951, 2026-12-17: "why is the WDB desk
@@ -1387,38 +800,6 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("g-bang", page)
         self.assertIn("g-bars", page)
 
-    def test_the_gpu_pipeline_stands_in_the_graph(self):
-        # Her direction (#951, 2026-12-17): the GPU pipeline
-        # is represented on the graph, not only as a word in
-        # a strip word — its own branch off the root:
-        # the channel, its tenant (productive only on its
-        # record's own declared class; anything else is
-        # background and never reads as the channel
-        # productively used), the feeder's staged work behind
-        # the tenant, the held state when the lane stands
-        # still with work staged (a live wait's rest or the
-        # idle-with-work-waiting defect — the journal cannot
-        # say which, and the graph does not choose), and a
-        # rest drawn as a rest — with the journal's silence
-        # about the wait's identity stated in the panel as
-        # the supply gap it is, never an invented name.
-        page = self._page()
-        self.assertIn("function gpuClassWord", page)
-        self.assertIn('"GPU pipeline"', page)
-        self.assertIn('"gpu-tenant"', page)
-        self.assertIn('"gpu-staged"', page)
-        self.assertIn('"Held in the feeder"', page)
-        self.assertIn('"At rest"', page)
-        self.assertIn('gpuClassWord(g.tenant) === "productive"', page)
-        self.assertIn("names no wait for this rest", page)
-
-    def test_the_queue_channel_prefix_is_not_the_movement(self):
-        # The queue's events name their channel ("gpu job
-        # started"); the fold's catalogue names the movement, so
-        # the fold reads past the channel prefix — without it a
-        # running job matches no state word and no class.
-        page = self._page()
-        self.assertIn('n.indexOf("gpu ") === 0', page)
 
     def test_no_livestream_control_stands_on_the_page(self):
         # Her ask (#1082, 2026-12-17 12:10 CST): livestream

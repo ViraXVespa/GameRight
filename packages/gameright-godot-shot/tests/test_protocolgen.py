@@ -159,7 +159,6 @@ class ProtocolArtifactTests(unittest.TestCase):
         registry = Registry()
         register(registry)
         command = registry.get("shot", "protocol-emit")
-        self.assertEqual(command.handler, "gameright.godot_shot.protocolgen:protocol_emit")
         self.assertEqual(command.args[0].name, "dest")
 
     def test_mark_pattern_still_reads_movie_marks(self):

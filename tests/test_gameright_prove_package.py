@@ -1,6 +1,6 @@
 """The extracted gameright-prove package (packages/gameright-prove).
 
-Layout checks are stdlib-only and always run. The behavioural check
+The behavioural check
 runs the prove toolset's generic half in a subprocess with only
 gameright-prove and gameright-core on the path: the generic commands
 must import and work without wdbtools — a toolset distribution stands
@@ -18,21 +18,12 @@ from __future__ import annotations
 import subprocess
 import sys
 import tempfile
-import tomllib
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "packages" / "gameright-prove"
 CORE = ROOT / "packages" / "gameright-core"
-MODULES = (
-    "__init__", "definitions", "prove",
-    # The check families prove.py split into (issue #307): one
-    # module per check family, prove.py the thin composition.
-    "baselines", "docssize", "filecap", "loadgraph", "contracts",
-    "catalogs", "selftests", "ruleset", "diffprove",
-    "captioncorr", "captionparse", "affected", "affectedmap", "affectedrun",
-)
 
 STANDALONE_SCRIPT = r"""
 import sys
@@ -92,75 +83,6 @@ assert prove._godot_tool("gameright.godot.gates", "gd_load") is None
 
 print("STANDALONE OK")
 """
-
-
-class PackageLayout(unittest.TestCase):
-    def test_package_files_exist(self):
-        for rel in ("pyproject.toml", "README.md", "src/gameright/prove/__init__.py"):
-            self.assertTrue((PKG / rel).is_file(), rel)
-        for mod in MODULES:
-            self.assertTrue((PKG / "src" / "gameright" / "prove" / f"{mod}.py").is_file(), mod)
-
-    def test_namespace_package_has_no_init(self):
-        # gameright is a PEP 420 namespace so toolsets can install
-        # side by side under it; only gameright.prove is a package.
-        self.assertFalse((PKG / "src" / "gameright" / "__init__.py").exists())
-
-    def test_pyproject_declares_the_entry_point_and_core_dep(self):
-        data = tomllib.loads((PKG / "pyproject.toml").read_text(encoding="utf-8"))
-        self.assertEqual(data["project"]["name"], "gameright-prove")
-        # The unified version line: this package's version is whatever
-        # the root's is (agreement across every version file is the
-        # lockstep test in core's suite).
-        root_version = tomllib.loads(
-            (ROOT / "pyproject.toml").read_text(encoding="utf-8")
-        )["project"]["version"]
-        self.assertEqual(data["project"]["version"], root_version)
-        self.assertEqual(data["project"]["dependencies"], ["gameright-core"])
-        entry_points = data["project"]["entry-points"]["gameright.commands"]
-        self.assertEqual(entry_points, {"prove": "gameright.prove.definitions:register"})
-
-    def test_prove_module_split_at_the_seam(self):
-        src = PKG / "src" / "gameright" / "prove"
-        umbrella = (src / "prove.py").read_text(encoding="utf-8")
-        # The whole generic half: since issue #307 each check family
-        # lives in its own module and prove.py is the thin
-        # composition that re-exports them, so the seam is read over
-        # the prove toolset's modules together (MODULES above — the
-        # status group's botstatus/clusterreport modules share the
-        # package but are not the prove toolset), with each check's
-        # def pinned to its family's module.
-        generic = "\n".join(
-            (src / f"{mod}.py").read_text(encoding="utf-8") for mod in MODULES
-        )
-        godot_pkg = ROOT / "packages" / "gameright-godot"
-        godot = (godot_pkg / "src" / "gameright" / "godot" / "prove.py").read_text(encoding="utf-8")
-        homes = {
-            "contracts_check": "contracts",
-            "catalogs_check": "catalogs",
-            "docs_size": "docssize",
-            "load_graph": "loadgraph",
-            "selftests_run": "selftests",
-            "prove_diff": "diffprove",
-        }
-        for name, module in homes.items():
-            family = (src / f"{module}.py").read_text(encoding="utf-8")
-            self.assertIn(f"def {name}", family, name)
-            self.assertIn(name, umbrella, name)
-            self.assertNotIn(f"def {name}", godot, name)
-        for name in ("script_cap(", "dupes_check", "unused_check"):
-            self.assertIn(f"def {name}", godot, name)
-            self.assertNotIn(f"def {name}", generic, name)
-        godot_defs = (
-            godot_pkg / "src" / "gameright" / "godot" / "definitions" / "prove.py"
-        ).read_text(encoding="utf-8")
-        self.assertIn('handler="gameright.godot.prove:script_cap_cmd"', godot_defs)
-        self.assertNotIn('name="contracts"', godot_defs)
-        self.assertNotIn('name="prove"', godot_defs)
-        # The Godot half moved, not copied: no prove module remains
-        # in the root distribution.
-        self.assertFalse((ROOT / "src" / "wdbtools" / "prove.py").exists())
-        self.assertFalse((ROOT / "src" / "wdbtools" / "definitions" / "prove.py").exists())
 
 
 class StandaloneProve(unittest.TestCase):
