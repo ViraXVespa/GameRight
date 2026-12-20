@@ -1,57 +1,5 @@
 [
  {
-  "component": "core",
-  "bytes": 5250359,
-  "raises": [
-   {
-    "from": 5250151,
-    "to": 5250359,
-    "reason": "the merge composition at GR #1569/#1575's landings: the baselines composed on the merged tree, this change's growth measured over current main (issues #1539-#1542)",
-    "issue": "#1539"
-   }
-  ]
- },
- {
-  "component": "doc",
-  "bytes": 874858
- },
- {
-  "component": "godot",
-  "bytes": 636474
- },
- {
-  "component": "godot-shot",
-  "bytes": 531633
- },
- {
-  "component": "img",
-  "bytes": 166306
- },
- {
-  "component": "look",
-  "bytes": 93866
- },
- {
-  "component": "media",
-  "bytes": 501914
- },
- {
-  "component": "prove",
-  "bytes": 1319315
- },
- {
-  "component": "signal",
-  "bytes": 1492925,
-  "raises": [
-   {
-    "from": 1430600,
-    "to": 1492925,
-    "reason": "the merge composition at GR #1569/#1575's landings: the baselines composed on the merged tree, this change's growth measured over current main (issues #1539-#1542)",
-    "issue": "#1539"
-   }
-  ]
- },
- {
   "path": "packages/gameright-core/src/gameright/core/agentroutes.py",
   "bytes": 10797
  },
@@ -1426,5 +1374,57 @@
  {
   "path": "packages/gameright-signal/tests/test_workerset.py",
   "bytes": 20258
+ },
+ {
+  "component": "core",
+  "bytes": 5250359,
+  "raises": [
+   {
+    "from": 5250151,
+    "to": 5250359,
+    "reason": "the merge composition at GR #1569/#1575's landings: the baselines composed on the merged tree, this change's growth measured over current main (issues #1539-#1542)",
+    "issue": "#1539"
+   }
+  ]
+ },
+ {
+  "component": "doc",
+  "bytes": 874858
+ },
+ {
+  "component": "godot",
+  "bytes": 636474
+ },
+ {
+  "component": "godot-shot",
+  "bytes": 531633
+ },
+ {
+  "component": "img",
+  "bytes": 166306
+ },
+ {
+  "component": "look",
+  "bytes": 93866
+ },
+ {
+  "component": "media",
+  "bytes": 501914
+ },
+ {
+  "component": "prove",
+  "bytes": 1319315
+ },
+ {
+  "component": "signal",
+  "bytes": 1492925,
+  "raises": [
+   {
+    "from": 1430600,
+    "to": 1492925,
+    "reason": "the merge composition at GR #1569/#1575's landings: the baselines composed on the merged tree, this change's growth measured over current main (issues #1539-#1542)",
+    "issue": "#1539"
+   }
+  ]
  }
 ]
