@@ -7911,15 +7911,15 @@
       },
       {
         "from": 56737,
-        "to": 56866,
-        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
-        "issue": "#1479"
-      },
-      {
-        "from": 56737,
         "to": 56845,
         "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
+      },
+      {
+        "from": 56737,
+        "to": 56866,
+        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
+        "issue": "#1479"
       },
       {
         "from": 56866,
@@ -9327,6 +9327,12 @@
       },
       {
         "from": 5229006,
+        "to": 8382823,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
+      },
+      {
+        "from": 5229006,
         "to": 5257890,
         "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws, the group discipline, and the render-budget judgment; skills' struck-form parse judgment; the widened serve plumbing; docs/skills.md's valued-form account; and the mode specimens in the two skills test modules",
         "issue": "#1441"
@@ -9336,12 +9342,6 @@
         "to": 5263399,
         "reason": "GR #1441: the settings render generalizes to valued settings \u2014 the assembly's valued-configuration refusal and setting-passage pairing guard in skillpackload, docs/skills.md's statement of the form, and the governed-assembly specimens in test_skillpacks",
         "issue": "#1441"
-      },
-      {
-        "from": 5229006,
-        "to": 8382823,
-        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
-        "issue": "#1464"
       }
     ]
   },
@@ -10094,28 +10094,10 @@
         "issue": "#1309"
       },
       {
-        "from": 1382524,
-        "to": 1405155,
-        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
-        "issue": "#1479"
-      },
-      {
-        "from": 1405155,
-        "to": 1418146,
-        "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1309's landing",
-        "issue": "#1479"
-      },
-      {
         "from": 1395515,
         "to": 1400344,
         "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
-      },
-      {
-        "from": 1418146,
-        "to": 1422975,
-        "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1515's landing",
-        "issue": "#1479"
       },
       {
         "from": 1382524,
@@ -10128,6 +10110,24 @@
         "to": 2242990,
         "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
         "issue": "#1464"
+      },
+      {
+        "from": 1382524,
+        "to": 1405155,
+        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
+        "issue": "#1479"
+      },
+      {
+        "from": 1405155,
+        "to": 1418146,
+        "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1309's landing",
+        "issue": "#1479"
+      },
+      {
+        "from": 1418146,
+        "to": 1422975,
+        "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1515's landing",
+        "issue": "#1479"
       }
     ]
   }

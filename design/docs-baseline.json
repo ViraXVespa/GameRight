@@ -349,7 +349,7 @@
   },
  {
     "path": "design/course-correction-working-list.md",
-    "bytes": 9070,
+    "bytes": 10275,
     "raises": [
       {
         "from": null,
@@ -368,6 +368,12 @@
         "to": 9070,
         "reason": "design/course-correction-working-list.md grows: its step-85 entry takes the step's cured text from the multi-house re-audit (the playing as sessions under this house's carried form, not a stand-in for a Build or Bot session)",
         "issue": "#1431"
+      },
+      {
+        "from": 9070,
+        "to": 10275,
+        "reason": "design/course-correction-working-list.md grows to carry the 2026-12-19 evening refresh: its state sections re-derived from the boards (steps 48, 50, 51, 52 landed on their DepthDriver records; steps 30\u201334 landed and step 35 decided in the house's surfaces; steps 19\u201320 at their deployed form; steps 22 and 24 as their producing acts) \u2014 the working list is the plan's living record and its growth is the record's own (PR #1468)",
+        "issue": "#1468"
       }
     ]
   },
@@ -1079,7 +1085,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 75422,
+    "bytes": 75570,
     "raises": [
       {
         "from": null,
@@ -1349,6 +1355,18 @@
         "from": 71189,
         "to": 75422,
         "reason": "GR #1351: docs/signal.md gains the panel-system passage \u2014 the strip's widgets and their panels, the Workers grouping and seat account, and the restored board views, stated in the page's design record",
+        "issue": "#1351"
+      },
+      {
+        "from": 71189,
+        "to": 71337,
+        "reason": "GR #1461's standing-form statement in docs/signal.md, re-derived against the merged main (GR #1464's landing banked its own growth under it)",
+        "issue": "#1461"
+      },
+      {
+        "from": 75422,
+        "to": 75570,
+        "reason": "Merge composition: the signal design record carries GR #1351's panel-system passage alongside GR #1461's standing-form statement (landed on main in PR #1543); each side's recorded claim covered its own growth, and the merged file measures the two together",
         "issue": "#1351"
       }
     ]
@@ -1955,7 +1973,7 @@
   },
  {
     "component": "guides",
-    "bytes": 811054,
+    "bytes": 811202,
     "raises": [
       {
         "from": null,
@@ -2609,6 +2627,18 @@
         "from": 806821,
         "to": 811054,
         "reason": "GR #1351: docs/signal.md gains the panel-system passage \u2014 the strip's widgets and their panels, the Workers grouping and seat account, and the restored board views, stated in the page's design record",
+        "issue": "#1351"
+      },
+      {
+        "from": 806821,
+        "to": 806969,
+        "reason": "GR #1461's standing-form statement in docs/signal.md, re-derived against the merged main (GR #1441's and GR #1494's landings banked their own growth under it)",
+        "issue": "#1461"
+      },
+      {
+        "from": 811054,
+        "to": 811202,
+        "reason": "Merge composition: the signal design record carries GR #1351's panel-system passage alongside GR #1461's standing-form statement (landed on main in PR #1543); each side's recorded claim covered its own growth, and the merged file measures the two together",
         "issue": "#1351"
       }
     ]
