@@ -2400,10 +2400,13 @@ class SignalingFitTests(unittest.TestCase):
             # viewport's bottom. The controls work from
             # there: the gear opens the settings surface,
             # its depth bar re-depths the scene, and its
-            # switch wakes the motion — the page loads
-            # stilled, animations-off the working state
-            # (§6.7), the switch off with it, its own form
-            # showing its state.
+            # switch is the scene's master — the page loads
+            # with its ground stilled, animations-off the
+            # working state for the decorative class
+            # (§6.7), and its flow live (the split, GR
+            # #1494), the switch standing on for the flow,
+            # its own form showing its state; one click
+            # stills the scene whole.
             self.assertFalse(facts["header"])
             self.assertTrue(facts["statusTopRight"])
             self.assertTrue(facts["legendBtnTopLeft"])
@@ -2418,10 +2421,10 @@ class SignalingFitTests(unittest.TestCase):
             self.assertIn("depth-3", facts["depth"])
             self.assertIn("depth-1", facts["afterDepth"])
             self.assertTrue(facts["stilledOnLoad"])
-            self.assertFalse(facts["switchOnLoad"])
+            self.assertTrue(facts["switchOnLoad"])
             self.assertTrue(facts["settingsOpen"])
-            self.assertFalse(facts["noanim"])
-            self.assertTrue(facts["switchOn"])
+            self.assertTrue(facts["noanim"])
+            self.assertFalse(facts["switchOn"])
             # And the fit still holds with the controls in
             # the dock: the tree region does not scroll and
             # every node stands inside it.
@@ -5096,10 +5099,13 @@ class SignalingFitTests(unittest.TestCase):
         # point its routing names — a fresh Postgres notice
         # flies to the staffing listener point it wakes,
         # and the listener takes the flowed form as it
-        # lands. With animations stilled nothing travels,
-        # and the same firing reads from the points' states
-        # alone: both ends stand flowed. The first render
-        # flows nothing — standing state is not an update.
+        # lands. The travel is the page's default state
+        # since the split (GR #1494): a fresh load, no
+        # switch touched, flows it. Stilled by the switch's
+        # one act nothing travels, and the same firing
+        # reads from the points' states alone: both ends
+        # stand flowed. The first render flows nothing —
+        # standing state is not an update.
         def firing_feed():
             return live_shaped_feed()
 
@@ -5139,9 +5145,8 @@ class SignalingFitTests(unittest.TestCase):
             self.assertEqual(facts["pulses"], [],
                              "the first render flows nothing")
             self.assertFalse(facts["listener"])
-            # Animations on: the fresh firing travels.
-            page.click("#settingsbtn")
-            page.check("#animswitch")
+            # The default load: the fresh firing travels,
+            # no switch touched.
             now = int(time.time())
             feed = firing_feed()
             feed["events"].append(fresh_firing(now))
@@ -5177,12 +5182,15 @@ class SignalingFitTests(unittest.TestCase):
         finally:
             page.close()
 
-        # Stilled: no pulse stands, and the firing reads
-        # from the points' states alone.
+        # Stilled by the switch's one act: no pulse
+        # stands, and the firing reads from the points'
+        # states alone.
         holder = {"feed": firing_feed()}
         page = self._open(holder)
         try:
             self._stand_full_set(page)
+            page.click("#settingsbtn")
+            page.uncheck("#animswitch")
             now = int(time.time())
             feed = firing_feed()
             feed["events"].append(fresh_firing(now))
