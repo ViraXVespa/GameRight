@@ -169,42 +169,43 @@ VIEWER_WINDOW_SECONDS = 60.0
 #: beside each trigger's payload events.
 TRIGGER_FIRED = "trigger.fired"
 
-#: How long a refused webhook receipt latches per reason (GR
-#: #1173): inside the hour, further refusals of the same reason
-#: are counted, not journaled; the count rides the next
-#: receipt's detail.
-WEBHOOK_REFUSAL_LATCH_SECONDS = 3600.0
+#: How long a webhook receipt latches per key (GR #1173):
+#: inside the hour, further receipts under the same key are
+#: counted, not journaled; the count rides the next receipt's
+#: detail. Refusals latch per reason; quiet receipts latch
+#: per repo and delivery class (GR #1514).
+WEBHOOK_RECEIPT_LATCH_SECONDS = 3600.0
 
 
-class RefusalLatch:
-    """Per-reason latching for refused webhook receipts.
+class ReceiptLatch:
+    """Per-key latching for the webhook intake's receipts.
 
-    A refusal reason earns one journaled receipt per latch
-    window; refusals inside the window increment a counter the
-    next receipt carries. The latch lives in process memory —
-    a restart re-earns one receipt per reason, which the
+    A key earns one journaled receipt per latch window;
+    receipts inside the window increment a counter the next
+    receipt carries. The latch lives in process memory —
+    a restart re-earns one receipt per key, which the
     receipt's hour-bucketed source key makes a duplicate the
     journal itself refuses, so the latch holds across restarts
     in effect.
     """
 
-    def __init__(self, window: float = WEBHOOK_REFUSAL_LATCH_SECONDS):
+    def __init__(self, window: float = WEBHOOK_RECEIPT_LATCH_SECONDS):
         self._window = float(window)
         self._seen: dict[str, list] = {}
         self._lock = threading.Lock()
 
-    def earn(self, reason: str, now: float) -> int | None:
-        """Register a refusal of ``reason`` at ``now``. Returns
-        the count of refusals suppressed since the last earned
-        receipt when this one earns a receipt, or None when it
-        stands inside the standing receipt's window."""
+    def earn(self, key: str, now: float) -> int | None:
+        """Register a receipt under ``key`` at ``now``. Returns
+        the count suppressed since the last earned receipt when
+        this one earns a receipt, or None when it stands inside
+        the standing receipt's window."""
         with self._lock:
-            entry = self._seen.get(reason)
+            entry = self._seen.get(key)
             if entry is not None and now - entry[0] < self._window:
                 entry[1] += 1
                 return None
             suppressed = entry[1] if entry is not None else 0
-            self._seen[reason] = [now, 0]
+            self._seen[key] = [now, 0]
             return suppressed
 
 
@@ -357,7 +358,8 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
     # hides, it never gates presence.
     view_scope = tuple(view_scope) if view_scope else None
     viewers = ViewerWindow()
-    refusals = RefusalLatch()
+    refusals = ReceiptLatch()
+    quiets = ReceiptLatch()
     # The append signal (GR #1223): every append this endpoint
     # makes wakes the delta gather's waiters. The counter is
     # the signal's whole state — a waiter snapshots it, and a
@@ -888,27 +890,50 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     # A verified delivery that carries no movement
                     # the journal records still leaves its trace
                     # (GR #1173): the delivery fired, and the
-                    # board reads the firing, not a silence.
+                    # board reads the firing, not a silence. The
+                    # trace stands at latch cadence, not per
+                    # delivery (GR #1514): unlatched, the receipt
+                    # was the intake recording every evaluation
+                    # that matched nothing — 24,556 quiet receipts
+                    # in the 2026-12-20 window count, 92.8% of
+                    # them check_run residue — the construction
+                    # GR #1498 retired for the chain's other
+                    # triggers. The receipt latches per repo and
+                    # delivery class for the latch's hour, on the
+                    # refusals' own form: one standing receipt
+                    # per class, the suppressed count riding the
+                    # next earned receipt's detail, so the volume
+                    # is stated by the trace itself, never hidden
+                    # and never flooded.
                     now = time.time()
                     repo = (payload.get("repository") or {}).get(
                         "full_name", "")
-                    delivery = self.headers.get("X-GitHub-Delivery", "")
-                    key = delivery or f"{now:.3f}"
-                    try:
-                        append_and_signal(webhook_receipt(
-                            outcome="quiet",
-                            detail=(f"a {event_name or 'unnamed'} "
-                                    "delivery carried no movement "
-                                    "the journal records"),
-                            summary=(f"GitHub webhook: a "
-                                     f"{event_name or 'unnamed'} "
-                                     f"delivery from {repo or 'an unnamed repo'} "
-                                     "carried no movement the "
-                                     "journal records."),
-                            source_key=f"trigger:webhook:{repo}:{key}",
-                            repo=repo, now=now))
-                    except Exception:
-                        pass
+                    label = event_name or "unnamed"
+                    suppressed = quiets.earn(f"{repo}:{label}", now)
+                    if suppressed is not None:
+                        detail = (f"a {label} delivery carried no "
+                                  "movement the journal records")
+                        if suppressed:
+                            detail += (f"; {suppressed} more "
+                                       f"{label} deliveries carried "
+                                       "no movement inside the "
+                                       "latch's hour")
+                        try:
+                            append_and_signal(webhook_receipt(
+                                outcome="quiet",
+                                detail=detail,
+                                summary=(f"GitHub webhook: a "
+                                         f"{label} delivery from "
+                                         f"{repo or 'an unnamed repo'} "
+                                         "carried no movement the "
+                                         "journal records."),
+                                source_key=(
+                                    "trigger:webhook:quiet:"
+                                    f"{repo}:{label}:"
+                                    f"{int(now // 3600)}"),
+                                repo=repo, now=now))
+                        except Exception:
+                            pass
                 self._send(200, {"appended": sum(1 for r in results if r.inserted),
                                   "duplicates": sum(1 for r in results if not r.inserted),
                                   "seqs": [r.seq for r in results]})

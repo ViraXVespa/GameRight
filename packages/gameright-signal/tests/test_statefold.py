@@ -88,6 +88,44 @@ class JournalEvidenceTests(unittest.TestCase):
         self.assertEqual(rec["windowEvents"], 1)
 
 
+class WebhookEvidenceTests(unittest.TestCase):
+    def test_a_quiet_receipt_is_not_a_delivery(self):
+        # GR #1514: the intake's own receipts carry the
+        # webhook ingress; read as payload evidence, a
+        # no-movement delivery stood in the fold as the
+        # repo's latest delivery — a movement. The receipt
+        # stands in the fired evidence as what it is, and
+        # the delivery evidence does not move.
+        rec = record([
+            ev("trigger.fired", NOW - 60, ingress="github-webhook",
+               repo="ViraXVespa/GameRight",
+               refs={"trigger": "webhook", "outcome": "quiet",
+                     "detail": "a check_run delivery carried no "
+                               "movement the journal records"}),
+        ])
+        trig = rec["triggers"]
+        self.assertEqual(trig["webhooks"], {})
+        self.assertEqual(len(trig["fired"]), 1)
+        self.assertEqual(trig["fired"][0]["outcome"], "quiet")
+
+    def test_a_derived_event_is_the_repos_latest_delivery(self):
+        # The delivery evidence stands at the derived event's
+        # moment — a later receipt does not overwrite it, so
+        # the webhook's row reads the delivery as delivered
+        # and the receipt as the later, quieter firing.
+        rec = record([
+            ev("issue.opened", NOW - 120, ingress="github-webhook",
+               repo="ViraXVespa/GameRight", refs={"issue": 5}),
+            ev("trigger.fired", NOW - 60, ingress="github-webhook",
+               repo="ViraXVespa/GameRight",
+               refs={"trigger": "webhook", "outcome": "quiet",
+                     "detail": "a check_run delivery carried no "
+                               "movement the journal records"}),
+        ])
+        self.assertEqual(rec["triggers"]["webhooks"],
+                         {"GameRight": NOW - 120})
+
+
 class LifecycleMatchingTests(unittest.TestCase):
     def test_split_forms_close_one_lifecycle(self):
         # A started carrying no item ref and a finished
