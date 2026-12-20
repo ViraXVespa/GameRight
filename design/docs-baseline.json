@@ -91,7 +91,7 @@
  },
  {
     "path": "README.md",
-    "bytes": 16914,
+    "bytes": 16916,
     "raises": [
       {
         "from": 13434,
@@ -194,12 +194,18 @@
         "to": 16916,
         "reason": "README.md",
         "issue": "#1566"
+      },
+      {
+        "from": 16914,
+        "to": 16916,
+        "reason": "ROADMAP.md",
+        "issue": "#1442"
       }
     ]
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 45130,
+    "bytes": 44973,
     "raises": [
       {
         "from": null,
@@ -1985,7 +1991,7 @@
  },
  {
     "component": "doors",
-    "bytes": 73212,
+    "bytes": 73057,
     "raises": [
       {
         "from": null,
