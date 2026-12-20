@@ -95,6 +95,25 @@ to the build (flagged on issue #966, carried whole at #1018):
 * **Poll order.** One poll's events return in source order:
   sorted by ``occurred_at``, started before finished before
   heartbeat_missed at equal stamps.
+* **The intake's one conversion point (#1577).** The
+  emissions file carries two standing record shapes: the
+  shipped wrapper's nested record (``act`` over the worker's
+  own record dict — this module's file intake's shape) and
+  the flat record a deployment's local emit form writes
+  (``kind`` over top-level fields). ``derive_emission``
+  below is the single conversion point where both shapes
+  derive: a deployment's poller carrying the file into the
+  journal derives through it, the way a directed record
+  derives through the shipped direction builder — one
+  construction, shared by every door that carries the file.
+  A record in neither shape is refused in plain words
+  (``EmissionRefused``): the deriver raises, never swallows,
+  and the refusal is the carrying door's to announce — a
+  record that dies at an intake announces itself there,
+  never a silent skip the cursor passes over. The
+  conversion is this boundary's alone; GR #1565's boundary
+  registry absorbs it as a registered case when that
+  re-derivation lands.
 """
 
 from __future__ import annotations
@@ -103,6 +122,7 @@ import json
 import subprocess
 from pathlib import Path
 
+from .direction import direction_event
 from .envelope import make_event
 from .sources import WorkerRecord
 
@@ -119,6 +139,117 @@ def _snapshot(worker: WorkerRecord) -> WorkerRecord:
     its records in place must not rewrite what the adapter last
     saw — the vanished-worker derivation reads the retained copy."""
     return _worker_from_dict(worker.record_dict())
+
+
+class EmissionRefused(ValueError):
+    """An emission record the intake cannot derive, refused in
+    plain words (#1577). The refusal is a visible state, not a
+    silence: the deriver raises it with the reason, and the
+    door carrying the record announces it where the record
+    died — the carrying poller's log and its refused firing —
+    before its cursor passes the line."""
+
+
+def derive_emission(record, now: float, adapter: "RuntimeAdapter | None" = None):
+    """One emission record through the shipped derivers — the
+    intake's single conversion point (#1577).
+
+    The emissions file's standing shapes all derive here: a
+    directed record through the shipped direction builder
+    (#1082), a flat record (the deployment-local emit form's
+    contract: ``kind`` over top-level fields, the worker named
+    by id) through the adapter's reported seam, and the
+    shipped wrapper's nested record (``act`` over the worker's
+    record dict) converted at this boundary into the same
+    seam. Returns ``(desk, event)`` — the desk the record
+    speaks for, which the carrying door resolves to its own
+    publishing identity (a deployment's denomination, never
+    this module's). A record in no standing shape raises
+    :class:`EmissionRefused` with the reason in plain words.
+    """
+    if not isinstance(record, dict):
+        raise EmissionRefused(
+            "the record is not an object — it carries no shape "
+            "the intake can read")
+    adapter = adapter if adapter is not None else RuntimeAdapter()
+    if "act" in record or isinstance(record.get("worker"), dict):
+        return _derive_nested(record, now, adapter)
+    kind = record.get("kind")
+    if kind == "directed":
+        refs = ({"issue_ref": record["issue_ref"]}
+                if record.get("issue_ref") else {})
+        event = direction_event(
+            desk=record.get("desk", ""),
+            worker=record.get("worker", "") or None,
+            refs=refs, repo="",
+            line=record.get("line", "") or "",
+            now=float(record.get("emitted_at") or now),
+            ingress=record.get("actor", ""))
+        return record.get("desk", ""), event
+    if kind in ("started", "finished"):
+        worker_id = record.get("worker")
+        if not isinstance(worker_id, str) or not worker_id:
+            raise EmissionRefused(
+                "a flat emission record carries no worker id — "
+                "the record names no worker to derive")
+        worker = WorkerRecord(
+            worker_id=worker_id,
+            sub_contact=record.get("desk", ""),
+            issue_ref=record.get("issue_ref", ""),
+            state="finished" if kind == "finished" else "running",
+            started_at=float(record.get("started_at")
+                             or record.get("emitted_at") or now),
+            last_heartbeat=float(record.get("started_at")
+                                 or record.get("emitted_at") or now),
+            finished_at=(float(record["finished_at"])
+                         if record.get("finished_at") else None),
+            line=record.get("line", "") or "",
+            label=record.get("label", "") or "",
+            phase=record.get("phase", "") or "",
+            door=record.get("door", "") or "",
+            readonly=bool(record.get("readonly")),
+        )
+        if kind == "finished":
+            return record.get("desk", ""), adapter.report_finished(
+                worker, now, proof_ref=record.get("proof_ref", ""))
+        return record.get("desk", ""), adapter.report_started(worker, now)
+    raise EmissionRefused(
+        "the record carries neither the wrapper's nested shape "
+        "(an act over a worker record) nor the flat contract's "
+        f"kind (started, finished or directed) — its kind reads "
+        f"{kind!r}")
+
+
+def _derive_nested(record: dict, now: float, adapter: "RuntimeAdapter"):
+    """The shipped wrapper's nested record, converted at the
+    intake: the worker's own record dict through the adapter's
+    reported seam, the finish's proof riding the record's
+    top-level ``proof_ref`` as the wrapper writes it."""
+    raw_worker = record.get("worker")
+    if not isinstance(raw_worker, dict) or not raw_worker.get("worker_id"):
+        raise EmissionRefused(
+            "a nested emission record carries no worker record "
+            "naming a worker_id — the record names no worker "
+            "to derive")
+    worker = _worker_from_dict(raw_worker)
+    act = record.get("act")
+    if act == "started":
+        return worker.sub_contact, adapter.report_started(worker, now)
+    if act == "finished":
+        if worker.finished_at is None:
+            # A finish's identity is its finished_at (the
+            # adapter's stated form above): without one the
+            # record cannot key, and no stamp is invented.
+            raise EmissionRefused(
+                "a finished emission whose worker record carries "
+                "no finished_at — a finish's identity is its "
+                "finished_at, and no stamp is invented for it")
+        return worker.sub_contact, adapter.report_finished(
+            worker, now, proof_ref=str(record.get("proof_ref", "")))
+    raise EmissionRefused(
+        f"the nested record's act reads {act!r} — the wrapper's "
+        "two acts are started and finished, and no other act "
+        "derives")
 
 
 def _started_refs(worker: WorkerRecord) -> dict:

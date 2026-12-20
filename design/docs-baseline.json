@@ -348,8 +348,8 @@
       {
         "from": 44973,
         "to": 45130,
-        "reason": "packages/gameright-core/*",
-        "issue": "#1460"
+        "reason": "ROADMAP.md",
+        "issue": "#1577"
       }
     ]
   },
@@ -1115,7 +1115,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 77429,
+    "bytes": 78072,
     "raises": [
       {
         "from": null,
@@ -1416,6 +1416,12 @@
         "to": 77429,
         "reason": "docs/signal.md",
         "issue": "#1535"
+      },
+      {
+        "from": 77429,
+        "to": 78072,
+        "reason": "docs/signal.md",
+        "issue": "#1577"
       }
     ]
   },
@@ -2026,14 +2032,14 @@
       {
         "from": 73057,
         "to": 73212,
-        "reason": "packages/gameright-core/*",
-        "issue": "#1460"
+        "reason": "ROADMAP.md",
+        "issue": "#1577"
       }
     ]
   },
   {
     "component": "guides",
-    "bytes": 824074,
+    "bytes": 824717,
     "raises": [
       {
         "from": null,
@@ -2769,7 +2775,13 @@
       },
       {
         "from": 819797,
-        "to": 824074,
+        "to": 820440,
+        "reason": "docs/signal.md",
+        "issue": "#1577"
+      },
+      {
+        "from": 820440,
+        "to": 824717,
         "reason": "packages/gameright-core/*",
         "issue": "#1460"
       }
