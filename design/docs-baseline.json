@@ -1115,7 +1115,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 76202,
+    "bytes": 77429,
     "raises": [
       {
         "from": null,
@@ -2033,7 +2033,7 @@
   },
   {
     "component": "guides",
-    "bytes": 822847,
+    "bytes": 824074,
     "raises": [
       {
         "from": null,
@@ -2769,7 +2769,7 @@
       },
       {
         "from": 819797,
-        "to": 822847,
+        "to": 824074,
         "reason": "packages/gameright-core/*",
         "issue": "#1460"
       }

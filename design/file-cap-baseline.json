@@ -1233,7 +1233,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/journal.py",
-    "bytes": 18245,
+    "bytes": 18694,
     "raises": [
       {
         "from": 18245,
@@ -1245,7 +1245,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
-    "bytes": 18674,
+    "bytes": 27294,
     "raises": [
       {
         "from": 18674,
@@ -1261,7 +1261,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 58431,
+    "bytes": 60466,
     "raises": [
       {
         "from": 58431,
@@ -1397,7 +1397,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_health.py",
-    "bytes": 14519,
+    "bytes": 16094,
     "raises": [
       {
         "from": 14519,
@@ -1409,7 +1409,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_journal_postgres.py",
-    "bytes": 11882,
+    "bytes": 20005,
     "raises": [
       {
         "from": 11882,
@@ -1437,7 +1437,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_setup_publish.py",
-    "bytes": 11929,
+    "bytes": 12155,
     "raises": [
       {
         "from": 11929,
@@ -1529,7 +1529,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1434951,
+    "bytes": 1456203,
     "raises": [
       {
         "from": 1430600,
@@ -1542,6 +1542,12 @@
         "to": 1451852,
         "reason": "packages/gameright-signal/tests/test_cli_dispatch.py",
         "issue": "#1535"
+      },
+      {
+        "from": 1451852,
+        "to": 1456203,
+        "reason": "packages/gameright-core/*",
+        "issue": "#1460"
       }
     ]
   }
