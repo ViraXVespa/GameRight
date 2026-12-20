@@ -14,7 +14,12 @@ Two families stand:
   of the fact. ``changelog_mode`` is the first: its
   values are the changelog derivation modes, read from
   the tree's ``changelog/mode`` through the changelog
-  machinery's own reader.
+  machinery's own reader. The flow step toggles
+  (issue #1442) stand in the same family: ``flow_gather``
+  and ``flow_understand``, one per flow step whose
+  standing shapes a later step's language, read from
+  the tree's flow declaration through the flow
+  machinery's own parser.
 
 The Author's rule for what a setting may do to a text:
 changing a setting re-renders the texts it governs **in
@@ -158,7 +163,66 @@ VALUED_SETTINGS: dict[str, ValuedSetting] = {
             "landing behaviour are the declared mode's"
         ),
     ),
+    "flow_gather": ValuedSetting(
+        name="flow_gather",
+        values=("on", "off"),
+        default="on",
+        behaviour=(
+            "the flow declaration's gather toggle, "
+            "declared in design/flow.yaml — the "
+            "understand step's language is served in "
+            "the form the toggle shapes: with gather "
+            "off its input is the task alone and its "
+            "text carries the seed-closing step; "
+            "with gather on, the packet text"
+        ),
+    ),
+    "flow_understand": ValuedSetting(
+        name="flow_understand",
+        values=("on", "off"),
+        default="on",
+        behaviour=(
+            "the flow declaration's understand "
+            "toggle, declared in design/flow.yaml — "
+            "the implement step's language is served "
+            "in the form the toggle shapes: with "
+            "understand off the task and the packet "
+            "are the whole brief; with it on, the "
+            "approach text"
+        ),
+    ),
 }
+
+#: The flow toggle settings and the flow step each one
+#: reads, by setting name (issue #1442). A flow toggle's
+#: value is its step's standing in the declaration:
+#: enabled is ``on``; disabled — or absent, a step the
+#: declared pipeline does not carry — is ``off``. The
+#: derivation stands in one place: ``flow_toggle_values``
+#: reads a parsed declaration's steps, and the tree read
+#: in ``_valued_read`` parses the tree's declaration
+#: through the flow machinery's own parser to feed it.
+FLOW_TOGGLES: dict[str, str] = {
+    "flow_gather": "gather",
+    "flow_understand": "understand",
+}
+
+
+def flow_toggle_values(steps: list) -> dict:
+    """The flow toggle settings' values in one parsed
+    flow declaration: each toggle at ``on`` when its
+    step stands enabled in the declaration, ``off``
+    when the step stands disabled or absent. ``steps``
+    are the flow machinery's parsed step entries (the
+    dicts ``flowcheck.parse_declaration`` returns)."""
+    by_name = {step["name"]: step for step in steps}
+    values = {}
+    for setting, step_name in FLOW_TOGGLES.items():
+        step = by_name.get(step_name)
+        values[setting] = (
+            "on" if step is not None and step["enabled"] else "off"
+        )
+    return values
 
 
 @dataclass(frozen=True)
@@ -504,11 +568,52 @@ def _valued_read(root: Path, name: str) -> tuple[str, bool, str | None]:
             root / "changelog")
         recorded = (root / "changelog" / changelogpool.MODE_NAME).is_file()
         return value, recorded, problem
+    if name in FLOW_TOGGLES:
+        return _flow_toggle_read(root, name)
     raise SettingError(
         f"the valued setting {name!r} has no declared "
         "reader — declare its declaration home beside "
         "its entry in VALUED_SETTINGS."
     )
+
+
+def _flow_toggle_read(root: Path, name: str) -> tuple[str, bool, str | None]:
+    """(value, recorded, problem) for one flow toggle
+    setting in one tree: the toggle read from the
+    tree's flow declaration — the declaration home the
+    flow machinery keeps, at ``design/flow.yaml`` —
+    through the flow machinery's own parser, so the
+    render reads the toggle where the declaration
+    already states it and nowhere else. A tree with no
+    declaration stands at the default (the shipped
+    pipeline, every step enabled); a declaration that
+    cannot be read, or that the parser judges
+    defective, is a problem — a governed serve refuses
+    rather than serving the default as though it were
+    read, as an unreadable mode file does."""
+    from . import flowcheck
+
+    declared = root / flowcheck.FLOW_REL
+    if not declared.is_file():
+        return VALUED_SETTINGS[name].default, False, None
+    try:
+        text = declared.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError):
+        return VALUED_SETTINGS[name].default, True, (
+            f"the tree's flow declaration at "
+            f"{flowcheck.FLOW_REL} could not be read as "
+            f"UTF-8 text, so the {name} toggle cannot be "
+            "read from it"
+        )
+    steps, problems, _seeds = flowcheck.parse_declaration(text)
+    if problems:
+        return VALUED_SETTINGS[name].default, True, (
+            f"the tree's flow declaration at "
+            f"{flowcheck.FLOW_REL} is defective, so the "
+            f"{name} toggle cannot be read from it — "
+            + "; ".join(problems)
+        )
+    return flow_toggle_values(steps or [])[name], True, None
 
 
 def setting_values(root: Path) -> tuple[dict, str | None]:
