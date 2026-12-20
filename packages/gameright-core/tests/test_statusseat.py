@@ -18,7 +18,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from gameright.core import definitions, statuspacket, statusseat
+from gameright.core import definitions, statuspacket, statusseat, statusseattable
 from gameright.core.cli import Context
 from gameright.core.contract import Reporter
 from gameright.core.registry import Registry
@@ -73,7 +73,7 @@ class SeatSpanTests(unittest.TestCase):
         )
         args.update(over)
         ctx, out = make_ctx(self.table_cmd, **args)
-        status, fields = statusseat.seat_table(ctx)
+        status, fields = statusseattable.seat_table(ctx)
         return status, fields, out.buffered
 
     def test_record_written_with_spans_as_fields(self):
