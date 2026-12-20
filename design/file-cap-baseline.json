@@ -7619,7 +7619,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/queue_adapter.py",
-    "bytes": 36269,
+    "bytes": 36259,
     "raises": [
       {
         "from": null,
@@ -7655,7 +7655,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/queue_model.py",
-    "bytes": 11992,
+    "bytes": 11704,
     "raises": [
       {
         "from": null,
@@ -7679,7 +7679,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/queue_source.py",
-    "bytes": 13942,
+    "bytes": 11965,
     "raises": [
       {
         "from": null,
@@ -8189,7 +8189,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_queue_adapter.py",
-    "bytes": 34933,
+    "bytes": 31422,
     "raises": [
       {
         "from": null,
@@ -9167,7 +9167,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1294167,
+    "bytes": 1288381,
     "raises": [
       {
         "from": null,
