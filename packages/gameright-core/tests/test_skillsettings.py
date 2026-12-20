@@ -152,6 +152,169 @@ class RenderTests(unittest.TestCase):
             self.assertNotIn("prior art", off)
 
 
+VALUED = (
+    "First line.\n"
+    "\n"
+    "1. Alpha step.\n"
+    "<!-- gameright-setting:changelog_mode:pooled:start -->\n"
+    "2. Pooled step.\n"
+    "<!-- gameright-setting:changelog_mode:pooled:end -->\n"
+    "<!-- gameright-setting:changelog_mode:sequential:start -->\n"
+    "2. Sequential step.\n"
+    "<!-- gameright-setting:changelog_mode:sequential:end -->\n"
+    "<!-- gameright-setting:changelog_mode:labelled:start -->\n"
+    "2. Labelled step.\n"
+    "<!-- gameright-setting:changelog_mode:labelled:end -->\n"
+    "3. Omega step.\n"
+)
+
+VALUED_TWO_GROUPS = VALUED + (
+    "<!-- gameright-setting:changelog_mode:pooled:start -->\n"
+    "Pooled tail.\n"
+    "<!-- gameright-setting:changelog_mode:pooled:end -->\n"
+)
+
+
+class ValuedMarkerLawTests(unittest.TestCase):
+    def test_a_valued_group_reads_back(self):
+        blocks = skillsettings.setting_blocks(VALUED, "specimen")
+        self.assertEqual(
+            [(b.name, b.value) for b in blocks],
+            [("changelog_mode", "pooled"),
+             ("changelog_mode", "sequential"),
+             ("changelog_mode", "labelled")])
+
+    def test_a_valued_marker_without_a_value_refuses(self):
+        text = VALUED.replace(
+            "changelog_mode:pooled:start", "changelog_mode:start")
+        self.assertIn("names no value", problem_of(text))
+
+    def test_an_undeclared_value_refuses(self):
+        text = VALUED.replace("pooled", "sideways")
+        self.assertIn("not one of its declared values",
+                      problem_of(text))
+
+    def test_a_boolean_marker_carrying_a_value_refuses(self):
+        text = NUMBERED.replace(
+            "understand_web_search:start",
+            "understand_web_search:pooled:start").replace(
+            "understand_web_search:end",
+            "understand_web_search:pooled:end")
+        self.assertIn("carries a value", problem_of(text))
+
+    def test_markers_pair_by_value(self):
+        text = VALUED.replace(
+            "changelog_mode:pooled:end",
+            "changelog_mode:sequential:end")
+        self.assertIn("pair by name, and by value",
+                      problem_of(text))
+
+    def test_two_passages_for_one_value_in_a_group_refuse(self):
+        text = (
+            "<!-- gameright-setting:changelog_mode:pooled:start -->\n"
+            "One.\n"
+            "<!-- gameright-setting:changelog_mode:pooled:end -->\n"
+            "<!-- gameright-setting:changelog_mode:pooled:start -->\n"
+            "Two.\n"
+            "<!-- gameright-setting:changelog_mode:pooled:end -->\n"
+        )
+        self.assertIn("in one group", problem_of(text))
+
+    def test_a_second_group_for_one_setting_stands(self):
+        blocks = skillsettings.setting_blocks(
+            VALUED_TWO_GROUPS, "specimen")
+        self.assertEqual(len(blocks), 4)
+
+
+class ValuedRenderTests(unittest.TestCase):
+    def test_each_value_serves_its_own_passage(self):
+        for value, kept in (
+                ("pooled", "2. Pooled step."),
+                ("sequential", "2. Sequential step."),
+                ("labelled", "2. Labelled step.")):
+            rendered = render(VALUED, {"changelog_mode": value})
+            self.assertIn(kept, rendered)
+            self.assertIn("3. Omega step.", rendered)
+            self.assertNotIn("gameright-setting", rendered)
+            for other in ("Pooled", "Sequential", "Labelled"):
+                if other not in kept:
+                    self.assertNotIn(f"{other} step.", rendered)
+
+    def test_an_unrecorded_value_uses_the_default(self):
+        rendered = render(VALUED, {})
+        self.assertIn("2. Sequential step.", rendered)
+
+    def test_a_group_of_one_stands_only_under_its_value(self):
+        pooled = render(VALUED_TWO_GROUPS, {"changelog_mode": "pooled"})
+        self.assertIn("Pooled tail.", pooled)
+        labelled = render(
+            VALUED_TWO_GROUPS, {"changelog_mode": "labelled"})
+        self.assertNotIn("Pooled tail.", labelled)
+        self.assertNotIn("gameright-setting", labelled)
+
+    def test_the_bundled_changelog_text_renders_per_mode(self):
+        store = Path(__file__).resolve().parent.parent / "src" / (
+            "gameright") / "core" / "data" / "skills"
+        text = (store / "write-changelog-entry.md").read_text(
+            encoding="utf-8")
+        renders = {
+            mode: render(text, {"changelog_mode": mode})
+            for mode in ("pooled", "sequential", "labelled")
+        }
+        for rendered in renders.values():
+            self.assertNotIn("gameright-setting", rendered)
+        self.assertIn("Name the file for the pool",
+                      renders["pooled"])
+        self.assertIn("One stray minor", renders["pooled"])
+        self.assertNotIn("versionless working name",
+                         renders["pooled"])
+        self.assertNotIn("the landing step runs",
+                         renders["pooled"])
+        self.assertIn("versionless working name",
+                      renders["sequential"])
+        self.assertIn("the landing step runs on its branch",
+                      renders["sequential"])
+        self.assertNotIn("chain walk", renders["sequential"])
+        self.assertIn("provisional", renders["labelled"])
+        self.assertIn("chain walk", renders["labelled"])
+        self.assertNotIn("Name the file for the pool",
+                         renders["labelled"])
+
+
+class BudgetJudgmentTests(unittest.TestCase):
+    """Issue #1441: a governed text is judged on its
+    renders — the stored form may stand over the budgets
+    when every form the render can serve stands inside
+    them, and a render outside them refuses the load."""
+
+    def _skill(self, text):
+        from types import SimpleNamespace
+
+        return SimpleNamespace(name="specimen", text=text)
+
+    def test_a_stored_form_over_budget_with_fitting_renders_stands(self):
+        passage = "x" * 1500
+        text = "Spine.\n" + "".join(
+            f"<!-- gameright-setting:changelog_mode:{mode}:start -->\n"
+            f"{passage}\n"
+            f"<!-- gameright-setting:changelog_mode:{mode}:end -->\n"
+            for mode in ("pooled", "sequential", "labelled"))
+        self.assertGreater(len(text.encode("utf-8")), 4000)
+        skillsettings.check_store_texts(
+            [self._skill(text)], {}, 4000, 30)
+
+    def test_a_render_over_budget_refuses(self):
+        text = (
+            "<!-- gameright-setting:changelog_mode:pooled:start -->\n"
+            + "x" * 4500 + "\n"
+            "<!-- gameright-setting:changelog_mode:pooled:end -->\n")
+        with self.assertRaises(skillsettings.SettingError) as caught:
+            skillsettings.check_store_texts(
+                [self._skill(text)], {}, 4000, 30)
+        self.assertIn("rendered under", str(caught.exception))
+        self.assertIn("over the 4000-byte", str(caught.exception))
+
+
 def tree_with_setting(tmp, value):
     root = Path(tmp)
     block = scenarioprofile.render_block(
@@ -187,14 +350,55 @@ class RecordTests(unittest.TestCase):
             root = tree_with_setting(tmp, True)
             values, problem = skillsettings.setting_values(root)
             self.assertIsNone(problem)
-            self.assertEqual(
-                values, {"understand_web_search": True})
+            self.assertEqual(values["understand_web_search"], True)
+            self.assertEqual(values["changelog_mode"], "sequential")
         with tempfile.TemporaryDirectory() as tmp:
             values, problem = skillsettings.setting_values(
                 Path(tmp))
             self.assertIsNone(problem)
+            self.assertEqual(values["understand_web_search"], False)
+            self.assertEqual(values["changelog_mode"], "sequential")
+
+    def _mode_tree(self, tmp, declaration):
+        root = Path(tmp)
+        if declaration is not None:
+            folder = root / "changelog"
+            folder.mkdir()
+            (folder / "mode").write_text(
+                declaration, encoding="utf-8")
+        return root
+
+    def test_the_mode_is_read_from_its_own_declaration(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._mode_tree(tmp, "mode: pooled\n")
+            values, problem = skillsettings.setting_values(root)
+            self.assertIsNone(problem)
+            self.assertEqual(values["changelog_mode"], "pooled")
+            record = skillsettings.render_record(
+                root, [("changelog_mode", "pooled")])
             self.assertEqual(
-                values, {"understand_web_search": False})
+                record, "changelog_mode pooled (recorded)")
+
+    def test_an_undeclared_mode_stands_at_the_default(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._mode_tree(tmp, None)
+            record = skillsettings.render_record(
+                root, [("changelog_mode", "sequential")])
+            self.assertEqual(
+                record, "changelog_mode sequential (default)")
+
+    def test_a_mode_that_cannot_be_read_is_a_problem(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._mode_tree(tmp, "mode: sideways\n")
+            _values, problem = skillsettings.setting_values(root)
+            self.assertIsNotNone(problem)
+            self.assertIn("sideways", problem)
 
 
 if __name__ == "__main__":

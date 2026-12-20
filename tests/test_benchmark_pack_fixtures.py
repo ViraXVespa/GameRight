@@ -271,15 +271,22 @@ class ConfigurationAssembly(unittest.TestCase):
         from gameright.core.skillpacks import (
             check_packs, config_words, parse_pack)
         from gameright.core.skills import load_store
+        from gameright.core.skillsettings import setting_values
 
         text = (PACKS_DIR / fixture / "configurations"
                 / config_file).read_text(encoding="utf-8")
         pack = parse_pack(text, pack_name)
         skills, variants = load_store()
         check_packs([pack], skills, variants)
+        # The pack load's own form: a configuration addresses
+        # the rendered text, so the assembly runs under the
+        # tree's recorded setting values.
+        values, problem = setting_values(
+            Path(__file__).resolve().parents[1])
+        self.assertIsNone(problem)
         words = {}
         for member in pack.members:
-            assembled = assemble(pack, member, skills, variants)
+            assembled = assemble(pack, member, skills, variants, values)
             member_words = config_words(assembled.config)
             if member_words:
                 words[member] = member_words
