@@ -498,7 +498,7 @@ class PostureTests(unittest.TestCase):
         _parsed, problem = scenarioprofile.parse_posture(text)
         self.assertIsNotNone(problem)
         self.assertIn("sometimes", problem)
-        self.assertIn("true or false", problem)
+        self.assertIn("neither true nor false", problem)
 
     def test_recorded_settings_name_value_and_source(self):
         tmp, root = make_tree({

@@ -4445,7 +4445,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_scenarioprofile.py",
-    "bytes": 25430,
+    "bytes": 25439,
     "raises": [
       {
         "from": null,
@@ -4468,6 +4468,12 @@
       {
        "from": 22060,
        "to": 25430,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
+      },
+      {
+       "from": 25430,
+       "to": 25439,
        "reason": "the settings render's docs and code growth (#1439)",
        "issue": "#1439"
       }
@@ -8387,7 +8393,7 @@
   },
   {
     "component": "core",
-    "bytes": 5135982,
+    "bytes": 5135991,
     "raises": [
       {
         "from": null,
@@ -8824,6 +8830,12 @@
       {
        "from": 5095712,
        "to": 5135982,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
+      },
+      {
+       "from": 5135982,
+       "to": 5135991,
        "reason": "the settings render's docs and code growth (#1439)",
        "issue": "#1439"
       }
