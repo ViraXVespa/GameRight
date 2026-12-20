@@ -1,0 +1,112 @@
+# Grok Build
+
+Hand a fresh Grok Build session this page and the lane card.
+The card is the comment "The Grok Build lane — standing
+card" on
+[GR #1587](https://github.com/ViraXVespa/GameRight/issues/1587),
+plus the amendment comments under it. This page does not
+restate the queue.
+
+## What to read first
+
+1. This page.
+2. The standing card and its amendments on GR #1587.
+3. The issue you are about to claim, the whole face.
+4. The tree's boot: [README.md](../README.md),
+   [CONVENTIONS.md](../CONVENTIONS.md), and
+   [docs/README.md](README.md).
+
+The generic registration is [mcp.md](mcp.md). The checkout
+install is [mcp-checkout.md](mcp-checkout.md). What the
+server does is [core.md](core.md).
+
+## The project file
+
+Grok loads `.grok/config.toml` from the repo once the folder
+is trusted. The server is read-only. This is the whole file:
+
+```toml
+# Grok Build project config: the repo's own MCP. Folder trust loads it.
+[mcp_servers.gameright]
+command = "python"
+args = ["-m", "gameright", "doc", "mcp"]
+
+[permission]
+allow = ["MCPTool(gameright__*)"]
+```
+
+`python -m gameright doc mcp` is the server. Which tree that
+is depends on which `python`:
+
+- Published package: install per [install.md](install.md).
+  The `python` on `PATH` is that install, and the file above
+  serves it.
+- This checkout: [mcp-checkout.md](mcp-checkout.md). The same
+  file. The `python` on `PATH` holds the editable install, so
+  the server is this tree.
+
+`grok mcp add` writes `~/.grok/config.toml` unless you pass
+`--scope project`. The user file loads in every folder. Keep
+this server in the project file.
+
+Writes are off. Adding `--write` to `args` allows them; that
+is a decision for the work, not a change to make in passing.
+
+## Trust and the doctor
+
+A project server does not start while the folder is
+untrusted. From the repo, once:
+
+```
+grok --trust mcp doctor gameright
+```
+
+Healthy output says the command was found, the server
+started, the handshake succeeded, and tools were discovered.
+The user config line in that report should show no
+`gameright` server.
+
+## Calling the tools
+
+Grok does not put MCP tools in its native tool list. Find
+them with `search_tool` and call them with `use_tool`. The
+name is the server, two underscores, then the tool:
+`gameright__gameright_doc`, and the other roots named in
+[generated/mcp_tools.json](../generated/mcp_tools.json).
+
+Start Grok in the trusted folder so it loads the project
+server. A session that was already open keeps the servers it
+started with.
+
+## Prove the attachment
+
+Follow [mcp.md](mcp.md). For a checkout, also follow the path
+check on [mcp-checkout.md](mcp-checkout.md). Doctor passing
+means Grok could start the process. The path check means the
+process is this tree.
+
+## Operating brief
+
+The card is the rule. In short, so a session that has only
+this page can start:
+
+- Claim on the issue before working, with
+  `gameright status claim`. The act and the row record it
+  requires are [status.md](status.md) ("The claim act").
+  Skip an issue that is already claimed, blocked, or gated.
+- Build to the issue's face. Where the face needs a design
+  decision or the Author's word, mark
+  `needs-design-decision` or `awaiting-verdict`, write the
+  question on the face, and move on. Bring that question to
+  the Author.
+- Cheap gates run locally before the PR. Read the PR's CI to
+  a settled green. Open the PR. The house reviews and merges.
+- One PR per issue. A named family travels as one batch.
+- Nothing in the lane touches the live deployment, the GPU
+  host, or another repo's board. A finding outside the
+  issue's scope is a new issue.
+
+Board commands use `gh`. Do not put a token in the MCP
+environment, the repo, or a chat. Where a deployment needs
+its own token, that step is
+[GR #1586](https://github.com/ViraXVespa/GameRight/issues/1586).

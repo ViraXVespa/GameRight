@@ -169,6 +169,12 @@ it — point the registration's `command` at the
 environment's `gameright` binary instead. Whichever install
 the PATH resolves to is the one that serves.
 
+The host-neutral entry and the check that it answered are
+[mcp.md](mcp.md). Grok Build's project file is
+[grok-build.md](grok-build.md). A server that must be this
+checkout, not the published package, is
+[mcp-checkout.md](mcp-checkout.md).
+
 To verify the surface by hand, the exchange is one JSON-RPC
 message per line over the server's stdio — these three
 lines, verbatim, are the whole handshake:
