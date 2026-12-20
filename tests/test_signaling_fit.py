@@ -1313,6 +1313,7 @@ def _record_projection(events: list) -> dict:
             ref = w["scanRef"]
         workers[key] = {
             "open": w["open"], "jobHolder": w["jobHolder"],
+            "readonly": w["readonly"],
             "stale": w["stale"], "staleSince": w["staleSince"],
             "statedPhase": w["statedPhase"],
             "statedDoor": w["statedDoor"], "shade": w["shade"],
@@ -3906,6 +3907,7 @@ class SignalingFitTests(unittest.TestCase):
             const face = workerFace(w);
             workers[k] = {
               open: w.open, jobHolder: w.jobHolder,
+              readonly: w.readonly,
               stale: w.stale, staleSince: w.staleSince,
               statedPhase: w.statedPhase,
               statedDoor: w.statedDoor, shade: w.shade,
@@ -3916,7 +3918,7 @@ class SignalingFitTests(unittest.TestCase):
                   last: lc.last, at: lc.at,
                   startedAt: lc.startedAt,
                   segmentAt: lc.segmentAt, phase: lc.phase,
-                  door: lc.door }])),
+                  door: lc.door, readonly: lc.readonly }])),
               items: w.items.map(i => i.key),
               face: { label: face.label, line: face.line,
                 activity: face.activity, screen: face.screen,
