@@ -1312,10 +1312,10 @@
         "issue": "#615"
       },
       {
-       "from": 41781,
-       "to": 42440,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 41781,
+        "to": 42440,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -2044,10 +2044,10 @@
         "issue": "#1003"
       },
       {
-       "from": 17297,
-       "to": 17908,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 17297,
+        "to": 17908,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -2128,10 +2128,10 @@
         "issue": "#1093"
       },
       {
-       "from": 14310,
-       "to": 19849,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 14310,
+        "to": 19849,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -2476,10 +2476,10 @@
         "issue": "#1232"
       },
       {
-       "from": 162396,
-       "to": 164192,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 162396,
+        "to": 164192,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -4298,10 +4298,10 @@
         "issue": "#946"
       },
       {
-       "from": 35129,
-       "to": 36675,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 35129,
+        "to": 36675,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -4622,16 +4622,16 @@
         "issue": "#1093"
       },
       {
-       "from": 22060,
-       "to": 25430,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 22060,
+        "to": 25430,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       },
       {
-       "from": 25430,
-       "to": 25439,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 25430,
+        "to": 25439,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -4718,10 +4718,10 @@
         "issue": "#947"
       },
       {
-       "from": 12438,
-       "to": 13328,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 12438,
+        "to": 13328,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -6623,7 +6623,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 28407,
+    "bytes": 28986,
     "raises": [
       {
         "from": 10352,
@@ -6732,12 +6732,18 @@
         "to": 28407,
         "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
         "issue": "#1480"
+      },
+      {
+        "from": 28407,
+        "to": 28986,
+        "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
+        "issue": "#1544"
       }
     ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
-    "bytes": 31143,
+    "bytes": 31942,
     "raises": [
       {
         "from": 12726,
@@ -6804,6 +6810,12 @@
         "to": 31143,
         "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
         "issue": "#1227"
+      },
+      {
+        "from": 31143,
+        "to": 31942,
+        "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
+        "issue": "#1544"
       }
     ]
   },
@@ -7054,6 +7066,18 @@
         "to": 25232,
         "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
         "issue": "#1227"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/regate.py",
+    "bytes": 17601,
+    "raises": [
+      {
+        "from": null,
+        "to": 17601,
+        "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
+        "issue": "#1544"
       }
     ]
   },
@@ -7432,6 +7456,18 @@
     ]
   },
   {
+    "path": "packages/gameright-prove/tests/test_regate.py",
+    "bytes": 14097,
+    "raises": [
+      {
+        "from": null,
+        "to": 14097,
+        "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
+        "issue": "#1544"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/assigner.py",
     "bytes": 20424,
     "raises": [
@@ -7609,56 +7645,56 @@
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
     "bytes": 15116,
     "raises": [
-     {
-      "from": null,
-      "to": 10214,
-      "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
-      "issue": "#1091"
-     },
-     {
-      "from": 10214,
-      "to": 10968,
-      "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
-      "issue": "#1183"
-     },
-     {
-      "from": 10968,
-      "to": 12724,
-      "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
-      "issue": "#1238"
-     },
-     {
-      "from": 12724,
-      "to": 13074,
-      "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
-      "issue": "#1229"
-     },
-     {
-      "from": 13074,
-      "to": 13455,
-      "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
-      "issue": "#1368"
-     },
-     {
-      "from": 13455,
-      "to": 13922,
-      "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
-      "issue": "#1377"
-     },
-     {
-      "from": 13922,
-      "to": 14127,
-      "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
-      "issue": "#1453"
-     },
-     {
-      "from": 14127,
-      "to": 15116,
-      "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
-      "issue": "#1330"
-     }
+      {
+        "from": null,
+        "to": 10214,
+        "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
+        "issue": "#1091"
+      },
+      {
+        "from": 10214,
+        "to": 10968,
+        "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
+        "issue": "#1183"
+      },
+      {
+        "from": 10968,
+        "to": 12724,
+        "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
+        "issue": "#1238"
+      },
+      {
+        "from": 12724,
+        "to": 13074,
+        "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
+        "issue": "#1229"
+      },
+      {
+        "from": 13074,
+        "to": 13455,
+        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+        "issue": "#1368"
+      },
+      {
+        "from": 13455,
+        "to": 13922,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
+      },
+      {
+        "from": 13922,
+        "to": 14127,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
+      },
+      {
+        "from": 14127,
+        "to": 15116,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
+      }
     ]
-},
+  },
   {
     "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
     "bytes": 20509,
@@ -7741,14 +7777,14 @@
     "path": "packages/gameright-signal/src/gameright/signal/gpuaccount.py",
     "bytes": 22466,
     "raises": [
-     {
-      "from": null,
-      "to": 22466,
-      "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
-      "issue": "#1330"
-     }
+      {
+        "from": null,
+        "to": 22466,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
+      }
     ]
-},
+  },
   {
     "path": "packages/gameright-signal/src/gameright/signal/journal.py",
     "bytes": 18245,
@@ -8479,14 +8515,14 @@
     "path": "packages/gameright-signal/tests/test_gpuaccount.py",
     "bytes": 14685,
     "raises": [
-     {
-      "from": null,
-      "to": 14685,
-      "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
-      "issue": "#1330"
-     }
+      {
+        "from": null,
+        "to": 14685,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
+      }
     ]
-},
+  },
   {
     "path": "packages/gameright-signal/tests/test_health.py",
     "bytes": 14519,
@@ -9623,7 +9659,7 @@
   },
   {
     "component": "prove",
-    "bytes": 1255386,
+    "bytes": 1275167,
     "raises": [
       {
         "from": null,
@@ -9726,6 +9762,12 @@
         "to": 1979659,
         "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
         "issue": "#1464"
+      },
+      {
+        "from": 1255588,
+        "to": 1275369,
+        "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
+        "issue": "#1544"
       }
     ]
   },
