@@ -7,10 +7,6 @@ its site and resolved against the store's declared
 versions by the registry. Pins stand in stated
 forms, each read where it lives:
 
-- the flowstore table — the flowstore suite's
-  ``EXPECTED_VERSIONS``, data, imported by the registry
-  suite and handed to the check with its site name (it
-  does not pass through this extractor);
 - the lookup assert — a suite asserting ``.version``
   equal to an integer on a name bound by a store lookup
   (``next(... for s in load_skills() if s.name == ...)``,

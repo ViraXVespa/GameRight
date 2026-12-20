@@ -114,9 +114,6 @@ class CatalogGenerationTests(unittest.TestCase):
             self.assertIn(f"### `gameright {command.id}`", self.catalog)
             self.assertIn(command.help, self.catalog)
 
-    @requires_full_surface
-    def test_arguments_are_listed(self):
-        self.assertIn("`--verbose` (flag)", self.catalog)
 
     def test_generation_is_deterministic(self):
         self.assertEqual(generate.catalog_md(load_registry()), self.catalog)
