@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.9 · registry: 198 commands · sha256: e811df3bd4bcabdca6dceb2c31281cab9586ed69e9af1e622ea1f2de213fb4e7 -->
+<!-- producer: gameright 0.3.9 · registry: 198 commands · sha256: 0b3a6b914b86aab4675e35d9710cef2eee175a179b65930b8aad9d776cd78dec -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -59,6 +59,16 @@
 <p>The dispatch/finish wrapper: append one worker emission record to a deployment&#x27;s emissions file, for the runtime adapter&#x27;s intake.</p>
 <p class="label">What it produces</p>
 <p>One worker emission, appended: the dispatch/finish wrapper&#x27;s started or finished record in the runtime adapter&#x27;s contract shape, written to the deployment&#x27;s emissions file for the adapter&#x27;s poll to carry into the journal — the worker&#x27;s own viewer line required on the act, refused without one and never trimmed.</p>
+<p class="label">Who it is for</p>
+<p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-signal</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md">the signal docs</a> · <a href="https://pypi.org/project/gameright-signal/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-signal-gpu-account" data-command="signal gpu-account">
+<h3><code>gameright signal gpu-account</code></h3>
+<p>The GPU lane&#x27;s productive account over a stated window (issue #1330): the fold over the journal&#x27;s gpu.* events — who held the card and for how long, what completed, the productive/background split, and waiting with its causes. The queue&#x27;s records (a --queue-state document, the live read&#x27;s shape) are the lane&#x27;s second source.</p>
+<p class="label">What it produces</p>
+<p>The GPU lane&#x27;s productive account over a stated window, folded from the journal&#x27;s gpu.* events with the queue&#x27;s records as the lane&#x27;s second source: who held the card and for how long, what completed, the productive/background split with productive time named by issue, and waiting with its causes — the account batch reports quote, in place of a hand tally.</p>
 <p class="label">Who it is for</p>
 <p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
 <p class="label">Try it</p>

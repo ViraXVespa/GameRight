@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 198 commands · sha256: e811df3bd4bcabdca6dceb2c31281cab9586ed69e9af1e622ea1f2de213fb4e7
+Producer: gameright 0.3.9 · registry: 198 commands · sha256: 0b3a6b914b86aab4675e35d9710cef2eee175a179b65930b8aad9d776cd78dec
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -290,15 +290,6 @@ Arguments:
 - `--min-run` (option, int, default 4) — Min adjacent literal-only call repeats for a run (default 4).
 - `--min-clone` (option, int, default 6) — Min consecutive loose lines for a clone (default 6).
 - `--gate-score` (option, int, default 12) — Non-run rows at or above this score clear the near-identical bar (default 12).
-
-### `gameright prove facade-graph`
-
-Analyze a tree's Python as the units its facade discipline ships (issue #1406): a facade and the pieces it fronts form one functional unit, reachability and liveness verdicts are stated per unit (live / string-reached / test-only / dead — dead fails), and the whole's shape is reported per unit: facade layering, hollow re-export pieces, code blocks repeated inside the unit, and function families implemented in parallel under one role suffix. The universe is the tree's declared code roots, the same declaration file-cap judges. Reads only.
-
-Arguments:
-
-- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
-- `--all` (flag) — List every unit, not only facade units and units whose verdict is not plain live.
 
 ### `gameright prove file-cap`
 
@@ -2224,6 +2215,18 @@ Arguments:
 - `--file` (option, str) — The emissions file to append to.
 - `--deployment` (option, str) — Deployment directory (the emissions file is its emissions.jsonl).
 - `--root` (option, str) — The tree whose carried map (design/routes.yaml) the stated door resolves against (default: the nearest tree carrying the map over the working directory).
+
+### `gameright signal gpu-account`
+
+The GPU lane's productive account over a stated window (issue #1330): the fold over the journal's gpu.* events — who held the card and for how long, what completed, the productive/background split, and waiting with its causes. The queue's records (a --queue-state document, the live read's shape) are the lane's second source.
+
+Arguments:
+
+- `--deployment` (option, str) — Deployment directory.
+- `--journal` (option, str) — Journal path (without --deployment).
+- `--from` (option, str) — Window start: epoch seconds or an ISO stamp (naive read as UTC). Default: 24 hours before --to.
+- `--to` (option, str) — Window end: epoch seconds or an ISO stamp (naive read as UTC). Default: now.
+- `--queue-state` (option, str) — Queue-state document (the live read's snapshot shape): the lane's second source — without it the account names the lane gap.
 
 ### `gameright signal handover`
 

@@ -497,6 +497,9 @@
     "signal emit": {
       "produces": "One worker emission, appended: the dispatch/finish wrapper's started or finished record in the runtime adapter's contract shape, written to the deployment's emissions file for the adapter's poll to carry into the journal — the worker's own viewer line required on the act, refused without one and never trimmed."
     },
+    "signal gpu-account": {
+      "produces": "The GPU lane's productive account over a stated window, folded from the journal's gpu.* events with the queue's records as the lane's second source: who held the card and for how long, what completed, the productive/background split with productive time named by issue, and waiting with its causes — the account batch reports quote, in place of a hand tally."
+    },
     "signal handover": {
       "produces": "A seat's handover brief generated from the records alone: open claims with their declared expectations and deadlines, in-flight PRs with their CI state, pending decision packets with their defaults, and the gates in force."
     },
