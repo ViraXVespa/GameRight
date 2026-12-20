@@ -8691,6 +8691,35 @@ details.acct.vm { color: var(--vm); border-left-color: var(--vm); }
 details.acct.vg { color: var(--vg); border-left-color: var(--vg); }
 details.acct.vd { color: var(--vd); border-left-color: var(--vd); }
 details.acct.vw { color: var(--vw); border-left-color: var(--vw); }
+/* Edit notes (GR #1571, the Author's direction of 2026-12-20):
+   superscript [n] markers in the text open a chatbox-style
+   overlay saying what was edited at that spot and why. The
+   overlay moves no text; it opens with a brief flourish and
+   closes on any tap outside it. The standing panels take the
+   same flourish on opening. */
+@keyframes gr-note-in { from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); } }
+.note-btn { display: inline-block; padding: .55rem .3rem;
+  margin: -.55rem -.12rem; background: none; border: 0;
+  color: var(--muted); font: inherit; font-size: .72em;
+  line-height: 1; vertical-align: super; cursor: pointer; }
+.note-btn:hover, .note-btn:focus-visible { color: var(--ink); }
+#note-panel { position: fixed; z-index: 40;
+  width: min(19rem, calc(100vw - 24px));
+  background: var(--panel); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 10px;
+  padding: .8rem .95rem; font-size: .95rem; line-height: 1.55;
+  box-shadow: 0 10px 32px rgba(0,0,0,.55); }
+#note-panel.open { animation: gr-note-in .18s ease-out; }
+#note-panel .note-kicker { display: block; font-size: .72rem;
+  font-weight: 650; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted);
+  margin-bottom: .35rem; }
+details[open] > .termdef, details.depth[open], details.acct[open] {
+  animation: gr-note-in .18s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  #note-panel.open, details[open] > .termdef,
+  details.depth[open], details.acct[open] { animation: none; } }
 """
 
 

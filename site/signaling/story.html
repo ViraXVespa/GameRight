@@ -102,6 +102,35 @@ details.acct.vm { color: var(--vm); border-left-color: var(--vm); }
 details.acct.vg { color: var(--vg); border-left-color: var(--vg); }
 details.acct.vd { color: var(--vd); border-left-color: var(--vd); }
 details.acct.vw { color: var(--vw); border-left-color: var(--vw); }
+/* Edit notes (GR #1571, the Author's direction of 2026-12-20):
+   superscript [n] markers in the text open a chatbox-style
+   overlay saying what was edited at that spot and why. The
+   overlay moves no text; it opens with a brief flourish and
+   closes on any tap outside it. The standing panels take the
+   same flourish on opening. */
+@keyframes gr-note-in { from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); } }
+.note-btn { display: inline-block; padding: .55rem .3rem;
+  margin: -.55rem -.12rem; background: none; border: 0;
+  color: var(--muted); font: inherit; font-size: .72em;
+  line-height: 1; vertical-align: super; cursor: pointer; }
+.note-btn:hover, .note-btn:focus-visible { color: var(--ink); }
+#note-panel { position: fixed; z-index: 40;
+  width: min(19rem, calc(100vw - 24px));
+  background: var(--panel); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 10px;
+  padding: .8rem .95rem; font-size: .95rem; line-height: 1.55;
+  box-shadow: 0 10px 32px rgba(0,0,0,.55); }
+#note-panel.open { animation: gr-note-in .18s ease-out; }
+#note-panel .note-kicker { display: block; font-size: .72rem;
+  font-weight: 650; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted);
+  margin-bottom: .35rem; }
+details[open] > .termdef, details.depth[open], details.acct[open] {
+  animation: gr-note-in .18s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  #note-panel.open, details[open] > .termdef,
+  details.depth[open], details.acct[open] { animation: none; } }
 </style>
 </head>
 <body>
@@ -118,7 +147,7 @@ are supposed to behave. If you build with AI without that
 background, this story is yours: nothing here ever crashed, so
 nothing here ever told you.</p>
 <p class="legend">Five voices tell this story, each in its own
-colour: <span class="vkey va">the Author</span>,
+colour: <span class="vkey va">the Author</span><button class="note-btn" type="button" data-note="3" aria-label="Edit note 3: the colour">[³]</button>,
 <span class="vkey vm">Main Chat</span>,
 <span class="vkey vg">the GameRight desk</span>,
 <span class="vkey vd">the DepthDriver desk</span>, and
@@ -134,7 +163,7 @@ account opens in place, in its colour.</p>
 <h2><span class="chap">Chapter 1 · December 16</span> An unreliable orchestrator</h2>
 
 <div class="para">The house is a team of AI agents building
-software together, overseen by one person &mdash; the Author.
+software together, overseen by one person &mdash; the Author<button class="note-btn" type="button" data-note="2" aria-label="Edit note 2: the naming">[²]</button>.
 The agents work in
 <details class="term"><summary>desks</summary><span class="termdef">A
 desk is one of the house&rsquo;s teams: a standing group of
@@ -202,7 +231,7 @@ Author&rsquo;s phone has no room for clutter. The plan&rsquo;s
 test beat had then handed the Author the measuring: the
 page&rsquo;s performance was to be checked on the
 Author&rsquo;s phone &mdash; benchmarking work, which is
-homework by another name. The Author refused it, in one
+homework by another name.<button class="note-btn" type="button" data-note="1" aria-label="Edit note 1: the setup, added">[¹]</button> The Author refused it, in one
 sentence: <em class="va">I ain&rsquo;t benchmarking shit. Make it function on
 your slow ass PC and you should be able to work out any problems
 I would encounter on my phone.</em> The house&rsquo;s slow
@@ -850,6 +879,63 @@ story.</em></p>
 </section>
 
 </main>
+
+<div id="note-panel" role="dialog" aria-live="polite" hidden></div>
+<script>
+(function () {
+  var NOTES = {
+    "1": { kicker: "Edit note 1 \u00b7 the setup, added",
+      text: "This setup was added after the chapter first stood: the chapter had quoted the standard without the occasion that set it. Added on the Author\u2019s direction, 2026-12-20, from the plan\u2019s own record." },
+    "2": { kicker: "Edit note 2 \u00b7 the naming",
+      text: "Through the story\u2019s narration, the Author\u2019s pronouns are replaced with \u201cthe Author\u201d, and \u201cmain\u201d is named \u201cMain Chat\u201d \u2014 on the Author\u2019s direction, 2026-12-20. Quotations and the desks\u2019 accounts keep their own words." },
+    "3": { kicker: "Edit note 3 \u00b7 the colour",
+      text: "The Author\u2019s text was cyan in the design as first landed. The Author chose magenta \u2014 #FF00FF \u2014 on 2026-12-20." }
+  };
+  var panel = document.getElementById("note-panel");
+  var openFor = null;
+  function close() {
+    panel.classList.remove("open");
+    panel.hidden = true;
+    openFor = null;
+  }
+  function open(btn) {
+    var n = NOTES[btn.getAttribute("data-note")];
+    if (!n) { return; }
+    if (openFor === btn) { close(); return; }
+    panel.innerHTML = "";
+    var k = document.createElement("span");
+    k.className = "note-kicker";
+    k.textContent = n.kicker;
+    panel.appendChild(k);
+    panel.appendChild(document.createTextNode(n.text));
+    panel.hidden = false;
+    var r = btn.getBoundingClientRect();
+    var w = Math.min(304, window.innerWidth - 24);
+    var left = Math.max(12, Math.min(r.left, window.innerWidth - w - 12));
+    panel.style.left = left + "px";
+    panel.style.top = (r.bottom + 8) + "px";
+    panel.classList.remove("open");
+    void panel.offsetWidth;
+    panel.classList.add("open");
+    if (r.bottom + 8 + panel.offsetHeight > window.innerHeight - 12) {
+      panel.style.top = Math.max(12, r.top - panel.offsetHeight - 8) + "px";
+    }
+    openFor = btn;
+  }
+  document.querySelectorAll(".note-btn").forEach(function (btn) {
+    btn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      open(btn);
+    });
+  });
+  document.addEventListener("click", function (ev) {
+    if (openFor && !panel.contains(ev.target)) { close(); }
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") { close(); }
+  });
+})();
+</script>
 <footer>
 <div class="wrap">
 <p>Generated by tools/showcase.py from generated/catalog.md — do not edit by hand.<br>
