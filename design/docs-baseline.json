@@ -360,8 +360,8 @@
       {
         "from": 44973,
         "to": 45130,
-        "reason": "Composed merge-up growth declared in the change: three landings' edits to docs/signal.md and the guides total compose on the merged tree (GR #1577, #1471, #1566 on main; the reconciliation's own text from this branch); the move from current main's recorded sizes is recorded here under GR #1539",
-        "issue": "#1539"
+        "reason": "The merge-up roadmap remake over the current main renders the branch's sizes; banked under this issue's raise, the ROADMAP shrink on main banked with it.",
+        "issue": "#1571"
       }
     ]
   },
@@ -1444,7 +1444,7 @@
       {
         "from": 75222,
         "to": 79950,
-        "reason": "Composed merge-up growth declared in the change: three landings' edits to docs/signal.md and the guides total compose on the merged tree (GR #1577, #1471, #1566 on main; the reconciliation's own text from this branch); the move from current main's recorded sizes is recorded here under GR #1539",
+        "reason": "Composed merge-up growth declared in the change: the story design pass (PR #1592, GR #1571) and the earlier landings compose with the reconciliation's docs growth on the merged tree; moves from current main's recorded sizes recorded under GR #1539",
         "issue": "#1539"
       }
     ]
@@ -2056,8 +2056,8 @@
       {
         "from": 73057,
         "to": 73212,
-        "reason": "Composed merge-up growth declared in the change: three landings' edits to docs/signal.md and the guides total compose on the merged tree (GR #1577, #1471, #1566 on main; the reconciliation's own text from this branch); the move from current main's recorded sizes is recorded here under GR #1539",
-        "issue": "#1539"
+        "reason": "The merge-up roadmap remake over the current main renders the branch's sizes; banked under this issue's raise, the ROADMAP shrink on main banked with it.",
+        "issue": "#1571"
       }
     ]
   },
@@ -2812,7 +2812,7 @@
       {
         "from": 817590,
         "to": 822318,
-        "reason": "Composed merge-up growth declared in the change: three landings' edits to docs/signal.md and the guides total compose on the merged tree (GR #1577, #1471, #1566 on main; the reconciliation's own text from this branch); the move from current main's recorded sizes is recorded here under GR #1539",
+        "reason": "Composed merge-up growth declared in the change: the story design pass (PR #1592, GR #1571) and the earlier landings compose with the reconciliation's docs growth on the merged tree; moves from current main's recorded sizes recorded under GR #1539",
         "issue": "#1539"
       }
     ]
