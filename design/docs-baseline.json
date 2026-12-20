@@ -1145,7 +1145,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 84011,
+    "bytes": 85198,
     "raises": [
       {
         "from": null,
@@ -1482,6 +1482,12 @@
         "to": 84011,
         "reason": "README.md",
         "issue": "#1436"
+      },
+      {
+        "from": 84011,
+        "to": 85198,
+        "reason": "GR #1598's build, composed on the merged tree: the signal component gains boardroute.py and its specimen suite (file-cap), and docs/signal.md gains the derivation's standing statement (docs-size)",
+        "issue": "#1598"
       }
     ]
   },
@@ -2129,7 +2135,7 @@
   },
  {
     "component": "guides",
-    "bytes": 842967,
+    "bytes": 844154,
     "raises": [
       {
         "from": null,
@@ -2928,6 +2934,12 @@
         "to": 842967,
         "reason": "README.md",
         "issue": "#1436"
+      },
+      {
+        "from": 842967,
+        "to": 844154,
+        "reason": "GR #1598's build, composed on the merged tree: the signal component gains boardroute.py and its specimen suite (file-cap), and docs/signal.md gains the derivation's standing statement (docs-size)",
+        "issue": "#1598"
       }
     ]
   },

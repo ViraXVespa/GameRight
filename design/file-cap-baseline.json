@@ -1282,6 +1282,18 @@
   "bytes": 20424
  },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/boardroute.py",
+    "bytes": 13507,
+    "raises": [
+      {
+        "from": null,
+        "to": 13507,
+        "reason": "GR #1598's build, composed on the merged tree: the signal component gains boardroute.py and its specimen suite (file-cap), and docs/signal.md gains the derivation's standing statement (docs-size)",
+        "issue": "#1598"
+      }
+    ]
+  },
+ {
   "path": "packages/gameright-signal/src/gameright/signal/boardstate.py",
   "bytes": 41882
  },
@@ -1654,6 +1666,18 @@
   "bytes": 11284
  },
  {
+    "path": "packages/gameright-signal/tests/test_boardroute.py",
+    "bytes": 11908,
+    "raises": [
+      {
+        "from": null,
+        "to": 11908,
+        "reason": "GR #1598's build, composed on the merged tree: the signal component gains boardroute.py and its specimen suite (file-cap), and docs/signal.md gains the derivation's standing statement (docs-size)",
+        "issue": "#1598"
+      }
+    ]
+  },
+ {
   "path": "packages/gameright-signal/tests/test_boardstate.py",
   "bytes": 37270
  },
@@ -1923,7 +1947,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1662412,
+    "bytes": 1687827,
     "raises": [
       {
         "from": 1430600,
@@ -1978,6 +2002,12 @@
         "to": 1662412,
         "reason": "README.md",
         "issue": "#1436"
+      },
+      {
+        "from": 1662412,
+        "to": 1687827,
+        "reason": "GR #1598's build, composed on the merged tree: the signal component gains boardroute.py and its specimen suite (file-cap), and docs/signal.md gains the derivation's standing statement (docs-size)",
+        "issue": "#1598"
       }
     ]
   }
