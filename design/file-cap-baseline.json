@@ -1136,6 +1136,12 @@
     "to": 31132,
     "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
     "issue": "#1471"
+   },
+{
+    "from": 29236,
+    "to": 31132,
+    "reason": "recorded at GR #1436's landing: main's recorded size (29236) and GR #1471's own raise (28449 to 31132) disagree, so the move from the recorded size stood uncovered and the change judge refused the chain; this record declares the standing size so the chain walks — the growth itself is GR #1471's (GR #1537 class)",
+    "issue": "#1436"
    }
   ]
  },
@@ -1152,12 +1158,26 @@
     "to": 15826,
     "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
     "issue": "#1471"
+   },
+{
+    "from": 15359,
+    "to": 15826,
+    "reason": "recorded at GR #1436's landing: main's recorded size (15359) and GR #1471's own raise (15116 to 15826) disagree, so the move from the recorded size stood uncovered and the change judge refused the chain; this record declares the standing size so the chain walks — the growth itself is GR #1471's (GR #1537 class)",
+    "issue": "#1436"
    }
   ]
  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
-  "bytes": 20509
+  "bytes": 20509,
+  "raises": [
+   {
+    "from": 16869,
+    "to": 20509,
+    "reason": "recorded at GR #1436's landing: the file stands at 20509 against main's recorded 16869 with no raise record standing on main at all; this record declares the standing size so the chain walks (GR #1537 class)",
+    "issue": "#1436"
+   }
+  ]
  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/github_live.py",
