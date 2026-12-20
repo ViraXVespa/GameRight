@@ -112,7 +112,7 @@
       {
         "from": 43685,
         "to": 43737,
-        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
+        "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
       }
     ]
@@ -146,7 +146,7 @@
       {
         "from": 22190,
         "to": 22300,
-        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
+        "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
       }
     ]
@@ -502,7 +502,7 @@
       {
         "from": 19186,
         "to": 19232,
-        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
+        "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
       }
     ]
@@ -1149,7 +1149,7 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 36140,
+    "bytes": 34244,
     "raises": [
       {
         "from": 28449,
@@ -1159,8 +1159,8 @@
       },
       {
         "from": 29236,
-        "to": 36140,
-        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
+        "to": 34244,
+        "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
       }
     ]
@@ -1171,7 +1171,7 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 17369,
+    "bytes": 16902,
     "raises": [
       {
         "from": 15116,
@@ -1181,23 +1181,15 @@
       },
       {
         "from": 15359,
-        "to": 17369,
-        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
+        "to": 16902,
+        "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
       }
     ]
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
-    "bytes": 20509,
-    "raises": [
-      {
-        "from": 16869,
-        "to": 20509,
-        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
-        "issue": "#1539"
-      }
-    ]
+    "bytes": 16869
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/figcheck.py",
@@ -1206,7 +1198,7 @@
       {
         "from": null,
         "to": 19577,
-        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
+        "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
       }
     ]
@@ -1286,7 +1278,7 @@
       {
         "from": 62700,
         "to": 69122,
-        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
+        "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
       }
     ]
@@ -1345,7 +1337,7 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 59722,
+    "bytes": 59883,
     "raises": [
       {
         "from": 57162,
@@ -1355,8 +1347,8 @@
       },
       {
         "from": 57323,
-        "to": 59722,
-        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
+        "to": 59883,
+        "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
       }
     ]
@@ -1368,7 +1360,7 @@
       {
         "from": 89646,
         "to": 95255,
-        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
+        "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
       }
     ]
@@ -1400,7 +1392,7 @@
       {
         "from": null,
         "to": 10519,
-        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
+        "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
       }
     ]
@@ -1416,7 +1408,7 @@
       {
         "from": 14906,
         "to": 15160,
-        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
+        "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
       }
     ]
@@ -1507,7 +1499,7 @@
  },
  {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 37650,
+    "bytes": 37966,
     "raises": [
       {
         "from": 31596,
@@ -1517,8 +1509,8 @@
       },
       {
         "from": 31912,
-        "to": 37650,
-        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
+        "to": 37966,
+        "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
       }
     ]
@@ -1548,7 +1540,7 @@
       {
         "from": 5250327,
         "to": 5250535,
-        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
+        "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
       }
     ]
@@ -1591,7 +1583,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1568951,
+    "bytes": 1554813,
     "raises": [
       {
         "from": 1430600,
@@ -1619,8 +1611,8 @@
       },
       {
         "from": 1492488,
-        "to": 1568951,
-        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
+        "to": 1554813,
+        "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
       }
     ]

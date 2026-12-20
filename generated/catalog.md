@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 206 commands · sha256: dbf9a79e4146abf6c05a41e1a84eb0101ef1add9562a6810aa473228383e713a
+Producer: gameright 0.3.9 · registry: 206 commands · sha256: 6ed73a70a2d278e72fdc2ffc397c74ff9ad4b8297a83b3eec1f3a0b4f72066d8
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2372,9 +2372,6 @@ Arguments:
 - `--issue-ref` (option, str) — The work's reference in the desks' form, e.g. GameRight#951 (carried as the record's issue_ref).
 - `--desk` (option, str) — The desk the movement names (the envelope's sub_contact) — for a direction event (type principal.directed, issue #1082), the desk the Author directed.
 - `--worker` (option, str) — The worker the movement names — for a direction event, the worker the Author directed, where the direction was aimed at one.
-- `--chat` (option, str) — For a facepalm event (type principal.facepalm, issue #1377), the chat the Author's marker landed in (carried as the record's chat ref).
-- `--message` (option, str) — For a facepalm event, the message the marker stands on (carried as the record's message ref) — for a reaction, the message reacted to; for text, her message itself.
-- `--form` (option, str) — For a facepalm event, the marker's form: reaction or message.
 - `--source-key` (option, str) — The source record's identity (default: a CLI-stamped key).
 - `--ingress` (option, str) — Ingress name for a direct journal publish (default: cli).
 - `--url` (option, str) — Deployment endpoint base URL (with --token).
