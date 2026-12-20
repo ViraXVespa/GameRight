@@ -5077,6 +5077,7 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": firing_feed()}
         page = self._open(holder)
         try:
+            self._stand_full_set(page)
             now = int(time.time())
             feed = firing_feed()
             feed["events"].append(fresh_firing(now))

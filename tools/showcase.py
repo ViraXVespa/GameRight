@@ -4741,20 +4741,45 @@ function layoutTree(root) {
           .map((nd, i) => ({ slot: i, node: nd, band: 0 }));
       }
       if (!entries) {
+      // A worker's slot is its place in its own desk's
+      // band, and the memory keeps it there. A band
+      // that is not the worker's home — the root's
+      // gathering while the boards stand down (GR
+      // #1464), where every desk's workers stand in
+      // one sequence at the root — deals its slots
+      // fresh for the gathering, as a convening's band
+      // deals fresh, and writes nothing to the memory:
+      // the gathering is a view, and a view does not
+      // move a place. When the boards stand up, each
+      // desk's band reads the slots its own dealing
+      // wrote, exactly as if the gathering had never
+      // stood.
+      const slotOf = new Map();
       const used = new Set();
       for (const w of workers) {
         if (slotMemory.has(w.id)) used.add(slotMemory.get(w.id));
       }
       for (const w of workers) {
+        const home = n.id !== "root" ||
+          !!(n.desk && w.desk === n.desk);
+        if (!home) continue;
         if (!slotMemory.has(w.id)) {
           let s = 0;
           while (used.has(s)) s++;
           slotMemory.set(w.id, s);
           used.add(s);
         }
+        slotOf.set(w.id, slotMemory.get(w.id));
+      }
+      for (const w of workers) {
+        if (slotOf.has(w.id)) continue;
+        let s = 0;
+        while (used.has(s)) s++;
+        used.add(s);
+        slotOf.set(w.id, s);
       }
       const bySlot = new Map(
-        workers.map(w => [slotMemory.get(w.id), w]));
+        workers.map(w => [slotOf.get(w.id), w]));
       const maxSlot = Math.max(...bySlot.keys());
       // The band is composite (#1162): the door's rank
       // within its desk, dealt in eights over the phase
