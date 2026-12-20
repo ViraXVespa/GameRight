@@ -8722,6 +8722,17 @@ def _signaling_story_page(stamp: dict | None) -> str:
 
 
 
+# The Author's voice colour on this page (her direction,
+# 2026-12-20): magenta, #FF00FF exactly, carried as an
+# override of the shared design system's --va so the
+# sibling page keeps its own. Measured on this page's
+# grounds at the build: 6.29:1 on coal, 6.17:1 on deep --
+# under the design pass's 7:1 floor, and carried as she
+# set it, unadjusted; the figures stand in the landing
+# record on GR #1596.
+WORDS_VOICE_CSS = ":root { --va: #FF00FF; }"
+
+
 # The cautionary tale (GR #1596): the second Marketing page, a
 # sibling to the signal chain's story. Its fragment stands in
 # tools/showcase/words-story.html under the same generation
@@ -8738,7 +8749,7 @@ def _words_story_page(stamp: dict | None) -> str:
         body,
         stamp,
         stylesheet="../style.css",
-        head_extra=f"<style>\n{SIGNALING_STORY_CSS}</style>\n",
+        head_extra=f"<style>\n{SIGNALING_STORY_CSS}\n{WORDS_VOICE_CSS}</style>\n",
     )
 
 # --------------------------------------------------------------------------
