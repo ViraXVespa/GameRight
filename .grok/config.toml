@@ -1,0 +1,7 @@
+# Grok Build project config: the repo's own MCP. Folder trust loads it.
+[mcp_servers.gameright]
+command = "python"
+args = ["-m", "gameright", "doc", "mcp"]
+
+[permission]
+allow = ["MCPTool(gameright__*)"]

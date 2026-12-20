@@ -8900,19 +8900,10 @@ details[open] > .termdef, details.depth[open], details.acct[open] {
 # page is their first carrier; the references' and terms'
 # texts stand in hidden templates at the fragment's end). The
 # words page adopts the system whole at its own conversion.
-SIGNALING_STORY_JS = """\
+_SIGNALING_STORY_JS_TEMPLATE = """\
 <script>
 (function () {
-  var NOTES = {
-    "1": { kicker: "Edit note 1 \u00b7 the setup, added",
-      text: "This setup was added after the chapter first stood: the chapter had quoted the standard without the occasion that set it. Added on the Author\u2019s direction, 2026-12-20, from the plan\u2019s own record." },
-    "2": { kicker: "Edit note 2 \u00b7 the naming",
-      text: "Through the story\u2019s narration, the Author\u2019s pronouns are replaced with \u201cthe Author\u201d, and \u201cmain\u201d is named \u201cMain Chat\u201d \u2014 on the Author\u2019s direction, 2026-12-20. Quotations and the desks\u2019 accounts keep their own words." },
-    "3": { kicker: "Edit note 3 \u00b7 the colour",
-      text: "The Author\u2019s text was cyan in the design as first landed. The Author chose magenta \u2014 #FF00FF \u2014 on 2026-12-20." },
-    "4": { kicker: "Edit note 4 \u00b7 the attribution, corrected",
-      text: "This sentence first stood in the Author\u2019s colour, as if the words were the Author\u2019s. They are the plan\u2019s own formulation of the declaration \u2014 the Author caught it on 2026-12-20, and the sentence is re-set as the record\u2019s, in the narration\u2019s voice." }
-  };
+  var NOTES = /*__NOTES__*/;
   var panel = document.getElementById("note-panel");
   var openFor = null;
   function setExpanded(btn, value) {
@@ -8998,6 +8989,38 @@ SIGNALING_STORY_JS = """\
 """
 
 
+# The overlay script is one mechanism for both Marketing
+# pages: the template above carries a /*__NOTES__*/ slot, and
+# each page binds it with its own edit notes. The story
+# page's notes stand as they landed with GR #1571's cures;
+# the words page's carry its own two edits (GR #1596).
+STORY_NOTES_JS = """\
+{
+    "1": { kicker: "Edit note 1 \u00b7 the setup, added",
+      text: "This setup was added after the chapter first stood: the chapter had quoted the standard without the occasion that set it. Added on the Author\u2019s direction, 2026-12-20, from the plan\u2019s own record." },
+    "2": { kicker: "Edit note 2 \u00b7 the naming",
+      text: "Through the story\u2019s narration, the Author\u2019s pronouns are replaced with \u201cthe Author\u201d, and \u201cmain\u201d is named \u201cMain Chat\u201d \u2014 on the Author\u2019s direction, 2026-12-20. Quotations and the desks\u2019 accounts keep their own words." },
+    "3": { kicker: "Edit note 3 \u00b7 the colour",
+      text: "The Author\u2019s text was cyan in the design as first landed. The Author chose magenta \u2014 #FF00FF \u2014 on 2026-12-20." },
+    "4": { kicker: "Edit note 4 \u00b7 the attribution, corrected",
+      text: "This sentence first stood in the Author\u2019s colour, as if the words were the Author\u2019s. They are the plan\u2019s own formulation of the declaration \u2014 the Author caught it on 2026-12-20, and the sentence is re-set as the record\u2019s, in the narration\u2019s voice." }
+  }"""
+
+WORDS_NOTES_JS = """\
+{
+    "1": { kicker: "Edit note 1 \u00b7 the colour",
+      text: "The Author\u2019s text stands in magenta \u2014 #FF00FF \u2014 on the Author\u2019s direction, 2026-12-20." },
+    "2": { kicker: "Edit note 2 \u00b7 the naming",
+      text: "Through the tale\u2019s narration, the Author\u2019s pronouns are replaced with \u201cthe Author\u201d, and \u201cmain\u201d is named \u201cMain Chat\u201d \u2014 on the Author\u2019s direction, 2026-12-20. Quotations and the accounts keep their own words." }
+  }"""
+
+SIGNALING_STORY_JS = _SIGNALING_STORY_JS_TEMPLATE.replace(
+    "/*__NOTES__*/", STORY_NOTES_JS)
+
+WORDS_STORY_JS = _SIGNALING_STORY_JS_TEMPLATE.replace(
+    "/*__NOTES__*/", WORDS_NOTES_JS)
+
+
 def _story_assets(root: Path) -> list[Path]:
     """The story page's real media, in tools/showcase/assets/.
 
@@ -9050,7 +9073,8 @@ def _words_story_page(stamp: dict | None) -> str:
     fragment = (Path(__file__).resolve().parent / "showcase" /
                 "words-story.html").read_text(encoding="utf-8")
     version = stamp["gameright"] if stamp else "unknown"
-    body = fragment.rstrip() + "\n" + _footer(version)
+    body = (fragment.rstrip() + "\n" + WORDS_STORY_JS +
+            "\n" + _footer(version))
     return _page(
         "GameRight — signaling: a cautionary tale about words",
         body,

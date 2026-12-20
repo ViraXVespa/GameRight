@@ -1565,7 +1565,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 63059,
+    "bytes": 61436,
     "raises": [
       {
         "from": 57162,
@@ -1584,18 +1584,12 @@
         "to": 61436,
         "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1539 merge-up, whose reset restored main's baselines",
         "issue": "#1455"
-      },
-      {
-        "from": 61436,
-        "to": 63059,
-        "reason": "README.md",
-        "issue": "#1436"
       }
     ]
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 98917,
+    "bytes": 97159,
     "raises": [
       {
         "from": 89646,
@@ -1608,12 +1602,6 @@
         "to": 97159,
         "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1539 merge-up, whose reset restored main's baselines",
         "issue": "#1455"
-      },
-      {
-        "from": 97159,
-        "to": 98917,
-        "reason": "README.md",
-        "issue": "#1436"
       }
     ]
   },
@@ -1634,17 +1622,9 @@
   "bytes": 10408
  },
  {
-    "path": "packages/gameright-signal/src/gameright/signal/workerset.py",
-    "bytes": 34051,
-    "raises": [
-      {
-        "from": 33703,
-        "to": 34051,
-        "reason": "README.md",
-        "issue": "#1436"
-      }
-    ]
-  },
+  "path": "packages/gameright-signal/src/gameright/signal/workerset.py",
+  "bytes": 33703
+ },
  {
   "path": "packages/gameright-signal/tests/measure_s13_settlement.py",
   "bytes": 27809
@@ -1780,20 +1760,12 @@
     ]
   },
  {
-    "path": "packages/gameright-signal/tests/test_state_route.py",
-    "bytes": 14319,
-    "raises": [
-      {
-        "from": 13987,
-        "to": 14319,
-        "reason": "README.md",
-        "issue": "#1436"
-      }
-    ]
-  },
+  "path": "packages/gameright-signal/tests/test_state_route.py",
+  "bytes": 13987
+ },
  {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 46563,
+    "bytes": 40830,
     "raises": [
       {
         "from": 31596,
@@ -1812,12 +1784,6 @@
         "to": 40830,
         "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1539 merge-up, whose reset restored main's baselines",
         "issue": "#1455"
-      },
-      {
-        "from": 40830,
-        "to": 46563,
-        "reason": "README.md",
-        "issue": "#1436"
       }
     ]
   },
@@ -1838,17 +1804,9 @@
   "bytes": 13800
  },
  {
-    "path": "packages/gameright-signal/tests/test_workerset.py",
-    "bytes": 20983,
-    "raises": [
-      {
-        "from": 20258,
-        "to": 20983,
-        "reason": "README.md",
-        "issue": "#1436"
-      }
-    ]
-  },
+  "path": "packages/gameright-signal/tests/test_workerset.py",
+  "bytes": 20258
+ },
  {
     "component": "core",
     "bytes": 5361969,
@@ -1923,7 +1881,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1662412,
+    "bytes": 1651893,
     "raises": [
       {
         "from": 1430600,
@@ -1972,12 +1930,6 @@
         "to": 1651893,
         "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
         "issue": "#1460"
-      },
-      {
-        "from": 1651893,
-        "to": 1662412,
-        "reason": "README.md",
-        "issue": "#1436"
       }
     ]
   }

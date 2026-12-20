@@ -135,6 +135,10 @@ gameright look about
 gr prove contracts       # `gr` is the short alias
 ```
 
+The MCP server for that same checkout — `python -m gameright
+doc mcp`, not the published package — is
+[mcp-checkout.md](mcp-checkout.md).
+
 Tests (with the packages installed, as CI installs them):
 `python3 -m unittest discover -s tests` plus each package's
 own suite under `packages/*/tests`.
