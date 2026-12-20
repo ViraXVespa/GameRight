@@ -607,13 +607,19 @@
  },
  {
     "path": "packages/gameright-core/tests/test_readonly.py",
-    "bytes": 19232,
+    "bytes": 19281,
     "raises": [
       {
         "from": 19186,
         "to": 19232,
         "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
+      },
+      {
+        "from": 19232,
+        "to": 19281,
+        "reason": "test_readonly.py grows by the merge-regen gate specimen \u2014 the governed command's stated writing and reading forms, the classification completeness pin's own requirement",
+        "issue": "#1591"
       }
     ]
   },
@@ -1923,7 +1929,7 @@
   },
  {
     "component": "core",
-    "bytes": 5362285,
+    "bytes": 5362334,
     "raises": [
       {
         "from": 5250151,
@@ -1959,6 +1965,12 @@
         "from": 5361969,
         "to": 5362285,
         "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
+        "issue": "#1591"
+      },
+      {
+        "from": 5362285,
+        "to": 5362334,
+        "reason": "test_readonly.py grows by the merge-regen gate specimen \u2014 the governed command's stated writing and reading forms, the classification completeness pin's own requirement",
         "issue": "#1591"
       }
     ]
