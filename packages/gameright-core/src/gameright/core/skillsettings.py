@@ -1,8 +1,21 @@
-"""Settings-governed skill texts: the render (issue #1439).
+"""Settings-governed skill texts: the render (issues #1439,
+#1441).
 
-A setting is a tree's recorded behaviour toggle (the
-``gameright-scenario`` block in ``SETUP_NOTES.md`` carries
-them; ``gameright.core.scenarioprofile`` declares them).
+A setting is a tree's recorded behaviour declaration.
+Two families stand:
+
+- **Boolean settings** (issue #1439): a true/false value
+  recorded in the tree's scenario block in
+  ``SETUP_NOTES.md``; ``gameright.core.scenarioprofile``
+  declares them.
+- **Valued settings** (issue #1441): one word out of a
+  declared set, recorded in the declaration home the
+  setting's own machinery keeps — never a second record
+  of the fact. ``changelog_mode`` is the first: its
+  values are the changelog derivation modes, read from
+  the tree's ``changelog/mode`` through the changelog
+  machinery's own reader.
+
 The Author's rule for what a setting may do to a text:
 changing a setting re-renders the texts it governs **in
 place** — an agent reading a governed text reads exactly
@@ -12,31 +25,65 @@ for the reader to evaluate (her words: "a context
 nightmare"), no pointer to an alternate file, and no
 trace of the form it did not take.
 
-A governed passage stands in the stored text in its on
-form, as ordinary text, delimited by markers in the
-scenario block's own marker form:
+A governed passage stands in the stored text delimited
+by markers in the scenario block's own marker form. A
+boolean setting's passage stands in its on form:
 
     <!-- gameright-setting:understand_web_search:start -->
     <the passage, as it reads when the setting is on>
     <!-- gameright-setting:understand_web_search:end -->
 
+A valued setting's passages name their value, and stand
+in **groups** — one passage per value at each point
+where the text differs by value, the group's blocks
+adjacent, marker to marker:
+
+    <!-- gameright-setting:changelog_mode:pooled:start -->
+    <the passage, as it reads in a pooled tree>
+    <!-- gameright-setting:changelog_mode:pooled:end -->
+    <!-- gameright-setting:changelog_mode:sequential:start -->
+    <the passage, as it reads in a sequential tree>
+    <!-- gameright-setting:changelog_mode:sequential:end -->
+
+A group may carry a passage for only some values: at
+that point the other values' texts simply stand
+without one. A valued setting may govern several
+groups in one text, one per point of difference.
+
 This module is the render and its laws. The render
 resolves a text against a tree's recorded values:
 
-- **on** — the markers are stripped; the passage stands
-  verbatim;
-- **off** — the passage and its markers are removed
-  whole (with one adjacent blank line, so the paragraphs
-  close up), and in a numbered procedure the following
-  steps renumber, so the text reads as one clean
-  procedure that never carried the passage.
+- **boolean, on** — the markers are stripped; the
+  passage stands verbatim;
+- **boolean, off** — the passage and its markers are
+  removed whole (with one adjacent blank line, so the
+  paragraphs close up);
+- **valued** — at each group, the recorded value's
+  passage stands with its markers stripped, and every
+  other value's passage is removed whole;
+
+and in a numbered procedure the following steps
+renumber after any removal, so the text reads as one
+clean procedure that never carried the other forms.
 
 The laws, judged at the store's load: markers pair by
-name, name a declared setting, and do not nest; a
-setting governs one passage in one text; an empty
-passage refuses. A text carrying no markers renders as
-itself, byte for byte — the render is the identity for
-every ungoverned text in the store.
+name (and by value, for a valued setting), name a
+declared setting, and do not nest; a boolean setting
+governs one passage in one text; a valued group
+carries at most one passage per value; an empty
+passage refuses. A text carrying no markers renders
+as itself, byte for byte — the render is the identity
+for every ungoverned text in the store.
+
+The store's size budgets judge a governed text on its
+renders, not on its stored form: the budgets' own
+stated purpose is the served text's cost (a skill is
+loaded whole; the print is the contract's stdout), and
+a governed stored text is never served whole — every
+serve is a render. ``check_store_texts`` enumerates
+the renders the governing settings' values can produce
+and holds each to the budgets an ungoverned text is
+held to.
 
 Every surface that serves a governed text serves this
 render — the ``doc skills`` print, the pack assembly,
@@ -52,16 +99,25 @@ never prose in the text.
 """
 from __future__ import annotations
 
+import itertools
 import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import scenarioprofile
+from . import changelogpool, scenarioprofile
 
 _MARKER_RE = re.compile(
-    r"^<!-- gameright-setting:([a-z0-9_]+):(start|end) -->$"
+    r"^<!-- gameright-setting:([a-z0-9_]+)"
+    r"(?::([a-z0-9_]+))?:(start|end) -->$"
 )
 _STEP_LINE = re.compile(r"^\d+\. ")
+
+#: The most renders the store's load will enumerate for
+#: one governed text when judging its budgets: the
+#: governing settings' value cross-product. A text whose
+#: settings multiply past it refuses at the load, in
+#: plain words, rather than being judged on a sample.
+RENDER_ENUMERATION_CAP = 64
 
 
 class SettingError(ValueError):
@@ -70,13 +126,59 @@ class SettingError(ValueError):
 
 
 @dataclass(frozen=True)
-class SettingBlock:
-    """One governed passage in a text: the setting it
-    names and the marker lines' indexes."""
+class ValuedSetting:
+    """One declared valued setting: its recorded key,
+    the words it may stand at, its value at the default
+    (the behaviour a tree recording nothing stands
+    under), and the behaviour it governs, stated in the
+    words its surfaces carry."""
 
     name: str
+    values: tuple[str, ...]
+    default: str
+    behaviour: str
+
+
+#: The valued settings the product declares, by recorded
+#: key. A governed text may name only a setting standing
+#: here (the store's laws hold it); a valued setting
+#: joins by an entry, deliberately. Each setting's value
+#: is read from its own declaration home by
+#: ``_valued_read`` — the fact lives in one place, and
+#: the render reads it there.
+VALUED_SETTINGS: dict[str, ValuedSetting] = {
+    "changelog_mode": ValuedSetting(
+        name="changelog_mode",
+        values=changelogpool.MODES,
+        default=changelogpool.DEFAULT_MODE,
+        behaviour=(
+            "the repo's changelog derivation mode, "
+            "declared in changelog/mode — the entry's "
+            "naming form, its derivation, and its "
+            "landing behaviour are the declared mode's"
+        ),
+    ),
+}
+
+
+@dataclass(frozen=True)
+class SettingBlock:
+    """One governed passage in a text: the setting it
+    names, the value it stands for (a valued setting's
+    passage; ``None`` for a boolean setting's), and the
+    marker lines' indexes."""
+
+    name: str
+    value: str | None
     start: int  # the start marker's line index
     end: int  # the end marker's line index
+
+
+def _declared(name: str) -> bool:
+    return (
+        name in scenarioprofile.SETTINGS
+        or name in VALUED_SETTINGS
+    )
 
 
 def setting_blocks(text: str, stem: str) -> list[SettingBlock]:
@@ -87,77 +189,236 @@ def setting_blocks(text: str, stem: str) -> list[SettingBlock]:
     lines = text.splitlines()
     blocks: list[SettingBlock] = []
     open_name: str | None = None
+    open_value: str | None = None
     open_index = -1
     for index, line in enumerate(lines):
         match = _MARKER_RE.match(line.strip())
         if match is None:
             continue
-        name, kind = match.group(1), match.group(2)
-        if name not in scenarioprofile.SETTINGS:
-            known = ", ".join(sorted(scenarioprofile.SETTINGS))
+        name, value, kind = (
+            match.group(1), match.group(2), match.group(3))
+        if not _declared(name):
+            known = ", ".join(sorted(
+                list(scenarioprofile.SETTINGS)
+                + list(VALUED_SETTINGS)))
             raise SettingError(
-                f"{stem}: the setting marker names {name!r}, which "
-                f"is not a declared setting — the settings are: "
-                f"{known}. A governed passage names a setting the "
-                "product declares (scenarioprofile.SETTINGS); "
-                "declare the setting there first."
+                f"{stem}: the setting marker names {name!r}, "
+                f"which is not a declared setting — the "
+                f"settings are: {known}. A governed passage "
+                "names a setting the product declares "
+                "(scenarioprofile.SETTINGS, or "
+                "skillsettings.VALUED_SETTINGS); declare "
+                "the setting there first."
+            )
+        if name in VALUED_SETTINGS:
+            declared = VALUED_SETTINGS[name]
+            if value is None:
+                raise SettingError(
+                    f"{stem}: the setting marker for {name!r} "
+                    "names no value — a valued setting's "
+                    "passage names the value it stands for "
+                    f"({', '.join(declared.values)}), in the "
+                    "form gameright-setting:"
+                    f"{name}:<value>:start."
+                )
+            if value not in declared.values:
+                raise SettingError(
+                    f"{stem}: the setting marker names "
+                    f"{name}={value!r}, which is not one of "
+                    f"its declared values "
+                    f"({', '.join(declared.values)})."
+                )
+        elif value is not None:
+            raise SettingError(
+                f"{stem}: the setting marker for {name!r} "
+                f"carries a value ({value!r}) — {name!r} is "
+                "a boolean setting; its markers name no "
+                "value, in the form gameright-setting:"
+                f"{name}:start."
             )
         if kind == "start":
             if open_name is not None:
                 raise SettingError(
-                    f"{stem}: the setting block for {name!r} opens "
-                    f"inside the block for {open_name!r} — setting "
-                    "blocks do not nest; close the standing block "
-                    "before opening another."
+                    f"{stem}: the setting block for {name!r} "
+                    f"opens inside the block for "
+                    f"{open_name!r} — setting blocks do not "
+                    "nest; close the standing block before "
+                    "opening another."
                 )
-            if any(block.name == name for block in blocks):
+            if value is None and any(
+                block.name == name for block in blocks
+            ):
                 raise SettingError(
-                    f"{stem}: the setting {name!r} governs two "
-                    "passages in this text — one setting governs "
-                    "one passage per text; state the passage in "
-                    "one block."
+                    f"{stem}: the setting {name!r} governs "
+                    "two passages in this text — one "
+                    "boolean setting governs one passage "
+                    "per text; state the passage in one "
+                    "block."
                 )
-            open_name, open_index = name, index
+            open_name, open_value, open_index = name, value, index
         else:
             if open_name is None:
                 raise SettingError(
-                    f"{stem}: the setting block for {name!r} closes "
-                    "with no block open — markers pair, a start "
-                    "before its end."
+                    f"{stem}: the setting block for {name!r} "
+                    "closes with no block open — markers "
+                    "pair, a start before its end."
                 )
-            if open_name != name:
+            if open_name != name or open_value != value:
                 raise SettingError(
-                    f"{stem}: the setting block for {open_name!r} "
-                    f"is closed by {name!r}'s end marker — markers "
-                    "pair by name."
+                    f"{stem}: the setting block for "
+                    f"{open_name!r} is closed by {name!r}'s "
+                    "end marker — markers pair by name, and "
+                    "by value for a valued setting."
                 )
             if index == open_index + 1:
                 raise SettingError(
                     f"{stem}: the setting block for {name!r} "
-                    "carries no passage — the markers delimit the "
-                    "passage the setting governs, in its on form; "
-                    "an empty block governs nothing."
+                    "carries no passage — the markers "
+                    "delimit the passage the setting "
+                    "governs, in its standing form; an "
+                    "empty block governs nothing."
                 )
-            blocks.append(SettingBlock(name, open_index, index))
-            open_name = None
+            blocks.append(SettingBlock(name, value, open_index, index))
+            open_name, open_value = None, None
     if open_name is not None:
         raise SettingError(
-            f"{stem}: the setting block for {open_name!r} opens "
-            "and never closes — markers pair, a start before "
-            "its end."
+            f"{stem}: the setting block for {open_name!r} "
+            "opens and never closes — markers pair, a "
+            "start before its end."
         )
+    _check_groups(blocks, stem)
     return blocks
 
 
-def check_store_texts(skills: list, variants: dict) -> None:
+def _check_groups(blocks: list[SettingBlock], stem: str) -> None:
+    """The valued group law, or SettingError: a group
+    is a maximal run of one valued setting's blocks
+    standing adjacent (one block's end marker directly
+    before the next block's start marker), and a group
+    carries at most one passage per value — two
+    passages for one value at one point would leave
+    the render to choose between them."""
+    group_name: str | None = None
+    group_values: set[str] = set()
+    group_end = -2
+    for block in blocks:
+        if (
+            block.value is not None
+            and block.name == group_name
+            and block.start == group_end + 1
+        ):
+            if block.value in group_values:
+                raise SettingError(
+                    f"{stem}: the setting {block.name!r} "
+                    f"governs two passages for "
+                    f"{block.value!r} in one group — a "
+                    "group carries one passage per value; "
+                    "state the value's passage in one "
+                    "block."
+                )
+            group_values.add(block.value)
+            group_end = block.end
+        else:
+            group_name = block.name if block.value is not None else None
+            group_values = (
+                {block.value} if block.value is not None else set()
+            )
+            group_end = block.end
+
+
+def check_store_texts(
+    skills: list,
+    variants: dict,
+    max_bytes: int | None = None,
+    max_lines: int | None = None,
+) -> None:
     """The store-wide law of the setting form, or
     SettingError: every bundled text's setting blocks
     stand in the declared shape. Called from the store's
-    load, beside the refused-route guard."""
+    load, beside the refused-route guard. When the
+    caller passes the store's size budgets, a governed
+    text is also judged on its renders (see the module
+    head): every render its governing settings' values
+    can produce stands inside the budgets."""
     for skill in skills:
-        setting_blocks(skill.text, skill.name)
+        blocks = setting_blocks(skill.text, skill.name)
+        if max_bytes is not None and blocks:
+            _judge_renders(
+                skill.text, skill.name, blocks,
+                max_bytes, max_lines)
     for (name, route), skill in sorted(variants.items()):
-        setting_blocks(skill.text, f"{name}.{route}")
+        stem = f"{name}.{route}"
+        blocks = setting_blocks(skill.text, stem)
+        if max_bytes is not None and blocks:
+            _judge_renders(
+                skill.text, stem, blocks,
+                max_bytes, max_lines)
+
+
+def _judge_renders(
+    text: str,
+    stem: str,
+    blocks: list[SettingBlock],
+    max_bytes: int,
+    max_lines: int | None,
+) -> None:
+    """Hold every render of one governed text to the
+    size budgets, or SettingError naming the render
+    that stands outside them."""
+    names: list[str] = []
+    domains: list[tuple] = []
+    for block in blocks:
+        if block.name in names:
+            continue
+        names.append(block.name)
+        if block.name in VALUED_SETTINGS:
+            domains.append(VALUED_SETTINGS[block.name].values)
+        else:
+            domains.append((False, True))
+    count = 1
+    for domain in domains:
+        count *= len(domain)
+    if count > RENDER_ENUMERATION_CAP:
+        raise SettingError(
+            f"{stem}: its governing settings "
+            f"({', '.join(names)}) multiply to {count} "
+            f"renders, past the {RENDER_ENUMERATION_CAP} "
+            "the store's load will enumerate to judge a "
+            "governed text's budgets — a governed text "
+            "carries few settings, each with few values."
+        )
+    for combo in itertools.product(*domains):
+        values = dict(zip(names, combo))
+        rendered, _applied = render_text(text, values)
+        shaping = "; ".join(
+            f"{name} {value!r}" for name, value in values.items()
+        )
+        size = len(rendered.encode("utf-8"))
+        if size > max_bytes:
+            raise SettingError(
+                f"{stem}: rendered under {shaping}, the "
+                f"text is {size} bytes — over the "
+                f"{max_bytes}-byte skill budget. A "
+                "governed text is judged on its renders: "
+                "the served form is what a reader loads "
+                "whole, so every form the render can "
+                "serve stands inside the budget; cut the "
+                "passage that overflows."
+            )
+        if max_lines is not None:
+            line_count = len(rendered.splitlines())
+            if line_count > max_lines:
+                raise SettingError(
+                    f"{stem}: rendered under {shaping}, "
+                    f"the text is {line_count} lines — "
+                    f"over the {max_lines}-line skill "
+                    "budget. A governed text is judged on "
+                    "its renders: the served form is what "
+                    "prints entire, so every form the "
+                    "render can serve stands inside the "
+                    "budget; cut the passage that "
+                    "overflows."
+                )
 
 
 def _renumber_steps(lines: list[str]) -> list[str]:
@@ -177,24 +438,33 @@ def _renumber_steps(lines: list[str]) -> list[str]:
 
 
 def render_text(
-    text: str, values: dict[str, bool]
-) -> tuple[str, list[tuple[str, bool]]]:
+    text: str, values: dict
+) -> tuple[str, list]:
     """(rendered text, applied) for one text under a
     tree's recorded setting values: each governed
-    passage resolved by its setting's value (a value the
-    mapping does not carry takes the setting's stated
-    default), and ``applied`` naming each (setting,
-    value) the render resolved, in text order. A text
-    with no blocks renders as itself, byte for byte."""
+    passage resolved by its setting's value (a value
+    the mapping does not carry takes the setting's
+    stated default), and ``applied`` naming each
+    (setting, value) the render resolved, in text
+    order. A text with no blocks renders as itself,
+    byte for byte."""
     blocks = setting_blocks(text, "the text")
     if not blocks:
         return text, []
-    resolved: dict[str, bool] = {}
-    applied: list[tuple[str, bool]] = []
+    resolved: dict = {}
+    applied: list = []
     for block in blocks:
-        value = values.get(
-            block.name, scenarioprofile.SETTINGS[block.name].default
-        )
+        if block.name in resolved:
+            continue
+        if block.name in VALUED_SETTINGS:
+            value = values.get(
+                block.name, VALUED_SETTINGS[block.name].default
+            )
+        else:
+            value = values.get(
+                block.name,
+                scenarioprofile.SETTINGS[block.name].default,
+            )
         resolved[block.name] = value
         applied.append((block.name, value))
     lines = text.split("\n")
@@ -202,7 +472,11 @@ def render_text(
     # Resolve from the last block backwards, so the
     # standing blocks' line indexes stay true.
     for block in reversed(blocks):
-        if resolved[block.name]:
+        if block.value is not None:
+            keep = resolved[block.name] == block.value
+        else:
+            keep = bool(resolved[block.name])
+        if keep:
             del lines[block.end]
             del lines[block.start]
         else:
@@ -218,20 +492,54 @@ def render_text(
     return "\n".join(lines), applied
 
 
-def setting_values(root: Path) -> tuple[dict[str, bool], str | None]:
+def _valued_read(root: Path, name: str) -> tuple[str, bool, str | None]:
+    """(value, recorded, problem) for one valued setting
+    in one tree: the setting's value read from its own
+    declaration home, whether the tree records it there,
+    and the problem a declaration that cannot be read
+    states — a problem refuses a governed serve rather
+    than serving the default as though it were read."""
+    if name == "changelog_mode":
+        value, problem = changelogpool.read_mode(
+            root / "changelog")
+        recorded = (root / "changelog" / changelogpool.MODE_NAME).is_file()
+        return value, recorded, problem
+    raise SettingError(
+        f"the valued setting {name!r} has no declared "
+        "reader — declare its declaration home beside "
+        "its entry in VALUED_SETTINGS."
+    )
+
+
+def setting_values(root: Path) -> tuple[dict, str | None]:
     """(values, problem) for a tree: the recorded setting
-    values a render under that tree runs with."""
-    return scenarioprofile.recorded_settings(root)
+    values a render under that tree runs with — the
+    boolean settings from the tree's scenario block, and
+    each valued setting from its own declaration home."""
+    values, problem = scenarioprofile.recorded_settings(root)
+    values = dict(values)
+    for name in VALUED_SETTINGS:
+        value, _recorded, valued_problem = _valued_read(root, name)
+        values[name] = value
+        if problem is None:
+            problem = valued_problem
+    return values, problem
 
 
-def render_record(root: Path, applied: list[tuple[str, bool]]) -> str:
+def render_record(root: Path, applied: list) -> str:
     """The render record in words, for a serve's result
     fields: each applied setting with its value and its
     source — the tree's record, or the stated default."""
     reads, _problem = scenarioprofile.setting_reads(root)
     words = []
     for name, value in applied:
-        recorded = reads.get(name, (value, False))[1]
-        source = "recorded" if recorded else "default"
-        words.append(f"{name} {'on' if value else 'off'} ({source})")
+        if name in VALUED_SETTINGS:
+            _value, recorded, _p = _valued_read(root, name)
+            source = "recorded" if recorded else "default"
+            words.append(f"{name} {value} ({source})")
+        else:
+            recorded = reads.get(name, (value, False))[1]
+            source = "recorded" if recorded else "default"
+            words.append(
+                f"{name} {'on' if value else 'off'} ({source})")
     return "; ".join(words)
