@@ -250,10 +250,10 @@ def evaluate_figcheck(*, record: dict, journal_total: int,
     """Compare each served figure in ``record`` against its
     primary. ``journal_total`` / ``journal_window`` are the
     pass's own journal reads; ``runtime_records`` the runtime
-    source's worker records; ``queue_source`` any QueueSource.
-    A queue read that fails marks its figures unreadable and
-    earns no correction — the pass names the failure and
-    retracts nothing on a guess."""
+    source's worker records; the queue source is any source
+    of queue snapshots. A queue read that fails marks its
+    figures unreadable and earns no correction — the pass
+    names the failure and retracts nothing on a guess."""
     config = config or QueueConfig()
     evaluation = FigcheckEvaluation()
     counts = record.get("counts") or {}
