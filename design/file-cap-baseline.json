@@ -481,11 +481,17 @@
   },
   {
     "path": "packages/gameright-core/build/lib/gameright/core/skillpackload.py",
-    "bytes": 15841,
+    "bytes": 17836,
     "raises": [
       {
         "from": null,
         "to": 15841,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      },
+      {
+        "from": 15841,
+        "to": 17836,
         "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
         "issue": "#1539"
       }
@@ -505,11 +511,29 @@
   },
   {
     "path": "packages/gameright-core/build/lib/gameright/core/skills.py",
-    "bytes": 21952,
+    "bytes": 23465,
     "raises": [
       {
         "from": null,
         "to": 21952,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      },
+      {
+        "from": 21952,
+        "to": 23465,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/skillsettings.py",
+    "bytes": 20999,
+    "raises": [
+      {
+        "from": null,
+        "to": 20999,
         "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
         "issue": "#1539"
       }
@@ -2284,10 +2308,10 @@
         "issue": "#615"
       },
       {
-       "from": 41781,
-       "to": 42440,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 41781,
+        "to": 42440,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -3028,10 +3052,10 @@
         "issue": "#1003"
       },
       {
-       "from": 17297,
-       "to": 17908,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 17297,
+        "to": 17908,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -3112,10 +3136,10 @@
         "issue": "#1093"
       },
       {
-       "from": 14310,
-       "to": 19849,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 14310,
+        "to": 19849,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -3460,10 +3484,10 @@
         "issue": "#1232"
       },
       {
-       "from": 162396,
-       "to": 164192,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 162396,
+        "to": 164192,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -5282,10 +5306,10 @@
         "issue": "#946"
       },
       {
-       "from": 35129,
-       "to": 36675,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 35129,
+        "to": 36675,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -5324,10 +5348,10 @@
         "issue": "#723"
       },
       {
-       "from": 18111,
-       "to": 18228,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 18111,
+        "to": 18228,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -5606,16 +5630,16 @@
         "issue": "#1093"
       },
       {
-       "from": 22060,
-       "to": 25430,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 22060,
+        "to": 25430,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       },
       {
-       "from": 25430,
-       "to": 25439,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 25430,
+        "to": 25439,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -5702,10 +5726,10 @@
         "issue": "#947"
       },
       {
-       "from": 12438,
-       "to": 13328,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 12438,
+        "to": 13328,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -9901,14 +9925,14 @@
     "path": "packages/gameright-signal/src/gameright/signal/gpuaccount.py",
     "bytes": 22466,
     "raises": [
-     {
-      "from": null,
-      "to": 22466,
-      "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
-      "issue": "#1330"
-     }
+      {
+        "from": null,
+        "to": 22466,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
+      }
     ]
-},
+  },
   {
     "path": "packages/gameright-signal/src/gameright/signal/journal.py",
     "bytes": 18245,
@@ -10663,14 +10687,14 @@
     "path": "packages/gameright-signal/tests/test_gpuaccount.py",
     "bytes": 14685,
     "raises": [
-     {
-      "from": null,
-      "to": 14685,
-      "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
-      "issue": "#1330"
-     }
+      {
+        "from": null,
+        "to": 14685,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
+      }
     ]
-},
+  },
   {
     "path": "packages/gameright-signal/tests/test_health.py",
     "bytes": 14519,
@@ -11009,7 +11033,7 @@
   },
   {
     "component": "core",
-    "bytes": 8417540,
+    "bytes": 8432814,
     "raises": [
       {
         "from": null,
@@ -11536,6 +11560,12 @@
       {
         "from": 5263399,
         "to": 8417540,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      },
+      {
+        "from": 8417540,
+        "to": 8432814,
         "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
         "issue": "#1539"
       }
