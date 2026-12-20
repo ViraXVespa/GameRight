@@ -2021,7 +2021,7 @@
  },
  {
     "component": "doors",
-    "bytes": 73242,
+    "bytes": 73358,
     "raises": [
       {
         "from": null,
@@ -2106,12 +2106,24 @@
         "to": 73242,
         "reason": "generic MCP and Grok pages re-derived over current main",
         "issue": "#1601"
+      },
+      {
+        "from": 73057,
+        "to": 73173,
+        "reason": "MCP checkout page re-derived over current main",
+        "issue": "#1600"
+      },
+      {
+        "from": 73242,
+        "to": 73358,
+        "reason": "generic MCP and Grok pages re-derived over current main",
+        "issue": "#1601"
       }
     ]
   },
  {
     "component": "guides",
-    "bytes": 839370,
+    "bytes": 842364,
     "raises": [
       {
         "from": null,
@@ -2890,6 +2902,18 @@
       {
         "from": 831768,
         "to": 839370,
+        "reason": "generic MCP and Grok pages re-derived over current main",
+        "issue": "#1601"
+      },
+      {
+        "from": 831768,
+        "to": 834762,
+        "reason": "MCP checkout page re-derived over current main",
+        "issue": "#1600"
+      },
+      {
+        "from": 839370,
+        "to": 842364,
         "reason": "generic MCP and Grok pages re-derived over current main",
         "issue": "#1601"
       }
