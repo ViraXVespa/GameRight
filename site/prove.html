@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.9 · registry: 205 commands · sha256: 0f6addffa8f9ef86e30d3c4a364797ab4b02731c0a0ddf23911c495be1d1e273 -->
+<!-- producer: gameright 0.3.9 · registry: 205 commands · sha256: 3b1c5c512d4b436bf8b68c48ba16b509efddc7015704e159efb7ded3a767df07 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -45,7 +45,7 @@ RESULT INFO group=prove</pre>
 </article>
 <article class="card" id="cmd-prove-affected-tests" data-command="prove affected-tests">
 <h3><code>gameright prove affected-tests</code></h3>
-<p>Affected-test selection for adopter CI (issue #844), the coupled form of a tree&#x27;s tools/affected_tests.py placeholder: select the tests a change set touches, derived from the tree&#x27;s own import graph and its design/affected.yaml declaration, each selected test named with its derivation. A full trigger or an unmapped change selects the whole suite; --pr unions the always-run set; --run runs the selection; --guard/--guards and --e2e-needed answer the gates; --emit-ci writes the generated CI workflow.</p>
+<p>Affected-test selection for adopter CI (issue #844), the coupled form of a tree&#x27;s tools/affected_tests.py placeholder: select the tests a change set touches, derived from the tree&#x27;s own import graph and its design/affected.yaml declaration, each selected test named with its derivation. Where the graph is silent the door keying answers (issue #1563): a file no test imports selects the suites of the doors it keys to in design/routes.yaml. A full trigger or an unmapped change selects the whole suite; --pr unions the always-run set and states the run plan at suite grain with its precision figure; --suites-out writes the plan&#x27;s suites; --misses reads a main full run&#x27;s failing suites against a range&#x27;s selection and names the selection misses; --run runs the selection; --guard/--guards and --e2e-needed answer the gates; --emit-ci writes the generated CI workflow.</p>
 <p class="label">What it produces</p>
 <p>The tests a change set touches, selected from the tree&#x27;s own import graph and its design/affected.yaml declaration, each selected test named with its derivation: a full trigger or an unmapped change selects the whole suite, --pr unions the declaration&#x27;s always-run set, --run runs the selection instead of only listing it, and --guard, --guards and --e2e-needed answer the gates. --emit-ci writes the selection as the generated CI workflow.</p>
 <p class="label">Who it is for</p>
