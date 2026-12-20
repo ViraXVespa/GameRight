@@ -192,12 +192,6 @@
       {
         "from": 16914,
         "to": 16916,
-        "reason": "ROADMAP.md",
-        "issue": "#1565"
-      },
-      {
-        "from": 16914,
-        "to": 16916,
         "reason": "README.md",
         "issue": "#1566"
       }
@@ -1448,9 +1442,9 @@
         "issue": "#1471"
       },
       {
-        "from": 79092,
-        "to": 81868,
-        "reason": "docs/signal.md",
+        "from": 75222,
+        "to": 77998,
+        "reason": "the growth this change carries, re-derived over current main: GR #1565's re-derived chain (the typed store, the boundary registry, the wake-script command) grows the signal package's commands, definitions and envelope and the core MCP table; GR #1471's and GR #1566's carried growth stands named in the same entries",
         "issue": "#1565"
       }
     ]
@@ -2816,9 +2810,9 @@
         "issue": "#1471"
       },
       {
-        "from": 821460,
-        "to": 824236,
-        "reason": "docs/signal.md",
+        "from": 817590,
+        "to": 820366,
+        "reason": "the growth this change carries, re-derived over current main: GR #1565's re-derived chain (the typed store, the boundary registry, the wake-script command) grows the signal package's commands, definitions and envelope and the core MCP table; GR #1471's and GR #1566's carried growth stands named in the same entries",
         "issue": "#1565"
       }
     ]
