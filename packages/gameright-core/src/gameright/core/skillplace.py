@@ -113,7 +113,7 @@ def _body(skill: Skill) -> str:
 def render_placement(
     form_skill: Skill,
     profile_name: str,
-    values: dict[str, bool] | None = None,
+    values: dict[str, bool | str] | None = None,
 ) -> str:
     """One placed SKILL.md, rendered from one form of one
     bundled skill for one profile. Under a tree's
@@ -162,7 +162,7 @@ def placements_for(
     profile: Profile,
     skills: list[Skill],
     variants: dict[tuple[str, str], Skill],
-    values: dict[str, bool] | None = None,
+    values: dict[str, bool | str] | None = None,
 ) -> dict[str, str]:
     """Every placement one profile's declaration renders:
     ``<dir>/<skill>/SKILL.md`` for each bundled skill
@@ -187,7 +187,7 @@ def placements_for(
 
 def _merged(
     profiles: list[Profile],
-    values: dict[str, bool] | None = None,
+    values: dict[str, bool | str] | None = None,
 ) -> tuple[dict[str, str], dict[str, tuple[str, str]]]:
     """All profiles' placements, merged, with each path's
     origin (profile, skill). Two profiles rendering one
@@ -220,7 +220,7 @@ def _merged(
 
 def all_placements(
     profiles: list[Profile],
-    values: dict[str, bool] | None = None,
+    values: dict[str, bool | str] | None = None,
 ) -> dict[str, str]:
     """Every placement the given profiles render, merged —
     the starter's rendered set. Raises SkillError when the
@@ -232,7 +232,7 @@ def all_placements(
 
 def placement_origins(
     profiles: list[Profile],
-    values: dict[str, bool] | None = None,
+    values: dict[str, bool | str] | None = None,
 ) -> dict[str, tuple[str, str]]:
     """Each placement path's origin — (profile, skill) —
     for the drift check's account of what renders it."""

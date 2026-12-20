@@ -100,7 +100,7 @@ def assemble(
     member: str,
     skills: list[Skill],
     variants: dict[tuple[str, str], Skill],
-    values: dict[str, bool] | None = None,
+    values: dict[str, bool | str] | None = None,
 ) -> Assembled:
     """A member's assembled text under the pack's configuration.
 
@@ -254,7 +254,7 @@ def pack_skills(ctx, pack_name: str) -> tuple[str, dict]:
     # tree's recorded values — read once, before any
     # member assembles, and a record the reader cannot
     # read past refuses the load in plain words.
-    values: dict | None = None
+    values: dict[str, bool | str] | None = None
     root = None
     governed = any(
         "gameright-setting:" in skill.text for skill in skills
