@@ -1125,7 +1125,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 56974
+    "bytes": 58431
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/queue_adapter.py",
@@ -1173,11 +1173,11 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 56703
+    "bytes": 57162
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 89599
+    "bytes": 89646
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/workerclose.py",
@@ -1257,15 +1257,15 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 29747
+    "bytes": 31596
   },
   {
     "path": "packages/gameright-signal/tests/test_stateview.py",
-    "bytes": 30080
+    "bytes": 30147
   },
   {
     "path": "packages/gameright-signal/tests/test_trigger_receipts.py",
-    "bytes": 10054
+    "bytes": 13800
   },
   {
     "path": "packages/gameright-signal/tests/test_workerset.py",
@@ -1305,6 +1305,6 @@
   },
   {
     "component": "signal",
-    "bytes": 1422975
+    "bytes": 1430600
   }
 ]

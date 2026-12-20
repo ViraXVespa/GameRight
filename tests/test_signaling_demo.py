@@ -318,6 +318,22 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("const ms = Date.parse(v);", page)
 
 
+    def test_a_quiet_receipt_is_not_a_delivery_in_the_pages_fold(self):
+        # GR #1514: the page's own evidence fold reads a
+        # repo's latest webhook delivery from the feed's
+        # events. The intake's receipts carry the webhook
+        # ingress too; counted as deliveries, a no-movement
+        # delivery stood in the fold as a movement. The fold
+        # excludes the receipts — the host's fold reads it
+        # the same way, so the two lives cannot disagree.
+        page = self._page()
+        evidence = page.split("function triggerEvidence", 1)[1]
+        evidence = evidence.split("\n}\n", 1)[0]
+        self.assertIn('e.ingress === "github-webhook"', evidence)
+        self.assertIn('normType(e.type) !== "trigger fired"',
+                      evidence)
+
+
     def test_an_item_with_no_number_is_labelled_by_its_title(self):
         # #1425's stated form: an item's label derives from
         # its number where the record carries one, and from
