@@ -5,16 +5,18 @@ kind: working-list
 sources:
   - "the living plan document (house coordination record: coordination/course-correction-plan-2026-12-18.md) as amended through 2026-12-19, including the incorporation of the outside review"
   - "Grok Bot's outside review (GameRight PR #1383), recommendation 5 — the review stands in the house archive (coordination/outside-consult-archive-2026-12-19/), with the packet it read"
-  - "the desks' reports and the boards, as read 2026-12-19 08:16 CST"
+  - "the desks' reports and the boards, as read 2026-12-19 18:14 CST"
 ---
 
 # The working list — the plan's operative surface
 
 One page: what is being built, who owns it, and how each piece is
 checked by *running* it. Current state only, as read 2026-12-19
-08:16 CST; refreshed the same day in the second-look cure act
+18:14 CST; refreshed the same day in the second-look cure act
 (the step numbering and the step 84 state below, as Grok Bot's
-second look caught them). Re-homed the same day from the review
+second look caught them), and again the same evening from the
+boards (the steps 19–20, 22–24, 30–35, 48, 50, 51, 52 states
+below). Re-homed the same day from the review
 packet (PR #1379) when the packet folders retired on the
 Author's word, the outside consult complete and its results
 incorporated; the packets' reviews and manifests stand in the
@@ -26,21 +28,14 @@ stages behind both.
 
 ## Building now
 
-- **Steps 22–24 — the session carry's scope and build**
-  (GR #1334) · GameRight desk · checked by PR #1366 read to
-  green by the watcher; the landing record posts whole.
-  *In its second cure round.*
-- **Steps 19–20 — the assigner in shadow** (GR #1187) ·
-  GameRight desk · checked by its comparisons graded against
-  real landings; a clean pass flips it live in the act, under
-  the Author's release rule.
-- **Step 48 — DepthDriver's panel/dialogue batch** ·
-  DepthDriver desk · checked by the batch PR's board read and
-  the surfaces exercised in the served Studio.
-- **Step 50 — the Studio cutover landing** (PR #2509, its
-  commits carrying #2477, #2516, #2517) · DepthDriver desk ·
-  checked by the PR landed and the Studio redeployed and read
-  in the browser.
+- **Steps 19–20 — the assigner, deployed and grading**
+  (GR #1187) · GameRight desk · the assigner module stands
+  in the live staffing runner since GR #1394's landing (the
+  deployment installs from landed main; the runner's cycles
+  run with the assignment machinery in its log) · its shadow
+  comparisons grade against real landings under the gate
+  terms as corrected on its face; a clean pass flips it to
+  live dispatch in the act, under the Author's release rule.
 - **Step 84 — the comment dispositions** · GameRight desk ·
   two of three carriers landed: GR #1368 (PR #1382 merged,
   the issue closed) and GR #1369 (PR #1386 merged; its issue
@@ -51,17 +46,20 @@ stages behind both.
 
 ## Gather and decisions owed
 
-- **Step 22's Gather, items (a)–(f)** · GameRight desk ·
-  settles on the played record (the simulated runs,
-  gameright-chat/demo-runs-2026-12-19.md); item (f) is the
-  pc-offload runner question, filed as GR #1391.
-- **Step 24** rides step 22's settlement.
 - **Step 49 — the route-form decision** (DD #2473) ·
   DepthDriver desk · the decision stands on the issue's face;
   recommendation (b) stands.
 
 ## Filed and staged
 
+- **Steps 22 and 24 — the session carry's scope and
+  pc-offload build** · GameRight desk · step 23, the carry
+  itself, stands landed (GR #1334, PR #1366). Step 22's
+  scope decision, taken inside #1334's record, is re-homed
+  by transcription as its own document, riding step 22's
+  act; step 24's build carries GameRight's pc-offload
+  design documentation as its producing act, with GR
+  #1391's runner question in the fusion Gather.
 - **Step 25 — coverage as a checklist** (GR #1362, in the
   light form on the Author's ruling) · GameRight desk ·
   checked by the checklist run once against a named source at
@@ -72,8 +70,8 @@ stages behind both.
 - **Step 28 — the denial mechanism** (GR #1370) · ruled,
   build owed · checked by the mechanism exercised on and off
   in the harness's own tests.
-- **Step 85 — play the carry** · staged behind PR #1366 ·
-  a real multi-file task played through the new slice
+- **Step 85 — play the carry** · staged, its prerequisite
+  landed (PR #1366) · a real multi-file task played through the new slice
   commands as sessions under this house's carried form,
   compared against the simulated-runs record (GR #1358).
   The playing proves the carried form as this house can
@@ -106,9 +104,24 @@ stages behind both.
   and its ship leg stands at its honest stop — the export
   re-proof waits on the ship machinery's cure (GR #1321) ·
   checked by that re-proof run when the cure lands.
-- **Steps 51, 52, 55** — open, in DepthDriver's order.
-- **Steps 30–35 — the house steps** · main · unblocked and
-  unexecuted; each closes on its own read-back.
+- **Step 55 — verify DepthDriver's map-system adoption** ·
+  DepthDriver desk · open, in DepthDriver's order; its
+  clauses stand exercisable now that steps 47–52 are landed,
+  and the closing verification runs on that desk's read.
+- **Steps 30–34 — the house steps** · main · **landed**
+  (2026-12-19): the door gloss stands carried in the
+  dispatch skill, the house rules, and the heavy-job
+  queue's `--door` flag (steps 30–32); main's ledger stands
+  re-keyed on the `door.job` address in main's surfaces,
+  with its named remainder — the open set's addresses
+  populate as the desks' filings carry them (step 33); the
+  status report form carries the door axis, its renderer
+  half standing as GR #1331 (step 34).
+- **Step 35 — the continuity-forms decision** · main ·
+  **decided** (2026-12-19): house continuity stands as a
+  deliberate exception to the card form, on three terms —
+  the kept-heads form stated, the freshness line a claim
+  under the present-tense rule, a 64 KB tripwire.
 - **Steps 71–73 — the closing verifications** · each is a
   run over the reformulated whole, in the configurations
   actually declared — run, not read.
@@ -144,9 +157,15 @@ stages behind both.
 
 ## Landed
 
-Steps 1–18, 21, 29, 36–47, 53, 54, 59–64, 74–77 — 44 steps,
-each on its landing record. Step 29's verification stands on
-GR #1201's face.
+Steps 1–18, 21, 23, 29, 36–54 except 49, 59–64, 74–77 —
+49 steps, each on its landing record. Step 29's verification
+stands on GR #1201's face. The evening's additions, verified
+on the DepthDriver board at this refresh: step 48 (DD
+PR #2530, the suite-record agreement check and the prove
+ruleset re-derivation), step 50 (DD PR #2509, the Studio
+cutover; DD #2477 closed), step 51 (DD PR #2578, the probe
+suite's hop inventory re-derived), step 52 (DD PR #2558,
+the carried verify-only CI form).
 
 ## Open items — no step carries these
 

@@ -349,7 +349,7 @@
   },
   {
     "path": "design/course-correction-working-list.md",
-    "bytes": 9070,
+    "bytes": 10275,
     "raises": [
       {
         "from": null,
@@ -368,6 +368,12 @@
         "to": 9070,
         "reason": "design/course-correction-working-list.md grows: its step-85 entry takes the step's cured text from the multi-house re-audit (the playing as sessions under this house's carried form, not a stand-in for a Build or Bot session)",
         "issue": "#1431"
+      },
+      {
+        "from": 9070,
+        "to": 10275,
+        "reason": "design/course-correction-working-list.md grows to carry the 2026-12-19 evening refresh: its state sections re-derived from the boards (steps 48, 50, 51, 52 landed on their DepthDriver records; steps 30\u201334 landed and step 35 decided in the house's surfaces; steps 19\u201320 at their deployed form; steps 22 and 24 as their producing acts) \u2014 the working list is the plan's living record and its growth is the record's own (PR #1468)",
+        "issue": "#1468"
       }
     ]
   },
@@ -1079,7 +1085,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 71793,
+    "bytes": 71941,
     "raises": [
       {
         "from": null,
@@ -1322,6 +1328,12 @@
         "issue": "#1309"
       },
       {
+        "from": 70105,
+        "to": 70372,
+        "reason": "GR #1479: the settled-red derivation's sentence in the signal doc",
+        "issue": "#1479"
+      },
+      {
         "from": 69349,
         "to": 70166,
         "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
@@ -1334,12 +1346,6 @@
         "issue": "#1464"
       },
       {
-        "from": 70105,
-        "to": 70372,
-        "reason": "GR #1479: the settled-red derivation's sentence in the signal doc",
-        "issue": "#1479"
-      },
-      {
         "from": 70922,
         "to": 71189,
         "reason": "Merge composition: the signal design record carries GR #1479's check-run chain passage (landed on main in PR #1527) alongside GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
@@ -1349,6 +1355,18 @@
         "from": 71189,
         "to": 71793,
         "reason": "docs/signal.md",
+        "issue": "#1436"
+      },
+      {
+        "from": 71189,
+        "to": 71337,
+        "reason": "GR #1461's standing-form statement in docs/signal.md, re-derived against the merged main (GR #1464's landing banked its own growth under it)",
+        "issue": "#1461"
+      },
+      {
+        "from": 71793,
+        "to": 71941,
+        "reason": "the merged tree carries the docs and file growth of GR #1436 composed with the landed GR #1461 and GR #1441 claims; the component totals are their sum over the common base",
         "issue": "#1436"
       }
     ]
@@ -1955,7 +1973,7 @@
   },
   {
     "component": "guides",
-    "bytes": 807425,
+    "bytes": 807573,
     "raises": [
       {
         "from": null,
@@ -2546,34 +2564,10 @@
         "issue": "#1309"
       },
       {
-        "from": 802382,
-        "to": 803199,
-        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
-        "issue": "#1464"
-      },
-      {
-        "from": 803199,
-        "to": 803955,
-        "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
-        "issue": "#1464"
-      },
-      {
         "from": 803138,
         "to": 803405,
         "reason": "GR #1479: the settled-red derivation's sentence in the signal doc",
         "issue": "#1479"
-      },
-      {
-        "from": 803955,
-        "to": 804222,
-        "reason": "Merge composition: the signal design record carries GR #1479's check-run chain passage (landed on main in PR #1527) alongside GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
-        "issue": "#1464"
-      },
-      {
-        "from": 804222,
-        "to": 804826,
-        "reason": "docs/signal.md",
-        "issue": "#1436"
       },
       {
         "from": 801670,
@@ -2606,15 +2600,51 @@
         "issue": "#1441"
       },
       {
+        "from": 802382,
+        "to": 803199,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
+      },
+      {
+        "from": 803199,
+        "to": 803955,
+        "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
+        "issue": "#1464"
+      },
+      {
+        "from": 803955,
+        "to": 804222,
+        "reason": "Merge composition: the signal design record carries GR #1479's check-run chain passage (landed on main in PR #1527) alongside GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
+        "issue": "#1464"
+      },
+      {
         "from": 806004,
         "to": 806821,
         "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws and budget judgment, skills' struck-form parse judgment, the widened serve plumbing, the assembly's valued-configuration refusal and pairing guard, docs/skills.md's valued-form account, and the mode specimens in the skills test modules",
         "issue": "#1441"
       },
       {
+        "from": 804222,
+        "to": 804826,
+        "reason": "docs/signal.md",
+        "issue": "#1436"
+      },
+      {
         "from": 806821,
         "to": 807425,
         "reason": "the merged tree carries both landings' docs growth: GR #1436's docs/signal.md population account and GR #1441's docs/skills.md changelog-mode account; the guides total is their sum over the common base",
+        "issue": "#1436"
+      },
+      {
+        "from": 806821,
+        "to": 806969,
+        "reason": "GR #1461's standing-form statement in docs/signal.md, re-derived against the merged main (GR #1441's and GR #1494's landings banked their own growth under it)",
+        "issue": "#1461"
+      },
+      {
+        "from": 807425,
+        "to": 807573,
+        "reason": "the merged tree carries the docs and file growth of GR #1436 composed with the landed GR #1461 and GR #1441 claims; the component totals are their sum over the common base",
         "issue": "#1436"
       }
     ]
