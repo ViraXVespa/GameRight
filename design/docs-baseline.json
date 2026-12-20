@@ -2015,7 +2015,7 @@
  },
  {
     "component": "doors",
-    "bytes": 73057,
+    "bytes": 73173,
     "raises": [
       {
         "from": null,
@@ -2094,12 +2094,18 @@
         "to": 73212,
         "reason": "The merge-up roadmap remake over the current main renders the branch's sizes; banked under this issue's raise, the ROADMAP shrink on main banked with it.",
         "issue": "#1571"
+      },
+      {
+        "from": 73057,
+        "to": 73173,
+        "reason": "MCP checkout page re-derived over current main",
+        "issue": "#1600"
       }
     ]
   },
  {
     "component": "guides",
-    "bytes": 831768,
+    "bytes": 834762,
     "raises": [
       {
         "from": null,
@@ -2874,6 +2880,12 @@
         "to": 831768,
         "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
         "issue": "#1460"
+      },
+      {
+        "from": 831768,
+        "to": 834762,
+        "reason": "MCP checkout page re-derived over current main",
+        "issue": "#1600"
       }
     ]
   },
