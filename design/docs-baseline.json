@@ -1061,7 +1061,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 63919,
+    "bytes": 64223,
     "raises": [
       {
         "from": null,
@@ -1260,6 +1260,12 @@
         "to": 63919,
         "reason": "The Livestream control's removal (#1449) restates docs/signal.md's mode passage to the removal form: the three-finding history and the inert storage key stand longer than the settings-toggle passage they replace",
         "issue": "#1449"
+      },
+      {
+        "from": 63919,
+        "to": 64223,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
       }
     ]
   },
@@ -1847,7 +1853,7 @@
  },
  {
     "component": "guides",
-    "bytes": 790721,
+    "bytes": 791025,
     "raises": [
       {
         "from": null,
@@ -2366,10 +2372,22 @@
         "issue": "#1449"
       },
       {
-       "from": 786937,
-       "to": 790721,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 786937,
+        "to": 790721,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
+      },
+      {
+        "from": 786937,
+        "to": 787241,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
+      },
+      {
+        "from": 790721,
+        "to": 791025,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
       }
     ]
   },
