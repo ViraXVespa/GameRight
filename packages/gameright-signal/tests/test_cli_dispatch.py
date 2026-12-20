@@ -223,3 +223,16 @@ class CliDispatchTests(unittest.TestCase):
         code, out = _run(
             ["signal", "staffing", "--deployment", str(root), "--pools", str(bad)], logs)
         assert code != 0 and "does not parse" in out and "names no boards" in out
+
+    def test_signal_wake_script_refuses_an_unaddressed_desk_via_cli(self):
+        # The generic wake hook (GR #1565) generates from the
+        # store's desk registry: a desk the registry does not
+        # address is refused in plain words at the CLI surface
+        # — a hook for an unregistered desk would wake nobody.
+        logs = self.tmp_path / "_logs"
+        code, out = _run(
+            ["signal", "wake-script", "--journal",
+             str(self.tmp_path / "journal.db"), "--desk", "GameRight"],
+            logs,
+        )
+        assert code != 0 and "names no chat" in out
