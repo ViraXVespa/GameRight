@@ -347,6 +347,9 @@ CLASS: dict[str, Entry] = {
     "signal figcheck": _form(
         (("apply", False),), "the figure reconciliation read, unapplied"
     ),
+    "signal merge-regen": _form(
+        (("apply", False),), "the merge regeneration read, unapplied"
+    ),
     "signal capture-review": _down(
         "The signal capture-review surface", "its capture-set writes"
     ),
