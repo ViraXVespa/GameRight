@@ -683,7 +683,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 64476,
+    "bytes": 67056,
     "raises": [
       {
         "from": 22672,
@@ -858,6 +858,12 @@
         "to": 64476,
         "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
         "issue": "#1480"
+      },
+      {
+        "from": 64476,
+        "to": 67056,
+        "reason": "the prove manual grows with the facade-graph passage (GR #1406)",
+        "issue": "#1406"
       }
     ]
   },
@@ -1955,7 +1961,7 @@
   },
  {
     "component": "guides",
-    "bytes": 806821,
+    "bytes": 809401,
     "raises": [
       {
         "from": null,
@@ -2604,6 +2610,12 @@
         "to": 806821,
         "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws and budget judgment, skills' struck-form parse judgment, the widened serve plumbing, the assembly's valued-configuration refusal and pairing guard, docs/skills.md's valued-form account, and the mode specimens in the skills test modules",
         "issue": "#1441"
+      },
+      {
+        "from": 806821,
+        "to": 809401,
+        "reason": "the prove manual grows with the facade-graph passage (GR #1406)",
+        "issue": "#1406"
       }
     ]
   },
