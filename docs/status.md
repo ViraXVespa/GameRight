@@ -878,6 +878,48 @@ What `off` switches off is the ledger's read of the board —
 its claims stand unread by this machinery, not read as
 none, and the packet says so on its face.
 
+**The per-repo claims form (issue #1460).** A board's
+claims can stand in a second carriage, declared by the
+status config's `claims_form:` setting — the same scalar
+or per-repo-map shape as the mode, with a profile's scalar
+replacing the map. The forms are `comment` (the standing
+behaviour above, and the default: a board with no form
+declared is read exactly as before) and `assignment`. On
+an assignment board the claim stands in the issue's
+**assignment field** and in the **journal's claim events**:
+the field carries THAT the issue is held — it names the
+acting account, never the holder — and the journal's
+`claim.taken` / `claim.released` events, appended by the
+claim act itself through the deployment's publish door,
+are the only holder record, naming the agent, the derived
+Row and the instant. No claim comment is posted and no
+claim label is applied on such a board.
+
+The ledger reads an assignment board by joining the two:
+a journal hold is **standing** while the assignment
+stands and its activity stands within the lapse window;
+two standing holds collide, the earliest standing. A hold
+whose window closed, or whose assignment fell, reads
+**lapsed** — the lapse residue, derived from the journal
+against the field — and an assignment still standing over
+only dead holds is an **assignment fossil**, named by the
+derivation for the sweep to clear. An assignment standing
+with no journal hold at all reads **unrecorded** (a
+hand-set assignee: held on the board, its holder unknown
+to the journal) — or **scan-bounded** where fresh board
+activity stands inside the window: the journal leg reads
+through a windowed scan of the journal's tail (the newest
+50,000 events; the span stands in the read's provenance),
+and a scan-bounded reading says the holder may stand
+beyond the scan, so no machinery acts over it. The
+journal leg is declared beside the form — `claims_journal:`
+names the publish door's base `url:` and the `actor:` its
+token authenticates; the token itself rides the run's
+environment (`GAMERIGHT_CLAIMS_JOURNAL_TOKEN`), never the
+config. An assignment board whose journal cannot be read
+stands **unverified** in the ledger, never zero: without
+the journal there is no holder record to read.
+
 ## The claim act: `gameright status claim`
 
 The ledger reads the §3 grammar; this command performs
@@ -947,6 +989,30 @@ re-read shows no live claim remaining on the issue —
 another holder's live claim keeps it standing, and the
 run's lines say why it stays. The command is a write:
 it posts to the board, and MCP classifies it so.
+
+**On an assignment-form board** the same command
+performs the form's acts instead, and the comment
+form's acts never run. The claim act assigns the issue
+to the run's own account and appends its `claim.taken`
+event to the journal in the same act — board first,
+journal second, so a failed assignment leaves nothing
+anywhere and a failed append leaves the ledger's
+unrecorded class, which a re-run completes. The Row
+derives from the issue's **body** record only: the
+comment fallback the comment form reads does not stand
+on this form. The guards are the assignment ledger's
+own read: another agent's live journal hold refuses,
+naming the holder; a scan-bounded assignment refuses
+unnamed-holder claims and releases alike — the
+machinery does not act over a hold it cannot see
+whole. The release appends its `claim.released` event
+and clears the assignment only when the verification
+re-read shows no live hold remaining — another
+holder's live claim keeps the field standing, because
+the field is the issue's, not one holder's. An
+assignment board with no journal declared declines the
+act whole, before any write: the journal is the holder
+record the form stands on.
 
 ## The claims sweep: `gameright status claims-sweep` and `gameright status claims-event`
 
@@ -1020,6 +1086,23 @@ there. The commands read and act through the GitHub API
 with the run's token (`GITHUB_TOKEN`, else `GH_TOKEN`);
 the repo is `--repo` or `GITHUB_REPOSITORY`. Both are
 writes, and MCP classifies them so.
+
+**On an assignment-form board** the sweep reconciles
+the other carriage: the assignment stands exactly where
+a live journal hold stands — set where a live (or
+window-standing but assignment-less) journal hold lacks
+it, cleared where it stands with no live hold: the
+lapsed and released residue, the unrecorded hand-set
+assignment, and the closed issue's fossil. The retired
+`claimed` / `active` pair comes off wherever it stands —
+the migration of standing claims is the sweep's own act,
+performed by its first pass on the board. No comment is
+posted on this form: lapse and collision naming retire
+there, and the ledger's lines are the record. The event
+handler reacts to the issue's `assigned`, `unassigned`
+and `closed` events and reads no comment grammar. A
+sweep whose journal cannot be read refuses by name
+before any act — it never reconciles blind.
 
 ## The board-organization actors: `gameright status issue-sort`, `gameright status issue-event` and `gameright status issue-route`
 

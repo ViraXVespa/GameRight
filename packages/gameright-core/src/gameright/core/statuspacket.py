@@ -200,16 +200,33 @@ DEFAULT_SIGNAL_MODE = "shadow"
 # the act.
 CLAIMS_MODES = ("read", "off")
 DEFAULT_CLAIMS_MODE = "read"
+# The claims forms (issue #1460): how a board carries its
+# claims. ``comment`` is the standing form — the §3 grammar
+# in the issue's comments, with the `claimed`/`active`
+# label pair as its board cache. ``assignment`` is the
+# form the Author directed (2026-12-19): the holding state
+# stands in the issue's assignment field, and the holder's
+# identity stands in the signal journal's claim events,
+# which the claim act appends in the act itself. A repo
+# with no form declared stands at ``comment`` — the
+# declaration's absence never changes a board's treatment,
+# and a board's form is the board's own: DepthDriver's
+# label-and-comment discipline (its #2472) is a comment
+# board's standing, not this family's to move.
+CLAIMS_FORMS = ("comment", "assignment")
+DEFAULT_CLAIMS_FORM = "comment"
 _CONFIG_KEYS = (
     "mode", "read", "repos", "requesters", "checkouts",
     "deadlines", "checkpoint", "bullets", "mechanisms", "gates",
     "dispatch", "signal", "claims", "decisions", "landing",
-    "receipts", "claims_mode", "seat_spans",
+    "receipts", "claims_mode", "claims_form", "claims_journal",
+    "seat_spans",
 )
 _PROFILE_KEYS = (
     "mode", "repos", "read", "deadlines", "checkpoint", "bullets",
     "mechanisms", "gates", "dispatch", "signal", "claims", "decisions",
-    "landing", "receipts", "claims_mode", "seat_spans",
+    "landing", "receipts", "claims_mode", "claims_form",
+    "claims_journal", "seat_spans",
 )
 
 
@@ -313,6 +330,8 @@ class Profile:
     landing: str = ""
     receipts: list[str] = field(default_factory=list)
     claims_mode: str = ""
+    claims_form: str = ""
+    claims_journal: dict = field(default_factory=dict)
     seat_spans: str = ""
 
 
@@ -336,8 +355,11 @@ class Config:
     landing: str = ""
     receipts: list[str] = field(default_factory=list)
     claims_mode: str = ""
+    claims_form: str = ""
+    claims_journal: dict = field(default_factory=dict)
     seat_spans: str = ""
     claims_modes: dict[str, str] = field(default_factory=dict)
+    claims_forms: dict[str, str] = field(default_factory=dict)
 
 
 def is_path_entry(entry: str) -> bool:
@@ -508,6 +530,117 @@ def _claims_mode_setting(
                 "claims_mode map's keys are `default` or a "
                 "repo (owner/name)"
             )
+
+
+def _claims_form_value(
+    raw: object, where: str, problems: list[str]
+) -> str:
+    """One claims-form value: ``comment`` or ``assignment``,
+    or a plain-words problem naming both."""
+    if raw is None:
+        return ""
+    if not isinstance(raw, str) or raw.strip() not in CLAIMS_FORMS:
+        problems.append(
+            f"{where} is {raw!r}; the claims forms are "
+            f"{' and '.join(CLAIMS_FORMS)} — comment carries "
+            "claims in the §3 grammar in the issue's "
+            "comments, assignment carries the holding state "
+            "in the issue's assignment field with the holder "
+            "named in the journal's claim events (issue #1460)"
+        )
+        return ""
+    return raw.strip()
+
+
+def _claims_form_setting(
+    raw: object, config: Config, problems: list[str]
+) -> None:
+    """The top-level ``claims_form:`` setting, in the
+    claims_mode setting's shape: a scalar naming the form
+    for every repo, or a map — ``default:`` plus one entry
+    per repo it overrides."""
+    if raw is None:
+        return
+    if isinstance(raw, str):
+        config.claims_form = _claims_form_value(
+            raw, f"{CONFIG_REL} claims_form", problems
+        )
+        return
+    if not isinstance(raw, dict):
+        problems.append(
+            f"{CONFIG_REL} claims_form must be a claims form "
+            f"({' or '.join(CLAIMS_FORMS)}), or a mapping with "
+            "a default: entry and one entry per repo it "
+            f"overrides, not {raw!r}"
+        )
+        return
+    for key, value in raw.items():
+        form = _claims_form_value(
+            value, f"{CONFIG_REL} claims_form for {key!r}", problems
+        )
+        if not form:
+            continue
+        if key == "default":
+            config.claims_form = form
+        elif REPO_RE.fullmatch(str(key)):
+            config.claims_forms[str(key)] = form
+        else:
+            problems.append(
+                f"{CONFIG_REL} claims_form names {key!r}; a "
+                "claims_form map's keys are `default` or a "
+                "repo (owner/name)"
+            )
+
+
+def _claims_journal_setting(
+    raw: object, where: str, problems: list[str]
+) -> dict:
+    """The ``claims_journal:`` setting (issue #1460): the
+    signal journal leg the assignment form's claim acts
+    append their claim events through and the ledger reads
+    them from — a mapping with ``url:`` (the deployment's
+    publish door, its base URL) and ``actor:`` (the name
+    the door's token authenticates). The token itself
+    never stands in the config: it rides the run's
+    environment (``GAMERIGHT_CLAIMS_JOURNAL_TOKEN``), as a
+    credential belongs there and not in a file the tree
+    carries. An empty mapping declares no journal."""
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        problems.append(
+            f"{where} must be a mapping with url: and "
+            f"actor: entries naming the journal's publish "
+            f"door, not {raw!r}"
+        )
+        return {}
+    journal: dict = {}
+    for key in raw:
+        if key not in ("url", "actor"):
+            problems.append(
+                f"{where} names unknown key {key!r} — a "
+                "claims journal declares only url and actor"
+            )
+    url = raw.get("url")
+    if not isinstance(url, str) or not url.strip().startswith(
+        ("http://", "https://")
+    ):
+        problems.append(
+            f"{where} url is {url!r}; the journal's publish "
+            "door is named by its base URL (http:// or "
+            "https://)"
+        )
+    else:
+        journal["url"] = url.strip().rstrip("/")
+    actor = raw.get("actor")
+    if not isinstance(actor, str) or not actor.strip():
+        problems.append(
+            f"{where} actor is {actor!r}; the actor is the "
+            "name the publish door's token authenticates"
+        )
+    else:
+        journal["actor"] = actor.strip()
+    return journal if len(journal) == 2 else {}
 
 
 def _deadline_map(
@@ -722,6 +855,12 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
     config.mode = _mode(data.get("mode"), f"{CONFIG_REL} mode", problems)
     _read_setting(data.get("read"), config, problems)
     _claims_mode_setting(data.get("claims_mode"), config, problems)
+    _claims_form_setting(data.get("claims_form"), config, problems)
+    config.claims_journal = _claims_journal_setting(
+        data.get("claims_journal"),
+        f"{CONFIG_REL} claims_journal",
+        problems,
+    )
     config.repos = _repo_list(data.get("repos"), f"{CONFIG_REL} repos", problems)
     (
         config.deadlines,
@@ -796,6 +935,28 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
                             "claims_mode",
                             problems,
                         )
+                    raw_claims_form = raw_profile.get("claims_form")
+                    if isinstance(raw_claims_form, dict):
+                        problems.append(
+                            f"{CONFIG_REL} requester {name!r} "
+                            "claims_form is a mapping; a profile "
+                            "names one claims form for its whole "
+                            "pool — per-repo claims forms live "
+                            "in the top-level claims_form: map"
+                        )
+                    else:
+                        profile.claims_form = _claims_form_value(
+                            raw_claims_form,
+                            f"{CONFIG_REL} requester {name!r} "
+                            "claims_form",
+                            problems,
+                        )
+                    profile.claims_journal = _claims_journal_setting(
+                        raw_profile.get("claims_journal"),
+                        f"{CONFIG_REL} requester {name!r} "
+                        "claims_journal",
+                        problems,
+                    )
                     profile.repos = _repo_list(
                         raw_profile.get("repos"),
                         f"{CONFIG_REL} requester {name!r} repos",
@@ -882,6 +1043,9 @@ class Watch:
     receipts: list[str] = field(default_factory=list)
     claims_mode: str = DEFAULT_CLAIMS_MODE
     claims_modes: dict[str, str] = field(default_factory=dict)
+    claims_form: str = DEFAULT_CLAIMS_FORM
+    claims_forms: dict[str, str] = field(default_factory=dict)
+    claims_journal: dict = field(default_factory=dict)
 
     def read_for(self, repo: str) -> str:
         """The read source for one repo: its per-repo entry when
@@ -894,6 +1058,16 @@ class Watch:
         under ``off`` is not read by the claims ledger at
         all — the ledger skips it and names it off."""
         return self.claims_modes.get(repo, self.claims_mode)
+
+    def claims_form_for(self, repo: str) -> str:
+        """The claims form for one repo (issue #1460): its
+        per-repo entry when the run carries one, else the
+        run's form. The form states how the board carries
+        its claims — the §3 comment grammar, or the
+        assignment field with the journal's claim events —
+        and every claims reader and act judges the board in
+        its declared form."""
+        return self.claims_forms.get(repo, self.claims_form)
 
 
 def resolve_watch(
@@ -938,6 +1112,20 @@ def resolve_watch(
     else:
         claims_mode = config.claims_mode or DEFAULT_CLAIMS_MODE
         claims_modes = dict(config.claims_modes)
+    # The claims forms layer like the claims modes: a
+    # profile's scalar claims_form replaces the top-level
+    # map whole for the run, and a run that declares
+    # neither stands at the default, comment. The journal
+    # leg layers like the checkpoint path: a profile's
+    # declaration wins over the top-level one.
+    if profile is not None and profile.claims_form:
+        claims_form, claims_forms = profile.claims_form, {}
+    else:
+        claims_form = config.claims_form or DEFAULT_CLAIMS_FORM
+        claims_forms = dict(config.claims_forms)
+    claims_journal = (
+        profile.claims_journal if profile else {}
+    ) or config.claims_journal
     # The report wiring layers like the read source: a profile
     # that declares deadlines replaces the top-level map whole
     # (a profile's countdown is its own), and a profile's
@@ -1013,6 +1201,9 @@ def resolve_watch(
         receipts=list(receipts),
         claims_mode=claims_mode,
         claims_modes=claims_modes,
+        claims_form=claims_form,
+        claims_forms=claims_forms,
+        claims_journal=dict(claims_journal),
     )
 
 
@@ -3751,7 +3942,8 @@ def build_packet(
         from . import statusactive
 
         packet["active_work"] = statusactive.section_for_packet(
-            active_work, sections, moment
+            active_work, sections, moment,
+            {repo: watch.claims_form_for(repo) for repo in watch.repos},
         )
     if next_steps is not None:
         # The checkpoint mechanism gate (issue #505): the same
@@ -3787,6 +3979,8 @@ def build_packet(
         packet["claims"] = statusclaims.section_for_packet(
             sections, moment,
             {repo: watch.claims_mode_for(repo) for repo in watch.repos},
+            {repo: watch.claims_form_for(repo) for repo in watch.repos},
+            watch.claims_journal,
         )
     if gauges:
         # The roadmap gauges (issue #511): the same caller

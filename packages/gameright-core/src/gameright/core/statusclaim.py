@@ -178,6 +178,16 @@ def run_claim(
         repo=repo, issue=issue, agent=agent, moment=moment,
         lines=lines, fields=fields,
     )
+    if watch.claims_form_for(repo) == "assignment":
+        # The board's declared form chooses the acts
+        # (issue #1460): on an assignment-form board the
+        # claim stands in the assignment field and the
+        # journal, and the comment form's acts never run.
+        from . import statusclaimassign
+
+        return statusclaimassign.run_act(
+            act, watch, batch, note, release
+        )
     if release:
         return statusclaimrelease.run_release(act, entry, note)
     return act.run_claim(record, entry, batch, note)

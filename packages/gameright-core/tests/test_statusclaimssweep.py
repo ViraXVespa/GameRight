@@ -282,8 +282,8 @@ class CollisionNamingTests(unittest.TestCase):
     def collision_board(self):
         return FakeGh([
             issue(7, [
-                claim_block("hq", NOW - timedelta(hours=3)),
-                claim_block("cutter", NOW - timedelta(hours=2),
+                claim_block("hq", NOW - timedelta(hours=1)),
+                claim_block("cutter", NOW - timedelta(minutes=45),
                             row="core — batch: b2"),
             ], labels=["claimed", "active"])
         ])

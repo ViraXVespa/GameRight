@@ -1,6 +1,6 @@
 """The claims ledger (issue #508): the full §3 grammar and
 its malformed class, the per-issue ledger — supersession,
-lapse over the protocol's 48 hours on both halves (progress
+lapse over the protocol's 2 hours on both halves (progress
 note and referencing PR), the rival-claim activity pin, the
 #493 correction-note pin — the section's states, the
 standalone run's refusals and its untouched watermarks, and
@@ -216,13 +216,13 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(entry["verdict"], "lapsed")
         self.assertEqual(entry["claims"][0]["state"], "lapsed")
 
-    def test_the_48h_boundary_is_included(self):
+    def test_the_2h_boundary_is_included(self):
         entry = self.ledger(
-            [comment(claim_body(), "2026-01-14T12:00:00Z")]
+            [comment(claim_body(), "2026-01-16T10:00:00Z")]
         )
         self.assertEqual(entry["verdict"], "held")
         entry = self.ledger(
-            [comment(claim_body(), "2026-01-14T11:59:59Z")]
+            [comment(claim_body(), "2026-01-16T09:59:59Z")]
         )
         self.assertEqual(entry["verdict"], "lapsed")
 
