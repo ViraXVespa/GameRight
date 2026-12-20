@@ -1,5 +1,977 @@
 [
   {
+    "path": "packages/gameright-core/build/lib/gameright/core/agentroutes.py",
+    "bytes": 10797,
+    "raises": [
+      {
+        "from": null,
+        "to": 10797,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/changelog.py",
+    "bytes": 118405,
+    "raises": [
+      {
+        "from": null,
+        "to": 118405,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/changelogland.py",
+    "bytes": 11387,
+    "raises": [
+      {
+        "from": null,
+        "to": 11387,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/changelogpool.py",
+    "bytes": 20464,
+    "raises": [
+      {
+        "from": null,
+        "to": 20464,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/cideviations.py",
+    "bytes": 26181,
+    "raises": [
+      {
+        "from": null,
+        "to": 26181,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/ciform.py",
+    "bytes": 15307,
+    "raises": [
+      {
+        "from": null,
+        "to": 15307,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/ciprovision.py",
+    "bytes": 18514,
+    "raises": [
+      {
+        "from": null,
+        "to": 18514,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/cisetup.py",
+    "bytes": 102783,
+    "raises": [
+      {
+        "from": null,
+        "to": 102783,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/cisteps.py",
+    "bytes": 14717,
+    "raises": [
+      {
+        "from": null,
+        "to": 14717,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/ciworkflow.py",
+    "bytes": 68258,
+    "raises": [
+      {
+        "from": null,
+        "to": 68258,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/cli.py",
+    "bytes": 10946,
+    "raises": [
+      {
+        "from": null,
+        "to": 10946,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/commitrender.py",
+    "bytes": 56047,
+    "raises": [
+      {
+        "from": null,
+        "to": 56047,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/contract.py",
+    "bytes": 10488,
+    "raises": [
+      {
+        "from": null,
+        "to": 10488,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/definitions.py",
+    "bytes": 159201,
+    "raises": [
+      {
+        "from": null,
+        "to": 159201,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/deps.py",
+    "bytes": 26534,
+    "raises": [
+      {
+        "from": null,
+        "to": 26534,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowcheck.py",
+    "bytes": 50959,
+    "raises": [
+      {
+        "from": null,
+        "to": 50959,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowprove.py",
+    "bytes": 43951,
+    "raises": [
+      {
+        "from": null,
+        "to": 43951,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowreview.py",
+    "bytes": 33441,
+    "raises": [
+      {
+        "from": null,
+        "to": 33441,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowrun.py",
+    "bytes": 42440,
+    "raises": [
+      {
+        "from": null,
+        "to": 42440,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowsteps.py",
+    "bytes": 44022,
+    "raises": [
+      {
+        "from": null,
+        "to": 44022,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowstops.py",
+    "bytes": 18698,
+    "raises": [
+      {
+        "from": null,
+        "to": 18698,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/found.py",
+    "bytes": 71536,
+    "raises": [
+      {
+        "from": null,
+        "to": 71536,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/generate.py",
+    "bytes": 25793,
+    "raises": [
+      {
+        "from": null,
+        "to": 25793,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/generateall.py",
+    "bytes": 23397,
+    "raises": [
+      {
+        "from": null,
+        "to": 23397,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/judge.py",
+    "bytes": 10947,
+    "raises": [
+      {
+        "from": null,
+        "to": 10947,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/mcp.py",
+    "bytes": 43585,
+    "raises": [
+      {
+        "from": null,
+        "to": 43585,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/memberstore.py",
+    "bytes": 12932,
+    "raises": [
+      {
+        "from": null,
+        "to": 12932,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/mergeregen.py",
+    "bytes": 30759,
+    "raises": [
+      {
+        "from": null,
+        "to": 30759,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/outputstore.py",
+    "bytes": 11029,
+    "raises": [
+      {
+        "from": null,
+        "to": 11029,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/platformfact.py",
+    "bytes": 14686,
+    "raises": [
+      {
+        "from": null,
+        "to": 14686,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/readonly.py",
+    "bytes": 22203,
+    "raises": [
+      {
+        "from": null,
+        "to": 22203,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/registry.py",
+    "bytes": 10139,
+    "raises": [
+      {
+        "from": null,
+        "to": 10139,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/routedecl.py",
+    "bytes": 20196,
+    "raises": [
+      {
+        "from": null,
+        "to": 20196,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/routedrift.py",
+    "bytes": 17908,
+    "raises": [
+      {
+        "from": null,
+        "to": 17908,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/routegen.py",
+    "bytes": 44219,
+    "raises": [
+      {
+        "from": null,
+        "to": 44219,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/routestanding.py",
+    "bytes": 12622,
+    "raises": [
+      {
+        "from": null,
+        "to": 12622,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/rulings.py",
+    "bytes": 15876,
+    "raises": [
+      {
+        "from": null,
+        "to": 15876,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/scenarioprofile.py",
+    "bytes": 19849,
+    "raises": [
+      {
+        "from": null,
+        "to": 19849,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/session.py",
+    "bytes": 15481,
+    "raises": [
+      {
+        "from": null,
+        "to": 15481,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/setupproof.py",
+    "bytes": 31277,
+    "raises": [
+      {
+        "from": null,
+        "to": 31277,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/skillpackload.py",
+    "bytes": 15841,
+    "raises": [
+      {
+        "from": null,
+        "to": 15841,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/skillpacks.py",
+    "bytes": 21671,
+    "raises": [
+      {
+        "from": null,
+        "to": 21671,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/skills.py",
+    "bytes": 21952,
+    "raises": [
+      {
+        "from": null,
+        "to": 21952,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/sliceadjust.py",
+    "bytes": 21143,
+    "raises": [
+      {
+        "from": null,
+        "to": 21143,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/sliceindex.py",
+    "bytes": 10112,
+    "raises": [
+      {
+        "from": null,
+        "to": 10112,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/sliceplan.py",
+    "bytes": 20064,
+    "raises": [
+      {
+        "from": null,
+        "to": 20064,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/starter.py",
+    "bytes": 164192,
+    "raises": [
+      {
+        "from": null,
+        "to": 164192,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusactive.py",
+    "bytes": 23972,
+    "raises": [
+      {
+        "from": null,
+        "to": 23972,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusbullets.py",
+    "bytes": 23116,
+    "raises": [
+      {
+        "from": null,
+        "to": 23116,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusclaimact.py",
+    "bytes": 10287,
+    "raises": [
+      {
+        "from": null,
+        "to": 10287,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusclaims.py",
+    "bytes": 44233,
+    "raises": [
+      {
+        "from": null,
+        "to": 44233,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusclaimssweep.py",
+    "bytes": 34171,
+    "raises": [
+      {
+        "from": null,
+        "to": 34171,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusdecisions.py",
+    "bytes": 56803,
+    "raises": [
+      {
+        "from": null,
+        "to": 56803,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusdispatch.py",
+    "bytes": 37889,
+    "raises": [
+      {
+        "from": null,
+        "to": 37889,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusdoors.py",
+    "bytes": 24493,
+    "raises": [
+      {
+        "from": null,
+        "to": 24493,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusfigures.py",
+    "bytes": 27605,
+    "raises": [
+      {
+        "from": null,
+        "to": 27605,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusflow.py",
+    "bytes": 18703,
+    "raises": [
+      {
+        "from": null,
+        "to": 18703,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusgatecheck.py",
+    "bytes": 20241,
+    "raises": [
+      {
+        "from": null,
+        "to": 20241,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusgates.py",
+    "bytes": 20116,
+    "raises": [
+      {
+        "from": null,
+        "to": 20116,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusgauges.py",
+    "bytes": 33479,
+    "raises": [
+      {
+        "from": null,
+        "to": 33479,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusissuesort.py",
+    "bytes": 53644,
+    "raises": [
+      {
+        "from": null,
+        "to": 53644,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statuslanding.py",
+    "bytes": 45601,
+    "raises": [
+      {
+        "from": null,
+        "to": 45601,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusmechanism.py",
+    "bytes": 37714,
+    "raises": [
+      {
+        "from": null,
+        "to": 37714,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusorient.py",
+    "bytes": 29145,
+    "raises": [
+      {
+        "from": null,
+        "to": 29145,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statuspacket.py",
+    "bytes": 162376,
+    "raises": [
+      {
+        "from": null,
+        "to": 162376,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusprjudge.py",
+    "bytes": 13332,
+    "raises": [
+      {
+        "from": null,
+        "to": 13332,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusprsweep.py",
+    "bytes": 30548,
+    "raises": [
+      {
+        "from": null,
+        "to": 30548,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusprverdict.py",
+    "bytes": 16518,
+    "raises": [
+      {
+        "from": null,
+        "to": 16518,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusreceipts.py",
+    "bytes": 25535,
+    "raises": [
+      {
+        "from": null,
+        "to": 25535,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusreport.py",
+    "bytes": 23177,
+    "raises": [
+      {
+        "from": null,
+        "to": 23177,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusrows.py",
+    "bytes": 25732,
+    "raises": [
+      {
+        "from": null,
+        "to": 25732,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusscripture.py",
+    "bytes": 31693,
+    "raises": [
+      {
+        "from": null,
+        "to": 31693,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statussignal.py",
+    "bytes": 13251,
+    "raises": [
+      {
+        "from": null,
+        "to": 13251,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statussource.py",
+    "bytes": 24461,
+    "raises": [
+      {
+        "from": null,
+        "to": 24461,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusverify.py",
+    "bytes": 26214,
+    "raises": [
+      {
+        "from": null,
+        "to": 26214,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/sweep.py",
+    "bytes": 10741,
+    "raises": [
+      {
+        "from": null,
+        "to": 10741,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/sweepcore.py",
+    "bytes": 11813,
+    "raises": [
+      {
+        "from": null,
+        "to": 11813,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/watch.py",
+    "bytes": 10245,
+    "raises": [
+      {
+        "from": null,
+        "to": 10245,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/watchact.py",
+    "bytes": 69898,
+    "raises": [
+      {
+        "from": null,
+        "to": 69898,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/watchqueue.py",
+    "bytes": 21369,
+    "raises": [
+      {
+        "from": null,
+        "to": 21369,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/watchverdict.py",
+    "bytes": 26453,
+    "raises": [
+      {
+        "from": null,
+        "to": 26453,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/src/gameright/core/agentroutes.py",
     "bytes": 10797,
     "raises": [
@@ -1447,7 +2419,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 43533,
+    "bytes": 43585,
     "raises": [
       {
         "from": 31698,
@@ -1862,6 +2834,12 @@
         "to": 43533,
         "reason": "GR #1505: the classification entries for setup generate in the MCP access table and the read-only posture table grew past this change's last banking",
         "issue": "#1505"
+      },
+      {
+        "from": 43533,
+        "to": 43585,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
       }
     ]
   },
@@ -1939,7 +2917,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/readonly.py",
-    "bytes": 22093,
+    "bytes": 22203,
     "raises": [
       {
         "from": null,
@@ -1976,6 +2954,12 @@
         "to": 22093,
         "reason": "GR #1505: the classification entries for setup generate in the MCP access table and the read-only posture table grew past this change's last banking",
         "issue": "#1505"
+      },
+      {
+        "from": 22093,
+        "to": 22203,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
       }
     ]
   },
@@ -5520,6 +6504,174 @@
     ]
   },
   {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/codemap.py",
+    "bytes": 47913,
+    "raises": [
+      {
+        "from": null,
+        "to": 47913,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/codemapsync.py",
+    "bytes": 10195,
+    "raises": [
+      {
+        "from": null,
+        "to": 10195,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/definitions.py",
+    "bytes": 18987,
+    "raises": [
+      {
+        "from": null,
+        "to": 18987,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/drift.py",
+    "bytes": 21171,
+    "raises": [
+      {
+        "from": null,
+        "to": 21171,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/patch.py",
+    "bytes": 19910,
+    "raises": [
+      {
+        "from": null,
+        "to": 19910,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/prune.py",
+    "bytes": 12294,
+    "raises": [
+      {
+        "from": null,
+        "to": 12294,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/roadmap.py",
+    "bytes": 222656,
+    "raises": [
+      {
+        "from": null,
+        "to": 222656,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/roadmap_diagnose.py",
+    "bytes": 10835,
+    "raises": [
+      {
+        "from": null,
+        "to": 10835,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/roadmap_doors.py",
+    "bytes": 13563,
+    "raises": [
+      {
+        "from": null,
+        "to": 13563,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/roadmap_labels.py",
+    "bytes": 11857,
+    "raises": [
+      {
+        "from": null,
+        "to": 11857,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/roadmap_rows.py",
+    "bytes": 11735,
+    "raises": [
+      {
+        "from": null,
+        "to": 11735,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/scaffold.py",
+    "bytes": 25773,
+    "raises": [
+      {
+        "from": null,
+        "to": 25773,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/tasks.py",
+    "bytes": 28745,
+    "raises": [
+      {
+        "from": null,
+        "to": 28745,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/tunables.py",
+    "bytes": 21780,
+    "raises": [
+      {
+        "from": null,
+        "to": 21780,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-doc/src/gameright/doc/codemap.py",
     "bytes": 47913,
     "raises": [
@@ -5904,6 +7056,90 @@
     ]
   },
   {
+    "path": "packages/gameright-godot-shot/build/lib/gameright/godot_shot/definitions.py",
+    "bytes": 11914,
+    "raises": [
+      {
+        "from": null,
+        "to": 11914,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-godot-shot/build/lib/gameright/godot_shot/driver.py",
+    "bytes": 21375,
+    "raises": [
+      {
+        "from": null,
+        "to": 21375,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-godot-shot/build/lib/gameright/godot_shot/flows.py",
+    "bytes": 37259,
+    "raises": [
+      {
+        "from": null,
+        "to": 37259,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-godot-shot/build/lib/gameright/godot_shot/images.py",
+    "bytes": 50672,
+    "raises": [
+      {
+        "from": null,
+        "to": 50672,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-godot-shot/build/lib/gameright/godot_shot/imgops.py",
+    "bytes": 14081,
+    "raises": [
+      {
+        "from": null,
+        "to": 14081,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-godot-shot/build/lib/gameright/godot_shot/pngimg.py",
+    "bytes": 10523,
+    "raises": [
+      {
+        "from": null,
+        "to": 10523,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-godot-shot/build/lib/gameright/godot_shot/record.py",
+    "bytes": 55387,
+    "raises": [
+      {
+        "from": null,
+        "to": 55387,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-godot-shot/src/gameright/godot_shot/definitions.py",
     "bytes": 11914
   },
@@ -5990,6 +7226,126 @@
         "to": 141664,
         "reason": "the #946 witness loop's W4 steps witness: the bystander binary is a planted fake in the platform's form",
         "issue": "#946"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-godot/build/lib/gameright/godot/definitions/prove.py",
+    "bytes": 13815,
+    "raises": [
+      {
+        "from": null,
+        "to": 13815,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-godot/build/lib/gameright/godot/gates.py",
+    "bytes": 59135,
+    "raises": [
+      {
+        "from": null,
+        "to": 59135,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-godot/build/lib/gameright/godot/lint.py",
+    "bytes": 66604,
+    "raises": [
+      {
+        "from": null,
+        "to": 66604,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-godot/build/lib/gameright/godot/look.py",
+    "bytes": 10835,
+    "raises": [
+      {
+        "from": null,
+        "to": 10835,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-godot/build/lib/gameright/godot/prove.py",
+    "bytes": 49759,
+    "raises": [
+      {
+        "from": null,
+        "to": 49759,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-godot/build/lib/gameright/godot/ship.py",
+    "bytes": 67626,
+    "raises": [
+      {
+        "from": null,
+        "to": 67626,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-godot/build/lib/godot_qa/dupes.py",
+    "bytes": 14748,
+    "raises": [
+      {
+        "from": null,
+        "to": 14748,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-godot/build/lib/godot_qa/extract.py",
+    "bytes": 14346,
+    "raises": [
+      {
+        "from": null,
+        "to": 14346,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-godot/build/lib/godot_qa/graph.py",
+    "bytes": 80693,
+    "raises": [
+      {
+        "from": null,
+        "to": 80693,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-godot/build/lib/godot_qa/unused.py",
+    "bytes": 25625,
+    "raises": [
+      {
+        "from": null,
+        "to": 25625,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
       }
     ]
   },
@@ -6208,6 +7564,66 @@
     ]
   },
   {
+    "path": "packages/gameright-img/build/lib/gameright/img/img.py",
+    "bytes": 21806,
+    "raises": [
+      {
+        "from": null,
+        "to": 21806,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-img/build/lib/imglib/geom.py",
+    "bytes": 13415,
+    "raises": [
+      {
+        "from": null,
+        "to": 13415,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-img/build/lib/imglib/key.py",
+    "bytes": 12615,
+    "raises": [
+      {
+        "from": null,
+        "to": 12615,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-img/build/lib/imglib/look.py",
+    "bytes": 13403,
+    "raises": [
+      {
+        "from": null,
+        "to": 13403,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-img/build/lib/imglib/matte.py",
+    "bytes": 13292,
+    "raises": [
+      {
+        "from": null,
+        "to": 13292,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-img/src/gameright/img/img.py",
     "bytes": 21806
   },
@@ -6230,6 +7646,30 @@
   {
     "path": "packages/gameright-img/tests/test_img.py",
     "bytes": 23732
+  },
+  {
+    "path": "packages/gameright-look/build/lib/gameright/look/context.py",
+    "bytes": 13390,
+    "raises": [
+      {
+        "from": null,
+        "to": 13390,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-look/build/lib/gameright/look/look.py",
+    "bytes": 33561,
+    "raises": [
+      {
+        "from": null,
+        "to": 33561,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
   },
   {
     "path": "packages/gameright-look/src/gameright/look/context.py",
@@ -6258,6 +7698,66 @@
   {
     "path": "packages/gameright-look/tests/test_look.py",
     "bytes": 18534
+  },
+  {
+    "path": "packages/gameright-media/build/lib/gameright/media/clip.py",
+    "bytes": 51631,
+    "raises": [
+      {
+        "from": null,
+        "to": 51631,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-media/build/lib/gameright/media/compose.py",
+    "bytes": 41809,
+    "raises": [
+      {
+        "from": null,
+        "to": 41809,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-media/build/lib/gameright/media/promo.py",
+    "bytes": 15021,
+    "raises": [
+      {
+        "from": null,
+        "to": 15021,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-media/build/lib/gameright/media/sfx.py",
+    "bytes": 17270,
+    "raises": [
+      {
+        "from": null,
+        "to": 17270,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-media/build/lib/gameright/media/track.py",
+    "bytes": 25190,
+    "raises": [
+      {
+        "from": null,
+        "to": 25190,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
   },
   {
     "path": "packages/gameright-media/src/gameright/media/clip.py",
@@ -6314,6 +7814,270 @@
         "to": 119214,
         "reason": "media capture-review-media registration, re-saved on the merged tree after main moved (PRs #705/#706/#707 landed mid-flight): the MCP access entry grows core/mcp.py and the media registry pin grows tests/test_media.py",
         "issue": "#641"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/affected.py",
+    "bytes": 12283,
+    "raises": [
+      {
+        "from": null,
+        "to": 12283,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/affectedrun.py",
+    "bytes": 11760,
+    "raises": [
+      {
+        "from": null,
+        "to": 11760,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/baselinereport.py",
+    "bytes": 11771,
+    "raises": [
+      {
+        "from": null,
+        "to": 11771,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/baselines.py",
+    "bytes": 149753,
+    "raises": [
+      {
+        "from": null,
+        "to": 149753,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/botstatus.py",
+    "bytes": 38496,
+    "raises": [
+      {
+        "from": null,
+        "to": 38496,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/casecoverage.py",
+    "bytes": 21117,
+    "raises": [
+      {
+        "from": null,
+        "to": 21117,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/caseexec.py",
+    "bytes": 10111,
+    "raises": [
+      {
+        "from": null,
+        "to": 10111,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/caseledger.py",
+    "bytes": 13908,
+    "raises": [
+      {
+        "from": null,
+        "to": 13908,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/caserunner.py",
+    "bytes": 16558,
+    "raises": [
+      {
+        "from": null,
+        "to": 16558,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/cases.py",
+    "bytes": 21701,
+    "raises": [
+      {
+        "from": null,
+        "to": 21701,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/clusterreport.py",
+    "bytes": 15371,
+    "raises": [
+      {
+        "from": null,
+        "to": 15371,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/definitions.py",
+    "bytes": 28407,
+    "raises": [
+      {
+        "from": null,
+        "to": 28407,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/diffprove.py",
+    "bytes": 31143,
+    "raises": [
+      {
+        "from": null,
+        "to": 31143,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/diffsemantics.py",
+    "bytes": 28373,
+    "raises": [
+      {
+        "from": null,
+        "to": 28373,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/docssize.py",
+    "bytes": 30904,
+    "raises": [
+      {
+        "from": null,
+        "to": 30904,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/filecap.py",
+    "bytes": 30088,
+    "raises": [
+      {
+        "from": null,
+        "to": 30088,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/floorcheck.py",
+    "bytes": 18283,
+    "raises": [
+      {
+        "from": null,
+        "to": 18283,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/jobrun.py",
+    "bytes": 16896,
+    "raises": [
+      {
+        "from": null,
+        "to": 16896,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/loadgraph.py",
+    "bytes": 54837,
+    "raises": [
+      {
+        "from": null,
+        "to": 54837,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/messagescan.py",
+    "bytes": 14464,
+    "raises": [
+      {
+        "from": null,
+        "to": 14464,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/prove.py",
+    "bytes": 25232,
+    "raises": [
+      {
+        "from": null,
+        "to": 25232,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/ruleset.py",
+    "bytes": 26074,
+    "raises": [
+      {
+        "from": null,
+        "to": 26074,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
       }
     ]
   },
@@ -7432,6 +9196,378 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/assigner.py",
+    "bytes": 20424,
+    "raises": [
+      {
+        "from": null,
+        "to": 20424,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/boardstate.py",
+    "bytes": 41882,
+    "raises": [
+      {
+        "from": null,
+        "to": 41882,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/capturereview.py",
+    "bytes": 10270,
+    "raises": [
+      {
+        "from": null,
+        "to": 10270,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/commands.py",
+    "bytes": 33457,
+    "raises": [
+      {
+        "from": null,
+        "to": 33457,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/conventions.py",
+    "bytes": 10455,
+    "raises": [
+      {
+        "from": null,
+        "to": 10455,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/definitions.py",
+    "bytes": 16659,
+    "raises": [
+      {
+        "from": null,
+        "to": 16659,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/envelope.py",
+    "bytes": 20509,
+    "raises": [
+      {
+        "from": null,
+        "to": 20509,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/figcheck.py",
+    "bytes": 19560,
+    "raises": [
+      {
+        "from": null,
+        "to": 19560,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/github_live.py",
+    "bytes": 11483,
+    "raises": [
+      {
+        "from": null,
+        "to": 11483,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/github_webhook.py",
+    "bytes": 13887,
+    "raises": [
+      {
+        "from": null,
+        "to": 13887,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/githubadapter.py",
+    "bytes": 27697,
+    "raises": [
+      {
+        "from": null,
+        "to": 27697,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/gpuaccount.py",
+    "bytes": 22466,
+    "raises": [
+      {
+        "from": null,
+        "to": 22466,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/journal.py",
+    "bytes": 18245,
+    "raises": [
+      {
+        "from": null,
+        "to": 18245,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/journal_postgres.py",
+    "bytes": 18674,
+    "raises": [
+      {
+        "from": null,
+        "to": 18674,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/landingcheck.py",
+    "bytes": 13474,
+    "raises": [
+      {
+        "from": null,
+        "to": 13474,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/publish.py",
+    "bytes": 63396,
+    "raises": [
+      {
+        "from": null,
+        "to": 63396,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/queue_adapter.py",
+    "bytes": 36269,
+    "raises": [
+      {
+        "from": null,
+        "to": 36269,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/queue_model.py",
+    "bytes": 11992,
+    "raises": [
+      {
+        "from": null,
+        "to": 11992,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/queue_source.py",
+    "bytes": 13942,
+    "raises": [
+      {
+        "from": null,
+        "to": 13942,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/roadmapcheck.py",
+    "bytes": 10676,
+    "raises": [
+      {
+        "from": null,
+        "to": 10676,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/router.py",
+    "bytes": 41004,
+    "raises": [
+      {
+        "from": null,
+        "to": 41004,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/runtime_source.py",
+    "bytes": 18833,
+    "raises": [
+      {
+        "from": null,
+        "to": 18833,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/runtimeadapter.py",
+    "bytes": 17586,
+    "raises": [
+      {
+        "from": null,
+        "to": 17586,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/setup.py",
+    "bytes": 15354,
+    "raises": [
+      {
+        "from": null,
+        "to": 15354,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/sources.py",
+    "bytes": 11467,
+    "raises": [
+      {
+        "from": null,
+        "to": 11467,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/sources_live.py",
+    "bytes": 12697,
+    "raises": [
+      {
+        "from": null,
+        "to": 12697,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/staffing.py",
+    "bytes": 17206,
+    "raises": [
+      {
+        "from": null,
+        "to": 17206,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/statefold.py",
+    "bytes": 59263,
+    "raises": [
+      {
+        "from": null,
+        "to": 59263,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/stateview.py",
+    "bytes": 95208,
+    "raises": [
+      {
+        "from": null,
+        "to": 95208,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/workerclose.py",
+    "bytes": 10408,
+    "raises": [
+      {
+        "from": null,
+        "to": 10408,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/workerset.py",
+    "bytes": 33703,
+    "raises": [
+      {
+        "from": null,
+        "to": 33703,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/assigner.py",
     "bytes": 20424,
     "raises": [
@@ -7499,7 +9635,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 28449,
+    "bytes": 33457,
     "raises": [
       {
         "from": null,
@@ -7590,6 +9726,12 @@
         "to": 28449,
         "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
         "issue": "#1479"
+      },
+      {
+        "from": 28449,
+        "to": 33457,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
       }
     ]
   },
@@ -7607,58 +9749,64 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 15116,
+    "bytes": 16659,
     "raises": [
-     {
-      "from": null,
-      "to": 10214,
-      "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
-      "issue": "#1091"
-     },
-     {
-      "from": 10214,
-      "to": 10968,
-      "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
-      "issue": "#1183"
-     },
-     {
-      "from": 10968,
-      "to": 12724,
-      "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
-      "issue": "#1238"
-     },
-     {
-      "from": 12724,
-      "to": 13074,
-      "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
-      "issue": "#1229"
-     },
-     {
-      "from": 13074,
-      "to": 13455,
-      "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
-      "issue": "#1368"
-     },
-     {
-      "from": 13455,
-      "to": 13922,
-      "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
-      "issue": "#1377"
-     },
-     {
-      "from": 13922,
-      "to": 14127,
-      "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
-      "issue": "#1453"
-     },
-     {
-      "from": 14127,
-      "to": 15116,
-      "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
-      "issue": "#1330"
-     }
+      {
+        "from": null,
+        "to": 10214,
+        "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
+        "issue": "#1091"
+      },
+      {
+        "from": 10214,
+        "to": 10968,
+        "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
+        "issue": "#1183"
+      },
+      {
+        "from": 10968,
+        "to": 12724,
+        "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
+        "issue": "#1238"
+      },
+      {
+        "from": 12724,
+        "to": 13074,
+        "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
+        "issue": "#1229"
+      },
+      {
+        "from": 13074,
+        "to": 13455,
+        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+        "issue": "#1368"
+      },
+      {
+        "from": 13455,
+        "to": 13922,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
+      },
+      {
+        "from": 13922,
+        "to": 14127,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
+      },
+      {
+        "from": 14127,
+        "to": 15116,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
+      },
+      {
+        "from": 15116,
+        "to": 16659,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      }
     ]
-},
+  },
   {
     "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
     "bytes": 20509,
@@ -7686,6 +9834,18 @@
         "to": 20509,
         "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
         "issue": "#1377"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/figcheck.py",
+    "bytes": 19560,
+    "raises": [
+      {
+        "from": null,
+        "to": 19560,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
       }
     ]
   },
@@ -7817,7 +9977,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 56974,
+    "bytes": 63396,
     "raises": [
       {
         "from": null,
@@ -7926,6 +10086,12 @@
         "to": 56974,
         "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1515's landing",
         "issue": "#1479"
+      },
+      {
+        "from": 56974,
+        "to": 63396,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
       }
     ]
   },
@@ -8201,7 +10367,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 56703,
+    "bytes": 59263,
     "raises": [
       {
         "from": null,
@@ -8250,12 +10416,18 @@
         "to": 56703,
         "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
+      },
+      {
+        "from": 56703,
+        "to": 59263,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 89599,
+    "bytes": 95208,
     "raises": [
       {
         "from": null,
@@ -8298,6 +10470,12 @@
         "to": 89599,
         "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
+      },
+      {
+        "from": 89599,
+        "to": 95208,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
       }
     ]
   },
@@ -8423,7 +10601,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_feed_route.py",
-    "bytes": 14906,
+    "bytes": 15160,
     "raises": [
       {
         "from": null,
@@ -8436,6 +10614,12 @@
         "to": 14906,
         "reason": "Batch A: the feed's staged forms and the page's derivations (issues #1223, #1222)",
         "issue": "#1223"
+      },
+      {
+        "from": 14906,
+        "to": 15160,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
       }
     ]
   },
@@ -8693,7 +10877,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 29747,
+    "bytes": 35801,
     "raises": [
       {
         "from": null,
@@ -8742,6 +10926,12 @@
         "to": 29747,
         "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
+      },
+      {
+        "from": 29747,
+        "to": 35801,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
       }
     ]
   },
@@ -8819,7 +11009,7 @@
   },
   {
     "component": "core",
-    "bytes": 5263399,
+    "bytes": 8417540,
     "raises": [
       {
         "from": null,
@@ -9342,12 +11532,18 @@
         "to": 8382823,
         "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
         "issue": "#1464"
+      },
+      {
+        "from": 5263399,
+        "to": 8417540,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
       }
     ]
   },
   {
     "component": "doc",
-    "bytes": 874858,
+    "bytes": 1365976,
     "raises": [
       {
         "from": null,
@@ -9396,12 +11592,18 @@
         "to": 1365976,
         "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
         "issue": "#1464"
+      },
+      {
+        "from": 874858,
+        "to": 1365976,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
       }
     ]
   },
   {
     "component": "godot",
-    "bytes": 636474,
+    "bytes": 1072792,
     "raises": [
       {
         "from": null,
@@ -9450,12 +11652,18 @@
         "to": 1072792,
         "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
         "issue": "#1464"
+      },
+      {
+        "from": 636474,
+        "to": 1072792,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
       }
     ]
   },
   {
     "component": "godot-shot",
-    "bytes": 531725,
+    "bytes": 822208,
     "raises": [
       {
         "from": null,
@@ -9498,12 +11706,18 @@
         "to": 822208,
         "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
         "issue": "#1464"
+      },
+      {
+        "from": 531725,
+        "to": 822208,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
       }
     ]
   },
   {
     "component": "img",
-    "bytes": 166676,
+    "bytes": 284390,
     "raises": [
       {
         "from": null,
@@ -9516,12 +11730,18 @@
         "to": 284390,
         "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
         "issue": "#1464"
+      },
+      {
+        "from": 166676,
+        "to": 284390,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
       }
     ]
   },
   {
     "component": "look",
-    "bytes": 93866,
+    "bytes": 147891,
     "raises": [
       {
         "from": null,
@@ -9588,12 +11808,18 @@
         "to": 147891,
         "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
         "issue": "#1464"
+      },
+      {
+        "from": 93866,
+        "to": 147891,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
       }
     ]
   },
   {
     "component": "media",
-    "bytes": 501914,
+    "bytes": 835291,
     "raises": [
       {
         "from": null,
@@ -9618,12 +11844,18 @@
         "to": 835291,
         "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
         "issue": "#1464"
+      },
+      {
+        "from": 501914,
+        "to": 835291,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
       }
     ]
   },
   {
     "component": "prove",
-    "bytes": 1255588,
+    "bytes": 1979659,
     "raises": [
       {
         "from": null,
@@ -9726,12 +11958,18 @@
         "to": 1979659,
         "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
         "issue": "#1464"
+      },
+      {
+        "from": 1255588,
+        "to": 1979659,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
       }
     ]
   },
   {
     "component": "signal",
-    "bytes": 1422975,
+    "bytes": 2390990,
     "raises": [
       {
         "from": null,
@@ -10128,6 +12366,12 @@
         "to": 2242990,
         "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
         "issue": "#1464"
+      },
+      {
+        "from": 1422975,
+        "to": 2390990,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
       }
     ]
   }

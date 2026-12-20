@@ -1079,7 +1079,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 71189,
+    "bytes": 75917,
     "raises": [
       {
         "from": null,
@@ -1344,6 +1344,12 @@
         "to": 71189,
         "reason": "Merge composition: the signal design record carries GR #1479's check-run chain passage (landed on main in PR #1527) alongside GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
         "issue": "#1464"
+      },
+      {
+        "from": 71189,
+        "to": 75917,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
       }
     ]
   },
@@ -1949,7 +1955,7 @@
   },
  {
     "component": "guides",
-    "bytes": 806821,
+    "bytes": 811549,
     "raises": [
       {
         "from": null,
@@ -2598,6 +2604,12 @@
         "to": 806821,
         "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws and budget judgment, skills' struck-form parse judgment, the widened serve plumbing, the assembly's valued-configuration refusal and pairing guard, docs/skills.md's valued-form account, and the mode specimens in the skills test modules",
         "issue": "#1441"
+      },
+      {
+        "from": 806821,
+        "to": 811549,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
       }
     ]
   },
