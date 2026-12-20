@@ -745,7 +745,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 146678,
+    "bytes": 148034,
     "raises": [
       {
         "from": 35011,
@@ -1184,6 +1184,12 @@
         "to": 146678,
         "reason": "file-cap",
         "issue": "#1399"
+      },
+      {
+       "from": 146678,
+       "to": 148034,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
@@ -1273,7 +1279,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/flowrun.py",
-    "bytes": 41781,
+    "bytes": 42440,
     "raises": [
       {
         "from": null,
@@ -1286,6 +1292,12 @@
         "to": 41791,
         "reason": "Merge of origin/main (PR #632, issue #611) into #615: the two branches banked disjoint file-cap growth; the merged baseline is re-derived by the check's own save over the merged tree",
         "issue": "#615"
+      },
+      {
+       "from": 41781,
+       "to": 42440,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
@@ -1939,7 +1951,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/routedrift.py",
-    "bytes": 17297,
+    "bytes": 17908,
     "raises": [
       {
         "from": null,
@@ -1964,6 +1976,12 @@
         "to": 17297,
         "reason": "issue #1003: typed pack members \u2014 the memberstore and memberplace modules, the pack grammar's typed membership and anatomy refusals, the typed placement facts and their drift read, and their suites",
         "issue": "#1003"
+      },
+      {
+       "from": 17297,
+       "to": 17908,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
@@ -2029,7 +2047,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/scenarioprofile.py",
-    "bytes": 14310,
+    "bytes": 19849,
     "raises": [
       {
         "from": null,
@@ -2042,6 +2060,12 @@
         "to": 14340,
         "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
         "issue": "#1093"
+      },
+      {
+       "from": 14310,
+       "to": 19849,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
@@ -2095,13 +2119,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/skillpackload.py",
-    "bytes": 13657,
+    "bytes": 15841,
     "raises": [
       {
         "from": null,
         "to": 13672,
         "reason": "issue #1003: typed pack members \u2014 the memberstore and memberplace modules, the pack grammar's typed membership and anatomy refusals, the typed placement facts and their drift read, and their suites",
         "issue": "#1003"
+      },
+      {
+       "from": 13657,
+       "to": 15841,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
@@ -2125,7 +2155,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/skills.py",
-    "bytes": 20511,
+    "bytes": 21952,
     "raises": [
       {
         "from": null,
@@ -2162,6 +2192,12 @@
         "to": 20511,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+       "from": 20511,
+       "to": 21952,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
@@ -2203,7 +2239,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 162396,
+    "bytes": 164192,
     "raises": [
       {
         "from": 110355,
@@ -2342,6 +2378,12 @@
         "to": 162587,
         "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
         "issue": "#1232"
+      },
+      {
+       "from": 162396,
+       "to": 164192,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
@@ -4115,7 +4157,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_flowsteps.py",
-    "bytes": 35129,
+    "bytes": 36675,
     "raises": [
       {
         "from": null,
@@ -4128,6 +4170,12 @@
         "to": 35129,
         "reason": "flow-fixture cure: newline arguments lengthen four baselined test files",
         "issue": "#946"
+      },
+      {
+       "from": 35129,
+       "to": 36675,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
@@ -4397,7 +4445,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_scenarioprofile.py",
-    "bytes": 22060,
+    "bytes": 25430,
     "raises": [
       {
         "from": null,
@@ -4416,6 +4464,12 @@
         "to": 22077,
         "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
         "issue": "#1093"
+      },
+      {
+       "from": 22060,
+       "to": 25430,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
@@ -4487,19 +4541,25 @@
   },
   {
     "path": "packages/gameright-core/tests/test_skillplace.py",
-    "bytes": 12438,
+    "bytes": 13328,
     "raises": [
       {
         "from": null,
         "to": 12438,
         "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the placement suite \u2014 the declaration's parse and refusals, the rendering and its route-variant forms, the starter's lay-down, and the drift read of placed skills",
         "issue": "#947"
+      },
+      {
+       "from": 12438,
+       "to": 13328,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
   {
     "path": "packages/gameright-core/tests/test_skills.py",
-    "bytes": 13592,
+    "bytes": 17237,
     "raises": [
       {
         "from": null,
@@ -4536,6 +4596,12 @@
         "to": 13597,
         "reason": "the run-landing-check skill's version-3 finish order and its docs naming",
         "issue": "#819"
+      },
+      {
+       "from": 13592,
+       "to": 17237,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
@@ -8321,7 +8387,7 @@
   },
   {
     "component": "core",
-    "bytes": 5095712,
+    "bytes": 5135982,
     "raises": [
       {
         "from": null,
@@ -8754,6 +8820,12 @@
         "to": 5095712,
         "reason": "issue #1405: test_skillpacks.py grows by the comment recording why the #663-fixed prove-pack membership changed at this landing (run-a-size-sweep joins the pack) and the member line itself",
         "issue": "#1405"
+      },
+      {
+       "from": 5095712,
+       "to": 5135982,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },

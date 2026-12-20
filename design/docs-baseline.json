@@ -899,7 +899,7 @@
  },
  {
   "path": "docs/setup.md",
-  "bytes": 36086,
+  "bytes": 37327,
   "raises": [
    {
     "from": null,
@@ -1050,6 +1050,12 @@
     "to": 37470,
     "reason": "GR #1185: docs/setup.md's auto-render section denominates the workflow files' seat route and the named GH013 refusal class",
     "issue": "#1185"
+   },
+   {
+    "from": 36086,
+    "to": 37327,
+    "reason": "the settings render's docs and code growth (#1439)",
+    "issue": "#1439"
    }
   ]
  },
@@ -1259,7 +1265,7 @@
   },
  {
   "path": "docs/skills.md",
-  "bytes": 44170,
+  "bytes": 46713,
   "raises": [
    {
     "from": null,
@@ -1470,6 +1476,12 @@
     "to": 44288,
     "reason": "issue #1003: the typed-members naming in docs/skills.md \u2014 the per-type statements (artefact, placement, accounting) and the anatomy split of the configuration forms",
     "issue": "#1003"
+   },
+   {
+    "from": 44170,
+    "to": 46713,
+    "reason": "the settings render's docs and code growth (#1439)",
+    "issue": "#1439"
    }
   ]
  },
@@ -1835,7 +1847,7 @@
  },
  {
     "component": "guides",
-    "bytes": 786937,
+    "bytes": 790721,
     "raises": [
       {
         "from": null,
@@ -2352,6 +2364,12 @@
         "to": 786937,
         "reason": "The Livestream control's removal (#1449) restates docs/signal.md's mode passage to the removal form: the three-finding history and the inert storage key stand longer than the settings-toggle passage they replace",
         "issue": "#1449"
+      },
+      {
+       "from": 786937,
+       "to": 790721,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
