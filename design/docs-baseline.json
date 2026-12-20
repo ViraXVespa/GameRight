@@ -349,7 +349,7 @@
   },
  {
     "path": "design/course-correction-working-list.md",
-    "bytes": 9070,
+    "bytes": 10275,
     "raises": [
       {
         "from": null,
@@ -368,6 +368,12 @@
         "to": 9070,
         "reason": "design/course-correction-working-list.md grows: its step-85 entry takes the step's cured text from the multi-house re-audit (the playing as sessions under this house's carried form, not a stand-in for a Build or Bot session)",
         "issue": "#1431"
+      },
+      {
+        "from": 9070,
+        "to": 10275,
+        "reason": "design/course-correction-working-list.md grows to carry the 2026-12-19 evening refresh: its state sections re-derived from the boards (steps 48, 50, 51, 52 landed on their DepthDriver records; steps 30\u201334 landed and step 35 decided in the house's surfaces; steps 19\u201320 at their deployed form; steps 22 and 24 as their producing acts) \u2014 the working list is the plan's living record and its growth is the record's own (PR #1468)",
+        "issue": "#1468"
       }
     ]
   },
