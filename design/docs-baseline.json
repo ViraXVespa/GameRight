@@ -1109,7 +1109,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 78978,
+    "bytes": 80205,
     "raises": [
       {
         "from": null,
@@ -1407,7 +1407,13 @@
       },
       {
         "from": 76202,
-        "to": 78978,
+        "to": 77429,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      },
+      {
+        "from": 77429,
+        "to": 80205,
         "reason": "docs/signal.md",
         "issue": "#1565"
       }
@@ -2015,7 +2021,7 @@
   },
   {
     "component": "guides",
-    "bytes": 821346,
+    "bytes": 822573,
     "raises": [
       {
         "from": null,
@@ -2745,7 +2751,13 @@
       },
       {
         "from": 818570,
-        "to": 821346,
+        "to": 819797,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      },
+      {
+        "from": 819797,
+        "to": 822573,
         "reason": "docs/signal.md",
         "issue": "#1565"
       }

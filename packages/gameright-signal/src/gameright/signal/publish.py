@@ -120,11 +120,17 @@ One small HTTP service, standard library only:
   answer's cost is bounded by construction, so it lands inside
   the consumers' probe deadlines at any journal size; the
   whole-journal walk remains ``verify``'s, one explicit call
-  away, never on this path. Once an evaluation stands recorded
-  in the typed store, the answer also carries the standing
-  evaluations (``evaluations``), so a dead or refused
-  evaluation stands in the health answer, not in a silence
-  (GR #1565, carrying GR #1562's need).
+  away, never on this path. The answer also carries the
+  store's own standing (``store`` and ``store_detail``, GR
+  #1535): a store in connection recovery answers with that
+  state named — recovering, with its bound — rather than a
+  bare refusal, and a store whose connection is declared lost
+  raises here like any store that cannot answer, while the
+  serve itself ends on the same word (see ``serve``). Once an
+  evaluation stands recorded in the typed store, the answer
+  also carries the standing evaluations (``evaluations``), so
+  a dead or refused evaluation stands in the health answer,
+  not in a silence (GR #1565, carrying GR #1562's need).
 - ``GET /deliveries?desk=`` and ``POST /deliveries/ack`` —
   **delivery as rows** (GR #1565): the read names a desk's
   undelivered rows in the typed store's deliveries table,
@@ -1242,6 +1248,8 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     "chain_verified_through": health.chain_verified_through,
                     "chain_verified_at": health.chain_verified_at,
                     "chain_first_bad_seq": health.chain_first_bad_seq,
+                    "store": health.store_state,
+                    "store_detail": health.store_detail,
                 }
                 if store is not None:
                     # The evaluations' health (GR #1562's
@@ -1307,6 +1315,23 @@ def _initial_pump(journal, stop: threading.Event) -> None:
         stop.wait(1.0)
 
 
+def _store_watch(journal, server: ThreadingHTTPServer, stop: threading.Event) -> None:
+    """The serve's own watch over its store's connection
+    (GR #1535): while the store's recovery stands inside its
+    bound the serve serves on; the moment the store declares
+    the connection lost for good, the watch stops the server,
+    and ``serve`` ends the process on the same word — so the
+    deployment's restart-on-failure supervision can do its
+    one job, instead of a live process serving nothing. No
+    second supervisor stands here: the watch is the serve
+    reading its own store's state, beside the pumps that
+    already read it."""
+    while not stop.wait(1.0):
+        if journal.connection_fatal():
+            server.shutdown()
+            return
+
+
 def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, port: int,
           config: AdapterConfig | None = None,
           view_scope: tuple[str, ...] | None = None, checks_reader=None,
@@ -1338,11 +1363,27 @@ def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, p
             daemon=True, name="signal-initial-refresh",
         )
         initial_pump.start()
+    if hasattr(journal, "connection_fatal"):
+        watch = threading.Thread(
+            target=_store_watch, args=(journal, server, stop),
+            daemon=True, name="signal-store-watch",
+        )
+        watch.start()
     try:
         server.serve_forever()
     finally:
         stop.set()
         journal.close()
+    if hasattr(journal, "connection_fatal") and journal.connection_fatal():
+        # The store's word is final (GR #1535): the serve ends,
+        # nonzero, so the supervision that already exists —
+        # the deployment's restart-on-failure — fires. A serve
+        # that stayed live on a lost journal is the hang this
+        # issue files.
+        raise SystemExit(
+            "the journal's connection could not be re-established "
+            "inside its bound; the serve ends so its supervision "
+            "restarts it (GR #1535)")
 
 
 def publish_event(base_url: str, token: str, event: dict) -> dict:

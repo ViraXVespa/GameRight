@@ -102,12 +102,16 @@ class CliDispatchTests(unittest.TestCase):
                     raise AssertionError("signal serve did not come up on its port")
                 time.sleep(0.1)
         # The health form (GR #1346): the count, the chain's
-        # standing, and the frontier's position stated in numbers.
+        # standing, and the frontier's position stated in
+        # numbers — and the store's own standing beside them
+        # (GR #1535): ok here, named so a recovering store's
+        # answer differs in kind, not in shape.
         verified_at = health.pop("chain_verified_at")
         assert verified_at > 0
         assert health == {"events": 1, "chain_ok": True,
                           "chain_verified_through": 1,
-                          "chain_first_bad_seq": None}
+                          "chain_first_bad_seq": None,
+                          "store": "ok", "store_detail": ""}
 
         code, out = _run(
             ["signal", "publish", "worker.started", "--summary", "started via the CLI",
