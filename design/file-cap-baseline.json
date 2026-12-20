@@ -1399,7 +1399,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 43015,
+    "bytes": 43049,
     "raises": [
       {
         "from": 31698,
@@ -1796,6 +1796,12 @@
         "to": 43015,
         "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
         "issue": "#1334"
+      },
+      {
+        "from": 43015,
+        "to": 43049,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
       }
     ]
   },
@@ -7229,7 +7235,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 25859,
+    "bytes": 27988,
     "raises": [
       {
         "from": null,
@@ -7308,6 +7314,12 @@
         "to": 25859,
         "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
         "issue": "#1413"
+      },
+      {
+        "from": 25859,
+        "to": 27988,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
       }
     ]
   },
@@ -7325,7 +7337,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 14127,
+    "bytes": 15116,
     "raises": [
       {
         "from": null,
@@ -7368,6 +7380,12 @@
         "to": 14127,
         "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
         "issue": "#1453"
+      },
+      {
+        "from": 14127,
+        "to": 15116,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
       }
     ]
   },
@@ -7416,6 +7434,18 @@
         "to": 27042,
         "reason": "The naming cure lands on main (GR #957, the sweep on GR #951): the principal identity becomes adapter configuration (principal_login / principal_persons, no person default) and the emitted type is principal.commented \u2014 the cure's own plumbing in the adapter of record.",
         "issue": "#957"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/gpuaccount.py",
+    "bytes": 22466,
+    "raises": [
+      {
+        "from": null,
+        "to": 22466,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
       }
     ]
   },
@@ -8110,6 +8140,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/tests/test_gpuaccount.py",
+    "bytes": 14685,
+    "raises": [
+      {
+        "from": null,
+        "to": 14685,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/tests/test_health.py",
     "bytes": 14519,
     "raises": [
@@ -8411,7 +8453,7 @@
   },
   {
     "component": "core",
-    "bytes": 5095712,
+    "bytes": 5095746,
     "raises": [
       {
         "from": null,
@@ -8844,6 +8886,12 @@
         "to": 5095712,
         "reason": "issue #1405: test_skillpacks.py grows by the comment recording why the #663-fixed prove-pack membership changed at this landing (run-a-size-sweep joins the pack) and the member line itself",
         "issue": "#1405"
+      },
+      {
+        "from": 5095712,
+        "to": 5095746,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
       }
     ]
   },
@@ -9179,7 +9227,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1313244,
+    "bytes": 1353513,
     "raises": [
       {
         "from": null,
@@ -9519,7 +9567,13 @@
       },
       {
         "from": 1305060,
-        "to": 1313244,
+        "to": 1345329,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
+      },
+      {
+        "from": 1345329,
+        "to": 1353513,
         "reason": "GR #1455: the read-only standing's carry through the event fold and the page's hollow form, with its tests",
         "issue": "#1455"
       }

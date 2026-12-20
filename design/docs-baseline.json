@@ -1055,7 +1055,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 64905,
+    "bytes": 66587,
     "raises": [
       {
         "from": null,
@@ -1263,7 +1263,13 @@
       },
       {
         "from": 64223,
-        "to": 64905,
+        "to": 65905,
+        "reason": "the GPU lane account's signal docs section (GR #1330)",
+        "issue": "#1330"
+      },
+      {
+        "from": 65905,
+        "to": 66587,
         "reason": "GR #1455: docs/signal.md states the read-only standing's path to the page",
         "issue": "#1455"
       }
@@ -1847,7 +1853,7 @@
  },
  {
     "component": "guides",
-    "bytes": 787923,
+    "bytes": 789605,
     "raises": [
       {
         "from": null,
@@ -2373,7 +2379,13 @@
       },
       {
         "from": 787241,
-        "to": 787923,
+        "to": 788923,
+        "reason": "the GPU lane account's signal docs section (GR #1330)",
+        "issue": "#1330"
+      },
+      {
+        "from": 788923,
+        "to": 789605,
         "reason": "GR #1455: docs/signal.md states the read-only standing's path to the page",
         "issue": "#1455"
       }
