@@ -9509,7 +9509,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1382524,
+    "bytes": 1395515,
     "raises": [
       {
         "from": null,
@@ -9864,6 +9864,12 @@
         "to": 1382524,
         "reason": "GR #1500: the landing closing's two modules (landingclose, landingrecord) and their specimen files join gameright-signal; the component total grows by their bytes",
         "issue": "#1500"
+      },
+      {
+        "from": 1382524,
+        "to": 1395515,
+        "reason": "GR #1309 resumed: the staffing consumer's feed read (gameright.signal.staffingwake and its tests) and docs/signal.md's census entry naming the consumer \u2014 the growth this landing carries, re-derived against current main after the merge",
+        "issue": "#1309"
       }
     ]
   }
