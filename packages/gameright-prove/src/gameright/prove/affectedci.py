@@ -4,6 +4,17 @@ Split out of ``affectedrun`` (issue #901): the workflow text
 ``--emit-ci`` writes — an affected-tests job running the PR
 selection, plus one gated job per declared guard.
 
+The job's run plan follows the spec (issue #1563): a pull
+request runs the partial selection only, and a push to the
+default branch runs the whole suite. The push form is a
+completion loop, expressed in the platform's own idiom: the
+workflow's concurrency group (one run in flight per ref,
+never cancelled in progress, at most one owed) holds a
+merge that lands mid-run to a single owed run, and the
+push checkout names the branch itself, so the owed run
+tests the branch's head when it starts — the latest main,
+not the push that was superseded.
+
 Every job the surface emits installs the latest published
 gameright at run time and then runs a command from it, so
 every job carries the provenance discipline the house's own
@@ -114,16 +125,33 @@ def render_ci_workflow(
         "# the affected-test selection and guard gates for this tree.",
         "# Regenerate after changing design/affected.yaml; edit the",
         "# declaration, not this file.",
+        "#",
+        "# The run plan (issue #1563): a pull request runs the partial",
+        "# selection only; a push to the default branch runs the whole",
+        "# suite, as a completion loop — the concurrency group below",
+        "# holds at most one run in flight and one owed per ref, never",
+        "# cancels a run in progress, and the push checkout names the",
+        "# branch, so an owed run tests the branch's head when it",
+        "# starts: the latest main, not a superseded push.",
         "name: affected",
         "on:",
         "  pull_request:",
         "  push:",
         f"    branches: [{default_branch}]",
+        "concurrency:",
+        "  group: affected-${{ github.workflow }}-${{ github.ref }}",
+        "  cancel-in-progress: false",
         "jobs:",
         "  affected:",
         *_runner_lines(platform),
         "    steps:",
         "      - uses: actions/checkout@v4",
+        "        if: github.event_name == 'push'",
+        "        with:",
+        "          fetch-depth: 0",
+        f"          ref: {default_branch}",
+        "      - uses: actions/checkout@v4",
+        "        if: github.event_name != 'push'",
         "        with:",
         "          fetch-depth: 0",
         "      - uses: actions/setup-python@v5",
@@ -132,9 +160,12 @@ def render_ci_workflow(
         "      - run: pip install gameright",
         *_version_report_lines(),
         *_carry_probe_lines("the selection"),
-        "      - name: Run the affected tests",
-        _CARRIED_IF,
-        "        run: gameright prove affected-tests --base ${{ github.event.pull_request.base.sha || github.event.before }} --pr --run",
+        "      - name: Run the affected tests (a pull request runs the partial selection)",
+        _CARRIED_IF + " && github.event_name == 'pull_request'",
+        "        run: gameright prove affected-tests --base ${{ github.event.pull_request.base.sha }} --pr --run",
+        "      - name: Run the whole suite (a push runs the full corpus)",
+        _CARRIED_IF + " && github.event_name != 'pull_request'",
+        "        run: gameright prove affected-tests --all --run",
     ]
     for guard in sorted(decl.guards):
         lines += [

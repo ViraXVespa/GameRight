@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 205 commands · sha256: 716a901a2bee67ddadfc23aa460304b67858c8c4c4575ac84127c0cdf514989e
+Producer: gameright 0.3.9 · registry: 204 commands · sha256: 0ffccb57c570f22f81f2a7b381e1a0c7bac79c098ec5bb961860358389444ad5
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -148,7 +148,7 @@ Arguments: none.
 
 ### `gameright prove affected-tests`
 
-Affected-test selection for adopter CI (issue #844), the coupled form of a tree's tools/affected_tests.py placeholder: select the tests a change set touches, derived from the tree's own import graph and its design/affected.yaml declaration, each selected test named with its derivation. A full trigger or an unmapped change selects the whole suite; --pr unions the always-run set; --run runs the selection; --guard/--guards and --e2e-needed answer the gates; --emit-ci writes the generated CI workflow.
+Affected-test selection for adopter CI (issue #844), the coupled form of a tree's tools/affected_tests.py placeholder: select the tests a change set touches, derived from the tree's own import graph and its design/affected.yaml declaration, each selected test named with its derivation. Where the graph is silent the door keying answers (issue #1563): a file no test imports selects the suites of the doors it keys to in design/routes.yaml. A full trigger or an unmapped change selects the whole suite; --pr unions the always-run set and states the run plan at suite grain with its precision figure; --suites-out writes the plan's suites; --misses reads a main full run's failing suites against a range's selection and names the selection misses; --run runs the selection; --guard/--guards and --e2e-needed answer the gates; --emit-ci writes the generated CI workflow.
 
 Arguments:
 
@@ -162,6 +162,10 @@ Arguments:
 - `--guards` (flag) — Print the guards the change can stale, one per line.
 - `--e2e-needed` (flag) — Print true/false: does the change touch the declaration's e2e patterns?
 - `--emit-ci` (option, str) — Write the generated CI workflow to this repo-relative path and stop.
+- `--suites-out` (option, str) — With --pr: also write the run plan's suite directories, one per line, to this path (repo-relative or absolute) — the list a board run then executes, so the PR runs its selection and nothing else (issue #1563).
+- `--misses` (flag) — The main-side miss read (issue #1563): with --base naming the last full run's head, read the merged range's PR selection and name the suites in --failed-suites that stand outside it — selection defects against the keying.
+- `--failed-suites` (option, str) — Comma-separated suite directories a main full run failed; read by --misses.
+- `--misses-out` (option, str) — With --misses: also write the miss suite directories, one per line, to this path (repo-relative or absolute).
 
 ### `gameright prove baselines`
 
@@ -2327,16 +2331,6 @@ Arguments:
 - `--journal` (option, str) — Journal path (without --deployment).
 - `--inbox` (option, str) — Signal inbox JSONL (default: the deployment's).
 - `--repos` (option, str) — Comma-separated repos — when given, the lost-waits census joins the measures.
-
-### `gameright signal privacy`
-
-Derive the per-repo privacy marks from GitHub (issue #1471): read each repo's own visibility and write the marks file the serve layer censors private repos by — the census rhythm's refresh act, never a hand-kept list.
-
-Arguments:
-
-- `--repos` (option, str) — Comma-separated repos, e.g. owner/repo,owner/repo (without --deployment).
-- `--deployment` (option, str) — Deployment directory: the repos are its config's own, and the marks file lands beside it under its standing name.
-- `--out` (option, str) — The marks file to write (default with --deployment: privacy-marks.json beside it).
 
 ### `gameright signal publish`
 

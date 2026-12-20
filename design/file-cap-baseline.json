@@ -1,1390 +1,1350 @@
 [
- {
-  "path": "packages/gameright-core/src/gameright/core/agentroutes.py",
-  "bytes": 10797
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/changelog.py",
-  "bytes": 118405
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/changelogland.py",
-  "bytes": 11387
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/changelogpool.py",
-  "bytes": 20464
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/cideviations.py",
-  "bytes": 26181
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/ciform.py",
-  "bytes": 15307
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/ciprovision.py",
-  "bytes": 18514
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-  "bytes": 102783
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/cisteps.py",
-  "bytes": 14717
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-  "bytes": 68258
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/cli.py",
-  "bytes": 10946
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/commitrender.py",
-  "bytes": 56047
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/contract.py",
-  "bytes": 10488
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/definitions.py",
-  "bytes": 159201
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/deps.py",
-  "bytes": 26534
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/flowcheck.py",
-  "bytes": 50959
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/flowprove.py",
-  "bytes": 43951
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/flowreview.py",
-  "bytes": 33441
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/flowrun.py",
-  "bytes": 42440
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/flowsteps.py",
-  "bytes": 44022
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/flowstops.py",
-  "bytes": 18698
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/found.py",
-  "bytes": 71536
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/generate.py",
-  "bytes": 25793
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/generateall.py",
-  "bytes": 23397
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/judge.py",
-  "bytes": 10947
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/mcp.py",
-  "bytes": 43685,
-  "raises": [
-   {
-    "from": 43606,
-    "to": 43685,
-    "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
-    "issue": "#1471"
-   }
-  ]
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/memberstore.py",
-  "bytes": 12932
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/mergeregen.py",
-  "bytes": 30759
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/outputstore.py",
-  "bytes": 11029
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/platformfact.py",
-  "bytes": 14686
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/readonly.py",
-  "bytes": 22190,
-  "raises": [
-   {
-    "from": 22093,
-    "to": 22190,
-    "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
-    "issue": "#1471"
-   }
-  ]
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/registry.py",
-  "bytes": 10139
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/routedecl.py",
-  "bytes": 20196
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/routedrift.py",
-  "bytes": 17908
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/routegen.py",
-  "bytes": 44219
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/routestanding.py",
-  "bytes": 12622
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/rulings.py",
-  "bytes": 15876
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/scenarioprofile.py",
-  "bytes": 19849
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/session.py",
-  "bytes": 15481
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/setupproof.py",
-  "bytes": 31277
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/skillpackload.py",
-  "bytes": 17836
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/skillpacks.py",
-  "bytes": 21671
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/skills.py",
-  "bytes": 23465
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/skillsettings.py",
-  "bytes": 20999
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/sliceadjust.py",
-  "bytes": 21143
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/sliceindex.py",
-  "bytes": 10112
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/sliceplan.py",
-  "bytes": 20064
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/starter.py",
-  "bytes": 164192
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusactive.py",
-  "bytes": 23972
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusbullets.py",
-  "bytes": 23116
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusclaimact.py",
-  "bytes": 10287
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
-  "bytes": 44233
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusclaimssweep.py",
-  "bytes": 34171
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusdecisions.py",
-  "bytes": 56803
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusdispatch.py",
-  "bytes": 37889
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusdoors.py",
-  "bytes": 24493
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusfigures.py",
-  "bytes": 27605
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusflow.py",
-  "bytes": 18703
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusgatecheck.py",
-  "bytes": 20241
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusgates.py",
-  "bytes": 20116
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusgauges.py",
-  "bytes": 33479
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusissuesort.py",
-  "bytes": 53644
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statuslanding.py",
-  "bytes": 45601
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusmechanism.py",
-  "bytes": 37714
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusorient.py",
-  "bytes": 29145
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-  "bytes": 162376
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusprjudge.py",
-  "bytes": 13332
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusprsweep.py",
-  "bytes": 30548
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusprverdict.py",
-  "bytes": 16518
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusreceipts.py",
-  "bytes": 25535
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusreport.py",
-  "bytes": 23177
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusrows.py",
-  "bytes": 25732
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusscripture.py",
-  "bytes": 31693
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statussignal.py",
-  "bytes": 13251
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statussource.py",
-  "bytes": 24461
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/statusverify.py",
-  "bytes": 26214
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/sweep.py",
-  "bytes": 10741
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/sweepcore.py",
-  "bytes": 11813
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/watch.py",
-  "bytes": 10245
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/watchact.py",
-  "bytes": 69898
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/watchqueue.py",
-  "bytes": 21369
- },
- {
-  "path": "packages/gameright-core/src/gameright/core/watchverdict.py",
-  "bytes": 26453
- },
- {
-  "path": "packages/gameright-core/tests/test_changelog.py",
-  "bytes": 115490
- },
- {
-  "path": "packages/gameright-core/tests/test_changelog_gather_witnesses.py",
-  "bytes": 26595
- },
- {
-  "path": "packages/gameright-core/tests/test_changelog_labelled.py",
-  "bytes": 19026
- },
- {
-  "path": "packages/gameright-core/tests/test_changelog_landing.py",
-  "bytes": 26010
- },
- {
-  "path": "packages/gameright-core/tests/test_changelog_modes.py",
-  "bytes": 13517
- },
- {
-  "path": "packages/gameright-core/tests/test_cibaseline.py",
-  "bytes": 11714
- },
- {
-  "path": "packages/gameright-core/tests/test_cideviations.py",
-  "bytes": 23103
- },
- {
-  "path": "packages/gameright-core/tests/test_ciform.py",
-  "bytes": 31953
- },
- {
-  "path": "packages/gameright-core/tests/test_ciprovision.py",
-  "bytes": 22017
- },
- {
-  "path": "packages/gameright-core/tests/test_cisetup.py",
-  "bytes": 59477
- },
- {
-  "path": "packages/gameright-core/tests/test_cisetup_carry.py",
-  "bytes": 14738
- },
- {
-  "path": "packages/gameright-core/tests/test_cisetup_steps.py",
-  "bytes": 10041
- },
- {
-  "path": "packages/gameright-core/tests/test_cli.py",
-  "bytes": 18965
- },
- {
-  "path": "packages/gameright-core/tests/test_commitrender.py",
-  "bytes": 24689
- },
- {
-  "path": "packages/gameright-core/tests/test_deps.py",
-  "bytes": 37277
- },
- {
-  "path": "packages/gameright-core/tests/test_federation.py",
-  "bytes": 10732
- },
- {
-  "path": "packages/gameright-core/tests/test_flowcheck.py",
-  "bytes": 21780
- },
- {
-  "path": "packages/gameright-core/tests/test_flowprove.py",
-  "bytes": 24023
- },
- {
-  "path": "packages/gameright-core/tests/test_flowreentry.py",
-  "bytes": 17814
- },
- {
-  "path": "packages/gameright-core/tests/test_flowreview.py",
-  "bytes": 23810
- },
- {
-  "path": "packages/gameright-core/tests/test_flowrun.py",
-  "bytes": 26715
- },
- {
-  "path": "packages/gameright-core/tests/test_flowsteps.py",
-  "bytes": 36675
- },
- {
-  "path": "packages/gameright-core/tests/test_flowstops.py",
-  "bytes": 14004
- },
- {
-  "path": "packages/gameright-core/tests/test_flowstore.py",
-  "bytes": 17358
- },
- {
-  "path": "packages/gameright-core/tests/test_found.py",
-  "bytes": 42230
- },
- {
-  "path": "packages/gameright-core/tests/test_generate.py",
-  "bytes": 19890
- },
- {
-  "path": "packages/gameright-core/tests/test_generateall.py",
-  "bytes": 12595
- },
- {
-  "path": "packages/gameright-core/tests/test_humanoperator.py",
-  "bytes": 13537
- },
- {
-  "path": "packages/gameright-core/tests/test_judge.py",
-  "bytes": 11821
- },
- {
-  "path": "packages/gameright-core/tests/test_mcp.py",
-  "bytes": 19326
- },
- {
-  "path": "packages/gameright-core/tests/test_mergeregen.py",
-  "bytes": 13746
- },
- {
-  "path": "packages/gameright-core/tests/test_outputstore.py",
-  "bytes": 10883
- },
- {
-  "path": "packages/gameright-core/tests/test_packmembers.py",
-  "bytes": 17453
- },
- {
-  "path": "packages/gameright-core/tests/test_platformfact.py",
-  "bytes": 12674
- },
- {
-  "path": "packages/gameright-core/tests/test_posture.py",
-  "bytes": 11127
- },
- {
-  "path": "packages/gameright-core/tests/test_readonly.py",
-  "bytes": 19186
- },
- {
-  "path": "packages/gameright-core/tests/test_routedrift.py",
-  "bytes": 16920
- },
- {
-  "path": "packages/gameright-core/tests/test_rulings.py",
-  "bytes": 12455
- },
- {
-  "path": "packages/gameright-core/tests/test_scenarioprofile.py",
-  "bytes": 25439
- },
- {
-  "path": "packages/gameright-core/tests/test_setuproof.py",
-  "bytes": 24489
- },
- {
-  "path": "packages/gameright-core/tests/test_skillpacks.py",
-  "bytes": 18856
- },
- {
-  "path": "packages/gameright-core/tests/test_skillplace.py",
-  "bytes": 13328
- },
- {
-  "path": "packages/gameright-core/tests/test_skills.py",
-  "bytes": 24352
- },
- {
-  "path": "packages/gameright-core/tests/test_skillsettings.py",
-  "bytes": 15619
- },
- {
-  "path": "packages/gameright-core/tests/test_starter.py",
-  "bytes": 52328
- },
- {
-  "path": "packages/gameright-core/tests/test_statusactive.py",
-  "bytes": 16870
- },
- {
-  "path": "packages/gameright-core/tests/test_statusbullets.py",
-  "bytes": 17555
- },
- {
-  "path": "packages/gameright-core/tests/test_statusclaim.py",
-  "bytes": 10175
- },
- {
-  "path": "packages/gameright-core/tests/test_statusclaims.py",
-  "bytes": 33421
- },
- {
-  "path": "packages/gameright-core/tests/test_statusclaimssweep.py",
-  "bytes": 22940
- },
- {
-  "path": "packages/gameright-core/tests/test_statusclosure.py",
-  "bytes": 10109
- },
- {
-  "path": "packages/gameright-core/tests/test_statusdecisions.py",
-  "bytes": 21507
- },
- {
-  "path": "packages/gameright-core/tests/test_statusdispatch.py",
-  "bytes": 20851
- },
- {
-  "path": "packages/gameright-core/tests/test_statusfigures.py",
-  "bytes": 14781
- },
- {
-  "path": "packages/gameright-core/tests/test_statusflow.py",
-  "bytes": 13325
- },
- {
-  "path": "packages/gameright-core/tests/test_statusgatecheck.py",
-  "bytes": 11111
- },
- {
-  "path": "packages/gameright-core/tests/test_statusgates.py",
-  "bytes": 15066
- },
- {
-  "path": "packages/gameright-core/tests/test_statusgauges.py",
-  "bytes": 24756
- },
- {
-  "path": "packages/gameright-core/tests/test_statusissuesort.py",
-  "bytes": 22620
- },
- {
-  "path": "packages/gameright-core/tests/test_statuslanding.py",
-  "bytes": 39697
- },
- {
-  "path": "packages/gameright-core/tests/test_statusmechanism.py",
-  "bytes": 26845
- },
- {
-  "path": "packages/gameright-core/tests/test_statusorient.py",
-  "bytes": 20020
- },
- {
-  "path": "packages/gameright-core/tests/test_statuspacket.py",
-  "bytes": 98562
- },
- {
-  "path": "packages/gameright-core/tests/test_statusprsweep.py",
-  "bytes": 20540
- },
- {
-  "path": "packages/gameright-core/tests/test_statusprverify.py",
-  "bytes": 21120
- },
- {
-  "path": "packages/gameright-core/tests/test_statusreceipts.py",
-  "bytes": 16412
- },
- {
-  "path": "packages/gameright-core/tests/test_statusreport.py",
-  "bytes": 23295
- },
- {
-  "path": "packages/gameright-core/tests/test_statusrows.py",
-  "bytes": 17430
- },
- {
-  "path": "packages/gameright-core/tests/test_statusscripture.py",
-  "bytes": 12770
- },
- {
-  "path": "packages/gameright-core/tests/test_statussignal.py",
-  "bytes": 12755
- },
- {
-  "path": "packages/gameright-core/tests/test_statussource.py",
-  "bytes": 17968
- },
- {
-  "path": "packages/gameright-core/tests/test_statusverify.py",
-  "bytes": 14553
- },
- {
-  "path": "packages/gameright-core/tests/test_sweepcheck.py",
-  "bytes": 10617
- },
- {
-  "path": "packages/gameright-core/tests/test_sweepretire.py",
-  "bytes": 14970
- },
- {
-  "path": "packages/gameright-core/tests/test_watch.py",
-  "bytes": 17097
- },
- {
-  "path": "packages/gameright-core/tests/test_watchact.py",
-  "bytes": 62200
- },
- {
-  "path": "packages/gameright-core/tests/test_watchqueue.py",
-  "bytes": 14323
- },
- {
-  "path": "packages/gameright-doc/src/gameright/doc/codemap.py",
-  "bytes": 47913
- },
- {
-  "path": "packages/gameright-doc/src/gameright/doc/codemapsync.py",
-  "bytes": 10195
- },
- {
-  "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
-  "bytes": 18987
- },
- {
-  "path": "packages/gameright-doc/src/gameright/doc/drift.py",
-  "bytes": 21171
- },
- {
-  "path": "packages/gameright-doc/src/gameright/doc/patch.py",
-  "bytes": 19910
- },
- {
-  "path": "packages/gameright-doc/src/gameright/doc/prune.py",
-  "bytes": 12294
- },
- {
-  "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-  "bytes": 222656
- },
- {
-  "path": "packages/gameright-doc/src/gameright/doc/roadmap_diagnose.py",
-  "bytes": 10835
- },
- {
-  "path": "packages/gameright-doc/src/gameright/doc/roadmap_doors.py",
-  "bytes": 13563
- },
- {
-  "path": "packages/gameright-doc/src/gameright/doc/roadmap_labels.py",
-  "bytes": 11857
- },
- {
-  "path": "packages/gameright-doc/src/gameright/doc/roadmap_rows.py",
-  "bytes": 11735
- },
- {
-  "path": "packages/gameright-doc/src/gameright/doc/scaffold.py",
-  "bytes": 25773
- },
- {
-  "path": "packages/gameright-doc/src/gameright/doc/tasks.py",
-  "bytes": 28745
- },
- {
-  "path": "packages/gameright-doc/src/gameright/doc/tunables.py",
-  "bytes": 21780
- },
- {
-  "path": "packages/gameright-doc/tests/test_codemap.py",
-  "bytes": 45560
- },
- {
-  "path": "packages/gameright-doc/tests/test_doc.py",
-  "bytes": 52476
- },
- {
-  "path": "packages/gameright-doc/tests/test_drift.py",
-  "bytes": 10404
- },
- {
-  "path": "packages/gameright-doc/tests/test_prune.py",
-  "bytes": 10117
- },
- {
-  "path": "packages/gameright-doc/tests/test_roadmap.py",
-  "bytes": 135377
- },
- {
-  "path": "packages/gameright-doc/tests/test_roadmap_diagnose.py",
-  "bytes": 15876
- },
- {
-  "path": "packages/gameright-doc/tests/test_roadmap_doors.py",
-  "bytes": 16499
- },
- {
-  "path": "packages/gameright-doc/tests/test_roadmap_labels.py",
-  "bytes": 16208
- },
- {
-  "path": "packages/gameright-doc/tests/test_roadmap_milestones.py",
-  "bytes": 16122
- },
- {
-  "path": "packages/gameright-doc/tests/test_roadmap_packet_parity.py",
-  "bytes": 14145
- },
- {
-  "path": "packages/gameright-doc/tests/test_roadmap_rows.py",
-  "bytes": 17026
- },
- {
-  "path": "packages/gameright-doc/tests/test_scaffold.py",
-  "bytes": 19515
- },
- {
-  "path": "packages/gameright-godot-shot/src/gameright/godot_shot/definitions.py",
-  "bytes": 11914
- },
- {
-  "path": "packages/gameright-godot-shot/src/gameright/godot_shot/driver.py",
-  "bytes": 21375
- },
- {
-  "path": "packages/gameright-godot-shot/src/gameright/godot_shot/flows.py",
-  "bytes": 37259
- },
- {
-  "path": "packages/gameright-godot-shot/src/gameright/godot_shot/images.py",
-  "bytes": 50672
- },
- {
-  "path": "packages/gameright-godot-shot/src/gameright/godot_shot/imgops.py",
-  "bytes": 14081
- },
- {
-  "path": "packages/gameright-godot-shot/src/gameright/godot_shot/pngimg.py",
-  "bytes": 10523
- },
- {
-  "path": "packages/gameright-godot-shot/src/gameright/godot_shot/record.py",
-  "bytes": 55387
- },
- {
-  "path": "packages/gameright-godot-shot/tests/test_campaign.py",
-  "bytes": 10114
- },
- {
-  "path": "packages/gameright-godot-shot/tests/test_shot.py",
-  "bytes": 37719
- },
- {
-  "path": "packages/gameright-godot-shot/tests/test_shot2.py",
-  "bytes": 141664
- },
- {
-  "path": "packages/gameright-godot/src/gameright/godot/definitions/prove.py",
-  "bytes": 13815
- },
- {
-  "path": "packages/gameright-godot/src/gameright/godot/gates.py",
-  "bytes": 59135
- },
- {
-  "path": "packages/gameright-godot/src/gameright/godot/lint.py",
-  "bytes": 66604
- },
- {
-  "path": "packages/gameright-godot/src/gameright/godot/look.py",
-  "bytes": 10835
- },
- {
-  "path": "packages/gameright-godot/src/gameright/godot/prove.py",
-  "bytes": 49759
- },
- {
-  "path": "packages/gameright-godot/src/gameright/godot/ship.py",
-  "bytes": 67626
- },
- {
-  "path": "packages/gameright-godot/src/godot_qa/dupes.py",
-  "bytes": 14748
- },
- {
-  "path": "packages/gameright-godot/src/godot_qa/extract.py",
-  "bytes": 14346
- },
- {
-  "path": "packages/gameright-godot/src/godot_qa/graph.py",
-  "bytes": 80693
- },
- {
-  "path": "packages/gameright-godot/src/godot_qa/unused.py",
-  "bytes": 25625
- },
- {
-  "path": "packages/gameright-godot/tests/test_extract.py",
-  "bytes": 12131
- },
- {
-  "path": "packages/gameright-godot/tests/test_gates.py",
-  "bytes": 46204
- },
- {
-  "path": "packages/gameright-godot/tests/test_lint.py",
-  "bytes": 29032
- },
- {
-  "path": "packages/gameright-godot/tests/test_prove.py",
-  "bytes": 37774
- },
- {
-  "path": "packages/gameright-godot/tests/test_ship.py",
-  "bytes": 46633
- },
- {
-  "path": "packages/gameright-img/src/gameright/img/img.py",
-  "bytes": 21806
- },
- {
-  "path": "packages/gameright-img/src/imglib/geom.py",
-  "bytes": 13415
- },
- {
-  "path": "packages/gameright-img/src/imglib/key.py",
-  "bytes": 12615
- },
- {
-  "path": "packages/gameright-img/src/imglib/look.py",
-  "bytes": 13403
- },
- {
-  "path": "packages/gameright-img/src/imglib/matte.py",
-  "bytes": 13292
- },
- {
-  "path": "packages/gameright-img/tests/test_img.py",
-  "bytes": 23362
- },
- {
-  "path": "packages/gameright-look/src/gameright/look/context.py",
-  "bytes": 13390
- },
- {
-  "path": "packages/gameright-look/src/gameright/look/look.py",
-  "bytes": 33561
- },
- {
-  "path": "packages/gameright-look/tests/test_look.py",
-  "bytes": 18534
- },
- {
-  "path": "packages/gameright-media/src/gameright/media/clip.py",
-  "bytes": 51631
- },
- {
-  "path": "packages/gameright-media/src/gameright/media/compose.py",
-  "bytes": 41809
- },
- {
-  "path": "packages/gameright-media/src/gameright/media/promo.py",
-  "bytes": 15021
- },
- {
-  "path": "packages/gameright-media/src/gameright/media/sfx.py",
-  "bytes": 17270
- },
- {
-  "path": "packages/gameright-media/src/gameright/media/track.py",
-  "bytes": 25190
- },
- {
-  "path": "packages/gameright-media/tests/test_media.py",
-  "bytes": 119214
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/affected.py",
-  "bytes": 12283
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/affectedrun.py",
-  "bytes": 11760
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/baselinereport.py",
-  "bytes": 11771
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
-  "bytes": 149753
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/botstatus.py",
-  "bytes": 38496
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/casecoverage.py",
-  "bytes": 21117
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/caseexec.py",
-  "bytes": 10111
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/caseledger.py",
-  "bytes": 13908
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/caserunner.py",
-  "bytes": 16558
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/cases.py",
-  "bytes": 21701
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/clusterreport.py",
-  "bytes": 15371
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-  "bytes": 29922
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
-  "bytes": 31942
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/diffsemantics.py",
-  "bytes": 28373
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/docssize.py",
-  "bytes": 30904
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/facadegraph.py",
-  "bytes": 31059
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/filecap.py",
-  "bytes": 30088
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/floorcheck.py",
-  "bytes": 18283
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/jobrun.py",
-  "bytes": 16896
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/loadgraph.py",
-  "bytes": 54837
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/messagescan.py",
-  "bytes": 14464
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-  "bytes": 25980
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/regate.py",
-  "bytes": 17601
- },
- {
-  "path": "packages/gameright-prove/src/gameright/prove/ruleset.py",
-  "bytes": 26074
- },
- {
-  "path": "packages/gameright-prove/tests/test_baseline_ledger.py",
-  "bytes": 18668
- },
- {
-  "path": "packages/gameright-prove/tests/test_baselinereport.py",
-  "bytes": 11513
- },
- {
-  "path": "packages/gameright-prove/tests/test_botstatus.py",
-  "bytes": 24817
- },
- {
-  "path": "packages/gameright-prove/tests/test_casederive.py",
-  "bytes": 11628
- },
- {
-  "path": "packages/gameright-prove/tests/test_caseexec.py",
-  "bytes": 11129
- },
- {
-  "path": "packages/gameright-prove/tests/test_caserunner.py",
-  "bytes": 10303
- },
- {
-  "path": "packages/gameright-prove/tests/test_cases.py",
-  "bytes": 17874
- },
- {
-  "path": "packages/gameright-prove/tests/test_clusterreport.py",
-  "bytes": 10237
- },
- {
-  "path": "packages/gameright-prove/tests/test_component_tier.py",
-  "bytes": 24381
- },
- {
-  "path": "packages/gameright-prove/tests/test_diffsemantics.py",
-  "bytes": 12745
- },
- {
-  "path": "packages/gameright-prove/tests/test_facadegraph.py",
-  "bytes": 11405
- },
- {
-  "path": "packages/gameright-prove/tests/test_file_cap.py",
-  "bytes": 91549
- },
- {
-  "path": "packages/gameright-prove/tests/test_message_scan.py",
-  "bytes": 12667
- },
- {
-  "path": "packages/gameright-prove/tests/test_parser_equivalence.py",
-  "bytes": 11746
- },
- {
-  "path": "packages/gameright-prove/tests/test_prove.py",
-  "bytes": 130002
- },
- {
-  "path": "packages/gameright-prove/tests/test_prove_address.py",
-  "bytes": 13724
- },
- {
-  "path": "packages/gameright-prove/tests/test_prove_selection.py",
-  "bytes": 16009
- },
- {
-  "path": "packages/gameright-prove/tests/test_regate.py",
-  "bytes": 14097
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/assigner.py",
-  "bytes": 20424
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/boardstate.py",
-  "bytes": 41882
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/capturereview.py",
-  "bytes": 10270
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-  "bytes": 31132,
-  "raises": [
-   {
-    "from": 28449,
-    "to": 31132,
-    "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
-    "issue": "#1471"
-   }
-  ]
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/conventions.py",
-  "bytes": 10455
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-  "bytes": 15826,
-  "raises": [
-   {
-    "from": 15116,
-    "to": 15826,
-    "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
-    "issue": "#1471"
-   }
-  ]
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
-  "bytes": 20509
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/github_live.py",
-  "bytes": 11483
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/github_webhook.py",
-  "bytes": 13887
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py",
-  "bytes": 27697
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/gpuaccount.py",
-  "bytes": 22466
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/journal.py",
-  "bytes": 18245
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
-  "bytes": 18674
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/landingcheck.py",
-  "bytes": 13474
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/privacy.py",
-  "bytes": 19980,
-  "raises": [
-   {
-    "from": null,
-    "to": 19980,
-    "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
-    "issue": "#1471"
-   }
-  ]
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-  "bytes": 60665,
-  "raises": [
-   {
-    "from": 58431,
-    "to": 60665,
-    "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
-    "issue": "#1471"
-   }
-  ]
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/queue_adapter.py",
-  "bytes": 36269
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/queue_model.py",
-  "bytes": 11992
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/queue_source.py",
-  "bytes": 13942
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/roadmapcheck.py",
-  "bytes": 10676
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/router.py",
-  "bytes": 41004
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/runtime_source.py",
-  "bytes": 18833
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/runtimeadapter.py",
-  "bytes": 17586
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/setup.py",
-  "bytes": 15354
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/sources.py",
-  "bytes": 11467
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/sources_live.py",
-  "bytes": 12697
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/staffing.py",
-  "bytes": 17206
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-  "bytes": 57162
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-  "bytes": 89646
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/workerclose.py",
-  "bytes": 10408
- },
- {
-  "path": "packages/gameright-signal/src/gameright/signal/workerset.py",
-  "bytes": 33703
- },
- {
-  "path": "packages/gameright-signal/tests/measure_s13_settlement.py",
-  "bytes": 27809
- },
- {
-  "path": "packages/gameright-signal/tests/test_assigner.py",
-  "bytes": 11284
- },
- {
-  "path": "packages/gameright-signal/tests/test_boardstate.py",
-  "bytes": 37270
- },
- {
-  "path": "packages/gameright-signal/tests/test_emit_command.py",
-  "bytes": 14541
- },
- {
-  "path": "packages/gameright-signal/tests/test_feed_route.py",
-  "bytes": 14906
- },
- {
-  "path": "packages/gameright-signal/tests/test_flagemit.py",
-  "bytes": 15448
- },
- {
-  "path": "packages/gameright-signal/tests/test_githubadapter_webhook.py",
-  "bytes": 14615
- },
- {
-  "path": "packages/gameright-signal/tests/test_gpuaccount.py",
-  "bytes": 14685
- },
- {
-  "path": "packages/gameright-signal/tests/test_health.py",
-  "bytes": 14519
- },
- {
-  "path": "packages/gameright-signal/tests/test_journal_postgres.py",
-  "bytes": 11882
- },
- {
-  "path": "packages/gameright-signal/tests/test_lines.py",
-  "bytes": 10569
- },
- {
-  "path": "packages/gameright-signal/tests/test_movement_suite.py",
-  "bytes": 27370
- },
- {
-  "path": "packages/gameright-signal/tests/test_privacy.py",
-  "bytes": 13970,
-  "raises": [
-   {
-    "from": null,
-    "to": 13970,
-    "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
-    "issue": "#1471"
-   }
-  ]
- },
- {
-  "path": "packages/gameright-signal/tests/test_queue_adapter.py",
-  "bytes": 34933
- },
- {
-  "path": "packages/gameright-signal/tests/test_runtime_adapter.py",
-  "bytes": 12806
- },
- {
-  "path": "packages/gameright-signal/tests/test_setup_publish.py",
-  "bytes": 11929
- },
- {
-  "path": "packages/gameright-signal/tests/test_staffing.py",
-  "bytes": 16365
- },
- {
-  "path": "packages/gameright-signal/tests/test_state_route.py",
-  "bytes": 13987
- },
- {
-  "path": "packages/gameright-signal/tests/test_statefold.py",
-  "bytes": 31596
- },
- {
-  "path": "packages/gameright-signal/tests/test_stateview.py",
-  "bytes": 30147
- },
- {
-  "path": "packages/gameright-signal/tests/test_trigger_receipts.py",
-  "bytes": 13800
- },
- {
-  "path": "packages/gameright-signal/tests/test_workerset.py",
-  "bytes": 20258
- },
- {
-  "component": "core",
-  "bytes": 5250327,
-  "raises": [
-   {
-    "from": 5250151,
-    "to": 5250327,
-    "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
-    "issue": "#1471"
-   }
-  ]
- },
- {
-  "component": "doc",
-  "bytes": 874858
- },
- {
-  "component": "godot",
-  "bytes": 636474
- },
- {
-  "component": "godot-shot",
-  "bytes": 531633
- },
- {
-  "component": "img",
-  "bytes": 166306
- },
- {
-  "component": "look",
-  "bytes": 93866
- },
- {
-  "component": "media",
-  "bytes": 501914
- },
- {
-  "component": "prove",
-  "bytes": 1319315
- },
- {
-  "component": "signal",
-  "bytes": 1470177,
-  "raises": [
-   {
-    "from": 1430600,
-    "to": 1470177,
-    "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
-    "issue": "#1471"
-   }
-  ]
- }
+  {
+    "path": "packages/gameright-core/src/gameright/core/agentroutes.py",
+    "bytes": 10797
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/changelog.py",
+    "bytes": 118405
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/changelogland.py",
+    "bytes": 11387
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/changelogpool.py",
+    "bytes": 20464
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/cideviations.py",
+    "bytes": 26181
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/ciform.py",
+    "bytes": 15307
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/ciprovision.py",
+    "bytes": 18514
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/cisetup.py",
+    "bytes": 102783
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/cisteps.py",
+    "bytes": 14717
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
+    "bytes": 68258
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/cli.py",
+    "bytes": 10946
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/commitrender.py",
+    "bytes": 56047
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/contract.py",
+    "bytes": 10488
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/definitions.py",
+    "bytes": 159201
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/deps.py",
+    "bytes": 26534
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/flowcheck.py",
+    "bytes": 50959
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/flowprove.py",
+    "bytes": 43951
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/flowreview.py",
+    "bytes": 33441
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/flowrun.py",
+    "bytes": 42440
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/flowsteps.py",
+    "bytes": 44022
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/flowstops.py",
+    "bytes": 18698
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/found.py",
+    "bytes": 71536
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/generate.py",
+    "bytes": 25793
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/generateall.py",
+    "bytes": 23397
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/judge.py",
+    "bytes": 10947
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/mcp.py",
+    "bytes": 43606
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/memberstore.py",
+    "bytes": 12932
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/mergeregen.py",
+    "bytes": 30759
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/outputstore.py",
+    "bytes": 11029
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/platformfact.py",
+    "bytes": 14686
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/readonly.py",
+    "bytes": 22093
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/registry.py",
+    "bytes": 10139
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/routedecl.py",
+    "bytes": 20196
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/routedrift.py",
+    "bytes": 17908
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/routegen.py",
+    "bytes": 44219
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/routestanding.py",
+    "bytes": 12622
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/rulings.py",
+    "bytes": 15876
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/scenarioprofile.py",
+    "bytes": 19849
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/session.py",
+    "bytes": 15481
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/setupproof.py",
+    "bytes": 31277
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/skillpackload.py",
+    "bytes": 17836
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/skillpacks.py",
+    "bytes": 21671
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/skills.py",
+    "bytes": 23465
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/skillsettings.py",
+    "bytes": 20999
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/sliceadjust.py",
+    "bytes": 21143
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/sliceindex.py",
+    "bytes": 10112
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/sliceplan.py",
+    "bytes": 20064
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/starter.py",
+    "bytes": 164192
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusactive.py",
+    "bytes": 23972
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusbullets.py",
+    "bytes": 23116
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusclaimact.py",
+    "bytes": 10287
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
+    "bytes": 44233
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusclaimssweep.py",
+    "bytes": 34171
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusdecisions.py",
+    "bytes": 56803
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusdispatch.py",
+    "bytes": 37889
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusdoors.py",
+    "bytes": 24493
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusfigures.py",
+    "bytes": 27605
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusflow.py",
+    "bytes": 18703
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusgatecheck.py",
+    "bytes": 20241
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusgates.py",
+    "bytes": 20116
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusgauges.py",
+    "bytes": 33479
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusissuesort.py",
+    "bytes": 53644
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statuslanding.py",
+    "bytes": 45601
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusmechanism.py",
+    "bytes": 37714
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusorient.py",
+    "bytes": 29145
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
+    "bytes": 162376
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusprjudge.py",
+    "bytes": 13332
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusprsweep.py",
+    "bytes": 30548
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusprverdict.py",
+    "bytes": 16518
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusreceipts.py",
+    "bytes": 25535
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusreport.py",
+    "bytes": 23177
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusrows.py",
+    "bytes": 25732
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusscripture.py",
+    "bytes": 31693
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statussignal.py",
+    "bytes": 13251
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statussource.py",
+    "bytes": 24461
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusverify.py",
+    "bytes": 26214
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/sweep.py",
+    "bytes": 10741
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/sweepcore.py",
+    "bytes": 11813
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/watch.py",
+    "bytes": 10245
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/watchact.py",
+    "bytes": 69898
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/watchqueue.py",
+    "bytes": 21369
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/watchverdict.py",
+    "bytes": 26453
+  },
+  {
+    "path": "packages/gameright-core/tests/test_changelog.py",
+    "bytes": 115490
+  },
+  {
+    "path": "packages/gameright-core/tests/test_changelog_gather_witnesses.py",
+    "bytes": 26595
+  },
+  {
+    "path": "packages/gameright-core/tests/test_changelog_labelled.py",
+    "bytes": 19026
+  },
+  {
+    "path": "packages/gameright-core/tests/test_changelog_landing.py",
+    "bytes": 26010
+  },
+  {
+    "path": "packages/gameright-core/tests/test_changelog_modes.py",
+    "bytes": 13517
+  },
+  {
+    "path": "packages/gameright-core/tests/test_cibaseline.py",
+    "bytes": 11714
+  },
+  {
+    "path": "packages/gameright-core/tests/test_cideviations.py",
+    "bytes": 23103
+  },
+  {
+    "path": "packages/gameright-core/tests/test_ciform.py",
+    "bytes": 31953
+  },
+  {
+    "path": "packages/gameright-core/tests/test_ciprovision.py",
+    "bytes": 22017
+  },
+  {
+    "path": "packages/gameright-core/tests/test_cisetup.py",
+    "bytes": 59477
+  },
+  {
+    "path": "packages/gameright-core/tests/test_cisetup_carry.py",
+    "bytes": 14738
+  },
+  {
+    "path": "packages/gameright-core/tests/test_cisetup_steps.py",
+    "bytes": 10041
+  },
+  {
+    "path": "packages/gameright-core/tests/test_cli.py",
+    "bytes": 18965
+  },
+  {
+    "path": "packages/gameright-core/tests/test_commitrender.py",
+    "bytes": 24689
+  },
+  {
+    "path": "packages/gameright-core/tests/test_deps.py",
+    "bytes": 37277
+  },
+  {
+    "path": "packages/gameright-core/tests/test_federation.py",
+    "bytes": 10732
+  },
+  {
+    "path": "packages/gameright-core/tests/test_flowcheck.py",
+    "bytes": 21780
+  },
+  {
+    "path": "packages/gameright-core/tests/test_flowprove.py",
+    "bytes": 24023
+  },
+  {
+    "path": "packages/gameright-core/tests/test_flowreentry.py",
+    "bytes": 17814
+  },
+  {
+    "path": "packages/gameright-core/tests/test_flowreview.py",
+    "bytes": 23810
+  },
+  {
+    "path": "packages/gameright-core/tests/test_flowrun.py",
+    "bytes": 26715
+  },
+  {
+    "path": "packages/gameright-core/tests/test_flowsteps.py",
+    "bytes": 36675
+  },
+  {
+    "path": "packages/gameright-core/tests/test_flowstops.py",
+    "bytes": 14004
+  },
+  {
+    "path": "packages/gameright-core/tests/test_flowstore.py",
+    "bytes": 17358
+  },
+  {
+    "path": "packages/gameright-core/tests/test_found.py",
+    "bytes": 42230
+  },
+  {
+    "path": "packages/gameright-core/tests/test_generate.py",
+    "bytes": 19890
+  },
+  {
+    "path": "packages/gameright-core/tests/test_generateall.py",
+    "bytes": 12595
+  },
+  {
+    "path": "packages/gameright-core/tests/test_humanoperator.py",
+    "bytes": 13537
+  },
+  {
+    "path": "packages/gameright-core/tests/test_judge.py",
+    "bytes": 11821
+  },
+  {
+    "path": "packages/gameright-core/tests/test_mcp.py",
+    "bytes": 19326
+  },
+  {
+    "path": "packages/gameright-core/tests/test_mergeregen.py",
+    "bytes": 13746
+  },
+  {
+    "path": "packages/gameright-core/tests/test_outputstore.py",
+    "bytes": 10883
+  },
+  {
+    "path": "packages/gameright-core/tests/test_packmembers.py",
+    "bytes": 17453
+  },
+  {
+    "path": "packages/gameright-core/tests/test_platformfact.py",
+    "bytes": 12674
+  },
+  {
+    "path": "packages/gameright-core/tests/test_posture.py",
+    "bytes": 11127
+  },
+  {
+    "path": "packages/gameright-core/tests/test_readonly.py",
+    "bytes": 19186
+  },
+  {
+    "path": "packages/gameright-core/tests/test_routedrift.py",
+    "bytes": 16920
+  },
+  {
+    "path": "packages/gameright-core/tests/test_rulings.py",
+    "bytes": 12455
+  },
+  {
+    "path": "packages/gameright-core/tests/test_scenarioprofile.py",
+    "bytes": 25439
+  },
+  {
+    "path": "packages/gameright-core/tests/test_setuproof.py",
+    "bytes": 24489
+  },
+  {
+    "path": "packages/gameright-core/tests/test_skillpacks.py",
+    "bytes": 18856
+  },
+  {
+    "path": "packages/gameright-core/tests/test_skillplace.py",
+    "bytes": 13328
+  },
+  {
+    "path": "packages/gameright-core/tests/test_skills.py",
+    "bytes": 24352
+  },
+  {
+    "path": "packages/gameright-core/tests/test_skillsettings.py",
+    "bytes": 15619
+  },
+  {
+    "path": "packages/gameright-core/tests/test_starter.py",
+    "bytes": 52328
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusactive.py",
+    "bytes": 16870
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusbullets.py",
+    "bytes": 17555
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusclaim.py",
+    "bytes": 10175
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusclaims.py",
+    "bytes": 33421
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusclaimssweep.py",
+    "bytes": 22940
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusclosure.py",
+    "bytes": 10109
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusdecisions.py",
+    "bytes": 21507
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusdispatch.py",
+    "bytes": 20851
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusfigures.py",
+    "bytes": 14781
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusflow.py",
+    "bytes": 13325
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusgatecheck.py",
+    "bytes": 11111
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusgates.py",
+    "bytes": 15066
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusgauges.py",
+    "bytes": 24756
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusissuesort.py",
+    "bytes": 22620
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statuslanding.py",
+    "bytes": 39697
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusmechanism.py",
+    "bytes": 26845
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusorient.py",
+    "bytes": 20020
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statuspacket.py",
+    "bytes": 98562
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusprsweep.py",
+    "bytes": 20540
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusprverify.py",
+    "bytes": 21120
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusreceipts.py",
+    "bytes": 16412
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusreport.py",
+    "bytes": 23295
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusrows.py",
+    "bytes": 17430
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusscripture.py",
+    "bytes": 12770
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statussignal.py",
+    "bytes": 12755
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statussource.py",
+    "bytes": 17968
+  },
+  {
+    "path": "packages/gameright-core/tests/test_statusverify.py",
+    "bytes": 14553
+  },
+  {
+    "path": "packages/gameright-core/tests/test_sweepcheck.py",
+    "bytes": 10617
+  },
+  {
+    "path": "packages/gameright-core/tests/test_sweepretire.py",
+    "bytes": 14970
+  },
+  {
+    "path": "packages/gameright-core/tests/test_watch.py",
+    "bytes": 17097
+  },
+  {
+    "path": "packages/gameright-core/tests/test_watchact.py",
+    "bytes": 62200
+  },
+  {
+    "path": "packages/gameright-core/tests/test_watchqueue.py",
+    "bytes": 14323
+  },
+  {
+    "path": "packages/gameright-doc/src/gameright/doc/codemap.py",
+    "bytes": 47913
+  },
+  {
+    "path": "packages/gameright-doc/src/gameright/doc/codemapsync.py",
+    "bytes": 10195
+  },
+  {
+    "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
+    "bytes": 18987
+  },
+  {
+    "path": "packages/gameright-doc/src/gameright/doc/drift.py",
+    "bytes": 21171
+  },
+  {
+    "path": "packages/gameright-doc/src/gameright/doc/patch.py",
+    "bytes": 19910
+  },
+  {
+    "path": "packages/gameright-doc/src/gameright/doc/prune.py",
+    "bytes": 12294
+  },
+  {
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
+    "bytes": 222656
+  },
+  {
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap_diagnose.py",
+    "bytes": 10835
+  },
+  {
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap_doors.py",
+    "bytes": 13563
+  },
+  {
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap_labels.py",
+    "bytes": 11857
+  },
+  {
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap_rows.py",
+    "bytes": 11735
+  },
+  {
+    "path": "packages/gameright-doc/src/gameright/doc/scaffold.py",
+    "bytes": 25773
+  },
+  {
+    "path": "packages/gameright-doc/src/gameright/doc/tasks.py",
+    "bytes": 28745
+  },
+  {
+    "path": "packages/gameright-doc/src/gameright/doc/tunables.py",
+    "bytes": 21780
+  },
+  {
+    "path": "packages/gameright-doc/tests/test_codemap.py",
+    "bytes": 45560
+  },
+  {
+    "path": "packages/gameright-doc/tests/test_doc.py",
+    "bytes": 52476
+  },
+  {
+    "path": "packages/gameright-doc/tests/test_drift.py",
+    "bytes": 10404
+  },
+  {
+    "path": "packages/gameright-doc/tests/test_prune.py",
+    "bytes": 10117
+  },
+  {
+    "path": "packages/gameright-doc/tests/test_roadmap.py",
+    "bytes": 135377
+  },
+  {
+    "path": "packages/gameright-doc/tests/test_roadmap_diagnose.py",
+    "bytes": 15876
+  },
+  {
+    "path": "packages/gameright-doc/tests/test_roadmap_doors.py",
+    "bytes": 16499
+  },
+  {
+    "path": "packages/gameright-doc/tests/test_roadmap_labels.py",
+    "bytes": 16208
+  },
+  {
+    "path": "packages/gameright-doc/tests/test_roadmap_milestones.py",
+    "bytes": 16122
+  },
+  {
+    "path": "packages/gameright-doc/tests/test_roadmap_packet_parity.py",
+    "bytes": 14145
+  },
+  {
+    "path": "packages/gameright-doc/tests/test_roadmap_rows.py",
+    "bytes": 17026
+  },
+  {
+    "path": "packages/gameright-doc/tests/test_scaffold.py",
+    "bytes": 19515
+  },
+  {
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/definitions.py",
+    "bytes": 11914
+  },
+  {
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/driver.py",
+    "bytes": 21375
+  },
+  {
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/flows.py",
+    "bytes": 37259
+  },
+  {
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/images.py",
+    "bytes": 50672
+  },
+  {
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/imgops.py",
+    "bytes": 14081
+  },
+  {
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/pngimg.py",
+    "bytes": 10523
+  },
+  {
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/record.py",
+    "bytes": 55387
+  },
+  {
+    "path": "packages/gameright-godot-shot/tests/test_campaign.py",
+    "bytes": 10114
+  },
+  {
+    "path": "packages/gameright-godot-shot/tests/test_shot.py",
+    "bytes": 37719
+  },
+  {
+    "path": "packages/gameright-godot-shot/tests/test_shot2.py",
+    "bytes": 141664
+  },
+  {
+    "path": "packages/gameright-godot/src/gameright/godot/definitions/prove.py",
+    "bytes": 13815
+  },
+  {
+    "path": "packages/gameright-godot/src/gameright/godot/gates.py",
+    "bytes": 59135
+  },
+  {
+    "path": "packages/gameright-godot/src/gameright/godot/lint.py",
+    "bytes": 66604
+  },
+  {
+    "path": "packages/gameright-godot/src/gameright/godot/look.py",
+    "bytes": 10835
+  },
+  {
+    "path": "packages/gameright-godot/src/gameright/godot/prove.py",
+    "bytes": 49759
+  },
+  {
+    "path": "packages/gameright-godot/src/gameright/godot/ship.py",
+    "bytes": 67626
+  },
+  {
+    "path": "packages/gameright-godot/src/godot_qa/dupes.py",
+    "bytes": 14748
+  },
+  {
+    "path": "packages/gameright-godot/src/godot_qa/extract.py",
+    "bytes": 14346
+  },
+  {
+    "path": "packages/gameright-godot/src/godot_qa/graph.py",
+    "bytes": 80693
+  },
+  {
+    "path": "packages/gameright-godot/src/godot_qa/unused.py",
+    "bytes": 25625
+  },
+  {
+    "path": "packages/gameright-godot/tests/test_extract.py",
+    "bytes": 12131
+  },
+  {
+    "path": "packages/gameright-godot/tests/test_gates.py",
+    "bytes": 46204
+  },
+  {
+    "path": "packages/gameright-godot/tests/test_lint.py",
+    "bytes": 29032
+  },
+  {
+    "path": "packages/gameright-godot/tests/test_prove.py",
+    "bytes": 37774
+  },
+  {
+    "path": "packages/gameright-godot/tests/test_ship.py",
+    "bytes": 46633
+  },
+  {
+    "path": "packages/gameright-img/src/gameright/img/img.py",
+    "bytes": 21806
+  },
+  {
+    "path": "packages/gameright-img/src/imglib/geom.py",
+    "bytes": 13415
+  },
+  {
+    "path": "packages/gameright-img/src/imglib/key.py",
+    "bytes": 12615
+  },
+  {
+    "path": "packages/gameright-img/src/imglib/look.py",
+    "bytes": 13403
+  },
+  {
+    "path": "packages/gameright-img/src/imglib/matte.py",
+    "bytes": 13292
+  },
+  {
+    "path": "packages/gameright-img/tests/test_img.py",
+    "bytes": 23362
+  },
+  {
+    "path": "packages/gameright-look/src/gameright/look/context.py",
+    "bytes": 13390
+  },
+  {
+    "path": "packages/gameright-look/src/gameright/look/look.py",
+    "bytes": 33561
+  },
+  {
+    "path": "packages/gameright-look/tests/test_look.py",
+    "bytes": 18534
+  },
+  {
+    "path": "packages/gameright-media/src/gameright/media/clip.py",
+    "bytes": 51631
+  },
+  {
+    "path": "packages/gameright-media/src/gameright/media/compose.py",
+    "bytes": 41809
+  },
+  {
+    "path": "packages/gameright-media/src/gameright/media/promo.py",
+    "bytes": 15021
+  },
+  {
+    "path": "packages/gameright-media/src/gameright/media/sfx.py",
+    "bytes": 17270
+  },
+  {
+    "path": "packages/gameright-media/src/gameright/media/track.py",
+    "bytes": 25190
+  },
+  {
+    "path": "packages/gameright-media/tests/test_media.py",
+    "bytes": 119214
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/affected.py",
+    "bytes": 18170,
+    "raises": [
+      {
+        "from": 12283,
+        "to": 18170,
+        "reason": "prove",
+        "issue": "#1563"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/affectedrun.py",
+    "bytes": 18061,
+    "raises": [
+      {
+        "from": 11760,
+        "to": 18061,
+        "reason": "prove",
+        "issue": "#1563"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/baselinereport.py",
+    "bytes": 11771
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
+    "bytes": 149753
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/botstatus.py",
+    "bytes": 38496
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/casecoverage.py",
+    "bytes": 21117
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/caseexec.py",
+    "bytes": 10111
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/caseledger.py",
+    "bytes": 13908
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/caserunner.py",
+    "bytes": 16558
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/cases.py",
+    "bytes": 21701
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/clusterreport.py",
+    "bytes": 15371
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
+    "bytes": 31094,
+    "raises": [
+      {
+        "from": 29922,
+        "to": 31094,
+        "reason": "prove",
+        "issue": "#1563"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
+    "bytes": 31942
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/diffsemantics.py",
+    "bytes": 28373
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/docssize.py",
+    "bytes": 30904
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/facadegraph.py",
+    "bytes": 31059
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/filecap.py",
+    "bytes": 30088
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/floorcheck.py",
+    "bytes": 18283
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/jobrun.py",
+    "bytes": 16896
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/loadgraph.py",
+    "bytes": 54837
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/messagescan.py",
+    "bytes": 14464
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/prove.py",
+    "bytes": 26257,
+    "raises": [
+      {
+        "from": 25980,
+        "to": 26257,
+        "reason": "prove",
+        "issue": "#1563"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/regate.py",
+    "bytes": 17601
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/ruleset.py",
+    "bytes": 26074
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_baseline_ledger.py",
+    "bytes": 18668
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_baselinereport.py",
+    "bytes": 11513
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_botstatus.py",
+    "bytes": 24817
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_casederive.py",
+    "bytes": 11628
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_caseexec.py",
+    "bytes": 11129
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_caserunner.py",
+    "bytes": 10303
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_cases.py",
+    "bytes": 17874
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_clusterreport.py",
+    "bytes": 10237
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_component_tier.py",
+    "bytes": 24381
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_diffsemantics.py",
+    "bytes": 12745
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_facadegraph.py",
+    "bytes": 11405
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_file_cap.py",
+    "bytes": 91549
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_message_scan.py",
+    "bytes": 12667
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_parser_equivalence.py",
+    "bytes": 11746
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_prove.py",
+    "bytes": 130002
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_prove_address.py",
+    "bytes": 13724
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_prove_selection.py",
+    "bytes": 16009
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_regate.py",
+    "bytes": 14097
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/assigner.py",
+    "bytes": 20424
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/boardstate.py",
+    "bytes": 41882
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/capturereview.py",
+    "bytes": 10270
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/commands.py",
+    "bytes": 28449
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/conventions.py",
+    "bytes": 10455
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
+    "bytes": 15116
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
+    "bytes": 20509
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/github_live.py",
+    "bytes": 11483
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/github_webhook.py",
+    "bytes": 13887
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py",
+    "bytes": 27697
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/gpuaccount.py",
+    "bytes": 22466
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/journal.py",
+    "bytes": 18245
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
+    "bytes": 18674
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/landingcheck.py",
+    "bytes": 13474
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/publish.py",
+    "bytes": 58431
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/queue_adapter.py",
+    "bytes": 36269
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/queue_model.py",
+    "bytes": 11992
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/queue_source.py",
+    "bytes": 13942
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/roadmapcheck.py",
+    "bytes": 10676
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/router.py",
+    "bytes": 41004
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/runtime_source.py",
+    "bytes": 18833
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/runtimeadapter.py",
+    "bytes": 17586
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/setup.py",
+    "bytes": 15354
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/sources.py",
+    "bytes": 11467
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/sources_live.py",
+    "bytes": 12697
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/staffing.py",
+    "bytes": 17206
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
+    "bytes": 57162
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
+    "bytes": 89646
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/workerclose.py",
+    "bytes": 10408
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/workerset.py",
+    "bytes": 33703
+  },
+  {
+    "path": "packages/gameright-signal/tests/measure_s13_settlement.py",
+    "bytes": 27809
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_assigner.py",
+    "bytes": 11284
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_boardstate.py",
+    "bytes": 37270
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_emit_command.py",
+    "bytes": 14541
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_feed_route.py",
+    "bytes": 14906
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_flagemit.py",
+    "bytes": 15448
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_githubadapter_webhook.py",
+    "bytes": 14615
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_gpuaccount.py",
+    "bytes": 14685
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_health.py",
+    "bytes": 14519
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_journal_postgres.py",
+    "bytes": 11882
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_lines.py",
+    "bytes": 10569
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_movement_suite.py",
+    "bytes": 27370
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_queue_adapter.py",
+    "bytes": 34933
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_runtime_adapter.py",
+    "bytes": 12806
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_setup_publish.py",
+    "bytes": 11929
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_staffing.py",
+    "bytes": 16365
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_state_route.py",
+    "bytes": 13987
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_statefold.py",
+    "bytes": 31596
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_stateview.py",
+    "bytes": 30147
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_trigger_receipts.py",
+    "bytes": 13800
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_workerset.py",
+    "bytes": 20258
+  },
+  {
+    "component": "core",
+    "bytes": 5250151
+  },
+  {
+    "component": "doc",
+    "bytes": 874858
+  },
+  {
+    "component": "godot",
+    "bytes": 636474
+  },
+  {
+    "component": "godot-shot",
+    "bytes": 531633
+  },
+  {
+    "component": "img",
+    "bytes": 166306
+  },
+  {
+    "component": "look",
+    "bytes": 93866
+  },
+  {
+    "component": "media",
+    "bytes": 501914
+  },
+  {
+    "component": "prove",
+    "bytes": 1352639,
+    "raises": [
+      {
+        "from": 1319315,
+        "to": 1352639,
+        "reason": "prove",
+        "issue": "#1563"
+      }
+    ]
+  },
+  {
+    "component": "signal",
+    "bytes": 1430600
+  }
 ]
