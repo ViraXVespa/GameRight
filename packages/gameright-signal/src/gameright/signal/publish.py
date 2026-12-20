@@ -1002,6 +1002,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                         "counts": record["counts"],
                         "series": record["series"],
                         "windowEvents": record["windowEvents"],
+                        "journal": record["journal"],
                         "transients": transients,
                     }
                 # One window read serves the whole answer — the
@@ -1049,6 +1050,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     "counts": record["counts"],
                     "series": record["series"],
                     "windowEvents": record["windowEvents"],
+                        "journal": record["journal"],
                     "transients": transients,
                 }
             if view_backed:
