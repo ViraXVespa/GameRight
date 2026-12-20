@@ -751,7 +751,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 156039,
+    "bytes": 159201,
     "raises": [
       {
         "from": 35011,
@@ -1202,6 +1202,12 @@
         "to": 156039,
         "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
         "issue": "#1480"
+      },
+      {
+        "from": 156039,
+        "to": 159201,
+        "reason": "GR #1505: the setup generate command \u2014 the generateall module and its registration, the docs/core.md setup generate section, and the act's specimens are this change's growth, with no slack to cut",
+        "issue": "#1505"
       }
     ]
   },
@@ -1404,6 +1410,24 @@
     ]
   },
   {
+    "path": "packages/gameright-core/src/gameright/core/generateall.py",
+    "bytes": 23397,
+    "raises": [
+      {
+        "from": null,
+        "to": 22852,
+        "reason": "GR #1505: the setup generate command \u2014 the generateall module and its registration, the docs/core.md setup generate section, and the act's specimens are this change's growth, with no slack to cut",
+        "issue": "#1505"
+      },
+      {
+        "from": 22852,
+        "to": 23397,
+        "reason": "GR #1505: the staged set's index read-back and its specimen grew generateall.py past its first banking in this same change",
+        "issue": "#1505"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/src/gameright/core/judge.py",
     "bytes": 10947,
     "raises": [
@@ -1423,7 +1447,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 43317,
+    "bytes": 43533,
     "raises": [
       {
         "from": 31698,
@@ -1832,6 +1856,12 @@
         "to": 43317,
         "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
         "issue": "#1480"
+      },
+      {
+        "from": 43317,
+        "to": 43533,
+        "reason": "GR #1505: the classification entries for setup generate in the MCP access table and the read-only posture table grew past this change's last banking",
+        "issue": "#1505"
       }
     ]
   },
@@ -1909,7 +1939,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/readonly.py",
-    "bytes": 21985,
+    "bytes": 22093,
     "raises": [
       {
         "from": null,
@@ -1940,6 +1970,12 @@
         "to": 21985,
         "reason": "The read-only posture's classification takes the two new writers (issue #1480): readonly.py grows by their stand-down entries, and the core component total carries them.",
         "issue": "#1480"
+      },
+      {
+        "from": 21985,
+        "to": 22093,
+        "reason": "GR #1505: the classification entries for setup generate in the MCP access table and the read-only posture table grew past this change's last banking",
+        "issue": "#1505"
       }
     ]
   },
@@ -3647,7 +3683,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 18919,
+    "bytes": 18965,
     "raises": [
       {
         "from": 13633,
@@ -3756,6 +3792,12 @@
         "to": 18919,
         "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
         "issue": "#1480"
+      },
+      {
+        "from": 18919,
+        "to": 18965,
+        "reason": "GR #1505: the registry-list cures in the standalone package suites and the core menu lists grew past this change's first banking",
+        "issue": "#1505"
       }
     ]
   },
@@ -3815,7 +3857,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14971,
+    "bytes": 15007,
     "raises": [
       {
         "from": 12127,
@@ -4086,6 +4128,12 @@
         "to": 14971,
         "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
         "issue": "#1480"
+      },
+      {
+        "from": 14971,
+        "to": 15007,
+        "reason": "GR #1505: the registry-list cures in the standalone package suites and the core menu lists grew past this change's first banking",
+        "issue": "#1505"
       }
     ]
   },
@@ -4314,6 +4362,30 @@
         "to": 20016,
         "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
         "issue": "#1307"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_generateall.py",
+    "bytes": 12595,
+    "raises": [
+      {
+        "from": null,
+        "to": 11036,
+        "reason": "GR #1505: the setup generate command \u2014 the generateall module and its registration, the docs/core.md setup generate section, and the act's specimens are this change's growth, with no slack to cut",
+        "issue": "#1505"
+      },
+      {
+        "from": 11036,
+        "to": 12038,
+        "reason": "GR #1505: the staged set's index read-back and its specimen grew generateall.py past its first banking in this same change",
+        "issue": "#1505"
+      },
+      {
+        "from": 12038,
+        "to": 12595,
+        "reason": "GR #1505: the registry-list cures in the standalone package suites and the core menu lists grew past this change's first banking",
+        "issue": "#1505"
       }
     ]
   },
@@ -8585,7 +8657,7 @@
   },
   {
     "component": "core",
-    "bytes": 5189446,
+    "bytes": 5229006,
     "raises": [
       {
         "from": null,
@@ -9066,6 +9138,30 @@
         "to": 5189479,
         "reason": "The read-only posture's classification takes the two new writers (issue #1480): readonly.py grows by their stand-down entries, and the core component total carries them.",
         "issue": "#1480"
+      },
+      {
+        "from": 5189446,
+        "to": 5226496,
+        "reason": "GR #1505: the setup generate command \u2014 the generateall module and its registration, the docs/core.md setup generate section, and the act's specimens are this change's growth, with no slack to cut",
+        "issue": "#1505"
+      },
+      {
+        "from": 5226496,
+        "to": 5228043,
+        "reason": "GR #1505: the staged set's index read-back and its specimen grew generateall.py past its first banking in this same change",
+        "issue": "#1505"
+      },
+      {
+        "from": 5228043,
+        "to": 5228682,
+        "reason": "GR #1505: the registry-list cures in the standalone package suites and the core menu lists grew past this change's first banking",
+        "issue": "#1505"
+      },
+      {
+        "from": 5228682,
+        "to": 5229006,
+        "reason": "GR #1505: the classification entries for setup generate in the MCP access table and the read-only posture table grew past this change's last banking",
+        "issue": "#1505"
       }
     ]
   },

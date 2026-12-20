@@ -271,6 +271,10 @@ ACCESS: dict[str, object] = {
     # the closing set whole.
     "setup about": "read",
     "setup ci": lambda a: not _flag(a, "check"),
+    # `generate` pulls, remakes the generated surfaces in the
+    # tree and stages what they change — every form writes,
+    # --no-pull included (the remake and the staging stand).
+    "setup generate": "write",
     # `hooks` installs and uninstalls — both write — except
     # a --check run, which only reads the hook back.
     "setup hooks": lambda a: not _flag(a, "check"),

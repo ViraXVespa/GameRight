@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 202 commands · sha256: f2afef149cfb54bdf2fdcd04181e8a8fb31b522ed0e8e3012406856183da98e7
+Producer: gameright 0.3.9 · registry: 203 commands · sha256: fcb351516f995cc70ea29d7de87e3829104c2ac608989854c49ec44277dee522
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1366,6 +1366,15 @@ Arguments:
 - `--root` (option, str) — Repo tree to set up (default: the project tree the working directory is in).
 - `--check` (flag) — Drift read only: PASS while the installed workflow is what this tree and version would generate; write nothing.
 - `--force` (flag) — Overwrite an existing workflow that differs from a fresh generation (without it, a differing file is a refusal).
+
+### `gameright setup generate`
+
+Generated files, pulled and remade before a pull request opens (issue #1505): the one call that performs the pull and the remake as a single programmatic step in the seat's own tree. The pull fetches and merges the remote's default branch into the current branch (fast-forwarding when the tree stands on the default branch itself); the remake then regenerates every surface the merge driver declares (the registry surfaces, the roadmap render, the code-map sync, the size baselines, the CI workflows, a carried showcase site; the benchmark summaries stand outside the set, under their own retirement grade) through the same render dispatch the commit-time hook, the merge resolver and the verify read run — each surface twice, and it must settle, the double-render idempotence law — and what the renders changed is staged, in the commit-time hook's form, so the seat's next commit carries the composed surfaces and the PR opens composed. The roadmap's two passes stand on one board snapshot (the one-board discipline); the baselines render is the landing derivation naming the pulled ref — the commit MERGE_HEAD named during the pull's merge — or HEAD when the branch already stood current, and growth beyond every recorded claim refuses the act in the derivation's own words: a raise still takes its recorded, deliberate act, never a silent banking. The refusals are plain: a merge already in progress (that state belongs to the commit and the resolver), a detached head (the pull merges into a branch), and a pull whose merge stops on conflicts — the generated ones name `setup merge-driver`, the rest are a person's, the merge stands exactly as it stopped, and nothing is rendered over a half-merged tree. A render that fails or does not settle refuses likewise and names its surface; the surfaces already remade stand remade and the act is re-runnable — over a composed tree it renders everything and changes nothing. The act never pushes and never opens the PR: it is the step the seat form runs immediately before, so a PR's first board round reads the work, not the drift. --no-pull runs the remake alone over the standing tree, the form a caller that has just pulled by hand or has no remote to pull receives; a tree whose remote names no default branch pulls nothing and says so in the report while the remake proceeds.
+
+Arguments:
+
+- `--root` (option, str) — Repo tree to pull and remake (default: the project tree the working directory is in).
+- `--no-pull` (flag) — Skip the pull: remake every declared surface over the standing tree and stage what changes. The form a caller that has just pulled by hand, or a tree with no remote to pull, receives; a merge standing in progress still refuses the act, as it does with the pull.
 
 ### `gameright setup hooks`
 
