@@ -78,7 +78,12 @@ class FeedRouteTests(unittest.TestCase):
         status, headers, body = self.get_feed()  # no Authorization header sent
         self.assertEqual(status, 200)
         self.assertEqual(set(body),
-                         {"envelope", "served_at", "viewers", "latest", "events"})
+                         {"envelope", "served_at", "viewers", "latest",
+                          "journalTotal", "events"})
+        # The journal's own length rides the answer (GR
+        # #1542): the page's feed-life journal figure reads
+        # it, never the window's event count.
+        self.assertEqual(body["journalTotal"], 1)
         self.assertEqual(body["envelope"], "signaling-journal/1")
         self.assertEqual(headers.get("Access-Control-Allow-Origin"), FEED_ORIGIN)
         self.assertEqual(len(body["events"]), 1)
