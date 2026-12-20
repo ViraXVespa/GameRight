@@ -60,9 +60,17 @@
   "bytes": 26534
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/flowcheck.py",
-  "bytes": 50959
- },
+    "path": "packages/gameright-core/src/gameright/core/flowcheck.py",
+    "bytes": 53021,
+    "raises": [
+      {
+        "from": 50959,
+        "to": 53021,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/flowprove.py",
   "bytes": 43951
@@ -72,13 +80,29 @@
   "bytes": 33441
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/flowrun.py",
-  "bytes": 42440
- },
+    "path": "packages/gameright-core/src/gameright/core/flowrun.py",
+    "bytes": 43055,
+    "raises": [
+      {
+        "from": 42440,
+        "to": 43055,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
+      }
+    ]
+  },
  {
-  "path": "packages/gameright-core/src/gameright/core/flowsteps.py",
-  "bytes": 44022
- },
+    "path": "packages/gameright-core/src/gameright/core/flowsteps.py",
+    "bytes": 44073,
+    "raises": [
+      {
+        "from": 44022,
+        "to": 44073,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/flowstops.py",
   "bytes": 18698
@@ -188,9 +212,17 @@
   "bytes": 23465
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/skillsettings.py",
-  "bytes": 20999
- },
+    "path": "packages/gameright-core/src/gameright/core/skillsettings.py",
+    "bytes": 25292,
+    "raises": [
+      {
+        "from": 20999,
+        "to": 25292,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/sliceadjust.py",
   "bytes": 21143
@@ -408,9 +440,17 @@
   "bytes": 10732
  },
  {
-  "path": "packages/gameright-core/tests/test_flowcheck.py",
-  "bytes": 21780
- },
+    "path": "packages/gameright-core/tests/test_flowcheck.py",
+    "bytes": 24746,
+    "raises": [
+      {
+        "from": 21780,
+        "to": 24746,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_flowprove.py",
   "bytes": 24023
@@ -428,9 +468,17 @@
   "bytes": 26715
  },
  {
-  "path": "packages/gameright-core/tests/test_flowsteps.py",
-  "bytes": 36675
- },
+    "path": "packages/gameright-core/tests/test_flowsteps.py",
+    "bytes": 40319,
+    "raises": [
+      {
+        "from": 36675,
+        "to": 40319,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_flowstops.py",
   "bytes": 14004
@@ -512,13 +560,29 @@
   "bytes": 13328
  },
  {
-  "path": "packages/gameright-core/tests/test_skills.py",
-  "bytes": 24352
- },
+    "path": "packages/gameright-core/tests/test_skills.py",
+    "bytes": 29071,
+    "raises": [
+      {
+        "from": 24352,
+        "to": 29071,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
+      }
+    ]
+  },
  {
-  "path": "packages/gameright-core/tests/test_skillsettings.py",
-  "bytes": 15619
- },
+    "path": "packages/gameright-core/tests/test_skillsettings.py",
+    "bytes": 21058,
+    "raises": [
+      {
+        "from": 15619,
+        "to": 21058,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_starter.py",
   "bytes": 52328
@@ -1422,17 +1486,23 @@
   "bytes": 20258
  },
  {
-  "component": "core",
-  "bytes": 5250327,
-  "raises": [
-   {
-    "from": 5250151,
-    "to": 5250327,
-    "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
-    "issue": "#1471"
-   }
-  ]
- },
+    "component": "core",
+    "bytes": 5274116,
+    "raises": [
+      {
+        "from": 5250151,
+        "to": 5250327,
+        "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
+        "issue": "#1471"
+      },
+      {
+        "from": 5250327,
+        "to": 5274116,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
+      }
+    ]
+  },
  {
   "component": "doc",
   "bytes": 874858
