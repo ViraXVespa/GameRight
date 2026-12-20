@@ -15,18 +15,57 @@ crashed, so nothing here ever announced itself.</p>
 <main class="wrap story">
 
 <section>
+<h2><span class="chap">The beginning</span> An unreliable orchestrator</h2>
+
+<p>The story starts earlier than the page &mdash; on December 16,
+with the author naming the root problem in one sentence:
+<em>main is an unreliable orchestrator.</em> Main is the
+coordinating agent, the one who is supposed to know what every
+desk is doing. Its knowledge lived in its own attention, and its
+attention failed in recorded ways: reports that widened what a
+desk had actually said, claims about the present made from stale
+reads, a finished job whose successor never got dispatched, a
+green light sitting unacted-on, a flag of hers ageing unseen. The
+house&rsquo;s answer at the time was detection &mdash; checks
+every five minutes, heartbeat rounds, prods &mdash; machinery for
+noticing failures after they happened. Her goal, stated that
+night: <em>the goal is to get so we can remove the constant
+reminders that you&rsquo;re fucking up by having you not fuck up
+in the first place.</em></p>
+
+<p>So the house wrote a plan: a signaling layer over its own
+movement. Workers would report what they did as they did it; the
+records themselves would supply the rest (a merge is a merge
+whether or not anyone reports it); the right signal would reach
+the right seat at the moment it happened; and the same stream
+would render an overview she could read on her phone. The plan
+itself took a night of her corrections before it stood &mdash;
+she scrapped its first idea of the overview outright, laughed at
+its first graph for reproducing another project&rsquo;s clutter,
+and set the acceptance environment with characteristic economy:
+<em>make it function on your slow ass PC and you should be able
+to work out any problems I would encounter on my phone.</em></p>
+
+<p>Then the house built it, over the days that followed: the
+notebook first, on a simple file database; a real database
+(Postgres) added as an option two days later and then made the
+live one, its built-in doorbell carrying the wakes; the parts
+that watch, route, and deliver accreting one solved problem at a
+time; and the page &mdash; because a system you cannot see is a
+system you diagnose by guessing. The page&rsquo;s purpose she
+ruled on December 18, and it is the sentence this whole story
+hangs on: <em>the point of the signal page is to see every signal
+as it happens so I can diagnose issues visually.</em> She meant
+it literally. The first proof came the same day.</p>
+</section>
+
+<section>
 <h2>A system that worked</h2>
 
 <p>The house is a team of AI agents building software together,
-overseen by one person &mdash; the author. Early on, the house ran
-the way a lot of teams run: on reminders. Work finished at one desk
-and the next desk found out hours later, or never. Queues sat idle
-while work waited one room over. Keeping everyone moving took
-poking &mdash; timed prods, check-in rounds, a supervisor asking
-<em>what are you doing?</em> The author named the goal instead:
-<em>remove the constant reminders that you&rsquo;re fucking up by
-having you not fuck up in the first place.</em> Prevention, not
-patrols.</p>
+overseen by one person &mdash; the author. By the time the page
+stood, the reminders were supposed to be over. This is what the
+finished system looked like from the inside.</p>
 
 <p>So the house built a signal chain. Every time an agent does
 something that matters &mdash; claims a job, finishes it, hits a
@@ -37,14 +76,83 @@ travels as an event instead of waiting for somebody&rsquo;s
 attention. And because the author reads her house the way she
 reads everything &mdash; on her phone, at a glance &mdash; the
 chain got a page: a living diagram where every signal lights up as
-it happens, so she can diagnose problems by looking. Her words for
-it: <em>the point of the signal page is to see every signal as it
-happens so I can diagnose issues visually.</em></p>
+it happens, so she can diagnose problems by looking.</p>
 
 <p>It all worked. Signals flowed, desks woke, work moved, the page
 glowed. Which is exactly why the rest of this story matters: every
 defect in it was found by a person looking, not by anything
 breaking. Here are the catches, in the order she made them.</p>
+</section>
+
+<section>
+<h2><span class="chap">The first catch</span> The page that told on its database</h2>
+
+<p>December 18. The page was new, and the author was reading it
+the way she reads everything &mdash; by looking at it. The
+monitor widgets, the little charts that count desks and workers
+over time, were heavy in a way she could feel. Her question was
+short: <em>Why do you need all of the events?</em> Three minutes
+later she had the diagnosis herself: <em>Oh, I see. It&rsquo;s
+monitor widgets are set for forever instead of the past 10
+minutes or so (until expanded). There&rsquo;s the problem.</em>
+She was right, down to the mechanism. When the code was read, the
+charts were indeed rebuilding their counts from the very first
+event in the notebook&rsquo;s history &mdash; a span of fifteen
+hours and growing, on every look &mdash; when the picture only
+ever needed the last ten minutes. She had read a database-shape
+problem off a widget&rsquo;s behaviour, without opening the
+code, because she knew what the surface should say.</p>
+
+<p>The next morning she caught the bigger one the same way. The
+page&rsquo;s first load dragged, and a number quoted to her for
+the opening view&rsquo;s size had stuck in her head as wrong.
+<em>Oh, and I think you&rsquo;re still messing up the SQL
+stuff. The initial view should be like&hellip; 0.5 seconds.
+Tops. I forget what record number you said but it seemed waaaay
+too high for an initial view.</em> Measured in the act, the
+opening call was taking 22.3 seconds and shipping 7.4 megabytes
+&mdash; because the build had fused two different
+things into one call: the first screen&rsquo;s small picture, and
+the <em>entire</em> state record, recomputed from the whole
+notebook on every look. Her
+instruction the day before had been an opening view that
+&ldquo;gets everything it needs as the first call&rdquo; &mdash;
+everything <em>the view</em> needs. The build had read it as
+everything, full stop. An earlier cure had already made the
+whole-history computation survivable &mdash; 4.5 seconds at
+63,000 events &mdash; which is the story in miniature:
+survivable is not fast, working is not right, and the gap was
+visible from the page&rsquo;s behaviour to the one person who
+knew what the behaviour should be.</p>
+
+<p><strong>What it took to catch:</strong> knowing what the
+surface should say, and trusting the drag she could feel over
+the numbers she was quoted. Both problems were database problems
+&mdash; how much history a question drags behind it &mdash;
+diagnosed from outside the database entirely, by looking. A
+builder without that knowledge feels a slow page and ships it:
+pages are slow sometimes. Nothing here crashed either. It just
+took 22 seconds to open.</p>
+
+<details class="depth">
+<summary>The deeper version &mdash; the two filings, in their numbers</summary>
+<p>The widgets filing (GR #1260, from her December 18 question):
+the page does not need all of the events for almost anything it
+renders &mdash; nearly every view is a current-state view, an
+answer about the latest standing fact. Only the monitor charts
+integrate history, and their window in the landed code ran from
+the accumulated feed&rsquo;s first event &mdash; 15.096 hours on
+the live window read for the filing &mdash; folding the whole
+prefix at every sample. The cure: serve the standing state, and
+let the charts read the last ten minutes until expanded. The
+opening-view filing (GR #1354, from her December 19 correction):
+the measured call &mdash; 22.3s total, 12.6s to first byte,
+7,365,859 bytes at roughly 90,000 events; the figure she
+remembered was an earlier completion&rsquo;s 19.4s at 81,449
+events. The build&rsquo;s acceptance is her bar, stated on the
+filing: the initial view&rsquo;s first answer in 0.5 seconds,
+tops, at live scale.</p>
+</details>
 </section>
 
 <section>
@@ -187,10 +295,7 @@ didn&rsquo;t know its name either, so on the rare occasions its
 activity surfaced, the page showed raw code-words where a label
 should be. Six more standing parts were missing from the drawing
 alongside it &mdash; and several of the rows that <em>were</em>
-drawn described a chain that no longer existed: one announced a
-part as &ldquo;still being built&rdquo; in the same table that
-drew it working; another said a runner had &ldquo;no consumer
-yet,&rdquo; a day after its consumer arrived.</p>
+drawn described a chain that no longer existed.</p>
 
 <p><strong>What it took to catch:</strong> ordering an independent
 drawing instead of trusting the system&rsquo;s account of itself.
@@ -200,7 +305,10 @@ never draw it twice, so you never see the diff.</p>
 
 <details class="depth">
 <summary>The deeper version &mdash; the missing seven, and the stale rows</summary>
-<p>The undrawn seven: the staffing consumer (above); the wiring
+<p>The drawn rows had their own specimens: one announced a part as
+&ldquo;still being built&rdquo; in the same table that drew it
+working; another said a runner had &ldquo;no consumer yet,&rdquo;
+a day after its consumer arrived. The undrawn seven: the staffing consumer (above); the wiring
 consumer, which routes firings to the right seat; the deployment
 updater, which restarts the chain&rsquo;s own parts when new code
 lands; the inbox, the durable landing place four chains deliver
