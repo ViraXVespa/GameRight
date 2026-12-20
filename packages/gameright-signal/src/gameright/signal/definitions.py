@@ -154,6 +154,18 @@ def register(registry: Registry) -> None:
         ),
     ))
     registry.register(_cmd(
+        "gpu-account",
+        "The GPU lane's productive account over a stated window (issue #1330): the fold over the journal's gpu.* events — who held the card and for how long, what completed, the productive/background split, and waiting with its causes. The queue's records (a --queue-state document, the live read's shape) are the lane's second source.",
+        "gpu_account_cmd",
+        args=(
+            Arg("deployment", help="Deployment directory."),
+            Arg("journal", help="Journal path (without --deployment)."),
+            Arg("from", help="Window start: epoch seconds or an ISO stamp (naive read as UTC). Default: 24 hours before --to."),
+            Arg("to", help="Window end: epoch seconds or an ISO stamp (naive read as UTC). Default: now."),
+            Arg("queue-state", help="Queue-state document (the live read's snapshot shape): the lane's second source — without it the account names the lane gap."),
+        ),
+    ))
+    registry.register(_cmd(
         "staffing",
         "The pool-staffing signal (issue #1056): one evaluation — fire when a pool's open worker set stands below its standing order with buildable work unstaffed.",
         "staffing_cmd",

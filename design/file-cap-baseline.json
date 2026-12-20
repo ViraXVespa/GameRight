@@ -1399,7 +1399,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 43094,
+    "bytes": 43128,
     "raises": [
       {
         "from": 31698,
@@ -1801,6 +1801,18 @@
         "from": 43015,
         "to": 43094,
         "reason": "GR #1471: the new signal privacy command takes its classification entries \u2014 write in the MCP front door's ACCESS table, stand-down in the read-only posture's CLASS table, the completeness guards' own requirement for a new command",
+        "issue": "#1471"
+      },
+      {
+        "from": 43015,
+        "to": 43049,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
+      },
+      {
+        "from": 43094,
+        "to": 43128,
+        "reason": "GR #1471 landing with GR #1330's GPU productive account on main: the two builds' growth composes in the shared files (the signal command surfaces and docs) \u2014 the merged sizes stand as the landing's own raise, both sides' recorded claims carried in the chain",
         "issue": "#1471"
       }
     ]
@@ -7241,7 +7253,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 28542,
+    "bytes": 30671,
     "raises": [
       {
         "from": null,
@@ -7326,6 +7338,18 @@
         "to": 28542,
         "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
         "issue": "#1471"
+      },
+      {
+        "from": 25859,
+        "to": 27988,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
+      },
+      {
+        "from": 28542,
+        "to": 30671,
+        "reason": "GR #1471 landing with GR #1330's GPU productive account on main: the two builds' growth composes in the shared files (the signal command surfaces and docs) \u2014 the merged sizes stand as the landing's own raise, both sides' recorded claims carried in the chain",
+        "issue": "#1471"
       }
     ]
   },
@@ -7343,7 +7367,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 14837,
+    "bytes": 15826,
     "raises": [
       {
         "from": null,
@@ -7383,20 +7407,32 @@
       },
       {
         "from": 13922,
-        "to": 14632,
-        "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
-        "issue": "#1471"
-      },
-      {
-        "from": 13922,
         "to": 14127,
         "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
         "issue": "#1453"
       },
       {
+        "from": 13922,
+        "to": 14632,
+        "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
+        "issue": "#1471"
+      },
+      {
         "from": 14632,
         "to": 14837,
         "reason": "GR #1471 landing with GR #1453's read-only staffing on main: the two builds' growth composes in the shared files (the core classification tables, the signal docs) \u2014 the merged sizes stand as the landing's own raise, both sides' recorded claims carried in the chain",
+        "issue": "#1471"
+      },
+      {
+        "from": 14127,
+        "to": 15116,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
+      },
+      {
+        "from": 15116,
+        "to": 15826,
+        "reason": "GR #1471 landing with GR #1330's GPU productive account on main: the two builds' growth composes in the shared files (the signal command surfaces and docs) \u2014 the merged sizes stand as the landing's own raise, both sides' recorded claims carried in the chain",
         "issue": "#1471"
       }
     ]
@@ -7446,6 +7482,18 @@
         "to": 27042,
         "reason": "The naming cure lands on main (GR #957, the sweep on GR #951): the principal identity becomes adapter configuration (principal_login / principal_persons, no person default) and the emitted type is principal.commented \u2014 the cure's own plumbing in the adapter of record.",
         "issue": "#957"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/gpuaccount.py",
+    "bytes": 22466,
+    "raises": [
+      {
+        "from": null,
+        "to": 22466,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
       }
     ]
   },
@@ -8146,6 +8194,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/tests/test_gpuaccount.py",
+    "bytes": 14685,
+    "raises": [
+      {
+        "from": null,
+        "to": 14685,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/tests/test_health.py",
     "bytes": 14519,
     "raises": [
@@ -8453,7 +8513,7 @@
   },
   {
     "component": "core",
-    "bytes": 5095888,
+    "bytes": 5095922,
     "raises": [
       {
         "from": null,
@@ -8892,6 +8952,18 @@
         "to": 5095888,
         "reason": "GR #1471: the new signal privacy command takes its classification entries \u2014 write in the MCP front door's ACCESS table, stand-down in the read-only posture's CLASS table, the completeness guards' own requirement for a new command",
         "issue": "#1471"
+      },
+      {
+        "from": 5095712,
+        "to": 5095746,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
+      },
+      {
+        "from": 5095888,
+        "to": 5095922,
+        "reason": "GR #1471 landing with GR #1330's GPU productive account on main: the two builds' growth composes in the shared files (the signal command surfaces and docs) \u2014 the merged sizes stand as the landing's own raise, both sides' recorded claims carried in the chain",
+        "issue": "#1471"
       }
     ]
   },
@@ -9227,7 +9299,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1344623,
+    "bytes": 1384892,
     "raises": [
       {
         "from": null,
@@ -9561,6 +9633,12 @@
       },
       {
         "from": 1294167,
+        "to": 1305060,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
+      },
+      {
+        "from": 1294167,
         "to": 1332031,
         "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
         "issue": "#1471"
@@ -9572,15 +9650,21 @@
         "issue": "#1471"
       },
       {
-        "from": 1294167,
-        "to": 1305060,
-        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
-        "issue": "#1453"
-      },
-      {
         "from": 1333730,
         "to": 1344623,
         "reason": "GR #1471 landing with GR #1453's read-only staffing on main: the two builds' growth composes in the shared files (the core classification tables, the signal docs) \u2014 the merged sizes stand as the landing's own raise, both sides' recorded claims carried in the chain",
+        "issue": "#1471"
+      },
+      {
+        "from": 1305060,
+        "to": 1345329,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
+      },
+      {
+        "from": 1345329,
+        "to": 1384892,
+        "reason": "GR #1471 landing with GR #1330's GPU productive account on main: the two builds' growth composes in the shared files (the signal command surfaces and docs) \u2014 the merged sizes stand as the landing's own raise, both sides' recorded claims carried in the chain",
         "issue": "#1471"
       }
     ]

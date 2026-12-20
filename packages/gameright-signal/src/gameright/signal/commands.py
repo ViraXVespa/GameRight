@@ -24,6 +24,7 @@ from .finish import generate_handover
 from .githubadapter import AdapterConfig
 from .journal import open_journal
 from .tokens import TokenStore
+from .gpuaccount import compute_account, render_account
 from .metrics import compute_measures, render_measures
 from .privacy import MARKS_FILENAME, derive_marks, write_marks
 from .publish import publish_event, serve
@@ -496,6 +497,52 @@ def metrics_cmd(ctx) -> tuple[str, dict]:
     journal.close()
     return _emit(ctx, Found(lines=render_measures(measures), status="PASS",
                             fields={"landings": measures["coordination_cost_per_landing"]["totals"]["landings"]}))
+
+
+def _when(value, default: float) -> float:
+    """A window bound: epoch seconds, or an ISO stamp (a naive
+    stamp read as UTC)."""
+    if value is None or value == "":
+        return default
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        from datetime import datetime, timezone
+        stamp = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        if stamp.tzinfo is None:
+            stamp = stamp.replace(tzinfo=timezone.utc)
+        return stamp.timestamp()
+
+
+def gpu_account_cmd(ctx) -> tuple[str, dict]:
+    """The GPU lane's account over a stated window (issue #1330):
+    the fold over the journal's gpu.* events, with the queue's
+    records as the lane's second source when a queue-state
+    document (the live read's shape) is named."""
+    from .queue_source import snapshot_from_state
+    journal, _config = _journal_for(ctx)
+    events = [event for _seq, event in journal.read().events]
+    journal.close()
+    now = time.time()
+    window_to = _when(getattr(ctx.args, "to", None), now)
+    window_from = _when(getattr(ctx.args, "from", None),
+                        window_to - 24 * 3600.0)
+    queue_jobs = queue_results = standing_queued = None
+    state_path = getattr(ctx.args, "queue_state", None)
+    if state_path:
+        snap = snapshot_from_state(
+            json.loads(Path(state_path).read_text(encoding="utf-8")), now)
+        queue_jobs, queue_results = snap.jobs, snap.done
+        standing_queued = {entry.id for entry in snap.staged.values()} \
+            | {job.id for job in snap.pending.values()}
+    account = compute_account(events, window_from, window_to, now,
+                              queue_jobs, queue_results, standing_queued)
+    return _emit(ctx, Found(
+        lines=render_account(account), status="PASS",
+        fields={"window_seconds": account["card"]["seconds"],
+                "productive_seconds": account["card"]["productive"],
+                "background_seconds": account["card"]["background"],
+                "waiting_seconds": account["waiting_seconds"]}))
 
 
 def handover_cmd(ctx) -> tuple[str, dict]:
