@@ -1079,7 +1079,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 70166,
+    "bytes": 70922,
     "raises": [
       {
         "from": null,
@@ -1319,6 +1319,18 @@
         "from": 69349,
         "to": 70166,
         "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
+      },
+      {
+        "from": 69349,
+        "to": 70105,
+        "reason": "GR #1309: the component-guides total takes up the same signal.md growth (+756, the staffing consumer census entry) against the main that moved under the resume (PR #1524's landing banked its own docs growth first); the file-level raise stands recorded above it",
+        "issue": "#1309"
+      },
+      {
+        "from": 70166,
+        "to": 70922,
+        "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
         "issue": "#1464"
       }
     ]
@@ -1913,7 +1925,7 @@
   },
  {
     "component": "guides",
-    "bytes": 803199,
+    "bytes": 803955,
     "raises": [
       {
         "from": null,
@@ -2501,6 +2513,18 @@
         "from": 802382,
         "to": 803199,
         "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
+      },
+      {
+        "from": 802382,
+        "to": 803138,
+        "reason": "GR #1309: the component-guides total takes up the same signal.md growth (+756, the staffing consumer census entry) against the main that moved under the resume (PR #1524's landing banked its own docs growth first); the file-level raise stands recorded above it",
+        "issue": "#1309"
+      },
+      {
+        "from": 803199,
+        "to": 803955,
+        "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
         "issue": "#1464"
       }
     ]

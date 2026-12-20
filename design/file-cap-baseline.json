@@ -11645,7 +11645,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2229999,
+    "bytes": 2242990,
     "raises": [
       {
         "from": null,
@@ -12005,6 +12005,18 @@
         "from": 1382524,
         "to": 2229999,
         "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
+      },
+      {
+        "from": 1382524,
+        "to": 1395515,
+        "reason": "GR #1309 resumed: the staffing consumer's feed read (gameright.signal.staffingwake and its tests) and docs/signal.md's census entry naming the consumer \u2014 the growth this landing carries, re-derived against current main after the merge",
+        "issue": "#1309"
+      },
+      {
+        "from": 2229999,
+        "to": 2242990,
+        "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
         "issue": "#1464"
       }
     ]
