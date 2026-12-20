@@ -341,6 +341,9 @@ CLASS: dict[str, Entry] = {
     "signal emit": _down(
         "The signal emit surface", "its append to the emissions file"
     ),
+    "signal privacy": _down(
+        "The signal privacy surface", "its marks-file write"
+    ),
     "signal publish": _down(
         "The signal publish surface", "its append to the journal"
     ),

@@ -1260,6 +1260,12 @@
         "to": 64939,
         "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
         "issue": "#1471"
+      },
+      {
+        "from": 63919,
+        "to": 64223,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
       }
     ]
   },
@@ -2364,6 +2370,12 @@
         "to": 787957,
         "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
         "issue": "#1471"
+      },
+      {
+        "from": 786937,
+        "to": 787241,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
       }
     ]
   },

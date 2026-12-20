@@ -1399,7 +1399,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 43015,
+    "bytes": 43094,
     "raises": [
       {
         "from": 31698,
@@ -1796,6 +1796,12 @@
         "to": 43015,
         "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
         "issue": "#1334"
+      },
+      {
+        "from": 43015,
+        "to": 43094,
+        "reason": "GR #1471: the new signal privacy command takes its classification entries \u2014 write in the MCP front door's ACCESS table, stand-down in the read-only posture's CLASS table, the completeness guards' own requirement for a new command",
+        "issue": "#1471"
       }
     ]
   },
@@ -1873,7 +1879,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/readonly.py",
-    "bytes": 21781,
+    "bytes": 21878,
     "raises": [
       {
         "from": null,
@@ -1898,6 +1904,12 @@
         "to": 21781,
         "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
         "issue": "#1334"
+      },
+      {
+        "from": 21781,
+        "to": 21878,
+        "reason": "GR #1471: the new signal privacy command takes its classification entries \u2014 write in the MCP front door's ACCESS table, stand-down in the read-only posture's CLASS table, the completeness guards' own requirement for a new command",
+        "issue": "#1471"
       }
     ]
   },
@@ -7374,6 +7386,12 @@
         "to": 14632,
         "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
         "issue": "#1471"
+      },
+      {
+        "from": 13922,
+        "to": 14127,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
       }
     ]
   },
@@ -7776,6 +7794,12 @@
         "to": 16978,
         "reason": "The door supply (issue #1157): the door field across the signal envelope, worker record, emit wrapper, runtime adapter, publish serve form and definitions, with its specimens.",
         "issue": "#1157"
+      },
+      {
+        "from": 16978,
+        "to": 17586,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
       }
     ]
   },
@@ -7824,6 +7848,12 @@
         "to": 10865,
         "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
         "issue": "#1229"
+      },
+      {
+        "from": 10865,
+        "to": 11467,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
       }
     ]
   },
@@ -7854,6 +7884,12 @@
         "to": 14995,
         "reason": "Issue #1045: the sustained-condition primitive \u2014 the new sustained.py module and its specimens, the staffing evaluation's delegation to it, and the signal component's growth by exactly this change",
         "issue": "#1045"
+      },
+      {
+        "from": 14995,
+        "to": 17206,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
       }
     ]
   },
@@ -8052,6 +8088,12 @@
         "to": 12891,
         "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
         "issue": "#1229"
+      },
+      {
+        "from": 12891,
+        "to": 14541,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
       }
     ]
   },
@@ -8238,6 +8280,12 @@
         "to": 11908,
         "reason": "Issue #1018: the runtime adapter of record, the live session-file source, and the adapter's proof file land as their own modules \u2014 the growth is the build itself, as the queue and GitHub adapters of record stand in this baseline",
         "issue": "#1018"
+      },
+      {
+        "from": 11908,
+        "to": 12806,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
       }
     ]
   },
@@ -8280,6 +8328,12 @@
         "to": 12212,
         "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
         "issue": "#1056"
+      },
+      {
+        "from": 12212,
+        "to": 16365,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
       }
     ]
   },
@@ -8393,7 +8447,7 @@
   },
   {
     "component": "core",
-    "bytes": 5095712,
+    "bytes": 5095888,
     "raises": [
       {
         "from": null,
@@ -8826,6 +8880,12 @@
         "to": 5095712,
         "reason": "issue #1405: test_skillpacks.py grows by the comment recording why the #663-fixed prove-pack membership changed at this landing (run-a-size-sweep joins the pack) and the member line itself",
         "issue": "#1405"
+      },
+      {
+        "from": 5095712,
+        "to": 5095888,
+        "reason": "GR #1471: the new signal privacy command takes its classification entries \u2014 write in the MCP front door's ACCESS table, stand-down in the read-only posture's CLASS table, the completeness guards' own requirement for a new command",
+        "issue": "#1471"
       }
     ]
   },
@@ -9504,6 +9564,12 @@
         "to": 1333730,
         "reason": "GR #1471: the privacy suite grows by the command's CLI dispatch specimens (the coverage map's suite reference for signal privacy), and the signal package guard's pinned toolset list grows by the command's own id",
         "issue": "#1471"
+      },
+      {
+        "from": 1294167,
+        "to": 1305060,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
       }
     ]
   }
