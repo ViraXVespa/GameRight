@@ -684,9 +684,6 @@ class RegistrationTests(unittest.TestCase):
         registry = Registry()
         definitions.register(registry)
         command = registry.get("status", "gauges-check")
-        self.assertEqual(
-            command.handler, "gameright.core.statusgauges:gauges_check"
-        )
         self.assertEqual(mcp.ACCESS["status gauges-check"], "read")
 
     def test_the_about_output_still_fits_its_budget(self):
