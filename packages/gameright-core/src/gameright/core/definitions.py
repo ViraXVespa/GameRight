@@ -937,7 +937,7 @@ def register(registry: Registry) -> None:
             name="seat-table",
             group="status",
             help="Render the seat-span store as the phase table (issue #1480): one row per recorded seat with its spans, and the medians under it — the whole store's, and the small builds' own against the acceptance's 30 minutes. A record the table cannot parse fails the read and names its file. Reads only.",
-            handler="gameright.core.statusseat:seat_table",
+            handler="gameright.core.statusseattable:seat_table",
             args=(
                 Arg(
                     "root",
