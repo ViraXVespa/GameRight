@@ -1447,7 +1447,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 43317,
+    "bytes": 43533,
     "raises": [
       {
         "from": 31698,
@@ -1856,6 +1856,12 @@
         "to": 43317,
         "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
         "issue": "#1480"
+      },
+      {
+        "from": 43317,
+        "to": 43533,
+        "reason": "GR #1505: the classification entries for setup generate in the MCP access table and the read-only posture table grew past this change's last banking",
+        "issue": "#1505"
       }
     ]
   },
@@ -1933,7 +1939,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/readonly.py",
-    "bytes": 21985,
+    "bytes": 22093,
     "raises": [
       {
         "from": null,
@@ -1964,6 +1970,12 @@
         "to": 21985,
         "reason": "The read-only posture's classification takes the two new writers (issue #1480): readonly.py grows by their stand-down entries, and the core component total carries them.",
         "issue": "#1480"
+      },
+      {
+        "from": 21985,
+        "to": 22093,
+        "reason": "GR #1505: the classification entries for setup generate in the MCP access table and the read-only posture table grew past this change's last banking",
+        "issue": "#1505"
       }
     ]
   },
@@ -8645,7 +8657,7 @@
   },
   {
     "component": "core",
-    "bytes": 5228682,
+    "bytes": 5229006,
     "raises": [
       {
         "from": null,
@@ -9143,6 +9155,12 @@
         "from": 5228043,
         "to": 5228682,
         "reason": "GR #1505: the registry-list cures in the standalone package suites and the core menu lists grew past this change's first banking",
+        "issue": "#1505"
+      },
+      {
+        "from": 5228682,
+        "to": 5229006,
+        "reason": "GR #1505: the classification entries for setup generate in the MCP access table and the read-only posture table grew past this change's last banking",
         "issue": "#1505"
       }
     ]
