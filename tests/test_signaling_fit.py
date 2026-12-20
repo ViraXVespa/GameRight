@@ -3784,9 +3784,8 @@ class SignalingFitTests(unittest.TestCase):
         # in its own desk's place, the assigner in the
         # GameRight desk's, the queue poller's point in the
         # lane's column, the boards' round trip and the
-        # staffing chains chained off the root, the Author's
-        # own point off the root alone — each point reading
-        # its state
+        # staffing chains chained off the root — each point
+        # reading its state
         # on itself: a fresh delivered firing filled in the
         # scene's working green and named firing, a refusal
         # in the defect red under the blocked class, a quiet
@@ -3845,12 +3844,13 @@ class SignalingFitTests(unittest.TestCase):
               return out;
             }""")
             # The count is the census's own (GR #1531):
-            # TRIGGERS in tools/showcase.py stands at 19
-            # rows, re-counted at GR #1461's landing —
+            # TRIGGERS in tools/showcase.py stands at 18
+            # rows, re-counted at GR #1566's landing (the
+            # author-facepalm row retired with its kind) —
             # the numeral is re-derived from the census
-            # when the census grows, never re-litigated
+            # when the census changes, never re-litigated
             # as behaviour.
-            self.assertEqual(len(points), 19,
+            self.assertEqual(len(points), 18,
                              "every census trigger stands as a "
                              "point in the graph")
             heads = page.evaluate("""() => {
@@ -3875,9 +3875,7 @@ class SignalingFitTests(unittest.TestCase):
             # order, and link one to the next — the chain's
             # head itself hanging off nothing drawn, the
             # chain being its own (GR #1461); the queue
-            # poller stands in the lane's column; the
-            # Author's point hangs off nothing drawn
-            # either.
+            # poller stands in the lane's column.
             geo = page.evaluate("""() => {
               const centre = g => {
                 const s = g.querySelector('.shape');
