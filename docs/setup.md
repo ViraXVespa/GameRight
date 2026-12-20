@@ -776,3 +776,37 @@ installs the gameright-img package from `packages/gameright-img`
 (its deps stay declared in that package's own pyproject, per
 the deps.toml boundary) and runs its suite, so the
 OpenCV-backed tests run in CI too.
+
+## The warm tree-venv: `setup warm-venv`
+
+Every seat used to build its environment from
+scratch — a venv created, ten packages
+editable-installed, the image wheels downloaded —
+before writing a line, and the next seat repeated
+it identically. Issue #1480 names that leg pure
+repetition and splits it in two. `gameright setup
+warm-venv --out ~/.venvs/gr-<seat>` materializes a
+seat's venv from a **template**: one venv per
+(repo, interpreter, extras) fingerprint under
+`~/.venvs/.warm/`, holding the interpreter and the
+extras payload (Pillow by default; `--extra` names
+another set), built once and reused by every seat
+whose fingerprint matches. The materialization
+copies the template, rewrites the template's path
+in the copy's scripts and `pyvenv.cfg`, then runs
+only the seat-specific step — the tree's own
+packages editable-installed against the seat's
+tree — and an import proof. A moved fingerprint
+builds a new template beside the old and retires
+the old only after the new one proves; a standing
+`--out` is refused, never overwritten.
+
+The command reports its own spans — template,
+copy, editable, proof, total — on its face. First
+live readings (2026-12-20, this build's own seat):
+51.5s with the template built inside the run, 49.0s
+on reuse, against 145s for the from-scratch form
+the same seat paid hours earlier. What remains is
+the editable loop itself (~46s, the per-target
+builds), standing measured for the next cut. Over
+MCP it classifies as a **write**.

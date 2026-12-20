@@ -1211,3 +1211,31 @@ the prove umbrella (selected by a .py change, a declaration
 change, or a workflow change) and, for a tree declaring a
 floor, as a generated job from `setup ci`. It reads only;
 over MCP it classifies as a **read**.
+
+## The delta-scoped re-gate: `gameright prove re-gate`
+
+A seat proves its branch, main moves, and the seat
+re-proves — historically the whole branch, every
+time, though most of the range never changed.
+`gameright prove re-gate` (issue #1480) scopes the
+re-gate to what actually moved: the union range
+from the last green proof to HEAD — the seat's own
+commits since, plus whatever main merged meanwhile
+(the count of each stands on the verdict's face;
+`--main` names the main-side ref, default
+`origin/main`). The point is named by `--since`,
+or read from the marker the previous green re-gate
+left at `gameright-regates.json` beside the tree's
+git dir; neither standing is a refusal naming the
+remedy, never a silent full re-prove.
+
+The verdict itself is not scoped, weakened, or
+re-implemented: it is `prove prove` over exactly
+that range, the umbrella's own diff-driven
+selection, always-run set and safe defaults
+untouched. The marker advances to HEAD only on a
+green verdict — a red one leaves it standing, so
+the next re-gate re-covers the unproven span — and
+a marker that cannot be written after a green run
+keeps the PASS and says so. Over MCP it classifies
+as a **read**.

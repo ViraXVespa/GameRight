@@ -243,6 +243,9 @@ CLASS: dict[str, Entry] = {
         (("record", False), ("run", False)), "the proof read, unrecorded"
     ),
     "setup starter": _handler(STAND_DOWN),
+    "setup warm-venv": _down(
+        "The warm-venv surface", "its venv materialization"
+    ),
     # status — the packet takes its read form in its handler
     # (issue #944); the claim family stands down in theirs.
     # populate and bot-status honour --dry-run; friction-scrape
@@ -272,6 +275,9 @@ CLASS: dict[str, Entry] = {
     "status pr-sweep": _handler(STAND_DOWN),
     "status record-append": _down(
         "The record-append surface", "its append to the record file"
+    ),
+    "status seat-span": _down(
+        "The seat-span surface", "its append to the seat-span store"
     ),
     "status report": _down(
         "The status report surface", "its report generation"

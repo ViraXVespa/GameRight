@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 198 commands · sha256: c009e62f1b8b1ba2353021549b1432861b74178c9d0f5787fd4f5e9bb9bd271f
+Producer: gameright 0.3.9 · registry: 202 commands · sha256: f2afef149cfb54bdf2fdcd04181e8a8fb31b522ed0e8e3012406856183da98e7
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -382,6 +382,18 @@ Arguments:
 - `--change-base` (option, str) — Judge each selected baseline check (docs-size / file-cap / script-cap) as a change against the baseline at this git ref (issue #873), overriding any per-check change-base the tree's prove ruleset declares: the working baseline files are read only as claims, new and grown debt against the ref's baselines fails, and stale is reported, never taxed, because it banks at landing.
 - `--case` (option, str) — Run only this one prove case by name — declared in design/prove_cases.yaml, or derived from the shot flows on disk (shot-<flow>) — whatever the change set selects: one case, one verdict, recorded in the ledger.
 - `--job` (option, str) — Run the prove work standing at this address (issue #1227): a door.job from the tree's design/routes.yaml — the checks and cases whose verdicts carry the address — or a bare door for every address under it. No change set is read; an address the routes do not carry is refused, and gd-load still needs --gates. Names a different run than --case; the two together are refused.
+
+### `gameright prove re-gate`
+
+The delta-scoped re-gate (issue #1480): prove the union delta since the ref the seat last gated at — --since, or the tree's re-gate marker (a git-directory state file a green re-gate writes) — as one umbrella run over <since>...HEAD, which after a merge of current main is exactly the seat's own advance plus main's whole advance over the span. The verdict is the umbrella's own selection over that range, unweakened; the run reports the delta's size and main's side of it, and the marker advances to HEAD only on green. No --since and no marker refuses in plain words.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+- `--since` (option, str) — The ref the seat last gated at (a commit, a branch, a tag). Without it, the tree's re-gate marker supplies the point.
+- `--main` (option, str) — The main-side ref the span's other count is read against (default: origin/main). The verdict does not rest on it.
+- `--timeout` (option, int, default 120) — Seconds allowed per selftest when selftests are selected (default 120).
+- `--gates` (flag) — Also run the Godot-runtime gate gd-load over the changed scripts.
 
 ### `gameright prove script-cap`
 
@@ -1434,6 +1446,17 @@ Arguments:
 - `--root` (option, str) — Repo tree to verify (default: the project tree the working directory is in).
 - `--diff` (option, str) — Scope the read to a change set (issue #1399): a file holding `git diff --name-status` output — the dialect the changelog check consumes. Only the surfaces the change triggers are rendered, by the commit-time hook's own triggering discipline over the same declarations (a surface stands triggered when a changed path stands in its declared inputs or outputs; the baselines surface by its own rule); every surface not rendered is named not triggered, with the rule stated, so a scoped pass never reads as a full one. A diff file that cannot be read, or one naming no changed path, refuses the read in plain words rather than verifying nothing and passing. Without --diff the read stands over every declared surface, as it always has — the form a push, a manual run, and any caller without a diff receives.
 
+### `gameright setup warm-venv`
+
+Materialize a seat's tree venv from the shared warm template (issue #1480): the template — one venv per (repo, interpreter, extras) fingerprint under ~/.venvs/.warm/, holding the interpreter and the extras payload (Pillow by default) — is built once and reused by every seat whose fingerprint matches; the seat's own venv at --out is a copy of it with the template's path rewritten to its own, then only the seat-specific step runs, the tree's packages editable-installed against --root's tree, and an import proof. The run reports its own spans (template, copy, editable, proof, total). An --out that already stands refuses: a seat's environment is never overwritten.
+
+Arguments:
+
+- `--root` (option, str) — The seat's tree: the repo the venv serves and the tree its editable installs point at (default: the project tree the working directory is in).
+- `--out` (option, str, required) — The seat venv to materialize; it must not stand yet.
+- `--extra` (option, str, repeatable) — A third-party payload distribution the template carries (repeatable; default: Pillow, the GameRight seat form's payload). The tree's own packages are never extras — they are the editable loop.
+- `--rebuild` (flag) — Rebuild the template even when its fingerprint stands, and retire the repo's superseded templates after the new one proves.
+
 ## status — Report progress from watched-repo packets, and the Refactorer's worklist.
 
 ### `gameright status about`
@@ -1828,6 +1851,40 @@ Arguments:
 - `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its gates: and decisions: paths win over the top-level ones. Unused when --surface names the surfaces directly.
 - `--surface` (option, str, repeatable) — A ruling-record surface to verify, named directly: repeatable, and the config is not loaded at all. Without it, the surfaces are the gates registry, the decisions register, and MEMORY.md at the home directory.
 - `--sources` (option, str, repeatable) — A directory cited sources resolve against, after the citing surface's own directory and before the home directory; repeatable.
+
+### `gameright status seat-span`
+
+Record one seat's cycle as phase spans (issue #1480): setup, survey, build, the Prove leg's two halves as separate figures (--prove-cheap the local gates, --prove-heavy-local a heavy suite run locally), CI wait, re-gates and landing, appended to the seat-span store (--store, the seat_spans: path, or seat-spans.d at the root). One record per seat: a seat that already stands refuses, first writing stands.
+
+Arguments:
+
+- `--root` (option, str) — The watching tree: holds design/status.yaml (default: the project tree the working directory is in). Unused for the store when --store names it directly, and the config is not loaded at all then.
+- `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its seat_spans: path wins over the top-level one.
+- `--store` (option, str) — The seat-span store directory, named directly: overrides the configured seat_spans: path and the seat-spans.d default.
+- `--seat` (option, str, required) — The seat's own id, as it claimed and emitted under; it names the record's file, so a plain id (letters, digits, '.', '_' or '-').
+- `--repo` (option, str, required) — The repo the cycle carried (owner/name).
+- `--issue` (option, str, required) — The issue number the cycle carried.
+- `--size` (option, str, required) — The build's size class: small (a form change, a toggle, a label cure — the class the acceptance's median is stated over) or large (an honestly big build).
+- `--date` (option, str) — The landing's date, YYYY-MM-DD (default: today, UTC).
+- `--contention` (option, str) — The pool state the cycle ran under, in the seat's own short words (the seats it shared the machine with, or that it ran alone).
+- `--setup` (option, int, required) — Setup span, whole seconds: the tree, the worktree and the environment, ready to build.
+- `--survey` (option, int, required) — Survey span, whole seconds: Gather and Understand — the reads the build stood on.
+- `--build` (option, int, required) — Build span, whole seconds: Implement — the writing.
+- `--prove-cheap` (option, int, required) — The Prove leg's cheap half, whole seconds: the local gates in the seat's own tree.
+- `--prove-heavy-local` (option, int, required) — The Prove leg's heavy half run locally, whole seconds: a suite-scale run on this machine instead of the board — stated apart from the cheap half, never folded into it.
+- `--ci-wait` (option, int, required) — CI wait, whole seconds: the heavy half on the board, PR open to settled.
+- `--regates` (option, int, required) — How many times the seat re-gated against a moved main.
+- `--landing` (option, int, required) — Landing span, whole seconds: the landing act itself — merge, release, receipt, pickup.
+
+### `gameright status seat-table`
+
+Render the seat-span store as the phase table (issue #1480): one row per recorded seat with its spans, and the medians under it — the whole store's, and the small builds' own against the acceptance's 30 minutes. A record the table cannot parse fails the read and names its file. Reads only.
+
+Arguments:
+
+- `--root` (option, str) — The watching tree: holds design/status.yaml (default: the project tree the working directory is in). Unused for the store when --store names it directly, and the config is not loaded at all then.
+- `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its seat_spans: path wins over the top-level one.
+- `--store` (option, str) — The seat-span store directory to render, named directly: overrides the configured seat_spans: path and the seat-spans.d default.
 
 ### `gameright status signal`
 

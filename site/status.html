@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.9 · registry: 198 commands · sha256: c009e62f1b8b1ba2353021549b1432861b74178c9d0f5787fd4f5e9bb9bd271f -->
+<!-- producer: gameright 0.3.9 · registry: 202 commands · sha256: f2afef149cfb54bdf2fdcd04181e8a8fb31b522ed0e8e3012406856183da98e7 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -416,6 +416,26 @@ RESULT PASS requester=default repos=3 read=3 failed=0 mode=rolling packet=/tmp/s
 <p>Verify the ruling records&#x27; quoted spans against their cited sources: a span the source does not carry, a span standing in a longer sentence, or a record with no cited span. An unread surface is unverified, never a pass. Reads only.</p>
 <p class="label">What it produces</p>
 <p>The ruling records&#x27; verbatim, verified against the sources it cites: the gates registry, the decisions register and MEMORY.md are parsed in their own grammars, every quoted span is paired with the citation its record carries (a file citation resolves to that file, a date citation to that date&#x27;s daily note), and the span is tested for exact presence — whitespace layout the only normalization, on both sides alike, so every wording character, punctuation mark and transmission mark must match as written. The named candidates: not-found (the span does not stand in its source, or stands far from the line its citation names), truncated (the span stands as only part of the source&#x27;s quoted sentence, with what the source carries beyond it printed), gloss-only (a ruling record carrying no cited quoted span — a record declaring itself gloss-only on its face is named declared, not counted), and unresolved-source (the cited source cannot be read). The candidates are candidates for judgement, never verdicts: whether a gloss&#x27;s word is load-bearing and whether rulings were fused stay agentic, and the check claims nothing about them. An unread surface is unverified, never an empty pass, and the run fails on any state but sound. The check writes nothing.</p>
+<p class="label">Who it is for</p>
+<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-status-seat-span" data-command="status seat-span">
+<h3><code>gameright status seat-span</code></h3>
+<p>Record one seat&#x27;s cycle as phase spans (issue #1480): setup, survey, build, the Prove leg&#x27;s two halves as separate figures (--prove-cheap the local gates, --prove-heavy-local a heavy suite run locally), CI wait, re-gates and landing, appended to the seat-span store (--store, the seat_spans: path, or seat-spans.d at the root). One record per seat: a seat that already stands refuses, first writing stands.</p>
+<p class="label">What it produces</p>
+<p>One seat&#x27;s cycle record appended to the seat-span store (issue #1480): the seat&#x27;s id, repo, issue, date and size class, its contention in its own words, its re-gate count, and the phase spans in whole seconds — setup, survey, build, cheap-gate prove and heavy-suite prove as separate figures, CI wait, landing — the total derived, never stored. The store resolves --store, then the seat_spans: path the deployment declares in its status config (layered like dispatch:), then seat-spans.d at the tree&#x27;s root. A seat id that already stands is refused: first writing stands, a cycle is recorded once, by the seat that ran it, in its landing act.</p>
+<p class="label">Who it is for</p>
+<p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/status.md">the status docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-status-seat-table" data-command="status seat-table">
+<h3><code>gameright status seat-table</code></h3>
+<p>Render the seat-span store as the phase table (issue #1480): one row per recorded seat with its spans, and the medians under it — the whole store&#x27;s, and the small builds&#x27; own against the acceptance&#x27;s 30 minutes. A record the table cannot parse fails the read and names its file. Reads only.</p>
+<p class="label">What it produces</p>
+<p>The seat-span store read back as the filing&#x27;s phase table (issue #1480): one markdown row per seat, then the medians — the whole store&#x27;s, and the small builds&#x27; own against the 1800-second bar the acceptance states — with the record count standing on the table&#x27;s face, so a median is never read as a verdict before its accrual stands. A record the read cannot parse fails the read and names its file; a store that does not stand, or stands empty, refuses in plain words — an empty table is not a reading.</p>
 <p class="label">Who it is for</p>
 <p class="who">For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from — what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching.</p>
 <p class="label">Try it</p>

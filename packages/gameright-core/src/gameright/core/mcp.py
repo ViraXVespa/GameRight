@@ -156,6 +156,7 @@ ACCESS: dict[str, object] = {
     "prove load-graph": "read",
     "prove message-scan": "read",
     "prove prove": "read",
+    "prove re-gate": "read",
     "prove script-cap": lambda a: bool(_value(a, "save_baseline")),
     "prove selftests": "read",
     "prove smoke": "read",
@@ -274,6 +275,7 @@ ACCESS: dict[str, object] = {
     # a --check run, which only reads the hook back.
     "setup hooks": lambda a: not _flag(a, "check"),
     "setup install-check": "read",  # reads the install back; writes nothing
+    "setup warm-venv": "write",  # builds and materializes venvs on disk
     # `merge-driver` resolves and installs — both write — except
     # a --list run, which only prints the declarations.
     "setup merge-driver": lambda a: not _flag(a, "list"),
@@ -386,6 +388,8 @@ ACCESS: dict[str, object] = {
     "status pr-verify": "read",  # judges saved connector reads; writes nothing
     "status landing-receipt": "read",  # assembles receipts from live gh reads; writes nothing
     "status record-append": "write",  # appends the dated block and maintains the record's index
+    "status seat-span": "write",  # appends one seat's phase-span record to the store
+    "status seat-table": "read",  # renders the store's records; writes nothing
     "status pr-sweep": "write",  # acts on the swept repo: comments and labels
     "status packet": lambda a: not _flag(a, "dry_run"),
     "status report": "write",
