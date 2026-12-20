@@ -173,7 +173,8 @@ _BLOCKED = {"ci red", "pr ci red", "pr conflicted",
             "worker died", "flag raised", "duplicate detected",
             "proofless closure", "system unhealthy"}
 _TERMINAL = {"pr merged", "pr closed", "worker finished",
-             "job finished", "job failed", "issue closed"}
+             "job finished", "job failed", "job retracted",
+             "issue closed"}
 _COMMENTS = {"comment created", "author commented",
              "principal commented"}
 
@@ -485,6 +486,7 @@ class Fold:
         self.gpu_jobs: dict[str, dict] = {}
         self.gpu_alias: dict[str, str] = {}
         self.gpu_idle: dict | None = None
+        self.gpu_read: dict | None = None
         self.gpu: dict = {"jobs": self.gpu_jobs, "tenant": None,
                           "staged": [], "idle": None,
                           "rest": True, "held": False}
@@ -513,7 +515,8 @@ class Fold:
                       "name": worker_name, "items": [], "direct": [],
                       "last": None, "shade": 0, "lifecycles": {},
                       "open": False, "open_item": None,
-                      "stated_phase": "", "stated_door": ""}
+                      "stated_phase": "", "stated_door": "",
+                      "runtime_dead": False, "runtime_seen": False}
             self.workers[key] = worker
             self._desk_of(desk_name)["workers"].append(worker)
         return worker
@@ -523,8 +526,17 @@ class Fold:
         raw_type = str(e.get("type") or "").replace("_", ".")
         if raw_type.startswith("gpu."):
             gr = e.get("refs") or {}
-            if norm_type(e.get("type")) == "tenant idle":
+            gn = norm_type(e.get("type"))
+            if gn == "tenant idle":
                 self.gpu_idle = e
+            if gn in ("queue unreadable", "queue readable"):
+                read = {"state": "unreadable"
+                        if gn == "queue unreadable" else "readable",
+                        "at": e.get("occurred_at"),
+                        "summary": e.get("summary") or ""}
+                if self.gpu_read is None or ts_ms(read["at"]) >= \
+                        ts_ms(self.gpu_read.get("at")):
+                    self.gpu_read = read
             if gr.get("job_id"):
                 self._add_gpu_job(e, gr)
         # The triggers' evidence rides the same pass.
@@ -620,9 +632,13 @@ class Fold:
         if e.get("worker") and desk:
             w = self._worker_of(desk, e["worker"])
             w["direct"].append(e)
+            if e.get("ingress") == "runtime":
+                w["runtime_seen"] = True
+            n = norm_type(e.get("type"))
+            if n in ("worker heartbeat missed", "worker died"):
+                w["runtime_dead"] = True
             if not w["last"] or e.get("occurred_at") > w["last"]:
                 w["last"] = e.get("occurred_at")
-            n = norm_type(e.get("type"))
             if n in ("worker started", "worker finished"):
                 self._lifecycle(w, ref, e, n)
 
@@ -677,8 +693,10 @@ class Fold:
         elif gn == "job started":
             job["status"] = "running"
             job["startedAt"] = ts_ms(e.get("occurred_at"))
-        elif gn in ("job finished", "job failed"):
-            job["status"] = "finished" if gn == "job finished" else "failed"
+        elif gn in ("job finished", "job failed", "job retracted"):
+            job["status"] = ("finished" if gn == "job finished"
+                             else "failed" if gn == "job failed"
+                             else "retracted")
             job["endedAt"] = ts_ms(e.get("occurred_at"))
 
     def _lifecycle(self, w: dict, ref: dict | None, e: dict, n: str) -> None:
@@ -729,6 +747,24 @@ class Fold:
             }
 
     # -- the standing-state post-pass ------------------------------
+    @staticmethod
+    def _item_board_closed(item: dict | None) -> bool:
+        if item is None:
+            return False
+        if item.get("pr_state") in ("merged", "closed"):
+            return True
+        work = item.get("work_latest")
+        return bool(work and norm_type(work.get("type")) == "issue closed")
+
+    def _job_item_stands(self, item: dict) -> bool:
+        key = str(item.get("key") or "")
+        job_key = key[4:] if key.startswith("job:") else key
+        job = self.gpu_jobs.get(job_key)
+        if job is not None:
+            return job.get("status") in ("queued", "running")
+        latest = item.get("latest") or {}
+        return type_class(latest.get("type")) != "terminal"
+
     def finish(self) -> None:
         for w in self.workers.values():
             w["items"] = []
@@ -767,12 +803,16 @@ class Fold:
             for lk, lc in w["lifecycles"].items():
                 if lc["last"] != "worker started":
                     continue
-                w["open"] = True
                 it = self.items.get(lk)
+                if self._item_board_closed(it):
+                    continue
                 if not lk or it is None or it["kind"] != "job":
                     desk_open = True
+                elif not self._job_item_stands(it):
+                    continue
                 else:
                     job_open = True
+                w["open"] = True
                 if lc["phase"] and lc["at"] >= phase_at:
                     phase_at = lc["at"]
                     w["stated_phase"] = lc["phase"]
@@ -786,8 +826,7 @@ class Fold:
                 elif open_item is None:
                     open_item = it
             for item in w["items"]:
-                if item["kind"] == "job" and \
-                        type_class(item["latest"]["type"]) != "terminal":
+                if item["kind"] == "job" and self._job_item_stands(item):
                     w["open"] = True
                     job_open = True
                     if ts_ms(item["latest"]["occurred_at"]) >= open_at:
@@ -838,10 +877,20 @@ class Fold:
                         all(j is not s for s in staged):
                     staged.append(j)
         staged.sort(key=lambda j: j["queuedAt"] or 0)
+        if self.gpu_read is not None and \
+                self.gpu_read.get("state") == "unreadable":
+            # The queue read failed: the channel's state is
+            # unknown, never a rest and never a held wait.
+            tenant = None
+            staged = []
+            rest = False
+            held = False
+        else:
+            rest = tenant is None and not staged
+            held = tenant is None and bool(staged)
         self.gpu = {"jobs": self.gpu_jobs, "tenant": tenant,
                     "staged": staged, "idle": self.gpu_idle,
-                    "rest": tenant is None and not staged,
-                    "held": tenant is None and bool(staged)}
+                    "rest": rest, "held": held}
 
     # -- reads over the finished fold -------------------------------
     def counts(self) -> dict:
@@ -1003,6 +1052,8 @@ def _worker_record(w: dict) -> dict:
         "key": w["key"], "desk": w["desk"], "name": w["name"],
         "shade": w["shade"], "open": w["open"],
         "jobHolder": w["job_holder"],
+        "runtimeDead": bool(w.get("runtime_dead")),
+        "runtimeSeen": bool(w.get("runtime_seen")),
         "stale": False, "staleSince": None,
         "openItem": w["open_item"]["key"] if w["open_item"] else None,
         "statedPhase": w["stated_phase"], "statedDoor": w["stated_door"],
@@ -1047,6 +1098,7 @@ def _gpu_record(fold: Fold) -> dict:
                   "summary": idle.get("summary") or ""}
                  if idle is not None else None),
         "rest": gpu["rest"], "held": gpu["held"],
+        "queueRead": fold.gpu_read,
     }
 
 
@@ -1203,7 +1255,9 @@ def _apply_stale(record: dict, ordered: list[dict]) -> None:
             continue
         if w.get("last") is None:
             continue
-        if head - ts_ms(w["last"]) / 1000.0 > STALE_AGE_SECONDS:
+        silent = head - ts_ms(w["last"]) / 1000.0 > STALE_AGE_SECONDS
+        if w.get("runtimeDead") or \
+                (not w.get("runtimeSeen") and silent):
             w["stale"] = True
             w["staleSince"] = w["last"]
             stale += 1
@@ -1211,7 +1265,7 @@ def _apply_stale(record: dict, ordered: list[dict]) -> None:
     record["counts"]["workersStale"] = stale
 
 
-def journal_evidence(ordered: list[dict]) -> dict:
+def journal_evidence(ordered: list[dict], total: int | None = None) -> dict:
     """The journal's own intake over the window (GR #1515):
     how much landed, how much of it in the head's trailing
     hour, the latest entry, and the kinds' counts, largest
@@ -1223,7 +1277,8 @@ def journal_evidence(ordered: list[dict]) -> dict:
     contents, the same in every form that builds the
     record over the same window."""
     if not ordered:
-        return {"total": 0, "lastHour": 0, "latest": None,
+        return {"total": total if total is not None else 0,
+                "window": 0, "lastHour": 0, "latest": None,
                 "kinds": []}
     head = ordered[-1]
     head_ms = ts_ms(head.get("occurred_at"))
@@ -1236,14 +1291,16 @@ def journal_evidence(ordered: list[dict]) -> dict:
             last_hour += 1
     top = sorted(kinds.items(),
                  key=lambda kv: (-kv[1], kv[0]))[:6]
-    return {"total": len(ordered), "lastHour": last_hour,
+    return {"total": total if total is not None else len(ordered),
+            "window": len(ordered), "lastHour": last_hour,
             "latest": {"type": norm_type(head.get("type")),
                        "at": head.get("occurred_at")},
             "kinds": [{"type": t, "count": c} for t, c in top]}
 
 
 def build_record(pairs: list, *, now: float, samples: list,
-                 subjects_only: bool = False) -> dict:
+                 subjects_only: bool = False,
+                 journal_total: int | None = None) -> dict:
     """The standing state over (seq, Event) pairs: the
     subjects, the triggers' evidence, the counts, the
     journal's own intake — and, unless subjects_only, the
@@ -1260,7 +1317,7 @@ def build_record(pairs: list, *, now: float, samples: list,
     record["counts"] = fold.counts()
     _apply_stale(record, ordered)
     record["windowEvents"] = len(ordered)
-    record["journal"] = journal_evidence(ordered)
+    record["journal"] = journal_evidence(ordered, journal_total)
     if not subjects_only:
         now_ms = now * 1000.0
         record["figures"] = figures(ordered, now_ms)

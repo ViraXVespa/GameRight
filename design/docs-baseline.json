@@ -91,7 +91,7 @@
  },
  {
     "path": "README.md",
-    "bytes": 16916,
+    "bytes": 16914,
     "raises": [
       {
         "from": 13434,
@@ -194,18 +194,12 @@
         "to": 16916,
         "reason": "README.md",
         "issue": "#1566"
-      },
-      {
-        "from": 16914,
-        "to": 16916,
-        "reason": "README.md",
-        "issue": "#1436"
       }
     ]
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 44973,
+    "bytes": 45130,
     "raises": [
       {
         "from": null,
@@ -1133,7 +1127,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 75825,
+    "bytes": 79950,
     "raises": [
       {
         "from": null,
@@ -1449,9 +1443,9 @@
       },
       {
         "from": 75222,
-        "to": 75825,
-        "reason": "README.md",
-        "issue": "#1436"
+        "to": 79950,
+        "reason": "Composed merge-up growth declared in the change: the story design pass (PR #1592, GR #1571) and the earlier landings compose with the reconciliation's docs growth on the merged tree; moves from current main's recorded sizes recorded under GR #1539",
+        "issue": "#1539"
       }
     ]
   },
@@ -1985,7 +1979,7 @@
  },
  {
     "component": "doors",
-    "bytes": 73057,
+    "bytes": 73212,
     "raises": [
       {
         "from": null,
@@ -2069,7 +2063,7 @@
   },
  {
     "component": "guides",
-    "bytes": 818193,
+    "bytes": 822318,
     "raises": [
       {
         "from": null,
@@ -2817,9 +2811,9 @@
       },
       {
         "from": 817590,
-        "to": 818193,
-        "reason": "README.md",
-        "issue": "#1436"
+        "to": 822318,
+        "reason": "Composed merge-up growth declared in the change: the story design pass (PR #1592, GR #1571) and the earlier landings compose with the reconciliation's docs growth on the merged tree; moves from current main's recorded sizes recorded under GR #1539",
+        "issue": "#1539"
       }
     ]
   },
