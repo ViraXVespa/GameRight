@@ -683,7 +683,7 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 68529,
+    "bytes": 71212,
     "raises": [
       {
         "from": 22672,
@@ -876,6 +876,12 @@
         "to": 68529,
         "reason": "the prove manual grows with the facade-graph passage (GR #1406)",
         "issue": "#1406"
+      },
+      {
+        "from": 68529,
+        "to": 71212,
+        "reason": "docs/prove.md carries the run plan's account (GR #1563): the partial on the PR, the full on main, the door keying, the miss read",
+        "issue": "#1563"
       }
     ]
   },
@@ -1979,7 +1985,7 @@
   },
   {
     "component": "guides",
-    "bytes": 811022,
+    "bytes": 813705,
     "raises": [
       {
         "from": null,
@@ -2664,6 +2670,12 @@
         "to": 811022,
         "reason": "the prove manual grows with the facade-graph passage (GR #1406)",
         "issue": "#1406"
+      },
+      {
+        "from": 811022,
+        "to": 813705,
+        "reason": "docs/prove.md carries the run plan's account (GR #1563): the partial on the PR, the full on main, the door keying, the miss read",
+        "issue": "#1563"
       }
     ]
   },
