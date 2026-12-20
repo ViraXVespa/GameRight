@@ -280,6 +280,58 @@ class ValuedRenderTests(unittest.TestCase):
         self.assertNotIn("Name the file for the pool",
                          renders["labelled"])
 
+    def test_the_bundled_flow_texts_render_per_toggle(self):
+        store = Path(__file__).resolve().parent.parent / "src" / (
+            "gameright") / "core" / "data" / "skills"
+
+        def bundled(name, values):
+            text = (store / name).read_text(encoding="utf-8")
+            return render(text, values)
+
+        understand_on = bundled(
+            "flow-understand.md", {"flow_gather": "on"})
+        understand_off = bundled(
+            "flow-understand.md", {"flow_gather": "off"})
+        self.assertNotIn("gameright-setting", understand_on)
+        self.assertNotIn("close the seed", understand_on)
+        # The web-search setting stands at its default
+        # (off) in these values, so the seed-closing step
+        # renumbers to 4; with the search step standing
+        # it reads 5, as the stored numbering carries it.
+        self.assertIn("4. There is no packet: close the seed",
+                      understand_off)
+        understand_off_searching = bundled(
+            "flow-understand.md",
+            {"flow_gather": "off", "understand_web_search": True})
+        self.assertIn("5. There is no packet: close the seed",
+                      understand_off_searching)
+        self.assertNotIn("With gather off", understand_off)
+        terse_on = bundled(
+            "flow-understand-terse.md", {"flow_gather": "on"})
+        terse_off = bundled(
+            "flow-understand-terse.md", {"flow_gather": "off"})
+        self.assertNotIn("No packet", terse_on)
+        self.assertIn("No packet: close the seed", terse_off)
+        self.assertNotIn("(gather off)", terse_off)
+        for rendered in (terse_on, terse_off):
+            self.assertIn("Ask only what is missing", rendered)
+            self.assertNotIn("\n\n\n", rendered)
+        implement_on = bundled(
+            "flow-implement.md", {"flow_understand": "on"})
+        implement_off = bundled(
+            "flow-implement.md", {"flow_understand": "off"})
+        self.assertIn(
+            "1. Implement the named outcome the approach states.",
+            implement_on)
+        self.assertIn("the approach's declared scope", implement_on)
+        self.assertNotIn("the whole brief", implement_on)
+        self.assertIn("There is no approach: the task and the "
+                      "packet are the whole brief", implement_off)
+        self.assertIn("the brief's declared scope", implement_off)
+        self.assertNotIn("the approach's declared scope",
+                         implement_off)
+        self.assertNotIn("gameright-setting", implement_off)
+
 
 class BudgetJudgmentTests(unittest.TestCase):
     """Issue #1441: a governed text is judged on its
@@ -399,6 +451,80 @@ class RecordTests(unittest.TestCase):
             _values, problem = skillsettings.setting_values(root)
             self.assertIsNotNone(problem)
             self.assertIn("sideways", problem)
+
+    def _flow_tree(self, tmp, declaration):
+        root = Path(tmp)
+        if declaration is not None:
+            folder = root / "design"
+            folder.mkdir()
+            (folder / "flow.yaml").write_text(
+                declaration, encoding="utf-8")
+        return root
+
+    def test_the_flow_toggles_are_read_from_the_declaration(self):
+        import tempfile
+
+        declaration = (
+            "steps:\n"
+            "  gather:\n"
+            "    kind: harness\n"
+            "    impl: assembly\n"
+            "    enabled: false\n"
+            "  understand:\n"
+            "    kind: agent\n"
+            "    language: flow-understand\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._flow_tree(tmp, declaration)
+            values, problem = skillsettings.setting_values(root)
+            self.assertIsNone(problem)
+            self.assertEqual(values["flow_gather"], "off")
+            self.assertEqual(values["flow_understand"], "on")
+            record = skillsettings.render_record(
+                root, [("flow_gather", "off")])
+            self.assertEqual(record, "flow_gather off (recorded)")
+
+    def test_an_undeclared_flow_stands_at_the_default(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._flow_tree(tmp, None)
+            values, problem = skillsettings.setting_values(root)
+            self.assertIsNone(problem)
+            self.assertEqual(values["flow_gather"], "on")
+            self.assertEqual(values["flow_understand"], "on")
+            record = skillsettings.render_record(
+                root, [("flow_gather", "on")])
+            self.assertEqual(record, "flow_gather on (default)")
+
+    def test_a_defective_flow_declaration_is_a_problem(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._flow_tree(
+                tmp, "steps:\n  gather:\n    kind: bogus\n")
+            _values, problem = skillsettings.setting_values(root)
+            self.assertIsNotNone(problem)
+            self.assertIn("flow declaration", problem)
+
+    def test_flow_toggle_values_read_parsed_steps(self):
+        from gameright.core.flowcheck import parse_declaration
+
+        steps, problems, _seeds = parse_declaration(
+            "steps:\n"
+            "  gather:\n"
+            "    kind: harness\n"
+            "    impl: assembly\n"
+            "    enabled: false\n"
+            "  understand:\n"
+            "    kind: agent\n"
+            "    language: flow-understand\n")
+        self.assertEqual(problems, [])
+        self.assertEqual(
+            skillsettings.flow_toggle_values(steps),
+            {"flow_gather": "off", "flow_understand": "on"})
+        self.assertEqual(
+            skillsettings.flow_toggle_values([]),
+            {"flow_gather": "off", "flow_understand": "off"})
 
 
 if __name__ == "__main__":
