@@ -9203,7 +9203,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1345329,
+    "bytes": 1358320,
     "raises": [
       {
         "from": null,
@@ -9546,6 +9546,12 @@
         "to": 1345329,
         "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
         "issue": "#1330"
+      },
+      {
+        "from": 1345329,
+        "to": 1358320,
+        "reason": "GR #1309 adds gameright.signal.staffingwake and its signal-suite tests \u2014 the staffing consumer's feed read",
+        "issue": "#1309"
       }
     ]
   }

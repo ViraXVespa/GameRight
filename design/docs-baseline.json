@@ -1055,7 +1055,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 65905,
+    "bytes": 66661,
     "raises": [
       {
         "from": null,
@@ -1266,6 +1266,12 @@
         "to": 65905,
         "reason": "the GPU lane account's signal docs section (GR #1330)",
         "issue": "#1330"
+      },
+      {
+        "from": 65905,
+        "to": 66661,
+        "reason": "GR #1309 names the staffing consumer in docs/signal.md's census and cures the staffing runner's routing line",
+        "issue": "#1309"
       }
     ]
   },
@@ -1847,7 +1853,7 @@
  },
  {
     "component": "guides",
-    "bytes": 788923,
+    "bytes": 789679,
     "raises": [
       {
         "from": null,
@@ -2376,6 +2382,12 @@
         "to": 788923,
         "reason": "the GPU lane account's signal docs section (GR #1330)",
         "issue": "#1330"
+      },
+      {
+        "from": 788923,
+        "to": 789679,
+        "reason": "GR #1309 names the staffing consumer in docs/signal.md's census and cures the staffing runner's routing line",
+        "issue": "#1309"
       }
     ]
   },
