@@ -1023,7 +1023,12 @@ deployment next upgrades onto a release carrying it.
   tenant conditions — idle, and busy only with verification
   while productive work waits), worker runtimes, the gates
   registry, and the flag surface. The principal's comment is a
-  first-class event type of its own.
+  first-class event type of its own. A check-run delivery
+  derives the settled red (GR #1479): judged against the
+  head's whole check set through the watcher's verdict core,
+  a settled red enters the journal as `ci.red` and routes to
+  the holding desk; red-so-far and settled green derive
+  nothing.
 - **The worker runtime** runs two deliberately redundant paths.
   Desks report through the shipped dispatch/finish wrapper
   (`gameright signal emit`), which appends one record per act
