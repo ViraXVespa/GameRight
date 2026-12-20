@@ -1411,12 +1411,18 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/generateall.py",
-    "bytes": 22852,
+    "bytes": 23397,
     "raises": [
       {
         "from": null,
         "to": 22852,
         "reason": "GR #1505: the setup generate command \u2014 the generateall module and its registration, the docs/core.md setup generate section, and the act's specimens are this change's growth, with no slack to cut",
+        "issue": "#1505"
+      },
+      {
+        "from": 22852,
+        "to": 23397,
+        "reason": "GR #1505: the staged set's index read-back and its specimen grew generateall.py past its first banking in this same change",
         "issue": "#1505"
       }
     ]
@@ -4337,12 +4343,18 @@
   },
   {
     "path": "packages/gameright-core/tests/test_generateall.py",
-    "bytes": 11036,
+    "bytes": 12038,
     "raises": [
       {
         "from": null,
         "to": 11036,
         "reason": "GR #1505: the setup generate command \u2014 the generateall module and its registration, the docs/core.md setup generate section, and the act's specimens are this change's growth, with no slack to cut",
+        "issue": "#1505"
+      },
+      {
+        "from": 11036,
+        "to": 12038,
+        "reason": "GR #1505: the staged set's index read-back and its specimen grew generateall.py past its first banking in this same change",
         "issue": "#1505"
       }
     ]
@@ -8615,7 +8627,7 @@
   },
   {
     "component": "core",
-    "bytes": 5226496,
+    "bytes": 5228043,
     "raises": [
       {
         "from": null,
@@ -9101,6 +9113,12 @@
         "from": 5189446,
         "to": 5226496,
         "reason": "GR #1505: the setup generate command \u2014 the generateall module and its registration, the docs/core.md setup generate section, and the act's specimens are this change's growth, with no slack to cut",
+        "issue": "#1505"
+      },
+      {
+        "from": 5226496,
+        "to": 5228043,
+        "reason": "GR #1505: the staged set's index read-back and its specimen grew generateall.py past its first banking in this same change",
         "issue": "#1505"
       }
     ]
