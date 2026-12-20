@@ -8652,55 +8652,98 @@ def _signaling_page(stamp: dict | None) -> str:
 # generation (see _story_assets), their bytes verified by --check
 # like every other generated surface.
 SIGNALING_STORY_CSS = """\
+/* The story's design pass (GR #1571, the Author's direction of
+   2026-12-20): a dark ground in the signal family's own register
+   -- ember on coal -- and one text colour per voice. The voice
+   hues are the signal page's own desk hues (its DESK_TABLE:
+   main 45, DepthDriver 18, GameRight 152, WhatDwellsBelow 252),
+   lightened until each reads as text on coal; the Author, who
+   has no desk, takes cyan. Every colour below measures at
+   least 7:1 against every ground it sits on. */
+:root {
+  --coal: #0a0a10; --panel: #12121c; --deep: #0d0d14;
+  --line: #343444; --ink: #e8e6df; --muted: #a9b4c8;
+  --va: #63dff2; --vm: #f5c542; --vg: #5ed69f;
+  --vd: #f2814d; --vw: #ab9cf2;
+}
+body { background: var(--coal); color: var(--ink); }
+header.hero { background: var(--coal); color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  padding: 2.4rem 1.25rem 1.8rem; }
+header.hero h1 { color: #f5f2ea; }
+header.hero .wrap, main .wrap, footer .wrap { max-width: 42rem; }
+main { padding: 1.6rem 1.25rem 2.6rem; }
+footer { border-top: 1px solid var(--line); color: var(--muted); }
+footer a { color: var(--ink); }
+.va { color: var(--va); }
+.vm { color: var(--vm); }
+.vg { color: var(--vg); }
+.vd { color: var(--vd); }
+.vw { color: var(--vw); }
+.legend { line-height: 1.65; margin: 1.1rem 0 0; }
+.legend .vkey { font-weight: 650; white-space: nowrap; }
 .story section { margin: 0 0 2.6rem; }
-.story h2 { font-size: 1.45rem; margin: 0 0 .9rem; }
+.story h2 { font-size: 1.45rem; margin: 0 0 .9rem; color: #f5f2ea; }
 .story h2 .chap { display: block; font-size: .78rem; font-weight: 600;
-  letter-spacing: .14em; text-transform: uppercase; color: #e8c87a;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
   margin-bottom: .3rem; }
 .story p { line-height: 1.65; margin: 0 0 1rem; }
 .story ol.hops li, .story ul.verdicts li { line-height: 1.6;
   margin-bottom: .55rem; }
-.story .tocome { opacity: .62; }
+.story .tocome { color: var(--muted); }
 .kicker { font-size: .85rem; letter-spacing: .12em;
-  text-transform: uppercase; color: #9aa5bb; margin: 0 0 .8rem; }
-.kicker a { color: #e8c87a; }
+  text-transform: uppercase; color: var(--muted); margin: 0 0 .8rem; }
+.kicker a { color: var(--ink); }
 .figrow { display: flex; gap: 1.2rem; flex-wrap: wrap;
   margin: 1.2rem 0; }
-.fig { flex: 1 1 15rem; margin: 0; background: #12121c;
-  border: 1px solid #343444; border-radius: 10px; padding: 1rem; }
+.fig { flex: 1 1 15rem; margin: 0; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 10px; padding: 1rem; }
 .fig svg { width: 100%; height: auto; display: block; }
 .fig figcaption { font-size: .92rem; line-height: 1.5;
   color: #cfd6e4; margin-top: .7rem; }
 .figbar { display: flex; height: 2rem; border-radius: 6px;
-  overflow: hidden; background: #343444; margin: 1.1rem 0 .5rem; }
+  overflow: hidden; background: var(--line); margin: 1.1rem 0 .5rem; }
 .figbar-fill { background: #e8764a; }
 .figbar-rest { flex: 1; }
 .figbar-key { font-size: .95rem; }
 .figbar-key .swatch { display: inline-block; width: .8rem;
   height: .8rem; background: #e8764a; border-radius: 2px;
   margin-right: .4rem; vertical-align: -1px; }
-details.depth { border: 1px solid #343444; border-radius: 10px;
-  padding: .8rem 1rem; margin: 1.1rem 0 0; background: #0d0d14;
-  color: #e8e6df; }
+details.depth { border: 1px solid var(--line); border-radius: 10px;
+  padding: .8rem 1rem; margin: 1.1rem 0 0; background: var(--deep);
+  color: var(--ink); }
 details.depth summary { cursor: pointer; font-weight: 600;
-  color: #e8c87a; line-height: 1.45; }
+  color: #c9cfda; line-height: 1.45; }
 details.depth p { margin-top: .8rem; }
 .story .para { line-height: 1.65; margin: 0 0 1rem; }
-.story figure.shot { margin: 1.2rem 0; background: #12121c;
-  border: 1px solid #343444; border-radius: 10px; padding: 1rem; }
+.story figure.shot { margin: 1.2rem 0; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 10px; padding: 1rem; }
 .story figure.shot img { width: 100%; height: auto; display: block;
   border-radius: 6px; }
 .story figure.shot figcaption { font-size: .92rem; line-height: 1.5;
   color: #cfd6e4; margin-top: .7rem; }
 details.term { display: inline; }
 details.term summary { display: inline; cursor: pointer;
-  color: #e8c87a; border-bottom: 1px dotted #e8c87a; list-style: none; }
+  color: var(--ink); border-bottom: 1px dotted var(--muted);
+  list-style: none; }
 details.term summary::-webkit-details-marker { display: none; }
 details.term .termdef { display: block; margin: .6rem 0 .8rem;
-  padding: .7rem .9rem; background: #0d0d14; color: #e8e6df;
-  border: 1px solid #343444; border-radius: 8px;
+  padding: .7rem .9rem; background: var(--deep); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 8px;
   font-size: .95rem; line-height: 1.55; }
-.story .acctby { color: #9aa5bb; font-size: .92rem; margin: 0 0 1rem; }
+details.acct { border: 1px solid var(--line); border-left: 5px solid;
+  border-radius: 10px; padding: .8rem 1rem; margin: 1.1rem 0 0;
+  background: #101018; }
+details.acct summary { cursor: pointer; font-weight: 650;
+  line-height: 1.45; }
+details.acct p { margin-top: .8rem; }
+details.acct h3 { margin: 1rem 0 .4rem; font-size: 1.05rem; }
+details.acct ol.hops li { line-height: 1.6; margin-bottom: .55rem; }
+details.acct.va { color: var(--va); border-left-color: var(--va); }
+details.acct.vm { color: var(--vm); border-left-color: var(--vm); }
+details.acct.vg { color: var(--vg); border-left-color: var(--vg); }
+details.acct.vd { color: var(--vd); border-left-color: var(--vd); }
+details.acct.vw { color: var(--vw); border-left-color: var(--vw); }
 """
 
 
