@@ -1115,7 +1115,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 82157,
+    "bytes": 82800,
     "raises": [
       {
         "from": null,
@@ -1445,6 +1445,12 @@
         "from": 80930,
         "to": 82157,
         "reason": "design/file-cap-baseline.json",
+        "issue": "#1539"
+      },
+      {
+        "from": 82157,
+        "to": 82800,
+        "reason": "Merge-up union: main's intake cure (PR #1582, GR #1577) and this branch's reconciliation growth compose on the merged tree; each side's growth was banked under its own issue in its own PR",
         "issue": "#1539"
       }
     ]
@@ -2057,7 +2063,7 @@
   },
   {
     "component": "guides",
-    "bytes": 824525,
+    "bytes": 825168,
     "raises": [
       {
         "from": null,
@@ -2831,6 +2837,12 @@
         "from": 823298,
         "to": 824525,
         "reason": "design/file-cap-baseline.json",
+        "issue": "#1539"
+      },
+      {
+        "from": 824525,
+        "to": 825168,
+        "reason": "Merge-up union: main's intake cure (PR #1582, GR #1577) and this branch's reconciliation growth compose on the merged tree; each side's growth was banked under its own issue in its own PR",
         "issue": "#1539"
       }
     ]

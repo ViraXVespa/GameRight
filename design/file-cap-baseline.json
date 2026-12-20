@@ -1273,7 +1273,15 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/runtimeadapter.py",
-    "bytes": 17586
+    "bytes": 24047,
+    "raises": [
+      {
+        "from": 17586,
+        "to": 24047,
+        "reason": "Merge-up union: main's intake cure (PR #1582, GR #1577) and this branch's reconciliation growth compose on the merged tree; each side's growth was banked under its own issue in its own PR",
+        "issue": "#1539"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/setup.py",
@@ -1515,7 +1523,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1514177,
+    "bytes": 1529374,
     "raises": [
       {
         "from": 1430600,
@@ -1539,6 +1547,12 @@
         "from": 1492925,
         "to": 1514177,
         "reason": "design/file-cap-baseline.json",
+        "issue": "#1539"
+      },
+      {
+        "from": 1514177,
+        "to": 1529374,
+        "reason": "Merge-up union: main's intake cure (PR #1582, GR #1577) and this branch's reconciliation growth compose on the merged tree; each side's growth was banked under its own issue in its own PR",
         "issue": "#1539"
       }
     ]
