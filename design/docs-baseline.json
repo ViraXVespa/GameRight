@@ -360,7 +360,7 @@
       {
         "from": 44973,
         "to": 45130,
-        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
+        "reason": "Composed merge-up growth declared in the change: three landings' edits to docs/signal.md and the guides total compose on the merged tree (GR #1577, #1471, #1566 on main; the reconciliation's own text from this branch); the move from current main's recorded sizes is recorded here under GR #1539",
         "issue": "#1539"
       }
     ]
@@ -1443,8 +1443,8 @@
       },
       {
         "from": 75222,
-        "to": 83820,
-        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
+        "to": 79950,
+        "reason": "Composed merge-up growth declared in the change: three landings' edits to docs/signal.md and the guides total compose on the merged tree (GR #1577, #1471, #1566 on main; the reconciliation's own text from this branch); the move from current main's recorded sizes is recorded here under GR #1539",
         "issue": "#1539"
       }
     ]
@@ -2056,7 +2056,7 @@
       {
         "from": 73057,
         "to": 73212,
-        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
+        "reason": "Composed merge-up growth declared in the change: three landings' edits to docs/signal.md and the guides total compose on the merged tree (GR #1577, #1471, #1566 on main; the reconciliation's own text from this branch); the move from current main's recorded sizes is recorded here under GR #1539",
         "issue": "#1539"
       }
     ]
@@ -2811,8 +2811,8 @@
       },
       {
         "from": 817590,
-        "to": 826188,
-        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
+        "to": 822318,
+        "reason": "Composed merge-up growth declared in the change: three landings' edits to docs/signal.md and the guides total compose on the merged tree (GR #1577, #1471, #1566 on main; the reconciliation's own text from this branch); the move from current main's recorded sizes is recorded here under GR #1539",
         "issue": "#1539"
       }
     ]
