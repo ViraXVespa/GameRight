@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 198 commands · sha256: b797af1d3571f217edcb82c4b4902ecf369edc42b7f40513667b7150fd22eedb
+Producer: gameright 0.3.9 · registry: 198 commands · sha256: 0b3a6b914b86aab4675e35d9710cef2eee175a179b65930b8aad9d776cd78dec
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2208,6 +2208,7 @@ Arguments:
 - `--phase` (option, str) — The worker's GUIP phase, stated by the worker itself: gather | understand | implement | prove (issue #1079).
 - `--door` (option, str) — The worker's door: a door of the carried map (design/routes.yaml) — the door the work's address resolves to — stated as the door's name or as the door.job address the work was dispatched under; the wrapper resolves it against the standing tree's map and carries the door alone (issues #1157, #1229).
 - `--parent` (option, str) — The worker that spawned this one, where the record knows it.
+- `--readonly` (flag) — The worker's read-only standing (started only): a read/measure/report-only worker, excluded from the pool-staffing comparison's counted set (issue #1453).
 - `--proof` (option, str) — The finish's proof reference (finished only).
 - `--started-at` (option, float) — The start's epoch moment (finished: the start it closes; default: now).
 - `--finished-at` (option, float) — The finish's epoch moment (finished only; default: now).

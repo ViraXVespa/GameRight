@@ -142,6 +142,36 @@ class EmitCommandTests(unittest.TestCase):
         self.assertEqual(events[0].phase, "gather")
         self.assertEqual(events[1].phase, "prove")
 
+    def test_a_stated_readonly_rides_the_emission_end_to_end(self):
+        # The #1453 specimen, in the #1079 specimen's form: the
+        # standing stated at the wrapper stands in the contract
+        # record, and the adapter's intake derives a started
+        # event carrying it in refs — where the pool-staffing
+        # comparison reads the class. A finished act states
+        # nothing: the class stands from the start.
+        adapter = RuntimeAdapter(emissions_path=str(self.emissions))
+        adapter.poll(now=100.0)  # baseline: the file does not stand yet
+        code, out = self.emit(
+            "started", "--worker", "w-ro", "--issue", "GameRight#1453",
+            "--desk", "GameRight desk", "--line", "Reading the staffing form",
+            "--readonly", "--started-at", "110",
+            "--file", str(self.emissions))
+        self.assertEqual(code, 0, out)
+        code, out = self.emit(
+            "finished", "--worker", "w-ro", "--issue", "GameRight#1453",
+            "--desk", "GameRight desk", "--line", "The reading stands filed",
+            "--proof", "GR #1453", "--started-at", "110", "--finished-at", "200",
+            "--file", str(self.emissions))
+        self.assertEqual(code, 0, out)
+
+        lines = self.emissions.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(json.loads(lines[0])["worker"]["readonly"], True)
+        self.assertEqual(json.loads(lines[1])["worker"]["readonly"], False)
+
+        events = adapter.poll(now=210.0)
+        self.assertEqual([e.type for e in events], ["worker.started", "worker.finished"])
+        self.assertEqual(events[0].refs["readonly"], True)
+
     def test_a_stated_door_resolves_against_the_standing_map(self):
         # The #1229 specimen (the #1157 specimen re-derived):
         # a door stated at the wrapper resolves against the

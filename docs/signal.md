@@ -973,7 +973,13 @@ deployment next upgrades onto a release carrying it.
 - **Derived signals** evaluate a condition read from the
   records on a caller's cadence — the pool-staffing signal
   fires when a pool's open worker set stands below its
-  standing order while buildable work stands unstaffed. Their
+  standing order while buildable work stands unstaffed.
+  Its counted set excludes the read-only class (issue
+  #1453): a worker whose started event carries the
+  read-only standing stands in the fold — present, and
+  named in the reading and the firing's evidence — and
+  outside the count the order judges, per the Author's
+  worker policy (2026-12-10). Their
   episode arithmetic is one **sustained-condition primitive**:
   a condition stated with a hold fires once per episode,
   at the first read where the condition has stood continuously
