@@ -1079,7 +1079,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 69349,
+    "bytes": 70105,
     "raises": [
       {
         "from": null,
@@ -1314,6 +1314,12 @@
         "to": 69349,
         "reason": "docs/signal.md states the monitors' figures source (the served counts) under GR #1478",
         "issue": "#1478"
+      },
+      {
+        "from": 69349,
+        "to": 70105,
+        "reason": "GR #1309: the component-guides total takes up the same signal.md growth (+756, the staffing consumer census entry) against the main that moved under the resume (PR #1524's landing banked its own docs growth first); the file-level raise stands recorded above it",
+        "issue": "#1309"
       }
     ]
   },
@@ -1907,7 +1913,7 @@
   },
  {
     "component": "guides",
-    "bytes": 802382,
+    "bytes": 803138,
     "raises": [
       {
         "from": null,
@@ -2490,6 +2496,12 @@
         "to": 802382,
         "reason": "docs/signal.md states the monitors' figures source (the served counts) under GR #1478",
         "issue": "#1478"
+      },
+      {
+        "from": 802382,
+        "to": 803138,
+        "reason": "GR #1309: the component-guides total takes up the same signal.md growth (+756, the staffing consumer census entry) against the main that moved under the resume (PR #1524's landing banked its own docs growth first); the file-level raise stands recorded above it",
+        "issue": "#1309"
       }
     ]
   },
