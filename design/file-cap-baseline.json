@@ -751,7 +751,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 156039,
+    "bytes": 159201,
     "raises": [
       {
         "from": 35011,
@@ -1202,6 +1202,12 @@
         "to": 156039,
         "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
         "issue": "#1480"
+      },
+      {
+        "from": 156039,
+        "to": 159201,
+        "reason": "GR #1505: the setup generate command \u2014 the generateall module and its registration, the docs/core.md setup generate section, and the act's specimens are this change's growth, with no slack to cut",
+        "issue": "#1505"
       }
     ]
   },
@@ -1400,6 +1406,18 @@
         "to": 25798,
         "reason": "the generated surfaces' stated write form and its witness test, issue #946's fourth act",
         "issue": "#946"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/generateall.py",
+    "bytes": 22852,
+    "raises": [
+      {
+        "from": null,
+        "to": 22852,
+        "reason": "GR #1505: the setup generate command \u2014 the generateall module and its registration, the docs/core.md setup generate section, and the act's specimens are this change's growth, with no slack to cut",
+        "issue": "#1505"
       }
     ]
   },
@@ -4314,6 +4332,18 @@
         "to": 20016,
         "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
         "issue": "#1307"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_generateall.py",
+    "bytes": 11036,
+    "raises": [
+      {
+        "from": null,
+        "to": 11036,
+        "reason": "GR #1505: the setup generate command \u2014 the generateall module and its registration, the docs/core.md setup generate section, and the act's specimens are this change's growth, with no slack to cut",
+        "issue": "#1505"
       }
     ]
   },
@@ -8585,7 +8615,7 @@
   },
   {
     "component": "core",
-    "bytes": 5189446,
+    "bytes": 5226496,
     "raises": [
       {
         "from": null,
@@ -9066,6 +9096,12 @@
         "to": 5189479,
         "reason": "The read-only posture's classification takes the two new writers (issue #1480): readonly.py grows by their stand-down entries, and the core component total carries them.",
         "issue": "#1480"
+      },
+      {
+        "from": 5189446,
+        "to": 5226496,
+        "reason": "GR #1505: the setup generate command \u2014 the generateall module and its registration, the docs/core.md setup generate section, and the act's specimens are this change's growth, with no slack to cut",
+        "issue": "#1505"
       }
     ]
   },
