@@ -1637,7 +1637,7 @@
   },
   {
     "path": "docs/status.md",
-    "bytes": 143921,
+    "bytes": 148198,
     "raises": [
       {
         "from": 63392,
@@ -1842,6 +1842,12 @@
         "to": 143921,
         "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
         "issue": "#1480"
+      },
+      {
+        "from": 143921,
+        "to": 148198,
+        "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
+        "issue": "#1460"
       }
     ]
   },
@@ -2003,7 +2009,7 @@
   },
   {
     "component": "guides",
-    "bytes": 815887,
+    "bytes": 820164,
     "raises": [
       {
         "from": null,
@@ -2724,6 +2730,12 @@
         "to": 815887,
         "reason": "Merge composition: GR #1351's panel-system passage on the main GR #1514's quiet-receipt landing (PR #1568); each side's recorded claim covered its own growth, and the merged file measures them together",
         "issue": "#1351"
+      },
+      {
+        "from": 815887,
+        "to": 820164,
+        "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
+        "issue": "#1460"
       }
     ]
   },
