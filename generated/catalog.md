@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 207 commands · sha256: 1d0e2a43b2cb37b6d02c70f5f188661ab2b8c5194dadf9a6e12ea3e1b171b276
+Producer: gameright 0.3.9 · registry: 208 commands · sha256: a030100e2f582773fe967014cd42a68557dc68437cc8f774006a392437807529
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2335,6 +2335,18 @@ Arguments:
 - `--sub-contact` (option, str) — The desk/sub-contact the brief is for.
 - `--worker` (option, str) — The worker the brief is for.
 - `--gates` (option, str) — Gates registry file to read gates from.
+
+### `gameright signal merge-regen`
+
+The merge-event regeneration trigger (issue #1591): one run over the journal's new pr.merged events — each merge into a configured target branch fires the standing render act (gameright setup generate's remake) on the target's managed checkout, so generated surfaces regenerate because the merge happened, not because a seat paid a merge-up. Reported; under --apply, each fire's outcome lands in the journal: regen.rendered (committed to the branch), regen.current (the read fired, the tree already stood current), or regen.failed (the failure in plain words — a failed fire lags surfaces, never breaks sources).
+
+Arguments:
+
+- `--deployment` (option, str) — Deployment directory (reads its journal and regen_targets).
+- `--journal` (option, str) — Journal path (without --deployment).
+- `--targets` (option, str) — Regen targets record file (JSON: repo -> {branches, checkout, remote, identity_name, identity_email}); default: the deployment's regen_targets.
+- `--state` (option, str) — Cursor state file (default: merge-regen-state.json beside the deployment or journal). The cursor is a reading bound only — outcomes stand in the journal and re-derive their own stand-downs.
+- `--apply` (flag) — Fire the acts and append the outcomes. Without it the run only reports the fires standing due.
 
 ### `gameright signal metrics`
 

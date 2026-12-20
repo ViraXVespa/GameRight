@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.9 · registry: 207 commands · sha256: 1d0e2a43b2cb37b6d02c70f5f188661ab2b8c5194dadf9a6e12ea3e1b171b276 -->
+<!-- producer: gameright 0.3.9 · registry: 208 commands · sha256: a030100e2f582773fe967014cd42a68557dc68437cc8f774006a392437807529 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -89,6 +89,16 @@
 <p>Generate a seat&#x27;s handover brief from the records alone.</p>
 <p class="label">What it produces</p>
 <p>A seat&#x27;s handover brief generated from the records alone: open claims with their declared expectations and deadlines, in-flight PRs with their CI state, pending decision packets with their defaults, and the gates in force.</p>
+<p class="label">Who it is for</p>
+<p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-signal</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md">the signal docs</a> · <a href="https://pypi.org/project/gameright-signal/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-signal-merge-regen" data-command="signal merge-regen">
+<h3><code>gameright signal merge-regen</code></h3>
+<p>The merge-event regeneration trigger (issue #1591): one run over the journal&#x27;s new pr.merged events — each merge into a configured target branch fires the standing render act (gameright setup generate&#x27;s remake) on the target&#x27;s managed checkout, so generated surfaces regenerate because the merge happened, not because a seat paid a merge-up. Reported; under --apply, each fire&#x27;s outcome lands in the journal: regen.rendered (committed to the branch), regen.current (the read fired, the tree already stood current), or regen.failed (the failure in plain words — a failed fire lags surfaces, never breaks sources).</p>
+<p class="label">What it produces</p>
+<p>The merge-event regeneration trigger&#x27;s one run over the journal&#x27;s new pr.merged events: each merge into a configured target branch resolved live against its PR&#x27;s own record and fired — the standing render act (gameright setup generate&#x27;s remake) run on the target&#x27;s managed checkout, positioned at the branch&#x27;s current head, its changes committed to the branch and pushed under a declared render identity — reported, and under --apply landed in the journal as exactly one outcome per fire: regen.rendered, regen.current (the stand-down as its own fact), or regen.failed with the failure in plain words, plus the run&#x27;s health receipt under the merge-render trigger. A failed fire lags the generated surfaces, never breaks the sources, and the next merge&#x27;s fire re-derives the whole tree.</p>
 <p class="label">Who it is for</p>
 <p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
 <p class="label">Try it</p>
