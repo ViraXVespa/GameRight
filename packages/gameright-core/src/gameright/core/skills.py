@@ -89,6 +89,17 @@ joins the table deliberately or prints as written; there
 is no general prose rewriting. ``--operator agent`` (the
 default) prints exactly what the command has always
 printed.
+
+A text may also be governed by a tree's settings (issue
+#1439): a passage delimited by ``gameright-setting``
+markers, resolved at every serve by
+``gameright.core.skillsettings`` against the serving
+tree's recorded values — the passage standing in its on
+form, or removed whole with the steps renumbered — so
+the text an agent reads is the one unconditional form
+its tree's settings shape, never a branch the reader
+evaluates. The print's fields carry the render record
+when a render applied.
 """
 from __future__ import annotations
 
@@ -343,11 +354,13 @@ def check_variants(
 def load_store() -> tuple[list[Skill], dict[tuple[str, str], Skill]]:
     """The whole store: base skills and their route variants, checked."""
     from gameright.core.skillguard import check_refused_routes
+    from gameright.core.skillsettings import check_store_texts
 
     skills = load_skills()
     variants = load_variants()
     check_variants(skills, variants)
     check_refused_routes(skills, variants)
+    check_store_texts(skills, variants)
     return skills, variants
 
 
@@ -518,14 +531,35 @@ def skills(ctx) -> tuple[str, dict]:
     form = resolve_form(name, route or None, found, variants)
     from .found import _root
 
-    ctx.out.extend(posture_heading(form.name, _root(ctx)))
+    root = _root(ctx)
+    ctx.out.extend(posture_heading(form.name, root))
+    # The settings render (issue #1439): a governed text
+    # is served in the one unconditional form the tree's
+    # recorded settings shape — the render resolves
+    # before the operator voice, as it resolves before
+    # every serve. An ungoverned text renders as itself
+    # and never reaches for the tree's record.
+    text = form.text
+    applied: list = []
+    if "gameright-setting:" in text:
+        from . import skillsettings
+
+        values, problem = skillsettings.setting_values(root)
+        if problem is not None:
+            ctx.out.line(problem)
+            return "FAIL", {"error": "settings-unreadable", "skill": name}
+        text, applied = skillsettings.render_text(text, values)
     if human:
         ctx.out.line(OPERATOR_PREFACE)
         ctx.out.line("")
-        ctx.out.extend(operator_text(form.text).splitlines())
+        ctx.out.extend(operator_text(text).splitlines())
     else:
-        ctx.out.extend(form.text.splitlines())
+        ctx.out.extend(text.splitlines())
     fields = {"skill": form.name, "version": form.version}
+    if applied:
+        from . import skillsettings
+
+        fields["settings"] = skillsettings.render_record(root, applied)
     if route:
         fields["route"] = route
         fields["form"] = "variant" if form.form_route else "base"

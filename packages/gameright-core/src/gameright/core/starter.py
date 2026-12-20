@@ -1149,10 +1149,12 @@ def _setup_notes(plan: _Plan) -> str:
         scenario_line += (
             f"\n- Posture: source control "
             f"`{plan.posture.source_control}`, read-only "
-            f"{'on' if plan.posture.read_only else 'off'} "
-            "(issue #944; the machine-kept block under "
-            "\"Scenario\" below is the data the governed "
-            "surfaces read back)."
+            f"{'on' if plan.posture.read_only else 'off'}, "
+            "understand-web-search "
+            f"{'on' if plan.posture.understand_web_search else 'off'} "
+            "(issues #944, #1439; the machine-kept block "
+            "under \"Scenario\" below is the data the "
+            "governed surfaces read back)."
         )
     if plan.scenario or plan.posture_named:
         scenario_section = (
@@ -2029,7 +2031,19 @@ def _route_files(plan: _Plan) -> dict[str, str]:
                 title, read_when, body
             )
         files.update(routegen.incorporation_files(profile))
-    files.update(skillplace.all_placements(plan.profiles))
+    # The placements render under the run's effective
+    # settings (issue #1439): a run that records a setting
+    # re-renders the governed texts it places in the new
+    # value's form, in the same act.
+    files.update(
+        skillplace.all_placements(
+            plan.profiles,
+            values={
+                name: getattr(plan.posture, name)
+                for name in scenarioprofile.SETTINGS
+            },
+        )
+    )
     files.update(memberplace.all_member_placements(plan.profiles))
     return files
 
@@ -2621,6 +2635,14 @@ def _validate(plan_args: dict) -> str | None:
     read_only = plan_args.get("read_only")
     if read_only is not None and read_only not in ("true", "false"):
         return scenarioprofile.read_only_problem(read_only, flag=True)
+    understand_web_search = plan_args.get("understand_web_search")
+    if understand_web_search is not None and understand_web_search not in (
+        "true",
+        "false",
+    ):
+        return scenarioprofile.understand_web_search_problem(
+            understand_web_search, flag=True
+        )
     unknown = [m for m in plan_args["modules"] if m not in MODULES]
     if unknown:
         menu = ", ".join(sorted(MODULES))
@@ -2753,6 +2775,7 @@ def build_starter(root, *, topic: str = "first-topic",
                   engine: str | None = None,
                   source_control: str | None = None,
                   read_only: str | None = None,
+                  understand_web_search: str | None = None,
                   roadmap_mode: str = "milestones",
                   force: bool = False,
                   available: set[str] | None = None) -> Found:
@@ -2787,6 +2810,7 @@ def build_starter(root, *, topic: str = "first-topic",
         "engine": engine,
         "source_control": source_control,
         "read_only": read_only,
+        "understand_web_search": understand_web_search,
     }
     problem = _validate(plan_args)
     if problem:
@@ -2847,22 +2871,35 @@ def build_starter(root, *, topic: str = "first-topic",
     )
     if posture_problem:
         return fail("posture-unreadable", posture_problem)
-    posture_named = source_control is not None or read_only is not None
+    posture_named = (
+        source_control is not None
+        or read_only is not None
+        or understand_web_search is not None
+    )
     eff_posture = scenarioprofile.Posture(
         source_control=source_control or recorded_posture.source_control,
         read_only=(
             read_only == "true" if read_only is not None
             else recorded_posture.read_only
         ),
+        understand_web_search=(
+            understand_web_search == "true"
+            if understand_web_search is not None
+            else recorded_posture.understand_web_search
+        ),
     )
     if posture_named and eff_posture != recorded_posture:
         lines.append(
             "note: this run records the posture as source "
             f"control {eff_posture.source_control}, read-only "
-            f"{'on' if eff_posture.read_only else 'off'}"
+            f"{'on' if eff_posture.read_only else 'off'}, "
+            "understand-web-search "
+            f"{'on' if eff_posture.understand_web_search else 'off'}"
             + (
                 f" (recorded until now: {recorded_posture.source_control}, "
-                f"read-only {'on' if recorded_posture.read_only else 'off'})"
+                f"read-only {'on' if recorded_posture.read_only else 'off'}, "
+                "understand-web-search "
+                f"{'on' if recorded_posture.understand_web_search else 'off'})"
                 if recorded_posture != scenarioprofile.DEFAULT_POSTURE
                 else ""
             )
@@ -2979,6 +3016,7 @@ def build_starter(root, *, topic: str = "first-topic",
     fields["engine"] = engine or recorded_engine or "unrecorded"
     fields["source_control"] = eff_posture.source_control
     fields["read_only"] = eff_posture.read_only
+    fields["understand_web_search"] = eff_posture.understand_web_search
     fields["modules"] = ",".join(selected) if selected else "none"
     fields["routes"] = (
         ",".join(route.name for route in eff_routes) if eff_routes else "none"
@@ -3271,7 +3309,9 @@ def build_starter(root, *, topic: str = "first-topic",
                 lines.append(
                     "posture: source control "
                     f"{eff_posture.source_control}, read-only "
-                    f"{'on' if eff_posture.read_only else 'off'} "
+                    f"{'on' if eff_posture.read_only else 'off'}, "
+                    "understand-web-search "
+                    f"{'on' if eff_posture.understand_web_search else 'off'} "
                     "is recorded in SETUP_NOTES.md (the "
                     "gameright-scenario block) — the governed "
                     "surfaces read it back from there."
@@ -3739,6 +3779,7 @@ def starter(ctx):
         naming_posture = (
             getattr(ctx.args, "source_control", None) is not None
             or getattr(ctx.args, "read_only", None) is not None
+            or getattr(ctx.args, "understand_web_search", None) is not None
         )
         if not naming_posture:
             down = read_only_stand_down(
@@ -3765,6 +3806,9 @@ def starter(ctx):
             engine=getattr(ctx.args, "engine", None),
             source_control=getattr(ctx.args, "source_control", None),
             read_only=getattr(ctx.args, "read_only", None),
+            understand_web_search=getattr(
+                ctx.args, "understand_web_search", None
+            ),
             roadmap_mode=getattr(ctx.args, "roadmap_mode", None) or "milestones",
             force=bool(getattr(ctx.args, "force", False)),
         )
