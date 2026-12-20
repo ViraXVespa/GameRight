@@ -1103,7 +1103,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 76202,
+    "bytes": 76845,
     "raises": [
       {
         "from": null,
@@ -1398,6 +1398,12 @@
         "to": 76202,
         "reason": "Merge composition: GR #1351's panel-system passage on the main GR #1514's quiet-receipt landing (PR #1568); each side's recorded claim covered its own growth, and the merged file measures them together",
         "issue": "#1351"
+      },
+      {
+        "from": 76202,
+        "to": 76845,
+        "reason": "docs/signal.md",
+        "issue": "#1577"
       }
     ]
   },
@@ -2003,7 +2009,7 @@
   },
   {
     "component": "guides",
-    "bytes": 815887,
+    "bytes": 816530,
     "raises": [
       {
         "from": null,
@@ -2724,6 +2730,12 @@
         "to": 815887,
         "reason": "Merge composition: GR #1351's panel-system passage on the main GR #1514's quiet-receipt landing (PR #1568); each side's recorded claim covered its own growth, and the merged file measures them together",
         "issue": "#1351"
+      },
+      {
+        "from": 815887,
+        "to": 816530,
+        "reason": "docs/signal.md",
+        "issue": "#1577"
       }
     ]
   },

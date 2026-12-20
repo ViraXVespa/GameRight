@@ -1153,7 +1153,15 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/runtimeadapter.py",
-    "bytes": 17586
+    "bytes": 24047,
+    "raises": [
+      {
+        "from": 17586,
+        "to": 24047,
+        "reason": "docs/signal.md",
+        "issue": "#1577"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/setup.py",
@@ -1305,6 +1313,14 @@
   },
   {
     "component": "signal",
-    "bytes": 1430600
+    "bytes": 1444860,
+    "raises": [
+      {
+        "from": 1430600,
+        "to": 1444860,
+        "reason": "docs/signal.md",
+        "issue": "#1577"
+      }
+    ]
   }
 ]
