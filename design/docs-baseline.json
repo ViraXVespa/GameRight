@@ -1127,7 +1127,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 75222,
+    "bytes": 75825,
     "raises": [
       {
         "from": null,
@@ -1440,6 +1440,12 @@
         "to": 79092,
         "reason": "docs/signal.md gains the censorship passage (GR #1471)",
         "issue": "#1471"
+      },
+      {
+        "from": 75222,
+        "to": 75825,
+        "reason": "README.md",
+        "issue": "#1436"
       }
     ]
   },
@@ -2057,7 +2063,7 @@
   },
  {
     "component": "guides",
-    "bytes": 817590,
+    "bytes": 818193,
     "raises": [
       {
         "from": null,
@@ -2802,6 +2808,12 @@
         "to": 821460,
         "reason": "docs/signal.md gains the censorship passage (GR #1471)",
         "issue": "#1471"
+      },
+      {
+        "from": 817590,
+        "to": 818193,
+        "reason": "README.md",
+        "issue": "#1436"
       }
     ]
   },

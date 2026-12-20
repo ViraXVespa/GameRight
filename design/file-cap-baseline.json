@@ -1287,28 +1287,50 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 57323,
+    "bytes": 58946,
     "raises": [
       {
         "from": 57162,
         "to": 57323,
         "reason": "README.md",
         "issue": "#1566"
+      },
+      {
+        "from": 57323,
+        "to": 58946,
+        "reason": "README.md",
+        "issue": "#1436"
       }
     ]
   },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-  "bytes": 89646
- },
+    "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
+    "bytes": 91111,
+    "raises": [
+      {
+        "from": 89646,
+        "to": 91111,
+        "reason": "README.md",
+        "issue": "#1436"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/workerclose.py",
   "bytes": 10408
  },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/workerset.py",
-  "bytes": 33703
- },
+    "path": "packages/gameright-signal/src/gameright/signal/workerset.py",
+    "bytes": 34051,
+    "raises": [
+      {
+        "from": 33703,
+        "to": 34051,
+        "reason": "README.md",
+        "issue": "#1436"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/tests/measure_s13_settlement.py",
   "bytes": 27809
@@ -1410,18 +1432,32 @@
   "bytes": 16365
  },
  {
-  "path": "packages/gameright-signal/tests/test_state_route.py",
-  "bytes": 13987
- },
+    "path": "packages/gameright-signal/tests/test_state_route.py",
+    "bytes": 14319,
+    "raises": [
+      {
+        "from": 13987,
+        "to": 14319,
+        "reason": "README.md",
+        "issue": "#1436"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 31912,
+    "bytes": 37645,
     "raises": [
       {
         "from": 31596,
         "to": 31912,
         "reason": "README.md",
         "issue": "#1566"
+      },
+      {
+        "from": 31912,
+        "to": 37645,
+        "reason": "README.md",
+        "issue": "#1436"
       }
     ]
   },
@@ -1434,9 +1470,17 @@
   "bytes": 13800
  },
  {
-  "path": "packages/gameright-signal/tests/test_workerset.py",
-  "bytes": 20258
- },
+    "path": "packages/gameright-signal/tests/test_workerset.py",
+    "bytes": 20983,
+    "raises": [
+      {
+        "from": 20258,
+        "to": 20983,
+        "reason": "README.md",
+        "issue": "#1436"
+      }
+    ]
+  },
  {
   "component": "core",
   "bytes": 5250327,
@@ -1487,7 +1531,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1492488,
+    "bytes": 1502714,
     "raises": [
       {
         "from": 1430600,
@@ -1512,6 +1556,12 @@
         "to": 1506626,
         "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
         "issue": "#1471"
+      },
+      {
+        "from": 1492488,
+        "to": 1502714,
+        "reason": "README.md",
+        "issue": "#1436"
       }
     ]
   }
