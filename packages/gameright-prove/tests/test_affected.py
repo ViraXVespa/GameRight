@@ -72,42 +72,53 @@ class AffectedTests(unittest.TestCase):
         self.assertEqual(found.status, "PASS")
         # test_core imports pkg.core directly; test_wrap reaches it
         # transitively through pkg.wrap.
-        self.assertEqual(
-            found.fields["selected"], ["tests.test_core", "tests.test_wrap"]
-        )
-        self.assertIn("pkg.core", found.fields["derivations"]["tests.test_core"])
-        self.assertIn("pkg.wrap", found.fields["derivations"]["tests.test_wrap"])
+        # The RESULT fields carry the selection as a count (issue
+        # #1554); the list itself, each module with its derivation,
+        # stands in the body lines.
+        self.assertEqual(found.fields["selected"], 2)
+        by_module = {
+            line.split(" — ")[0].strip(): line for line in found.lines if " — " in line
+        }
+        self.assertIn("pkg.core", by_module["tests.test_core"])
+        self.assertIn("pkg.wrap", by_module["tests.test_wrap"])
         self.assertFalse(found.fields["full_suite"])
 
     def test_unrelated_module_selects_only_its_test(self):
         found = self.select(["other/thing.py"])
-        self.assertEqual(found.fields["selected"], ["tests.test_thing"])
+        self.assertEqual(found.fields["selected"], 1)
 
     def test_changed_test_selects_itself(self):
         found = self.select(["tests/test_thing.py"])
-        self.assertEqual(found.fields["selected"], ["tests.test_thing"])
+        self.assertEqual(found.fields["selected"], 1)
 
     def test_words_only_change_selects_nothing(self):
         found = self.select(["docs/guide.md", "README.md"])
-        self.assertEqual(found.fields["selected"], [])
+        self.assertEqual(found.fields["selected"], 0)
         self.assertFalse(found.fields["full_suite"])
 
     def test_full_trigger_selects_whole_suite(self):
         found = self.select(["pyproject.toml"])
         self.assertTrue(found.fields["full_suite"])
-        self.assertEqual(len(found.fields["selected"]), 4)
+        self.assertEqual(found.fields["selected"], 4)
 
     def test_unmapped_change_selects_whole_suite(self):
         write(self.root, "pkg/newmod.py", "NEW = 3\n")
         found = self.select(["pkg/newmod.py"])
         self.assertTrue(found.fields["full_suite"])
-        self.assertIn("unmapped", found.fields["derivations"]["tests.test_core"])
+        core_line = next(
+            line for line in found.lines if line.strip().startswith("tests.test_core")
+        )
+        self.assertIn("unmapped", core_line)
 
     def test_pr_selection_unions_always_run(self):
         found = self.select(["other/thing.py"], pr=True)
-        self.assertEqual(
-            found.fields["selected"], ["tests.test_always", "tests.test_thing"]
-        )
+        self.assertEqual(found.fields["selected"], 2)
+        named = {
+            line.split(" — ")[0].strip()
+            for line in found.lines
+            if " — " in line and line.strip().startswith("tests.")
+        }
+        self.assertEqual(named, {"tests.test_always", "tests.test_thing"})
 
     def test_module_form_always_run_selects_the_same_suite(self):
         # Issue #1316: module form selects the same suite, no NameError.
@@ -116,12 +127,19 @@ class AffectedTests(unittest.TestCase):
         write(self.root, "design/affected.yaml", text)
         found = self.select(["other/thing.py"], pr=True)
         self.assertEqual(found.status, "PASS")
-        self.assertEqual(
-            found.fields["selected"], ["tests.test_always", "tests.test_thing"])
+        # The RESULT field carries the count (issue #1554); the
+        # modules themselves stand named in the body listing.
+        self.assertEqual(found.fields["selected"], 2)
+        named = {
+            line.split(" — ")[0].strip()
+            for line in found.lines
+            if " — " in line and line.strip().startswith("tests.")
+        }
+        self.assertEqual(named, {"tests.test_always", "tests.test_thing"})
 
     def test_all_selects_whole_suite(self):
         found = self.select(["docs/guide.md"], all_tests=True)
-        self.assertEqual(len(found.fields["selected"]), 4)
+        self.assertEqual(found.fields["selected"], 4)
 
     def test_guard_gates(self):
         self.assertEqual(self.select(["design/roadmap.yaml"], guard="roadmap").lines, ["true"])
@@ -164,7 +182,7 @@ class AffectedTests(unittest.TestCase):
         self.assertEqual(problem, "")
         self.assertEqual(decl.test_roots, ["tests"])
         found = affected(bare, files_arg="solo.py")
-        self.assertEqual(found.fields["selected"], ["tests.test_solo"])
+        self.assertEqual(found.fields["selected"], 1)
 
     def test_unreadable_declaration_is_refused(self):
         write(self.root, "design/affected.yaml", "just some prose\n")
