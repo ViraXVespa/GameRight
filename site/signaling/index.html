@@ -149,6 +149,9 @@ body {
 .legend .sw.hldr { width: 11px; height: 11px; border-radius: 0;
   background: hsl(152, 52%, 58%); transform: rotate(45deg);
   margin: 0 9px 0 4px; }
+.legend .sw.jrnl { width: 10px; height: 14px; border-radius: 2px;
+  background: #0b0b0d; border: 1px solid var(--ink);
+  margin: 0 7px 0 2px; vertical-align: -3px; }
 .legend .dash { display: inline-block; width: 18px; border-top: 2px dashed #e88bb0;
   margin-right: 5px; vertical-align: middle; }
 .depthbar { display: flex; gap: 6px; flex: 1 1 auto; min-width: 0; }
@@ -482,6 +485,7 @@ button.widget { cursor: pointer; }
 .fig.square { border-radius: 3px; }
 .fig.circle { border-radius: 50%; }
 .fig.diamond { transform: rotate(45deg) scale(.82); border-radius: 2px; }
+.fig.ledger { width: 11px; height: 16px; border-radius: 2px; }
 .fig.tri {
   width: 16px; height: 14px; background: hsl(var(--dh), var(--ds), var(--wl, var(--dl)));
   clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 0;
@@ -515,6 +519,7 @@ a { color: #7aa5e8; }
 <span><span class="sw desk"></span>Desk</span>
 <span><span class="sw wrkr"></span>Worker</span>
 <span><span class="sw hldr"></span>Job holder</span>
+<span><span class="sw jrnl"></span>Journal</span>
 </div>
 </div>
 <button type="button" id="statusbtn" class="statusbtn"
@@ -2342,27 +2347,33 @@ window.addEventListener("popstate", () => {
 // the listener wakes the runner, the readers reach the
 // evaluator, the warden relaunches the reader), "root"
 // where the firing lands on the Orchestrator's place (the
-// runner's delivery to the inbox of record), or "self"
-// where the trigger acts where it fires, so its flow is a
-// ring on its own point. A row with no `flow` sends
-// nothing anywhere the scene can draw: journal-only
-// firings stand in the journal, the Author's own point
-// travels under its own gate, and the router's carry
-// names its seat per event in the record, never as a
-// standing relation — those firings read in the points'
-// standing forms alone, as they did before the layer.
+// runner's delivery to the inbox of record), "journal"
+// where the firing lands in the journal and nowhere else
+// (GR #1515: the journal stands drawn as the chain's own
+// point, so the route the census names has its terminus
+// in the scene), or "self" where the trigger acts where
+// it fires, so its flow is a ring on its own point. A row
+// with no `flow` sends nothing anywhere the scene can
+// draw: the Author's own point travels under its own
+// gate, and the router's carry names its seat per event
+// in the record, never as a standing relation — those
+// firings read in the points' standing forms alone, as
+// they did before the layer.
 const TRIGGERS = [
   { key: "webhook", repo: "GameRight", kind: "event",
+    flow: "journal",
     name: "GitHub webhook — GameRight",
     cadence: "fires on each delivery",
     route: "journal only",
     routing: "Journal only — the router that would carry it onward is being built (#1172)." },
   { key: "webhook", repo: "DepthDriver", kind: "event",
+    flow: "journal",
     name: "GitHub webhook — DepthDriver",
     cadence: "fires on each delivery",
     route: "journal only",
     routing: "Journal only — the router that would carry it onward is being built (#1172)." },
   { key: "webhook", repo: "WhatDwellsBelow", kind: "event",
+    flow: "journal",
     name: "GitHub webhook — WhatDwellsBelow",
     cadence: "fires on each delivery",
     route: "journal only",
@@ -2390,6 +2401,7 @@ const TRIGGERS = [
     route: "acts where it fires",
     routing: "Acts where it fires: the withholding itself is the act." },
   { key: "activity-poller", kind: "cycle", staleAfter: 900,
+    flow: "journal",
     name: "Activity poller",
     cadence: "runs every 5 minutes",
     route: "journal only",
@@ -2414,7 +2426,7 @@ const TRIGGERS = [
     note: "stands with the Postgres switch (#1180): each " +
       "notice wakes the staffing cycle, which fires under " +
       "this key" },
-  { key: "emit-route", kind: "event",
+  { key: "emit-route", kind: "event", flow: "journal",
     name: "Emit route",
     cadence: "fires on each emission and each refusal",
     route: "journal only",
@@ -2457,7 +2469,7 @@ const TRIGGERS = [
     route: "delivered to the holder",
     routing: "Delivered to the seat holding the work: a board event reaches its holder's inbox as it lands; a pass that routes nothing fires nothing (#1498). A merge also wakes the staged successor's holder, addressed from the predecessor's staging record (#1503).",
     note: "landed as the board-event router (#1172); its firing is scoped to its routings (#1498); the landing wake stands with #1503" },
-  { key: "assigner", kind: "event",
+  { key: "assigner", kind: "event", flow: "journal",
     name: "Assigner (shadow)",
     cadence: "fires on each landing in the GameRight pool",
     route: "journal only",
@@ -2500,6 +2512,54 @@ function stateEvidence(trig) {
   for (const k of Object.keys(src)) webhooks.set(k, src[k]);
   return { fired: (trig && trig.fired) || [], webhooks,
     reported: trig ? trig.reported : null };
+}
+// The journal's own intake, in the shape the host's fold
+// carries (statefold's journal_evidence): the count that
+// landed in the window, the count in the head's trailing
+// hour, the latest entry, and the kinds' counts, largest
+// first. Two sources build it — the page's own fold over
+// the feed's events (the legacy life), and the host's
+// fold, whose state record carries the same read (#1260)
+// — so the journal point's state is one fold's output
+// under either life, never two derivations.
+let currentJournal = null;
+function journalEvidence(events) {
+  if (!events.length) {
+    return { total: 0, lastHour: 0, latest: null, kinds: [] };
+  }
+  let head = events[0];
+  for (const e of events) {
+    if (tsMs(e.occurred_at) >= tsMs(head.occurred_at)) {
+      head = e;
+    }
+  }
+  const headMs = tsMs(head.occurred_at);
+  const kinds = new Map();
+  let lastHour = 0;
+  for (const e of events) {
+    const t = normType(e.type);
+    kinds.set(t, (kinds.get(t) || 0) + 1);
+    if (tsMs(e.occurred_at) >= headMs - 3600000) lastHour += 1;
+  }
+  const top = [...kinds.entries()]
+    .sort((a, b) => (b[1] - a[1]) ||
+      (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+    .slice(0, 6)
+    .map(([type, count]) => ({ type, count }));
+  return { total: events.length, lastHour,
+    latest: { type: normType(head.type), at: head.occurred_at },
+    kinds: top };
+}
+function stateJournal(j, windowEvents) {
+  if (!j) {
+    // A record that predates the leg: the window's count
+    // is the one intake fact it carries, and the point
+    // reads that alone rather than inventing the rest.
+    return { total: windowEvents || 0, lastHour: 0,
+      latest: null, kinds: [] };
+  }
+  return { total: j.total || 0, lastHour: j.lastHour || 0,
+    latest: j.latest || null, kinds: j.kinds || [] };
 }
 // One trigger row's last firing, folded from the evidence:
 // the latest of its firing events and, where the census
@@ -2702,6 +2762,13 @@ function triggerSceneState(row, f, now) {
 //   her own signal, landed from her place — where a
 //   firing travels is the flow layer's account (#1345);
 //   its standing home is the Orchestrator's place.
+// - the journal stands off the root alone (GR #1515):
+//   it is the record every point's firing lands in —
+//   the chain's sink, presupposed by every "journal
+//   only" route the census names. Every desk's work
+//   reaches it alike, so its place is the one place
+//   that is every desk's, as the boards' round trip
+//   stands off the root for the same reason;
 // A point homed in a desk stands when its desk stands —
 // the desk is its home, as the lane is the queue
 // poller's — and the panel's census carries every
@@ -2782,6 +2849,22 @@ function triggerChains(events, now) {
     }
     return head;
   }).filter(Boolean);
+}
+// The journal's point (GR #1515): the chain's sink drawn
+// as a point of the chain — the destination the census's
+// "journal only" routes name, standing in the scene at
+// last. Its face is its intake, folded from the feed
+// (journalEvidence) or read from the state record
+// (stateJournal) — one fold's output under either life,
+// carried on the point as the trigger points carry
+// their rows.
+const JOURNAL_STYLE = { h: 40, s: 25, l: 58 };
+function journalPoint() {
+  return { id: "journal", kind: "journal", label: "Journal",
+    style: JOURNAL_STYLE,
+    journal: currentJournal || { total: 0, lastHour: 0,
+      latest: null, kinds: [] },
+    desk: null, children: [] };
 }
 // The points that stand off the root alone (TRIG_ROOT_KEYS).
 function rootTriggerPoints(events, now) {
@@ -2976,6 +3059,9 @@ function render(feed) {
   currentEvidence = feed.state
     ? stateEvidence(feed.state.triggers)
     : triggerEvidence(events);
+  currentJournal = feed.state
+    ? stateJournal(feed.state.journal, feed.state.windowEvents)
+    : journalEvidence(events);
   // Desk-level in-hand work: items a desk owns that no worker
   // holds — a PR in review on the desk's repo, an issue its
   // movement opened. They stand in the desk's panel, so a desk
@@ -3516,6 +3602,16 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       byId.set(p.id, p);
       root.children.push(p);
     }
+    // The journal's own point (GR #1515) stands off the
+    // root with the Author's point: the record every
+    // firing lands in, homed at the one place that is
+    // every desk's. It stands with the trigger points
+    // whose routes it terminates — with the triggers
+    // layer off, no journal-routed firing stands to
+    // arrive, and the sink stands down with its traffic.
+    const jn = journalPoint();
+    byId.set(jn.id, jn);
+    root.children.push(jn);
   }
   return { root, byId };
 }
@@ -3543,6 +3639,19 @@ function nodeState(n) {
   if (n.kind === "trigger") {
     const sc = n.trig.scene;
     return { cls: sc.cls, word: sc.word };
+  }
+  if (n.kind === "journal") {
+    // The journal's state is its intake's tense (GR
+    // #1515): entries landing within the head's trailing
+    // hour read as the record receiving; a window with
+    // entries but a quiet last hour stands at rest; an
+    // empty window has taken nothing yet.
+    const j = n.journal;
+    if (!j || !j.total) {
+      return { cls: "idle", word: "no entries yet" };
+    }
+    if (j.lastHour > 0) return { cls: "move", word: "receiving" };
+    return { cls: "idle", word: "at rest" };
   }
   if (n.kind === "worker") {
     if (!n.w.open) return { cls: "idle", word: "finished" };
@@ -4213,6 +4322,9 @@ function leftExt(n) {
   // size) — the points' extent is the wider measure
   // halved, with margin, not the GPU rows' measure.
   if (n.kind === "trigger") return 62;
+  // The journal's lines run to the trigger points'
+  // measure: its name and the two intake lines under it.
+  if (n.kind === "journal") return 62;
   if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
       n.kind === "gpu-rest" || n.kind === "gpu-held") return 62;
   // A worker's own left reach is its halo; a door band's
@@ -4234,6 +4346,7 @@ function rightExt(n) {
     return 19 + Math.min((n.tagText || "").length, 22) * 5.8;
   }
   if (n.kind === "trigger") return 62;
+  if (n.kind === "journal") return 62;
   if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
       n.kind === "gpu-rest" || n.kind === "gpu-held") return 62;
   return 21;
@@ -4269,6 +4382,9 @@ function bottomExt(n) {
   // A trigger point's label stands taller (#1270): its
   // name's lines and the routing line under them.
   if (n.kind === "trigger") return 62;
+  // The journal's label stands taller still (GR #1515):
+  // its name and the two intake lines under it.
+  if (n.kind === "journal") return 76;
   if (n.kind === "worker") return 22;
   return 20;
 }
@@ -4414,7 +4530,8 @@ function edgeId(id) {
 }
 function edgeColour(n) {
   if (n.style && (n.kind.indexOf("gpu") === 0 ||
-      n.kind.indexOf("trigger") === 0)) {
+      n.kind.indexOf("trigger") === 0 ||
+      n.kind === "journal")) {
     const s = n.style;
     return "hsl(" + s.h + ", " + s.s + "%, " + s.l + "%)";
   }
@@ -4580,6 +4697,27 @@ function nodeGroup(n) {
     shape = svgEl("rect", { "class": "shape",
       x: n.x - 14, y: n.y - 14, width: 28, height: 28, rx: 4,
       fill: "hsl(262, 45%, 62%)" });
+  } else if (n.kind === "journal") {
+    // The journal's form (GR #1515): a ledger — a page
+    // of the record, standing taller than wide, in the
+    // house places' treatment (dark with its light edge,
+    // as the root and a convening stand), its ruled
+    // lines etched across it. No other point carries
+    // the form: the chain's sink reads as its own thing
+    // at a glance, as every standing form reads as its
+    // own.
+    const book = svgEl("g", { "class": "shape" });
+    book.appendChild(svgEl("rect", {
+      x: n.x - 11, y: n.y - 15, width: 22, height: 30,
+      rx: 3, fill: "#0b0b0d", stroke: "#ece9e0",
+      "stroke-width": 1.5 }));
+    for (const dy of [-5, 1, 7]) {
+      book.appendChild(svgEl("line", {
+        x1: n.x - 6, x2: n.x + 6, y1: n.y + dy,
+        y2: n.y + dy, stroke: "#ece9e0",
+        "stroke-width": 1.2, opacity: ".4" }));
+    }
+    shape = book;
   } else if (n.kind === "trigger") {
     // A trigger point: a circle whose form carries its
     // state, in the forms the lane's points speak (see
@@ -4709,7 +4847,7 @@ function nodeGroup(n) {
     g.appendChild(ciMark(n));
   } else if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
       n.kind === "gpu-rest" || n.kind === "gpu-held" ||
-      n.kind === "trigger") {
+      n.kind === "trigger" || n.kind === "journal") {
     // A lane point's standing tag (#1241): the issue
     // number its job's record carries, beside the point
     // where the workers' tags stand — the same place, the
@@ -4735,6 +4873,27 @@ function nodeGroup(n) {
         t.textContent = ln;
         g.appendChild(t);
       });
+    if (n.kind === "journal") {
+      // The journal's intake, on the graph itself (GR
+      // #1515), in the route line's place and form: what
+      // landed, and at what rate — the count in the
+      // window and the count in its last hour, in two
+      // short lines under the name, legible at scene
+      // scale with no tap, as a trigger's routing stands
+      // in its own line.
+      const j = n.journal;
+      const lines = j && j.total
+        ? [j.total + " entries",
+           j.lastHour + " in the last hour"]
+        : ["no entries yet"];
+      lines.forEach((ln, i) => {
+        const rt = svgEl("text", { "class": "tlabel route",
+          x: n.x, y: n.y + 27 + nameLines.length * 14 + 2 +
+            i * 14 });
+        rt.textContent = ln;
+        g.appendChild(rt);
+      });
+    }
     if (n.kind === "trigger") {
       // The point's routing, on the graph itself (#1270;
       // the Author's question of 2026-12-18 18:42 CST:
@@ -5441,6 +5600,8 @@ function showFlow(events, byId, folded) {
       if (row.flow === "self") target = source;
       else if (row.flow === "root") {
         target = byId.get("root") || null;
+      } else if (row.flow === "journal") {
+        target = byId.get("journal") || null;
       } else {
         target = byId.get("trigger:" + row.flow) || null;
       }
@@ -5560,6 +5721,7 @@ function showPanel(n, now) {
   // circles.
   const fig = el("span",
     "fig " + (n.kind === "root" ? "circle"
+      : n.kind === "journal" ? "ledger"
       : n.kind === "worker"
         ? (n.w.jobHolder ? "diamond" : "tri")
         : n.kind === "gpu" ? "square"
@@ -5570,6 +5732,11 @@ function showPanel(n, now) {
     fig.style.setProperty("--wl", n.w.shade + "%");
   }
   if (n.kind === "root") {
+    fig.style.background = "#0b0b0d";
+    fig.style.border = "1px solid #ece9e0";
+  }
+  if (n.kind === "journal") {
+    // The ledger's treatment, as on its point (GR #1515).
     fig.style.background = "#0b0b0d";
     fig.style.border = "1px solid #ece9e0";
   }
@@ -5594,7 +5761,10 @@ function showPanel(n, now) {
       : n.kind.indexOf("gpu") === 0
         ? gpuPanelBody(n, now)
         : n.kind.indexOf("trigger") === 0
-          ? triggerPanelBody(n, now) : deskPanelBody(n, now));
+          ? triggerPanelBody(n, now)
+          : n.kind === "journal"
+            ? journalPanelBody(n, now)
+            : deskPanelBody(n, now));
   anchorPanel(n);
 }
 // A trigger point's flyout (#1233): the card's facts —
@@ -5616,6 +5786,44 @@ function triggerPanelBody(n, now) {
   box.appendChild(el("p", "counts", row.cadence));
   box.appendChild(el("p", "counts", row.routing));
   if (row.note) box.appendChild(el("p", "counts", row.note));
+  return box;
+}
+// The journal point's flyout (GR #1515): the record's
+// own account of itself — how much landed in the
+// window, at what rate, what landed last, and of what
+// kinds — the intake its face carries in short, in
+// full here, as the lane's points carry their channel's
+// account.
+function journalPanelBody(n, now) {
+  const box = el("div");
+  const j = n.journal || { total: 0, lastHour: 0,
+    latest: null, kinds: [] };
+  box.appendChild(el("p", "counts",
+    "The chain's record: every firing, movement and " +
+    "receipt the house's work leaves stands written " +
+    "here, in the order it landed. The routes the " +
+    "census names as journal only land at this point."));
+  box.appendChild(el("p", "counts",
+    j.total
+      ? j.total + " entries in the window — " +
+        j.lastHour + " in the last hour"
+      : "No entries in the window."));
+  if (j.latest) {
+    box.appendChild(el("p", "counts",
+      "Latest: " + j.latest.type + " — " +
+      ago(j.latest.at, now) + " · " +
+      fmtDay.format(new Date(tsMs(j.latest.at)))));
+  }
+  if (j.kinds && j.kinds.length) {
+    const list = el("ul");
+    for (const k of j.kinds) {
+      const li = el("li");
+      li.appendChild(document.createTextNode(
+        k.type + " — " + k.count));
+      list.appendChild(li);
+    }
+    box.appendChild(list);
+  }
   return box;
 }
 function gpuPanelBody(n, now) {
@@ -6392,6 +6600,7 @@ function applyPatchAnswer(data) {
   stateRecord.counts = data.counts;
   stateRecord.series = data.series;
   stateRecord.windowEvents = data.windowEvents;
+  if (data.journal) stateRecord.journal = data.journal;
   stateCursor = data.to;
   render(stateFeedObject(data.transients || []));
 }
