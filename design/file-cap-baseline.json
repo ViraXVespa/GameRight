@@ -7727,7 +7727,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 56737,
+    "bytes": 56845,
     "raises": [
       {
         "from": null,
@@ -7818,6 +7818,12 @@
         "to": 56737,
         "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation (worker and GPU halves)",
         "issue": "#1419"
+      },
+      {
+        "from": 56737,
+        "to": 56845,
+        "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove",
+        "issue": "#1515"
       }
     ]
   },
@@ -8093,7 +8099,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 55287,
+    "bytes": 56703,
     "raises": [
       {
         "from": null,
@@ -8136,12 +8142,18 @@
         "to": 55287,
         "reason": "GR #1497: bounded_triggers shared by the patch diff and the bounded record, with its fold and route specimens",
         "issue": "#1497"
+      },
+      {
+        "from": 55287,
+        "to": 56703,
+        "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove",
+        "issue": "#1515"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 88041,
+    "bytes": 89599,
     "raises": [
       {
         "from": null,
@@ -8178,6 +8190,12 @@
         "to": 88041,
         "reason": "GR #1367: the desk-name cure \u2014 signal_desk_name and the standing names in the SQL view, in parity with the fold",
         "issue": "#1367"
+      },
+      {
+        "from": 88041,
+        "to": 89599,
+        "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove",
+        "issue": "#1515"
       }
     ]
   },
@@ -8555,7 +8573,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 28043,
+    "bytes": 29747,
     "raises": [
       {
         "from": null,
@@ -8598,12 +8616,18 @@
         "to": 28043,
         "reason": "GR #1497: bounded_triggers shared by the patch diff and the bounded record, with its fold and route specimens",
         "issue": "#1497"
+      },
+      {
+        "from": 28043,
+        "to": 29747,
+        "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove",
+        "issue": "#1515"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/tests/test_stateview.py",
-    "bytes": 30037,
+    "bytes": 30080,
     "raises": [
       {
         "from": null,
@@ -8628,6 +8652,12 @@
         "to": 30037,
         "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
         "issue": "#1354"
+      },
+      {
+        "from": 30037,
+        "to": 30080,
+        "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove",
+        "issue": "#1515"
       }
     ]
   },
@@ -9509,7 +9539,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1382524,
+    "bytes": 1387353,
     "raises": [
       {
         "from": null,
@@ -9864,6 +9894,12 @@
         "to": 1382524,
         "reason": "GR #1500: the landing closing's two modules (landingclose, landingrecord) and their specimen files join gameright-signal; the component total grows by their bytes",
         "issue": "#1500"
+      },
+      {
+        "from": 1382524,
+        "to": 1387353,
+        "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove",
+        "issue": "#1515"
       }
     ]
   }
