@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.9 · registry: 205 commands · sha256: ba2dfa555d8dfd44382d7b31a252bb57a364a9d1c504bc55da94446205ad8940 -->
+<!-- producer: gameright 0.3.9 · registry: 206 commands · sha256: 6ed73a70a2d278e72fdc2ffc397c74ff9ad4b8297a83b3eec1f3a0b4f72066d8 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -97,7 +97,7 @@ RESULT INFO group=status</pre>
 </article>
 <article class="card" id="cmd-status-claims-check" data-command="status claims-check">
 <h3><code>gameright status claims-check</code></h3>
-<p>Read the claims ledger across the watched repos: every §3 claim parsed in the §3 grammar, its liveness computed over 2 hours. A lapsed claim is flagged, never a failure; a malformed claim is named with its defect. Reads only.</p>
+<p>Read the claims ledger across the watched repos: every §3 claim parsed in the §3 grammar, its liveness computed over 48 hours. A lapsed claim is flagged, never a failure; a malformed claim is named with its defect. Reads only.</p>
 <p class="label">What it produces</p>
 <p>The claims ledger across the watched repos: every contributor-protocol §3 claim on every open issue, parsed in the full grammar (Agent/Row/Date) — who holds what, since when, and each claim&#x27;s liveness computed over the protocol&#x27;s 48 hours from its last activity (the claim, a later progress note, or an open PR that references the issue). Two live claims on one issue are a collision, named with both claimants, and fail the run; a lapsed claim is flagged on the ledger, and a claim comment that fails the grammar is named malformed with its defect — writing nothing, and moving no watermark.</p>
 <p class="label">Who it is for</p>
