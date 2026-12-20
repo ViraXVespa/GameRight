@@ -3312,6 +3312,12 @@ const TRIGGERS = [
     cadence: "checks every 30 minutes",
     route: "acts where it fires",
     routing: "Acts where it fires: its flags are posted to the boards themselves." },
+  { key: "figure-reconciler", kind: "cycle", staleAfter: 3900,
+    flow: "self",
+    name: "Figure reconciler",
+    cadence: "runs on the deployment's reconciler cycle",
+    route: "journal only",
+    routing: "Recorded in the journal and shown here: each served figure is compared against its primary, and a divergence stands as its own journal event (reconcile.diverged) naming the figure, the derived value, and the primary value." },
   { key: "warden", kind: "event", flow: "script-reader",
     name: "Warden",
     cadence: "fires when it relaunches the reader",
@@ -3398,9 +3404,10 @@ function stateEvidence(trig) {
 // — so the journal point's state is one fold's output
 // under either life, never two derivations.
 let currentJournal = null;
-function journalEvidence(events) {
+function journalEvidence(events, journalTotal) {
   if (!events.length) {
-    return { total: 0, lastHour: 0, latest: null, kinds: [] };
+    return { total: journalTotal || 0, window: 0, lastHour: 0,
+      latest: null, kinds: [] };
   }
   let head = events[0];
   for (const e of events) {
@@ -3421,7 +3428,9 @@ function journalEvidence(events) {
       (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
     .slice(0, 6)
     .map(([type, count]) => ({ type, count }));
-  return { total: events.length, lastHour,
+  return { total: typeof journalTotal === "number"
+      ? journalTotal : events.length,
+    window: events.length, lastHour,
     latest: { type: normType(head.type), at: head.occurred_at },
     kinds: top };
 }
@@ -3430,10 +3439,13 @@ function stateJournal(j, windowEvents) {
     // A record that predates the leg: the window's count
     // is the one intake fact it carries, and the point
     // reads that alone rather than inventing the rest.
-    return { total: windowEvents || 0, lastHour: 0,
+    return { total: windowEvents || 0,
+      window: windowEvents || 0, lastHour: 0,
       latest: null, kinds: [] };
   }
-  return { total: j.total || 0, lastHour: j.lastHour || 0,
+  return { total: j.total || 0,
+    window: j.window != null ? j.window : (windowEvents || 0),
+    lastHour: j.lastHour || 0,
     latest: j.latest || null, kinds: j.kinds || [] };
 }
 // One trigger row's last firing, folded from the evidence:
@@ -3657,7 +3669,8 @@ function triggerSceneState(row, f, now) {
 // its scene state, so the drawing, the state read, and
 // the flyout all read one record.
 const TRIG_CHAINS = [
-  ["router-listen", "router-timers", "board-reconciler"],
+  ["router-listen", "router-timers", "board-reconciler",
+    "figure-reconciler"],
   ["emit-route", "postgres-notify", "staffing-listener",
     "staffing-runner"],
   ["runtime-poller", "script-reader", "safety-pass",
@@ -3936,7 +3949,7 @@ function render(feed) {
     : triggerEvidence(events);
   currentJournal = feed.state
     ? stateJournal(feed.state.journal, feed.state.windowEvents)
-    : journalEvidence(events);
+    : journalEvidence(events, feed.journalTotal);
   // Desk-level in-hand work: items a desk owns that no worker
   // holds — a PR in review on the desk's repo, an issue its
   // movement opened. They stand in the desk's panel, so a desk
@@ -5809,7 +5822,8 @@ function nodeGroup(n) {
       const j = n.journal;
       const lines = j && j.total
         ? [j.total + " entries",
-           j.lastHour + " in the last hour"]
+           (j.window != null ? j.window : j.total) +
+             " in the last 24 hours"]
         : ["no entries yet"];
       lines.forEach((ln, i) => {
         const rt = svgEl("text", { "class": "tlabel route",
@@ -6721,7 +6735,7 @@ function triggerPanelBody(n, now) {
 // account.
 function journalPanelBody(n, now) {
   const box = el("div");
-  const j = n.journal || { total: 0, lastHour: 0,
+  const j = n.journal || { total: 0, window: 0, lastHour: 0,
     latest: null, kinds: [] };
   box.appendChild(el("p", "counts",
     "The chain's record: every firing, movement and " +
@@ -6730,9 +6744,11 @@ function journalPanelBody(n, now) {
     "census names as journal only land at this point."));
   box.appendChild(el("p", "counts",
     j.total
-      ? j.total + " entries in the window — " +
+      ? j.total + " entries — " +
+        (j.window != null ? j.window : j.total) +
+        " in the last 24 hours · " +
         j.lastHour + " in the last hour"
-      : "No entries in the window."));
+      : "No entries yet."));
   if (j.latest) {
     box.appendChild(el("p", "counts",
       "Latest: " + j.latest.type + " — " +
@@ -6760,7 +6776,13 @@ function gpuPanelBody(n, now) {
   // The journal carries no wait identity for a rest: that is
   // a named supply gap, recorded on #951, and the panel
   // says so rather than inventing a name for the wait.
-  if (g.tenant) {
+  if (g.queueRead && g.queueRead.state === "unreadable") {
+    box.appendChild(el("p", "counts",
+      "The queue read failed" +
+      (g.queueRead.at ? " " + ago(g.queueRead.at, now) : "") +
+      " — the channel's tenant is unknown, not idle." +
+      (g.queueRead.summary ? " " + g.queueRead.summary : "")));
+  } else if (g.tenant) {
     box.appendChild(el("p", "counts",
       "On the channel: " + g.tenant.title + " — " +
       gpuClassWord(g.tenant) + " work" +
