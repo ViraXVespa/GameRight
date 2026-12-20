@@ -1103,7 +1103,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 68099,
+    "bytes": 76202,
     "raises": [
       {
         "from": null,
@@ -1376,10 +1376,28 @@
         "issue": "#1461"
       },
       {
+        "from": 71189,
+        "to": 75422,
+        "reason": "GR #1351: docs/signal.md gains the panel-system passage \u2014 the strip's widgets and their panels, the Workers grouping and seat account, and the restored board views, stated in the page's design record",
+        "issue": "#1351"
+      },
+      {
+        "from": 75422,
+        "to": 75570,
+        "reason": "Merge composition: the signal design record carries GR #1351's panel-system passage alongside GR #1461's standing-form statement (landed on main in PR #1543); each side's recorded claim covered its own growth, and the merged file measures the two together",
+        "issue": "#1351"
+      },
+      {
         "from": 71337,
         "to": 71969,
         "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
         "issue": "#1514"
+      },
+      {
+        "from": 75570,
+        "to": 76202,
+        "reason": "Merge composition: GR #1351's panel-system passage on the main GR #1514's quiet-receipt landing (PR #1568); each side's recorded claim covered its own growth, and the merged file measures them together",
+        "issue": "#1351"
       }
     ]
   },
@@ -1985,7 +2003,7 @@
   },
   {
     "component": "guides",
-    "bytes": 807784,
+    "bytes": 815887,
     "raises": [
       {
         "from": null,
@@ -2672,10 +2690,40 @@
         "issue": "#1406"
       },
       {
+        "from": 806821,
+        "to": 811054,
+        "reason": "GR #1351: docs/signal.md gains the panel-system passage \u2014 the strip's widgets and their panels, the Workers grouping and seat account, and the restored board views, stated in the page's design record",
+        "issue": "#1351"
+      },
+      {
+        "from": 811054,
+        "to": 811202,
+        "reason": "Merge composition: the signal design record carries GR #1351's panel-system passage alongside GR #1461's standing-form statement (landed on main in PR #1543); each side's recorded claim covered its own growth, and the merged file measures the two together",
+        "issue": "#1351"
+      },
+      {
+        "from": 811202,
+        "to": 812675,
+        "reason": "Merge composition: the signal design record carries GR #1351's panel-system passage on the main GR #1544's re-gate carry re-claimed (PR #1547); each side's recorded claim covered its own growth, and the merged file measures the two together",
+        "issue": "#1351"
+      },
+      {
+        "from": 812675,
+        "to": 815255,
+        "reason": "Merge composition: the signal design record carries GR #1351's panel-system passage on the main GR #1406's facade-graph and GR #1432's fit re-earning landed (PRs #1459, #1548); each side's recorded claim covered its own growth, and the merged file measures them together",
+        "issue": "#1351"
+      },
+      {
         "from": 811022,
         "to": 811654,
         "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
         "issue": "#1514"
+      },
+      {
+        "from": 815255,
+        "to": 815887,
+        "reason": "Merge composition: GR #1351's panel-system passage on the main GR #1514's quiet-receipt landing (PR #1568); each side's recorded claim covered its own growth, and the merged file measures them together",
+        "issue": "#1351"
       }
     ]
   },
