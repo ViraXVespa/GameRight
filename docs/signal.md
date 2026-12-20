@@ -823,7 +823,30 @@ journal presence, and its gap, as denominated on
   PR, its merged-at, the predecessor, the successor);
   a predecessor staging no successor is counted
   addressed-to-no-one in the router's status, so the
-  silence is an addressing, not an absence.
+  silence is an addressing, not an absence. The
+  recipient derivation itself stands in the store form
+  (#1598): the holder join is a query over the claims
+  table and a delivery is a row, derived by the shipped
+  `boardroute` read — the registry had named this
+  derivation since the rewire, and until this landing
+  no shipped module carried it; the inbox form's
+  consumer held the rule alone, in deployment code.
+  The derivation carries the default in the store's
+  own terms: a board event on an issue no worker
+  holds is addressed to the owning desk, which holds
+  its pool's unclaimed work, and the row reads as
+  defaulted in its own refs
+  (`routed: no-holder`, the join `no-holder-fallback`),
+  never indistinguishable from a held delivery, which
+  names its holder and its join. A derivation that
+  yields an empty desk refuses by name and writes no
+  row — an empty recipient is a defect in the pass,
+  not a delivery. Two clauses of the table still await
+  an ingress that journals them, as the router's own
+  account has always stated: a priority raise and a
+  blocked-by link derive no journal event, so no
+  derivation routes them yet; the day an ingress
+  journals them, the derivation's rows consume them.
 - **Wiring consumer** (key `wiring-consumer`): landed
   (#1409) — main's carried due conditions, watched
   against the journal; when one lands, a `wiring.fired`
