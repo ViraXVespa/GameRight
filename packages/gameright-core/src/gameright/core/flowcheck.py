@@ -955,6 +955,53 @@ def _step_word(step: dict) -> str:
     return word
 
 
+def _text_form(root: Path, step: dict, toggle_values: dict) -> str | None:
+    """The served-text form a step's plan line names, or
+    None: for a step whose language resolves to the
+    bundled store and carries flow toggle passages
+    (issue #1442), the form this declaration's toggle
+    combination serves — its ``gather-off form``, in
+    words — so the served set is read from the
+    declaration, not inferred from the texts. A language
+    the tree's own design home carries is the tree's own
+    text, served as written, and names no form; a text
+    the toggles do not govern names none either. A text
+    whose setting blocks cannot be read names none here:
+    the store's load judges that law, and the check's
+    business is the declaration."""
+    ref = language_ref(step)
+    if ref is None:
+        return None
+    homes = _language_homes(root, ref)
+    if homes[0].is_file() or not homes[1].is_file():
+        return None
+    try:
+        text = homes[1].read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError):
+        return None
+    if "gameright-setting:" not in text:
+        return None
+    from . import skillsettings
+
+    try:
+        blocks = skillsettings.setting_blocks(text, ref)
+    except skillsettings.SettingError:
+        return None
+    forms: list[str] = []
+    for block in blocks:
+        if block.name not in skillsettings.FLOW_TOGGLES:
+            continue
+        form = (
+            f"{skillsettings.FLOW_TOGGLES[block.name]}"
+            f"-{toggle_values[block.name]}"
+        )
+        if form not in forms:
+            forms.append(form)
+    if not forms:
+        return None
+    return f"its {', '.join(forms)} form"
+
+
 def _plan_lines(plan: list[dict]) -> list[str]:
     lines: list[str] = []
     for entry in plan:
@@ -979,10 +1026,13 @@ def _plan_lines(plan: list[dict]) -> list[str]:
             else "nothing"
         )
         produces = ", ".join(step["produces"]) if step["produces"] else "nothing"
-        lines.append(
+        line = (
             f"  {step['name']} — {_step_word(step)} — needs: {needs} "
             f"— produces: {produces}"
         )
+        if entry.get("text_form"):
+            line += f" — text served: {entry['text_form']}"
+        lines.append(line)
     return lines
 
 
@@ -1081,6 +1131,13 @@ def read_flow(
             "steps": steps or [], "plan": plan, "problems": problems,
             "experiment": exp_lines, "routes": routes,
         }
+    from . import skillsettings
+
+    toggle_values = skillsettings.flow_toggle_values(steps or [])
+    for entry in plan:
+        if not entry["skipped"]:
+            entry["text_form"] = _text_form(
+                root, entry["step"], toggle_values)
     enabled = sum(1 for entry in plan if not entry["skipped"])
     skipped = len(plan) - enabled
     project = sum(1 for step in steps or [] if step["owner"] == "project")
