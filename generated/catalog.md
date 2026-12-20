@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 204 commands · sha256: 840b5f215f8cb4e5dd979dfc5889dc2388c95def39039887266f80c919733e24
+Producer: gameright 0.3.9 · registry: 205 commands · sha256: 0949a19bcb61d4b1f48d81410542771e3e98f5e71928a5746173ae96ed2b3944
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2393,6 +2393,7 @@ Arguments:
 - `--pools` (option, str) — Pools record file (JSON); default: the deployment's staffing_pools.
 - `--state` (option, str) — Episode state file (default: staffing-state.json beside the deployment or journal).
 - `--inbox` (option, str) — Signal inbox JSONL (default: the deployment's).
+- `--board` (option, str) — Board source: journal (the typed store — the evaluation derives from the chain's own record at zero GitHub calls; the default, or the deployment's staffing_board) or live (the boards read fresh through the CLI source).
 
 ### `gameright signal tail`
 
@@ -2415,6 +2416,18 @@ Arguments:
 - `--agent` (option, str) — Agent name (for issue/revoke).
 - `--tokens` (option, str) — Token file path.
 - `--deployment` (option, str) — Deployment directory (reads its token file).
+
+### `gameright signal wake-script`
+
+Print the generic event-to-chat wake hook for one desk (issue #1565): the platform hook's script and worker instruction, generated from the desk's registry entry — the script asks the serve for the desk's undelivered delivery rows and wakes with them; delivery state stands in the store, never in a cursor file.
+
+Arguments:
+
+- `--deployment` (option, str) — Deployment directory (reads its journal for the desk registry, and its endpoint).
+- `--journal` (option, str) — Journal path (without --deployment).
+- `--desk` (option, str) — The desk to generate the wake hook for.
+- `--endpoint` (option, str) — The serve's base URL (default: the deployment's, else http://127.0.0.1:18790).
+- `--token-file` (option, str) — The token file the script reads its publish token from (default: the deployment's orchestrator token).
 
 ## slice — The worker protocol: a slice's session-plan card seeded from the carried map, its tool-maintained context index, and the packet built from the index.
 
