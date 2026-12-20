@@ -791,20 +791,25 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("f.ty + n.y * f.s", page)
 
 
-    def test_desks_stand_only_with_work_in_hand(self):
-        # Her question (#951, 2026-12-17: "why is the WDB desk
-        # there when it isn't doing work?"): desk presence
-        # follows work in hand, as worker presence does — a
-        # desk stands only while it has an open worker or
-        # desk-level items still open (an unmerged PR, an open
-        # issue its movement opened); settled movement folds
-        # away and the desk with it. The Desks monitor
-        # counts standing desks (§6.2, #1207). A desk
-        # standing on desk-level work alone shows that work
-        # on its face in the tree, in the item's own short
-        # form — not only in its flyout.
+    def test_desks_stand_by_existence(self):
+        # Her ruling (GR #1436, superseding #951's
+        # work-in-hand presence): a desk stands because it
+        # exists — the fold carries the house's declared
+        # population (HOUSE_DESKS, the desks with chats in
+        # the house) and no other, each standing drawn
+        # while the house runs, working or not; a desk
+        # whose last worker finishes stands drawn, empty.
+        # The Desks monitor counts the population (§6.2,
+        # #1207) — the count and the drawing read the same
+        # set. A desk's in-hand work shows on its face in
+        # the tree, in the item's own short form — not
+        # only in its flyout.
         page = self._page()
+        self.assertIn("const HOUSE_DESKS", page)
+        self.assertIn("for (const name of HOUSE_DESKS)", page)
         self.assertIn("function deskStands", page)
+        self.assertIn("function deskStands(d, ownItems) {\n"
+                      "  return true;\n}", page)
         self.assertIn("function itemOpen", page)
         self.assertIn("if (!deskStands(d, ownItems) && !vw.length)",
                       page)
