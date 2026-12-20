@@ -1386,6 +1386,12 @@
         "to": 76065,
         "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
         "issue": "#1539"
+      },
+      {
+        "from": 71337,
+        "to": 71969,
+        "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
+        "issue": "#1514"
       }
     ]
   },
@@ -2649,18 +2655,6 @@
       },
       {
         "from": 806821,
-        "to": 811549,
-        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
-        "issue": "#1539"
-      },
-      {
-        "from": 811549,
-        "to": 811697,
-        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
-        "issue": "#1539"
-      },
-      {
-        "from": 806821,
         "to": 809401,
         "reason": "the prove manual grows with the facade-graph passage (GR #1406)",
         "issue": "#1406"
@@ -2690,10 +2684,28 @@
         "issue": "#1406"
       },
       {
+        "from": 806821,
+        "to": 811549,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      },
+      {
+        "from": 811549,
+        "to": 811697,
+        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
+        "issue": "#1539"
+      },
+      {
         "from": 811697,
         "to": 815750,
         "reason": "the merge-up at GR #1544/#1459's landings: the baselines re-derived over the merged tree, the two landings' claims unioned (issues #1539-#1542)",
         "issue": "#1539"
+      },
+      {
+        "from": 811022,
+        "to": 811654,
+        "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
+        "issue": "#1514"
       }
     ]
   },
