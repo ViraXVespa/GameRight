@@ -1145,7 +1145,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 87669,
+    "bytes": 84011,
     "raises": [
       {
         "from": null,
@@ -1479,9 +1479,9 @@
       },
       {
         "from": 83408,
-        "to": 87669,
-        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
-        "issue": "#1591"
+        "to": 84011,
+        "reason": "README.md",
+        "issue": "#1436"
       }
     ]
   },
@@ -2129,7 +2129,7 @@
   },
  {
     "component": "guides",
-    "bytes": 846625,
+    "bytes": 842967,
     "raises": [
       {
         "from": null,
@@ -2925,9 +2925,9 @@
       },
       {
         "from": 842364,
-        "to": 846625,
-        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
-        "issue": "#1591"
+        "to": 842967,
+        "reason": "README.md",
+        "issue": "#1436"
       }
     ]
   },

@@ -279,9 +279,13 @@ class FiguresAndSeriesTests(unittest.TestCase):
         # FIG order: issues, PRs, landings, started, finished.
         self.assertEqual(rec["figures"]["hour"], [0, 0, 0, 1, 0])
         self.assertEqual(rec["figures"]["day"], [1, 0, 0, 2, 0])
-        self.assertEqual(rec["counts"], {"desks": 1, "workers": 2,
-                                         "jobHolders": 0,
-                                         "workersStale": 0})
+        # Desks: the population plus the fixture stamp
+        # "GameRight desk", a name outside it standing on
+        # its workers' lifecycles (GR #1436 with #1323).
+        self.assertEqual(rec["counts"],
+                         {"desks": len(statefold.HOUSE_DESKS) + 1,
+                          "workers": 2, "jobHolders": 0,
+                          "workersStale": 0})
 
     def test_the_default_series_reads_the_last_ten_minutes(self):
         rec = record(self.EVENTS)
@@ -477,7 +481,11 @@ class AutomaticPresenceTests(unittest.TestCase):
     present in the record whole: the desk in the desk set,
     its workers counted, the bounded first paint carrying
     both. The Isekai specimen: a desk that was never
-    provisioned, present from its activity alone."""
+    provisioned, present from its activity alone. GR #1436
+    carries the standing further: the desk stands in the
+    record before any activity, as one of the declared
+    population, and the counts' desk figure is the
+    population."""
 
     EVENTS = [
         ev("worker.started", NOW - 600, worker="w-isekai-1",
@@ -497,13 +505,118 @@ class AutomaticPresenceTests(unittest.TestCase):
         worker = rec["workers"]["Isekai|w-isekai-1"]
         self.assertTrue(worker["open"])
         self.assertEqual(worker["desk"], "Isekai")
-        self.assertEqual(rec["counts"]["desks"], 2)
+        # The population, plus this journal's second desk
+        # standing on its worker's lifecycle: the fixture
+        # stamp "GameRight desk" is a name outside the
+        # population (GR #1436's composition with #1323).
+        self.assertEqual(rec["counts"]["desks"],
+                         len(statefold.HOUSE_DESKS) + 1)
         self.assertEqual(rec["counts"]["workers"], 2)
 
     def test_the_bounded_record_carries_the_new_desk(self):
         bounded = statefold.bounded_record(record(self.EVENTS))
         self.assertIn("Isekai", bounded["desks"])
         self.assertIn("Isekai|w-isekai-1", bounded["workers"])
+
+
+class DeskPopulationTests(unittest.TestCase):
+    """GR #1436: the record's desks are the house's
+    declared population — every desk of the house stands,
+    working or not; a name the population does not carry
+    stands only on a lifecycle-carrying worker (GR #1323's
+    automatic presence), and machinery and specimen names
+    key no desk; the counts' desk figure is the record's
+    desk set, and the series reads the population at
+    every point."""
+
+    def test_the_population_stands_before_any_activity(self):
+        rec = record([])
+        self.assertEqual(set(rec["desks"]),
+                         set(statefold.HOUSE_DESKS))
+        self.assertEqual(rec["counts"]["desks"],
+                         len(statefold.HOUSE_DESKS))
+        for desk in rec["desks"].values():
+            self.assertEqual(desk["workers"], [])
+            self.assertIsNone(desk["last"])
+            self.assertEqual(desk["style"],
+                             statefold.desk_style(desk["name"]))
+
+    def test_a_name_carried_by_no_lifecycle_keys_no_desk(self):
+        rec = record([
+            # A specimen's name, carried by an item alone:
+            # no worker, no lifecycle.
+            ev("issue.opened", NOW - 600,
+               sub_contact="Specimen Desk",
+               refs={"issue_ref": "GameRight#1"}),
+            # Machinery: a job holder's standing, the
+            # queue adapter's form — a job item and no
+            # lifecycle.
+            ev("job.started", NOW - 500, worker="poller-actor",
+               sub_contact="queue-poller",
+               refs={"job_id": "job-1",
+                     "job_title": "the sizes sweep",
+                     "issue": "DepthDriver#2340"}),
+        ])
+        self.assertEqual(set(rec["desks"]),
+                         set(statefold.HOUSE_DESKS))
+        # The machinery worker stands in the record whole,
+        # under its own name, in no desk's list — and the
+        # holder figure still reads it.
+        holder = rec["workers"]["queue-poller|poller-actor"]
+        self.assertTrue(holder["open"])
+        self.assertTrue(holder["jobHolder"])
+        for desk in rec["desks"].values():
+            self.assertNotIn("queue-poller|poller-actor",
+                             desk["workers"])
+        self.assertEqual(rec["counts"]["workers"], 0)
+        self.assertEqual(rec["counts"]["jobHolders"], 1)
+        self.assertEqual(rec["counts"]["desks"],
+                         len(statefold.HOUSE_DESKS))
+
+    def test_a_foreign_desk_stands_on_its_workers_lifecycles(self):
+        # GR #1323's automatic presence, composed with the
+        # population: a foreign desk present from its
+        # activity — its worker carries a lifecycle, so
+        # the desk stands beside the population.
+        rec = record([
+            ev("worker.started", NOW - 600, worker="grok-w1",
+               sub_contact="Grok", refs={}),
+        ])
+        self.assertIn("Grok", rec["desks"])
+        self.assertEqual(rec["desks"]["Grok"]["workers"],
+                         ["Grok|grok-w1"])
+        self.assertEqual(rec["counts"]["desks"],
+                         len(statefold.HOUSE_DESKS) + 1)
+        self.assertEqual(rec["counts"]["workers"], 1)
+
+    def test_a_desk_whose_last_worker_finishes_stands(self):
+        rec = record([
+            ev("worker.started", NOW - 600, worker="w-cutter-1",
+               sub_contact="Cutter", refs={}),
+            ev("worker.finished", NOW - 300, worker="w-cutter-1",
+               sub_contact="Cutter", refs={}),
+        ])
+        self.assertIn("Cutter", rec["desks"])
+        self.assertEqual(rec["desks"]["Cutter"]["workers"],
+                         ["Cutter|w-cutter-1"])
+        self.assertFalse(rec["workers"]["Cutter|w-cutter-1"]["open"])
+        self.assertEqual(rec["counts"]["desks"],
+                         len(statefold.HOUSE_DESKS))
+        self.assertEqual(rec["counts"]["workers"], 0)
+
+    def test_the_series_reads_the_population_at_every_point(self):
+        rec = record([
+            ev("worker.started", NOW - 300, worker="w-gr-1",
+               sub_contact="GameRight", refs={}),
+        ])
+        for pt in rec["series"]["pts"]:
+            self.assertEqual(pt["desks"],
+                             len(statefold.HOUSE_DESKS))
+
+    def test_the_bounded_record_carries_the_population(self):
+        bounded = statefold.bounded_record(record([]))
+        self.assertEqual(set(bounded["desks"]),
+                         set(statefold.HOUSE_DESKS))
 
 
 class FacepalmFoldTests(unittest.TestCase):
@@ -529,11 +642,22 @@ class FacepalmFoldTests(unittest.TestCase):
 
     def test_a_facepalm_alone_stands_nowhere_in_the_record(self):
         rec = record([self._facepalm(NOW - 60)])
-        self.assertEqual(rec["desks"], {})
         self.assertEqual(rec["workers"], {})
         self.assertEqual(rec["items"], {})
+        # The record's desks are the declared population
+        # (GR #1436), standing by existence before any
+        # event: the facepalm names none into standing,
+        # holds no worker under any, and moves no desk's
+        # last movement — every desk stands empty and
+        # unmoved, and the counts' worker figures are 0.
+        self.assertEqual(set(rec["desks"]),
+                         set(statefold.HOUSE_DESKS))
+        for desk in rec["desks"].values():
+            self.assertEqual(desk["workers"], [])
+            self.assertIsNone(desk["last"])
         self.assertEqual(rec["counts"],
-                         {"desks": 0, "workers": 0, "jobHolders": 0,
+                         {"desks": len(statefold.HOUSE_DESKS),
+                          "workers": 0, "jobHolders": 0,
                           "workersStale": 0})
 
     def test_a_facepalm_moves_no_standing_desk(self):

@@ -22,6 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from gameright.signal import statefold  # noqa: E402
 from gameright.signal.envelope import make_event  # noqa: E402
 from gameright.signal.journal import SqliteJournal  # noqa: E402
 from gameright.signal.publish import make_handler  # noqa: E402
@@ -271,7 +272,12 @@ class AutomaticPresenceRouteTests(unittest.TestCase):
         self.assertIn("grok", state["desks"])
         worker = state["workers"]["grok|grok-w1"]
         self.assertTrue(worker["open"])
-        self.assertEqual(state["counts"]["desks"], 2)
+        # The desk set (GR #1436): the declared population,
+        # plus the two desks standing on their workers'
+        # lifecycles in this journal — the setUp's
+        # "GameRight desk" and this publisher's "grok".
+        self.assertEqual(state["counts"]["desks"],
+                         len(statefold.HOUSE_DESKS) + 2)
         self.assertEqual(state["counts"]["workers"], 2)
 
     def test_a_stated_desk_is_kept_over_the_publishers_name(self):

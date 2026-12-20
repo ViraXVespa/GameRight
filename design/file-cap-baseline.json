@@ -1291,7 +1291,7 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 44508,
+    "bytes": 41554,
     "raises": [
       {
         "from": 28449,
@@ -1316,12 +1316,6 @@
         "to": 41554,
         "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
         "issue": "#1460"
-      },
-      {
-        "from": 41554,
-        "to": 44508,
-        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
-        "issue": "#1591"
       }
     ]
   },
@@ -1331,7 +1325,7 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 19577,
+    "bytes": 18118,
     "raises": [
       {
         "from": 15116,
@@ -1350,12 +1344,6 @@
         "to": 18118,
         "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
         "issue": "#1565"
-      },
-      {
-        "from": 18118,
-        "to": 19577,
-        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
-        "issue": "#1591"
       }
     ]
   },
@@ -1441,18 +1429,6 @@
   "path": "packages/gameright-signal/src/gameright/signal/landingcheck.py",
   "bytes": 13474
  },
- {
-    "path": "packages/gameright-signal/src/gameright/signal/mergeregen.py",
-    "bytes": 30669,
-    "raises": [
-      {
-        "from": null,
-        "to": 30669,
-        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
-        "issue": "#1591"
-      }
-    ]
-  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/privacy.py",
   "bytes": 19980,
@@ -1589,7 +1565,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 61436,
+    "bytes": 63059,
     "raises": [
       {
         "from": 57162,
@@ -1608,12 +1584,18 @@
         "to": 61436,
         "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1539 merge-up, whose reset restored main's baselines",
         "issue": "#1455"
+      },
+      {
+        "from": 61436,
+        "to": 63059,
+        "reason": "README.md",
+        "issue": "#1436"
       }
     ]
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 97159,
+    "bytes": 98917,
     "raises": [
       {
         "from": 89646,
@@ -1626,6 +1608,12 @@
         "to": 97159,
         "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1539 merge-up, whose reset restored main's baselines",
         "issue": "#1455"
+      },
+      {
+        "from": 97159,
+        "to": 98917,
+        "reason": "README.md",
+        "issue": "#1436"
       }
     ]
   },
@@ -1646,9 +1634,17 @@
   "bytes": 10408
  },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/workerset.py",
-  "bytes": 33703
- },
+    "path": "packages/gameright-signal/src/gameright/signal/workerset.py",
+    "bytes": 34051,
+    "raises": [
+      {
+        "from": 33703,
+        "to": 34051,
+        "reason": "README.md",
+        "issue": "#1436"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/tests/measure_s13_settlement.py",
   "bytes": 27809
@@ -1736,18 +1732,6 @@
   "bytes": 10569
  },
  {
-    "path": "packages/gameright-signal/tests/test_mergeregen.py",
-    "bytes": 18162,
-    "raises": [
-      {
-        "from": null,
-        "to": 18162,
-        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
-        "issue": "#1591"
-      }
-    ]
-  },
- {
   "path": "packages/gameright-signal/tests/test_movement_suite.py",
   "bytes": 27370
  },
@@ -1796,12 +1780,20 @@
     ]
   },
  {
-  "path": "packages/gameright-signal/tests/test_state_route.py",
-  "bytes": 13987
- },
+    "path": "packages/gameright-signal/tests/test_state_route.py",
+    "bytes": 14319,
+    "raises": [
+      {
+        "from": 13987,
+        "to": 14319,
+        "reason": "README.md",
+        "issue": "#1436"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 40830,
+    "bytes": 46563,
     "raises": [
       {
         "from": 31596,
@@ -1820,6 +1812,12 @@
         "to": 40830,
         "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1539 merge-up, whose reset restored main's baselines",
         "issue": "#1455"
+      },
+      {
+        "from": 40830,
+        "to": 46563,
+        "reason": "README.md",
+        "issue": "#1436"
       }
     ]
   },
@@ -1840,9 +1838,17 @@
   "bytes": 13800
  },
  {
-  "path": "packages/gameright-signal/tests/test_workerset.py",
-  "bytes": 20258
- },
+    "path": "packages/gameright-signal/tests/test_workerset.py",
+    "bytes": 20983,
+    "raises": [
+      {
+        "from": 20258,
+        "to": 20983,
+        "reason": "README.md",
+        "issue": "#1436"
+      }
+    ]
+  },
  {
     "component": "core",
     "bytes": 5361969,
@@ -1917,7 +1923,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1705137,
+    "bytes": 1662412,
     "raises": [
       {
         "from": 1430600,
@@ -1969,9 +1975,9 @@
       },
       {
         "from": 1651893,
-        "to": 1705137,
-        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
-        "issue": "#1591"
+        "to": 1662412,
+        "reason": "README.md",
+        "issue": "#1436"
       }
     ]
   }
