@@ -707,9 +707,9 @@ def convening_feed(convened: bool) -> dict:
     the proceeding stand finished; the desks' own work
     stands untouched in both."""
     now = int(time.time())
-    desks = [("DepthDriver HQ", "DepthDriver#2401"),
+    desks = [("DepthDriver", "DepthDriver#2401"),
              ("GameRight", "GameRight#1001"),
-             ("WDB hub", "WhatDwellsBelow#501"),
+             ("WhatDwellsBelow", "WhatDwellsBelow#501"),
              ("Marketing", "GameRight#1002")]
     events: list[dict] = []
     for i, (name, ref) in enumerate(desks):
@@ -736,9 +736,9 @@ def convening_never_feed() -> dict:
     standing set the dissolved scene must read back to,
     place for place."""
     now = int(time.time())
-    desks = [("DepthDriver HQ", "DepthDriver#2401"),
+    desks = [("DepthDriver", "DepthDriver#2401"),
              ("GameRight", "GameRight#1001"),
-             ("WDB hub", "WhatDwellsBelow#501"),
+             ("WhatDwellsBelow", "WhatDwellsBelow#501"),
              ("Marketing", "GameRight#1002")]
     events = [
         _worker(name, f"w-own-{i}", ref, now - 2000 + i * 60,
@@ -1297,6 +1297,16 @@ def _state_answer(holder: dict, query: dict) -> dict:
     now = holder["served_at"]
     samples = [(now - 3600, 1), (now, 1)]
     head = pairs[-1][0] if pairs else 0
+    if query.get("initial", [None])[0] is not None:
+        # The bounded initial (GR #1354), as the endpoint
+        # serves it on its local path: the fold's record
+        # bounded to the present set and marked initial —
+        # never the whole record unmarked (GR #1522).
+        record = statefold.build_record(pairs, now=now,
+                                        samples=samples)
+        return {"envelope": "signaling-state/1", "served_at": now,
+                "viewers": 1, "latest": head, "initial": True,
+                "state": statefold.bounded_record(record)}
     if query.get("series", [None])[0] == "long":
         ordered = statefold.order_events(pairs)
         return {"envelope": "signaling-state/1", "served_at": now,
@@ -1618,13 +1628,19 @@ class SignalingFitTests(unittest.TestCase):
             first = self._fit_facts(page)
             holder["feed"] = live_shaped_feed(tall=24)
             page.set_content(self._html)
+            # The wait judges the new set itself, not a
+            # count the standing content can already
+            # satisfy: the tall set's last worker stands
+            # only in the new feed, so the wait cannot
+            # fire on pre-reload content (GR #1432).
             page.wait_for_selector("#tree [data-node]",
                                    timeout=15000)
             page.wait_for_timeout(700)
             self._stand_full_set(page)
             page.wait_for_function(
-                "document.querySelectorAll('#tree [data-node]')"
-                ".length >= 38", timeout=15000)
+                "document.querySelector("
+                "'#tree [data-node=\"worker:DepthDriver|dd-w24\"]')",
+                timeout=15000)
             page.wait_for_timeout(700)
             grown = self._fit_facts(page)
             self.assertLess(grown["scale"], first["scale"])
@@ -2357,8 +2373,8 @@ class SignalingFitTests(unittest.TestCase):
             self.assertEqual(
                 sorted(facts["children"]),
                 sorted(f"worker:{d}|w-conv-{i}" for i, d in
-                       enumerate(["DepthDriver HQ", "GameRight",
-                                  "WDB hub", "Marketing"])))
+                       enumerate(["DepthDriver", "GameRight",
+                                  "WhatDwellsBelow", "Marketing"])))
             f = facts["formation"]
             self.assertEqual(len(facts["parts"]), 4)
             for p in facts["parts"]:
@@ -3850,8 +3866,13 @@ class SignalingFitTests(unittest.TestCase):
                   '#tree [data-node="' + id + '"]');
                 return g ? centre(g) : null;
               };
-              const out = { points: {}, desks: {},
+              const out = { points: {}, desks: {}, gpu: {},
                 parents: {}, root: at('root'), lane: null };
+              for (const g of document.querySelectorAll(
+                  '#tree [data-node^="gpu:"]')) {
+                out.gpu[g.getAttribute('data-node')] =
+                  centre(g);
+              }
               for (const g of document.querySelectorAll(
                   '#tree [data-node^="desk:"]')) {
                 out.desks[g.getAttribute('data-node')] =
@@ -3870,9 +3891,9 @@ class SignalingFitTests(unittest.TestCase):
                     y: +m[2] - 16 };
                 }
               }
-              const staged = document.querySelector(
-                '#tree [data-node^="gpu:gpu-staged"]');
-              out.lane = staged ? centre(staged) : null;
+              const laneNode = document.querySelector(
+                '#tree [data-node="gpu"]');
+              out.lane = laneNode ? centre(laneNode) : null;
               return out;
             }""")
 
@@ -3939,9 +3960,9 @@ class SignalingFitTests(unittest.TestCase):
                 geo["lane"]["x"],
                 "the queue poller stands in the lane's own "
                 "column")
-            self.assertEqual(
-                geo["parents"]["trigger:queue-poller"]["x"],
-                geo["lane"]["x"],
+            self.assertTrue(
+                any(parent_is("trigger:queue-poller", c)
+                    for c in geo["gpu"].values()),
                 "the queue poller hangs in the lane's chain")
             self.assertNotIn(
                 "trigger:author-facepalm", geo["parents"],
@@ -4222,7 +4243,9 @@ class SignalingFitTests(unittest.TestCase):
                 "Delivered to the seat holding the work: a "
                 "board event reaches its holder's inbox as "
                 "it lands; a pass that routes nothing fires "
-                "nothing (#1498).")
+                "nothing (#1498). A merge also wakes the "
+                "staged successor's holder, addressed from "
+                "the predecessor's staging record (#1503).")
             fit = self._fit_facts(page)
             self.assertLessEqual(fit["docW"], fit["winW"])
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
@@ -4806,19 +4829,29 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"events": feed["events"],
                   "served_at": feed["served_at"]}
         page = self._open_state(holder)
+        # The scene assertions read the full set — the
+        # channel's tenant among it — which the Author's
+        # defaults (GR #1464) stand down on a fresh
+        # view; the set is stood first. The ask sequence
+        # below is the state life's own and stands
+        # unaffected by the layers.
+        self._stand_full_set(page)
         try:
-            # The first answer is the state form, asked once,
-            # bare; the scene stands complete from it — the
-            # worker whose start stands at the window's far
-            # end included, with no backfill behind the paint
-            # and no feed request ever made.
-            self.assertEqual(holder["queries"][0], "")
+            # The ask sequence stands as the state life
+            # runs it (GR #1354): the bounded initial ask
+            # first, the whole record behind the paint as
+            # the next ask, patch asks after — and no feed
+            # request ever made. The scene stands complete
+            # from the answers — the worker whose start
+            # stands at the window's far end included.
+            self.assertEqual(holder["queries"][0], "initial=1")
+            self.assertEqual(holder["queries"][1], "")
             self.assertIsNotNone(page.query_selector(
                 '#tree [data-node="worker:GameRight|w-old"]'))
             self.assertIsNotNone(page.query_selector(
                 '#tree [data-node^="gpu:gpu-tenant"]'))
             self.assertEqual(holder["feed_queries"], [])
-            for q in holder["queries"][1:]:
+            for q in holder["queries"][2:]:
                 self.assertTrue(q.startswith("from_seq="),
                                 f"a non-patch state ask stood: {q!r}")
         finally:
@@ -4902,7 +4935,9 @@ class SignalingFitTests(unittest.TestCase):
             ])
             # The patch gather applies what moved: the new
             # worker stands, the finished one dissolves, and
-            # every ask after the first is a patch ask.
+            # every ask after the bounded initial and the
+            # whole record behind the paint is a patch ask
+            # (the standing sequence, GR #1354).
             page.wait_for_selector(
                 '#tree [data-node="worker:GameRight|w-late"]',
                 timeout=20000)
@@ -4910,7 +4945,9 @@ class SignalingFitTests(unittest.TestCase):
                 "!document.querySelector("
                 "'#tree [data-node=\"worker:GameRight|w-first\"]')",
                 timeout=20000)
-            for q in holder["queries"][1:]:
+            self.assertEqual(holder["queries"][0], "initial=1")
+            self.assertEqual(holder["queries"][1], "")
+            for q in holder["queries"][2:]:
                 self.assertTrue(q.startswith("from_seq="),
                                 f"a non-patch state ask stood: {q!r}")
             self.assertEqual(holder["feed_queries"], [])
