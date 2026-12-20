@@ -26,6 +26,7 @@ from .journal import open_journal
 from .tokens import TokenStore
 from .gpuaccount import compute_account, render_account
 from .metrics import compute_measures, render_measures
+from .privacy import MARKS_FILENAME, derive_marks, write_marks
 from .publish import publish_event, serve
 from .setup import SETUP_STEPS, load_deployment, run_setup
 from .sources import FileGates
@@ -74,6 +75,64 @@ def setup_cmd(ctx) -> tuple[str, dict]:
     return _emit(ctx, found)
 
 
+def _privacy_marks_path(deployment: str, config: dict) -> str | None:
+    """The deployment's privacy marks file (GR #1471): the
+    path its config declares (``privacy_marks``, absolute or
+    beside the deployment), else the standing filename
+    beside the deployment — standing only when the file
+    itself stands, so a deployment the census has not
+    derived marks for serves uncensored, as it did before."""
+    declared = config.get("privacy_marks")
+    if declared:
+        path = Path(declared)
+        if not path.is_absolute():
+            path = Path(deployment) / path
+        return str(path) if path.exists() else None
+    standing = Path(deployment) / MARKS_FILENAME
+    return str(standing) if standing.exists() else None
+
+
+def privacy_cmd(ctx) -> tuple[str, dict]:
+    """The privacy marks derivation (GR #1471): read each
+    named repo's own visibility from GitHub and write the
+    marks file the serve layer censors by — the census
+    rhythm's refresh act, never a hand-kept list. With
+    --deployment, the repos are the deployment config's own
+    and the file lands beside it under its standing name."""
+    deployment = getattr(ctx.args, "deployment", None)
+    out = getattr(ctx.args, "out", None)
+    if deployment:
+        config = load_deployment(deployment)
+        repos = [str(repo) for repo in config.get("repos", [])]
+        out = out or str(Path(deployment) / MARKS_FILENAME)
+    else:
+        repos = _split(getattr(ctx.args, "repos", ""))
+    if not repos:
+        return _emit(ctx, Found(
+            lines=["name the repos to derive marks for "
+                   "(--repos owner/repo,...) or a deployment "
+                   "(--deployment DIR)"],
+            status="FAIL", fields={"ok": False}))
+    if not out:
+        return _emit(ctx, Found(
+            lines=["name the marks file to write (--out PATH), "
+                   "or a deployment to write it beside"],
+            status="FAIL", fields={"ok": False}))
+    marks = derive_marks(repos)
+    write_marks(out, marks, read_at=time.time())
+    private = sorted(repo for repo, is_private in marks.items()
+                     if is_private)
+    lines = [f"{repo}: {'private' if is_private else 'public'}"
+             for repo, is_private in sorted(marks.items())]
+    lines.append(
+        f"marks written to {out}: {len(private)} of "
+        f"{len(marks)} repos private")
+    return _emit(ctx, Found(
+        lines=lines, status="PASS",
+        fields={"repos": len(marks), "private": len(private),
+                "out": out}))
+
+
 def serve_cmd(ctx) -> tuple[str, dict]:
     deployment = getattr(ctx.args, "deployment", None)
     if deployment:
@@ -94,6 +153,7 @@ def serve_cmd(ctx) -> tuple[str, dict]:
         serve(config["journal"], config["tokens"], config["webhook_secret"], config["host"],
               int(config["port"]), adapter_config,
               view_scope=tuple(config.get("view_scope") or ()) or None,
+              privacy_marks_path=_privacy_marks_path(deployment, config),
               checks_reader=GhCliSource().checks_for)
     else:
         serve(

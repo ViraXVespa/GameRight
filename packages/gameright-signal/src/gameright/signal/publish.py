@@ -141,6 +141,19 @@ One small HTTP service, standard library only:
   inbox of record, and its delivered mark is the
   acknowledgement.
 
+Every read form above passes through the privacy censorship
+(GR #1471, privacy.py) before it is sent, when the deployment
+carries derived privacy marks: a repo GitHub reads as private
+stands present in the answers as a censored entry — its kinds,
+moments and counts stand, and none of its content strings
+(titles, bodies, comment text, branch names, its own name)
+leave this process, through the state, the feed, the tail or
+any derivation of them. The stored journal is untouched, so
+the censorship is a serve act alone: a repo made public serves
+whole again, and a repo made private is censored from the
+first serve after the marks refresh. A deployment with no
+marks file serves as it always has.
+
 The endpoint is transport-agnostic: the house deployment reaches it
 through a Tailscale Funnel (the route the plan names sufficient);
 a hosted deployment fronts the same service its own way. Nothing
@@ -158,7 +171,7 @@ import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import statefold
+from . import privacy, statefold
 from .envelope import Event, make_event
 from .githubadapter import AdapterConfig
 from .convert import convert, table_webhook_payload
@@ -329,8 +342,8 @@ class ViewerWindow:
 
 
 def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: AdapterConfig | None = None,
-                 view_scope: tuple[str, ...] | None = None, checks_reader=None,
-                 store=None):
+                 view_scope: tuple[str, ...] | None = None,
+                 privacy_marks=None, checks_reader=None, store=None):
     config = config or AdapterConfig()
     # The opt-in view scope (GR #1323): the desk names a
     # viewer may scope its view to, as the deployment
@@ -342,6 +355,22 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
     # itself is served whole, never filtered; scoping
     # hides, it never gates presence.
     view_scope = tuple(view_scope) if view_scope else None
+    # The privacy censorship (GR #1471): the deployment's
+    # derived marks — the repos GitHub reads as private —
+    # supplied as a callable returning the current marks
+    # (a MarksFile over the deployment's marks file, so a
+    # census refresh lands on the next serve). Every read
+    # form's answer passes through privacy.py's censorship
+    # before it is sent: a marked repo's content strings
+    # never leave this process, while its presence, kinds
+    # and counts stand. None (no marks file) censors
+    # nothing. Unlike the view scope above, this is not the
+    # viewer's to honor — it is the server's own act, and
+    # it gates exactly what the Author named: content.
+    def current_marks() -> privacy.PrivacyMarks:
+        if privacy_marks is None:
+            return privacy.EMPTY_MARKS
+        return privacy_marks()
     viewers = ViewerWindow()
     refusals = ReceiptLatch()
     quiets = ReceiptLatch()
@@ -1173,6 +1202,8 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 query = urllib.parse.parse_qs(
                     urllib.parse.urlparse(self.path).query)
                 payload = self._state(query, served_at)
+                payload = privacy.censor_state_payload(
+                    payload, current_marks())
                 payload["viewers"] = watching
                 payload["view_scope"] = (
                     list(view_scope) if view_scope else None)
@@ -1184,13 +1215,15 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 query = urllib.parse.parse_qs(
                     urllib.parse.urlparse(self.path).query)
                 pairs, latest = self._feed_events(query, served_at)
+                marks = current_marks()
                 pairs = sorted(pairs, key=lambda pair: pair[1].occurred_at)
                 self._send(200, {
                     "envelope": FEED_ENVELOPE,
                     "served_at": served_at,
                     "viewers": watching,
                     "latest": latest,
-                    "events": [_served_event(ev, seq)
+                    "events": [privacy.censor_event(
+                                   _served_event(ev, seq), marks)
                                for seq, ev in pairs],
                 }, cors_origin=FEED_ORIGIN)
                 return
@@ -1223,8 +1256,9 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     except ValueError:
                         pass
                 read = journal.read(from_seq=from_seq)
+                marks = current_marks()
                 self._send(200, {
-                    "events": [{"seq": seq, "event": _served_event(ev)} for seq, ev in read.events],
+                    "events": [{"seq": seq, "event": privacy.censor_event(_served_event(ev), marks)} for seq, ev in read.events],
                     "dead_letters": read.dead_letters,
                     "latest": journal.count(),
                 })
@@ -1334,7 +1368,8 @@ def _store_watch(journal, server: ThreadingHTTPServer, stop: threading.Event) ->
 
 def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, port: int,
           config: AdapterConfig | None = None,
-          view_scope: tuple[str, ...] | None = None, checks_reader=None,
+          view_scope: tuple[str, ...] | None = None,
+          privacy_marks_path: str | None = None, checks_reader=None,
           store=None) -> None:
     journal = open_journal(journal_path)
     if store is None:
@@ -1347,9 +1382,15 @@ def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, p
         store = open_typed_store(journal_path)
         store.seed_components()
     tokens = TokenStore(tokens_path)
+    # The privacy marks (GR #1471): a MarksFile over the
+    # deployment's derived marks, re-read as the census
+    # refresh rewrites it. No path, no censorship.
+    marks = privacy.MarksFile(privacy_marks_path) \
+        if privacy_marks_path else None
     server = ThreadingHTTPServer(
         (host, port),
-        make_handler(journal, tokens, webhook_secret, config, view_scope, checks_reader,
+        make_handler(journal, tokens, webhook_secret, config, view_scope,
+                     privacy_marks=marks, checks_reader=checks_reader,
                      store=store))
     stop = threading.Event()
     pump = threading.Thread(
