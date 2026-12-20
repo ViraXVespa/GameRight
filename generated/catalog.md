@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 204 commands · sha256: 3965269036fc93eadc8bd152633f84f6d5b5146b7919cffdd1b7c2a96e3cdf95
+Producer: gameright 0.3.9 · registry: 205 commands · sha256: bc1b502619b64b52b6d72f477d2cf21800f23d5f4c69e30ab626072dfbdaccb7
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1533,7 +1533,7 @@ Arguments:
 
 ### `gameright status claims-check`
 
-Read the claims ledger across the watched repos: every §3 claim parsed in the §3 grammar, its liveness computed over 2 hours. A lapsed claim is flagged, never a failure; a malformed claim is named with its defect. Reads only.
+Read the claims ledger across the watched repos: every §3 claim parsed in the §3 grammar, its liveness computed over 48 hours. A lapsed claim is flagged, never a failure; a malformed claim is named with its defect. Reads only.
 
 Arguments:
 
@@ -2331,6 +2331,16 @@ Arguments:
 - `--journal` (option, str) — Journal path (without --deployment).
 - `--inbox` (option, str) — Signal inbox JSONL (default: the deployment's).
 - `--repos` (option, str) — Comma-separated repos — when given, the lost-waits census joins the measures.
+
+### `gameright signal privacy`
+
+Derive the per-repo privacy marks from GitHub (issue #1471): read each repo's own visibility and write the marks file the serve layer censors private repos by — the census rhythm's refresh act, never a hand-kept list.
+
+Arguments:
+
+- `--repos` (option, str) — Comma-separated repos, e.g. owner/repo,owner/repo (without --deployment).
+- `--deployment` (option, str) — Deployment directory: the repos are its config's own, and the marks file lands beside it under its standing name.
+- `--out` (option, str) — The marks file to write (default with --deployment: privacy-marks.json beside it).
 
 ### `gameright signal publish`
 

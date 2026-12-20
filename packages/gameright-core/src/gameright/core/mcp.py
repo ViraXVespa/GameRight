@@ -494,6 +494,8 @@ ACCESS: dict[str, object] = {
     "signal metrics": "read",
     "signal tail": "read",
     "signal emit": "write",
+    # privacy writes the marks file it derives.
+    "signal privacy": "write",
     "signal publish": "write",
     "signal staffing": "write",
     "signal serve": "write",
