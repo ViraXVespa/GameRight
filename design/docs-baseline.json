@@ -91,7 +91,7 @@
   },
   {
     "path": "README.md",
-    "bytes": 16916,
+    "bytes": 16914,
     "raises": [
       {
         "from": 13434,
@@ -188,18 +188,12 @@
         "to": 16970,
         "reason": "README's lead carries the interim discipline lead (GR #1363): the opening paragraph states the discipline the shipped tools share \u2014 the growth is the sentence the Author ordered onto the front door",
         "issue": "#1363"
-      },
-      {
-        "from": 16914,
-        "to": 16916,
-        "reason": "README.md",
-        "issue": "#1566"
       }
     ]
   },
   {
     "path": "ROADMAP.md",
-    "bytes": 44973,
+    "bytes": 45130,
     "raises": [
       {
         "from": null,
@@ -355,7 +349,7 @@
         "from": 44973,
         "to": 45130,
         "reason": "ROADMAP.md",
-        "issue": "#1566"
+        "issue": "#1577"
       }
     ]
   },
@@ -1121,7 +1115,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 73559,
+    "bytes": 74202,
     "raises": [
       {
         "from": null,
@@ -1422,6 +1416,12 @@
         "to": 77429,
         "reason": "docs/signal.md",
         "issue": "#1535"
+      },
+      {
+        "from": 77429,
+        "to": 78072,
+        "reason": "docs/signal.md",
+        "issue": "#1577"
       }
     ]
   },
@@ -1955,7 +1955,7 @@
   },
   {
     "component": "doors",
-    "bytes": 73057,
+    "bytes": 73212,
     "raises": [
       {
         "from": null,
@@ -2027,13 +2027,13 @@
         "from": 73057,
         "to": 73212,
         "reason": "ROADMAP.md",
-        "issue": "#1566"
+        "issue": "#1577"
       }
     ]
   },
   {
     "component": "guides",
-    "bytes": 815927,
+    "bytes": 816570,
     "raises": [
       {
         "from": null,
@@ -2766,6 +2766,12 @@
         "to": 819797,
         "reason": "docs/signal.md",
         "issue": "#1535"
+      },
+      {
+        "from": 819797,
+        "to": 820440,
+        "reason": "docs/signal.md",
+        "issue": "#1577"
       }
     ]
   },
