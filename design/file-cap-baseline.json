@@ -2202,7 +2202,7 @@
       {
         "from": 15841,
         "to": 15864,
-        "reason": "GR #1441: the settings render generalizes to valued settings (skillsettings carries the valued laws, the group discipline, and the render-budget judgment; docs/skills.md states the valued form; the two skills test modules carry the mode specimens)",
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws, the group discipline, and the render-budget judgment; skills' struck-form parse judgment; the widened serve plumbing; docs/skills.md's valued-form account; and the mode specimens in the two skills test modules",
         "issue": "#1441"
       }
     ]
@@ -2227,7 +2227,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/skills.py",
-    "bytes": 22680,
+    "bytes": 23465,
     "raises": [
       {
         "from": null,
@@ -2273,8 +2273,8 @@
       },
       {
         "from": 21952,
-        "to": 22680,
-        "reason": "GR #1441: the settings render generalizes to valued settings (skillsettings carries the valued laws, the group discipline, and the render-budget judgment; docs/skills.md states the valued form; the two skills test modules carry the mode specimens)",
+        "to": 23465,
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws, the group discipline, and the render-budget judgment; skills' struck-form parse judgment; the widened serve plumbing; docs/skills.md's valued-form account; and the mode specimens in the two skills test modules",
         "issue": "#1441"
       }
     ]
@@ -2286,7 +2286,7 @@
       {
         "from": null,
         "to": 20999,
-        "reason": "GR #1441: the settings render generalizes to valued settings (skillsettings carries the valued laws, the group discipline, and the render-budget judgment; docs/skills.md states the valued form; the two skills test modules carry the mode specimens)",
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws, the group discipline, and the render-budget judgment; skills' struck-form parse judgment; the widened serve plumbing; docs/skills.md's valued-form account; and the mode specimens in the two skills test modules",
         "issue": "#1441"
       }
     ]
@@ -4762,7 +4762,7 @@
       {
         "from": 17237,
         "to": 24352,
-        "reason": "GR #1441: the settings render generalizes to valued settings (skillsettings carries the valued laws, the group discipline, and the render-budget judgment; docs/skills.md states the valued form; the two skills test modules carry the mode specimens)",
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws, the group discipline, and the render-budget judgment; skills' struck-form parse judgment; the widened serve plumbing; docs/skills.md's valued-form account; and the mode specimens in the two skills test modules",
         "issue": "#1441"
       }
     ]
@@ -4774,7 +4774,7 @@
       {
         "from": null,
         "to": 15619,
-        "reason": "GR #1441: the settings render generalizes to valued settings (skillsettings carries the valued laws, the group discipline, and the render-budget judgment; docs/skills.md states the valued form; the two skills test modules carry the mode specimens)",
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws, the group discipline, and the render-budget judgment; skills' struck-form parse judgment; the widened serve plumbing; docs/skills.md's valued-form account; and the mode specimens in the two skills test modules",
         "issue": "#1441"
       }
     ]
@@ -8699,7 +8699,7 @@
   },
   {
     "component": "core",
-    "bytes": 5257105,
+    "bytes": 5257890,
     "raises": [
       {
         "from": null,
@@ -9207,8 +9207,8 @@
       },
       {
         "from": 5229006,
-        "to": 8423439,
-        "reason": "GR #1441: the settings render generalizes to valued settings (skillsettings carries the valued laws, the group discipline, and the render-budget judgment; docs/skills.md states the valued form; the two skills test modules carry the mode specimens)",
+        "to": 5257890,
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws, the group discipline, and the render-budget judgment; skills' struck-form parse judgment; the widened serve plumbing; docs/skills.md's valued-form account; and the mode specimens in the two skills test modules",
         "issue": "#1441"
       }
     ]
@@ -9912,6 +9912,12 @@
         "to": 1382524,
         "reason": "GR #1500: the landing closing's two modules (landingclose, landingrecord) and their specimen files join gameright-signal; the component total grows by their bytes",
         "issue": "#1500"
+      },
+      {
+        "from": 1382524,
+        "to": 1395515,
+        "reason": "GR #1309 resumed: the staffing consumer's feed read (gameright.signal.staffingwake and its tests) and docs/signal.md's census entry naming the consumer \u2014 the growth this landing carries, re-derived against current main after the merge",
+        "issue": "#1309"
       }
     ]
   }
