@@ -1909,7 +1909,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/readonly.py",
-    "bytes": 21781,
+    "bytes": 21985,
     "raises": [
       {
         "from": null,
@@ -1934,6 +1934,12 @@
         "to": 21781,
         "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
         "issue": "#1334"
+      },
+      {
+        "from": 21781,
+        "to": 21985,
+        "reason": "The read-only posture's classification takes the two new writers (issue #1480): readonly.py grows by their stand-down entries, and the core component total carries them.",
+        "issue": "#1480"
       }
     ]
   },
@@ -8561,7 +8567,7 @@
   },
   {
     "component": "core",
-    "bytes": 5189275,
+    "bytes": 5189479,
     "raises": [
       {
         "from": null,
@@ -9035,6 +9041,12 @@
         "from": 5189096,
         "to": 5189275,
         "reason": "The copied budget pins' own comment lines (issue #1480): statusscripture and statusclosure grew by the lines that record the 42-to-44 raise in their histories, and the core and look component totals carry them.",
+        "issue": "#1480"
+      },
+      {
+        "from": 5189275,
+        "to": 5189479,
+        "reason": "The read-only posture's classification takes the two new writers (issue #1480): readonly.py grows by their stand-down entries, and the core component total carries them.",
         "issue": "#1480"
       }
     ]
