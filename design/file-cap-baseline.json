@@ -1113,7 +1113,15 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 28449
+    "bytes": 35673,
+    "raises": [
+      {
+        "from": 28449,
+        "to": 35673,
+        "reason": "docs/signal.md",
+        "issue": "#1565"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/conventions.py",
@@ -1121,7 +1129,15 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 15116
+    "bytes": 16332,
+    "raises": [
+      {
+        "from": 15116,
+        "to": 16332,
+        "reason": "docs/signal.md",
+        "issue": "#1565"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
@@ -1137,7 +1153,15 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py",
-    "bytes": 27697
+    "bytes": 28555,
+    "raises": [
+      {
+        "from": 27697,
+        "to": 28555,
+        "reason": "docs/signal.md",
+        "issue": "#1565"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/gpuaccount.py",
@@ -1157,7 +1181,15 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 58431
+    "bytes": 64228,
+    "raises": [
+      {
+        "from": 58431,
+        "to": 64228,
+        "reason": "docs/signal.md",
+        "issue": "#1565"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/queue_adapter.py",
@@ -1177,7 +1209,15 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/router.py",
-    "bytes": 41004
+    "bytes": 42939,
+    "raises": [
+      {
+        "from": 41004,
+        "to": 42939,
+        "reason": "docs/signal.md",
+        "issue": "#1565"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/runtime_source.py",
@@ -1210,6 +1250,18 @@
   {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
     "bytes": 89646
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/typedstore.py",
+    "bytes": 23490,
+    "raises": [
+      {
+        "from": null,
+        "to": 23490,
+        "reason": "docs/signal.md",
+        "issue": "#1565"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/workerclose.py",
@@ -1345,6 +1397,14 @@
   },
   {
     "component": "signal",
-    "bytes": 1430600
+    "bytes": 1515162,
+    "raises": [
+      {
+        "from": 1430600,
+        "to": 1515162,
+        "reason": "docs/signal.md",
+        "issue": "#1565"
+      }
+    ]
   }
 ]
