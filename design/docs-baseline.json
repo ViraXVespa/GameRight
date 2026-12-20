@@ -91,7 +91,7 @@
   },
   {
     "path": "README.md",
-    "bytes": 16916,
+    "bytes": 16914,
     "raises": [
       {
         "from": 13434,
@@ -188,18 +188,12 @@
         "to": 16970,
         "reason": "README's lead carries the interim discipline lead (GR #1363): the opening paragraph states the discipline the shipped tools share \u2014 the growth is the sentence the Author ordered onto the front door",
         "issue": "#1363"
-      },
-      {
-        "from": 16914,
-        "to": 16916,
-        "reason": "README.md",
-        "issue": "#1436"
       }
     ]
   },
   {
     "path": "ROADMAP.md",
-    "bytes": 44973,
+    "bytes": 45130,
     "raises": [
       {
         "from": null,
@@ -354,8 +348,8 @@
       {
         "from": 44973,
         "to": 45130,
-        "reason": "docs/signal.md",
-        "issue": "#1436"
+        "reason": "ROADMAP.md",
+        "issue": "#1577"
       }
     ]
   },
@@ -1121,7 +1115,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 76806,
+    "bytes": 78072,
     "raises": [
       {
         "from": null,
@@ -1419,9 +1413,15 @@
       },
       {
         "from": 76202,
-        "to": 76806,
+        "to": 77429,
         "reason": "docs/signal.md",
-        "issue": "#1436"
+        "issue": "#1535"
+      },
+      {
+        "from": 77429,
+        "to": 78072,
+        "reason": "docs/signal.md",
+        "issue": "#1577"
       }
     ]
   },
@@ -1955,7 +1955,7 @@
   },
   {
     "component": "doors",
-    "bytes": 73057,
+    "bytes": 73212,
     "raises": [
       {
         "from": null,
@@ -2026,14 +2026,14 @@
       {
         "from": 73057,
         "to": 73212,
-        "reason": "docs/signal.md",
-        "issue": "#1436"
+        "reason": "ROADMAP.md",
+        "issue": "#1577"
       }
     ]
   },
   {
     "component": "guides",
-    "bytes": 819174,
+    "bytes": 820440,
     "raises": [
       {
         "from": null,
@@ -2763,9 +2763,15 @@
       },
       {
         "from": 818570,
-        "to": 819174,
+        "to": 819797,
         "reason": "docs/signal.md",
-        "issue": "#1436"
+        "issue": "#1535"
+      },
+      {
+        "from": 819797,
+        "to": 820440,
+        "reason": "docs/signal.md",
+        "issue": "#1577"
       }
     ]
   },
