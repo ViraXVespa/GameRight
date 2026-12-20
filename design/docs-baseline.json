@@ -1852,551 +1852,557 @@
   ]
  },
  {
-  "component": "guides",
-  "bytes": 789821,
-  "raises": [
-   {
-    "from": null,
-    "to": 620347,
-    "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the manuals, guides and doors components' totals banked as first records, judged by the published 0.3.3 build",
-    "issue": "#887"
-   },
-   {
-    "from": 620347,
-    "to": 621233,
-    "reason": "Procedure cures phase 1 (issue #942): the measured-share rule and reference-run requirement written into docs/skills.md's measurement-batch discipline and pack-measurement sections",
-    "issue": "#942"
-   },
-   {
-    "from": 621233,
-    "to": 624917,
-    "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
-    "issue": "#950"
-   },
-   {
-    "from": 624917,
-    "to": 625450,
-    "reason": "the offline posture: docs/status.md states the posture at the packet's tool section",
-    "issue": "#948"
-   },
-   {
-    "from": 625450,
-    "to": 626624,
-    "reason": "the engine fact: docs/setup.md states the declared engine fact beside the scenario profiles",
-    "issue": "#949"
-   },
-   {
-    "from": 626624,
-    "to": 628563,
-    "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the posture landings (#948, #949, #950, #962): the placement account in docs/skills.md, the skills fact and placed-skills generation and drift passages in docs/routes.md, and the routes section's naming of placed skills in docs/setup.md",
-    "issue": "#947"
-   },
-   {
-    "from": 628563,
-    "to": 630465,
-    "reason": "the source-control posture governance lands in the standing files",
-    "issue": "#944"
-   },
-   {
-    "from": 630465,
-    "to": 634797,
-    "reason": "The signaling module lands (GR #952): its department page docs/signal.md stands new, and the package README carries the module's record \u2014 the docs growth is the module's own documentation, declared in its landing change.",
-    "issue": "#952"
-   },
-   {
-    "from": 634797,
-    "to": 637380,
-    "reason": "the platform fact stated in the setup guide and the non-godot path's machine expectations, issue #946's fourth act",
-    "issue": "#946"
-   },
-   {
-    "from": 637380,
-    "to": 645229,
-    "reason": "docs/credits.md grows by the 2026-12-17 novelty audits' prior-art credits, consolidated into the one credits surface on the Author's single-source-of-truth ruling",
-    "issue": "#1006"
-   },
-   {
-    "from": 645229,
-    "to": 645446,
-    "reason": "Issue #1007: docs/doc.md conformed to the code-map check's unplaceable class (the manual's enumeration of what the check fails); re-banked on the merged tree after the landing merge took main's docs-baseline in the conflict",
-    "issue": "#1007"
-   },
-   {
-    "from": 645446,
-    "to": 646415,
-    "reason": "Viewer lines (issue #951): the signal envelope's authored line field, the derivation module and its tests, the served item fields, and the vocabulary's documentation",
-    "issue": "#951"
-   },
-   {
-    "from": 646415,
-    "to": 646723,
-    "reason": "Viewer lines source naming (issue #951): extraction names its source text \u2014 the source-form rule in the derivation module, its tests, and the vocabulary documentation's correction",
-    "issue": "#951"
-   },
-   {
-    "from": 646723,
-    "to": 647126,
-    "reason": "The worker's face and the board's top and bottom (issue #951): the label field through the envelope, sources and adapters; the page's rework in the generator (the bottom strip, the worker face, d3-hierarchy layout) with its vendored library; the vocabulary documentation's label paragraph",
-    "issue": "#951"
-   },
-   {
-    "from": 647126,
-    "to": 647361,
-    "reason": "README names the tenth distribution: the gameright-signal table row and the corrected count lines; docs index gains the signal entry",
-    "issue": "#1022"
-   },
-   {
-    "from": 647361,
-    "to": 650172,
-    "reason": "status figures-check: the figures-check section in docs/status.md",
-    "issue": "#1046"
-   },
-   {
-    "from": 650172,
-    "to": 653059,
-    "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
-    "issue": "#1047"
-   },
-   {
-    "from": 653059,
-    "to": 653457,
-    "reason": "issue #1010: docs/core.md's setup ci section states the one trigger discipline in place of the #334 job-guard form",
-    "issue": "#1010"
-   },
-   {
-    "from": 653457,
-    "to": 653936,
-    "reason": "Issue #1004's build: docs/setup.md's coupled-form passage grew by this change's measured bytes; the raise is this landing's own measured growth.",
-    "issue": "#1004"
-   },
-   {
-    "from": 653936,
-    "to": 655138,
-    "reason": "Issue #1018: docs/signal.md names the shipped runtime path \u2014 the emit wrapper in the console block, the runtime adapter in the source list, the stand-up step in setup",
-    "issue": "#1018"
-   },
-   {
-    "from": 655138,
-    "to": 655554,
-    "reason": "issue #1012: the autorender passages in docs/core.md and docs/setup.md state the protection-aware delivery form in place of the plain push",
-    "issue": "#1012"
-   },
-   {
-    "from": 655554,
-    "to": 658957,
-    "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
-    "issue": "#961"
-   },
-   {
-    "from": 658957,
-    "to": 661048,
-    "reason": "Issue #1048 documents retire-act and retire-restore in docs/sweep.md: the guides component grows by the actuator section",
-    "issue": "#1048"
-   },
-   {
-    "from": 661048,
-    "to": 667209,
-    "reason": "the scenario census record (issue #945): docs/setup.md gains the census section \u2014 every posture's disposition with its evidence, the form the issue's deliverable takes in the setup doc's own home",
-    "issue": "#945"
-   },
-   {
-    "from": 667209,
-    "to": 668293,
-    "reason": "issue #1008: docs/prove.md states the verdict door stamp beside the failure classes",
-    "issue": "#1008"
-   },
-   {
-    "from": 668293,
-    "to": 668296,
-    "reason": "the census record's currency cure (issue #945): the Windows tail line now names both cures landed (#1093, #1092) where it named #1092 open \u2014 re-banked on the combined tree at the in-PR merge of current main",
-    "issue": "#945"
-   },
-   {
-    "from": 668296,
-    "to": 671006,
-    "reason": "Issue #999: the sweep doc gains the credential-shaped class section and the corpus class-line paragraph",
-    "issue": "#999"
-   },
-   {
-    "from": 671006,
-    "to": 675961,
-    "reason": "issue #1003: the typed-members naming in docs/skills.md \u2014 the per-type statements (artefact, placement, accounting) and the anatomy split of the configuration forms",
-    "issue": "#1003"
-   },
-   {
-    "from": 675961,
-    "to": 678882,
-    "reason": "Issue #998: the guides component grows by docs/core.md's declared MCP providers section; the figure composed on the merged tree over #1003's raise",
-    "issue": "#998"
-   },
-   {
-    "from": 678882,
-    "to": 680016,
-    "reason": "Issue #1005: the gdtoolkit pair's naming paragraph in docs/godot.md (the godot-qa kit section), re-banked on the tree merged with current main",
-    "issue": "#1005"
-   },
-   {
-    "from": 680016,
-    "to": 682680,
-    "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
-    "issue": "#1041"
-   },
-   {
-    "from": 682680,
-    "to": 686458,
-    "reason": "Issue #1042: status source-check's docs/status.md section, composed on the tree merged with current main",
-    "issue": "#1042"
-   },
-   {
-    "from": 686458,
-    "to": 687133,
-    "reason": "Issue #1045: docs/signal.md names the sustained-condition primitive beside the derived signals it generalizes",
-    "issue": "#1045"
-   },
-   {
-    "from": 687133,
-    "to": 689510,
-    "reason": "issue #1044: docs/sweep.md's expectation-checks section and the docs component total, recomposed on the tree merged with current main (the #1045 landing composed in); main's raise chains preserved",
-    "issue": "#1044"
-   },
-   {
-    "from": 689510,
-    "to": 692443,
-    "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the status doc's claim re-derived against current main",
-    "issue": "#1043"
-   },
-   {
-    "from": 692443,
-    "to": 695233,
-    "reason": "issue #1049: the dated-entry append stated in docs/status.md, composed on the tree merged with gate-check",
-    "issue": "#1049"
-   },
-   {
-    "from": 695233,
-    "to": 696216,
-    "reason": "the board-reconcile passage in docs/signal.md (issue #1140), composed over current main",
-    "issue": "#1140"
-   },
-   {
-    "from": 696216,
-    "to": 696397,
-    "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
-    "issue": "#1124"
-   },
-   {
-    "from": 696397,
-    "to": 698182,
-    "reason": "the read-only classification passage in the posture section: the three classes, where the record stands, the dispatch gate, and the completeness read (issue #1123)",
-    "issue": "#1123"
-   },
-   {
-    "from": 698182,
-    "to": 699901,
-    "reason": "the GUIP phase step (issue #1079): the phase stated form in the signal manual \u2014 the field, the stated and derived reads, the distance and motion the board reads from it",
-    "issue": "#1079"
-   },
-   {
-    "from": 699901,
-    "to": 701451,
-    "reason": "docs/signal.md gains the door/job stated form (issue #1080): the journal carries no door for a worker, the board draws no groupings rather than inventing them, and the supply that cures it is named",
-    "issue": "#1080"
-   },
-   {
-    "from": 701451,
-    "to": 702227,
-    "reason": "The door supply (issue #1157): docs/signal.md's door passage stands in its standing form \u2014 the field's statement, the reader derivation, and the deployment carry named.",
-    "issue": "#1157"
-   },
-   {
-    "from": 702227,
-    "to": 704429,
-    "reason": "Issue #1081: docs/signal.md gains the current-work view and movement figures stated form \u2014 the panel's place among the panels, the open set it lists, the counted kinds and the window rule the figures read",
-    "issue": "#1081"
-   },
-   {
-    "from": 704429,
-    "to": 707731,
-    "reason": "the livestream-mode denomination: the direction event, its routes, and the switch's honest form, stated in docs/signal.md",
-    "issue": "#1082"
-   },
-   {
-    "from": 707731,
-    "to": 709259,
-    "reason": "docs/signal.md growth is the door/job grouping build's denomination: the composition (door first, phase within), the standing-door read, the fit's law for the band labels, and the live limit, stated where the door field's own denomination stands (issue #1162)",
-    "issue": "#1162"
-   },
-   {
-    "from": 709259,
-    "to": 711319,
-    "reason": "docs/signal.md grows by the staffing runner's standing-form denomination (GR #1164): the runner's placement, journal mirror, delivery, and refusal discipline stand recorded beside the derived-signals passage",
-    "issue": "#1164"
-   },
-   {
-    "from": 711319,
-    "to": 713620,
-    "reason": "docs/signal.md growth is the activity poller denomination (GR #1169): the worker.screen carriage, its provenance as the runtime's generated presentation, the fifteen-minute freshness window, and the poller's delivery discipline, standing beside the authored line it never displaces",
-    "issue": "#1169"
-   },
-   {
-    "from": 713620,
-    "to": 715063,
-    "reason": "docs/signal.md carries the supply batch's denominations: the derived phase's evidence base and the cured prove tie (#1178), the tag's gap form and the feeder-entry job key (#1179) \u2014 the record follows the page",
-    "issue": "#1178"
-   },
-   {
-    "from": 715063,
-    "to": 719956,
-    "reason": "The page batch's denominations in docs/signal.md: the bottom panel's re-derived form and the triggers view's reserved place (#1173) under #1167, and the stacking law's denomination (#1177) \u2014 one growth, banked once over the merged tree",
-    "issue": "#1167"
-   },
-   {
-    "from": 719956,
-    "to": 720872,
-    "reason": "GR #1185: docs/setup.md's auto-render section denominates the workflow files' seat route and the named GH013 refusal class",
-    "issue": "#1185"
-   },
-   {
-    "from": 720872,
-    "to": 722495,
-    "reason": "docs/signal.md gains the triage-flag emission denomination (issue #1183); the guides component total moves with it",
-    "issue": "#1183"
-   },
-   {
-    "from": 722495,
-    "to": 722573,
-    "reason": "Issue #1194: docs/watch.md's Actions-form paragraph states the install's true form \u2014 the latest published build resolved at run time, cache-checked, its version recorded \u2014 in place of the stale source-pin sentence it carried.",
-    "issue": "#1194"
-   },
-   {
-    "from": 722573,
-    "to": 723516,
-    "reason": "the guides grow by the grouping axis's denomination in docs/signal.md: the reconciler's grouping flag forms and their place in the triggers census",
-    "issue": "#1181"
-   },
-   {
-    "from": 723516,
-    "to": 727304,
-    "reason": "the triggers census written whole in docs/signal.md (GR #1173)",
-    "issue": "#1173"
-   },
-   {
-    "from": 727304,
-    "to": 727602,
-    "reason": "the triggers view's fit denomination completed in docs/signal.md: the panel's bounded lower region (GR #1173)",
-    "issue": "#1173"
-   },
-   {
-    "from": 727602,
-    "to": 728067,
-    "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text. Re-banked on the composed tree after the #1173, #1181 and #1207-figures landings.",
-    "issue": "#1192"
-   },
-   {
-    "from": 728067,
-    "to": 729014,
-    "reason": "docs/signal.md's triggers-in-the-graph passage (GR #1233) grows the guides total by its 947 bytes, standing on the total the merged main records \u2014 the releaser-names-the-version banking (GR #1192) included; the growth is this change's own, declared in this change",
-    "issue": "#1233"
-   },
-   {
-    "from": 729014,
-    "to": 729325,
-    "reason": "Issue #1243: the prove manual's ratchet passages reworded to match the checks' new failure texts",
-    "issue": "#1243"
-   },
-   {
-    "from": 729325,
-    "to": 730033,
-    "reason": "docs/prove.md's change-base passage rewritten to state the scoped claim judgement this change builds",
-    "issue": "#1243"
-   },
-   {
-    "from": 730033,
-    "to": 731434,
-    "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
-    "issue": "#1232"
-   },
-   {
-    "from": 731434,
-    "to": 732403,
-    "reason": "GR #1238: docs/signal.md names the standing capture command in its pieces",
-    "issue": "#1238"
-   },
-   {
-    "from": 732403,
-    "to": 734999,
-    "reason": "docs/signal.md",
-    "issue": "#1246"
-   },
-   {
-    "from": 734999,
-    "to": 736464,
-    "reason": "Issue #1227 (plan step 7): the prove manual's verdict passage now states the whole door.job address and the selection by address",
-    "issue": "#1227"
-   },
-   {
-    "from": 736464,
-    "to": 738812,
-    "reason": "the status packet's door axis account in the status manual (issue #1228)",
-    "issue": "#1228"
-   },
-   {
-    "from": 738812,
-    "to": 742860,
-    "reason": "docs/signal.md states the SQL-view form of the state feed: the view at the journal, the parity fixture, canonical worker identity (GR #1260)",
-    "issue": "#1260"
-   },
-   {
-    "from": 742860,
-    "to": 744047,
-    "reason": "the signal door denomination re-stated in the resolved form: the supply paragraph carries the resolution's three outcomes and the reader's derivation in the same form (GR #1229)",
-    "issue": "#1229"
-   },
-   {
-    "from": 744047,
-    "to": 746636,
-    "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
-    "issue": "#1213"
-   },
-   {
-    "from": 746306,
-    "to": 746335,
-    "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
-    "issue": "#1307"
-   },
-   {
-    "from": 746335,
-    "to": 746577,
-    "reason": "docs/signal.md states the grouping axis in its narrowed form",
-    "issue": "#1230"
-   },
-   {
-    "from": 746577,
-    "to": 747196,
-    "reason": "The reserved-version guard's documented form in docs/core.md (issue #1327)",
-    "issue": "#1327"
-   },
-   {
-    "from": 747196,
-    "to": 748175,
-    "reason": "GR #1368: the grouping flags' move stated in the reconciler's passages \u2014 the flag set's split, the journal bullet's audit numbers, the census routing line",
-    "issue": "#1368"
-   },
-   {
-    "from": 747196,
-    "to": 747855,
-    "reason": "GR #1354: the bounded initial view (stateview initial-cache family, the fold's derivation, the endpoint's initial form) and GR #1365's count kinds grow the signal package and its docs",
-    "issue": "#1354"
-   },
-   {
-    "from": 748175,
-    "to": 748834,
-    "reason": "GR #1368: the grouping flags' move stated in the reconciler's passages",
-    "issue": "#1368"
-   },
-   {
-    "from": 748834,
-    "to": 752704,
-    "reason": "GR #1377: docs/signal.md gains the facepalm event's denomination \u2014 its reader, its form, its livestream carry beside the direction, and the author-facepalm census row",
-    "issue": "#1377"
-   },
-   {
-    "from": 752704,
-    "to": 759579,
-    "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
-    "issue": "#1334"
-   },
-   {
-    "from": 759579,
-    "to": 770040,
-    "reason": "docs-size",
-    "issue": "#1388"
-   },
-   {
-    "from": 770040,
-    "to": 770639,
-    "reason": "docs-size",
-    "issue": "#1400"
-   },
-   {
-    "from": 770639,
-    "to": 778662,
-    "reason": "docs-size",
-    "issue": "#1378"
-   },
-   {
-    "from": 778662,
-    "to": 779750,
-    "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
-    "issue": "#1323"
-   },
-   {
-    "from": 779750,
-    "to": 780867,
-    "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
-    "issue": "#1413"
-   },
-   {
-    "from": 778662,
-    "to": 781031,
-    "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation",
-    "issue": "#1419"
-   },
-   {
-    "from": 781031,
-    "to": 782119,
-    "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation (worker and GPU halves)",
-    "issue": "#1419"
-   },
-   {
-    "from": 782119,
-    "to": 783236,
-    "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation (worker and GPU halves)",
-    "issue": "#1419"
-   },
-   {
-    "from": 783236,
-    "to": 783666,
-    "reason": "docs",
-    "issue": "#1343"
-   },
-   {
-    "from": 783666,
-    "to": 786413,
-    "reason": "docs-size",
-    "issue": "#1344"
-   },
-   {
-    "from": 786413,
-    "to": 786937,
-    "reason": "The Livestream control's removal (#1449) restates docs/signal.md's mode passage to the removal form: the three-finding history and the inert storage key stand longer than the settings-toggle passage they replace",
-    "issue": "#1449"
-   },
-   {
-    "from": 786937,
-    "to": 787241,
-    "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
-    "issue": "#1453"
-   },
-   {
-    "from": 787241,
-    "to": 788923,
-    "reason": "the GPU lane account's signal docs section (GR #1330)",
-    "issue": "#1330"
-   },
-   {
-    "from": 786937,
-    "to": 789517,
-    "reason": "docs/prove.md's facade-graph section, banked at the landing over current main; this record was repaired by hand in the landing act \u2014 the merge-time baselines save had rewritten the standing #1449 record above and split this growth across two records, and the repair restores the standing record verbatim and appends this one",
-    "issue": "#1406"
-   },
-   {
-    "from": 789517,
-    "to": 789821,
-    "reason": "the facade-graph landing composes the baselines over current main at the final merge",
-    "issue": "#1406"
-   }
-  ]
- },
+    "component": "guides",
+    "bytes": 791503,
+    "raises": [
+      {
+        "from": null,
+        "to": 620347,
+        "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the manuals, guides and doors components' totals banked as first records, judged by the published 0.3.3 build",
+        "issue": "#887"
+      },
+      {
+        "from": 620347,
+        "to": 621233,
+        "reason": "Procedure cures phase 1 (issue #942): the measured-share rule and reference-run requirement written into docs/skills.md's measurement-batch discipline and pack-measurement sections",
+        "issue": "#942"
+      },
+      {
+        "from": 621233,
+        "to": 624917,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
+      },
+      {
+        "from": 624917,
+        "to": 625450,
+        "reason": "the offline posture: docs/status.md states the posture at the packet's tool section",
+        "issue": "#948"
+      },
+      {
+        "from": 625450,
+        "to": 626624,
+        "reason": "the engine fact: docs/setup.md states the declared engine fact beside the scenario profiles",
+        "issue": "#949"
+      },
+      {
+        "from": 626624,
+        "to": 628563,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the posture landings (#948, #949, #950, #962): the placement account in docs/skills.md, the skills fact and placed-skills generation and drift passages in docs/routes.md, and the routes section's naming of placed skills in docs/setup.md",
+        "issue": "#947"
+      },
+      {
+        "from": 628563,
+        "to": 630465,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
+      },
+      {
+        "from": 630465,
+        "to": 634797,
+        "reason": "The signaling module lands (GR #952): its department page docs/signal.md stands new, and the package README carries the module's record \u2014 the docs growth is the module's own documentation, declared in its landing change.",
+        "issue": "#952"
+      },
+      {
+        "from": 634797,
+        "to": 637380,
+        "reason": "the platform fact stated in the setup guide and the non-godot path's machine expectations, issue #946's fourth act",
+        "issue": "#946"
+      },
+      {
+        "from": 637380,
+        "to": 645229,
+        "reason": "docs/credits.md grows by the 2026-12-17 novelty audits' prior-art credits, consolidated into the one credits surface on the Author's single-source-of-truth ruling",
+        "issue": "#1006"
+      },
+      {
+        "from": 645229,
+        "to": 645446,
+        "reason": "Issue #1007: docs/doc.md conformed to the code-map check's unplaceable class (the manual's enumeration of what the check fails); re-banked on the merged tree after the landing merge took main's docs-baseline in the conflict",
+        "issue": "#1007"
+      },
+      {
+        "from": 645446,
+        "to": 646415,
+        "reason": "Viewer lines (issue #951): the signal envelope's authored line field, the derivation module and its tests, the served item fields, and the vocabulary's documentation",
+        "issue": "#951"
+      },
+      {
+        "from": 646415,
+        "to": 646723,
+        "reason": "Viewer lines source naming (issue #951): extraction names its source text \u2014 the source-form rule in the derivation module, its tests, and the vocabulary documentation's correction",
+        "issue": "#951"
+      },
+      {
+        "from": 646723,
+        "to": 647126,
+        "reason": "The worker's face and the board's top and bottom (issue #951): the label field through the envelope, sources and adapters; the page's rework in the generator (the bottom strip, the worker face, d3-hierarchy layout) with its vendored library; the vocabulary documentation's label paragraph",
+        "issue": "#951"
+      },
+      {
+        "from": 647126,
+        "to": 647361,
+        "reason": "README names the tenth distribution: the gameright-signal table row and the corrected count lines; docs index gains the signal entry",
+        "issue": "#1022"
+      },
+      {
+        "from": 647361,
+        "to": 650172,
+        "reason": "status figures-check: the figures-check section in docs/status.md",
+        "issue": "#1046"
+      },
+      {
+        "from": 650172,
+        "to": 653059,
+        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
+        "issue": "#1047"
+      },
+      {
+        "from": 653059,
+        "to": 653457,
+        "reason": "issue #1010: docs/core.md's setup ci section states the one trigger discipline in place of the #334 job-guard form",
+        "issue": "#1010"
+      },
+      {
+        "from": 653457,
+        "to": 653936,
+        "reason": "Issue #1004's build: docs/setup.md's coupled-form passage grew by this change's measured bytes; the raise is this landing's own measured growth.",
+        "issue": "#1004"
+      },
+      {
+        "from": 653936,
+        "to": 655138,
+        "reason": "Issue #1018: docs/signal.md names the shipped runtime path \u2014 the emit wrapper in the console block, the runtime adapter in the source list, the stand-up step in setup",
+        "issue": "#1018"
+      },
+      {
+        "from": 655138,
+        "to": 655554,
+        "reason": "issue #1012: the autorender passages in docs/core.md and docs/setup.md state the protection-aware delivery form in place of the plain push",
+        "issue": "#1012"
+      },
+      {
+        "from": 655554,
+        "to": 658957,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      },
+      {
+        "from": 658957,
+        "to": 661048,
+        "reason": "Issue #1048 documents retire-act and retire-restore in docs/sweep.md: the guides component grows by the actuator section",
+        "issue": "#1048"
+      },
+      {
+        "from": 661048,
+        "to": 667209,
+        "reason": "the scenario census record (issue #945): docs/setup.md gains the census section \u2014 every posture's disposition with its evidence, the form the issue's deliverable takes in the setup doc's own home",
+        "issue": "#945"
+      },
+      {
+        "from": 667209,
+        "to": 668293,
+        "reason": "issue #1008: docs/prove.md states the verdict door stamp beside the failure classes",
+        "issue": "#1008"
+      },
+      {
+        "from": 668293,
+        "to": 668296,
+        "reason": "the census record's currency cure (issue #945): the Windows tail line now names both cures landed (#1093, #1092) where it named #1092 open \u2014 re-banked on the combined tree at the in-PR merge of current main",
+        "issue": "#945"
+      },
+      {
+        "from": 668296,
+        "to": 671006,
+        "reason": "Issue #999: the sweep doc gains the credential-shaped class section and the corpus class-line paragraph",
+        "issue": "#999"
+      },
+      {
+        "from": 671006,
+        "to": 675961,
+        "reason": "issue #1003: the typed-members naming in docs/skills.md \u2014 the per-type statements (artefact, placement, accounting) and the anatomy split of the configuration forms",
+        "issue": "#1003"
+      },
+      {
+        "from": 675961,
+        "to": 678882,
+        "reason": "Issue #998: the guides component grows by docs/core.md's declared MCP providers section; the figure composed on the merged tree over #1003's raise",
+        "issue": "#998"
+      },
+      {
+        "from": 678882,
+        "to": 680016,
+        "reason": "Issue #1005: the gdtoolkit pair's naming paragraph in docs/godot.md (the godot-qa kit section), re-banked on the tree merged with current main",
+        "issue": "#1005"
+      },
+      {
+        "from": 680016,
+        "to": 682680,
+        "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
+        "issue": "#1041"
+      },
+      {
+        "from": 682680,
+        "to": 686458,
+        "reason": "Issue #1042: status source-check's docs/status.md section, composed on the tree merged with current main",
+        "issue": "#1042"
+      },
+      {
+        "from": 686458,
+        "to": 687133,
+        "reason": "Issue #1045: docs/signal.md names the sustained-condition primitive beside the derived signals it generalizes",
+        "issue": "#1045"
+      },
+      {
+        "from": 687133,
+        "to": 689510,
+        "reason": "issue #1044: docs/sweep.md's expectation-checks section and the docs component total, recomposed on the tree merged with current main (the #1045 landing composed in); main's raise chains preserved",
+        "issue": "#1044"
+      },
+      {
+        "from": 689510,
+        "to": 692443,
+        "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the status doc's claim re-derived against current main",
+        "issue": "#1043"
+      },
+      {
+        "from": 692443,
+        "to": 695233,
+        "reason": "issue #1049: the dated-entry append stated in docs/status.md, composed on the tree merged with gate-check",
+        "issue": "#1049"
+      },
+      {
+        "from": 695233,
+        "to": 696216,
+        "reason": "the board-reconcile passage in docs/signal.md (issue #1140), composed over current main",
+        "issue": "#1140"
+      },
+      {
+        "from": 696216,
+        "to": 696397,
+        "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
+        "issue": "#1124"
+      },
+      {
+        "from": 696397,
+        "to": 698182,
+        "reason": "the read-only classification passage in the posture section: the three classes, where the record stands, the dispatch gate, and the completeness read (issue #1123)",
+        "issue": "#1123"
+      },
+      {
+        "from": 698182,
+        "to": 699901,
+        "reason": "the GUIP phase step (issue #1079): the phase stated form in the signal manual \u2014 the field, the stated and derived reads, the distance and motion the board reads from it",
+        "issue": "#1079"
+      },
+      {
+        "from": 699901,
+        "to": 701451,
+        "reason": "docs/signal.md gains the door/job stated form (issue #1080): the journal carries no door for a worker, the board draws no groupings rather than inventing them, and the supply that cures it is named",
+        "issue": "#1080"
+      },
+      {
+        "from": 701451,
+        "to": 702227,
+        "reason": "The door supply (issue #1157): docs/signal.md's door passage stands in its standing form \u2014 the field's statement, the reader derivation, and the deployment carry named.",
+        "issue": "#1157"
+      },
+      {
+        "from": 702227,
+        "to": 704429,
+        "reason": "Issue #1081: docs/signal.md gains the current-work view and movement figures stated form \u2014 the panel's place among the panels, the open set it lists, the counted kinds and the window rule the figures read",
+        "issue": "#1081"
+      },
+      {
+        "from": 704429,
+        "to": 707731,
+        "reason": "the livestream-mode denomination: the direction event, its routes, and the switch's honest form, stated in docs/signal.md",
+        "issue": "#1082"
+      },
+      {
+        "from": 707731,
+        "to": 709259,
+        "reason": "docs/signal.md growth is the door/job grouping build's denomination: the composition (door first, phase within), the standing-door read, the fit's law for the band labels, and the live limit, stated where the door field's own denomination stands (issue #1162)",
+        "issue": "#1162"
+      },
+      {
+        "from": 709259,
+        "to": 711319,
+        "reason": "docs/signal.md grows by the staffing runner's standing-form denomination (GR #1164): the runner's placement, journal mirror, delivery, and refusal discipline stand recorded beside the derived-signals passage",
+        "issue": "#1164"
+      },
+      {
+        "from": 711319,
+        "to": 713620,
+        "reason": "docs/signal.md growth is the activity poller denomination (GR #1169): the worker.screen carriage, its provenance as the runtime's generated presentation, the fifteen-minute freshness window, and the poller's delivery discipline, standing beside the authored line it never displaces",
+        "issue": "#1169"
+      },
+      {
+        "from": 713620,
+        "to": 715063,
+        "reason": "docs/signal.md carries the supply batch's denominations: the derived phase's evidence base and the cured prove tie (#1178), the tag's gap form and the feeder-entry job key (#1179) \u2014 the record follows the page",
+        "issue": "#1178"
+      },
+      {
+        "from": 715063,
+        "to": 719956,
+        "reason": "The page batch's denominations in docs/signal.md: the bottom panel's re-derived form and the triggers view's reserved place (#1173) under #1167, and the stacking law's denomination (#1177) \u2014 one growth, banked once over the merged tree",
+        "issue": "#1167"
+      },
+      {
+        "from": 719956,
+        "to": 720872,
+        "reason": "GR #1185: docs/setup.md's auto-render section denominates the workflow files' seat route and the named GH013 refusal class",
+        "issue": "#1185"
+      },
+      {
+        "from": 720872,
+        "to": 722495,
+        "reason": "docs/signal.md gains the triage-flag emission denomination (issue #1183); the guides component total moves with it",
+        "issue": "#1183"
+      },
+      {
+        "from": 722495,
+        "to": 722573,
+        "reason": "Issue #1194: docs/watch.md's Actions-form paragraph states the install's true form \u2014 the latest published build resolved at run time, cache-checked, its version recorded \u2014 in place of the stale source-pin sentence it carried.",
+        "issue": "#1194"
+      },
+      {
+        "from": 722573,
+        "to": 723516,
+        "reason": "the guides grow by the grouping axis's denomination in docs/signal.md: the reconciler's grouping flag forms and their place in the triggers census",
+        "issue": "#1181"
+      },
+      {
+        "from": 723516,
+        "to": 727304,
+        "reason": "the triggers census written whole in docs/signal.md (GR #1173)",
+        "issue": "#1173"
+      },
+      {
+        "from": 727304,
+        "to": 727602,
+        "reason": "the triggers view's fit denomination completed in docs/signal.md: the panel's bounded lower region (GR #1173)",
+        "issue": "#1173"
+      },
+      {
+        "from": 727602,
+        "to": 728067,
+        "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text. Re-banked on the composed tree after the #1173, #1181 and #1207-figures landings.",
+        "issue": "#1192"
+      },
+      {
+        "from": 728067,
+        "to": 729014,
+        "reason": "docs/signal.md's triggers-in-the-graph passage (GR #1233) grows the guides total by its 947 bytes, standing on the total the merged main records \u2014 the releaser-names-the-version banking (GR #1192) included; the growth is this change's own, declared in this change",
+        "issue": "#1233"
+      },
+      {
+        "from": 729014,
+        "to": 729325,
+        "reason": "Issue #1243: the prove manual's ratchet passages reworded to match the checks' new failure texts",
+        "issue": "#1243"
+      },
+      {
+        "from": 729325,
+        "to": 730033,
+        "reason": "docs/prove.md's change-base passage rewritten to state the scoped claim judgement this change builds",
+        "issue": "#1243"
+      },
+      {
+        "from": 730033,
+        "to": 731434,
+        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
+        "issue": "#1232"
+      },
+      {
+        "from": 731434,
+        "to": 732403,
+        "reason": "GR #1238: docs/signal.md names the standing capture command in its pieces",
+        "issue": "#1238"
+      },
+      {
+        "from": 732403,
+        "to": 734999,
+        "reason": "docs/signal.md",
+        "issue": "#1246"
+      },
+      {
+        "from": 734999,
+        "to": 736464,
+        "reason": "Issue #1227 (plan step 7): the prove manual's verdict passage now states the whole door.job address and the selection by address",
+        "issue": "#1227"
+      },
+      {
+        "from": 736464,
+        "to": 738812,
+        "reason": "the status packet's door axis account in the status manual (issue #1228)",
+        "issue": "#1228"
+      },
+      {
+        "from": 738812,
+        "to": 742860,
+        "reason": "docs/signal.md states the SQL-view form of the state feed: the view at the journal, the parity fixture, canonical worker identity (GR #1260)",
+        "issue": "#1260"
+      },
+      {
+        "from": 742860,
+        "to": 744047,
+        "reason": "the signal door denomination re-stated in the resolved form: the supply paragraph carries the resolution's three outcomes and the reader's derivation in the same form (GR #1229)",
+        "issue": "#1229"
+      },
+      {
+        "from": 744047,
+        "to": 746636,
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
+        "issue": "#1213"
+      },
+      {
+        "from": 746306,
+        "to": 746335,
+        "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
+        "issue": "#1307"
+      },
+      {
+        "from": 746335,
+        "to": 746577,
+        "reason": "docs/signal.md states the grouping axis in its narrowed form",
+        "issue": "#1230"
+      },
+      {
+        "from": 746577,
+        "to": 747196,
+        "reason": "The reserved-version guard's documented form in docs/core.md (issue #1327)",
+        "issue": "#1327"
+      },
+      {
+        "from": 747196,
+        "to": 748175,
+        "reason": "GR #1368: the grouping flags' move stated in the reconciler's passages \u2014 the flag set's split, the journal bullet's audit numbers, the census routing line",
+        "issue": "#1368"
+      },
+      {
+        "from": 747196,
+        "to": 747855,
+        "reason": "GR #1354: the bounded initial view (stateview initial-cache family, the fold's derivation, the endpoint's initial form) and GR #1365's count kinds grow the signal package and its docs",
+        "issue": "#1354"
+      },
+      {
+        "from": 748175,
+        "to": 748834,
+        "reason": "GR #1368: the grouping flags' move stated in the reconciler's passages",
+        "issue": "#1368"
+      },
+      {
+        "from": 748834,
+        "to": 752704,
+        "reason": "GR #1377: docs/signal.md gains the facepalm event's denomination \u2014 its reader, its form, its livestream carry beside the direction, and the author-facepalm census row",
+        "issue": "#1377"
+      },
+      {
+        "from": 752704,
+        "to": 759579,
+        "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
+        "issue": "#1334"
+      },
+      {
+        "from": 759579,
+        "to": 770040,
+        "reason": "docs-size",
+        "issue": "#1388"
+      },
+      {
+        "from": 770040,
+        "to": 770639,
+        "reason": "docs-size",
+        "issue": "#1400"
+      },
+      {
+        "from": 770639,
+        "to": 778662,
+        "reason": "docs-size",
+        "issue": "#1378"
+      },
+      {
+        "from": 778662,
+        "to": 779750,
+        "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
+        "issue": "#1323"
+      },
+      {
+        "from": 779750,
+        "to": 780867,
+        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+        "issue": "#1413"
+      },
+      {
+        "from": 778662,
+        "to": 781031,
+        "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation",
+        "issue": "#1419"
+      },
+      {
+        "from": 781031,
+        "to": 782119,
+        "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation (worker and GPU halves)",
+        "issue": "#1419"
+      },
+      {
+        "from": 782119,
+        "to": 783236,
+        "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation (worker and GPU halves)",
+        "issue": "#1419"
+      },
+      {
+        "from": 783236,
+        "to": 783666,
+        "reason": "docs",
+        "issue": "#1343"
+      },
+      {
+        "from": 783666,
+        "to": 786413,
+        "reason": "docs-size",
+        "issue": "#1344"
+      },
+      {
+        "from": 786413,
+        "to": 786937,
+        "reason": "The Livestream control's removal (#1449) restates docs/signal.md's mode passage to the removal form: the three-finding history and the inert storage key stand longer than the settings-toggle passage they replace",
+        "issue": "#1449"
+      },
+      {
+        "from": 786937,
+        "to": 787241,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
+      },
+      {
+        "from": 787241,
+        "to": 788923,
+        "reason": "the GPU lane account's signal docs section (GR #1330)",
+        "issue": "#1330"
+      },
+      {
+        "from": 786937,
+        "to": 789517,
+        "reason": "docs/prove.md's facade-graph section, banked at the landing over current main; this record was repaired by hand in the landing act \u2014 the merge-time baselines save had rewritten the standing #1449 record above and split this growth across two records, and the repair restores the standing record verbatim and appends this one",
+        "issue": "#1406"
+      },
+      {
+        "from": 789517,
+        "to": 789821,
+        "reason": "the facade-graph landing composes the baselines over current main at the final merge",
+        "issue": "#1406"
+      },
+      {
+        "from": 789821,
+        "to": 791503,
+        "reason": "the facade-graph landing composes the baselines over current main at the final merge",
+        "issue": "#1406"
+      }
+    ]
+  },
  {
   "component": "manuals",
   "bytes": 110339,
