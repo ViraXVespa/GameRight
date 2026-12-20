@@ -36,6 +36,45 @@ def record(events, now=NOW, samples=()):
     return statefold.build_record(pairs, now=now, samples=list(samples))
 
 
+class JournalEvidenceTests(unittest.TestCase):
+    def test_the_journal_leg_counts_the_window(self):
+        # GR #1515: the record carries the journal's own
+        # intake — the window's count, the head's trailing
+        # hour's, the latest entry, and the kinds' counts,
+        # largest first, the kind's name breaking a tie.
+        rec = record([
+            ev("worker.started", NOW - 7200, worker="w-a",
+               sub_contact="GameRight desk", refs={}),
+            ev("worker.started", NOW - 1800, worker="w-b",
+               sub_contact="GameRight desk", refs={}),
+            ev("pr.merged", NOW - 60,
+               repo="ViraXVespa/GameRight", refs={}),
+            ev("worker.finished", NOW - 30, worker="w-a",
+               sub_contact="GameRight desk", refs={}),
+        ])
+        j = rec["journal"]
+        self.assertEqual(j["total"], 4)
+        self.assertEqual(j["total"], rec["windowEvents"])
+        # The head is the latest entry (NOW-30); its
+        # trailing hour holds the entries at NOW-1800,
+        # NOW-60 and NOW-30 — not the one at NOW-7200.
+        self.assertEqual(j["lastHour"], 3)
+        self.assertEqual(j["latest"],
+                         {"type": "worker finished",
+                          "at": NOW - 30})
+        self.assertEqual(j["kinds"], [
+            {"type": "worker started", "count": 2},
+            {"type": "pr merged", "count": 1},
+            {"type": "worker finished", "count": 1},
+        ])
+
+    def test_the_journal_leg_of_an_empty_window(self):
+        rec = record([])
+        self.assertEqual(rec["journal"],
+                         {"total": 0, "lastHour": 0,
+                          "latest": None, "kinds": []})
+
+
 class LifecycleMatchingTests(unittest.TestCase):
     def test_split_forms_close_one_lifecycle(self):
         # A started carrying no item ref and a finished
