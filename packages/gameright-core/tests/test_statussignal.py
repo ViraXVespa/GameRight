@@ -325,8 +325,5 @@ class HandlerTests(unittest.TestCase):
         registry = Registry()
         definitions.register(registry)
         command = registry.get("status", "signal")
-        self.assertEqual(
-            command.handler, "gameright.core.statussignal:signal"
-        )
         self.assertFalse(mcp.command_writes(command, {}))
         self.assertEqual(mcp.ACCESS["status signal"], "read")

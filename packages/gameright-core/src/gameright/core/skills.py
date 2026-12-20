@@ -34,7 +34,13 @@ being the contract's stdout budget, so ``doc skills <name>``
 always prints the skill entire, never truncated to a detail
 file. A future skill joins by adding one file in the header
 shape; a malformed or oversized file fails the suite, not a
-reviewer's memory.
+reviewer's memory. A settings-governed text (issues #1439,
+#1441) is the one exception in form, not in discipline: its
+stored text carries every form its settings can shape and
+is never itself served, so the budgets judge its struck
+form at parse (every passage removed — the spine every
+render shares) and every render at the store's load, held
+by ``skillsettings.check_store_texts``.
 
 The route dimension (issue #557, slice S4) rides the same
 shape. A route is one of the three capability classes —
@@ -89,6 +95,17 @@ joins the table deliberately or prints as written; there
 is no general prose rewriting. ``--operator agent`` (the
 default) prints exactly what the command has always
 printed.
+
+A text may also be governed by a tree's settings (issue
+#1439): a passage delimited by ``gameright-setting``
+markers, resolved at every serve by
+``gameright.core.skillsettings`` against the serving
+tree's recorded values — the passage standing in its on
+form, or removed whole with the steps renumbered — so
+the text an agent reads is the one unconditional form
+its tree's settings shape, never a branch the reader
+evaluates. The print's fields carry the render record
+when a render applied.
 """
 from __future__ import annotations
 
@@ -210,19 +227,49 @@ def parse_skill(text: str, stem: str) -> Skill:
     ``Skill:`` line names ``<name>`` and its ``Routes:`` line
     must name exactly its own route.
     """
-    if len(text.encode("utf-8")) > MAX_SKILL_BYTES:
+    # A settings-governed text is judged on its renders,
+    # not its stored form (issue #1441): the load's
+    # check_store_texts holds every render to the budgets
+    # below. What parse judges for a governed text is its
+    # struck form — every governed passage removed, the
+    # spine every render shares — so a governed text
+    # whose spine alone stands over the budgets refuses
+    # here, as an ungoverned text (whose stored form is
+    # its only form) always has.
+    judged = text
+    if "gameright-setting:" in text:
+        from gameright.core.skillsettings import (
+            SettingError,
+            render_text,
+            setting_blocks,
+        )
+
+        try:
+            struck_values = {
+                block.name: (
+                    None
+                    if block.value is not None
+                    else False
+                )
+                for block in setting_blocks(text, stem)
+            }
+            judged, _applied = render_text(text, struck_values)
+        except SettingError:
+            judged = text
+    if len(judged.encode("utf-8")) > MAX_SKILL_BYTES:
         raise SkillError(
-            f"{stem}: {len(text.encode('utf-8'))} bytes is over the "
+            f"{stem}: {len(judged.encode('utf-8'))} bytes is over the "
             f"{MAX_SKILL_BYTES}-byte skill budget — a skill is loaded "
             "whole, so its size is its floor cost; cut it"
         )
-    lines = text.splitlines()
-    if len(lines) > MAX_SKILL_LINES:
+    if len(judged.splitlines()) > MAX_SKILL_LINES:
         raise SkillError(
-            f"{stem}: {len(lines)} lines is over the {MAX_SKILL_LINES}-line "
+            f"{stem}: {len(judged.splitlines())} lines is over the "
+            f"{MAX_SKILL_LINES}-line "
             "skill budget — the contract's stdout budget, so the skill "
             "always prints entire; cut it"
         )
+    lines = text.splitlines()
     if not lines or not lines[0].startswith("# "):
         raise SkillError(f"{stem}: the first line must be the title ('# ...')")
     header: dict[str, str] = {}
@@ -343,11 +390,13 @@ def check_variants(
 def load_store() -> tuple[list[Skill], dict[tuple[str, str], Skill]]:
     """The whole store: base skills and their route variants, checked."""
     from gameright.core.skillguard import check_refused_routes
+    from gameright.core.skillsettings import check_store_texts
 
     skills = load_skills()
     variants = load_variants()
     check_variants(skills, variants)
     check_refused_routes(skills, variants)
+    check_store_texts(skills, variants, MAX_SKILL_BYTES, MAX_SKILL_LINES)
     return skills, variants
 
 
@@ -518,14 +567,35 @@ def skills(ctx) -> tuple[str, dict]:
     form = resolve_form(name, route or None, found, variants)
     from .found import _root
 
-    ctx.out.extend(posture_heading(form.name, _root(ctx)))
+    root = _root(ctx)
+    ctx.out.extend(posture_heading(form.name, root))
+    # The settings render (issue #1439): a governed text
+    # is served in the one unconditional form the tree's
+    # recorded settings shape — the render resolves
+    # before the operator voice, as it resolves before
+    # every serve. An ungoverned text renders as itself
+    # and never reaches for the tree's record.
+    text = form.text
+    applied: list = []
+    if "gameright-setting:" in text:
+        from . import skillsettings
+
+        values, problem = skillsettings.setting_values(root)
+        if problem is not None:
+            ctx.out.line(problem)
+            return "FAIL", {"error": "settings-unreadable", "skill": name}
+        text, applied = skillsettings.render_text(text, values)
     if human:
         ctx.out.line(OPERATOR_PREFACE)
         ctx.out.line("")
-        ctx.out.extend(operator_text(form.text).splitlines())
+        ctx.out.extend(operator_text(text).splitlines())
     else:
-        ctx.out.extend(form.text.splitlines())
+        ctx.out.extend(text.splitlines())
     fields = {"skill": form.name, "version": form.version}
+    if applied:
+        from . import skillsettings
+
+        fields["settings"] = skillsettings.render_record(root, applied)
     if route:
         fields["route"] = route
         fields["form"] = "variant" if form.form_route else "base"

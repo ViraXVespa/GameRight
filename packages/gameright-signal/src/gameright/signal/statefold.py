@@ -512,7 +512,15 @@ class Fold:
                 "at": e.get("occurred_at"),
                 "outcome": refs.get("outcome") or "delivered",
                 "detail": refs.get("detail") or ""})
-        if e.get("ingress") == "github-webhook":
+        # A repo's latest-delivery evidence counts only events
+        # a delivery derived (GR #1514): the intake's own
+        # receipts carry the webhook ingress too, and a quiet
+        # receipt read as a delivery makes a no-movement
+        # delivery stand in the fold as a movement — the
+        # receipt stands in the fired evidence above as what
+        # it is, and never here.
+        if e.get("ingress") == "github-webhook" and \
+                norm_type(e.get("type")) != "trigger fired":
             short = _short_repo(e.get("repo") or "")
             ms = ts_ms(e.get("occurred_at"))
             if ms and (short not in self.webhooks or
@@ -1207,13 +1215,45 @@ def _apply_stale(record: dict, ordered: list[dict]) -> None:
     record["counts"]["workersStale"] = stale
 
 
+def journal_evidence(ordered: list[dict]) -> dict:
+    """The journal's own intake over the window (GR #1515):
+    how much landed, how much of it in the head's trailing
+    hour, the latest entry, and the kinds' counts, largest
+    first — the account the journal node's face reads, in
+    the shape the page's own journalEvidence folds from the
+    feed, so the node's state is one fold's output under
+    either life. The hour is the corpus's own head's, as
+    the stale aging reads it: a function of the record's
+    contents, the same in every form that builds the
+    record over the same window."""
+    if not ordered:
+        return {"total": 0, "lastHour": 0, "latest": None,
+                "kinds": []}
+    head = ordered[-1]
+    head_ms = ts_ms(head.get("occurred_at"))
+    kinds: dict = {}
+    last_hour = 0
+    for e in ordered:
+        n = norm_type(e.get("type"))
+        kinds[n] = kinds.get(n, 0) + 1
+        if ts_ms(e.get("occurred_at")) >= head_ms - 3_600_000:
+            last_hour += 1
+    top = sorted(kinds.items(),
+                 key=lambda kv: (-kv[1], kv[0]))[:6]
+    return {"total": len(ordered), "lastHour": last_hour,
+            "latest": {"type": norm_type(head.get("type")),
+                       "at": head.get("occurred_at")},
+            "kinds": [{"type": t, "count": c} for t, c in top]}
+
+
 def build_record(pairs: list, *, now: float, samples: list,
                  subjects_only: bool = False) -> dict:
     """The standing state over (seq, Event) pairs: the
-    subjects, the triggers' evidence, the counts — and,
-    unless subjects_only, the figures and the default
-    series. ``now`` is the serve's moment (epoch seconds);
-    the figures and the series read to it."""
+    subjects, the triggers' evidence, the counts, the
+    journal's own intake — and, unless subjects_only, the
+    figures and the default series. ``now`` is the serve's
+    moment (epoch seconds); the figures and the series
+    read to it."""
     ordered = order_events(pairs)
     fold = Fold()
     for e in ordered:
@@ -1224,6 +1264,7 @@ def build_record(pairs: list, *, now: float, samples: list,
     record["counts"] = fold.counts()
     _apply_stale(record, ordered)
     record["windowEvents"] = len(ordered)
+    record["journal"] = journal_evidence(ordered)
     if not subjects_only:
         now_ms = now * 1000.0
         record["figures"] = figures(ordered, now_ms)
@@ -1231,13 +1272,40 @@ def build_record(pairs: list, *, now: float, samples: list,
     return record
 
 
+def bounded_triggers(triggers: dict) -> dict:
+    """The triggers' evidence bounded to what any reader
+    reads: the latest firing per trigger and repo (the only
+    firing the page's fold ever reads — triggerFiring takes
+    the latest of a row's firings and nothing else), with
+    the webhook and reported reads carried whole, as the
+    small scalars they are. The input is not mutated; the
+    carried firings are the record's own objects."""
+    triggers = dict(triggers or {})
+    latest: dict = {}
+    for f in triggers.get("fired") or []:
+        slot = (f.get("key") or "", f.get("repo") or "")
+        if slot not in latest or \
+                (f.get("at") or 0) >= (latest[slot].get("at") or 0):
+            latest[slot] = f
+    triggers["fired"] = sorted(
+        latest.values(), key=lambda f: f.get("at") or 0)
+    return triggers
+
+
 def diff_records(old: dict, new: dict) -> tuple[dict, dict]:
     """The patch between two state records: the subjects
     whose standing record changed (carried whole), the keys
     that stood in the old record and stand no longer, and
-    the triggers' evidence where it moved. The figures, the
-    counts and the series are not diffed — a patch carries
-    them fresh, whole, as the small aggregates they are."""
+    the triggers' evidence where it moved — bounded to the
+    latest firing per trigger and repo (GR #1497): the
+    evidence's whole history is the full record's to carry,
+    and a patch that re-shipped it on every firing shipped
+    the fold, not the delta — the page's read of the
+    evidence is the latest firing per row, so the bounded
+    form is the whole of what the patch's reader consumes.
+    The figures, the counts and the series are not diffed
+    — a patch carries them fresh, whole, as the small
+    aggregates they are."""
     subjects: dict = {}
     removals: dict = {}
     for section in ("items", "workers", "desks"):
@@ -1253,7 +1321,7 @@ def diff_records(old: dict, new: dict) -> tuple[dict, dict]:
     if old.get("gpu") != new.get("gpu"):
         subjects["gpu"] = new["gpu"]
     if old.get("triggers") != new.get("triggers"):
-        subjects["triggers"] = new["triggers"]
+        subjects["triggers"] = bounded_triggers(new["triggers"])
     return subjects, removals
 
 
@@ -1306,18 +1374,9 @@ def bounded_record(record: dict) -> dict:
         desks[name] = {**d, "workers": [
             key for key in d.get("workers") or []
             if key in open_workers]}
-    triggers = dict(record.get("triggers") or {})
-    latest: dict = {}
-    for f in triggers.get("fired") or []:
-        slot = (f.get("key") or "", f.get("repo") or "")
-        if slot not in latest or \
-                (f.get("at") or 0) >= (latest[slot].get("at") or 0):
-            latest[slot] = f
-    triggers["fired"] = sorted(
-        latest.values(), key=lambda f: f.get("at") or 0)
     bounded = dict(record)
     bounded["items"] = items
     bounded["workers"] = open_workers
     bounded["desks"] = desks
-    bounded["triggers"] = triggers
+    bounded["triggers"] = bounded_triggers(record.get("triggers"))
     return bounded

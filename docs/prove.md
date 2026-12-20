@@ -10,7 +10,7 @@ godot-qa bridges) ships in the Godot toolset and is covered in
 [godot.md](godot.md); `gameright prove deps` is core's and is
 covered in [core.md](core.md) and [setup.md](setup.md).
 
-## The prove static checks: `gameright prove <contracts|catalogs|load-graph|docs-size|file-cap|selftests|affected-tests|prove>`
+## The prove static checks: `gameright prove <contracts|catalogs|load-graph|docs-size|file-cap|facade-graph|selftests|affected-tests|prove>`
 
 The first batch of the prove group: the demo's `check.py` static checks
 rebuilt as one verification surface. Each takes `--root <tree>` the
@@ -207,6 +207,48 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
   toolset's `script-cap`, which stays Godot-shaped by design:
   file-cap has no stray-file rule — its universe is the tree's
   `code_roots`, full stop.
+- `facade-graph` — the dependency graph of a tree's Python,
+  judged in the units the tree's facade discipline actually
+  ships (issue #1406). A per-module reachability read misjudges
+  a split surface both ways: a piece imported only by its
+  facade looks like a leaf, and — the failure that commissioned
+  this check, from an early size sweep — connectivity alone
+  certifies a wired-but-bloated whole as clean, because in a
+  facade/registry tree everything is connected by construction.
+  So the graph forms *units* first: a module whose every
+  non-test importer is one front door (or another member of
+  that door's unit, transitively) is a piece of that door, and
+  the unit — facade plus pieces — is what gets a verdict. A
+  module imported by two unrelated modules is a shared library
+  and stands as its own unit; a package's `__init__` fronts its
+  submodules by the same rule. Edges are imports plus *string
+  edges*: a string literal naming a tree module, or a
+  `module:attr` handler string, wires its target the way the
+  registry wires command modules — a module can be fully live
+  with no import edge pointing at it. Roots are the declared
+  entry points (every `pyproject.toml`'s scripts and entry
+  points), `__main__` modules and modules carrying a `__main__`
+  guard, and the tree's test modules as test roots. Verdicts
+  are per unit: `live` (a non-test root reaches it by imports),
+  `string-reached` (only string edges reach it — reported,
+  never dead), `test-only`, and `dead`; the check FAILs only on
+  a dead unit, and `--all` prints every unit, not just facade
+  units and findings. Beside the verdicts, each facade unit
+  gets the shape reads a honing pass acts on — reported, not
+  failed: `layered` (a piece that itself fronts further pieces
+  inside the unit, the chain named), `hollow` (a piece defining
+  no top-level names — a pure re-export layer), `duplicated`
+  (normalized code blocks repeated inside the unit, scored at
+  the repeated-block floor the Godot dupes judge uses), and
+  `parallel` (function families sharing a name suffix across
+  differing prefixes — one protocol implemented several times
+  side by side — with the lines beyond the largest
+  implementation stated beside the verbatim figure, the two
+  never merged). The universe is the tree's declared
+  `code_roots`, the same one file-cap judges; a tree with no
+  Python under them is INFO. The check is a sweep instrument,
+  invoked directly like the Godot dupes/unused judges; it is
+  not part of the diff-driven umbrella's selection.
 - `selftests` — run a target repo's own selftests: its `tests/`
   unittest suite plus any standalone `--selftest` scripts. A script
   declares itself with a `# gameright: selftest` comment line, which
@@ -746,18 +788,24 @@ hard-coded) every adopter copies and drifts.
 ```
 gameright prove affected-tests [--root <tree>] [--base <ref> | --files <a,b,...>]
     [--pr] [--all] [--run] [--guard <name> | --guards] [--e2e-needed]
-    [--emit-ci <path>]
+    [--emit-ci <path>] [--suites-out <path>]
+    [--misses --failed-suites <a,b,...> [--misses-out <path>]]
 ```
 
 - **The declaration** is the tree's `design/affected.yaml`, in
   the routes subset shape: `test_roots`, `full_triggers` (paths
   whose change selects the whole suite), `always_run` (tests
   whose verdict depends on the tree as a whole), `no_tests`
-  (words and generated surfaces), `e2e` patterns, and `guards`
-  (each guard's name mapped to the inputs that can stale it).
-  No declaration: the test roots are discovered on disk and the
-  standing defaults stand. A declaration that cannot be read is
-  refused in plain words, never silently defaulted past.
+  (words and generated surfaces), `e2e` patterns, `guards`
+  (each guard's name mapped to the inputs that can stale it),
+  and the door keying (issue #1563): `suites` (a test root's
+  stated door/job addresses), `paths` (path patterns keyed to
+  addresses) and `always_suites` (suites the PR selection
+  unions whole). No declaration: the test roots are discovered
+  on disk and the standing defaults stand. A declaration that
+  cannot be read is refused in plain words, never silently
+  defaulted past, and a keying address the routes map does
+  not carry is refused the same way.
 - **The scope** is the tree's own tests: discovery does not
   claim a `tests` directory inside a nested tree — a subtree
   carrying its own project marks (its own `pyproject.toml` or
@@ -772,10 +820,26 @@ gameright prove affected-tests [--root <tree>] [--base <ref> | --files <a,b,...>
   transitively, and every selected test is named with its
   derivation — the changed file and the import chain reaching
   it — so the selection can be judged, not trusted.
-- **The safe default:** a full trigger, an unmapped path, or a
-  code change no test imports selects the whole suite; a new
-  module with no test must not pass by running nothing.
-  Words-only changes select nothing of their own.
+- **The door keying** (issue #1563) answers where the graph
+  is silent. Suites are keyed by door/job from the routes
+  map: a suite's key is the door(s) `design/routes.yaml`
+  joins to its system (its package), derived from the map,
+  or the declaration's stated `suites:` addresses where the
+  tree states them — each address checked against the map at
+  the read, a `door.job` the map does not carry refused. A
+  changed file no test imports keys to its doors — by the
+  declaration's `paths:` patterns, by its package, by its
+  suite — and selects those doors' suites whole: a baseline,
+  a rules file or an unimported module earns its door's
+  suite instead of the corpus. The root suite keys to no
+  door: the map declares it doorless, a verdict on the whole
+  tree, and a tree carries it as an `always_suites` entry
+  when it wants that verdict on every PR.
+- **The safe default:** a full trigger, an unmapped path, or
+  a code change no test imports and no door keys selects the
+  whole suite; a new module with no test must not pass by
+  running nothing. Words-only changes select nothing of
+  their own.
 - **The modes** mirror the placeholder's: `--pr` unions the
   always-run set, `--run` runs the selection in the suites'
   own shape — grouped by test root, one fresh unittest child
@@ -786,6 +850,32 @@ gameright prove affected-tests [--root <tree>] [--base <ref> | --files <a,b,...>
   Actions workflow (the affected job plus one gated job per
   declared guard) an adopter's CI runs instead of a copied
   selector.
+- **The run plan** (issue #1563) is the spec the selection
+  serves: a pull request runs its partial selection only;
+  the full corpus runs on the default branch. The `--pr`
+  output states the plan at suite grain — the suites that
+  run, the always-run suites named apart — and its
+  **precision figure**: the selected suites that touch the
+  change (by the pure import reach, kept as the yardstick)
+  against the touched suites the plan covers, printed as
+  counts in the same bounded lines, so the plan's aim is
+  measured on its face. `--suites-out <path>` writes the
+  plan's suite directories for a board run to execute —
+  this repo's own CI runs exactly that list through its
+  aggregated suite runner, so the subset is the ordinary
+  path. On the branch, the full run is a **completion
+  loop**: a merge landing while a full run runs neither
+  interrupts it nor queues its own run — when the run
+  completes, it runs once more against the latest head if
+  merges landed under it, and not otherwise; at most one
+  in flight, at most one owed. And when a full run fails a
+  suite the merged range's selection never ran, the miss
+  is named a **selection defect** against the keying:
+  `--misses --base <last full head> --failed-suites <dirs>`
+  reads the range's selection and names the misses, and
+  the board files them against the map, not against the
+  change that landed — the loop that keeps the keying
+  honest.
 - **The generated workflow carries its provenance:** every
   job it emits installs the latest published gameright at
   run time, names the build it resolved on its face, and
@@ -1211,3 +1301,63 @@ the prove umbrella (selected by a .py change, a declaration
 change, or a workflow change) and, for a tree declaring a
 floor, as a generated job from `setup ci`. It reads only;
 over MCP it classifies as a **read**.
+
+## The delta-scoped re-gate: `gameright prove re-gate`
+
+A seat proves its branch, main moves, and the seat
+re-proves — historically the whole branch, every
+time, though most of the range never changed.
+`gameright prove re-gate` (issue #1480) scopes the
+re-gate to what actually moved. The point is named
+by `--since`, or read from the marker the previous
+green re-gate left at `gameright-regates.json`
+beside the tree's git dir; neither standing is a
+refusal naming the remedy, never a silent full
+re-prove. `--main` names the main-side ref,
+default `origin/main`.
+
+The marker carries two points — the last-gated
+head and the main point it was gated against — and
+with both standing, the delta since the marker
+separates (issue #1544) into the branch's own
+advance, main's advance, and the intersection: the
+paths main's advance shares with the branch's own
+change, with the gate-sensitive shared surfaces —
+the changelog fragments under
+`changelog/unreleased/` and the growth ledgers
+(`design/baseline-growth.json`,
+`design/baseline-growth.d/`) — counted as
+intersecting whenever main's advance touches them.
+Base-side material is the base's own, judged at its
+landing; the delta judgment never reads it as the
+branch's change. A delta that is main-side only
+and disjoint — the merge-up that touched nothing
+the branch changed and no shared surface — needs
+no run: the marker's verdict carries, the marker
+advances to the new head and main point, and the
+re-gate answers in seconds. (The byte-identical
+delta is this carry's degenerate case.) Any other
+delta is judged over the branch-side span
+`<main>...HEAD` — the same span the PR-range check
+reads, so a post-marker cure's changelog entry is
+neither demanded nor forbidden by a second span
+definition — with the umbrella's selection scoped
+to the branch's own advance plus the intersection,
+and the run's face naming the counts and any shared
+surface hit. A span that cannot be separated — a
+marker with no main point, a main point the
+current main does not descend from, a main not yet
+merged into HEAD — falls back to the union range
+`<since>...HEAD` for that run, named as the
+fallback it is; a green verdict writes the main
+point the next run separates against.
+
+The verdict itself is not weakened or
+re-implemented: it is `prove prove`, the umbrella's
+own diff-driven selection, always-run set and safe
+defaults untouched. The marker advances to HEAD
+only on a green verdict — a red one leaves it
+standing, so the next re-gate re-covers the
+unproven span — and a marker that cannot be
+written after a green run keeps the PASS and says
+so. Over MCP it classifies as a **read**.

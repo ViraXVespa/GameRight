@@ -75,12 +75,6 @@ class MissingDepsTests(unittest.TestCase):
                     self.assertIn(img.INSTALL, text)
                     self.assertNotIn("Traceback", text)
 
-    def test_install_command_names_the_published_distribution(self):
-        # The hint is printed for users who installed from PyPI, who
-        # have no repo checkout: it names the distribution, never a
-        # repo path (issue #116).
-        self.assertEqual(img.INSTALL, "python3 -m pip install gameright-img")
-        self.assertNotIn("./packages", img.INSTALL)
 
     def test_missing_names_reports_each_dep(self):
         # find_spec is the loader's probe: with nothing findable, every

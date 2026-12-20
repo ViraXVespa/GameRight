@@ -36,6 +36,83 @@ def record(events, now=NOW, samples=()):
     return statefold.build_record(pairs, now=now, samples=list(samples))
 
 
+class JournalEvidenceTests(unittest.TestCase):
+    def test_the_journal_leg_counts_the_window(self):
+        # GR #1515: the record carries the journal's own
+        # intake — the window's count, the head's trailing
+        # hour's, the latest entry, and the kinds' counts,
+        # largest first, the kind's name breaking a tie.
+        rec = record([
+            ev("worker.started", NOW - 7200, worker="w-a",
+               sub_contact="GameRight desk", refs={}),
+            ev("worker.started", NOW - 1800, worker="w-b",
+               sub_contact="GameRight desk", refs={}),
+            ev("pr.merged", NOW - 60,
+               repo="ViraXVespa/GameRight", refs={}),
+            ev("worker.finished", NOW - 30, worker="w-a",
+               sub_contact="GameRight desk", refs={}),
+        ])
+        j = rec["journal"]
+        self.assertEqual(j["total"], 4)
+        self.assertEqual(j["total"], rec["windowEvents"])
+        # The head is the latest entry (NOW-30); its
+        # trailing hour holds the entries at NOW-1800,
+        # NOW-60 and NOW-30 — not the one at NOW-7200.
+        self.assertEqual(j["lastHour"], 3)
+        self.assertEqual(j["latest"],
+                         {"type": "worker finished",
+                          "at": NOW - 30})
+        self.assertEqual(j["kinds"], [
+            {"type": "worker started", "count": 2},
+            {"type": "pr merged", "count": 1},
+            {"type": "worker finished", "count": 1},
+        ])
+
+    def test_the_journal_leg_of_an_empty_window(self):
+        rec = record([])
+        self.assertEqual(rec["journal"],
+                         {"total": 0, "lastHour": 0,
+                          "latest": None, "kinds": []})
+
+
+class WebhookEvidenceTests(unittest.TestCase):
+    def test_a_quiet_receipt_is_not_a_delivery(self):
+        # GR #1514: the intake's own receipts carry the
+        # webhook ingress; read as payload evidence, a
+        # no-movement delivery stood in the fold as the
+        # repo's latest delivery — a movement. The receipt
+        # stands in the fired evidence as what it is, and
+        # the delivery evidence does not move.
+        rec = record([
+            ev("trigger.fired", NOW - 60, ingress="github-webhook",
+               repo="ViraXVespa/GameRight",
+               refs={"trigger": "webhook", "outcome": "quiet",
+                     "detail": "a check_run delivery carried no "
+                               "movement the journal records"}),
+        ])
+        trig = rec["triggers"]
+        self.assertEqual(trig["webhooks"], {})
+        self.assertEqual(len(trig["fired"]), 1)
+        self.assertEqual(trig["fired"][0]["outcome"], "quiet")
+
+    def test_a_derived_event_is_the_repos_latest_delivery(self):
+        # The delivery evidence stands at the derived event's
+        # moment — a later receipt does not overwrite it, so
+        # the webhook's row reads the delivery as delivered
+        # and the receipt as the later, quieter firing.
+        rec = record([
+            ev("issue.opened", NOW - 120, ingress="github-webhook",
+               repo="ViraXVespa/GameRight", refs={"issue": 5}),
+            ev("trigger.fired", NOW - 60, ingress="github-webhook",
+               repo="ViraXVespa/GameRight",
+               refs={"trigger": "webhook", "outcome": "quiet",
+                     "detail": "a check_run delivery carried no "
+                               "movement the journal records"}),
+        ])
+        self.assertEqual(rec["triggers"]["webhooks"],
+                         {"GameRight": NOW - 120})
+
+
 class LifecycleMatchingTests(unittest.TestCase):
     def test_split_forms_close_one_lifecycle(self):
         # A started carrying no item ref and a finished
@@ -256,6 +333,61 @@ class PatchTests(unittest.TestCase):
             record(events), record(events))
         self.assertEqual(subjects, {})
         self.assertEqual(removals, {})
+
+    def test_a_patch_bounds_the_triggers_evidence_to_the_latest(self):
+        # GR #1497: the patch's triggers leg carries the
+        # latest firing per trigger and repo — the only
+        # firing the page's fold reads — never the window's
+        # firing history. A delta of one firing over a
+        # history of hundreds patches the bounded set, so
+        # the answer's size is the movement's, not the
+        # window's.
+        history = [
+            ev("trigger.fired", NOW - 5000 + i * 10,
+               repo="ViraXVespa/GameRight",
+               refs={"trigger": "wiring-consumer",
+                     "outcome": "delivered", "detail": ""})
+            for i in range(200)
+        ] + [
+            ev("trigger.fired", NOW - 4000 + i * 10,
+               repo="ViraXVespa/DepthDriver",
+               refs={"trigger": "wiring-consumer",
+                     "outcome": "delivered", "detail": ""})
+            for i in range(50)
+        ] + [
+            ev("trigger.fired", NOW - 3000 + i * 10,
+               repo="ViraXVespa/GameRight",
+               refs={"trigger": "router-listen",
+                     "outcome": "quiet", "detail": ""})
+            for i in range(50)
+        ]
+        old = record(history)
+        self.assertEqual(len(old["triggers"]["fired"]), 300)
+        new = record(history + [
+            ev("trigger.fired", NOW - 100,
+               repo="ViraXVespa/GameRight",
+               refs={"trigger": "wiring-consumer",
+                     "outcome": "delivered", "detail": "the delta"}),
+        ])
+        subjects, removals = statefold.diff_records(old, new)
+        self.assertEqual(removals, {})
+        fired = subjects["triggers"]["fired"]
+        # Three (trigger, repo) slots stand in the history;
+        # the patch carries the latest of each, no more.
+        self.assertEqual(len(fired), 3)
+        latest = {f["key"]: f for f in fired
+                  if f["repo"] == "ViraXVespa/GameRight"}
+        self.assertEqual(latest["wiring-consumer"]["at"], NOW - 100)
+        self.assertEqual(latest["wiring-consumer"]["detail"],
+                         "the delta")
+        self.assertEqual(latest["router-listen"]["at"],
+                         NOW - 3000 + 49 * 10)
+        # The bounded form is the full record's own latest
+        # set: what the page reads after the patch is what
+        # it would read from the record itself.
+        self.assertEqual(
+            fired, statefold.bounded_triggers(new["triggers"])
+            ["fired"])
 
 
 class BoundedRecordTests(unittest.TestCase):

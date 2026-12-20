@@ -21,7 +21,8 @@ idempotent at open, versioned with the package):
   record at the journal's head (desks, the open set of
   workers with their standing records, the standing items,
   the GPU channel, the triggers' latest records, the
-  movement figures, the monitors' default series), computed
+  journal's own intake (GR #1515), the movement figures,
+  the monitors' default series), computed
   by ``signal_record`` in the same statement, so the record
   and the head it stands at are one snapshot.
 - ``signal_subjects(seq, since)`` — the same subjects as they
@@ -1123,6 +1124,8 @@ SUBJECTS: tuple[str, ...] = (
         desks jsonb := '{}'::jsonb;
         lc_map jsonb; lc_ord jsonb;
         idx int; dlast jsonb; style jsonb; wh jsonb;
+        journal_hour int := 0; journal_latest jsonb;
+        journal_kinds jsonb := '[]'::jsonb;
     BEGIN
         -- Pass 1 (GR #1300, set-based): the direct lists,
         -- the faces, the desks' last moments, and the
@@ -1176,6 +1179,7 @@ SUBJECTS: tuple[str, ...] = (
                        occurred_at, seq
                 FROM sv_facts
                 WHERE ingress = 'github-webhook'
+                  AND ntype <> 'trigger fired'
                   AND occurred_at <> 0
             ) s
             ORDER BY k, occurred_at DESC, seq DESC
@@ -1637,6 +1641,36 @@ SUBJECTS: tuple[str, ...] = (
         FOR key IN SELECT jsonb_object_keys(webhooks) LOOP
             wh := jsonb_set(wh, ARRAY[key], webhooks->key->'at');
         END LOOP;
+
+        -- The journal's own intake over the window (GR
+        -- #1515): the fold's journal_evidence in SQL — the
+        -- count in the head's trailing hour (head_at, the
+        -- corpus's own latest movement, read above), the
+        -- latest entry in the fold's order (occurred_at,
+        -- then seq), and the kinds' counts, largest first,
+        -- the kind's name breaking a tie, six deep.
+        SELECT count(*) INTO journal_hour FROM sv_facts
+        WHERE occurred_at >= head_at - 3600.0;
+        SELECT jsonb_build_object(
+                   'type', ntype, 'at', occurred_at)
+            INTO journal_latest
+        FROM sv_facts
+        ORDER BY occurred_at DESC, seq DESC
+        LIMIT 1;
+        SELECT coalesce(jsonb_agg(x ORDER BY rk),
+                        '[]'::jsonb)
+            INTO journal_kinds
+        FROM (
+            SELECT jsonb_build_object(
+                       'type', ntype, 'count', c) AS x,
+                   row_number() OVER (
+                       ORDER BY c DESC, ntype ASC) AS rk
+            FROM (
+                SELECT ntype, count(*) AS c
+                FROM sv_facts GROUP BY ntype
+            ) g
+        ) k
+        WHERE rk <= 6;
         RETURN jsonb_build_object(
             'items', items, 'workers', workers, 'desks', desks,
             'gpu', signal_gpu_record(p_max_seq, p_since),
@@ -1652,7 +1686,12 @@ SUBJECTS: tuple[str, ...] = (
                 'workersStale', stale_workers),
             'windowEvents', (SELECT count(*) FROM events
                              WHERE occurred_at >= p_since
-                               AND seq <= p_max_seq));
+                               AND seq <= p_max_seq),
+            'journal', jsonb_build_object(
+                'total', (SELECT count(*) FROM sv_facts),
+                'lastHour', journal_hour,
+                'latest', journal_latest,
+                'kinds', journal_kinds));
     END $$
     """,
 )

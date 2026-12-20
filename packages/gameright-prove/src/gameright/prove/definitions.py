@@ -122,6 +122,18 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="facade-graph",
+            group="prove",
+            help="Analyze a tree's Python as the units its facade discipline ships (issue #1406): a facade and the pieces it fronts form one functional unit, reachability and liveness verdicts are stated per unit (live / string-reached / test-only / dead — dead fails), and the whole's shape is reported per unit: facade layering, hollow re-export pieces, code blocks repeated inside the unit, and function families implemented in parallel under one role suffix. The universe is the tree's declared code roots, the same declaration file-cap judges. Reads only.",
+            handler="gameright.prove.prove:facade_graph_cmd",
+            args=(
+                prove_root,
+                Arg("all", kind="flag", help="List every unit, not only facade units and units whose verdict is not plain live."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="floor-check",
             group="prove",
             help="Judge a tree's declared language-version floors (issue #843): each pyproject's requires-python floor judges its subtree's Python (parsed on the floor's grammar, scanned for the catalogued stdlib names and kwargs added after the floor), project.godot feature floors are reported, and the workflow files' Python and Godot version pins are judged against the lowest declared floor of their language. Violations are named per surface (python / ci / godot); a tree declaring no floor stands INFO, never a vacuous pass. Reads only.",
@@ -146,7 +158,7 @@ def register(registry: Registry) -> None:
         Command(
             name="affected-tests",
             group="prove",
-            help="Affected-test selection for adopter CI (issue #844), the coupled form of a tree's tools/affected_tests.py placeholder: select the tests a change set touches, derived from the tree's own import graph and its design/affected.yaml declaration, each selected test named with its derivation. A full trigger or an unmapped change selects the whole suite; --pr unions the always-run set; --run runs the selection; --guard/--guards and --e2e-needed answer the gates; --emit-ci writes the generated CI workflow.",
+            help="Affected-test selection for adopter CI (issue #844), the coupled form of a tree's tools/affected_tests.py placeholder: select the tests a change set touches, derived from the tree's own import graph and its design/affected.yaml declaration, each selected test named with its derivation. Where the graph is silent the door keying answers (issue #1563): a file no test imports selects the suites of the doors it keys to in design/routes.yaml. A full trigger or an unmapped change selects the whole suite; --pr unions the always-run set and states the run plan at suite grain with its precision figure; --suites-out writes the plan's suites; --misses reads a main full run's failing suites against a range's selection and names the selection misses; --run runs the selection; --guard/--guards and --e2e-needed answer the gates; --emit-ci writes the generated CI workflow.",
             handler="gameright.prove.prove:affected_cmd",
             args=(
                 prove_root,
@@ -159,6 +171,10 @@ def register(registry: Registry) -> None:
                 Arg("guards", kind="flag", help="Print the guards the change can stale, one per line."),
                 Arg("e2e-needed", kind="flag", help="Print true/false: does the change touch the declaration's e2e patterns?"),
                 Arg("emit-ci", help="Write the generated CI workflow to this repo-relative path and stop."),
+                Arg("suites-out", help="With --pr: also write the run plan's suite directories, one per line, to this path (repo-relative or absolute) — the list a board run then executes, so the PR runs its selection and nothing else (issue #1563)."),
+                Arg("misses", kind="flag", help="The main-side miss read (issue #1563): with --base naming the last full run's head, read the merged range's PR selection and name the suites in --failed-suites that stand outside it — selection defects against the keying."),
+                Arg("failed-suites", help="Comma-separated suite directories a main full run failed; read by --misses."),
+                Arg("misses-out", help="With --misses: also write the miss suite directories, one per line, to this path (repo-relative or absolute)."),
             ),
         )
     )
@@ -221,6 +237,22 @@ def register(registry: Registry) -> None:
                 Arg("change-base", help="Judge each selected baseline check (docs-size / file-cap / script-cap) as a change against the baseline at this git ref (issue #873), overriding any per-check change-base the tree's prove ruleset declares: the working baseline files are read only as claims, new and grown debt against the ref's baselines fails, and stale is reported, never taxed, because it banks at landing."),
                 Arg("case", help="Run only this one prove case by name — declared in design/prove_cases.yaml, or derived from the shot flows on disk (shot-<flow>) — whatever the change set selects: one case, one verdict, recorded in the ledger."),
                 Arg("job", help="Run the prove work standing at this address (issue #1227): a door.job from the tree's design/routes.yaml — the checks and cases whose verdicts carry the address — or a bare door for every address under it. No change set is read; an address the routes do not carry is refused, and gd-load still needs --gates. Names a different run than --case; the two together are refused."),
+            ),
+        )
+    )
+
+    registry.register(
+        Command(
+            name="re-gate",
+            group="prove",
+            help="The delta-scoped re-gate (issue #1480): prove the delta since the ref the seat last gated at — --since, or the tree's re-gate marker (a git-directory state file a green re-gate writes, carrying the last-gated head and the main point it was gated against). The delta separates into the branch's own advance, main's advance and their intersection (issue #1544): a main-side-only delta that touches nothing the branch changed and no shared surface (the changelog fragments, the growth ledgers) carries the marker's verdict with no run at all, the marker advancing to the new head and main point; any other delta is judged by the umbrella over the branch-side span <main>...HEAD — the span the PR-range check reads — with its selection scoped to the branch's own advance plus the intersection, so base-side material is never judged as the branch's change. A span that cannot be separated falls back to the union range <since>...HEAD, named as the fallback. The verdict is the umbrella's own selection, unweakened; the run reports the separation's counts, and the marker advances to HEAD only on green. No --since and no marker refuses in plain words.",
+            handler="gameright.prove.regate:re_gate",
+            args=(
+                prove_root,
+                Arg("since", help="The ref the seat last gated at (a commit, a branch, a tag). Without it, the tree's re-gate marker supplies the point."),
+                Arg("main", help="The main-side ref the span's other count is read against (default: origin/main). The verdict does not rest on it."),
+                Arg("timeout", type="int", default=120, help="Seconds allowed per selftest when selftests are selected (default 120)."),
+                Arg("gates", kind="flag", help="Also run the Godot-runtime gate gd-load over the changed scripts."),
             ),
         )
     )

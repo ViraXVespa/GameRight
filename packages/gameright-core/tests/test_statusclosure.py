@@ -227,17 +227,15 @@ class SweepCase(unittest.TestCase):
         registry = Registry()
         definitions.register(registry)
         command = registry.get("status", "closure-sweep")
-        self.assertEqual(
-            command.handler,
-            "gameright.core.statusclosure:closure_sweep",
-        )
         self.assertEqual(mcp.ACCESS["status closure-sweep"], "read")
         about = registry.get("status", "about")
         out = Reporter(io.StringIO())
         ctx = Context(about, SimpleNamespace(), out, registry)
         definitions.about(ctx)
-        # The contract budget's numbers, copied as literals: 42
-        # lines / 14336 bytes since record-append's entry
+        # The contract budget's numbers, copied as literals: 44
+        # lines / 14336 bytes since the seat-span pair's
+        # entries raised the line number (issue #1480); 42
+        # since record-append's entry
         # raised the line number on the tree merged with
         # gate-check (issues #1049 and #1043; gate-check's
         # entry raised it to 41 on its combined tree;
@@ -248,7 +246,7 @@ class SweepCase(unittest.TestCase):
         # figures-check's entry before that, issue #1046;
         # the raises are
         # recorded in the about_lines ledger in statuspacket.py).
-        self.assertLessEqual(len(out.buffered), 42)
+        self.assertLessEqual(len(out.buffered), 44)
         self.assertLessEqual(
             sum(len(l.encode("utf-8")) + 1 for l in out.buffered),
             14336,

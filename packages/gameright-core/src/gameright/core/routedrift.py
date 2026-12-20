@@ -60,7 +60,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from . import memberplace, skillplace
+from . import memberplace, scenarioprofile, skillplace
 from .agentroutes import PRESETS, RouteError
 from .found import Found, _clip, _missing_root, read_routes
 from .routedecl import Profile, Route, declared_routes
@@ -199,10 +199,23 @@ def check_route_drift(root) -> Found:
         )
 
     routes = _effective_routes(declared, profiles)
+    # The expected placements render under the tree's
+    # recorded posture and settings (issue #1439): a
+    # governed text's placed form is the form its tree's
+    # values shape, so the audit renders under the same
+    # values the starter laid down — never the defaults
+    # in their place.
+    posture, posture_problem = scenarioprofile.recorded_posture(root_path)
+    if posture_problem is not None:
+        return Found(
+            lines=[posture_problem],
+            status="FAIL",
+            fields={"error": "posture-unreadable", "declared": True},
+        )
     plan = _Plan(
         topic="first-topic", surfaces=["default"], code_roots=[],
         modules=[], languages=[], machines=[], tool_areas=[],
-        routes=routes, profiles=profiles,
+        routes=routes, profiles=profiles, posture=posture,
     )
     try:
         expected: dict[str, str] = dict(_route_files(plan))
