@@ -6319,19 +6319,25 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/affected.py",
-    "bytes": 12283,
+    "bytes": 18170,
     "raises": [
       {
         "from": null,
         "to": 12283,
         "reason": "the affected run-shape change grows affected.py (the discovery scope record) and affectedrun.py (the per-suite run machinery) past the cap; both are this change's own code",
         "issue": "#914"
+      },
+      {
+        "from": 12283,
+        "to": 18170,
+        "reason": "issue #1563: the run plan \u2014 the door/job keying of the affected selection (affecteddoors, the derivation's door fallback in affected, the run plan and miss read in affectedrun) and its command surface (definitions, prove) are this change's own code",
+        "issue": "#1563"
       }
     ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/affectedrun.py",
-    "bytes": 11760,
+    "bytes": 18061,
     "raises": [
       {
         "from": null,
@@ -6356,6 +6362,12 @@
         "to": 11773,
         "reason": "issue #1010: the one trigger discipline \u2014 the default-branch discovery and its threading in cisetup, the trigger naming and guard removal in ciworkflow, the affected surface's discovered-branch trigger, and their witnesses",
         "issue": "#1010"
+      },
+      {
+        "from": 11760,
+        "to": 18061,
+        "reason": "issue #1563: the run plan \u2014 the door/job keying of the affected selection (affecteddoors, the derivation's door fallback in affected, the run plan and miss read in affectedrun) and its command surface (definitions, prove) are this change's own code",
+        "issue": "#1563"
       }
     ]
   },
@@ -6623,7 +6635,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 28986,
+    "bytes": 30158,
     "raises": [
       {
         "from": 10352,
@@ -6738,6 +6750,12 @@
         "to": 28986,
         "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
         "issue": "#1544"
+      },
+      {
+        "from": 28986,
+        "to": 30158,
+        "reason": "issue #1563: the run plan \u2014 the door/job keying of the affected selection (affecteddoors, the derivation's door fallback in affected, the run plan and miss read in affectedrun) and its command surface (definitions, prove) are this change's own code",
+        "issue": "#1563"
       }
     ]
   },
@@ -6957,7 +6975,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 25232,
+    "bytes": 25509,
     "raises": [
       {
         "from": 13871,
@@ -7066,6 +7084,12 @@
         "to": 25232,
         "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
         "issue": "#1227"
+      },
+      {
+        "from": 25232,
+        "to": 25509,
+        "reason": "issue #1563: the run plan \u2014 the door/job keying of the affected selection (affecteddoors, the derivation's door fallback in affected, the run plan and miss read in affectedrun) and its command surface (definitions, prove) are this change's own code",
+        "issue": "#1563"
       }
     ]
   },
@@ -9659,7 +9683,7 @@
   },
   {
     "component": "prove",
-    "bytes": 1275369,
+    "bytes": 1308693,
     "raises": [
       {
         "from": null,
@@ -9768,6 +9792,12 @@
         "to": 1275369,
         "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
         "issue": "#1544"
+      },
+      {
+        "from": 1275369,
+        "to": 1308693,
+        "reason": "issue #1563: the run plan \u2014 the door/job keying of the affected selection (affecteddoors, the derivation's door fallback in affected, the run plan and miss read in affectedrun) and its command surface (definitions, prove) are this change's own code",
+        "issue": "#1563"
       }
     ]
   },
