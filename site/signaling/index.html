@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.9 · registry: 205 commands · sha256: bc1b502619b64b52b6d72f477d2cf21800f23d5f4c69e30ab626072dfbdaccb7 -->
+<!-- producer: gameright 0.3.9 · registry: 205 commands · sha256: 0fe90a9685f3173604db7cb92553baaa1dd7a8cc384f9c1366653dd4835561ba -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -514,7 +514,6 @@ button.widget { cursor: pointer; }
 }
 .traveler .trav-meta { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
 .traveler.direction { border-left-color: var(--live); }
-.traveler.facepalm { border-left-color: hsl(16, 80%, 55%); }
 .flow-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .flowpulse {
   position: absolute; left: 0; top: 0; width: 11px; height: 11px;
@@ -1140,10 +1139,7 @@ let lastScrubEnd = 0;
 // serves. liveSince is the moment the mode last stood
 // on in a viewing, and the page carries direction
 // events live from that moment: direction recorded
-// before it is never retro-shown. The facepalm events
-// (#1377) ride the same gate on the same terms: live
-// from the mode's moment, never retro-shown, absent
-// whole with the mode off.
+// before it is never retro-shown.
 // The mode is a viewing state, not a lock: it gates
 // this page's carrying, never the journal's record.
 let liveOn = false;
@@ -1269,11 +1265,14 @@ function fold(events) {
     // under livestream mode, read from the events
     // themselves; the fold skips it whole.
     if (normType(e.type) === "principal directed") continue;
-    // A facepalm event (#1377) is the principal's act in
-    // the same sense: it folds into no item's state, no
-    // desk, and no worker. The traveller carries it
-    // under livestream mode, read from the events
-    // themselves; the fold skips it whole.
+    // A facepalm event (#1377, retired whole by #1566 —
+    // its kind, its reader, and its carriage on this page
+    // are gone) is named here still because the standing
+    // journal's record carries its past events, and they
+    // are the principal's act in the direction's sense:
+    // it folds into no item's state, no desk, and no
+    // worker. This skip is the record's reading rule, not
+    // a standing part of the chain.
     if (normType(e.type) === "principal facepalm") continue;
     const ref = itemRef(e);
     const desk = deskFor(e, ref);
@@ -2826,11 +2825,6 @@ const TRIGGERS = [
     cadence: "runs every 5 minutes",
     route: "journal only",
     routing: "Recorded in the journal and shown here; nothing carries it onward." },
-  { key: "author-facepalm", kind: "event",
-    name: "The Author's 🤦",
-    cadence: "fires when she lands one, in a chat or on a message",
-    route: "shown live",
-    routing: "Shown live under the page's livestream mode: a firing travels to the desk it landed on while the mode stands on in the viewing; with the mode off it stands in the journal only." },
   { key: "staffing-runner", kind: "cycle", staleAfter: 900,
     flow: "root",
     name: "Staffing runner",
@@ -3224,7 +3218,7 @@ const TRIG_CHAINS = [
 // from the repo): the assigner in the GameRight pool's
 // desk.
 const TRIG_DESK_KEYS = { "GameRight": ["assigner"] };
-const TRIG_ROOT_KEYS = ["author-facepalm"];
+const TRIG_ROOT_KEYS = [];
 const LANE_TRIGGER_KEYS = ["queue-poller"];
 function triggerPoint(row, ev, now) {
   const f = triggerFiring(row, ev);
@@ -6030,15 +6024,13 @@ function showTravelers(events, byId, folded) {
   // not a movement in that traffic and never competes
   // with it for the slice (#1401): in the state life a
   // patch batches everything the journal did while the
-  // patch was being computed, and a direction or a
-  // facepalm landing mid-batch fell off the slice
-  // unseen — the Author's word dropped by the crowd it
-  // arrived in. Every fresh principal event travels,
-  // under the mode gate below; the cap binds the
-  // ordinary movements alone.
+  // patch was being computed, and a direction landing
+  // mid-batch fell off the slice unseen — the Author's
+  // word dropped by the crowd it arrived in. Every fresh
+  // principal event travels, under the mode gate below;
+  // the cap binds the ordinary movements alone.
   const isPrincipal = e =>
-    normType(e.type) === "principal directed" ||
-    normType(e.type) === "principal facepalm";
+    normType(e.type) === "principal directed";
   const capped = new Set(
     fresh.filter(e => !isPrincipal(e)).slice(-6));
   const travelling = fresh.filter(
@@ -6049,11 +6041,9 @@ function showTravelers(events, byId, folded) {
     // carry it under. With the mode off, or for a moment
     // before the mode was set in this viewing, it does
     // not travel: off means absent, everywhere on the
-    // page. A facepalm event (#1377) travels under the
-    // same gate on the same terms, in its own colour.
+    // page.
     const directed = normType(e.type) === "principal directed";
-    const facepalm = normType(e.type) === "principal facepalm";
-    const principalLive = directed || facepalm;
+    const principalLive = directed;
     if (principalLive && (!liveOn || tsMs(e.occurred_at) < liveSince)) {
       continue;
     }
@@ -6078,14 +6068,6 @@ function showTravelers(events, byId, folded) {
         !byId.get("worker:" + desk + "|" + (e.worker || ""))) {
       target = byId.get("desk:" + desk) || null;
     }
-    // A facepalm lands where she landed it: on the desk
-    // its chat belongs to — and where that desk does not
-    // stand in the tree, the firing stands at the root
-    // rather than nowhere: a marker that arrived is
-    // shown to have arrived.
-    if (!target && facepalm) {
-      target = byId.get("root") || null;
-    }
     if (!target) continue;
     // A direction travels from the root: the Author stands
     // above the desks, and her word arrives from there,
@@ -6101,7 +6083,6 @@ function showTravelers(events, byId, folded) {
     if (old) old.remove();
     const t = el("div", "traveler");
     if (directed) t.classList.add("direction");
-    if (facepalm) t.classList.add("facepalm");
     t.appendChild(document.createTextNode(text));
     const targetName = target.kind === "worker"
       ? workerFace(target.w).name : target.label;
