@@ -197,12 +197,6 @@
     "raises": [
       {
         "from": 23972,
-        "to": 25755,
-        "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
-        "issue": "#1460"
-      },
-      {
-        "from": 25755,
         "to": 25896,
         "reason": "packages/gameright-core/*",
         "issue": "#1460"
@@ -223,12 +217,6 @@
     "raises": [
       {
         "from": null,
-        "to": 20045,
-        "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
-        "issue": "#1460"
-      },
-      {
-        "from": 20045,
         "to": 20050,
         "reason": "packages/gameright-core/*",
         "issue": "#1460"
@@ -241,12 +229,6 @@
     "raises": [
       {
         "from": 44233,
-        "to": 61452,
-        "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
-        "issue": "#1460"
-      },
-      {
-        "from": 61452,
         "to": 61593,
         "reason": "packages/gameright-core/*",
         "issue": "#1460"
@@ -259,8 +241,8 @@
     "raises": [
       {
         "from": 34171,
-        "to": 47453,
-        "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
+        "to": 47452,
+        "reason": "packages/gameright-core/*",
         "issue": "#1460"
       }
     ]
@@ -320,7 +302,7 @@
       {
         "from": 162376,
         "to": 170409,
-        "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
+        "reason": "packages/gameright-core/*",
         "issue": "#1460"
       }
     ]
@@ -588,7 +570,7 @@
       {
         "from": null,
         "to": 15883,
-        "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
+        "reason": "packages/gameright-core/*",
         "issue": "#1460"
       }
     ]
@@ -1200,7 +1182,7 @@
       {
         "from": 28449,
         "to": 28535,
-        "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
+        "reason": "packages/gameright-core/*",
         "issue": "#1460"
       }
     ]
@@ -1224,7 +1206,7 @@
       {
         "from": 11483,
         "to": 11702,
-        "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
+        "reason": "packages/gameright-core/*",
         "issue": "#1460"
       }
     ]
@@ -1240,7 +1222,7 @@
       {
         "from": 27697,
         "to": 28242,
-        "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
+        "reason": "packages/gameright-core/*",
         "issue": "#1460"
       }
     ]
@@ -1251,11 +1233,27 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/journal.py",
-    "bytes": 18245
+    "bytes": 18245,
+    "raises": [
+      {
+        "from": 18245,
+        "to": 18694,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
-    "bytes": 18674
+    "bytes": 18674,
+    "raises": [
+      {
+        "from": 18674,
+        "to": 27294,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/landingcheck.py",
@@ -1263,7 +1261,15 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 58431
+    "bytes": 58431,
+    "raises": [
+      {
+        "from": 58431,
+        "to": 60466,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/queue_adapter.py",
@@ -1300,7 +1306,7 @@
       {
         "from": 15354,
         "to": 15583,
-        "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
+        "reason": "packages/gameright-core/*",
         "issue": "#1460"
       }
     ]
@@ -1312,7 +1318,7 @@
       {
         "from": 11467,
         "to": 11766,
-        "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
+        "reason": "packages/gameright-core/*",
         "issue": "#1460"
       }
     ]
@@ -1324,7 +1330,7 @@
       {
         "from": 12697,
         "to": 12916,
-        "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
+        "reason": "packages/gameright-core/*",
         "issue": "#1460"
       }
     ]
@@ -1336,7 +1342,7 @@
       {
         "from": 17206,
         "to": 17889,
-        "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
+        "reason": "packages/gameright-core/*",
         "issue": "#1460"
       }
     ]
@@ -1391,11 +1397,27 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_health.py",
-    "bytes": 14519
+    "bytes": 14519,
+    "raises": [
+      {
+        "from": 14519,
+        "to": 16094,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/tests/test_journal_postgres.py",
-    "bytes": 11882
+    "bytes": 11882,
+    "raises": [
+      {
+        "from": 11882,
+        "to": 20005,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/tests/test_lines.py",
@@ -1415,7 +1437,15 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_setup_publish.py",
-    "bytes": 11929
+    "bytes": 11929,
+    "raises": [
+      {
+        "from": 11929,
+        "to": 12155,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/tests/test_staffing.py",
@@ -1424,7 +1454,7 @@
       {
         "from": 16365,
         "to": 18436,
-        "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
+        "reason": "packages/gameright-core/*",
         "issue": "#1460"
       }
     ]
@@ -1455,12 +1485,6 @@
     "raises": [
       {
         "from": 5250151,
-        "to": 5337276,
-        "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
-        "issue": "#1460"
-      },
-      {
-        "from": 5337276,
         "to": 5337562,
         "reason": "packages/gameright-core/*",
         "issue": "#1460"
@@ -1509,9 +1533,15 @@
     "raises": [
       {
         "from": 1430600,
-        "to": 1434951,
-        "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
-        "issue": "#1460"
+        "to": 1451628,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      },
+      {
+        "from": 1451628,
+        "to": 1451852,
+        "reason": "packages/gameright-signal/tests/test_cli_dispatch.py",
+        "issue": "#1535"
       }
     ]
   }
