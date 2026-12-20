@@ -7853,7 +7853,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 54410,
+    "bytes": 55963,
     "raises": [
       {
         "from": null,
@@ -7890,12 +7890,18 @@
         "to": 54410,
         "reason": "GR #1367: the desk-name cure, landed composed with GR #1419's landing",
         "issue": "#1367"
+      },
+      {
+        "from": 54410,
+        "to": 55963,
+        "reason": "GR #1455: the read-only standing's carry through the event fold and the page's hollow form, with its tests",
+        "issue": "#1455"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 88041,
+    "bytes": 89945,
     "raises": [
       {
         "from": null,
@@ -7932,6 +7938,12 @@
         "to": 88041,
         "reason": "GR #1367: the desk-name cure \u2014 signal_desk_name and the standing names in the SQL view, in parity with the fold",
         "issue": "#1367"
+      },
+      {
+        "from": 88041,
+        "to": 89945,
+        "reason": "GR #1455: the read-only standing's carry through the event fold and the page's hollow form, with its tests",
+        "issue": "#1455"
       }
     ]
   },
@@ -8291,7 +8303,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 25534,
+    "bytes": 28398,
     "raises": [
       {
         "from": null,
@@ -8328,12 +8340,18 @@
         "to": 25534,
         "reason": "GR #1367: the desk-naming specimens \u2014 the retired stamps, the root's role name, the repo-derived desks, the labels",
         "issue": "#1367"
+      },
+      {
+        "from": 25534,
+        "to": 28398,
+        "reason": "GR #1455: the read-only standing's carry through the event fold and the page's hollow form, with its tests",
+        "issue": "#1455"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/tests/test_stateview.py",
-    "bytes": 30037,
+    "bytes": 31900,
     "raises": [
       {
         "from": null,
@@ -8358,6 +8376,12 @@
         "to": 30037,
         "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
         "issue": "#1354"
+      },
+      {
+        "from": 30037,
+        "to": 31900,
+        "reason": "GR #1455: the read-only standing's carry through the event fold and the page's hollow form, with its tests",
+        "issue": "#1455"
       }
     ]
   },
@@ -9155,7 +9179,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1305060,
+    "bytes": 1313244,
     "raises": [
       {
         "from": null,
@@ -9492,6 +9516,12 @@
         "to": 1305060,
         "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
         "issue": "#1453"
+      },
+      {
+        "from": 1305060,
+        "to": 1313244,
+        "reason": "GR #1455: the read-only standing's carry through the event fold and the page's hollow form, with its tests",
+        "issue": "#1455"
       }
     ]
   }
