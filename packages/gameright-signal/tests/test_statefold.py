@@ -430,10 +430,16 @@ class AutomaticPresenceTests(unittest.TestCase):
 
 
 class FacepalmFoldTests(unittest.TestCase):
-    """GR #1377: a facepalm event is the principal's act,
-    not movement of any item — the fold skips it whole, as
-    it skips a direction: it names no desk into standing,
-    holds no worker, and moves no desk's last movement."""
+    """GR #1377, retired by GR #1566: the facepalm kind is
+    gone from the chain — no deriver builds it, no reader
+    lands it, no page carries it — but the standing
+    journal's record carries its past events, and they
+    remain the principal's act, not movement of any item:
+    the fold skips them whole, as it skips a direction —
+    they name no desk into standing, hold no worker, and
+    move no desk's last movement. These specimens judge
+    the record's reading rule, the one facepalm form that
+    stands after the retirement."""
 
     FACEPALM = None  # built per test (the helper keys on fields)
 

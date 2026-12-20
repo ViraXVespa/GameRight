@@ -532,10 +532,13 @@ class Fold:
                 self.reported = e.get("occurred_at")
         # A direction event is the principal's word, not
         # movement of any item: it folds into no item's state,
-        # no desk, and no worker. A facepalm event (#1377)
-        # is the principal's act in the same sense: it folds
-        # into nothing either — the page carries it under
-        # livestream mode, read from the events themselves.
+        # no desk, and no worker. A facepalm event (#1377,
+        # retired whole by #1566 — its kind, its reader, and
+        # its page carriage are gone) is named here still
+        # because the standing journal's own record carries
+        # its past events, and they fold into nothing either:
+        # this exclusion is the record's reading rule, not a
+        # standing part of the chain.
         if norm_type(e.get("type")) in (
                 "principal directed", "principal facepalm"):
             return
