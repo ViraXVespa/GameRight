@@ -66,6 +66,25 @@ def test_reported_derivers_carry_line_label_and_parent():
     assert finished.refs["parent"] == "w-parent"
 
 
+def test_readonly_standing_rides_the_started_refs():
+    # The #1453 carriage: a record stating the read-only
+    # standing derives a started event carrying it in refs,
+    # on both paths; a record stating nothing derives none.
+    adapter = RuntimeAdapter()
+    started = adapter.report_started(rec(readonly=True), now=110.0)
+    assert started.refs["readonly"] is True
+    plain = adapter.report_started(rec(worker_id="w-2"), now=110.0)
+    assert "readonly" not in plain.refs
+    source = fixture(rec(worker_id="w-3", readonly=True))
+    adapter = RuntimeAdapter(source=source)
+    adapter.poll(now=110.0)  # baseline
+    source.add(rec(worker_id="w-4", readonly=True, started_at=120.0,
+                   last_heartbeat=120.0))
+    events = adapter.poll(now=130.0)
+    observed = [e for e in events if e.type == "worker.started"]
+    assert len(observed) == 1 and observed[0].refs["readonly"] is True
+
+
 def test_cross_path_identity_reported_key_equals_observed_key():
     # The same movement, derived by the wrapper and by the poll,
     # keys identically — the journal fires it once.

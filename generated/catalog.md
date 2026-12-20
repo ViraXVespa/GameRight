@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 198 commands · sha256: 66c77ce6fe3eb31c33c900d7a61fd42217165e417e3157e324d4c17eee912a01
+Producer: gameright 0.3.9 · registry: 197 commands · sha256: b02e7ac61a6955372d4cec6391c4a8d67ecafeca587cd10b88bad601d50b26f1
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -290,15 +290,6 @@ Arguments:
 - `--min-run` (option, int, default 4) — Min adjacent literal-only call repeats for a run (default 4).
 - `--min-clone` (option, int, default 6) — Min consecutive loose lines for a clone (default 6).
 - `--gate-score` (option, int, default 12) — Non-run rows at or above this score clear the near-identical bar (default 12).
-
-### `gameright prove facade-graph`
-
-Analyze a tree's Python as the units its facade discipline ships (issue #1406): a facade and the pieces it fronts form one functional unit, reachability and liveness verdicts are stated per unit (live / string-reached / test-only / dead — dead fails), and the whole's shape is reported per unit: facade layering, hollow re-export pieces, code blocks repeated inside the unit, and function families implemented in parallel under one role suffix. The universe is the tree's declared code roots, the same declaration file-cap judges. Reads only.
-
-Arguments:
-
-- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
-- `--all` (flag) — List every unit, not only facade units and units whose verdict is not plain live.
 
 ### `gameright prove file-cap`
 
@@ -2217,6 +2208,7 @@ Arguments:
 - `--phase` (option, str) — The worker's GUIP phase, stated by the worker itself: gather | understand | implement | prove (issue #1079).
 - `--door` (option, str) — The worker's door: a door of the carried map (design/routes.yaml) — the door the work's address resolves to — stated as the door's name or as the door.job address the work was dispatched under; the wrapper resolves it against the standing tree's map and carries the door alone (issues #1157, #1229).
 - `--parent` (option, str) — The worker that spawned this one, where the record knows it.
+- `--readonly` (flag) — The worker's read-only standing (started only): a read/measure/report-only worker, excluded from the pool-staffing comparison's counted set (issue #1453).
 - `--proof` (option, str) — The finish's proof reference (finished only).
 - `--started-at` (option, float) — The start's epoch moment (finished: the start it closes; default: now).
 - `--finished-at` (option, float) — The finish's epoch moment (finished only; default: now).

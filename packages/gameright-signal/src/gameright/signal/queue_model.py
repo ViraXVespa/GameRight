@@ -266,8 +266,13 @@ class QueueConfig:
     process start, and its present activity. The watcher's
     tenancy never enters the queue's folders (it runs beside
     the queue), so this record is the surface the adapter's
-    verification-only condition reads the watcher from. Empty
-    ships: no watcher surface is read.
+    verification-only condition reads the watcher from. The
+    live source reads it in its own read, apart from the
+    queue read: the queue read's script stands at the host's
+    command-line budget, and the watch block that first rode
+    inside it crossed that budget and failed the read whole
+    (GR #1251's deployment act, 2026-12-19). Empty ships: no
+    watcher surface is read.
     """
 
     host: str = ""
