@@ -61,7 +61,15 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/flowcheck.py",
-    "bytes": 50959
+    "bytes": 53021,
+    "raises": [
+      {
+        "from": 50959,
+        "to": 53021,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/flowprove.py",
@@ -73,11 +81,27 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/flowrun.py",
-    "bytes": 42440
+    "bytes": 43055,
+    "raises": [
+      {
+        "from": 42440,
+        "to": 43055,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/flowsteps.py",
-    "bytes": 44022
+    "bytes": 44073,
+    "raises": [
+      {
+        "from": 44022,
+        "to": 44073,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/flowstops.py",
@@ -173,7 +197,15 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/skillsettings.py",
-    "bytes": 20999
+    "bytes": 25292,
+    "raises": [
+      {
+        "from": 20999,
+        "to": 25292,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/sliceadjust.py",
@@ -393,7 +425,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_flowcheck.py",
-    "bytes": 21780
+    "bytes": 24746,
+    "raises": [
+      {
+        "from": 21780,
+        "to": 24746,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_flowprove.py",
@@ -413,7 +453,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_flowsteps.py",
-    "bytes": 36675
+    "bytes": 40319,
+    "raises": [
+      {
+        "from": 36675,
+        "to": 40319,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_flowstops.py",
@@ -497,11 +545,27 @@
   },
   {
     "path": "packages/gameright-core/tests/test_skills.py",
-    "bytes": 24352
+    "bytes": 29071,
+    "raises": [
+      {
+        "from": 24352,
+        "to": 29071,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_skillsettings.py",
-    "bytes": 15619
+    "bytes": 21058,
+    "raises": [
+      {
+        "from": 15619,
+        "to": 21058,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_starter.py",
@@ -1305,7 +1369,15 @@
   },
   {
     "component": "core",
-    "bytes": 5250151
+    "bytes": 5273940,
+    "raises": [
+      {
+        "from": 5250151,
+        "to": 5273940,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
+      }
+    ]
   },
   {
     "component": "doc",

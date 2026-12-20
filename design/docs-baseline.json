@@ -559,7 +559,7 @@
   },
   {
     "path": "docs/flow.md",
-    "bytes": 21864,
+    "bytes": 22197,
     "raises": [
       {
         "from": null,
@@ -590,6 +590,12 @@
         "to": 21869,
         "reason": "the stop-routing build's own growth: the new flowstops module and its suite, flowcheck's integration, and the flow and credits pages",
         "issue": "#749"
+      },
+      {
+        "from": 21864,
+        "to": 22197,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
       }
     ]
   },
@@ -1409,7 +1415,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 49312,
+    "bytes": 50694,
     "raises": [
       {
         "from": null,
@@ -1638,6 +1644,12 @@
         "to": 49312,
         "reason": "GR #1441: the settings render generalizes to valued settings \u2014 the assembly's valued-configuration refusal and setting-passage pairing guard in skillpackload, docs/skills.md's statement of the form, and the governed-assembly specimens in test_skillpacks",
         "issue": "#1441"
+      },
+      {
+        "from": 49312,
+        "to": 50694,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
       }
     ]
   },
@@ -2009,7 +2021,7 @@
   },
   {
     "component": "guides",
-    "bytes": 818570,
+    "bytes": 820285,
     "raises": [
       {
         "from": null,
@@ -2736,6 +2748,12 @@
         "to": 818570,
         "reason": "guides",
         "issue": "#1563"
+      },
+      {
+        "from": 818570,
+        "to": 820285,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
       }
     ]
   },
