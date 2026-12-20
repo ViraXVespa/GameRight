@@ -3680,6 +3680,12 @@ class SignalingFitTests(unittest.TestCase):
         total = len(feed["events"])
         holder = {"feed": feed}
         page = self._open(holder, dsf=2)
+        # The journal stands with the triggers layer
+        # (its traffic's layer), which the Author's
+        # defaults (GR #1464) stand down on a fresh
+        # view: the specimen's subject is the full-set
+        # scene, so the set is stood first.
+        self._stand_full_set(page)
         try:
             facts = page.evaluate("""() => {
               const g = document.querySelector(
@@ -4425,6 +4431,13 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"events": feed["events"],
                   "served_at": feed["served_at"]}
         page = self._open_state(holder)
+        # The scene assertions read the full set — the
+        # channel's tenant among it — which the Author's
+        # defaults (GR #1464) stand down on a fresh
+        # view; the set is stood first. The ask sequence
+        # below is the state life's own and stands
+        # unaffected by the layers.
+        self._stand_full_set(page)
         try:
             # The ask sequence stands as the state life
             # runs it (GR #1354): the bounded initial ask
