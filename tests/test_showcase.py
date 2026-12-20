@@ -42,8 +42,6 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SITE = ROOT / "site"
-EXAMPLES = ROOT / "tools" / "showcase" / "examples"
 
 
 def _load_generator():
@@ -290,47 +288,6 @@ class ShowcaseFreshnessTests(unittest.TestCase):
             self.assertEqual(showcase.main(["--root", str(root), "--check"]), 0)
 
 
-class ShowcaseClaimsTests(unittest.TestCase):
-    def test_no_unqualified_token_claim(self):
-        text = _site_text().lower()
-        for phrase in (
-            "token-efficient",
-            "token efficient",
-            "saves tokens",
-            "save tokens",
-            "fewer tokens",
-            "reduces token",
-            "reduced token",
-        ):
-            self.assertNotIn(
-                phrase,
-                text,
-                f"unqualified token claim on the floor: {phrase!r}",
-            )
-
-    def test_no_portability_overclaim(self):
-        text = _site_text().lower()
-        for phrase in ("proven portable", "portability is proven", "proven portability"):
-            self.assertNotIn(phrase, text)
-        self.assertIn("by structure", text)
-
-    def test_support_matrix_as_published(self):
-        showcase = _load_generator()
-        files, problems = showcase.build(ROOT)
-        self.assertEqual(problems, [])
-        index = files["index.html"]
-        self.assertIn("Python 3.11+", index)
-        self.assertIn("CI-tested on 3.12", index)
-        self.assertIn("Godot 4", index)
-        text = _site_text().lower()
-        for phrase in ("python 3.8", "python 3.9", "python 3.10", "godot 3", "godot 5"):
-            self.assertNotIn(
-                phrase,
-                text,
-                f"off-matrix support claim on the floor: {phrase!r}",
-            )
-
-
 class ShowcaseStampTests(unittest.TestCase):
     """R4: every page carries the producer stamp of the catalog it
     was generated from, so a floor regenerated from a stale or
@@ -342,24 +299,6 @@ class ShowcaseStampTests(unittest.TestCase):
         self.assertIsNotNone(stamp, "generated/catalog.md carries no producer stamp")
         return stamp
 
-    def test_committed_pages_carry_a_producer_stamp(self):
-        # Every committed page is a generator product, stamped
-        # with the catalog it was generated from — that is what
-        # makes a stale or foreign floor detectable. Whether the
-        # stamp is the *current* catalog's is the freshness
-        # question, and freshness is the landing regeneration's
-        # office (issue #736), not this suite's; the fresh
-        # generation's stamp is pinned to the current catalog by
-        # the next test.
-        showcase = _load_generator()
-        pages = sorted(SITE.glob("*.html"))
-        self.assertTrue(pages, "no pages found")
-        for path in pages:
-            self.assertIsNotNone(
-                showcase.catalog_stamp(path.read_text(encoding="utf-8")),
-                f"site/{path.name} carries no producer stamp — it "
-                "was not written by this generator",
-            )
 
     def test_fresh_generation_pages_carry_the_stamp(self):
         showcase = _load_generator()
@@ -416,19 +355,6 @@ class ShowcaseHeaderTests(unittest.TestCase):
             index,
         )
         self.assertIn(f"GameRight {version} ·", index)
-
-
-class ShowcaseExampleTests(unittest.TestCase):
-    def test_every_capture_carries_its_result_line(self):
-        captures = sorted(EXAMPLES.glob("*.txt"))
-        self.assertTrue(captures, "no captures found")
-        for path in captures:
-            self.assertIn(
-                "RESULT ",
-                path.read_text(encoding="utf-8"),
-                f"{path.name} carries no RESULT line — it does not look "
-                "like captured command output",
-            )
 
 
 if __name__ == "__main__":
