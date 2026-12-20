@@ -1103,7 +1103,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 71625,
+    "bytes": 72257,
     "raises": [
       {
         "from": null,
@@ -1377,7 +1377,13 @@
       },
       {
         "from": 71337,
-        "to": 71625,
+        "to": 71969,
+        "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
+        "issue": "#1514"
+      },
+      {
+        "from": 71969,
+        "to": 72257,
         "reason": "GR #1538: docs/signal.md states the settled-green wake beside the settled red",
         "issue": "#1538"
       }
@@ -1985,7 +1991,7 @@
   },
   {
     "component": "guides",
-    "bytes": 811310,
+    "bytes": 811942,
     "raises": [
       {
         "from": null,
@@ -2673,7 +2679,13 @@
       },
       {
         "from": 811022,
-        "to": 811310,
+        "to": 811654,
+        "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
+        "issue": "#1514"
+      },
+      {
+        "from": 811654,
+        "to": 811942,
         "reason": "GR #1538: docs/signal.md states the settled-green wake beside the settled red",
         "issue": "#1538"
       }
