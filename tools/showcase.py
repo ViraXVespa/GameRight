@@ -1720,6 +1720,26 @@ function itemTitle(e) {
   if (opened) return opened[2];
   return "";
 }
+// An item's kind named plainly (#1425): the label a
+// numberless item with no title of its own carries —
+// its kind in words, never a null reference.
+const KIND_NAMES = { job: "Job", issue: "Issue", pr: "PR" };
+function kindName(kind) {
+  return KIND_NAMES[kind] || "Item";
+}
+// An item's standing label (#1425): the repo and number
+// where the record carries a number — a numbered item's
+// label is unchanged — and where it carries none, as a
+// queue job by nature does not, the item's own title is
+// its label, the form its in-hand line and its short
+// form already take; a numberless item with no title
+// names its kind plainly. No surface renders "#null".
+function itemLabel(item) {
+  if (item.number != null) {
+    return item.repo.split("/").pop() + " #" + item.number;
+  }
+  return item.title || kindName(item.kind);
+}
 function refLink(r) {
   const a = el("a", null, "#" + r.number);
   if (typeof r.url === "string" && r.url.indexOf("https://github.com/") === 0) {
@@ -3728,10 +3748,9 @@ function renderTiles(now) {
     tile.style.setProperty("--wc", edgeColour(n));
     tile.appendChild(el("span", "tdot"));
     const main = el("span", "tmain");
-    const ref = item ? (item.repo.split("/").pop() + " #" +
-      item.number) : n.w.name;
+    const ref = item ? itemLabel(item) : n.w.name;
     main.appendChild(el("span", "tref", ref));
-    if (item && item.title) {
+    if (item && item.title && item.number != null) {
       main.appendChild(el("span", "ttitle", item.title));
     }
     main.appendChild(el("span", "tby",
@@ -4004,10 +4023,11 @@ function deskStands(d, ownItems) {
 // An item's short form for a desk's face: the number and the
 // short title — the repo rides the desk's colour, as with
 // the workers' tags. A queue job's short form is its title,
-// the name its own record carries.
+// the name its own record carries; a job with no title
+// names its kind plainly (#1425).
 function itemShortForm(item) {
   let s;
-  if (item.kind === "job") s = String(item.title || "");
+  if (item.kind === "job") s = String(item.title || kindName(item.kind));
   else {
     s = "#" + item.number +
       (item.title ? " " + shortTitle(item.title) : "");
@@ -6738,11 +6758,13 @@ function titleSpan(item) {
 }
 // An in-hand line (#951 D3): repo, number, short title —
 // nothing else. A queue job's line is its title, the name its
-// own record carries.
+// own record carries; a job with no title names its kind
+// plainly (#1425).
 function itemLine(item) {
   const span = el("span");
   if (item.kind === "job") {
-    span.appendChild(document.createTextNode(item.title));
+    span.appendChild(document.createTextNode(
+      item.title || kindName(item.kind)));
     return span;
   }
   if (item.repo) span.appendChild(el("span", "repo", item.repo));

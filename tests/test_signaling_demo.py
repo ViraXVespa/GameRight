@@ -556,6 +556,19 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("r.issue_ref", page)
         self.assertNotIn("e.refs[0]", page)
 
+    def test_an_item_with_no_number_is_labelled_by_its_title(self):
+        # #1425's stated form: an item's label derives from
+        # its number where the record carries one, and from
+        # its own title where it carries none — a queue job
+        # by nature — naming its kind plainly where no title
+        # stands either. The work-in-hand list composes its
+        # reference through that derivation, never from the
+        # bare number, so no "#null" can render.
+        page = self._page()
+        self.assertIn("function itemLabel(item)", page)
+        self.assertIn("item.title || kindName(item.kind)", page)
+        self.assertIn("item ? itemLabel(item) : n.w.name", page)
+
     def test_desk_state_folds_all_three_movement_kinds(self):
         # #951's stated form: a desk's in-hand state folds from
         # the lifecycles its workers emit, the queue jobs it owns
