@@ -23,9 +23,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from gameright.signal import journal_postgres  # noqa: E402
 from gameright.signal.envelope import make_event  # noqa: E402
 from gameright.signal.journal import SqliteJournal, journal_backend_for, open_journal  # noqa: E402
-from gameright.signal.journal_postgres import PostgresJournal  # noqa: E402
+from gameright.signal.journal_postgres import JournalConnectionLost, PostgresJournal  # noqa: E402
 from gameright.signal.setup import mask_dsn, run_setup  # noqa: E402
 
 DSN_ENV = "GAMERIGHT_TEST_POSTGRES_DSN"
@@ -205,6 +206,30 @@ class PostgresJournalTests(unittest.TestCase):
         assert seqs == list(range(1, 2 * per_ingress + 1))
         assert first.verify().ok
 
+    def test_append_recovers_after_the_backend_is_terminated(self):
+        # GR #1535's sever, at the server: the journal's
+        # standing connection is terminated under it, and the
+        # next operation re-establishes inside the bound —
+        # the store recovers; it does not hang on a connection
+        # that will never answer again.
+        import psycopg
+
+        journal = self._fresh()
+        journal.append(event(1))
+        maint = psycopg.connect(self._maint_dsn, autocommit=True)
+        maint.execute(
+            "SELECT pg_terminate_backend(pid) FROM pg_stat_activity"
+            " WHERE datname = %s AND pid <> pg_backend_pid()",
+            (self._scratch,),
+        )
+        maint.close()
+        time.sleep(0.2)  # the termination lands before the next use
+        result = journal.append(event(2))
+        assert result.inserted
+        assert journal.count() == 2
+        assert journal.connection_state() == ("ok", None)
+        assert journal.verify().ok
+
     def test_open_journal_dispatches_on_the_denomination(self):
         # self.dsn is a keyword conninfo (make_conninfo's form);
         # the maintenance DSN is the URI form. Both denominate
@@ -290,6 +315,205 @@ class SetupDenominationTests(unittest.TestCase):
             assert found.fields["reason"] == "postgres journal did not open"
             assert not (Path(tmp) / "deployment.json").exists()
             assert "127.0.0.1" in "\n".join(found.lines)
+
+
+class FakeOperationalError(Exception):
+    """The driver's lost-connection word, in the fake's form."""
+
+
+class FakeInterfaceError(Exception):
+    """The driver's used-after-close word, in the fake's form."""
+
+
+class FakeUniqueViolation(Exception):
+    pass
+
+
+class FakeCursor:
+    def __init__(self, rows=()):
+        self._rows = list(rows)
+
+    def fetchone(self):
+        return self._rows[0] if self._rows else None
+
+    def fetchall(self):
+        return list(self._rows)
+
+    def __iter__(self):
+        return iter(self._rows)
+
+
+class FakeServer:
+    """The recovery specimens' server: while ``up`` stands it
+    answers connects and statements; dropped, every standing
+    connection raises the lost-connection error and every
+    connect is refused — the filed specimen's sever, in
+    process, so the recovery's logic carries a proof on any
+    machine (the live sever stands in the DSN-gated class
+    above). Its table is the handful of statements the
+    journal's main-connection paths speak."""
+
+    def __init__(self):
+        self.up = True
+        self.rows = 0
+        self.dedupe: dict[str, int] = {}
+        self.head_chain = None
+
+    def connect(self, dsn, **kwargs):
+        if not self.up:
+            raise FakeOperationalError("connection to server refused")
+        return FakeConnection(self)
+
+
+class FakeConnection:
+    def __init__(self, server: FakeServer):
+        self._server = server
+        self.closed = False
+
+    def execute(self, sql, params=()):
+        if self.closed or not self._server.up:
+            raise FakeOperationalError("the connection is closed")
+        server = self._server
+        if "COUNT(*)" in sql:
+            return FakeCursor([(server.rows,)])
+        if "WHERE dedupe_key" in sql:
+            seq = server.dedupe.get(params[0])
+            return FakeCursor([(seq,)] if seq is not None else [])
+        if "RETURNING seq" in sql:
+            server.rows += 1
+            server.dedupe[params[1]] = server.rows
+            server.head_chain = params[8]
+            return FakeCursor([(server.rows,)])
+        if "SELECT chain FROM events" in sql:
+            return FakeCursor([(server.head_chain,)] if server.rows else [])
+        return FakeCursor()
+
+    def commit(self):
+        if self.closed or not self._server.up:
+            raise FakeOperationalError("the connection is closed")
+
+    def rollback(self):
+        pass
+
+    def close(self):
+        self.closed = True
+
+
+class FakePsycopg:
+    """The psycopg module's shape, over a FakeServer — the
+    store's ``_driver`` seam is where it plugs in."""
+
+    OperationalError = FakeOperationalError
+    InterfaceError = FakeInterfaceError
+
+    class errors:  # noqa: N801 - the driver's own shape
+        UniqueViolation = FakeUniqueViolation
+
+    def __init__(self, server: FakeServer):
+        self._server = server
+
+    def connect(self, dsn, **kwargs):
+        return self._server.connect(dsn, **kwargs)
+
+
+class ConnectionRecoveryTests(unittest.TestCase):
+    """The connection supervision (GR #1535), over the fake
+    driver: an operation that meets a lost connection recovers
+    inside the bound when the server returns; the bound
+    exhausted, the store latches lost and refuses with the
+    reason named; and the health answer names the recovering
+    state while a recovery stands in flight."""
+
+    def setUp(self):
+        self.server = FakeServer()
+        self._real_driver = journal_postgres._driver
+        journal_postgres._driver = lambda: FakePsycopg(self.server)
+        self._real_shape = (
+            journal_postgres.RECOVERY_BOUND_SECONDS,
+            journal_postgres.RECOVERY_BACKOFF_START,
+            journal_postgres.RECOVERY_BACKOFF_CAP,
+        )
+        # The recovery's clock at specimen scale: the bound and
+        # the backoff shrink so a test lives in fractions of a
+        # second; the shape — retries on a backoff inside a
+        # stated bound — is the standing form's own.
+        journal_postgres.RECOVERY_BOUND_SECONDS = 5.0
+        journal_postgres.RECOVERY_BACKOFF_START = 0.01
+        journal_postgres.RECOVERY_BACKOFF_CAP = 0.05
+
+    def tearDown(self):
+        journal_postgres._driver = self._real_driver
+        (journal_postgres.RECOVERY_BOUND_SECONDS,
+         journal_postgres.RECOVERY_BACKOFF_START,
+         journal_postgres.RECOVERY_BACKOFF_CAP) = self._real_shape
+
+    def test_an_operation_recovers_when_the_server_returns(self):
+        journal = PostgresJournal("postgres://fake/journal")
+        journal.append(event(1))
+        assert journal.count() == 1
+        # The sever: the server drops, and returns while the
+        # recovery the next operation opens stands inside its
+        # bound.
+        self.server.up = False
+        timer = threading.Timer(0.3, setattr, args=(self.server, "up", True))
+        timer.start()
+        try:
+            result = journal.append(event(2))
+        finally:
+            timer.join()
+        assert result.inserted
+        assert journal.count() == 2
+        assert journal.connection_state() == ("ok", None)
+        journal.close()
+
+    def test_the_bound_exhausted_latches_lost_and_refuses(self):
+        journal_postgres.RECOVERY_BOUND_SECONDS = 0.4
+        journal = PostgresJournal("postgres://fake/journal")
+        journal.append(event(1))
+        self.server.up = False
+        with self.assertRaises(JournalConnectionLost):
+            journal.append(event(2))
+        assert journal.connection_fatal()
+        assert journal.connection_state()[0] == "lost"
+        # Every later operation refuses with the reason named,
+        # at once — no second wait, and no silent hang.
+        with self.assertRaises(JournalConnectionLost):
+            journal.count()
+        with self.assertRaises(JournalConnectionLost):
+            journal.health()
+        journal.close()
+
+    def test_health_names_the_recovering_state(self):
+        journal = PostgresJournal("postgres://fake/journal")
+        journal.append(event(1))
+        assert journal.health().store_state == "ok"
+        self.server.up = False
+        outcome: dict = {}
+
+        def blocked_append():
+            try:
+                outcome["result"] = journal.append(event(2))
+            except Exception as exc:  # the flip below lands first
+                outcome["error"] = exc
+
+        worker = threading.Thread(target=blocked_append)
+        worker.start()
+        try:
+            deadline = time.time() + 5
+            while journal.connection_state()[0] != "recovering":
+                assert time.time() < deadline
+                time.sleep(0.01)
+            health = journal.health()
+            assert health.store_state == "recovering"
+            assert health.chain_ok is False
+            assert "5s bound" in health.store_detail
+            assert health.events == 1  # the last count the store answered
+        finally:
+            self.server.up = True
+            worker.join(timeout=10)
+        assert outcome["result"].inserted
+        assert journal.health().store_state == "ok"
+        journal.close()
 
 
 if __name__ == "__main__":

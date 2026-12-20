@@ -1109,7 +1109,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 80930,
+    "bytes": 82157,
     "raises": [
       {
         "from": null,
@@ -1427,6 +1427,18 @@
         "from": 76697,
         "to": 80930,
         "reason": "design/docs-baseline.json",
+        "issue": "#1539"
+      },
+      {
+        "from": 76202,
+        "to": 77429,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      },
+      {
+        "from": 80930,
+        "to": 82157,
+        "reason": "design/file-cap-baseline.json",
         "issue": "#1539"
       }
     ]
@@ -2033,7 +2045,7 @@
   },
   {
     "component": "guides",
-    "bytes": 823298,
+    "bytes": 824525,
     "raises": [
       {
         "from": null,
@@ -2756,6 +2768,12 @@
         "issue": "#1351"
       },
       {
+        "from": 815887,
+        "to": 818570,
+        "reason": "guides",
+        "issue": "#1563"
+      },
+      {
         "from": 806821,
         "to": 811549,
         "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
@@ -2786,14 +2804,20 @@
         "issue": "#1539"
       },
       {
-        "from": 815887,
-        "to": 818570,
-        "reason": "guides",
-        "issue": "#1563"
-      },
-      {
         "from": 820615,
         "to": 823298,
+        "reason": "design/file-cap-baseline.json",
+        "issue": "#1539"
+      },
+      {
+        "from": 818570,
+        "to": 819797,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      },
+      {
+        "from": 823298,
+        "to": 824525,
         "reason": "design/file-cap-baseline.json",
         "issue": "#1539"
       }

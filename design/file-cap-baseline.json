@@ -1197,11 +1197,27 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/journal.py",
-    "bytes": 18245
+    "bytes": 18694,
+    "raises": [
+      {
+        "from": 18245,
+        "to": 18694,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
-    "bytes": 18674
+    "bytes": 27294,
+    "raises": [
+      {
+        "from": 18674,
+        "to": 27294,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/landingcheck.py",
@@ -1209,12 +1225,24 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 64853,
+    "bytes": 66888,
     "raises": [
       {
         "from": 58431,
         "to": 64853,
         "reason": "the merge composition at GR #1569/#1575's landings: the baselines composed on the merged tree, this change's growth measured over current main (issues #1539-#1542)",
+        "issue": "#1539"
+      },
+      {
+        "from": 58431,
+        "to": 60466,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      },
+      {
+        "from": 64853,
+        "to": 66888,
+        "reason": "design/file-cap-baseline.json",
         "issue": "#1539"
       }
     ]
@@ -1309,12 +1337,18 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_cli_dispatch.py",
-    "bytes": 10295,
+    "bytes": 10519,
     "raises": [
       {
         "from": null,
         "to": 10295,
         "reason": "the signal reconciliation build's growth, declared against current main (issues #1539-#1542): the cured derivations in both standing forms, the canonical ingest, the figcheck module and its specimens in signal; the figcheck classification lines in core",
+        "issue": "#1539"
+      },
+      {
+        "from": 10295,
+        "to": 10519,
+        "reason": "design/file-cap-baseline.json",
         "issue": "#1539"
       }
     ]
@@ -1349,11 +1383,27 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_health.py",
-    "bytes": 14519
+    "bytes": 16094,
+    "raises": [
+      {
+        "from": 14519,
+        "to": 16094,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/tests/test_journal_postgres.py",
-    "bytes": 11882
+    "bytes": 20005,
+    "raises": [
+      {
+        "from": 11882,
+        "to": 20005,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/tests/test_lines.py",
@@ -1373,7 +1423,15 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_setup_publish.py",
-    "bytes": 11929
+    "bytes": 12155,
+    "raises": [
+      {
+        "from": 11929,
+        "to": 12155,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/tests/test_staffing.py",
@@ -1457,12 +1515,30 @@
   },
   {
     "component": "signal",
-    "bytes": 1492925,
+    "bytes": 1514177,
     "raises": [
       {
         "from": 1430600,
         "to": 1492925,
         "reason": "the merge composition at GR #1569/#1575's landings: the baselines composed on the merged tree, this change's growth measured over current main (issues #1539-#1542)",
+        "issue": "#1539"
+      },
+      {
+        "from": 1430600,
+        "to": 1451628,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      },
+      {
+        "from": 1451628,
+        "to": 1451852,
+        "reason": "packages/gameright-signal/tests/test_cli_dispatch.py",
+        "issue": "#1535"
+      },
+      {
+        "from": 1492925,
+        "to": 1514177,
+        "reason": "design/file-cap-baseline.json",
         "issue": "#1539"
       }
     ]

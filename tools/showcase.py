@@ -8640,12 +8640,16 @@ def _signaling_page(stamp: dict | None) -> str:
     )
 
 
-# The signaling story (GR #1570): a living writeup whose chapters
+# The signaling story (GR #1571): a living writeup whose chapters
 # are hand-authored prose, landed as the work they describe lands.
 # The fragment stands in tools/showcase/signaling-story.html; the
 # generator wraps it in the site chrome — the fragment is the only
 # hand-edited part, and the generated-surfaces check keeps the
-# emitted page honest against it.
+# emitted page honest against it. The story's pictures are real
+# captures, never drawings made for the page: they stand in
+# tools/showcase/assets/ and are copied into site/signaling/ at
+# generation (see _story_assets), their bytes verified by --check
+# like every other generated surface.
 SIGNALING_STORY_CSS = """\
 .story section { margin: 0 0 2.6rem; }
 .story h2 { font-size: 1.45rem; margin: 0 0 .9rem; }
@@ -8675,11 +8679,43 @@ SIGNALING_STORY_CSS = """\
   height: .8rem; background: #e8764a; border-radius: 2px;
   margin-right: .4rem; vertical-align: -1px; }
 details.depth { border: 1px solid #343444; border-radius: 10px;
-  padding: .8rem 1rem; margin: 1.1rem 0 0; background: #0d0d14; }
+  padding: .8rem 1rem; margin: 1.1rem 0 0; background: #0d0d14;
+  color: #e8e6df; }
 details.depth summary { cursor: pointer; font-weight: 600;
   color: #e8c87a; line-height: 1.45; }
 details.depth p { margin-top: .8rem; }
+.story .para { line-height: 1.65; margin: 0 0 1rem; }
+.story figure.shot { margin: 1.2rem 0; background: #12121c;
+  border: 1px solid #343444; border-radius: 10px; padding: 1rem; }
+.story figure.shot img { width: 100%; height: auto; display: block;
+  border-radius: 6px; }
+.story figure.shot figcaption { font-size: .92rem; line-height: 1.5;
+  color: #cfd6e4; margin-top: .7rem; }
+details.term { display: inline; }
+details.term summary { display: inline; cursor: pointer;
+  color: #e8c87a; border-bottom: 1px dotted #e8c87a; list-style: none; }
+details.term summary::-webkit-details-marker { display: none; }
+details.term .termdef { display: block; margin: .6rem 0 .8rem;
+  padding: .7rem .9rem; background: #0d0d14; color: #e8e6df;
+  border: 1px solid #343444; border-radius: 8px;
+  font-size: .95rem; line-height: 1.55; }
+.story .acctby { color: #9aa5bb; font-size: .92rem; margin: 0 0 1rem; }
 """
+
+
+def _story_assets(root: Path) -> list[Path]:
+    """The story page's real media, in tools/showcase/assets/.
+
+    Binary, so the assets ride outside the text file map the
+    producer-stamp check compares: main() copies them into
+    site/signaling/ at generation and --check verifies their
+    bytes, so a stale or missing capture fails the same check
+    a stale page does.
+    """
+    assets = root / "tools" / "showcase" / "assets"
+    if not assets.is_dir():
+        return []
+    return sorted(p for p in assets.iterdir() if p.is_file())
 
 
 def _signaling_story_page(stamp: dict | None) -> str:
@@ -8878,6 +8914,15 @@ def main(argv: list[str] | None = None) -> int:
                     "catalog's, but its content differs from a fresh "
                     "generation; regenerate it"
                 )
+        for asset in _story_assets(root):
+            target = site / "signaling" / asset.name
+            if not target.is_file() or target.read_bytes() != asset.read_bytes():
+                stale.append(f"signaling/{asset.name}")
+                print(
+                    f"stale: site/signaling/{asset.name} — the story "
+                    f"asset differs from tools/showcase/assets/{asset.name}; "
+                    "regenerate the site"
+                )
         if stale:
             print(
                 "the committed site differs from a fresh generation — "
@@ -8893,7 +8938,14 @@ def main(argv: list[str] | None = None) -> int:
         target = site / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")
+    assets = _story_assets(root)
+    for asset in assets:
+        target = site / "signaling" / asset.name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(asset.read_bytes())
     print(f"wrote {len(files)} files to site/ ({total_commands} commands)")
+    if assets:
+        print(f"copied {len(assets)} story assets to site/signaling/")
     print(f"RESULT PASS files={len(files)} commands={total_commands}")
     return 0
 
