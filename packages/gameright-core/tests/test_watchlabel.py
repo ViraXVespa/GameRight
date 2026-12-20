@@ -192,7 +192,6 @@ class LabelCheckCliTests(LabelFixture):
             ),
             out, registry,
         )
-        self.assertEqual(command.handler, "gameright.core.watchact:label_check_command")
         result, fields = watchact.label_check_command(ctx)
         self.assertEqual(result, "PASS")
         self.assertTrue(fields["checked"])

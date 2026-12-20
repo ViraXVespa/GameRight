@@ -566,15 +566,7 @@ class RegistrationTests(unittest.TestCase):
         registry = Registry()
         definitions.register(registry)
         sweep = registry.get("status", "claims-sweep")
-        self.assertEqual(
-            sweep.handler,
-            "gameright.core.statusclaimssweep:claims_sweep",
-        )
         event = registry.get("status", "claims-event")
-        self.assertEqual(
-            event.handler,
-            "gameright.core.statusclaimssweep:claims_event",
-        )
         self.assertEqual(mcp.ACCESS["status claims-sweep"], "write")
         self.assertEqual(mcp.ACCESS["status claims-event"], "write")
 

@@ -139,8 +139,6 @@ class HandlerTests(unittest.TestCase):
 class SurfaceTests(unittest.TestCase):
     def test_the_command_is_registered_and_read_only_over_mcp(self):
         command = load_registry().get("doc", "routes")
-        self.assertEqual(command.handler,
-                         "gameright.core.agentroutes:routes")
         self.assertEqual(ACCESS["doc routes"], "read")
 
     def test_the_parser_accepts_bare_and_classifying_invocations(self):

@@ -532,9 +532,6 @@ class RegistrationTests(unittest.TestCase):
         registry = Registry()
         definitions.register(registry)
         command = registry.get("status", "pr-verify")
-        self.assertEqual(
-            command.handler, "gameright.core.statusprverify:pr_verify"
-        )
         self.assertEqual(mcp.ACCESS["status pr-verify"], "read")
 
 

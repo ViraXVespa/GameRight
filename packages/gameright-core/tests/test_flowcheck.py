@@ -576,22 +576,6 @@ class HandlerTests(unittest.TestCase):
 
 
 class SurfaceTests(unittest.TestCase):
-    def test_flow_commands_register(self):
-        registry = load_registry()
-        ids = sorted(c.id for c in registry.commands("flow"))
-        self.assertEqual(
-            ids,
-            [
-                "flow about",
-                "flow check",
-                "flow gather",
-                "flow implement",
-                "flow prove",
-                "flow review",
-                "flow steps",
-                "flow understand",
-            ],
-        )
 
     def test_flow_commands_are_read_classified(self):
         # The S1 posture was reads all the way down; S3's

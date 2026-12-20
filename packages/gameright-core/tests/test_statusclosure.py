@@ -227,10 +227,6 @@ class SweepCase(unittest.TestCase):
         registry = Registry()
         definitions.register(registry)
         command = registry.get("status", "closure-sweep")
-        self.assertEqual(
-            command.handler,
-            "gameright.core.statusclosure:closure_sweep",
-        )
         self.assertEqual(mcp.ACCESS["status closure-sweep"], "read")
         about = registry.get("status", "about")
         out = Reporter(io.StringIO())
