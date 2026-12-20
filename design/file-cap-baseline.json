@@ -8177,12 +8177,18 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_privacy.py",
-    "bytes": 12271,
+    "bytes": 13970,
     "raises": [
       {
         "from": null,
         "to": 12271,
         "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
+        "issue": "#1471"
+      },
+      {
+        "from": 12271,
+        "to": 13970,
+        "reason": "GR #1471: the privacy suite grows by the command's CLI dispatch specimens (the coverage map's suite reference for signal privacy), and the signal package guard's pinned toolset list grows by the command's own id",
         "issue": "#1471"
       }
     ]
@@ -9155,7 +9161,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1332031,
+    "bytes": 1333730,
     "raises": [
       {
         "from": null,
@@ -9491,6 +9497,12 @@
         "from": 1294167,
         "to": 1332031,
         "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
+        "issue": "#1471"
+      },
+      {
+        "from": 1332031,
+        "to": 1333730,
+        "reason": "GR #1471: the privacy suite grows by the command's CLI dispatch specimens (the coverage map's suite reference for signal privacy), and the signal package guard's pinned toolset list grows by the command's own id",
         "issue": "#1471"
       }
     ]

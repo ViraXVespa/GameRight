@@ -13,6 +13,7 @@ discovery in a plain interpreter, the house's standing form.
 
 from __future__ import annotations
 
+import io
 import json
 import sys
 import tempfile
@@ -291,6 +292,47 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(len(mine), 1)
         self.assertEqual(json.dumps(mine[0], sort_keys=True),
                          json.dumps(theirs[0], sort_keys=True))
+
+
+class PrivacyCommandTests(unittest.TestCase):
+    """The derivation driven through the real CLI surface:
+    `signal privacy` over named repos writes the marks file
+    the serve layer censors by, the gh read standing behind
+    a fake runner at the derivation's own seam."""
+
+    def test_privacy_command_writes_the_marks_file(self):
+        from unittest import mock
+
+        from gameright.core import cli
+
+        def fake_gh(argv):
+            repo = argv[2].removeprefix("repos/")
+            return "true" if repo == PRIVATE_REPO else "false"
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = str(Path(tmp) / "privacy-marks.json")
+            stream = io.StringIO()
+            with mock.patch.object(privacy, "_gh_runner", fake_gh):
+                code = cli.main(
+                    ["signal", "privacy", "--repos",
+                     f"{PRIVATE_REPO},ViraXVespa/GameRight",
+                     "--out", out],
+                    stream=stream, log_root=Path(tmp))
+            self.assertEqual(code, 0, stream.getvalue())
+            self.assertIn("RESULT PASS", stream.getvalue())
+            marks = privacy.read_marks(out)
+            self.assertTrue(marks.marks_repo(PRIVATE_REPO))
+            self.assertFalse(marks.marks_repo("ViraXVespa/GameRight"))
+
+    def test_privacy_command_refuses_an_empty_ask(self):
+        from gameright.core import cli
+
+        with tempfile.TemporaryDirectory() as tmp:
+            stream = io.StringIO()
+            code = cli.main(["signal", "privacy"],
+                            stream=stream, log_root=Path(tmp))
+            self.assertEqual(code, 1)
+            self.assertIn("RESULT FAIL", stream.getvalue())
 
 
 if __name__ == "__main__":
