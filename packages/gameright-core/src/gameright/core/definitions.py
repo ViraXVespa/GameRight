@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``doc mcp-providers``, ``setup ci``, ``setup merge-driver``, ``setup starter``, ``status packet``, ``status report``, ``status populate``, ``status generate``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status claims-sweep``, ``status claims-event``, ``status issue-sort``, ``status issue-event``, ``status issue-route``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status gate-check``, ``status figures-check``, ``status source-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status landing-receipt``, ``status record-append``, ``status pr-sweep``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``, ``sweep retire-verify``, ``sweep retire-act``, ``sweep retire-restore``, ``sweep read-back``, ``sweep stale``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``doc mcp-providers``, ``setup ci``, ``setup merge-driver``, ``setup generate``, ``setup starter``, ``setup warm-venv``, ``status packet``, ``status report``, ``status populate``, ``status generate``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status claims-sweep``, ``status claims-event``, ``status issue-sort``, ``status issue-event``, ``status issue-route``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status gate-check``, ``status figures-check``, ``status source-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status landing-receipt``, ``status record-append``, ``status seat-span``, ``status seat-table``, ``status pr-sweep``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``, ``sweep retire-verify``, ``sweep retire-act``, ``sweep retire-restore``, ``sweep read-back``, ``sweep stale``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -164,9 +164,28 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="generate",
+            group="setup",
+            help="Generated files, pulled and remade before a pull request opens (issue #1505): the one call that performs the pull and the remake as a single programmatic step in the seat's own tree. The pull fetches and merges the remote's default branch into the current branch (fast-forwarding when the tree stands on the default branch itself); the remake then regenerates every surface the merge driver declares (the registry surfaces, the roadmap render, the code-map sync, the size baselines, the CI workflows, a carried showcase site; the benchmark summaries stand outside the set, under their own retirement grade) through the same render dispatch the commit-time hook, the merge resolver and the verify read run — each surface twice, and it must settle, the double-render idempotence law — and what the renders changed is staged, in the commit-time hook's form, so the seat's next commit carries the composed surfaces and the PR opens composed. The roadmap's two passes stand on one board snapshot (the one-board discipline); the baselines render is the landing derivation naming the pulled ref — the commit MERGE_HEAD named during the pull's merge — or HEAD when the branch already stood current, and growth beyond every recorded claim refuses the act in the derivation's own words: a raise still takes its recorded, deliberate act, never a silent banking. The refusals are plain: a merge already in progress (that state belongs to the commit and the resolver), a detached head (the pull merges into a branch), and a pull whose merge stops on conflicts — the generated ones name `setup merge-driver`, the rest are a person's, the merge stands exactly as it stopped, and nothing is rendered over a half-merged tree. A render that fails or does not settle refuses likewise and names its surface; the surfaces already remade stand remade and the act is re-runnable — over a composed tree it renders everything and changes nothing. The act never pushes and never opens the PR: it is the step the seat form runs immediately before, so a PR's first board round reads the work, not the drift. --no-pull runs the remake alone over the standing tree, the form a caller that has just pulled by hand or has no remote to pull receives; a tree whose remote names no default branch pulls nothing and says so in the report while the remake proceeds.",
+            handler="gameright.core.generateall:generate",
+            args=(
+                Arg(
+                    "root",
+                    help="Repo tree to pull and remake (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "no-pull",
+                    kind="flag",
+                    help="Skip the pull: remake every declared surface over the standing tree and stage what changes. The form a caller that has just pulled by hand, or a tree with no remote to pull, receives; a merge standing in progress still refuses the act, as it does with the pull.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="starter",
             group="setup",
-            help="Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs, the Refactorer constitution when the cloud route is declared — protocol/refactorer.md, the Cloud route's maintenance charter: the chartered cutter role and its job table of goal statements — and design/prove_rules.yaml, the prove umbrella's default selection declared as data) plus any opt-in modules named with --module and the agent routes and profiles named with --route/--agent (one protocol/route-<route>.md per route, per-profile incorporation files and setup docs, all recorded under the boot section of design/routes.yaml); generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. Two files are create-once — changelog/README.md (the changelog scheme's local record) and SETUP_NOTES.md (the setup's record): written only when absent, and never compared or replaced on any re-run. SETUP_NOTES.md carries machine-kept sections: the proof block between the gameright-proof markers, which `setup proof` maintains; — when a scenario is recorded — the scenario block between the gameright-scenario markers, which the starter maintains when a run names --scenario; and — when an engine is recorded — the engine block between the gameright-engine markers, which the starter maintains when a run names --engine (the tree's declared engine fact: godot, other, or none, read back by the surfaces whose behaviour differs by engine). The scenario block also carries the tree's posture (issue #944) — --source-control (github, local-git or none) and --read-only (true or false) — which the starter maintains when a run names either, and which the governed surfaces read back: under local-git the GitHub surfaces stand down by name while local surfaces keep working, under none the git-purpose surfaces stand down by name too, and under read-only the acting surfaces take their read form or stand down by name. With --scenario <profile>, the run lays the starter down for one of the usage scenario profiles docs/setup.md states (shared: several people and agents work in the repo at once — the coordination machinery; solo: one operator — the lean core): the profile's module set is laid down by default, and the profile is recorded in SETUP_NOTES.md as data that `setup proof`'s closing set and `setup ci`'s check set read back; a recorded profile supplies later runs' defaults until a run names another, and changing it re-opens exactly the setup steps the new profile's set adds or drops. With --classify, print the classification worksheet for an existing corpus instead (writes nothing). With --check, write nothing and read the route drift instead: the generated route surfaces compared against the declaration in design/routes.yaml, each named current, drifted, missing or leftover.",
+            help="Lay down the design/protocol starter: the minimal core (slim AGENTS.md router section, design index, routes.yaml skeleton, first-topic door, code map, tunables, the core protocol docs, the Refactorer constitution when the cloud route is declared — protocol/refactorer.md, the Cloud route's maintenance charter: the chartered cutter role and its job table of goal statements — and design/prove_rules.yaml, the prove umbrella's default selection declared as data) plus any opt-in modules named with --module and the agent routes and profiles named with --route/--agent (one protocol/route-<route>.md per route, per-profile incorporation files and setup docs, all recorded under the boot section of design/routes.yaml); generated surfaces come from their owning commands (doc roadmap, doc task, setup ci), and the run finishes by passing the laid-down tree's own checks. Two files are create-once — changelog/README.md (the changelog scheme's local record) and SETUP_NOTES.md (the setup's record): written only when absent, and never compared or replaced on any re-run. SETUP_NOTES.md carries machine-kept sections: the proof block between the gameright-proof markers, which `setup proof` maintains; — when a scenario is recorded — the scenario block between the gameright-scenario markers, which the starter maintains when a run names --scenario; and — when an engine is recorded — the engine block between the gameright-engine markers, which the starter maintains when a run names --engine (the tree's declared engine fact: godot, other, or none, read back by the surfaces whose behaviour differs by engine). The scenario block also carries the tree's posture (issue #944) — --source-control (github, local-git or none) and --read-only (true or false) — which the starter maintains when a run names either, and which the governed surfaces read back: under local-git the GitHub surfaces stand down by name while local surfaces keep working, under none the git-purpose surfaces stand down by name too, and under read-only the acting surfaces take their read form or stand down by name. The block also carries the tree's settings (issue #1439) — --understand-web-search (true or false) — which the starter maintains when a run names it, and which the governed texts' renders read back: the Understand step's language is re-rendered from the recorded value at every serve, so the text an agent reads is the one unconditional form its tree's value shapes. With --scenario <profile>, the run lays the starter down for one of the usage scenario profiles docs/setup.md states (shared: several people and agents work in the repo at once — the coordination machinery; solo: one operator — the lean core): the profile's module set is laid down by default, and the profile is recorded in SETUP_NOTES.md as data that `setup proof`'s closing set and `setup ci`'s check set read back; a recorded profile supplies later runs' defaults until a run names another, and changing it re-opens exactly the setup steps the new profile's set adds or drops. With --classify, print the classification worksheet for an existing corpus instead (writes nothing). With --check, write nothing and read the route drift instead: the generated route surfaces compared against the declaration in design/routes.yaml, each named current, drifted, missing or leftover.",
             handler="gameright.core.starter:starter",
             args=(
                 Arg(
@@ -233,6 +252,11 @@ def register(registry: Registry) -> None:
                 Arg(
                     "read-only",
                     help="The tree's read-only posture, recorded in the same gameright-scenario block (issue #944): true — acting surfaces take their read form or stand down by name — or false, the default when no state is recorded. A recorded state supplies later runs' defaults until a run names another.",
+                    choices=("true", "false"),
+                ),
+                Arg(
+                    "understand-web-search",
+                    help="The tree's Understand web-search setting, recorded in the same gameright-scenario block (issue #1439): true — an Understand facing ground it is uncertain of (a mechanism or failure class not yet solved, a cause not established, an approach with no named precedent) runs a web prior-art search as part of the step, before any design hardens, the search's returns forming a packet that joins the step's inputs as collection — or false, the default when no state is recorded. The setting governs the Understand step's language texts, which every serve re-renders from the recorded value; the text itself carries no branch. A recorded state supplies later runs' defaults until a run names another; naming one is the change act, and the run that lands it re-renders the tree's placed Understand texts in the new value's form.",
                     choices=("true", "false"),
                 ),
                 Arg(
@@ -309,6 +333,35 @@ def register(registry: Registry) -> None:
                 Arg(
                     "expect",
                     help="The version the route states as expected; wins over the checkout's version and the published line.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="warm-venv",
+            group="setup",
+            help="Materialize a seat's tree venv from the shared warm template (issue #1480): the template — one venv per (repo, interpreter, extras) fingerprint under ~/.venvs/.warm/, holding the interpreter and the extras payload (Pillow by default) — is built once and reused by every seat whose fingerprint matches; the seat's own venv at --out is a copy of it with the template's path rewritten to its own, then only the seat-specific step runs, the tree's packages editable-installed against --root's tree, and an import proof. The run reports its own spans (template, copy, editable, proof, total). An --out that already stands refuses: a seat's environment is never overwritten.",
+            handler="gameright.core.setupwarm:warm_venv",
+            args=(
+                Arg(
+                    "root",
+                    help="The seat's tree: the repo the venv serves and the tree its editable installs point at (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "out",
+                    required=True,
+                    help="The seat venv to materialize; it must not stand yet.",
+                ),
+                Arg(
+                    "extra",
+                    many=True,
+                    help="A third-party payload distribution the template carries (repeatable; default: Pillow, the GameRight seat form's payload). The tree's own packages are never extras — they are the editable loop.",
+                ),
+                Arg(
+                    "rebuild",
+                    kind="flag",
+                    help="Rebuild the template even when its fingerprint stands, and retire the repo's superseded templates after the new one proves.",
                 ),
             ),
         )
@@ -795,6 +848,127 @@ def register(registry: Registry) -> None:
                 Arg(
                     "config",
                     help="The record file's format config (TOML): heading and index_line templates naming {date} and {title} (either also {timestamp}), and at most one of index_file / index_heading. No config stands on the stated defaults.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="seat-span",
+            group="status",
+            help="Record one seat's cycle as phase spans (issue #1480): setup, survey, build, the Prove leg's two halves as separate figures (--prove-cheap the local gates, --prove-heavy-local a heavy suite run locally), CI wait, re-gates and landing, appended to the seat-span store (--store, the seat_spans: path, or seat-spans.d at the root). One record per seat: a seat that already stands refuses, first writing stands.",
+            handler="gameright.core.statusseat:seat_span",
+            args=(
+                Arg(
+                    "root",
+                    help="The watching tree: holds design/status.yaml (default: the project tree the working directory is in). Unused for the store when --store names it directly, and the config is not loaded at all then.",
+                ),
+                Arg(
+                    "requester",
+                    help="Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its seat_spans: path wins over the top-level one.",
+                ),
+                Arg(
+                    "store",
+                    help="The seat-span store directory, named directly: overrides the configured seat_spans: path and the seat-spans.d default.",
+                ),
+                Arg(
+                    "seat",
+                    required=True,
+                    help="The seat's own id, as it claimed and emitted under; it names the record's file, so a plain id (letters, digits, '.', '_' or '-').",
+                ),
+                Arg(
+                    "repo",
+                    required=True,
+                    help="The repo the cycle carried (owner/name).",
+                ),
+                Arg(
+                    "issue",
+                    required=True,
+                    help="The issue number the cycle carried.",
+                ),
+                Arg(
+                    "size",
+                    required=True,
+                    choices=("small", "large"),
+                    help="The build's size class: small (a form change, a toggle, a label cure — the class the acceptance's median is stated over) or large (an honestly big build).",
+                ),
+                Arg(
+                    "date",
+                    help="The landing's date, YYYY-MM-DD (default: today, UTC).",
+                ),
+                Arg(
+                    "contention",
+                    help="The pool state the cycle ran under, in the seat's own short words (the seats it shared the machine with, or that it ran alone).",
+                ),
+                Arg(
+                    "setup",
+                    type="int",
+                    required=True,
+                    help="Setup span, whole seconds: the tree, the worktree and the environment, ready to build.",
+                ),
+                Arg(
+                    "survey",
+                    type="int",
+                    required=True,
+                    help="Survey span, whole seconds: Gather and Understand — the reads the build stood on.",
+                ),
+                Arg(
+                    "build",
+                    type="int",
+                    required=True,
+                    help="Build span, whole seconds: Implement — the writing.",
+                ),
+                Arg(
+                    "prove-cheap",
+                    type="int",
+                    required=True,
+                    help="The Prove leg's cheap half, whole seconds: the local gates in the seat's own tree.",
+                ),
+                Arg(
+                    "prove-heavy-local",
+                    type="int",
+                    required=True,
+                    help="The Prove leg's heavy half run locally, whole seconds: a suite-scale run on this machine instead of the board — stated apart from the cheap half, never folded into it.",
+                ),
+                Arg(
+                    "ci-wait",
+                    type="int",
+                    required=True,
+                    help="CI wait, whole seconds: the heavy half on the board, PR open to settled.",
+                ),
+                Arg(
+                    "regates",
+                    type="int",
+                    required=True,
+                    help="How many times the seat re-gated against a moved main.",
+                ),
+                Arg(
+                    "landing",
+                    type="int",
+                    required=True,
+                    help="Landing span, whole seconds: the landing act itself — merge, release, receipt, pickup.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="seat-table",
+            group="status",
+            help="Render the seat-span store as the phase table (issue #1480): one row per recorded seat with its spans, and the medians under it — the whole store's, and the small builds' own against the acceptance's 30 minutes. A record the table cannot parse fails the read and names its file. Reads only.",
+            handler="gameright.core.statusseattable:seat_table",
+            args=(
+                Arg(
+                    "root",
+                    help="The watching tree: holds design/status.yaml (default: the project tree the working directory is in). Unused for the store when --store names it directly, and the config is not loaded at all then.",
+                ),
+                Arg(
+                    "requester",
+                    help="Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its seat_spans: path wins over the top-level one.",
+                ),
+                Arg(
+                    "store",
+                    help="The seat-span store directory to render, named directly: overrides the configured seat_spans: path and the seat-spans.d default.",
                 ),
             ),
         )

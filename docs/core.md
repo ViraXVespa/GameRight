@@ -575,6 +575,40 @@ the catch for a commit made without the hook.
 gameright setup verify             # the read, on this tree
 ```
 
+## `gameright setup generate`: generated files, pulled and remade before a PR opens
+
+The pre-PR act (issue #1505): one call performs the pull
+and the remake as a single programmatic step in the seat's
+own tree, before the PR opens. The pull fetches and merges
+the remote's default branch into the current branch
+(fast-forwarding when the tree stands on the default branch
+itself); the remake then regenerates every surface the
+merge driver declares, through the same render dispatch
+the commit-time hook, the merge resolver and the verify
+read run — each surface twice, and it must settle — and
+what the renders changed is staged, in the commit-time
+hook's form, so the seat's next commit carries the composed
+surfaces. The roadmap's two passes stand on one board
+snapshot; the baselines render is the landing derivation
+naming the pulled ref, or HEAD when the branch already
+stood current, and growth beyond every recorded claim
+refuses the act in the derivation's own words.
+
+The refusals are plain: a merge already in progress, a
+detached head, and a pull whose merge stops on conflicts —
+the generated ones name `setup merge-driver`, the rest are
+a person's, the merge stands exactly as it stopped, and
+nothing is rendered over a half-merged tree. The act never
+pushes and never opens the PR: it is the step the seat form
+runs immediately before, so a PR's first board round reads
+the work, not the drift. `--no-pull` runs the remake alone
+over the standing tree.
+
+```
+gameright setup generate             # pull, remake, stage — before the PR opens
+gameright setup generate --no-pull   # the remake alone, over the standing tree
+```
+
 ## `gameright setup install-check`: the install, read back
 
 The install route's read-back (issue #782): after an install,

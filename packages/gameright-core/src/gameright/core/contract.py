@@ -53,10 +53,14 @@ EXIT_USAGE = 2
 # budget stands at 14336, that entry's bytes inside it
 # too), when status record-append (issue #1049) landed
 # the same way —
+# then by two entries' weight (42 to 44 lines; the byte
+# budget stands at 14336, their bytes inside it too),
+# when status seat-span and seat-table (issue #1480)
+# landed the same way —
 # each raise is recorded in
 # the about_lines ledger in statuspacket.py, and the pins that copied
 # the numbers moved with it, named in their comments.
-DEFAULT_MAX_LINES = 42
+DEFAULT_MAX_LINES = 44
 DEFAULT_MAX_BYTES = 14336
 
 

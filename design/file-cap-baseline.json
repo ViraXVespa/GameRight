@@ -727,7 +727,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/contract.py",
-    "bytes": 10299,
+    "bytes": 10488,
     "raises": [
       {
         "from": null,
@@ -740,12 +740,18 @@
         "to": 10304,
         "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
         "issue": "#1049"
+      },
+      {
+        "from": 10299,
+        "to": 10488,
+        "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
+        "issue": "#1480"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 146678,
+    "bytes": 159201,
     "raises": [
       {
         "from": 35011,
@@ -1184,6 +1190,24 @@
         "to": 146678,
         "reason": "file-cap",
         "issue": "#1399"
+      },
+      {
+        "from": 146678,
+        "to": 148034,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
+      },
+      {
+        "from": 148034,
+        "to": 156039,
+        "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
+        "issue": "#1480"
+      },
+      {
+        "from": 156039,
+        "to": 159201,
+        "reason": "GR #1505: the setup generate command \u2014 the generateall module and its registration, the docs/core.md setup generate section, and the act's specimens are this change's growth, with no slack to cut",
+        "issue": "#1505"
       }
     ]
   },
@@ -1273,7 +1297,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/flowrun.py",
-    "bytes": 41781,
+    "bytes": 42440,
     "raises": [
       {
         "from": null,
@@ -1286,6 +1310,12 @@
         "to": 41791,
         "reason": "Merge of origin/main (PR #632, issue #611) into #615: the two branches banked disjoint file-cap growth; the merged baseline is re-derived by the check's own save over the merged tree",
         "issue": "#615"
+      },
+      {
+       "from": 41781,
+       "to": 42440,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
@@ -1380,6 +1410,24 @@
     ]
   },
   {
+    "path": "packages/gameright-core/src/gameright/core/generateall.py",
+    "bytes": 23397,
+    "raises": [
+      {
+        "from": null,
+        "to": 22852,
+        "reason": "GR #1505: the setup generate command \u2014 the generateall module and its registration, the docs/core.md setup generate section, and the act's specimens are this change's growth, with no slack to cut",
+        "issue": "#1505"
+      },
+      {
+        "from": 22852,
+        "to": 23397,
+        "reason": "GR #1505: the staged set's index read-back and its specimen grew generateall.py past its first banking in this same change",
+        "issue": "#1505"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/src/gameright/core/judge.py",
     "bytes": 10947,
     "raises": [
@@ -1399,7 +1447,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 43049,
+    "bytes": 43533,
     "raises": [
       {
         "from": 31698,
@@ -1802,6 +1850,18 @@
         "to": 43049,
         "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
         "issue": "#1330"
+      },
+      {
+        "from": 43049,
+        "to": 43317,
+        "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
+        "issue": "#1480"
+      },
+      {
+        "from": 43317,
+        "to": 43533,
+        "reason": "GR #1505: the classification entries for setup generate in the MCP access table and the read-only posture table grew past this change's last banking",
+        "issue": "#1505"
       }
     ]
   },
@@ -1879,7 +1939,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/readonly.py",
-    "bytes": 21781,
+    "bytes": 22093,
     "raises": [
       {
         "from": null,
@@ -1904,6 +1964,18 @@
         "to": 21781,
         "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
         "issue": "#1334"
+      },
+      {
+        "from": 21781,
+        "to": 21985,
+        "reason": "The read-only posture's classification takes the two new writers (issue #1480): readonly.py grows by their stand-down entries, and the core component total carries them.",
+        "issue": "#1480"
+      },
+      {
+        "from": 21985,
+        "to": 22093,
+        "reason": "GR #1505: the classification entries for setup generate in the MCP access table and the read-only posture table grew past this change's last banking",
+        "issue": "#1505"
       }
     ]
   },
@@ -1945,7 +2017,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/routedrift.py",
-    "bytes": 17297,
+    "bytes": 17908,
     "raises": [
       {
         "from": null,
@@ -1970,6 +2042,12 @@
         "to": 17297,
         "reason": "issue #1003: typed pack members \u2014 the memberstore and memberplace modules, the pack grammar's typed membership and anatomy refusals, the typed placement facts and their drift read, and their suites",
         "issue": "#1003"
+      },
+      {
+       "from": 17297,
+       "to": 17908,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
@@ -2035,7 +2113,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/scenarioprofile.py",
-    "bytes": 14310,
+    "bytes": 19849,
     "raises": [
       {
         "from": null,
@@ -2048,6 +2126,12 @@
         "to": 14340,
         "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
         "issue": "#1093"
+      },
+      {
+       "from": 14310,
+       "to": 19849,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
@@ -2101,13 +2185,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/skillpackload.py",
-    "bytes": 13657,
+    "bytes": 15841,
     "raises": [
       {
         "from": null,
         "to": 13672,
         "reason": "issue #1003: typed pack members \u2014 the memberstore and memberplace modules, the pack grammar's typed membership and anatomy refusals, the typed placement facts and their drift read, and their suites",
         "issue": "#1003"
+      },
+      {
+       "from": 13657,
+       "to": 15841,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
@@ -2131,7 +2221,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/skills.py",
-    "bytes": 20511,
+    "bytes": 21952,
     "raises": [
       {
         "from": null,
@@ -2168,6 +2258,12 @@
         "to": 20511,
         "reason": "the source-control posture governance lands in the standing files",
         "issue": "#944"
+      },
+      {
+       "from": 20511,
+       "to": 21952,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
@@ -2209,7 +2305,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 162396,
+    "bytes": 164192,
     "raises": [
       {
         "from": 110355,
@@ -2348,6 +2444,12 @@
         "to": 162587,
         "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
         "issue": "#1232"
+      },
+      {
+       "from": 162396,
+       "to": 164192,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
@@ -2663,7 +2765,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 161206,
+    "bytes": 162376,
     "raises": [
       {
         "from": 98532,
@@ -2838,6 +2940,12 @@
         "to": 161206,
         "reason": "the roadmap-currency check (roadmapcheck) and its tests join gameright-signal",
         "issue": "#1293"
+      },
+      {
+        "from": 161206,
+        "to": 162376,
+        "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
+        "issue": "#1480"
       }
     ]
   },
@@ -3575,7 +3683,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 18842,
+    "bytes": 18965,
     "raises": [
       {
         "from": 13633,
@@ -3678,6 +3786,18 @@
         "to": 18842,
         "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
         "issue": "#1334"
+      },
+      {
+        "from": 18842,
+        "to": 18919,
+        "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
+        "issue": "#1480"
+      },
+      {
+        "from": 18919,
+        "to": 18965,
+        "reason": "GR #1505: the registry-list cures in the standalone package suites and the core menu lists grew past this change's first banking",
+        "issue": "#1505"
       }
     ]
   },
@@ -3737,7 +3857,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14851,
+    "bytes": 15007,
     "raises": [
       {
         "from": 12127,
@@ -4002,6 +4122,18 @@
         "to": 14851,
         "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
         "issue": "#1334"
+      },
+      {
+        "from": 14851,
+        "to": 14971,
+        "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
+        "issue": "#1480"
+      },
+      {
+        "from": 14971,
+        "to": 15007,
+        "reason": "GR #1505: the registry-list cures in the standalone package suites and the core menu lists grew past this change's first banking",
+        "issue": "#1505"
       }
     ]
   },
@@ -4121,7 +4253,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_flowsteps.py",
-    "bytes": 35129,
+    "bytes": 36675,
     "raises": [
       {
         "from": null,
@@ -4134,6 +4266,12 @@
         "to": 35129,
         "reason": "flow-fixture cure: newline arguments lengthen four baselined test files",
         "issue": "#946"
+      },
+      {
+       "from": 35129,
+       "to": 36675,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
@@ -4151,7 +4289,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_flowstore.py",
-    "bytes": 18111,
+    "bytes": 18228,
     "raises": [
       {
         "from": null,
@@ -4170,6 +4308,12 @@
         "to": 18112,
         "reason": "test_flowstore.py growth is the two stacked version pins: #724's flow-prove v2 assertion (claimed on main) and #723's EXPECTED_VERSIONS table pinning flow-gather-assembly v2 \u2014 the merged file is larger than either side's claim by construction",
         "issue": "#723"
+      },
+      {
+       "from": 18111,
+       "to": 18228,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
@@ -4218,6 +4362,30 @@
         "to": 20016,
         "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
         "issue": "#1307"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_generateall.py",
+    "bytes": 12595,
+    "raises": [
+      {
+        "from": null,
+        "to": 11036,
+        "reason": "GR #1505: the setup generate command \u2014 the generateall module and its registration, the docs/core.md setup generate section, and the act's specimens are this change's growth, with no slack to cut",
+        "issue": "#1505"
+      },
+      {
+        "from": 11036,
+        "to": 12038,
+        "reason": "GR #1505: the staged set's index read-back and its specimen grew generateall.py past its first banking in this same change",
+        "issue": "#1505"
+      },
+      {
+        "from": 12038,
+        "to": 12595,
+        "reason": "GR #1505: the registry-list cures in the standalone package suites and the core menu lists grew past this change's first banking",
+        "issue": "#1505"
       }
     ]
   },
@@ -4403,7 +4571,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_scenarioprofile.py",
-    "bytes": 22060,
+    "bytes": 25439,
     "raises": [
       {
         "from": null,
@@ -4422,6 +4590,18 @@
         "to": 22077,
         "reason": "Issue #1093: the SETUP_NOTES block writers carry the stated write form (newline named on every write), with byte-level pins over each writer in its own test file",
         "issue": "#1093"
+      },
+      {
+       "from": 22060,
+       "to": 25430,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
+      },
+      {
+       "from": 25430,
+       "to": 25439,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
@@ -4493,19 +4673,25 @@
   },
   {
     "path": "packages/gameright-core/tests/test_skillplace.py",
-    "bytes": 12438,
+    "bytes": 13328,
     "raises": [
       {
         "from": null,
         "to": 12438,
         "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the platform-fact landing (#946): the placement suite \u2014 the declaration's parse and refusals, the rendering and its route-variant forms, the starter's lay-down, and the drift read of placed skills",
         "issue": "#947"
+      },
+      {
+       "from": 12438,
+       "to": 13328,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
   {
     "path": "packages/gameright-core/tests/test_skills.py",
-    "bytes": 13592,
+    "bytes": 17237,
     "raises": [
       {
         "from": null,
@@ -4542,6 +4728,12 @@
         "to": 13597,
         "reason": "the run-landing-check skill's version-3 finish order and its docs naming",
         "issue": "#819"
+      },
+      {
+       "from": 13592,
+       "to": 17237,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
@@ -4685,7 +4877,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusclosure.py",
-    "bytes": 10136,
+    "bytes": 10232,
     "raises": [
       {
         "from": null,
@@ -4698,6 +4890,12 @@
         "to": 10136,
         "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
         "issue": "#1049"
+      },
+      {
+        "from": 10136,
+        "to": 10232,
+        "reason": "The copied budget pins' own comment lines (issue #1480): statusscripture and statusclosure grew by the lines that record the 42-to-44 raise in their histories, and the core and look component totals carry them.",
+        "issue": "#1480"
       }
     ]
   },
@@ -5033,7 +5231,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusscripture.py",
-    "bytes": 12814,
+    "bytes": 12897,
     "raises": [
       {
         "from": null,
@@ -5094,6 +5292,12 @@
         "to": 12814,
         "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
         "issue": "#1049"
+      },
+      {
+        "from": 12814,
+        "to": 12897,
+        "reason": "The copied budget pins' own comment lines (issue #1480): statusscripture and statusclosure grew by the lines that record the 42-to-44 raise in their histories, and the core and look component totals carry them.",
+        "issue": "#1480"
       }
     ]
   },
@@ -6365,7 +6569,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 27024,
+    "bytes": 28407,
     "raises": [
       {
         "from": 10352,
@@ -6468,6 +6672,12 @@
         "to": 27024,
         "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
         "issue": "#1227"
+      },
+      {
+        "from": 27024,
+        "to": 28407,
+        "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
+        "issue": "#1480"
       }
     ]
   },
@@ -7237,92 +7447,92 @@
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
     "bytes": 27988,
     "raises": [
-      {
-        "from": null,
-        "to": 13866,
-        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
-        "issue": "#1056"
-      },
-      {
-        "from": 13866,
-        "to": 14165,
-        "reason": "Issue #1018: the runtime adapter of record, the live session-file source, their proof file, and the MCP classification entry land in this change \u2014 the growth is the build itself",
-        "issue": "#1018"
-      },
-      {
-        "from": 14165,
-        "to": 16056,
-        "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
-        "issue": "#1140"
-      },
-      {
-        "from": 16056,
-        "to": 18076,
-        "reason": "the livestream-mode build: the direction event, its deriver, the publish route's direction fields, and their specimens",
-        "issue": "#1082"
-      },
-      {
-        "from": 18061,
-        "to": 18207,
-        "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
-        "issue": "#1091"
-      },
-      {
-        "from": 18207,
-        "to": 22517,
-        "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
-        "issue": "#1183"
-      },
-      {
-        "from": 22517,
-        "to": 22739,
-        "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
-        "issue": "#1181"
-      },
-      {
-        "from": 22739,
-        "to": 23190,
-        "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
-        "issue": "#1230"
-      },
-      {
-        "from": 23190,
-        "to": 23816,
-        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
-        "issue": "#1368"
-      },
-      {
-        "from": 23816,
-        "to": 25712,
-        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
-        "issue": "#1377"
-      },
-      {
-        "from": 25712,
-        "to": 25787,
-        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
-        "issue": "#1413"
-      },
-      {
-        "from": 25712,
-        "to": 25784,
-        "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
-        "issue": "#1323"
-      },
-      {
-        "from": 25787,
-        "to": 25859,
-        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
-        "issue": "#1413"
-      },
-      {
-        "from": 25859,
-        "to": 27988,
-        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
-        "issue": "#1330"
-      }
+     {
+      "from": null,
+      "to": 13866,
+      "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+      "issue": "#1056"
+     },
+     {
+      "from": 13866,
+      "to": 14165,
+      "reason": "Issue #1018: the runtime adapter of record, the live session-file source, their proof file, and the MCP classification entry land in this change \u2014 the growth is the build itself",
+      "issue": "#1018"
+     },
+     {
+      "from": 14165,
+      "to": 16056,
+      "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
+      "issue": "#1140"
+     },
+     {
+      "from": 16056,
+      "to": 18076,
+      "reason": "the livestream-mode build: the direction event, its deriver, the publish route's direction fields, and their specimens",
+      "issue": "#1082"
+     },
+     {
+      "from": 18061,
+      "to": 18207,
+      "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
+      "issue": "#1091"
+     },
+     {
+      "from": 18207,
+      "to": 22517,
+      "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
+      "issue": "#1183"
+     },
+     {
+      "from": 22517,
+      "to": 22739,
+      "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
+      "issue": "#1181"
+     },
+     {
+      "from": 22739,
+      "to": 23190,
+      "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
+      "issue": "#1230"
+     },
+     {
+      "from": 23190,
+      "to": 23816,
+      "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+      "issue": "#1368"
+     },
+     {
+      "from": 23816,
+      "to": 25712,
+      "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+      "issue": "#1377"
+     },
+     {
+      "from": 25712,
+      "to": 25787,
+      "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+      "issue": "#1413"
+     },
+     {
+      "from": 25712,
+      "to": 25784,
+      "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
+      "issue": "#1323"
+     },
+     {
+      "from": 25787,
+      "to": 25859,
+      "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+      "issue": "#1413"
+     },
+     {
+      "from": 25859,
+      "to": 27988,
+      "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+      "issue": "#1330"
+     }
     ]
-  },
+},
   {
     "path": "packages/gameright-signal/src/gameright/signal/conventions.py",
     "bytes": 10455,
@@ -7339,56 +7549,56 @@
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
     "bytes": 15116,
     "raises": [
-      {
-        "from": null,
-        "to": 10214,
-        "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
-        "issue": "#1091"
-      },
-      {
-        "from": 10214,
-        "to": 10968,
-        "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
-        "issue": "#1183"
-      },
-      {
-        "from": 10968,
-        "to": 12724,
-        "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
-        "issue": "#1238"
-      },
-      {
-        "from": 12724,
-        "to": 13074,
-        "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
-        "issue": "#1229"
-      },
-      {
-        "from": 13074,
-        "to": 13455,
-        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
-        "issue": "#1368"
-      },
-      {
-        "from": 13455,
-        "to": 13922,
-        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
-        "issue": "#1377"
-      },
-      {
-        "from": 13922,
-        "to": 14127,
-        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
-        "issue": "#1453"
-      },
-      {
-        "from": 14127,
-        "to": 15116,
-        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
-        "issue": "#1330"
-      }
+     {
+      "from": null,
+      "to": 10214,
+      "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
+      "issue": "#1091"
+     },
+     {
+      "from": 10214,
+      "to": 10968,
+      "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
+      "issue": "#1183"
+     },
+     {
+      "from": 10968,
+      "to": 12724,
+      "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
+      "issue": "#1238"
+     },
+     {
+      "from": 12724,
+      "to": 13074,
+      "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
+      "issue": "#1229"
+     },
+     {
+      "from": 13074,
+      "to": 13455,
+      "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+      "issue": "#1368"
+     },
+     {
+      "from": 13455,
+      "to": 13922,
+      "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+      "issue": "#1377"
+     },
+     {
+      "from": 13922,
+      "to": 14127,
+      "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+      "issue": "#1453"
+     },
+     {
+      "from": 14127,
+      "to": 15116,
+      "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+      "issue": "#1330"
+     }
     ]
-  },
+},
   {
     "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
     "bytes": 20509,
@@ -7441,14 +7651,14 @@
     "path": "packages/gameright-signal/src/gameright/signal/gpuaccount.py",
     "bytes": 22466,
     "raises": [
-      {
-        "from": null,
-        "to": 22466,
-        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
-        "issue": "#1330"
-      }
+     {
+      "from": null,
+      "to": 22466,
+      "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+      "issue": "#1330"
+     }
     ]
-  },
+},
   {
     "path": "packages/gameright-signal/src/gameright/signal/journal.py",
     "bytes": 18245,
@@ -7883,7 +8093,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 54410,
+    "bytes": 55287,
     "raises": [
       {
         "from": null,
@@ -7920,6 +8130,12 @@
         "to": 54410,
         "reason": "GR #1367: the desk-name cure, landed composed with GR #1419's landing",
         "issue": "#1367"
+      },
+      {
+        "from": 54410,
+        "to": 55287,
+        "reason": "GR #1497: bounded_triggers shared by the patch diff and the bounded record, with its fold and route specimens",
+        "issue": "#1497"
       }
     ]
   },
@@ -8131,14 +8347,14 @@
     "path": "packages/gameright-signal/tests/test_gpuaccount.py",
     "bytes": 14685,
     "raises": [
-      {
-        "from": null,
-        "to": 14685,
-        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
-        "issue": "#1330"
-      }
+     {
+      "from": null,
+      "to": 14685,
+      "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+      "issue": "#1330"
+     }
     ]
-  },
+},
   {
     "path": "packages/gameright-signal/tests/test_health.py",
     "bytes": 14519,
@@ -8321,19 +8537,25 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_state_route.py",
-    "bytes": 11982,
+    "bytes": 13987,
     "raises": [
       {
         "from": null,
         "to": 11982,
         "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
         "issue": "#1323"
+      },
+      {
+        "from": 11982,
+        "to": 13987,
+        "reason": "GR #1497: bounded_triggers shared by the patch diff and the bounded record, with its fold and route specimens",
+        "issue": "#1497"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 25534,
+    "bytes": 28043,
     "raises": [
       {
         "from": null,
@@ -8370,6 +8592,12 @@
         "to": 25534,
         "reason": "GR #1367: the desk-naming specimens \u2014 the retired stamps, the root's role name, the repo-derived desks, the labels",
         "issue": "#1367"
+      },
+      {
+        "from": 25534,
+        "to": 28043,
+        "reason": "GR #1497: bounded_triggers shared by the patch diff and the bounded record, with its fold and route specimens",
+        "issue": "#1497"
       }
     ]
   },
@@ -8429,7 +8657,7 @@
   },
   {
     "component": "core",
-    "bytes": 5095746,
+    "bytes": 5229006,
     "raises": [
       {
         "from": null,
@@ -8865,9 +9093,75 @@
       },
       {
         "from": 5095712,
+        "to": 5135982,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
+      },
+      {
+        "from": 5135982,
+        "to": 5135991,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
+      },
+      {
+        "from": 5135991,
+        "to": 5136108,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
+      },
+      {
+        "from": 5095712,
         "to": 5095746,
         "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
         "issue": "#1330"
+      },
+      {
+        "from": 5136108,
+        "to": 5136142,
+        "reason": "the merge composition: GR #1330's gpu-account growth joins this branch's claims at the landing",
+        "issue": "#1330"
+      },
+      {
+        "from": 5136142,
+        "to": 5189096,
+        "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
+        "issue": "#1480"
+      },
+      {
+        "from": 5189096,
+        "to": 5189275,
+        "reason": "The copied budget pins' own comment lines (issue #1480): statusscripture and statusclosure grew by the lines that record the 42-to-44 raise in their histories, and the core and look component totals carry them.",
+        "issue": "#1480"
+      },
+      {
+        "from": 5189275,
+        "to": 5189479,
+        "reason": "The read-only posture's classification takes the two new writers (issue #1480): readonly.py grows by their stand-down entries, and the core component total carries them.",
+        "issue": "#1480"
+      },
+      {
+        "from": 5189446,
+        "to": 5226496,
+        "reason": "GR #1505: the setup generate command \u2014 the generateall module and its registration, the docs/core.md setup generate section, and the act's specimens are this change's growth, with no slack to cut",
+        "issue": "#1505"
+      },
+      {
+        "from": 5226496,
+        "to": 5228043,
+        "reason": "GR #1505: the staged set's index read-back and its specimen grew generateall.py past its first banking in this same change",
+        "issue": "#1505"
+      },
+      {
+        "from": 5228043,
+        "to": 5228682,
+        "reason": "GR #1505: the registry-list cures in the standalone package suites and the core menu lists grew past this change's first banking",
+        "issue": "#1505"
+      },
+      {
+        "from": 5228682,
+        "to": 5229006,
+        "reason": "GR #1505: the classification entries for setup generate in the MCP access table and the read-only posture table grew past this change's last banking",
+        "issue": "#1505"
       }
     ]
   },
@@ -9023,7 +9317,7 @@
   },
   {
     "component": "look",
-    "bytes": 93798,
+    "bytes": 93866,
     "raises": [
       {
         "from": null,
@@ -9078,6 +9372,12 @@
         "to": 93798,
         "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
         "issue": "#1049"
+      },
+      {
+        "from": 93798,
+        "to": 93866,
+        "reason": "The copied budget pins' own comment lines (issue #1480): statusscripture and statusclosure grew by the lines that record the 42-to-44 raise in their histories, and the core and look component totals carry them.",
+        "issue": "#1480"
       }
     ]
   },
@@ -9107,7 +9407,7 @@
   },
   {
     "component": "prove",
-    "bytes": 1240910,
+    "bytes": 1255588,
     "raises": [
       {
         "from": null,
@@ -9198,12 +9498,18 @@
         "to": 1240910,
         "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
         "issue": "#1227"
+      },
+      {
+        "from": 1240910,
+        "to": 1255588,
+        "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
+        "issue": "#1480"
       }
     ]
   },
   {
     "component": "signal",
-    "bytes": 1358320,
+    "bytes": 1382524,
     "raises": [
       {
         "from": null,
@@ -9549,9 +9855,15 @@
       },
       {
         "from": 1345329,
-        "to": 1358320,
-        "reason": "GR #1309 adds gameright.signal.staffingwake and its signal-suite tests \u2014 the staffing consumer's feed read",
-        "issue": "#1309"
+        "to": 1350720,
+        "reason": "GR #1497: bounded_triggers shared by the patch diff and the bounded record, with its fold and route specimens",
+        "issue": "#1497"
+      },
+      {
+        "from": 1350720,
+        "to": 1382524,
+        "reason": "GR #1500: the landing closing's two modules (landingclose, landingrecord) and their specimen files join gameright-signal; the component total grows by their bytes",
+        "issue": "#1500"
       }
     ]
   }

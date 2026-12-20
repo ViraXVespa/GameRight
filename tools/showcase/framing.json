@@ -339,6 +339,11 @@
     "prove prove": {
       "produces": "Reads the change set, names the checks it picked and why, runs them, and ends in one verdict for the whole diff."
     },
+    "prove re-gate": {
+      "produces": "The delta-scoped re-gate's verdict (issue #1480): the prove umbrella over exactly the union range since the last green proof — the seat's own commits plus what main merged meanwhile, both counts on the verdict's face — the umbrella's selection, always-run set and safe defaults untouched, so the verdict is unweakened and only the range is scoped. The point comes from --since or from the marker the previous green re-gate left beside the tree's git dir; neither standing is a refusal naming the remedy, never a silent full re-prove, and the marker advances to HEAD only on green, so a red span is re-covered by the next re-gate.",
+      "package": "gameright-prove",
+      "docs": "docs/prove.md"
+    },
     "prove script-cap": {
       "produces": "Reports duplicate GDScript basenames, strays outside the code roots, and scripts over the size cap — PASS when the tree is clean.",
       "package": "gameright-godot",
@@ -377,6 +382,14 @@
     },
     "setup verify": {
       "produces": "The verify-only read over every declared generated surface (issue #1307): each surface rendered twice in a scratch worktree of the committed tree — one worktree per surface, the two passes on one board snapshot — and the committed files compared against the settled render; a stale tree-input surface fails by name, the roadmap stands as a regeneration note, and nothing is written to the judged tree."
+    },
+    "setup generate": {
+      "produces": "The pull and the remake of the generated files as one programmatic step before a pull request opens (issue #1505): the remote's default branch is fetched and merged into the current branch, then every declared generated surface is regenerated over the pulled tree through the standing render dispatch — each surface twice, and it must settle, the baselines as the landing derivation naming the pulled ref — and what the renders changed is staged, so the PR opens composed and its first board round reads the work, not the drift. A stopped merge, a detached head, a failed or unsettled render each refuse in plain words; the act never pushes and never opens the PR."
+    },
+    "setup warm-venv": {
+      "produces": "A seat's tree venv materialized from the shared warm template (issue #1480): one template venv per (repo, interpreter, extras) fingerprint under ~/.venvs/.warm/, built once and copied per seat with the template's path rewritten in the copy's scripts and pyvenv.cfg, then only the seat-specific step — the tree's own packages editable-installed against the seat's tree — and an import proof. A moved fingerprint builds a new template beside the old and retires the old only after the new one proves; a standing --out is refused, never overwritten. The command reports its own spans — template, copy, editable, proof, total — on its face, so the leg the filing named pure repetition stands measured against the from-scratch figure.",
+      "package": "gameright-core",
+      "docs": "docs/setup.md"
     },
     "setup hooks": {
       "produces": "Installs this clone's pre-commit hook (a generated shim naming the installing interpreter): a commit touching a generated surface's inputs regenerates the surface through the standing render dispatch and stages what changes into the same commit, so no bot authors generated files after the fact; --check reads the installed hook's drift and --uninstall removes only the hook this tool wrote — a hook it did not write is refused, never overwritten."
@@ -621,6 +634,16 @@
     },
     "status friction-scrape": {
       "produces": "The friction scrape's shared ledger over the house pool: the entries no scrape has dispositioned (the pool's entries against the state file's consumed set, matched against the pool's own headings), the append hook's fire set beside them, and \u2014 on the consume act \u2014 dispositions recorded in the consumed set in its own form, validated before any write and never recorded twice, so the append trigger and the cadence backstop convert each entry exactly once."
+    },
+    "status seat-span": {
+      "produces": "One seat's cycle record appended to the seat-span store (issue #1480): the seat's id, repo, issue, date and size class, its contention in its own words, its re-gate count, and the phase spans in whole seconds — setup, survey, build, cheap-gate prove and heavy-suite prove as separate figures, CI wait, landing — the total derived, never stored. The store resolves --store, then the seat_spans: path the deployment declares in its status config (layered like dispatch:), then seat-spans.d at the tree's root. A seat id that already stands is refused: first writing stands, a cycle is recorded once, by the seat that ran it, in its landing act.",
+      "package": "gameright-core",
+      "docs": "docs/status.md"
+    },
+    "status seat-table": {
+      "produces": "The seat-span store read back as the filing's phase table (issue #1480): one markdown row per seat, then the medians — the whole store's, and the small builds' own against the 1800-second bar the acceptance states — with the record count standing on the table's face, so a median is never read as a verdict before its accrual stands. A record the read cannot parse fails the read and names its file; a store that does not stand, or stands empty, refuses in plain words — an empty table is not a reading.",
+      "package": "gameright-core",
+      "docs": "docs/status.md"
     },
     "status signal": {
       "produces": "The go-signal itself, printed by the checked path: the approval-gates registry is read fresh, the named work is resolved against every gate's title and held work, and the signal text (settled-build, release, shoot, send or publish) is printed carrying each matched gate's citation — or refused in plain words when a matching gate stands WAITING or PARKED, when the registry is defective, or when it cannot be read at all, and a refusal prints no signal text. The only override is the Author's word recorded on a gate's own entry as a cited Override field; the command takes no override argument. Shadow mode (the default, declared per tree in design/status.yaml) advises and passes either way; binding mode makes the printed text the signal and fails a refusal. The run writes nothing and moves no watermark."

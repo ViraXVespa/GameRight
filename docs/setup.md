@@ -269,6 +269,31 @@ sorter) read their API host from `GITHUB_API_URL`,
 default `https://api.github.com`, while the `gh`-seam
 surfaces inherit the host `gh` is configured for.
 
+### A setting in the same block: the Understand web search
+
+The block also carries the tree's settings (issue
+#1439) — named true/false values that govern bundled
+texts rather than commands, recorded and changed the
+same way, by a starter run naming the setting's flag.
+The first is `understand_web_search` (default `false`,
+changed by `--understand-web-search true|false`): it
+governs the Understand step's language. On, an
+Understand facing ground it is uncertain of — a
+mechanism or failure class not yet solved, a cause not
+established, an approach with no named precedent —
+searches the web for prior art as part of the step,
+before any design hardens; the search's returns join
+the step's inputs as collection, and the weighing
+stays in the step. Off, the step's text carries no
+such move. The setting shapes the text by rendering
+it: every serve of a governed text under the tree
+reads the one form the recorded value shapes, with no
+conditional branch and no second file — the mechanism
+stands in [the skills manual](skills.md#settings-a-text-that-renders-from-the-trees-record).
+A tree recording nothing behaves under the stated
+default, and a value outside true/false is refused in
+plain words, on the block's discipline.
+
 ## The platform fact: the platform the tree serves
 
 Beside the scenario and the engine, a tree carries its
@@ -751,3 +776,37 @@ installs the gameright-img package from `packages/gameright-img`
 (its deps stay declared in that package's own pyproject, per
 the deps.toml boundary) and runs its suite, so the
 OpenCV-backed tests run in CI too.
+
+## The warm tree-venv: `setup warm-venv`
+
+Every seat used to build its environment from
+scratch — a venv created, ten packages
+editable-installed, the image wheels downloaded —
+before writing a line, and the next seat repeated
+it identically. Issue #1480 names that leg pure
+repetition and splits it in two. `gameright setup
+warm-venv --out ~/.venvs/gr-<seat>` materializes a
+seat's venv from a **template**: one venv per
+(repo, interpreter, extras) fingerprint under
+`~/.venvs/.warm/`, holding the interpreter and the
+extras payload (Pillow by default; `--extra` names
+another set), built once and reused by every seat
+whose fingerprint matches. The materialization
+copies the template, rewrites the template's path
+in the copy's scripts and `pyvenv.cfg`, then runs
+only the seat-specific step — the tree's own
+packages editable-installed against the seat's
+tree — and an import proof. A moved fingerprint
+builds a new template beside the old and retires
+the old only after the new one proves; a standing
+`--out` is refused, never overwritten.
+
+The command reports its own spans — template,
+copy, editable, proof, total — on its face. First
+live readings (2026-12-20, this build's own seat):
+51.5s with the template built inside the run, 49.0s
+on reuse, against 145s for the from-scratch form
+the same seat paid hours earlier. What remains is
+the editable loop itself (~46s, the per-target
+builds), standing measured for the next cut. Over
+MCP it classifies as a **write**.
