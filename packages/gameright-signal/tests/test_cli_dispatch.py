@@ -204,6 +204,36 @@ class CliDispatchTests(unittest.TestCase):
         )
         assert code == 0 and "published at seq 2" in out
 
+    def test_figcheck_via_cli(self):
+        # The figure reconciliation pass (GR #1539-#1542)
+        # through the CLI surface: a report run over a fresh
+        # deployment reads its figures against their
+        # primaries and appends nothing; the queue primary
+        # stands unconfigured in this deployment, so its
+        # figures stand named unreadable in the report — and
+        # under --apply the cycle's emission lands, the
+        # health receipt among it.
+        logs = self.tmp_path / "_logs"
+        root = self.tmp_path / "deployment"
+        code, out = _run(
+            ["signal", "setup", "--root", str(root), "--repos", R,
+             "--agents", "orchestrator"],
+            logs,
+        )
+        assert code == 0 and "RESULT PASS" in out
+
+        code, out = _run(
+            ["signal", "figcheck", "--deployment", str(root)], logs)
+        assert code == 0 and "RESULT PASS" in out
+        assert "figure reconciler:" in out
+        assert "queue read: unreadable" in out
+
+        code, out = _run(
+            ["signal", "figcheck", "--deployment", str(root),
+             "--apply"], logs)
+        assert code == 0 and "RESULT PASS" in out
+        assert "appended" in out and "event(s) to the journal" in out
+
     def test_staffing_refusals_via_cli(self):
         # The staffing signal's offline-provable surface (its live
         # comparison is the module suite's ground): with no pools

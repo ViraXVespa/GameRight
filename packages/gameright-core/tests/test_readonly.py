@@ -136,6 +136,7 @@ GATE_SPECIMENS: dict[str, tuple[dict, dict]] = {
     "status friction-scrape": ({"record": "hit"}, {}),
     "status populate": ({}, {"dry_run": True}),
     "signal board-reconcile": ({"apply": True}, {}),
+    "signal figcheck": ({"apply": True}, {}),
     "signal token": ({"action": "issue"}, {"action": "list"}),
 }
 

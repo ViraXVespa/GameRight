@@ -159,6 +159,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import privacy, statefold
+from . import workerset
 from .envelope import Event, make_event
 from .githubadapter import AdapterConfig
 from .github_webhook import events_from_webhook
@@ -266,6 +267,40 @@ def orphan_finish_event(finish: Event, *, form: str, finish_seq: int,
         summary=(f"Worker {finish.worker}: a finish landed on "
                  f"{key or 'no item'} with no standing start "
                  f"({form}) — flagged in the act (GR #1419)."),
+    )
+
+
+def alias_finish_event(*, desk: str, emitted: str, canonical: str,
+                       item_key: str, started_at: float,
+                       now: float) -> Event:
+    """One derived ``worker.finished`` closing a standing
+    lifecycle that an alias name opened (GR #1539): when an
+    ingest binds a desk-emitted name to its worker's runtime
+    id, the name's own standing starts under that name do not
+    dissolve on their own — this finish lands on each, in the
+    act, so the worker stands once."""
+    refs: dict = {"alias_of": canonical, "form": "alias-binding"}
+    if item_key.startswith("job:"):
+        refs["job_id"] = item_key[4:]
+    elif item_key:
+        refs["issue_ref"] = item_key
+    return make_event(
+        "worker.finished",
+        occurred_at=now,
+        observed_at=now,
+        provenance="derived",
+        source_key=(f"worker-alias-finish:{desk}:{emitted}:"
+                    f"{item_key}:{int(started_at or 0)}"),
+        source_record={"worker": emitted, "alias_of": canonical,
+                       "desk": desk, "issue_ref": item_key,
+                       "form": "alias-binding"},
+        ingress="endpoint",
+        sub_contact=desk,
+        worker=emitted,
+        refs=refs,
+        summary=(f"Worker {emitted}: a standing start under this "
+                 f"name closes in the act — the name is an alias "
+                 f"of {canonical} (GR #1539)."),
     )
 
 
@@ -429,6 +464,85 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
 
     watch = _build_watch()
 
+    # The alias book (GR #1539): desk-emitted worker names
+    # bound to the runtime ids they name, learned from the
+    # journal's own stored bindings and kept current by this
+    # endpoint's appends. A worker is keyed by its runtime
+    # id; a name resolves to it at ingest, so one worker can
+    # never stand twice in the open set.
+    def _build_aliases() -> dict:
+        book: dict = {}
+        try:
+            seq = 1
+            while True:
+                page = journal.read(from_seq=seq, limit=4096)
+                if not page.events:
+                    break
+                for _s, ev in page.events:
+                    named = (ev.refs or {}).get("worker_named")
+                    if named and ev.worker:
+                        data0 = ev.to_dict()
+                        desk0 = statefold.desk_for(
+                            data0, statefold.item_ref(data0))
+                        if desk0:
+                            book[(desk0, str(named))] = ev.worker
+                seq = page.events[-1][0] + 1
+                if len(page.events) < 4096:
+                    break
+        except Exception:
+            return {}
+        return book
+
+    alias_book: dict = _build_aliases()
+
+    def _canonicalize_event(data: dict, agent: str) -> list:
+        """Bind a desk-emitted worker name to its runtime id
+        at ingest (GR #1539). Returns the correction specs —
+        (item key, started-at) for each standing lifecycle the
+        name itself holds open in the watch — or [] when the
+        event's worker already stands in id form, or no
+        binding can be proved from the record. The binding
+        rules, in order: a binding the journal already
+        carries; the same-item standing join — exactly one
+        runtime-id worker at this desk standing on this
+        event's item. A name never binds to another name, and
+        never on an ambiguous join."""
+        worker = data.get("worker")
+        if not worker or workerset.is_agent_id(str(worker)):
+            return []
+        if watch is None:
+            return []
+        desk = data.get("sub_contact") or agent
+        canonical = alias_book.get((desk, str(worker)))
+        ref = statefold.item_ref(data)
+        if canonical is None and ref:
+            candidates = []
+            with watch_lock:
+                books = list(watch.items())
+            for (d, w), book in books:
+                if d == desk and workerset.is_agent_id(str(w)) \
+                        and len(str(w)) > 8 \
+                        and ref["key"] in book.open_keys():
+                    candidates.append(w)
+            if len(candidates) == 1:
+                canonical = candidates[0]
+        if canonical is None or canonical == worker:
+            return []
+        specs = []
+        with watch_lock:
+            name_book = watch.get((desk, str(worker)))
+            if name_book is not None:
+                for key in name_book.open_keys():
+                    lc = name_book.lifecycles.get(key) or {}
+                    specs.append((key, lc.get("startedAt") or 0.0))
+        refs_in = data.get("refs")
+        refs = dict(refs_in) if isinstance(refs_in, dict) else {}
+        refs["worker_named"] = str(worker)
+        data["refs"] = refs
+        data["worker"] = canonical
+        alias_book[(desk, str(worker))] = canonical
+        return specs
+
     def _watch_note(event, result) -> None:
         """Keep the watch current with one appended event,
         and judge a finish in the act. A start simply enters
@@ -520,6 +634,30 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
         top = journal.tail(1)
         return top.events[0][0] if top.events else 0
 
+    def _count_at(seq: int) -> int | None:
+        """The journal's length as it stood at a sequence:
+        the count of its entries at or below it — the journal
+        figure's primary for a record standing at that head
+        (GR #1542). A read that fails names no count."""
+        try:
+            total = 0
+            from_seq = 1
+            while True:
+                page = journal.read(from_seq=from_seq, limit=4096)
+                if not page.events:
+                    break
+                for s, _ev in page.events:
+                    if s <= seq:
+                        total += 1
+                    else:
+                        return total
+                from_seq = page.events[-1][0] + 1
+                if len(page.events) < 4096:
+                    break
+            return total
+        except Exception:
+            return None
+
     def record_at(pairs: list, seq: int, served_at: float, *,
                   full: bool) -> dict:
         """The state record standing at a journal sequence:
@@ -529,7 +667,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
         below = [(s, ev) for s, ev in pairs if s <= seq]
         return statefold.build_record(
             below, now=served_at, samples=samples_snapshot(),
-            subjects_only=not full)
+            subjects_only=not full, journal_total=_count_at(seq))
 
     def head_record(pairs: list, head: int, served_at: float) -> dict:
         with state_lock:
@@ -701,12 +839,23 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 # event carrying a desk keeps its own.
                 if data.get("worker") and not data.get("sub_contact"):
                     data["sub_contact"] = agent
+                alias_specs = _canonicalize_event(data, agent)
                 try:
                     event = Event.from_dict(data)
                 except Exception as exc:  # a malformed event is refused, never half-appended
                     self._send(400, {"error": f"the event body is not a valid envelope: {exc}"})
                     return
                 result = append_and_signal(event)
+                if result.inserted:
+                    named = (event.refs or {}).get("worker_named") or ""
+                    for item_key, started_at in alias_specs:
+                        correction = alias_finish_event(
+                            desk=event.sub_contact or agent,
+                            emitted=named, canonical=event.worker,
+                            item_key=item_key, started_at=started_at,
+                            now=time.time())
+                        corr_result = append_and_signal(correction)
+                        _watch_note(correction, corr_result)
                 _watch_note(event, result)
                 self._send(202, {"seq": result.seq, "inserted": result.inserted, "event_id": event.event_id})
                 return
@@ -1159,6 +1308,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     "served_at": served_at,
                     "viewers": watching,
                     "latest": latest,
+                    "journalTotal": journal.count(),
                     "events": [privacy.censor_event(
                                    _served_event(ev, seq), marks)
                                for seq, ev in pairs],
