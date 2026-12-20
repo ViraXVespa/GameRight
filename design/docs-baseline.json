@@ -1133,7 +1133,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 75222,
+    "bytes": 79950,
     "raises": [
       {
         "from": null,
@@ -1446,6 +1446,12 @@
         "to": 79092,
         "reason": "docs/signal.md gains the censorship passage (GR #1471)",
         "issue": "#1471"
+      },
+      {
+        "from": 75222,
+        "to": 79950,
+        "reason": "Composed merge-up growth declared in the change: the story design pass (PR #1592, GR #1571) and the earlier landings compose with the reconciliation's docs growth on the merged tree; moves from current main's recorded sizes recorded under GR #1539",
+        "issue": "#1539"
       }
     ]
   },
@@ -2063,7 +2069,7 @@
   },
  {
     "component": "guides",
-    "bytes": 817590,
+    "bytes": 822318,
     "raises": [
       {
         "from": null,
@@ -2808,6 +2814,12 @@
         "to": 821460,
         "reason": "docs/signal.md gains the censorship passage (GR #1471)",
         "issue": "#1471"
+      },
+      {
+        "from": 817590,
+        "to": 822318,
+        "reason": "Composed merge-up growth declared in the change: the story design pass (PR #1592, GR #1571) and the earlier landings compose with the reconciliation's docs growth on the merged tree; moves from current main's recorded sizes recorded under GR #1539",
+        "issue": "#1539"
       }
     ]
   },
