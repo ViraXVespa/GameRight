@@ -231,7 +231,7 @@ class MovementSuiteTests(unittest.TestCase):
         signals = world.find("gpu.finished")
         assert len(signals) == 1 and signals[0].critical
         assert "NO productive successor is staged" in signals[0].summary
-        assert "HQ" in signals[0].summary  # the staging owner, named
+        assert "staging owner: DepthDriver" in signals[0].summary  # the staging owner, named from the record
         world.close()
 
     def test_item3_verification_tenant_while_productive_waits(self):
@@ -246,6 +246,26 @@ class MovementSuiteTests(unittest.TestCase):
         signals = world.find("gpu.queued")
         assert len(signals) == 1 and "ordering problem" in signals[0].summary
         assert "verification" in signals[0].summary
+        world.close()
+
+    def test_item3_watch_tenant_while_productive_waits(self):
+        # Issue #1251: the resident watcher's tenancy stands in
+        # its own record, never in the queue — the ordering
+        # signal fires from that surface in the same form.
+        world = World(self.tmp_path)
+        world.set_queue({})
+        world.baseline()
+        world.set_queue({
+            "watch": {"live": True, "pid": 4242,
+                      "activity": {"kind": "running",
+                                   "case": "action:smooth@enemy/model",
+                                   "since": T0}},
+            "staged": [qentry("entry-9", title="mesh pass", issue="DepthDriver#2340")],
+        })
+        world.poll("queue")
+        signals = world.find("gpu.queued")
+        assert len(signals) == 1 and "ordering problem" in signals[0].summary
+        assert "smoke-watch:action:smooth@enemy/model" in signals[0].summary
         world.close()
 
     def test_item3_repeating_job_is_a_defect_signal(self):

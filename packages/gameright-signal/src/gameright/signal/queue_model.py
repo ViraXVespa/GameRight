@@ -183,7 +183,7 @@ class StagedEntry:
 
 
 SECTIONS = ("pending", "running", "done", "staged",
-            "pending_cpu", "running_cpu", "chain_routes")
+            "pending_cpu", "running_cpu", "chain_routes", "watch")
 
 
 @dataclass
@@ -203,6 +203,14 @@ class QueueSnapshot:
     pending_cpu: dict = field(default_factory=dict)  # job id -> JobRecord
     running_cpu: dict = field(default_factory=dict)  # job id -> JobRecord
     chain_routes: dict = field(default_factory=dict)  # route -> declaration
+    # The resident verification watcher's own record (issue
+    # #1251): the watch lock document the deployment's declared
+    # watch surface reads, judged live host-side by the source —
+    # {"live": bool, "pid": ..., "started": ..., "activity":
+    # {...} | None} — or None when no watch surface is declared
+    # or read. The queue's folders never carry the watcher's
+    # tenancy; this record is where it stands.
+    watch: dict | None = None
     # Per-section read integrity: False names a section this read
     # could not read whole (never silently an empty section).
     sections_ok: dict = field(
@@ -242,6 +250,24 @@ class QueueConfig:
     the class fallback in classify_job. Empty ships: no run
     shape is verification by convention until a deployment
     declares its markers.
+
+    staging_owner: the desk that owns staging the next job for
+    this queue's channel, as the deployment declares it (this
+    house derives it from its standing staffing record — the
+    desk holding the channel's pool). The tenant-idle event and
+    the job terminal events carry it in their refs, so the
+    critical none-staged signal names its owner from the
+    record, never from a hardcoded name. Empty ships: no
+    deployment's owner is baked in, and the events carry none.
+
+    watch_lock_path: the queue host's path of the resident
+    verification watcher's lock record — the record the
+    watcher's own status read judges: the holder's pid, its
+    process start, and its present activity. The watcher's
+    tenancy never enters the queue's folders (it runs beside
+    the queue), so this record is the surface the adapter's
+    verification-only condition reads the watcher from. Empty
+    ships: no watcher surface is read.
     """
 
     host: str = ""
@@ -251,6 +277,8 @@ class QueueConfig:
     sub_contacts: dict = field(default_factory=dict)
     staged_surface: str = "dispatch-registry"
     verification_markers: tuple = ()
+    staging_owner: str = ""
+    watch_lock_path: str = ""
 
     @property
     def staged_surface_prose(self) -> str:

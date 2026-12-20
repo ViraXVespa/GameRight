@@ -1061,7 +1061,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 63395,
+    "bytes": 63919,
     "raises": [
       {
         "from": null,
@@ -1252,8 +1252,14 @@
       {
         "from": 60648,
         "to": 63395,
-        "reason": "Stage 4 of the graph's scale (issue #1344): docs/signal.md's stacking passage is corrected for the lane's congruence — the GPU lane's standing work arranged by the stacking law — and the level-of-detail denomination stands in its standing form: the effective scale, the layer switches with the boards slotted into depth, the lane's place-head form, the job holder's diamond and the Orchestrator's circle (issue #1408), and the view scope honored in the drawing (issue #1323)",
+        "reason": "Stage 4 of the graph's scale (issue #1344): docs/signal.md's stacking passage is corrected for the lane's congruence \u2014 the GPU lane's standing work arranged by the stacking law \u2014 and the level-of-detail denomination stands in its standing form: the effective scale, the layer switches with the boards slotted into depth, the lane's place-head form, the job holder's diamond and the Orchestrator's circle (issue #1408), and the view scope honored in the drawing (issue #1323)",
         "issue": "#1344"
+      },
+      {
+        "from": 63395,
+        "to": 63919,
+        "reason": "the facade-graph landing composes the baselines over current main at the merge",
+        "issue": "#1406"
       }
     ]
   },
@@ -1835,7 +1841,7 @@
  },
  {
     "component": "guides",
-    "bytes": 788993,
+    "bytes": 789517,
     "raises": [
       {
         "from": null,
@@ -2351,6 +2357,12 @@
         "from": 786413,
         "to": 788993,
         "reason": "the facade-graph check lands as one new module with its suite; the registry and facade growth is the command's own registration",
+        "issue": "#1406"
+      },
+      {
+        "from": 788993,
+        "to": 789517,
+        "reason": "the facade-graph landing composes the baselines over current main at the merge",
         "issue": "#1406"
       }
     ]

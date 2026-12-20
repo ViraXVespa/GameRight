@@ -105,18 +105,21 @@ and asserting the rendered facts:
   in the sequence's order, the composition (door, then
   phase) deciding that order; and the fit holds at the
   widest cluster;
-- livestream mode stands off by default; set by a local
-  toggle alone — the switch in the settings surface, its
-  state held in the browser's own storage (#1400; the
-  public switch was her finding #1168, and the query
-  parameter its cure set enables nothing) — a direction
-  recorded before the mode was set in the viewing is
-  never retro-shown, and a direction recorded after it
-  travels to its recipient in the scene in its own mark,
-  its meta naming the Author as its source — directions
-  are never collected into a list — and the fit still
-  holds with the mode on (issue #1082, as re-founded by
-  #1207 and re-gated by #1400);
+- no livestream control stands on the page at all
+  (#1449): the mode stands off in every viewing the page
+  serves — no button, no parameter, no settings switch,
+  no stored state (the key the switch's form read is
+  inert, read by nothing; the query parameter enables
+  nothing) — so a direction stands nowhere on the page,
+  fresh or recorded, and directions are never collected
+  into a list; the mode's own discipline (live only,
+  never retro-shown, a direction recorded after the
+  mode was set in a viewing traveling to its recipient
+  in the scene in its own mark, its meta naming the
+  Author as its source) stands in the traveller layer
+  for the route she states, and the crowded-gather
+  specimen judges it there (issue #1082, as re-founded
+  by #1207 and de-controlled by #1449);
 - the derived phase reads the worker's own movement: a
   silent worker with its own movements past its start
   stands implement, one that has only started stands
@@ -497,8 +500,9 @@ def directed_feed() -> dict:
     the journal (#1082): the Author directed the GameRight
     desk at this very work two minutes ago — recorded
     before any viewing, while the mode stands off, so it
-    stands nowhere on the page, and setting the mode by
-    the local toggle (#1400) does not retro-show it."""
+    stands nowhere on the page, and no viewing the page
+    serves stands under the mode to retro-show it
+    (#1449)."""
     now = int(time.time())
     events = [
         _worker("GameRight", "w-standing", "GameRight#1082",
@@ -1352,8 +1356,10 @@ class SignalingFitTests(unittest.TestCase):
         page.route("https://api.github.com/**", github_route)
         if url is not None:
             # The page opened at its own URL — the form the
-            # livestream route specimen needs, since the
-            # mode reads the URL's query (issue #1168).
+            # livestream specimens need, since they open the
+            # page at a URL carrying the `livestream` query
+            # parameter and judge that it enables nothing
+            # (issues #1168, #1449).
             def doc_route(route):
                 route.fulfill(status=200, content_type="text/html",
                               body=self._html)
@@ -2409,7 +2415,7 @@ class SignalingFitTests(unittest.TestCase):
         finally:
             page.close()
 
-    def test_livestream_mode_is_set_by_the_local_toggle_alone(self):
+    def test_no_livestream_control_stands_on_the_page(self):
         holder = {"feed": directed_feed()}
 
         def traveller_facts(page) -> dict:
@@ -2422,6 +2428,9 @@ class SignalingFitTests(unittest.TestCase):
                   t.classList.contains('direction')).length,
                 hasToggle: !!document.getElementById('livetoggle'),
                 hasSwitch: !!document.getElementById('liveswitch'),
+                settingsSwitch: !!document.querySelector(
+                  '#settingspanel #liveswitch'),
+                hasAnim: !!document.getElementById('animswitch'),
                 hasMoves: !!document.getElementById('moves'),
                 stored: window.localStorage.getItem(
                   'signal-livestream'),
@@ -2429,21 +2438,56 @@ class SignalingFitTests(unittest.TestCase):
               };
             }""")
 
-        # A visitor's page: no livestream switch stands in
-        # the page's standing chrome (her finding, #1168 —
-        # the old dock switch's id stands nowhere), the one
-        # toggle stands in the settings surface, the mode
-        # stands off with cold storage, no list stands to
-        # carry a direction in (§6.3, #1207), and the
-        # direction the journal already carries stands
-        # nowhere.
+        # A visitor's page: no livestream control stands
+        # anywhere — not in the page's standing chrome (her
+        # finding, #1168 — the old dock switch's id stands
+        # nowhere) and not in the settings surface (the
+        # switch the #1400 cure housed there, the control's
+        # third form, removed whole by #1449) — the mode
+        # stands off with cold storage, the page writes no
+        # stored state of its own, no list stands to carry
+        # a direction in (§6.3, #1207), and the direction
+        # the journal already carries stands nowhere.
         page = self._open(holder, url="http://signaling.test/")
         try:
             facts = traveller_facts(page)
             self.assertFalse(facts["hasToggle"])
-            self.assertTrue(facts["hasSwitch"])
+            self.assertFalse(facts["hasSwitch"])
+            self.assertFalse(facts["settingsSwitch"])
+            self.assertTrue(facts["hasAnim"])
             self.assertFalse(facts["hasMoves"])
             self.assertIsNone(facts["stored"])
+            self.assertFalse(facts["liveOn"])
+            self.assertEqual(facts["directions"], 0)
+            self.assertFalse(
+                any("rename chain" in t for t in facts["texts"]))
+            # The settings surface, opened and read whole:
+            # its rows are the animations switch and the
+            # depth control — no Livestream row stands
+            # among them.
+            page.click("#settingsbtn")
+            rows = page.evaluate(
+                "[...document.querySelectorAll("
+                "'#settingspanel .setrow')]"
+                ".map(r => r.textContent)")
+            self.assertFalse(
+                any("Livestream" in r for r in rows))
+            self.assertTrue(
+                any("Animations" in r for r in rows))
+        finally:
+            page.close()
+
+        # The parameter enables nothing: the page opened
+        # with `livestream` on its URL and cold storage
+        # stands exactly as a page without it — mode off,
+        # the recorded direction nowhere.
+        page = self._open(
+            holder, url="http://signaling.test/?livestream=1")
+        try:
+            facts = traveller_facts(page)
+            self.assertFalse(facts["hasToggle"])
+            self.assertFalse(facts["hasSwitch"])
+            self.assertFalse(facts["hasMoves"])
             self.assertFalse(facts["liveOn"])
             self.assertEqual(facts["directions"], 0)
             self.assertFalse(
@@ -2451,44 +2495,27 @@ class SignalingFitTests(unittest.TestCase):
         finally:
             page.close()
 
-        # The parameter enables nothing (#1400): the page
-        # opened with `livestream` on its URL and cold
-        # storage stands exactly as a page without it —
-        # mode off, the recorded direction nowhere.
-        page = self._open(
-            holder, url="http://signaling.test/?livestream=1")
+        # The stored key is inert (#1449): a browser still
+        # holding the #1400 form's value under
+        # `signal-livestream` opens with the mode off —
+        # nothing in the page reads the key — and a fresh
+        # direction recorded while the value stands there
+        # travels nowhere: with no control on the page, no
+        # viewing the page serves stands under the mode
+        # at all.
+        page = self._open(holder, url="http://signaling.test/")
         try:
+            page.evaluate(
+                "window.localStorage.setItem("
+                "'signal-livestream', 'on')")
+            page.reload()
+            page.wait_for_selector("#tree [data-node]",
+                                   timeout=15000)
+            page.wait_for_timeout(700)
             facts = traveller_facts(page)
-            self.assertFalse(facts["hasToggle"])
-            self.assertFalse(facts["hasMoves"])
+            self.assertEqual(facts["stored"], "on")
             self.assertFalse(facts["liveOn"])
             self.assertEqual(facts["directions"], 0)
-            self.assertFalse(
-                any("rename chain" in t for t in facts["texts"]))
-            # Her toggle, thrown in this browser alone: the
-            # settings surface's switch. The mode stands on
-            # from the throw, its state held in this
-            # browser's own storage — and the direction
-            # recorded before the throw is not retro-shown:
-            # the mode is a livestream, not an archive.
-            page.click("#settingsbtn")
-            page.check("#liveswitch")
-            facts = traveller_facts(page)
-            self.assertTrue(facts["liveOn"])
-            self.assertEqual(facts["stored"], "on")
-            self.assertEqual(facts["directions"], 0)
-            self.assertFalse(
-                any("rename chain" in t for t in facts["texts"]))
-            # A direction recorded after the throw travels
-            # to its recipient on the next read: in its own
-            # mark, its authored line as its text, its meta
-            # naming the Author as its source. (The beat
-            # between the throw and the record is the
-            # record's own: the journal stamps whole
-            # seconds, the toggle stamps its moment finer,
-            # and a direction is live only from the throw
-            # onward.)
-            page.wait_for_timeout(1200)
             now = int(time.time())
             feed = directed_feed()
             feed["events"].append({
@@ -2503,18 +2530,15 @@ class SignalingFitTests(unittest.TestCase):
             feed["served_at"] = now
             holder["feed"] = feed
             page.evaluate("load()")
-            page.wait_for_function(
-                "document.querySelectorAll('#tree .traveler.direction')"
-                ".length === 1", timeout=15000)
+            page.wait_for_timeout(1200)
             facts = traveller_facts(page)
-            self.assertEqual(facts["directions"], 1)
-            carried = [t for t in facts["texts"]
-                       if "Pause the sweep work" in t]
-            self.assertEqual(len(carried), 1)
-            self.assertIn("The Author", carried[0])
-            # And the fit still holds with the mode on: the
-            # tree region does not scroll and every node
-            # stands inside it.
+            self.assertFalse(facts["liveOn"])
+            self.assertEqual(facts["directions"], 0)
+            self.assertFalse(
+                any("Pause the sweep work" in t
+                    for t in facts["texts"]))
+            # And the fit still holds: the tree region does
+            # not scroll and every node stands inside it.
             fit = self._fit_facts(page)
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
             self.assertLessEqual(fit["scrollH"], fit["clientH"])
@@ -2522,29 +2546,21 @@ class SignalingFitTests(unittest.TestCase):
         finally:
             page.close()
 
-        # A second browser stands unaffected: the toggle's
-        # state is held in the first browser's own storage,
-        # and a fresh browser — cold storage, same URL —
-        # opens with the mode off.
-        page = self._open(holder, url="http://signaling.test/")
-        try:
-            facts = traveller_facts(page)
-            self.assertIsNone(facts["stored"])
-            self.assertFalse(facts["liveOn"])
-            self.assertEqual(facts["directions"], 0)
-        finally:
-            page.close()
-
-    def test_a_facepalm_travels_only_under_the_mode(self):
+    def test_a_facepalm_stands_nowhere_on_the_page(self):
         # The facepalm (#1377) rides the livestream gate on
-        # the direction's own terms, under the corrected
-        # gate (#1400): off, it stands nowhere; the
-        # `livestream` parameter enables nothing; under the
-        # local toggle, a marker recorded before the throw
-        # is not retro-shown, and a fresh one travels to the
-        # desk it landed on as it arrives — in its own
-        # colour, its mechanical summary as its text, its
-        # meta naming the Author as its source.
+        # the direction's own terms — and the gate has no
+        # control on the page (#1449): off in every viewing
+        # the page serves, a marker stands nowhere — not on
+        # a cold page, not under the `livestream` parameter
+        # (which enables nothing), and not under a stored
+        # `signal-livestream` value a browser still holds
+        # from the switch's form (the key is inert, read by
+        # nothing), fresh or recorded. Its carriage under
+        # the mode — a fresh one traveling to the desk it
+        # landed on as it arrives, in its own colour, its
+        # mechanical summary as its text, its meta naming
+        # the Author as its source — stands in the
+        # traveller layer for the route she states.
         def facepalm_feed():
             feed = directed_feed()
             feed["events"] = [
@@ -2603,15 +2619,25 @@ class SignalingFitTests(unittest.TestCase):
             facts = traveller_facts(page)
             self.assertFalse(facts["liveOn"])
             self.assertEqual(facts["facepalms"], 0)
-            # The local toggle thrown: the mode stands on,
-            # and the marker recorded before the throw is
-            # not retro-shown.
-            page.click("#settingsbtn")
-            page.check("#liveswitch")
+        finally:
+            page.close()
+
+        # The stored key seeded with the switch form's
+        # value: the page opens with the mode off all the
+        # same, and a fresh marker recorded while the value
+        # stands there travels nowhere.
+        page = self._open(holder, url="http://signaling.test/")
+        try:
+            page.evaluate(
+                "window.localStorage.setItem("
+                "'signal-livestream', 'on')")
+            page.reload()
+            page.wait_for_selector("#tree [data-node]",
+                                   timeout=15000)
+            page.wait_for_timeout(700)
             facts = traveller_facts(page)
-            self.assertTrue(facts["liveOn"])
+            self.assertFalse(facts["liveOn"])
             self.assertEqual(facts["facepalms"], 0)
-            page.wait_for_timeout(1200)
             now = int(time.time())
             feed = facepalm_feed()
             feed["events"].append(fresh_facepalm(now))
@@ -2619,15 +2645,12 @@ class SignalingFitTests(unittest.TestCase):
             feed["served_at"] = now
             holder["feed"] = feed
             page.evaluate("load()")
-            page.wait_for_function(
-                "document.querySelectorAll("
-                "'#tree .traveler.facepalm').length === 1",
-                timeout=15000)
+            page.wait_for_timeout(1200)
             facts = traveller_facts(page)
-            self.assertEqual(facts["facepalms"], 1)
-            carried = [t for t in facts["texts"] if "🤦" in t]
-            self.assertEqual(len(carried), 1)
-            self.assertIn("The Author", carried[0])
+            self.assertFalse(facts["liveOn"])
+            self.assertEqual(facts["facepalms"], 0)
+            self.assertFalse(
+                any("🤦" in t for t in facts["texts"]))
             fit = self._fit_facts(page)
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
             self.assertLessEqual(fit["scrollH"], fit["clientH"])
@@ -2650,10 +2673,17 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": directed_feed()}
         page = self._open(holder, url="http://signaling.test/")
         try:
-            page.click("#settingsbtn")
-            page.check("#liveswitch")
+            # No control on the page sets the mode (#1449),
+            # so the specimen sets the page's mode state
+            # directly: the act judges the traveller layer's
+            # cap exemption, not an activation route — the
+            # assignment is a specimen act, standing in no
+            # shipped surface — and the mode stands on from
+            # before every event it judges (liveSince zero),
+            # so no settling wait stands between the act and
+            # the records.
+            page.evaluate("() => { liveOn = true; liveSince = 0; }")
             self.assertTrue(page.evaluate("() => liveOn"))
-            page.wait_for_timeout(1200)
             now = int(time.time())
             feed = directed_feed()
             feed["events"].append({
@@ -4621,6 +4651,234 @@ class SignalingFitTests(unittest.TestCase):
                              "in the count")
             self.assertEqual(facts["mon"]["Workers"], "1",
                              "the named desk's worker alone")
+        finally:
+            page.close()
+
+    def test_a_firing_travels_to_its_consumer(self):
+        # The flow layer (GR #1345, stage 4 of #1336): a
+        # trigger's firing travels from its point to the
+        # point its routing names — a fresh Postgres notice
+        # flies to the staffing listener point it wakes,
+        # and the listener takes the flowed form as it
+        # lands. With animations stilled nothing travels,
+        # and the same firing reads from the points' states
+        # alone: both ends stand flowed. The first render
+        # flows nothing — standing state is not an update.
+        def firing_feed():
+            return live_shaped_feed()
+
+        def fresh_firing(now):
+            return {
+                "type": "trigger.fired", "event_id": "flow-fire-1",
+                "occurred_at": now, "provenance": "reported",
+                "ingress": "postgres",
+                "refs": {"trigger": "postgres-notify",
+                         "outcome": "delivered"},
+                "summary": "Postgres notices: a journal entry "
+                           "raised its notice."}
+
+        def flow_facts(page) -> dict:
+            return page.evaluate("""() => {
+              const g = id => document.querySelector(
+                '#tree [data-node="' + id + '"]');
+              const pulses = [...document.querySelectorAll(
+                '#tree .flowpulse')].map(d => d.className);
+              const rings = document.querySelectorAll(
+                '#tree .flowring').length;
+              const flowed = id => {
+                const n = g(id);
+                return n ? n.classList.contains('flowed')
+                  : null;
+              };
+              return { pulses, rings,
+                notify: flowed('trigger:postgres-notify'),
+                listener: flowed('trigger:staffing-listener') };
+            }""")
+
+        holder = {"feed": firing_feed()}
+        page = self._open(holder)
+        try:
+            facts = flow_facts(page)
+            self.assertEqual(facts["pulses"], [],
+                             "the first render flows nothing")
+            self.assertFalse(facts["listener"])
+            # Animations on: the fresh firing travels.
+            page.click("#settingsbtn")
+            page.check("#animswitch")
+            now = int(time.time())
+            feed = firing_feed()
+            feed["events"].append(fresh_firing(now))
+            feed["events"].sort(key=lambda e: e["occurred_at"])
+            feed["served_at"] = now
+            holder["feed"] = feed
+            page.evaluate("load()")
+            page.wait_for_function(
+                "document.querySelectorAll("
+                "'#tree .flowpulse').length === 1",
+                timeout=15000)
+            facts = flow_facts(page)
+            self.assertEqual(facts["pulses"], ["flowpulse firing"])
+            page.wait_for_function(
+                "document.querySelector("
+                "'#tree [data-node=\"trigger:staffing-listener\"]')"
+                ".classList.contains('flowed')",
+                timeout=15000)
+            facts = flow_facts(page)
+            self.assertTrue(facts["listener"],
+                            "the consumer stands flowed as "
+                            "the firing lands")
+            # The mark is state the render re-applies: a
+            # further render inside the hold does not wipe
+            # it — the state life rebuilds the scene as
+            # patches land, and the form must stand for its
+            # hold there too.
+            page.evaluate("load()")
+            facts = flow_facts(page)
+            self.assertTrue(facts["listener"],
+                            "the flowed form survives a "
+                            "re-render inside its hold")
+        finally:
+            page.close()
+
+        # Stilled: no pulse stands, and the firing reads
+        # from the points' states alone.
+        holder = {"feed": firing_feed()}
+        page = self._open(holder)
+        try:
+            now = int(time.time())
+            feed = firing_feed()
+            feed["events"].append(fresh_firing(now))
+            feed["events"].sort(key=lambda e: e["occurred_at"])
+            feed["served_at"] = now
+            holder["feed"] = feed
+            page.evaluate("load()")
+            page.wait_for_function(
+                "document.querySelector("
+                "'#tree [data-node=\"trigger:staffing-listener\"]')"
+                ".classList.contains('flowed')",
+                timeout=15000)
+            facts = flow_facts(page)
+            self.assertEqual(facts["pulses"], [],
+                             "stilled, nothing travels")
+            self.assertTrue(facts["notify"],
+                            "the firing point stands flowed")
+            self.assertTrue(facts["listener"],
+                            "the consumer stands flowed")
+        finally:
+            page.close()
+
+    def test_a_merge_travels_from_the_webhook_to_its_worker(self):
+        # The flow layer's merge act (GR #1345): a PR's
+        # merge travels from the repo's webhook point to
+        # the worker holding the PR, in the scene's merged
+        # colour, and the worker takes the flowed-merge
+        # form as it lands — the item closing in the scene.
+        def merge_feed():
+            now = int(time.time())
+            events = [
+                _worker("GameRight", "w-merge", "GameRight#1200",
+                        now - 900),
+                {"type": "pr opened", "occurred_at": now - 600,
+                 "repo": "ViraXVespa/GameRight",
+                 "worker": "w-merge",
+                 "refs": {"pr": 1450},
+                 "summary": "ViraXVespa/GameRight#1450 PR "
+                            "opened: The flow specimen (#1200)"},
+            ]
+            events.sort(key=lambda e: e["occurred_at"])
+            return {"events": events, "served_at": now,
+                    "viewers": 1}
+
+        holder = {"feed": merge_feed()}
+        page = self._open(holder)
+        try:
+            page.click("#settingsbtn")
+            page.check("#animswitch")
+            now = int(time.time())
+            feed = merge_feed()
+            feed["events"].append({
+                "type": "pr merged", "event_id": "flow-merge-1",
+                "occurred_at": now,
+                "repo": "ViraXVespa/GameRight",
+                "refs": {"pr": 1450},
+                "summary": "ViraXVespa/GameRight#1450 PR "
+                           "merged: The flow specimen (#1200)"})
+            feed["events"].sort(key=lambda e: e["occurred_at"])
+            feed["served_at"] = now
+            holder["feed"] = feed
+            page.evaluate("load()")
+            page.wait_for_function(
+                "document.querySelectorAll("
+                "'#tree .flowpulse.merge').length === 1",
+                timeout=15000)
+            page.wait_for_function(
+                "document.querySelector("
+                "'#tree [data-node=\"worker:GameRight|w-merge\"]')"
+                ".classList.contains('flowed-merge')",
+                timeout=15000)
+            facts = page.evaluate("""() => {
+              const g = document.querySelector(
+                '#tree [data-node="worker:GameRight|w-merge"]');
+              const halo = g.querySelector('.halo');
+              return { stroke: getComputedStyle(halo).stroke,
+                flowed: g.classList.contains('flowed') };
+            }""")
+            self.assertTrue(facts["flowed"],
+                            "the worker stands flowed as the "
+                            "merge lands")
+        finally:
+            page.close()
+
+    def test_an_assignment_travels_from_the_assigner(self):
+        # The flow layer's assignment act (GR #1345): the
+        # shadow's computation travels from the assigner
+        # point to the worker the freed seat stands as, in
+        # the triggers' own hue, and the worker takes the
+        # flowed-assignment form as it lands.
+        def assign_feed():
+            now = int(time.time())
+            events = [
+                _worker("GameRight", "w-seat", "GameRight#1201",
+                        now - 900),
+            ]
+            return {"events": events, "served_at": now,
+                    "viewers": 1}
+
+        holder = {"feed": assign_feed()}
+        page = self._open(holder)
+        try:
+            page.click("#settingsbtn")
+            page.check("#animswitch")
+            now = int(time.time())
+            feed = assign_feed()
+            feed["events"].append({
+                "type": "assignment.shadow",
+                "event_id": "flow-assign-1",
+                "occurred_at": now, "provenance": "derived",
+                "ingress": "assigner",
+                "sub_contact": "GameRight",
+                "repo": "ViraXVespa/GameRight",
+                "refs": {"form": "computed",
+                         "landing_issue": 1199,
+                         "landing_worker": "w-seat",
+                         "assigned": 1202,
+                         "desk": "GameRight"},
+                "summary": "Shadow assignment for the landing "
+                           "of GameRight#1199: the freed seat "
+                           "would take GameRight#1202."})
+            feed["events"].sort(key=lambda e: e["occurred_at"])
+            feed["served_at"] = now
+            holder["feed"] = feed
+            page.evaluate("load()")
+            page.wait_for_function(
+                "document.querySelectorAll("
+                "'#tree .flowpulse.assignment').length === 1",
+                timeout=15000)
+            page.wait_for_function(
+                "document.querySelector("
+                "'#tree [data-node=\"worker:GameRight|w-seat\"]')"
+                ".classList.contains('flowed-assignment')",
+                timeout=15000)
         finally:
             page.close()
 

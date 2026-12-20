@@ -93,7 +93,9 @@ class World:
         # declares this house's deployment configuration for the
         # queue adapter (host facts are unused over the fixture
         # source; the coordinator map, the staged surface's name,
-        # and the verification marker are this deployment's).
+        # the verification marker, and the staging owner — the
+        # desk holding the GPU pool, as the staffing record
+        # derives it — are this deployment's).
         self.a_queue = QueueAdapter(
             self.queue_source,
             config=QueueConfig(
@@ -101,6 +103,7 @@ class World:
                 sub_contacts={"DepthDriver": "DepthDriver HQ"},
                 staged_surface="feeder",
                 verification_markers=(("dd", "smoke"),),
+                staging_owner="DepthDriver",
             ))
         self.a_runtime = RuntimeAdapter(self.runtime)
         self.a_gates = GatesAdapter(self.gates)
