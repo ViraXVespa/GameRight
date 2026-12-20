@@ -1079,7 +1079,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 69393,
+    "bytes": 69349,
     "raises": [
       {
         "from": null,
@@ -1311,9 +1311,9 @@
       },
       {
         "from": 68637,
-        "to": 69393,
-        "reason": "GR #1309 resumed: the staffing consumer's feed read (gameright.signal.staffingwake and its tests) and docs/signal.md's census entry naming the consumer \u2014 the growth this landing carries, re-derived against current main after the merge",
-        "issue": "#1309"
+        "to": 69349,
+        "reason": "docs/signal.md states the monitors' figures source (the served counts) under GR #1478",
+        "issue": "#1478"
       }
     ]
   },
@@ -1907,7 +1907,7 @@
   },
  {
     "component": "guides",
-    "bytes": 802426,
+    "bytes": 802382,
     "raises": [
       {
         "from": null,
@@ -2487,9 +2487,9 @@
       },
       {
         "from": 801670,
-        "to": 802426,
-        "reason": "GR #1309 resumed: the staffing consumer's feed read (gameright.signal.staffingwake and its tests) and docs/signal.md's census entry naming the consumer \u2014 the growth this landing carries, re-derived against current main after the merge",
-        "issue": "#1309"
+        "to": 802382,
+        "reason": "docs/signal.md states the monitors' figures source (the served counts) under GR #1478",
+        "issue": "#1478"
       }
     ]
   },

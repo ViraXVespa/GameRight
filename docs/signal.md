@@ -952,7 +952,21 @@ the history on every firing shipped the fold, not the
 delta, whatever its label said. A cursor the host cannot honor —
 ahead of the head, or older than the window's first
 standing sequence — is answered with a fresh full record
-under `reset`, never a wrong patch. The Users series
+under `reset`, never a wrong patch. The monitors'
+headline figures are the record's own counts (GR #1478):
+the fold's desks and workers figures ride every answer
+whole — the first, the full record behind the paint,
+and every patch — and the page reads them, never
+re-counting them from its subjects. The page's subjects
+are a reconstruction of the state (a bounded slice,
+then a patch accumulation); a figure re-counted from
+the reconstruction reads the reconstruction, and its
+gaps once headlined 2 over a state counting 13 while
+the state's count stood in the same record, unread.
+The one figure no served count carries is a view
+scope's (GR #1323): a scoped viewing's figure is the
+scope's own, counted over the scoped drawing it
+headlines. The Users series
 reads the endpoint's own read samples: every public read
 notes its viewer count with its moment, and a series
 point carries the last sample at or before it; the long
