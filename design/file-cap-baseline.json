@@ -1237,12 +1237,18 @@
   },
  {
     "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
-    "bytes": 61593,
+    "bytes": 61623,
     "raises": [
       {
         "from": 44233,
         "to": 61593,
         "reason": "GR #1460 merge-up: main's landed growth (GR #1566 facepalm retirement and the day's landings) re-derived on the merged tree under this issue's standing raise pair",
+        "issue": "#1460"
+      },
+      {
+        "from": 61593,
+        "to": 61623,
+        "reason": "GR #1460 landing cure: the composed claims line's specimen and composition rule updated to the build's five flagged states (+88 bytes core)",
         "issue": "#1460"
       }
     ]
@@ -1620,9 +1626,17 @@
   "bytes": 14781
  },
  {
-  "path": "packages/gameright-core/tests/test_statusflow.py",
-  "bytes": 13325
- },
+    "path": "packages/gameright-core/tests/test_statusflow.py",
+    "bytes": 13383,
+    "raises": [
+      {
+        "from": 13325,
+        "to": 13383,
+        "reason": "GR #1460 landing cure: the composed claims line's specimen and composition rule updated to the build's five flagged states (+88 bytes core)",
+        "issue": "#1460"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_statusgatecheck.py",
   "bytes": 11111
@@ -2561,7 +2575,7 @@
  },
  {
     "component": "core",
-    "bytes": 8578233,
+    "bytes": 8578321,
     "raises": [
       {
         "from": 5250151,
@@ -2573,6 +2587,12 @@
         "from": 5250327,
         "to": 8578233,
         "reason": "GR #1460 merge-up: main's landed growth (GR #1566 facepalm retirement and the day's landings) re-derived on the merged tree under this issue's standing raise pair",
+        "issue": "#1460"
+      },
+      {
+        "from": 8578233,
+        "to": 8578321,
+        "reason": "GR #1460 landing cure: the composed claims line's specimen and composition rule updated to the build's five flagged states (+88 bytes core)",
         "issue": "#1460"
       }
     ]
