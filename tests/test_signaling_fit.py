@@ -3604,7 +3604,7 @@ class SignalingFitTests(unittest.TestCase):
                           arias["trigger:postgres-notify"]["aria"])
             self.assertIn("cannot fire",
                           arias["trigger:router-timers"]["aria"])
-            self.assertIn("being built",
+            self.assertIn("delivered to the holder",
                           arias["trigger:router-listen"]["aria"])
             # The routing stands on the graph itself
             # (#1270): each point's visible label carries
@@ -3625,7 +3625,7 @@ class SignalingFitTests(unittest.TestCase):
                           ["texts"])
             self.assertIn("cannot fire",
                           arias["trigger:router-timers"]["texts"])
-            self.assertIn("being built",
+            self.assertIn("delivered to the holder",
                           arias["trigger:router-listen"]["texts"])
             # The flyout states the routing in words.
             text = page.evaluate("""() => {
@@ -3673,8 +3673,10 @@ class SignalingFitTests(unittest.TestCase):
                 "standing process runs it (#1204).")
             self.assertEqual(
                 routes["Board-event router"],
-                "Being built (#1172): it will carry board "
-                "events to the seat holding the work.")
+                "Delivered to the seat holding the work: a "
+                "board event reaches its holder's inbox as "
+                "it lands; a pass that routes nothing fires "
+                "nothing (#1498).")
             fit = self._fit_facts(page)
             self.assertLessEqual(fit["docW"], fit["winW"])
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
