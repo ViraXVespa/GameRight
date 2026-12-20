@@ -1118,7 +1118,7 @@
       {
         "from": 18245,
         "to": 18694,
-        "reason": "packages/gameright-signal/tests/test_setup_publish.py",
+        "reason": "docs/signal.md",
         "issue": "#1535"
       }
     ]
@@ -1130,7 +1130,7 @@
       {
         "from": 18674,
         "to": 27294,
-        "reason": "packages/gameright-signal/tests/test_setup_publish.py",
+        "reason": "docs/signal.md",
         "issue": "#1535"
       }
     ]
@@ -1146,7 +1146,7 @@
       {
         "from": 58431,
         "to": 60466,
-        "reason": "packages/gameright-signal/tests/test_setup_publish.py",
+        "reason": "docs/signal.md",
         "issue": "#1535"
       }
     ]
@@ -1250,7 +1250,7 @@
       {
         "from": 14519,
         "to": 16094,
-        "reason": "packages/gameright-signal/tests/test_setup_publish.py",
+        "reason": "docs/signal.md",
         "issue": "#1535"
       }
     ]
@@ -1262,7 +1262,7 @@
       {
         "from": 11882,
         "to": 20005,
-        "reason": "packages/gameright-signal/tests/test_setup_publish.py",
+        "reason": "docs/signal.md",
         "issue": "#1535"
       }
     ]
@@ -1290,7 +1290,7 @@
       {
         "from": 11929,
         "to": 12155,
-        "reason": "packages/gameright-signal/tests/test_setup_publish.py",
+        "reason": "docs/signal.md",
         "issue": "#1535"
       }
     ]
@@ -1358,7 +1358,7 @@
       {
         "from": 1430600,
         "to": 1451628,
-        "reason": "packages/gameright-signal/tests/test_setup_publish.py",
+        "reason": "docs/signal.md",
         "issue": "#1535"
       }
     ]
