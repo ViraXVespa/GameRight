@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 205 commands · sha256: 0fe90a9685f3173604db7cb92553baaa1dd7a8cc384f9c1366653dd4835561ba
+Producer: gameright 0.3.9 · registry: 205 commands · sha256: ba2dfa555d8dfd44382d7b31a252bb57a364a9d1c504bc55da94446205ad8940
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1533,7 +1533,7 @@ Arguments:
 
 ### `gameright status claims-check`
 
-Read the claims ledger across the watched repos: every §3 claim parsed in the §3 grammar, its liveness computed over 48 hours. A lapsed claim is flagged, never a failure; a malformed claim is named with its defect. Reads only.
+Read the claims ledger across the watched repos: every §3 claim parsed in the §3 grammar, its liveness computed over 2 hours. A lapsed claim is flagged, never a failure; a malformed claim is named with its defect. Reads only.
 
 Arguments:
 
