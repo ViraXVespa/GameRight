@@ -1125,6 +1125,29 @@ state form, in Batch A's staged/delta form (#1223); the
 state life takes effect on the live page when the
 deployment next upgrades onto a release carrying it.
 
+The Postgres store supervises its own connection (#1535).
+The journal's main connection is a process-lifetime object,
+and a server-side loss — the database restarted, the
+backend terminated — is a recoverable state the store
+treats as one: an operation that meets the lost connection
+hands it to a recovery standing inside a stated bound
+(120 seconds), which retries the re-establishment on a
+bounded backoff until a fresh connection answers a probe,
+and the operation retries on it. While a recovery stands
+in flight the health answer names the state — `store:
+recovering`, with the bound and the outage's elapsed span,
+the count stated as the last the store answered — instead
+of a bare refusal. The bound exhausted, the store latches
+the connection lost and refuses every operation with the
+reason named, and the serve ends on the same word: its
+own watch reads the store's state and stops the server,
+so the deployment's restart-on-failure supervision fires
+— where before the cure a serve whose connection died
+stood live and silent indefinitely, answering a refusal
+no supervisor could see as a failure. No second
+supervisor stands in the cure; the serve reads its own
+store, beside the pumps that already do.
+
 ## The pieces
 
 - **Adapters** translate each source's movement into envelope
@@ -1144,7 +1167,18 @@ deployment next upgrades onto a release carrying it.
   Desks report through the shipped dispatch/finish wrapper
   (`gameright signal emit`), which appends one record per act
   to the deployment's emissions file; the runtime adapter's
-  intake tails that file. The observed path cross-checks it
+  intake tails that file. The file carries two standing record
+  shapes — the wrapper's nested record and the flat record a
+  deployment's local emit form writes — and both derive
+  through the adapter's one conversion point
+  (`derive_emission`, #1577), the way a directed record
+  derives through the shipped direction builder: whichever
+  shape a record stands in, its movement keys identically
+  and fires once. A record in neither shape is refused in
+  plain words at the intake, and the carrying door announces
+  the refusal where the record died — a dropped record is a
+  visible state with its reason standing, never a silent
+  skip a cursor passes over. The observed path cross-checks it
   against the runtime's own record through a live source —
   the session-file source reads the transcripts the runtime
   writes (one folder per agent under a configured root),

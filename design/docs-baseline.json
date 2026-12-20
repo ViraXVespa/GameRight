@@ -91,7 +91,7 @@
   },
   {
     "path": "README.md",
-    "bytes": 16916,
+    "bytes": 16914,
     "raises": [
       {
         "from": 13434,
@@ -193,7 +193,7 @@
   },
   {
     "path": "ROADMAP.md",
-    "bytes": 44973,
+    "bytes": 45130,
     "raises": [
       {
         "from": null,
@@ -344,6 +344,12 @@
         "to": 44982,
         "reason": "the roadmap's assignment item carries the standing-order record's citation, growing ROADMAP.md and the doors component by the clause",
         "issue": "#1187"
+      },
+      {
+        "from": 44973,
+        "to": 45130,
+        "reason": "ROADMAP.md",
+        "issue": "#1577"
       }
     ]
   },
@@ -559,7 +565,7 @@
   },
   {
     "path": "docs/flow.md",
-    "bytes": 22197,
+    "bytes": 21864,
     "raises": [
       {
         "from": null,
@@ -590,12 +596,6 @@
         "to": 21869,
         "reason": "the stop-routing build's own growth: the new flowstops module and its suite, flowcheck's integration, and the flow and credits pages",
         "issue": "#749"
-      },
-      {
-        "from": 21864,
-        "to": 22197,
-        "reason": "docs/flow.md",
-        "issue": "#1442"
       }
     ]
   },
@@ -1115,7 +1115,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 76202,
+    "bytes": 78072,
     "raises": [
       {
         "from": null,
@@ -1410,12 +1410,24 @@
         "to": 76202,
         "reason": "Merge composition: GR #1351's panel-system passage on the main GR #1514's quiet-receipt landing (PR #1568); each side's recorded claim covered its own growth, and the merged file measures them together",
         "issue": "#1351"
+      },
+      {
+        "from": 76202,
+        "to": 77429,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      },
+      {
+        "from": 77429,
+        "to": 78072,
+        "reason": "docs/signal.md",
+        "issue": "#1577"
       }
     ]
   },
   {
     "path": "docs/skills.md",
-    "bytes": 50694,
+    "bytes": 49312,
     "raises": [
       {
         "from": null,
@@ -1644,12 +1656,6 @@
         "to": 49312,
         "reason": "GR #1441: the settings render generalizes to valued settings \u2014 the assembly's valued-configuration refusal and setting-passage pairing guard in skillpackload, docs/skills.md's statement of the form, and the governed-assembly specimens in test_skillpacks",
         "issue": "#1441"
-      },
-      {
-        "from": 49312,
-        "to": 50694,
-        "reason": "docs/flow.md",
-        "issue": "#1442"
       }
     ]
   },
@@ -1949,7 +1955,7 @@
   },
   {
     "component": "doors",
-    "bytes": 73057,
+    "bytes": 73212,
     "raises": [
       {
         "from": null,
@@ -2016,12 +2022,18 @@
         "to": 73120,
         "reason": "docs-size",
         "issue": "#1378"
+      },
+      {
+        "from": 73057,
+        "to": 73212,
+        "reason": "ROADMAP.md",
+        "issue": "#1577"
       }
     ]
   },
   {
     "component": "guides",
-    "bytes": 820285,
+    "bytes": 820440,
     "raises": [
       {
         "from": null,
@@ -2751,9 +2763,15 @@
       },
       {
         "from": 818570,
-        "to": 820285,
-        "reason": "docs/flow.md",
-        "issue": "#1442"
+        "to": 819797,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      },
+      {
+        "from": 819797,
+        "to": 820440,
+        "reason": "docs/signal.md",
+        "issue": "#1577"
       }
     ]
   },
