@@ -111,6 +111,27 @@ keyed from the issue's derivation record — is
 ``gameright status claim`` (``statusclaim``); this
 module remains the reader both acts are judged by.
 
+**The assignment form (issue #1460).** A board whose
+declared claims form is ``assignment`` carries its claims
+in the issue's assignment field and the journal's claim
+events instead of comments: the field carries THAT the
+issue is held (it names the acting account, never the
+holder), and the journal's ``claim.taken`` /
+``claim.released`` events are the holder record.
+``issue_ledger_assignment`` is this module's reader of
+that carriage — the same verdicts, computed from the
+assignment field joined with the journal leg's events
+(``statusclaimjournal``): a hold stands while the
+assignment stands and its activity stands within the
+window; a dead hold under a standing assignment is the
+lapse residue and the assignment an **assignment
+fossil**; an assignment with no journal hold reads
+**unrecorded**, or **scan-bounded** where fresh board
+activity stands inside the window — the journal read is
+a windowed scan, and no machinery acts over a hold it
+cannot see whole. An assignment board whose journal
+cannot be read stands unverified, never zero.
+
 The gate judges the standing board. Two claims that
 overlapped in the past but no longer stand live together
 read as the lapse they ended in, not as a collision: the

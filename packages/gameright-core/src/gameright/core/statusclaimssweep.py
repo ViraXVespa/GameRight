@@ -109,6 +109,23 @@ the run's token (``GITHUB_TOKEN``, else
 ``GH_TOKEN``); the repo is ``--repo`` or
 ``GITHUB_REPOSITORY``.
 
+**The assignment form (issue #1460).** On a board
+whose declared claims form is ``assignment``, the
+sweep reconciles the assignment field against the
+journal's claim events instead: the assignment stands
+exactly where a live journal hold stands (set where a
+window-standing hold lacks it, cleared where no live
+hold stands — the lapse and release residue, the
+unrecorded hand-set assignment, the closed issue's
+fossil), the retired ``claimed``/``active`` pair comes
+off wherever it stands, and no comment is ever posted
+— lapse and collision naming retire on that form, and
+the ledger's lines are the record. The event handler
+reacts to ``assigned`` / ``unassigned`` / ``closed``
+issue events and reads no comment grammar. A sweep
+whose journal cannot be read refuses by name before
+any act: it never reconciles blind.
+
 MCP classification (see ``gameright.core.mcp.ACCESS``):
 ``status claims-sweep`` and ``status claims-event``
 are **writes** — they post comments and reconcile

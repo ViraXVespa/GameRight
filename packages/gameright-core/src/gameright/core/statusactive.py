@@ -36,6 +36,14 @@ has shown live work — still reads the released claim
 live until it lapses. The exact reader is the ledger;
 this reader stays loose, and says so.
 
+On an assignment-form board (issue #1460) the loose read
+is looser still, and stated: a live claim is an open
+issue carrying an assignee whose board record moved
+within the lapse window. The assignment field names no
+holder and the journal is not read here — the ledger is
+that form's exact reader; this check needs only the
+live-work fact.
+
 The check runs inside ``status report``'s code path — the
 report passes the block's entries to the packet build, which
 computes this section from the same repo read and one claims
