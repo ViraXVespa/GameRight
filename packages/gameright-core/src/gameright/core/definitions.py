@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``doc mcp-providers``, ``setup ci``, ``setup merge-driver``, ``setup starter``, ``status packet``, ``status report``, ``status populate``, ``status generate``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status claims-sweep``, ``status claims-event``, ``status issue-sort``, ``status issue-event``, ``status issue-route``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status gate-check``, ``status figures-check``, ``status source-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status landing-receipt``, ``status record-append``, ``status pr-sweep``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``, ``sweep retire-verify``, ``sweep retire-act``, ``sweep retire-restore``, ``sweep read-back``, ``sweep stale``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``doc mcp-providers``, ``setup ci``, ``setup merge-driver``, ``setup starter``, ``setup warm-venv``, ``status packet``, ``status report``, ``status populate``, ``status generate``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status claims-sweep``, ``status claims-event``, ``status issue-sort``, ``status issue-event``, ``status issue-route``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status gate-check``, ``status figures-check``, ``status source-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status landing-receipt``, ``status record-append``, ``status seat-span``, ``status seat-table``, ``status pr-sweep``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``, ``sweep retire-verify``, ``sweep retire-act``, ``sweep retire-restore``, ``sweep read-back``, ``sweep stale``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -314,6 +314,35 @@ def register(registry: Registry) -> None:
                 Arg(
                     "expect",
                     help="The version the route states as expected; wins over the checkout's version and the published line.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="warm-venv",
+            group="setup",
+            help="Materialize a seat's tree venv from the shared warm template (issue #1480): the template — one venv per (repo, interpreter, extras) fingerprint under ~/.venvs/.warm/, holding the interpreter and the extras payload (Pillow by default) — is built once and reused by every seat whose fingerprint matches; the seat's own venv at --out is a copy of it with the template's path rewritten to its own, then only the seat-specific step runs, the tree's packages editable-installed against --root's tree, and an import proof. The run reports its own spans (template, copy, editable, proof, total). An --out that already stands refuses: a seat's environment is never overwritten.",
+            handler="gameright.core.setupwarm:warm_venv",
+            args=(
+                Arg(
+                    "root",
+                    help="The seat's tree: the repo the venv serves and the tree its editable installs point at (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "out",
+                    required=True,
+                    help="The seat venv to materialize; it must not stand yet.",
+                ),
+                Arg(
+                    "extra",
+                    many=True,
+                    help="A third-party payload distribution the template carries (repeatable; default: Pillow, the GameRight seat form's payload). The tree's own packages are never extras — they are the editable loop.",
+                ),
+                Arg(
+                    "rebuild",
+                    kind="flag",
+                    help="Rebuild the template even when its fingerprint stands, and retire the repo's superseded templates after the new one proves.",
                 ),
             ),
         )
@@ -800,6 +829,127 @@ def register(registry: Registry) -> None:
                 Arg(
                     "config",
                     help="The record file's format config (TOML): heading and index_line templates naming {date} and {title} (either also {timestamp}), and at most one of index_file / index_heading. No config stands on the stated defaults.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="seat-span",
+            group="status",
+            help="Record one seat's cycle as phase spans (issue #1480): setup, survey, build, the Prove leg's two halves as separate figures (--prove-cheap the local gates, --prove-heavy-local a heavy suite run locally), CI wait, re-gates and landing, appended to the seat-span store (--store, the seat_spans: path, or seat-spans.d at the root). One record per seat: a seat that already stands refuses, first writing stands.",
+            handler="gameright.core.statusseat:seat_span",
+            args=(
+                Arg(
+                    "root",
+                    help="The watching tree: holds design/status.yaml (default: the project tree the working directory is in). Unused for the store when --store names it directly, and the config is not loaded at all then.",
+                ),
+                Arg(
+                    "requester",
+                    help="Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its seat_spans: path wins over the top-level one.",
+                ),
+                Arg(
+                    "store",
+                    help="The seat-span store directory, named directly: overrides the configured seat_spans: path and the seat-spans.d default.",
+                ),
+                Arg(
+                    "seat",
+                    required=True,
+                    help="The seat's own id, as it claimed and emitted under; it names the record's file, so a plain id (letters, digits, '.', '_' or '-').",
+                ),
+                Arg(
+                    "repo",
+                    required=True,
+                    help="The repo the cycle carried (owner/name).",
+                ),
+                Arg(
+                    "issue",
+                    required=True,
+                    help="The issue number the cycle carried.",
+                ),
+                Arg(
+                    "size",
+                    required=True,
+                    choices=("small", "large"),
+                    help="The build's size class: small (a form change, a toggle, a label cure — the class the acceptance's median is stated over) or large (an honestly big build).",
+                ),
+                Arg(
+                    "date",
+                    help="The landing's date, YYYY-MM-DD (default: today, UTC).",
+                ),
+                Arg(
+                    "contention",
+                    help="The pool state the cycle ran under, in the seat's own short words (the seats it shared the machine with, or that it ran alone).",
+                ),
+                Arg(
+                    "setup",
+                    type="int",
+                    required=True,
+                    help="Setup span, whole seconds: the tree, the worktree and the environment, ready to build.",
+                ),
+                Arg(
+                    "survey",
+                    type="int",
+                    required=True,
+                    help="Survey span, whole seconds: Gather and Understand — the reads the build stood on.",
+                ),
+                Arg(
+                    "build",
+                    type="int",
+                    required=True,
+                    help="Build span, whole seconds: Implement — the writing.",
+                ),
+                Arg(
+                    "prove-cheap",
+                    type="int",
+                    required=True,
+                    help="The Prove leg's cheap half, whole seconds: the local gates in the seat's own tree.",
+                ),
+                Arg(
+                    "prove-heavy-local",
+                    type="int",
+                    required=True,
+                    help="The Prove leg's heavy half run locally, whole seconds: a suite-scale run on this machine instead of the board — stated apart from the cheap half, never folded into it.",
+                ),
+                Arg(
+                    "ci-wait",
+                    type="int",
+                    required=True,
+                    help="CI wait, whole seconds: the heavy half on the board, PR open to settled.",
+                ),
+                Arg(
+                    "regates",
+                    type="int",
+                    required=True,
+                    help="How many times the seat re-gated against a moved main.",
+                ),
+                Arg(
+                    "landing",
+                    type="int",
+                    required=True,
+                    help="Landing span, whole seconds: the landing act itself — merge, release, receipt, pickup.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="seat-table",
+            group="status",
+            help="Render the seat-span store as the phase table (issue #1480): one row per recorded seat with its spans, and the medians under it — the whole store's, and the small builds' own against the acceptance's 30 minutes. A record the table cannot parse fails the read and names its file. Reads only.",
+            handler="gameright.core.statusseat:seat_table",
+            args=(
+                Arg(
+                    "root",
+                    help="The watching tree: holds design/status.yaml (default: the project tree the working directory is in). Unused for the store when --store names it directly, and the config is not loaded at all then.",
+                ),
+                Arg(
+                    "requester",
+                    help="Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its seat_spans: path wins over the top-level one.",
+                ),
+                Arg(
+                    "store",
+                    help="The seat-span store directory to render, named directly: overrides the configured seat_spans: path and the seat-spans.d default.",
                 ),
             ),
         )
