@@ -1225,7 +1225,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/flowcheck.py",
-    "bytes": 50959,
+    "bytes": 53021,
     "raises": [
       {
         "from": null,
@@ -1250,6 +1250,12 @@
         "to": 50959,
         "reason": "the stop-routing build's own growth: the new flowstops module and its suite, flowcheck's integration, and the flow and credits pages",
         "issue": "#749"
+      },
+      {
+        "from": 50959,
+        "to": 53021,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
       }
     ]
   },
@@ -1297,7 +1303,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/flowrun.py",
-    "bytes": 42440,
+    "bytes": 43055,
     "raises": [
       {
         "from": null,
@@ -1312,16 +1318,22 @@
         "issue": "#615"
       },
       {
-       "from": 41781,
-       "to": 42440,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 41781,
+        "to": 42440,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
+      },
+      {
+        "from": 42440,
+        "to": 43055,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/flowsteps.py",
-    "bytes": 44022,
+    "bytes": 44073,
     "raises": [
       {
         "from": null,
@@ -1334,6 +1346,12 @@
         "to": 44022,
         "reason": "Merge of origin/main (PR #632, issue #611) into #615: the two branches banked disjoint file-cap growth; the merged baseline is re-derived by the check's own save over the merged tree",
         "issue": "#615"
+      },
+      {
+        "from": 44022,
+        "to": 44073,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
       }
     ]
   },
@@ -2287,13 +2305,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/skillsettings.py",
-    "bytes": 20999,
+    "bytes": 25292,
     "raises": [
       {
         "from": null,
         "to": 20999,
         "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws, the group discipline, and the render-budget judgment; skills' struck-form parse judgment; the widened serve plumbing; docs/skills.md's valued-form account; and the mode specimens in the two skills test modules",
         "issue": "#1441"
+      },
+      {
+        "from": 20999,
+        "to": 25292,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
       }
     ]
   },
@@ -4169,7 +4193,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_flowcheck.py",
-    "bytes": 22253,
+    "bytes": 25219,
     "raises": [
       {
         "from": null,
@@ -4200,6 +4224,12 @@
         "to": 22253,
         "reason": "the opposite-route review build on the merged tree: the flow review command beside the landing queue's watch queue, its module and tests banked against the new main",
         "issue": "#746"
+      },
+      {
+        "from": 22253,
+        "to": 25219,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
       }
     ]
   },
@@ -4283,7 +4313,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_flowsteps.py",
-    "bytes": 36675,
+    "bytes": 40319,
     "raises": [
       {
         "from": null,
@@ -4298,10 +4328,16 @@
         "issue": "#946"
       },
       {
-       "from": 35129,
-       "to": 36675,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 35129,
+        "to": 36675,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
+      },
+      {
+        "from": 36675,
+        "to": 40319,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
       }
     ]
   },
@@ -4727,7 +4763,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_skills.py",
-    "bytes": 24352,
+    "bytes": 29071,
     "raises": [
       {
         "from": null,
@@ -4776,18 +4812,30 @@
         "to": 24352,
         "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws, the group discipline, and the render-budget judgment; skills' struck-form parse judgment; the widened serve plumbing; docs/skills.md's valued-form account; and the mode specimens in the two skills test modules",
         "issue": "#1441"
+      },
+      {
+        "from": 24352,
+        "to": 29071,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
       }
     ]
   },
   {
     "path": "packages/gameright-core/tests/test_skillsettings.py",
-    "bytes": 15619,
+    "bytes": 21058,
     "raises": [
       {
         "from": null,
         "to": 15619,
         "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws, the group discipline, and the render-budget judgment; skills' struck-form parse judgment; the widened serve plumbing; docs/skills.md's valued-form account; and the mode specimens in the two skills test modules",
         "issue": "#1441"
+      },
+      {
+        "from": 15619,
+        "to": 21058,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
       }
     ]
   },
@@ -8819,7 +8867,7 @@
   },
   {
     "component": "core",
-    "bytes": 5263399,
+    "bytes": 5287188,
     "raises": [
       {
         "from": null,
@@ -9342,6 +9390,12 @@
         "to": 8382823,
         "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
         "issue": "#1464"
+      },
+      {
+        "from": 5263399,
+        "to": 5287188,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
       }
     ]
   },

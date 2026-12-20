@@ -552,41 +552,47 @@
   ]
  },
  {
-  "path": "docs/flow.md",
-  "bytes": 21864,
-  "raises": [
-   {
-    "from": null,
-    "to": 12489,
-    "reason": "GUIP S5 (issue #552): docs/flow.md gains the Running prove section; the section was cut by a third first, the remainder is the binding's working description beside the S1-S4 sections",
-    "issue": "#552"
-   },
-   {
-    "from": 12489,
-    "to": 14818,
-    "reason": "docs/flow.md gains the corrective-edit section documenting the re-entry loop this slice builds (issue #611)",
-    "issue": "#611"
-   },
-   {
-    "from": 14818,
-    "to": 15147,
-    "reason": "fifth merge of origin/main; the baseline re-derives over the merged tree",
-    "issue": "#583"
-   },
-   {
-    "from": 15147,
-    "to": 17779,
-    "reason": "the opposite-route review build: the new flow review command, its module and tests, and the registration pins it moves",
-    "issue": "#746"
-   },
-   {
-    "from": 17779,
-    "to": 21869,
-    "reason": "the stop-routing build's own growth: the new flowstops module and its suite, flowcheck's integration, and the flow and credits pages",
-    "issue": "#749"
-   }
-  ]
- },
+    "path": "docs/flow.md",
+    "bytes": 22197,
+    "raises": [
+      {
+        "from": null,
+        "to": 12489,
+        "reason": "GUIP S5 (issue #552): docs/flow.md gains the Running prove section; the section was cut by a third first, the remainder is the binding's working description beside the S1-S4 sections",
+        "issue": "#552"
+      },
+      {
+        "from": 12489,
+        "to": 14818,
+        "reason": "docs/flow.md gains the corrective-edit section documenting the re-entry loop this slice builds (issue #611)",
+        "issue": "#611"
+      },
+      {
+        "from": 14818,
+        "to": 15147,
+        "reason": "fifth merge of origin/main; the baseline re-derives over the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 15147,
+        "to": 17779,
+        "reason": "the opposite-route review build: the new flow review command, its module and tests, and the registration pins it moves",
+        "issue": "#746"
+      },
+      {
+        "from": 17779,
+        "to": 21869,
+        "reason": "the stop-routing build's own growth: the new flowstops module and its suite, flowcheck's integration, and the flow and credits pages",
+        "issue": "#749"
+      },
+      {
+        "from": 21864,
+        "to": 22197,
+        "reason": "GR #1442: docs/skills.md states the flow toggle settings beside the settings they join; docs/flow.md states the plan's served-text naming",
+        "issue": "#1442"
+      }
+    ]
+  },
  {
   "path": "docs/game-setup.md",
   "bytes": 15446,
@@ -1349,7 +1355,7 @@
   },
  {
     "path": "docs/skills.md",
-    "bytes": 49312,
+    "bytes": 50694,
     "raises": [
       {
         "from": null,
@@ -1578,6 +1584,12 @@
         "to": 49312,
         "reason": "GR #1441: the settings render generalizes to valued settings \u2014 the assembly's valued-configuration refusal and setting-passage pairing guard in skillpackload, docs/skills.md's statement of the form, and the governed-assembly specimens in test_skillpacks",
         "issue": "#1441"
+      },
+      {
+        "from": 49312,
+        "to": 50694,
+        "reason": "GR #1442: docs/skills.md states the flow toggle settings beside the settings they join; docs/flow.md states the plan's served-text naming",
+        "issue": "#1442"
       }
     ]
   },
@@ -1949,7 +1961,7 @@
   },
  {
     "component": "guides",
-    "bytes": 806821,
+    "bytes": 808536,
     "raises": [
       {
         "from": null,
@@ -2598,6 +2610,12 @@
         "to": 806821,
         "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws and budget judgment, skills' struck-form parse judgment, the widened serve plumbing, the assembly's valued-configuration refusal and pairing guard, docs/skills.md's valued-form account, and the mode specimens in the skills test modules",
         "issue": "#1441"
+      },
+      {
+        "from": 806821,
+        "to": 808536,
+        "reason": "GR #1442: docs/skills.md states the flow toggle settings beside the settings they join; docs/flow.md states the plan's served-text naming",
+        "issue": "#1442"
       }
     ]
   },
