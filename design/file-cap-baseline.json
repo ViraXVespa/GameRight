@@ -7499,94 +7499,100 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 27988,
+    "bytes": 28449,
     "raises": [
-     {
-      "from": null,
-      "to": 13866,
-      "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
-      "issue": "#1056"
-     },
-     {
-      "from": 13866,
-      "to": 14165,
-      "reason": "Issue #1018: the runtime adapter of record, the live session-file source, their proof file, and the MCP classification entry land in this change \u2014 the growth is the build itself",
-      "issue": "#1018"
-     },
-     {
-      "from": 14165,
-      "to": 16056,
-      "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
-      "issue": "#1140"
-     },
-     {
-      "from": 16056,
-      "to": 18076,
-      "reason": "the livestream-mode build: the direction event, its deriver, the publish route's direction fields, and their specimens",
-      "issue": "#1082"
-     },
-     {
-      "from": 18061,
-      "to": 18207,
-      "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
-      "issue": "#1091"
-     },
-     {
-      "from": 18207,
-      "to": 22517,
-      "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
-      "issue": "#1183"
-     },
-     {
-      "from": 22517,
-      "to": 22739,
-      "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
-      "issue": "#1181"
-     },
-     {
-      "from": 22739,
-      "to": 23190,
-      "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
-      "issue": "#1230"
-     },
-     {
-      "from": 23190,
-      "to": 23816,
-      "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
-      "issue": "#1368"
-     },
-     {
-      "from": 23816,
-      "to": 25712,
-      "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
-      "issue": "#1377"
-     },
-     {
-      "from": 25712,
-      "to": 25787,
-      "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
-      "issue": "#1413"
-     },
-     {
-      "from": 25712,
-      "to": 25784,
-      "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
-      "issue": "#1323"
-     },
-     {
-      "from": 25787,
-      "to": 25859,
-      "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
-      "issue": "#1413"
-     },
-     {
-      "from": 25859,
-      "to": 27988,
-      "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
-      "issue": "#1330"
-     }
+      {
+        "from": null,
+        "to": 13866,
+        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+        "issue": "#1056"
+      },
+      {
+        "from": 13866,
+        "to": 14165,
+        "reason": "Issue #1018: the runtime adapter of record, the live session-file source, their proof file, and the MCP classification entry land in this change \u2014 the growth is the build itself",
+        "issue": "#1018"
+      },
+      {
+        "from": 14165,
+        "to": 16056,
+        "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
+        "issue": "#1140"
+      },
+      {
+        "from": 16056,
+        "to": 18076,
+        "reason": "the livestream-mode build: the direction event, its deriver, the publish route's direction fields, and their specimens",
+        "issue": "#1082"
+      },
+      {
+        "from": 18061,
+        "to": 18207,
+        "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
+        "issue": "#1091"
+      },
+      {
+        "from": 18207,
+        "to": 22517,
+        "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
+        "issue": "#1183"
+      },
+      {
+        "from": 22517,
+        "to": 22739,
+        "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
+        "issue": "#1181"
+      },
+      {
+        "from": 22739,
+        "to": 23190,
+        "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
+        "issue": "#1230"
+      },
+      {
+        "from": 23190,
+        "to": 23816,
+        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+        "issue": "#1368"
+      },
+      {
+        "from": 23816,
+        "to": 25712,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
+      },
+      {
+        "from": 25712,
+        "to": 25787,
+        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+        "issue": "#1413"
+      },
+      {
+        "from": 25712,
+        "to": 25784,
+        "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
+        "issue": "#1323"
+      },
+      {
+        "from": 25787,
+        "to": 25859,
+        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+        "issue": "#1413"
+      },
+      {
+        "from": 25859,
+        "to": 27988,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
+      },
+      {
+        "from": 27988,
+        "to": 28449,
+        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
+        "issue": "#1479"
+      }
     ]
-},
+  },
   {
     "path": "packages/gameright-signal/src/gameright/signal/conventions.py",
     "bytes": 10455,
@@ -7684,8 +7690,32 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/src/gameright/signal/github_live.py",
+    "bytes": 11483,
+    "raises": [
+      {
+        "from": null,
+        "to": 11483,
+        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
+        "issue": "#1479"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/github_webhook.py",
+    "bytes": 13887,
+    "raises": [
+      {
+        "from": null,
+        "to": 13887,
+        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
+        "issue": "#1479"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py",
-    "bytes": 27032,
+    "bytes": 27697,
     "raises": [
       {
         "from": null,
@@ -7698,6 +7728,12 @@
         "to": 27042,
         "reason": "The naming cure lands on main (GR #957, the sweep on GR #951): the principal identity becomes adapter configuration (principal_login / principal_persons, no person default) and the emitted type is principal.commented \u2014 the cure's own plumbing in the adapter of record.",
         "issue": "#957"
+      },
+      {
+        "from": 27032,
+        "to": 27697,
+        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
+        "issue": "#1479"
       }
     ]
   },
@@ -7781,7 +7817,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 56845,
+    "bytes": 56974,
     "raises": [
       {
         "from": null,
@@ -7878,6 +7914,18 @@
         "to": 56845,
         "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
+      },
+      {
+        "from": 56737,
+        "to": 56866,
+        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
+        "issue": "#1479"
+      },
+      {
+        "from": 56866,
+        "to": 56974,
+        "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1515's landing",
+        "issue": "#1479"
       }
     ]
   },
@@ -8416,6 +8464,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/tests/test_githubadapter_webhook.py",
+    "bytes": 14615,
+    "raises": [
+      {
+        "from": null,
+        "to": 14615,
+        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
+        "issue": "#1479"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/tests/test_gpuaccount.py",
     "bytes": 14685,
     "raises": [
@@ -8477,7 +8537,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_movement_suite.py",
-    "bytes": 24897,
+    "bytes": 27370,
     "raises": [
       {
         "from": null,
@@ -8502,6 +8562,12 @@
         "to": 24897,
         "reason": "GR #1251: the GPU signal forms \u2014 the staging owner on the idle and terminal events, the watch section read, and their tests",
         "issue": "#1251"
+      },
+      {
+        "from": 24897,
+        "to": 27370,
+        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
+        "issue": "#1479"
       }
     ]
   },
@@ -8712,6 +8778,18 @@
         "to": 30080,
         "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_trigger_receipts.py",
+    "bytes": 10054,
+    "raises": [
+      {
+        "from": null,
+        "to": 10054,
+        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
+        "issue": "#1479"
       }
     ]
   },
@@ -9605,7 +9683,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1400344,
+    "bytes": 1422975,
     "raises": [
       {
         "from": null,
@@ -9972,6 +10050,24 @@
         "to": 1400344,
         "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
+      },
+      {
+        "from": 1382524,
+        "to": 1405155,
+        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
+        "issue": "#1479"
+      },
+      {
+        "from": 1405155,
+        "to": 1418146,
+        "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1309's landing",
+        "issue": "#1479"
+      },
+      {
+        "from": 1418146,
+        "to": 1422975,
+        "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1515's landing",
+        "issue": "#1479"
       }
     ]
   }
