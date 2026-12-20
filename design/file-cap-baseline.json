@@ -1128,37 +1128,37 @@
   "bytes": 10270
  },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-  "bytes": 31132,
-  "raises": [
-   {
-    "from": 28449,
-    "to": 31132,
-    "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
-    "issue": "#1471"
-   }
-  ]
- },
+    "path": "packages/gameright-signal/src/gameright/signal/commands.py",
+    "bytes": 29236,
+    "raises": [
+      {
+        "from": 28449,
+        "to": 31132,
+        "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
+        "issue": "#1471"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/conventions.py",
   "bytes": 10455
  },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-  "bytes": 15826,
-  "raises": [
-   {
-    "from": 15116,
-    "to": 15826,
-    "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
-    "issue": "#1471"
-   }
-  ]
- },
+    "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
+    "bytes": 15359,
+    "raises": [
+      {
+        "from": 15116,
+        "to": 15826,
+        "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
+        "issue": "#1471"
+      }
+    ]
+  },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
-  "bytes": 20509
- },
+    "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
+    "bytes": 16869
+  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/github_live.py",
   "bytes": 11483
@@ -1287,28 +1287,20 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 58715,
+    "bytes": 57323,
     "raises": [
       {
         "from": 57162,
-        "to": 58715,
-        "reason": "GR #1455: docs/signal.md states the read-only worker path; the component guides carry the same growth",
-        "issue": "#1455"
+        "to": 57323,
+        "reason": "README.md",
+        "issue": "#1566"
       }
     ]
   },
  {
-    "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 91550,
-    "raises": [
-      {
-        "from": 89646,
-        "to": 91550,
-        "reason": "GR #1455: docs/signal.md states the read-only worker path; the component guides carry the same growth",
-        "issue": "#1455"
-      }
-    ]
-  },
+  "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
+  "bytes": 89646
+ },
  {
   "path": "packages/gameright-signal/src/gameright/signal/workerclose.py",
   "bytes": 10408
@@ -1423,28 +1415,20 @@
  },
  {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 34460,
+    "bytes": 31912,
     "raises": [
       {
         "from": 31596,
-        "to": 34460,
-        "reason": "GR #1455: docs/signal.md states the read-only worker path; the component guides carry the same growth",
-        "issue": "#1455"
+        "to": 31912,
+        "reason": "README.md",
+        "issue": "#1566"
       }
     ]
   },
  {
-    "path": "packages/gameright-signal/tests/test_stateview.py",
-    "bytes": 32010,
-    "raises": [
-      {
-        "from": 30147,
-        "to": 32010,
-        "reason": "GR #1455: docs/signal.md states the read-only worker path; the component guides carry the same growth",
-        "issue": "#1455"
-      }
-    ]
-  },
+  "path": "packages/gameright-signal/tests/test_stateview.py",
+  "bytes": 30147
+ },
  {
   "path": "packages/gameright-signal/tests/test_trigger_receipts.py",
   "bytes": 13800
@@ -1503,7 +1487,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1514810,
+    "bytes": 1492488,
     "raises": [
       {
         "from": 1430600,
@@ -1528,12 +1512,6 @@
         "to": 1506626,
         "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
         "issue": "#1471"
-      },
-      {
-        "from": 1506626,
-        "to": 1514810,
-        "reason": "GR #1455: docs/signal.md states the read-only worker path; the component guides carry the same growth",
-        "issue": "#1455"
       }
     ]
   }

@@ -91,7 +91,7 @@
  },
  {
     "path": "README.md",
-    "bytes": 16914,
+    "bytes": 16916,
     "raises": [
       {
         "from": 13434,
@@ -192,14 +192,14 @@
       {
         "from": 16914,
         "to": 16916,
-        "reason": "GR #1455: docs/signal.md states the read-only worker path; the component guides carry the same growth",
-        "issue": "#1455"
+        "reason": "README.md",
+        "issue": "#1566"
       }
     ]
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 45130,
+    "bytes": 44973,
     "raises": [
       {
         "from": null,
@@ -356,12 +356,6 @@
         "to": 45130,
         "reason": "ROADMAP.md",
         "issue": "#1577"
-      },
-      {
-        "from": 44973,
-        "to": 45130,
-        "reason": "GR #1455 merge-up: the roadmap re-render converges to main's standing counts (97 of 134); ROADMAP.md and the doors total carry the convergence",
-        "issue": "#1455"
       }
     ]
   },
@@ -1127,7 +1121,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 79774,
+    "bytes": 75222,
     "raises": [
       {
         "from": null,
@@ -1440,12 +1434,6 @@
         "to": 79092,
         "reason": "docs/signal.md gains the censorship passage (GR #1471)",
         "issue": "#1471"
-      },
-      {
-        "from": 79092,
-        "to": 79774,
-        "reason": "GR #1455: docs/signal.md states the read-only worker path; the component guides carry the same growth",
-        "issue": "#1455"
       }
     ]
   },
@@ -1979,7 +1967,7 @@
  },
  {
     "component": "doors",
-    "bytes": 73212,
+    "bytes": 73057,
     "raises": [
       {
         "from": null,
@@ -2052,18 +2040,12 @@
         "to": 73212,
         "reason": "ROADMAP.md",
         "issue": "#1577"
-      },
-      {
-        "from": 73057,
-        "to": 73212,
-        "reason": "GR #1455 merge-up: the roadmap re-render converges to main's standing counts (97 of 134); ROADMAP.md and the doors total carry the convergence",
-        "issue": "#1455"
       }
     ]
   },
  {
     "component": "guides",
-    "bytes": 822142,
+    "bytes": 817590,
     "raises": [
       {
         "from": null,
@@ -2808,12 +2790,6 @@
         "to": 821460,
         "reason": "docs/signal.md gains the censorship passage (GR #1471)",
         "issue": "#1471"
-      },
-      {
-        "from": 821460,
-        "to": 822142,
-        "reason": "GR #1455: docs/signal.md states the read-only worker path; the component guides carry the same growth",
-        "issue": "#1455"
       }
     ]
   },
