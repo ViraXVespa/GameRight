@@ -489,6 +489,7 @@ ACCESS: dict[str, object] = {
     # PNGs and the set's manifest).
     "signal capture-review": "write",
     "signal census": "read",
+    "signal figcheck": lambda a: _flag(a, "apply"),
     "signal gpu-account": "read",
     "signal handover": "read",
     "signal metrics": "read",

@@ -1127,7 +1127,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 77998,
+    "bytes": 82726,
     "raises": [
       {
         "from": null,
@@ -1445,6 +1445,18 @@
         "from": 75222,
         "to": 77998,
         "reason": "the growth this change carries, re-derived over current main: GR #1565's re-derived chain (the typed store, the boundary registry, the wake-script command) grows the signal package's commands, definitions and envelope and the core MCP table; GR #1471's and GR #1566's carried growth stands named in the same entries",
+        "issue": "#1565"
+      },
+      {
+        "from": 75222,
+        "to": 79950,
+        "reason": "Composed merge-up growth declared in the change: the story design pass (PR #1592, GR #1571) and the earlier landings compose with the reconciliation's docs growth on the merged tree; moves from current main's recorded sizes recorded under GR #1539",
+        "issue": "#1539"
+      },
+      {
+        "from": 79950,
+        "to": 82726,
+        "reason": "the merge-up landing derivation: GR #1539's signal reconcile and GR #1565's re-derived chain, their growth judged against the union of both landings' recorded claims",
         "issue": "#1565"
       }
     ]
@@ -2063,7 +2075,7 @@
   },
  {
     "component": "guides",
-    "bytes": 820366,
+    "bytes": 825094,
     "raises": [
       {
         "from": null,
@@ -2813,6 +2825,18 @@
         "from": 817590,
         "to": 820366,
         "reason": "the growth this change carries, re-derived over current main: GR #1565's re-derived chain (the typed store, the boundary registry, the wake-script command) grows the signal package's commands, definitions and envelope and the core MCP table; GR #1471's and GR #1566's carried growth stands named in the same entries",
+        "issue": "#1565"
+      },
+      {
+        "from": 817590,
+        "to": 822318,
+        "reason": "Composed merge-up growth declared in the change: the story design pass (PR #1592, GR #1571) and the earlier landings compose with the reconciliation's docs growth on the merged tree; moves from current main's recorded sizes recorded under GR #1539",
+        "issue": "#1539"
+      },
+      {
+        "from": 822318,
+        "to": 825094,
+        "reason": "the merge-up landing derivation: GR #1539's signal reconcile and GR #1565's re-derived chain, their growth judged against the union of both landings' recorded claims",
         "issue": "#1565"
       }
     ]

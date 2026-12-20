@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 206 commands · sha256: 716658540574a1f651404683603eaf18a594d75e9370f4b06d368ccedc2e6f76
+Producer: gameright 0.3.9 · registry: 207 commands · sha256: 0c920b3036e96217c8ddc3554d30a5ea2d547109c3154a8cb7e8f4d006456da3
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2295,6 +2295,21 @@ Arguments:
 - `--file` (option, str) — The emissions file to append to.
 - `--deployment` (option, str) — Deployment directory (the emissions file is its emissions.jsonl).
 - `--root` (option, str) — The tree whose carried map (design/routes.yaml) the stated door resolves against (default: the nearest tree carrying the map over the working directory).
+
+### `gameright signal figcheck`
+
+The standing figure reconciliation pass (issues #1539-#1542): one run comparing the served record's figures against their primaries — the runtime's live seats, the queue's own snapshot, the journal's own count — reported; under --apply, the cycle's emission lands in the journal (the queue figures' corrections, one reconcile.diverged per standing divergence, the queue read's standing, and the pass's health receipt).
+
+Arguments:
+
+- `--deployment` (option, str) — Deployment directory.
+- `--journal` (option, str) — Journal path (without --deployment).
+- `--runtime-root` (option, str) — The runtime's agents root (the live seat record's home); default: the deployment's agents_root, else ~/agents. An unreadable root leaves the workers figure uncompared, named in the report.
+- `--queue-state` (option, str) — Queue-state document (the live read's snapshot shape): the queue figures' primary, read from the document instead of the live queue.
+- `--queue-host` (option, str) — The queue host for the live queue read (default: the deployment's declared queue host).
+- `--queue-dir` (option, str) — The queue directory on its host (default: the deployment's declared queue directory).
+- `--queue-ssh-config` (option, str) — The ssh client config for the live queue read.
+- `--apply` (flag) — Append the cycle's emission to the journal. Without it the run only reports.
 
 ### `gameright signal gpu-account`
 

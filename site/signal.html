@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.9 · registry: 206 commands · sha256: 716658540574a1f651404683603eaf18a594d75e9370f4b06d368ccedc2e6f76 -->
+<!-- producer: gameright 0.3.9 · registry: 207 commands · sha256: 0c920b3036e96217c8ddc3554d30a5ea2d547109c3154a8cb7e8f4d006456da3 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -59,6 +59,16 @@
 <p>The dispatch/finish wrapper: append one worker emission record to a deployment&#x27;s emissions file, for the runtime adapter&#x27;s intake.</p>
 <p class="label">What it produces</p>
 <p>One worker emission, appended: the dispatch/finish wrapper&#x27;s started or finished record in the runtime adapter&#x27;s contract shape, written to the deployment&#x27;s emissions file for the adapter&#x27;s poll to carry into the journal — the worker&#x27;s own viewer line required on the act, refused without one and never trimmed.</p>
+<p class="label">Who it is for</p>
+<p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-signal</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md">the signal docs</a> · <a href="https://pypi.org/project/gameright-signal/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-signal-figcheck" data-command="signal figcheck">
+<h3><code>gameright signal figcheck</code></h3>
+<p>The standing figure reconciliation pass (issues #1539-#1542): one run comparing the served record&#x27;s figures against their primaries — the runtime&#x27;s live seats, the queue&#x27;s own snapshot, the journal&#x27;s own count — reported; under --apply, the cycle&#x27;s emission lands in the journal (the queue figures&#x27; corrections, one reconcile.diverged per standing divergence, the queue read&#x27;s standing, and the pass&#x27;s health receipt).</p>
+<p class="label">What it produces</p>
+<p>The standing figure reconciliation pass&#x27;s one run: each served figure of the signal record compared against its primary derivation — the worker set against the runtime&#x27;s live seat record, the job holders and the GPU tenant against the queue&#x27;s own snapshot, the journal figure against the journal&#x27;s own count — reported, and under --apply landed in the journal: the queue figures&#x27; corrections in the queue adapter&#x27;s own form, one reconcile.diverged per standing divergence naming the figure, the derived value, and the primary value, the queue read&#x27;s own standing, and the pass&#x27;s health receipt under the figure-reconciler trigger. A figure whose primary cannot be read stands named unreadable in the report, never improvised around.</p>
 <p class="label">Who it is for</p>
 <p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
 <p class="label">Try it</p>
