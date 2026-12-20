@@ -1103,7 +1103,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 76202,
+    "bytes": 72332,
     "raises": [
       {
         "from": null,
@@ -2003,7 +2003,7 @@
   },
   {
     "component": "guides",
-    "bytes": 815887,
+    "bytes": 812017,
     "raises": [
       {
         "from": null,

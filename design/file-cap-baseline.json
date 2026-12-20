@@ -1081,7 +1081,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 28449
+    "bytes": 26553
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/conventions.py",
@@ -1089,11 +1089,11 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 15116
+    "bytes": 14649
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
-    "bytes": 20509
+    "bytes": 16869
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/github_live.py",
@@ -1173,7 +1173,15 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 57162
+    "bytes": 57323,
+    "raises": [
+      {
+        "from": 57162,
+        "to": 57323,
+        "reason": "packages/gameright-signal/*",
+        "issue": "#1566"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
@@ -1257,7 +1265,15 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 31596
+    "bytes": 31912,
+    "raises": [
+      {
+        "from": 31596,
+        "to": 31912,
+        "reason": "packages/gameright-signal/*",
+        "issue": "#1566"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/tests/test_stateview.py",
@@ -1305,6 +1321,6 @@
   },
   {
     "component": "signal",
-    "bytes": 1430600
+    "bytes": 1416462
   }
 ]
