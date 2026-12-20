@@ -1399,7 +1399,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 43015,
+    "bytes": 43049,
     "raises": [
       {
         "from": 31698,
@@ -1796,6 +1796,12 @@
         "to": 43015,
         "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
         "issue": "#1334"
+      },
+      {
+        "from": 43015,
+        "to": 43049,
+        "reason": "the gpu-account command's MCP read classification in mcp.py (GR #1330)",
+        "issue": "#1330"
       }
     ]
   },
@@ -8357,7 +8363,7 @@
   },
   {
     "component": "core",
-    "bytes": 5095712,
+    "bytes": 5095746,
     "raises": [
       {
         "from": null,
@@ -8790,6 +8796,12 @@
         "to": 5095712,
         "reason": "issue #1405: test_skillpacks.py grows by the comment recording why the #663-fixed prove-pack membership changed at this landing (run-a-size-sweep joins the pack) and the member line itself",
         "issue": "#1405"
+      },
+      {
+        "from": 5095712,
+        "to": 5095746,
+        "reason": "the gpu-account command's MCP read classification in mcp.py (GR #1330)",
+        "issue": "#1330"
       }
     ]
   },
