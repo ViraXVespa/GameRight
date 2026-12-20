@@ -114,6 +114,16 @@ def register(registry: Registry) -> None:
         args=(Arg("repos", help="Comma-separated repos, e.g. owner/repo,owner/repo."),),
     ))
     registry.register(_cmd(
+        "privacy",
+        "Derive the per-repo privacy marks from GitHub (issue #1471): read each repo's own visibility and write the marks file the serve layer censors private repos by — the census rhythm's refresh act, never a hand-kept list.",
+        "privacy_cmd",
+        args=(
+            Arg("repos", help="Comma-separated repos, e.g. owner/repo,owner/repo (without --deployment)."),
+            Arg("deployment", help="Deployment directory: the repos are its config's own, and the marks file lands beside it under its standing name."),
+            Arg("out", help="The marks file to write (default with --deployment: privacy-marks.json beside it)."),
+        ),
+    ))
+    registry.register(_cmd(
         "board-reconcile",
         "The board-state reconciler (issue #1140): one run over the named repos' boards — the reconcile set (blocked labels whose bars have discharged) and the flag set (judgment cases), reported; under --apply, acted and posted. Under --apply with a journal named, the flags are also emitted into the journal as events and routed (issue #1183), and the grouping axis's flags are journal-carried, not posted (issue #1368).",
         "board_reconcile_cmd",
