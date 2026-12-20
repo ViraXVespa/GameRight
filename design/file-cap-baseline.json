@@ -2185,7 +2185,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/skillpackload.py",
-    "bytes": 15864,
+    "bytes": 17836,
     "raises": [
       {
         "from": null,
@@ -2203,6 +2203,12 @@
         "from": 15841,
         "to": 15864,
         "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws, the group discipline, and the render-budget judgment; skills' struck-form parse judgment; the widened serve plumbing; docs/skills.md's valued-form account; and the mode specimens in the two skills test modules",
+        "issue": "#1441"
+      },
+      {
+        "from": 15864,
+        "to": 17836,
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 the assembly's valued-configuration refusal and setting-passage pairing guard in skillpackload, docs/skills.md's statement of the form, and the governed-assembly specimens in test_skillpacks",
         "issue": "#1441"
       }
     ]
@@ -4667,7 +4673,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_skillpacks.py",
-    "bytes": 15319,
+    "bytes": 18856,
     "raises": [
       {
         "from": null,
@@ -4692,6 +4698,12 @@
         "to": 15319,
         "reason": "issue #1405: test_skillpacks.py grows by the comment recording why the #663-fixed prove-pack membership changed at this landing (run-a-size-sweep joins the pack) and the member line itself",
         "issue": "#1405"
+      },
+      {
+        "from": 15319,
+        "to": 18856,
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 the assembly's valued-configuration refusal and setting-passage pairing guard in skillpackload, docs/skills.md's statement of the form, and the governed-assembly specimens in test_skillpacks",
+        "issue": "#1441"
       }
     ]
   },
@@ -8699,7 +8711,7 @@
   },
   {
     "component": "core",
-    "bytes": 5257890,
+    "bytes": 5263399,
     "raises": [
       {
         "from": null,
@@ -9209,6 +9221,12 @@
         "from": 5229006,
         "to": 5257890,
         "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws, the group discipline, and the render-budget judgment; skills' struck-form parse judgment; the widened serve plumbing; docs/skills.md's valued-form account; and the mode specimens in the two skills test modules",
+        "issue": "#1441"
+      },
+      {
+        "from": 5257890,
+        "to": 5263399,
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 the assembly's valued-configuration refusal and setting-passage pairing guard in skillpackload, docs/skills.md's statement of the form, and the governed-assembly specimens in test_skillpacks",
         "issue": "#1441"
       }
     ]

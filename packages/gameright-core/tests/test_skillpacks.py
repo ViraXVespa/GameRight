@@ -72,6 +72,41 @@ Summary: Demonstrate the configuration forms.
 Members: demo, plain
 """
 
+_MODE_FILLER = (
+    "the entry stands in the unreleased pool beside the change "
+    "it belongs to, named for the release it will join "
+)
+
+
+def _governed(pooled_size: int) -> str:
+    pooled = "2. Name the entry. " + _MODE_FILLER * (pooled_size // len(_MODE_FILLER) + 1)
+    pooled = pooled[:pooled_size]
+    passage = (
+        "<!-- gameright-setting:changelog_mode:{mode}:start -->\n"
+        "{line}\n"
+        "<!-- gameright-setting:changelog_mode:{mode}:end -->\n"
+    )
+    return (
+        "# Doing the demo, governed\n"
+        "Skill: demo\n"
+        "Version: 2\n"
+        "Applies when: a demo is needed\n"
+        "Summary: Demonstrate the governed shape.\n"
+        "\n"
+        "1. The spine step every render shares.\n"
+        + passage.format(mode="pooled", line=pooled)
+        + passage.format(mode="sequential", line="2. Name the entry. " + _MODE_FILLER * 20)
+        + passage.format(mode="labelled", line="2. Name the entry. " + _MODE_FILLER * 20)
+        + "3. The closing step every render shares.\n"
+    )
+
+
+# Stored whole, the three passages together stand over the
+# byte budget; every render stands inside it.
+GOVERNED = _governed(1400)
+# The pooled render alone stands over the byte budget.
+GOVERNED_OVER = _governed(4500)
+
 
 def _store():
     skills = [parse_skill(BASE, "demo"), parse_skill(PLAIN, "plain")]
@@ -249,6 +284,53 @@ class AssemblyTests(unittest.TestCase):
         skills, variants = _store()
         with self.assertRaises(SkillError) as caught:
             assemble(pack, "demo", skills, variants)
+        self.assertIn("over the skill budgets", str(caught.exception))
+
+    def test_a_valued_governed_member_configured_without_values_is_refused(self):
+        # A valued setting's passages are whole steps: the
+        # configuration's step numbers address the rendered
+        # text, so configuring the member without the values
+        # to render by refuses in plain words.
+        pack = parse_pack(
+            PACK_HEAD + "\nMember: demo\nReplace: 1\nThe spine step, configured.\n",
+            "demo-pack",
+        )
+        skills = [parse_skill(GOVERNED, "demo"), parse_skill(PLAIN, "plain")]
+        with self.assertRaises(SkillError) as caught:
+            assemble(pack, "demo", skills, {})
+        self.assertIn("no settings values were given", str(caught.exception))
+
+    def test_a_valued_governed_member_configures_on_its_render_under_values(self):
+        pack = parse_pack(
+            PACK_HEAD + "\nMember: demo\nReplace: 1\nThe spine step, configured.\n",
+            "demo-pack",
+        )
+        skills = [parse_skill(GOVERNED, "demo"), parse_skill(PLAIN, "plain")]
+        assembled = assemble(
+            pack, "demo", skills, {}, {"changelog_mode": "pooled"}
+        )
+        self.assertTrue(assembled.configured)
+        self.assertNotIn("gameright-setting", assembled.text)
+        self.assertIn("The spine step, configured.", assembled.text)
+        self.assertIn("Name the entry.", assembled.text)
+
+    def test_a_valued_governed_member_unmodified_without_values_is_byte_identical(self):
+        pack = parse_pack(PACK_HEAD, "demo-pack")
+        skills = [parse_skill(GOVERNED, "demo"), parse_skill(PLAIN, "plain")]
+        assembled = assemble(pack, "demo", skills, {})
+        self.assertEqual(assembled.text, GOVERNED)
+        self.assertFalse(assembled.configured)
+
+    def test_a_governed_member_with_an_over_budget_render_is_refused_under_values(self):
+        pack = parse_pack(
+            PACK_HEAD + "\nMember: demo\nReplace: 1\nThe spine step, configured.\n",
+            "demo-pack",
+        )
+        skills = [
+            parse_skill(GOVERNED_OVER, "demo"), parse_skill(PLAIN, "plain")
+        ]
+        with self.assertRaises(SkillError) as caught:
+            assemble(pack, "demo", skills, {}, {"changelog_mode": "pooled"})
         self.assertIn("over the skill budgets", str(caught.exception))
 
     def test_a_replacement_naming_the_refused_route_as_a_read_is_refused(self):

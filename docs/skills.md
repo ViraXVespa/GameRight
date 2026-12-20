@@ -147,7 +147,14 @@ replacement, a member that is not bundled, a second route
 line — each refuses. The assembled text must still fit the
 skill budgets (4,000 bytes, 30 lines) or the load refuses:
 the load-whole contract is not the configuration's to
-break. And an assembled text passes the store's
+break. A member governed by a valued setting (above)
+configures only under the tree's recorded values — its
+passages are whole steps, so the configuration's step
+numbers address the rendered text, and an assembly asked
+to configure it without values refuses, naming the form
+that serves — and an assembly whose step edits leave a
+governed member's setting passages unpaired refuses
+rather than serve a corrupted text. And an assembled text passes the store's
 refused-route guard before it is served, so a replacement
 text may name `get_status` only on a line that refuses it,
 exactly as a bundled skill may. `--pack` and `--route` do
