@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 206 commands · sha256: b14852737235031f3f34d66c2a4acc2ba9a1c88516e733163a26b13fd978c664
+Producer: gameright 0.3.9 · registry: 207 commands · sha256: 0c920b3036e96217c8ddc3554d30a5ea2d547109c3154a8cb7e8f4d006456da3
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1533,7 +1533,7 @@ Arguments:
 
 ### `gameright status claims-check`
 
-Read the claims ledger across the watched repos: every §3 claim parsed in the §3 grammar, its liveness computed over 2 hours. A lapsed claim is flagged, never a failure; a malformed claim is named with its defect. Reads only.
+Read the claims ledger across the watched repos: every §3 claim parsed in the §3 grammar, its liveness computed over 48 hours. A lapsed claim is flagged, never a failure; a malformed claim is named with its defect. Reads only.
 
 Arguments:
 
@@ -2419,6 +2419,7 @@ Arguments:
 - `--pools` (option, str) — Pools record file (JSON); default: the deployment's staffing_pools.
 - `--state` (option, str) — Episode state file (default: staffing-state.json beside the deployment or journal).
 - `--inbox` (option, str) — Signal inbox JSONL (default: the deployment's).
+- `--board` (option, str) — Board source: journal (the typed store — the evaluation derives from the chain's own record at zero GitHub calls; the default, or the deployment's staffing_board) or live (the boards read fresh through the CLI source).
 
 ### `gameright signal tail`
 
@@ -2441,6 +2442,18 @@ Arguments:
 - `--agent` (option, str) — Agent name (for issue/revoke).
 - `--tokens` (option, str) — Token file path.
 - `--deployment` (option, str) — Deployment directory (reads its token file).
+
+### `gameright signal wake-script`
+
+Print the generic event-to-chat wake hook for one desk (issue #1565): the platform hook's script and worker instruction, generated from the desk's registry entry — the script asks the serve for the desk's undelivered delivery rows and wakes with them; delivery state stands in the store, never in a cursor file.
+
+Arguments:
+
+- `--deployment` (option, str) — Deployment directory (reads its journal for the desk registry, and its endpoint).
+- `--journal` (option, str) — Journal path (without --deployment).
+- `--desk` (option, str) — The desk to generate the wake hook for.
+- `--endpoint` (option, str) — The serve's base URL (default: the deployment's, else http://127.0.0.1:18790).
+- `--token-file` (option, str) — The token file the script reads its publish token from (default: the deployment's orchestrator token).
 
 ## slice — The worker protocol: a slice's session-plan card seeded from the carried map, its tool-maintained context index, and the packet built from the index.
 

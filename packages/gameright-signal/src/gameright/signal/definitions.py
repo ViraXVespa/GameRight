@@ -187,6 +187,19 @@ def register(registry: Registry) -> None:
             Arg("pools", help="Pools record file (JSON); default: the deployment's staffing_pools."),
             Arg("state", help="Episode state file (default: staffing-state.json beside the deployment or journal)."),
             Arg("inbox", help="Signal inbox JSONL (default: the deployment's)."),
+            Arg("board", help="Board source: journal (the typed store — the evaluation derives from the chain's own record at zero GitHub calls; the default, or the deployment's staffing_board) or live (the boards read fresh through the CLI source)."),
+        ),
+    ))
+    registry.register(_cmd(
+        "wake-script",
+        "Print the generic event-to-chat wake hook for one desk (issue #1565): the platform hook's script and worker instruction, generated from the desk's registry entry — the script asks the serve for the desk's undelivered delivery rows and wakes with them; delivery state stands in the store, never in a cursor file.",
+        "wake_script_cmd",
+        args=(
+            Arg("deployment", help="Deployment directory (reads its journal for the desk registry, and its endpoint)."),
+            Arg("journal", help="Journal path (without --deployment)."),
+            Arg("desk", help="The desk to generate the wake hook for."),
+            Arg("endpoint", help="The serve's base URL (default: the deployment's, else http://127.0.0.1:18790)."),
+            Arg("token-file", help="The token file the script reads its publish token from (default: the deployment's orchestrator token)."),
         ),
     ))
     registry.register(_cmd(

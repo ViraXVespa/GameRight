@@ -668,13 +668,47 @@ def staffing_cmd(ctx) -> tuple[str, dict]:
         journal.close()
         return _emit(ctx, Found(lines=[f"the pools record does not parse: {exc}"],
                                 status="FAIL", fields={"ok": False}))
+    # The board the evaluation reads (GR #1565): the typed
+    # store is the re-derived form — the boards' facts stand
+    # tabled at the boundary from the movements the chain
+    # already carried, and the evaluation derives from them
+    # at exactly zero GitHub calls. The live form stands as
+    # the named alternative: the boards read fresh, at the
+    # census's measured price. The deployment declares its
+    # form (staffing_board); the flag overrides it.
+    from .typedstore import StoreBoard, open_typed_store
+
+    journal_ref = config.get("journal") or getattr(ctx.args, "journal", None)
+    board = getattr(ctx.args, "board", None) or config.get("staffing_board") or "journal"
+    store = None
+    if journal_ref:
+        try:
+            store = open_typed_store(journal_ref)
+        except Exception as exc:
+            if board == "journal":
+                journal.close()
+                return _emit(ctx, Found(
+                    lines=[f"the typed store cannot be opened: {exc}"],
+                    status="FAIL", fields={"ok": False, "board": board}))
     read = journal.read()
     if read.dead_letters:
+        if store is not None:
+            # The refusal itself is a named, counted state in
+            # the store (GR #1562's carried need): an
+            # evaluation that cannot read its journal is a
+            # signal, not a silence.
+            store.record_evaluation(
+                "staffing", at=time.time(), outcome="refused",
+                detail=(f"the journal read carries {len(read.dead_letters)} "
+                        "dead letter(s); the evaluation refused"),
+                dead_letters=len(read.dead_letters))
+            store.close()
         journal.close()
         return _emit(ctx, Found(
             lines=[f"the journal read carries {len(read.dead_letters)} dead letter(s) — "
                    "a torn lifecycle read refuses the evaluation rather than manufacturing a gap"],
-            status="FAIL", fields={"ok": False, "dead_letters": len(read.dead_letters)}))
+            status="FAIL", fields={"ok": False, "dead_letters": len(read.dead_letters),
+                                    "board": board}))
     events = [event for _seq, event in read.events]
     deployment = getattr(ctx.args, "deployment", None)
     state_path = getattr(ctx.args, "state", None)
@@ -689,15 +723,48 @@ def staffing_cmd(ctx) -> tuple[str, dict]:
         except (OSError, json.JSONDecodeError):
             state = {}  # a lost latch record re-opens episodes (staffing.py's stated term)
     repos = sorted({repo for pool in pools for repo in pool.repos})
+    now = time.time()
+    if board == "journal":
+        if store is None:
+            journal.close()
+            return _emit(ctx, Found(
+                lines=["the journal board form names no typed store — "
+                       "the journal reference is unknown to this command"],
+                status="FAIL", fields={"ok": False, "board": board}))
+        unseeded = [repo for repo in repos if store.issues_table_empty(repo)]
+        if len(unseeded) == len(repos):
+            store.record_evaluation(
+                "staffing", at=now, outcome="failed",
+                detail=("the store's board stands unseeded for every pool board — "
+                        "the boundary's poll baseline seeds it"))
+            store.close()
+            journal.close()
+            return _emit(ctx, Found(
+                lines=["the store's board stands unseeded — no issue rows tabled for "
+                       + ", ".join(repos)
+                       + "; the boundary's poll baseline seeds the store, and an "
+                         "evaluation over an unseeded board would read an empty "
+                         "board as no buildable work, the silence this form refuses"],
+                status="FAIL", fields={"ok": False, "board": board,
+                                        "unseeded": unseeded}))
+        source = StoreBoard(store)
+    else:
+        source = GhGitHubSource(repos)
+        unseeded = []
     try:
         report, next_state = evaluate(
-            pools, events, GhGitHubSource(repos), state, time.time(),
+            pools, events, source, state, now,
             claim_boards=dict(config.get("claim_boards", {})),
         )
     except Exception as exc:  # a board that cannot be read is a named unknown, never a zero
+        if store is not None:
+            store.record_evaluation(
+                "staffing", at=now, outcome="failed",
+                detail=f"a board read failed: {exc}")
+            store.close()
         journal.close()
         return _emit(ctx, Found(lines=[f"a board read failed: {exc}"],
-                                status="FAIL", fields={"ok": False}))
+                                status="FAIL", fields={"ok": False, "board": board}))
     for event in report.events:
         journal.append(event)
     inbox = getattr(ctx.args, "inbox", None) or config.get("inbox")
@@ -706,10 +773,36 @@ def staffing_cmd(ctx) -> tuple[str, dict]:
         sink = ListSink(inbox)
         for signal in report.signals:
             sink.emit(signal)
+    # Delivery as rows (GR #1565): a firing's signals also
+    # stand as delivery rows — the wake's carrier in the
+    # re-derived form. The row is the delivery fact; the
+    # chat the platform addresses stands on it where the
+    # desk registry names one, and the inbox file stands
+    # beside the rows as the carrier for any receiver the
+    # registry has not yet addressed.
+    deliveries = 0
+    if store is not None:
+        for signal in report.signals:
+            store.add_delivery(
+                desk=signal.receiver, kind=signal.kind,
+                summary=signal.summary, refs=dict(signal.refs), at=now)
+            deliveries += 1
     Path(state_path).parent.mkdir(parents=True, exist_ok=True)
     Path(state_path).write_text(json.dumps(next_state, indent=1, sort_keys=True), encoding="utf-8")
+    fired = sum(1 for r in report.readings if r.action == "fired")
+    if store is not None:
+        store.record_evaluation(
+            "staffing", at=now, outcome="ok",
+            detail=(f"{len(report.readings)} pool(s), {fired} fired, "
+                    f"board read from {board}"))
+        store.close()
     journal.close()
     lines = []
+    if board == "journal":
+        lines.append("board: the typed store — zero GitHub calls this evaluation")
+        for repo in unseeded:
+            lines.append(f"the store's board stands unseeded for {repo} — "
+                         "its heads read as the store carries them, stated, not assumed")
     for reading in report.readings:
         pool = reading.pool
         base = (f"{pool.name}: {reading.open_count} of {pool.order} standing, "
@@ -723,10 +816,69 @@ def staffing_cmd(ctx) -> tuple[str, dict]:
             lines.append(f"{base} — latched (fired this episode, silent until the condition clears)")
         else:
             lines.append(f"{base} — silent")
-    fired = sum(1 for r in report.readings if r.action == "fired")
+    fields = {"pools": len(report.readings), "fired": fired,
+              "signals": len(report.signals), "state": state_path,
+              "board": board, "deliveries": deliveries}
+    if board == "journal":
+        fields["github_calls"] = 0
+    return _emit(ctx, Found(lines=lines, status="PASS", fields=fields))
+
+
+def wake_script_cmd(ctx) -> tuple[str, dict]:
+    """Generate one desk's wake hook (GR #1565): the generic
+    script and the worker instruction, from the desk's
+    registry entry in the typed store. The desk must stand
+    registered with its chat — the hook's delivery field
+    addresses that chat, and a hook for an unregistered desk
+    would wake nobody, so the command refuses rather than
+    generating a silent one."""
+    from .deliveries import wake_prompt, wake_script
+    from .typedstore import open_typed_store
+
+    desk = str(getattr(ctx.args, "desk", "") or "").strip()
+    if not desk:
+        return _emit(ctx, Found(lines=["name the desk (--desk)"],
+                                status="FAIL", fields={"ok": False}))
+    deployment = getattr(ctx.args, "deployment", None)
+    config: dict = {}
+    journal_ref = getattr(ctx.args, "journal", None)
+    if deployment:
+        config = load_deployment(deployment)
+        journal_ref = config.get("journal")
+    if not journal_ref:
+        return _emit(ctx, Found(
+            lines=["name a deployment (--deployment DIR) or a journal (--journal PATH)"],
+            status="FAIL", fields={"ok": False}))
+    store = open_typed_store(journal_ref)
+    chat_id = store.desk_chat(desk)
+    store.close()
+    if not chat_id:
+        return _emit(ctx, Found(
+            lines=[f"the desk registry names no chat for {desk} — register the desk "
+                   "in the typed store (typed_desks) before generating its wake hook"],
+            status="FAIL", fields={"ok": False, "desk": desk}))
+    endpoint = (getattr(ctx.args, "endpoint", None)
+                or config.get("wake_endpoint")
+                or "http://127.0.0.1:18790")
+    token_file = getattr(ctx.args, "token_file", None)
+    if not token_file and deployment:
+        token_file = str(Path(deployment) / "orchestrator.token")
+    if not token_file:
+        return _emit(ctx, Found(
+            lines=["name the token file the script reads (--token-file)"],
+            status="FAIL", fields={"ok": False, "desk": desk}))
+    script = wake_script(desk, endpoint, token_file)
+    prompt = wake_prompt(desk)
+    lines = [
+        f"wake hook for {desk}: delivery addressed to chat {chat_id}",
+        "--- hook script (the hook's script field) ---",
+        *script.splitlines(),
+        "--- worker instruction (the hook's prompt field) ---",
+        prompt,
+    ]
     return _emit(ctx, Found(lines=lines, status="PASS",
-                            fields={"pools": len(report.readings), "fired": fired,
-                                    "signals": len(report.signals), "state": state_path}))
+                            fields={"desk": desk, "chat_id": chat_id,
+                                    "endpoint": endpoint}))
 
 
 def token_cmd(ctx) -> tuple[str, dict]:
