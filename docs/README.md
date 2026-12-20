@@ -13,6 +13,8 @@ why, and worked examples.
 
 - [install.md](install.md) — take the metapackage, or only the
   toolsets you need.
+- [mcp-checkout.md](mcp-checkout.md) — the MCP server from
+  this checkout, for people changing GameRight itself.
 - [setup.md](setup.md) — the external deps the tools require,
   and the `gameright prove deps` gate that proves a machine is
   set up.
