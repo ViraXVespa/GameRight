@@ -1495,6 +1495,11 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": live_shaped_feed()}
         page = self._open(holder)
         try:
+            # The full-set scene is the specimen: the fit
+            # carries the whole graph at phone size (the
+            # fresh view's default set is the layer test's
+            # specimen, GR #1464).
+            self._stand_full_set(page)
             facts = self._fit_facts(page)
             self.assertGreaterEqual(facts["nodes"], 25)
             self.assertLessEqual(facts["scrollW"], facts["clientW"])
@@ -1509,9 +1514,19 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": live_shaped_feed(tall=14)}
         page = self._open(holder)
         try:
+            # The full-set scene is the specimen, on both
+            # sides of the change (GR #1464: the fresh
+            # view's defaults stand the layers down, and
+            # the reload resets them, so the set is stood
+            # again after it).
+            self._stand_full_set(page)
             first = self._fit_facts(page)
             holder["feed"] = live_shaped_feed(tall=24)
             page.set_content(self._html)
+            page.wait_for_selector("#tree [data-node]",
+                                   timeout=15000)
+            page.wait_for_timeout(700)
+            self._stand_full_set(page)
             page.wait_for_function(
                 "document.querySelectorAll('#tree [data-node]')"
                 ".length >= 38", timeout=15000)
@@ -1676,6 +1691,7 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": numberless_job_feed()}
         page = self._open(holder)
         try:
+            self._stand_full_set(page)
             facts = page.evaluate("""() => {
               const refs = [...document.querySelectorAll(
                 '.tile .tref')].map(s => s.textContent);
@@ -1700,6 +1716,7 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": feeder_pair_feed()}
         page = self._open(holder)
         try:
+            self._stand_full_set(page)
             facts = page.evaluate("""() => {
               const title = "DD #2340 corpus v2 re-standing";
               const titled = [...document.querySelectorAll(
@@ -1737,6 +1754,7 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": live_shaped_feed()}
         page = self._open(holder)
         try:
+            self._stand_full_set(page)
             facts = page.evaluate("""() => {
               const tag = sel => {
                 const g = document.querySelector(sel);
@@ -1765,6 +1783,7 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": lane_gap_feed()}
         page = self._open(holder)
         try:
+            self._stand_full_set(page)
             facts = page.evaluate("""() => {
               const tag = sel => {
                 const g = document.querySelector(sel);
@@ -1799,6 +1818,7 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": live_shaped_feed()}
         page = self._open(holder)
         try:
+            self._stand_full_set(page)
             facts = page.evaluate("""() => {
               const panel = document.getElementById('nodepanel');
               const read = sel => {
@@ -1960,6 +1980,7 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": door_two_desk_feed()}
         page = self._open(holder)
         try:
+            self._stand_full_set(page)
             facts = page.evaluate("""() => {
               const facts = { workers: {} };
               for (const id of ["GameRight|w-chain-b",
@@ -2111,6 +2132,7 @@ class SignalingFitTests(unittest.TestCase):
             holder = {"feed": stack_shaped_feed(count)}
             page = self._open(holder)
             try:
+                self._stand_full_set(page)
                 facts = self._stack_rows(page)
                 self.assertEqual(
                     [r["size"] for r in facts["rows"]], want,
@@ -2145,6 +2167,7 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": phase_shaped_feed()}
         page = self._open(holder)
         try:
+            self._stand_full_set(page)
             facts = page.evaluate("""() => {
               const nodes = [...nodeById.values()];
               const desk = nodes.find(n => n.kind === 'desk');
@@ -2193,6 +2216,7 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": wide_shaped_feed()}
         page = self._open(holder)
         try:
+            self._stand_full_set(page)
             places = self._desk_places(page)
             self.assertEqual(len(places), 7)
             ys = [p["y"] for p in places.values()]
@@ -2221,6 +2245,7 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": convening_feed(convened=True)}
         page = self._open(holder)
         try:
+            self._stand_full_set(page)
             facts = page.evaluate("""() => {
               const nodes = [...nodeById.values()];
               const f = nodes.find(n => n.kind === 'formation');
@@ -2792,6 +2817,7 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": directed_feed()}
         page = self._open(holder, url="http://signaling.test/")
         try:
+            self._stand_full_set(page)
             # No control on the page sets the mode (#1449),
             # so the specimen sets the page's mode state
             # directly: the act judges the traveller layer's
@@ -3386,6 +3412,7 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": feed}
         page = self._open(holder, dsf=2)
         try:
+            self._stand_full_set(page)
             points = page.evaluate("""() => {
               const out = {};
               for (const g of document.querySelectorAll(
@@ -3694,6 +3721,7 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": feed}
         page = self._open(holder, dsf=2)
         try:
+            self._stand_full_set(page)
             arias = page.evaluate("""() => {
               const out = {};
               for (const g of document.querySelectorAll(
@@ -3866,6 +3894,27 @@ class SignalingFitTests(unittest.TestCase):
             self.assertEqual(view(), settled)
         finally:
             page.close()
+
+    def _stand_full_set(self, page):
+        """Stand the whole layer set on an opened page.
+
+        The Author's defaults (GR #1464) stand a fresh
+        view down to the Orchestrator and the workers;
+        a test whose subject is the full-set scene — a
+        placement, a banding, a form — stands the layers
+        up first, in the switches' own terms. The
+        switches' wiring and the defaults are the layer
+        test's own subject; this helper only deals the
+        set those tests read.
+        """
+        page.evaluate("""() => {
+          layerOn.triggers = true;
+          layerOn.boards = true;
+          layerOn.gpu = true;
+          layerOn.holders = true;
+          if (lastFeed) render(lastFeed);
+        }""")
+        page.wait_for_timeout(500)
 
     def _open_staged(self, holder):
         """Open the page against a feed endpoint that serves
@@ -4263,6 +4312,11 @@ class SignalingFitTests(unittest.TestCase):
             page.close()
 
     def _assert_the_live_desk_open_set(self, page):
+        # The holder stands in the graph aged out of the
+        # count: its layer stands up first (GR #1464 —
+        # holders are off by default, and this read is of
+        # the standing graph, not of the defaults).
+        self._stand_full_set(page)
         facts = page.evaluate("""() => {
           const node = id => document.querySelector(
             '[data-node="' + id + '"]');
@@ -4525,15 +4579,21 @@ class SignalingFitTests(unittest.TestCase):
             page.close()
 
     def test_the_layer_switches_redeal_the_scene(self):
-        # The layer switches (GR #1344): the triggers
-        # switch takes every trigger point out of the
-        # scene as a class — desk-homed, lane-homed, and
-        # the root's chains alike — while the desks, the
-        # workers, and the lane stand; the lanes switch
-        # takes the GPU block out whole, poller point
-        # with it; and each switch's return restores its
-        # class. The header's counts never move: a hidden
-        # class is hidden, not finished.
+        # The layer switches and their defaults (GR
+        # #1344, the defaults re-ruled by GR #1464): a
+        # fresh view stands the Orchestrator and the
+        # workers alone — triggers, boards, the GPU chain
+        # and job holders all off by default, the lanes
+        # alone standing on. Each switch stands its class
+        # and takes it away whole: the boards switch the
+        # desk nodes (their workers re-dealing to the
+        # root while boards stand down, their homed
+        # points standing down with their home), the
+        # triggers switch every point in every home, the
+        # GPU chain's own switch the GPU block in series
+        # with the lanes switch, and each return restores
+        # the set it left. The header's counts never move:
+        # a hidden class is hidden, not finished.
         now = int(time.time())
         feed = live_shaped_feed()
         feed["events"].extend([
@@ -4564,55 +4624,142 @@ class SignalingFitTests(unittest.TestCase):
                     mon[s.querySelector('.mname').textContent] =
                       s.querySelector('.mcount').textContent;
                   }
-                  return { ids, mon };
+                  const sw = {};
+                  for (const id of ['trigswitch', 'laneswitch',
+                      'boardswitch', 'gpuswitch',
+                      'holderswitch']) {
+                    sw[id] = document.getElementById(id)
+                      .checked;
+                  }
+                  return { ids, mon, sw };
                 }""")
 
             def fits():
                 return self._fit_facts(page)
 
+            def steady(s):
+                self.assertEqual(s["mon"], base["mon"],
+                                 "the counts never moved")
+                self.assertEqual(fits()["outside"], 0,
+                                 "the re-dealt scene still fits")
+
             base = scene()
+            self.assertEqual(base["sw"], {
+                "trigswitch": False, "laneswitch": True,
+                "boardswitch": False, "gpuswitch": False,
+                "holderswitch": False},
+                "the defaults: every layer off but the lanes")
             self.assertTrue(any(
+                i.startswith("worker:") for i in base["ids"]),
+                "the workers stand in the fresh view")
+            self.assertFalse(any(
+                i.startswith("desk:") for i in base["ids"]),
+                "no board stands in the fresh view")
+            self.assertFalse(any(
                 i.startswith("trigger:") for i in base["ids"]),
-                "trigger points stand in the scene")
-            self.assertIn("gpu", base["ids"])
-            self.assertTrue(any(
-                i.startswith("gpu:") for i in base["ids"]),
-                "the lane's work stands under its head")
+                "no trigger point stands in the fresh view")
+            self.assertNotIn("gpu", base["ids"],
+                             "the GPU chain stands down in "
+                             "the fresh view")
+            self.assertEqual(fits()["outside"], 0)
             page.click("#settingsbtn")
             page.wait_for_selector("#trigswitch", state="visible")
+            page.check("#boardswitch")
+            page.wait_for_timeout(500)
+            s = scene()
+            self.assertTrue(any(
+                i.startswith("desk:") for i in s["ids"]),
+                "boards on: the desk nodes stand")
+            self.assertTrue(any(
+                i.startswith("worker:") for i in s["ids"]),
+                "the workers stand under their boards")
+            steady(s)
+            page.check("#trigswitch")
+            page.wait_for_timeout(500)
+            s = scene()
+            self.assertTrue(any(
+                i.startswith("trigger:webhook")
+                for i in s["ids"]),
+                "triggers on: the desk-homed points stand")
+            self.assertTrue(any(
+                i.startswith("trigger:router-")
+                for i in s["ids"]),
+                "triggers on: the root's chains stand")
+            self.assertNotIn("trigger:queue-poller", s["ids"],
+                             "the lane's point waits on its "
+                             "home: the chain stands down")
+            steady(s)
+            page.check("#gpuswitch")
+            page.wait_for_timeout(500)
+            s = scene()
+            self.assertIn("gpu", s["ids"],
+                          "the GPU chain stands under both "
+                          "its switches")
+            self.assertTrue(any(
+                i.startswith("gpu:") for i in s["ids"]),
+                "the lane's work stands under its head")
+            self.assertIn("trigger:queue-poller", s["ids"],
+                          "the lane's point stands with "
+                          "its home")
+            steady(s)
+            full = s
+            page.uncheck("#boardswitch")
+            page.wait_for_timeout(500)
+            s = scene()
+            self.assertFalse(any(
+                i.startswith("desk:") for i in s["ids"]),
+                "boards off: no desk node stands")
+            self.assertFalse(any(
+                i.startswith("trigger:webhook")
+                for i in s["ids"]),
+                "the desk-homed points stand down with "
+                "their home")
+            self.assertTrue(any(
+                i.startswith("trigger:router-")
+                for i in s["ids"]),
+                "the root's chains stand on")
+            self.assertIn("gpu", s["ids"],
+                          "the GPU chain stands on")
+            self.assertTrue(any(
+                i.startswith("worker:") for i in s["ids"]),
+                "the workers stand at the root")
+            steady(s)
             page.uncheck("#trigswitch")
             page.wait_for_timeout(500)
-            off = scene()
+            s = scene()
             self.assertFalse(any(
-                i.startswith("trigger:") for i in off["ids"]),
+                i.startswith("trigger:") for i in s["ids"]),
                 "triggers off: no point stands in any home")
-            self.assertIn("gpu", off["ids"],
+            self.assertIn("gpu", s["ids"],
                           "the lane stands without its point")
-            self.assertTrue(any(
-                i.startswith("worker:") for i in off["ids"]),
-                "the workers stand")
-            self.assertEqual(off["mon"], base["mon"],
-                             "the counts never moved")
-            self.assertEqual(fits()["outside"], 0,
-                             "the re-dealt scene still fits")
+            steady(s)
             page.uncheck("#laneswitch")
             page.wait_for_timeout(500)
-            nolane = scene()
-            self.assertNotIn("gpu", nolane["ids"],
-                             "lanes off: the block does not "
-                             "stand")
+            s = scene()
+            self.assertNotIn("gpu", s["ids"],
+                             "lanes off takes the chain with "
+                             "it, its own switch standing on")
             self.assertFalse(any(
-                i.startswith("gpu") for i in nolane["ids"]))
-            self.assertEqual(nolane["mon"], base["mon"])
-            self.assertEqual(fits()["outside"], 0)
+                i.startswith("gpu") for i in s["ids"]))
+            steady(s)
             page.check("#trigswitch")
             page.check("#laneswitch")
+            page.check("#boardswitch")
             page.wait_for_timeout(500)
             restored = scene()
             self.assertEqual(sorted(restored["ids"]),
-                             sorted(base["ids"]),
-                             "both switches back: the whole "
+                             sorted(full["ids"]),
+                             "every switch back: the whole "
                              "set stands again")
+            page.uncheck("#trigswitch")
+            page.uncheck("#boardswitch")
+            page.uncheck("#gpuswitch")
+            page.wait_for_timeout(500)
+            s = scene()
+            self.assertEqual(sorted(s["ids"]),
+                             sorted(base["ids"]),
+                             "the switches returned: the "
+                             "Author's default set stands")
         finally:
             page.close()
 
@@ -4629,6 +4776,7 @@ class SignalingFitTests(unittest.TestCase):
         # its workers.
         page = self._open({"feed": live_shaped_feed()}, dsf=2)
         try:
+            self._stand_full_set(page)
             facts = page.evaluate("""() => {
               const head = nodeById.get('gpu');
               const headG = document.querySelector(
@@ -4708,8 +4856,24 @@ class SignalingFitTests(unittest.TestCase):
         # worker-triangle count is the header's worker
         # count by construction, and the holder is named
         # as machinery in the legend and in its own card.
+        # The holders layer (GR #1464): the holder stands
+        # only under its own switch — a fresh view draws
+        # no holder at all.
         page = self._open({"feed": stale_shaped_feed()}, dsf=2)
         try:
+            absent = page.evaluate("""() => [...document
+              .querySelectorAll('#tree [data-holder="1"]')]
+              .length""")
+            self.assertEqual(absent, 0,
+                             "no holder stands in the fresh "
+                             "view: the layer is off by "
+                             "default")
+            page.click("#settingsbtn")
+            page.wait_for_selector("#holderswitch",
+                                   state="visible")
+            page.check("#holderswitch")
+            page.wait_for_timeout(500)
+            page.click("#settingsbtn")
             facts = page.evaluate("""() => {
               const out = { triangles: 0, diamonds: 0,
                 holder: null, workers: null };
@@ -4777,6 +4941,7 @@ class SignalingFitTests(unittest.TestCase):
         # desk's square at a glance.
         page = self._open({"feed": live_shaped_feed()}, dsf=2)
         try:
+            self._stand_full_set(page)
             facts = page.evaluate("""() => {
               const root = document.querySelector(
                 '#tree [data-node="root"] .shape');
@@ -4843,6 +5008,7 @@ class SignalingFitTests(unittest.TestCase):
         ], "served_at": now, "view_scope": ["GameRight"]}
         page = self._open_state(holder)
         try:
+            self._stand_full_set(page)
             facts = page.evaluate("""() => {
               const ids = [...document.querySelectorAll(
                 '#tree [data-node]')]
@@ -4922,6 +5088,7 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": firing_feed()}
         page = self._open(holder)
         try:
+            self._stand_full_set(page)
             facts = flow_facts(page)
             self.assertEqual(facts["pulses"], [],
                              "the first render flows nothing")
@@ -4969,6 +5136,7 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": firing_feed()}
         page = self._open(holder)
         try:
+            self._stand_full_set(page)
             now = int(time.time())
             feed = firing_feed()
             feed["events"].append(fresh_firing(now))
@@ -5071,6 +5239,7 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": assign_feed()}
         page = self._open(holder)
         try:
+            self._stand_full_set(page)
             page.click("#settingsbtn")
             page.check("#animswitch")
             now = int(time.time())
