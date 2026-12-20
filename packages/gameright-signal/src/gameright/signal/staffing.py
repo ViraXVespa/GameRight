@@ -36,6 +36,23 @@ module states no pool, order, or board of its own:
   refs, attributed the same way. A journal read carrying dead
   letters refuses the evaluation: a torn lifecycle read could
   manufacture a gap that is not there.
+- **The read-only class** (issue #1453) is the Author's
+  standing policy (2026-12-10: "Update our worker policy so
+  readonly workers don't count against the limits") in the
+  comparison's own form. A worker whose started event
+  carries the read-only standing in its refs — stated by
+  the dispatching desk on the started emission, carried
+  there by the runtime adapter from the worker record —
+  stands in the pool's open set as a read-only member:
+  present in the fold and named in the reading, and
+  excluded from the counted set the order is judged
+  against. It draws neither its desk's allowance nor the
+  shared pool. The class is a worker-lifecycle form: a gpu
+  pool's members are queue jobs, and read-only standing
+  changes nothing in the queue's order. Fix work dispatched
+  from a read-only worker's findings is a separate, counted
+  dispatch — its own started event carries no such standing,
+  and the exemption does not leak into it.
 - **The buildable set** is read from the pool's boards in the
   boards' own staging terms: an issue that is open, carries
   none of the wait labels (``WAIT_LABELS`` — blocked,
@@ -180,7 +197,8 @@ def _issue_key(repo: str, number: int) -> tuple[str, int]:
 
 def open_members(events: list[Event], pool: Pool) -> dict[str, dict]:
     """Fold the journal's events into the pool's open set:
-    member id → the started event's evidence (its issue ref).
+    member id → the started event's evidence (its issue ref,
+    and its read-only standing where the start states one).
     Attribution is the started event's ``sub_contact`` naming
     the pool's desk; an end event removes by member id whatever
     desk it carries, as the lifecycle's other half."""
@@ -196,7 +214,14 @@ def open_members(events: list[Event], pool: Pool) -> dict[str, dict]:
             if not member or event.sub_contact != pool.desk:
                 continue
             ref = event.refs.get("issue_ref") or event.refs.get("issue") or ""
-            open_set[member] = {"issue_ref": str(ref), "started_at": event.occurred_at}
+            open_set[member] = {
+                "issue_ref": str(ref), "started_at": event.occurred_at,
+                # The read-only class (#1453) is a worker
+                # lifecycle form; a gpu pool's members are
+                # queue jobs and carry no such standing.
+                "readonly": bool(event.refs.get("readonly"))
+                if pool.member == "worker" else False,
+            }
         elif event.type in ends:
             if pool.member == "gpu":
                 member = str(event.refs.get("job_id") or "")
@@ -260,6 +285,9 @@ class PoolReading:
     condition: bool = False
     since: float | None = None
     action: str = "silent"  # fired | holding | latched | silent
+    #: Read-only members standing in the pool's open set
+    #: (#1453): present, and named — never inside open_count.
+    readonly_count: int = 0
 
     @property
     def head_refs(self) -> list[str]:
@@ -284,10 +312,13 @@ def _fire(pool: Pool, firing: Firing) -> tuple[Event, list[Signal]]:
         f"{pool.name}: {firing.evidence['open']} of {pool.order} standing, "
         f"{len(heads)} buildable head{'s' if len(heads) != 1 else ''} unstaffed — {named}"
     )
+    readonly = int(firing.evidence.get("readonly") or 0)
+    if readonly:
+        summary += (f" ({readonly} read-only present, not counted)")
     evidence = {**firing.evidence, "since": firing.since}
     refs = {
         "pool": pool.name, "desk": pool.desk, "open": firing.evidence["open"],
-        "order": pool.order, "heads": heads,
+        "order": pool.order, "heads": heads, "readonly": readonly,
     }
     event = make_event(
         KIND, occurred_at=firing.fired_at, observed_at=firing.fired_at,
@@ -316,12 +347,21 @@ def evaluate(pools: list[Pool], events: list[Event], github,
     next_state: dict = {}
     for pool in pools:
         members = open_members(events, pool)
+        # The counted set (#1453): read-only members stand in
+        # the fold — present, and named on the reading — and
+        # are excluded from the count the order judges. The
+        # staffed set is the presence question, not the count:
+        # a head any open member states, read-only or counted,
+        # is in hand, not standing unstaffed.
+        counted = {mid: m for mid, m in members.items() if not m["readonly"]}
+        readonly_count = len(members) - len(counted)
         staffed = {
             key for key in (_norm_ref(m["issue_ref"]) for m in members.values())
             if key is not None
         }
         heads = buildable_heads(github, pool, staffed)
-        reading = PoolReading(pool=pool, open_count=len(members), heads=heads)
+        reading = PoolReading(pool=pool, open_count=len(counted), heads=heads,
+                              readonly_count=readonly_count)
         reading.condition = reading.open_count < pool.order and bool(heads)
         # The episode arithmetic is the sustained-condition
         # primitive's (sustained.py): this evaluation states
@@ -331,6 +371,7 @@ def evaluate(pools: list[Pool], events: list[Event], github,
         evidence = {
             "pool": pool.record_dict(), "open": reading.open_count,
             "order": pool.order, "heads": reading.head_refs,
+            "readonly": readonly_count,
         }
         obs = observe(
             Condition(name=pool.name, kind=KIND, hold_seconds=pool.hold_seconds),

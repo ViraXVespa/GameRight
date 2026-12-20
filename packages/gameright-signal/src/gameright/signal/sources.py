@@ -143,6 +143,17 @@ class WorkerRecord:
     # session-file source's spawn join. The runtime adapter's
     # derivers carry it into the events' refs.
     parent: str = ""
+    # The worker's read-only standing (#1453): a read/measure/
+    # report-only worker, stated by the dispatching desk on
+    # the started emission. The Author's policy (2026-12-10:
+    # readonly workers don't count against the limits) in the
+    # record's own form: the runtime adapter carries the
+    # standing into the started event's refs, and the pool-
+    # staffing comparison reads it there — present in the
+    # fold, excluded from the counted set. Fix work from a
+    # read-only worker's findings is a separate dispatch and
+    # carries no such standing.
+    readonly: bool = False
 
     def record_dict(self) -> dict:
         return asdict(self)

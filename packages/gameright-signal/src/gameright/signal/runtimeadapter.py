@@ -51,6 +51,10 @@ them, and the record's ``parent`` in every lifecycle event's
 refs — the parent field on the runtime emission form the
 tree's stated form on #951 assigns to issue #1018's cure, so
 the delegation tree reads from the journal at its true depth.
+A record's read-only standing (#1453) rides its started
+event's refs the same way, stated only where the record
+states it: the pool-staffing comparison reads the class
+from the fold, never from a second record.
 
 Replaces: main's memory of who is running what. Leaves alone:
 how desks brief and steer their workers.
@@ -117,6 +121,18 @@ def _snapshot(worker: WorkerRecord) -> WorkerRecord:
     return _worker_from_dict(worker.record_dict())
 
 
+def _started_refs(worker: WorkerRecord) -> dict:
+    """A started event's refs: the work's anchor and its
+    parent, and — where the record states it — the worker's
+    read-only standing (#1453), carried as a ref so the
+    pool-staffing comparison reads the class from the fold
+    the way it reads the gpu lane's job ids."""
+    refs = {"issue_ref": worker.issue_ref, "parent": worker.parent}
+    if worker.readonly:
+        refs["readonly"] = True
+    return refs
+
+
 def _started_key(worker: WorkerRecord) -> str:
     return f"runtime:{worker.worker_id}:started:{worker.started_at:.3f}"
 
@@ -175,7 +191,7 @@ class RuntimeAdapter:
             source_key=_started_key(worker),
             source_record=worker.record_dict(), ingress=self.name,
             sub_contact=worker.sub_contact, worker=worker.worker_id,
-            refs={"issue_ref": worker.issue_ref, "parent": worker.parent},
+            refs=_started_refs(worker),
             summary=f"Worker {worker.worker_id} started ({worker.issue_ref})",
             line=worker.line,
             label=worker.label,
@@ -261,7 +277,7 @@ class RuntimeAdapter:
             source_key=_started_key(worker),
             source_record=worker.record_dict(), ingress=self.name,
             sub_contact=worker.sub_contact, worker=worker.worker_id,
-            refs={"issue_ref": worker.issue_ref, "parent": worker.parent},
+            refs=_started_refs(worker),
             summary=f"Worker {worker.worker_id} started (observed)",
             line=worker.line,
             label=worker.label,

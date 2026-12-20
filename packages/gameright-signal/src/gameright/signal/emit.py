@@ -45,6 +45,15 @@ act's own lines say so. The name's form stands under the
 envelope's grammar (``door_refusal``) before any of it.
 An emission without one is complete as it stands; the
 wrapper names no door on a silent desk's behalf.
+
+The worker's read-only standing (#1453) is stated with
+``--readonly`` on the started act where the dispatching
+desk dispatches a read/measure/report-only worker: the
+record carries the standing, the runtime adapter carries
+it into the started event's refs, and the pool-staffing
+comparison excludes the worker from its counted set. A
+finished act states nothing — the class stands from the
+start that stated it.
 """
 
 from __future__ import annotations
@@ -137,6 +146,7 @@ def run_emit(args) -> Found:
         phase=phase,
         door=door,
         parent=str(getattr(args, "parent", "") or ""),
+        readonly=bool(getattr(args, "readonly", False)) if kind == "started" else False,
     )
     record = {"act": kind, "worker": worker.record_dict(),
               "proof_ref": str(getattr(args, "proof", "") or "") if kind == "finished" else ""}
