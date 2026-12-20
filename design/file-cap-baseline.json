@@ -4193,7 +4193,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_flowstore.py",
-    "bytes": 18111,
+    "bytes": 18228,
     "raises": [
       {
         "from": null,
@@ -4212,6 +4212,12 @@
         "to": 18112,
         "reason": "test_flowstore.py growth is the two stacked version pins: #724's flow-prove v2 assertion (claimed on main) and #723's EXPECTED_VERSIONS table pinning flow-gather-assembly v2 \u2014 the merged file is larger than either side's claim by construction",
         "issue": "#723"
+      },
+      {
+       "from": 18111,
+       "to": 18228,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
       }
     ]
   },
@@ -8417,7 +8423,7 @@
   },
   {
     "component": "core",
-    "bytes": 5135991,
+    "bytes": 5136108,
     "raises": [
       {
         "from": null,
@@ -8860,6 +8866,12 @@
       {
        "from": 5135982,
        "to": 5135991,
+       "reason": "the settings render's docs and code growth (#1439)",
+       "issue": "#1439"
+      },
+      {
+       "from": 5135991,
+       "to": 5136108,
        "reason": "the settings render's docs and code growth (#1439)",
        "issue": "#1439"
       }
