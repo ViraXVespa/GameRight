@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<!-- producer: gameright 0.3.9 · registry: 204 commands · sha256: 840b5f215f8cb4e5dd979dfc5889dc2388c95def39039887266f80c919733e24 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameRight — signaling: the signal chain&#x27;s story</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+.story section { margin: 0 0 2.6rem; }
+.story h2 { font-size: 1.45rem; margin: 0 0 .9rem; }
+.story h2 .chap { display: block; font-size: .78rem; font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase; color: #e8c87a;
+  margin-bottom: .3rem; }
+.story p { line-height: 1.65; margin: 0 0 1rem; }
+.story ol.hops li, .story ul.verdicts li { line-height: 1.6;
+  margin-bottom: .55rem; }
+.story .tocome { opacity: .62; }
+.kicker { font-size: .85rem; letter-spacing: .12em;
+  text-transform: uppercase; color: #9aa5bb; margin: 0 0 .8rem; }
+.kicker a { color: #e8c87a; }
+.figrow { display: flex; gap: 1.2rem; flex-wrap: wrap;
+  margin: 1.2rem 0; }
+.fig { flex: 1 1 15rem; margin: 0; background: #12121c;
+  border: 1px solid #343444; border-radius: 10px; padding: 1rem; }
+.fig svg { width: 100%; height: auto; display: block; }
+.fig figcaption { font-size: .92rem; line-height: 1.5;
+  color: #cfd6e4; margin-top: .7rem; }
+.figbar { display: flex; height: 2rem; border-radius: 6px;
+  overflow: hidden; background: #343444; margin: 1.1rem 0 .5rem; }
+.figbar-fill { background: #e8764a; }
+.figbar-rest { flex: 1; }
+.figbar-key { font-size: .95rem; }
+.figbar-key .swatch { display: inline-block; width: .8rem;
+  height: .8rem; background: #e8764a; border-radius: 2px;
+  margin-right: .4rem; vertical-align: -1px; }
+details.depth { border: 1px solid #343444; border-radius: 10px;
+  padding: .8rem 1rem; margin: 1.1rem 0 0; background: #0d0d14; }
+details.depth summary { cursor: pointer; font-weight: 600;
+  color: #e8c87a; line-height: 1.45; }
+details.depth p { margin-top: .8rem; }
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap">
+<p class="kicker"><a href="./">The signaling page</a> · its story</p>
+<h1>The Signal Chain&rsquo;s Story</h1>
+<p class="lede">A team of AI agents learned to signal each other
+instead of waiting to be noticed. The system worked &mdash;
+beautifully, measurably, every day. It was also wrong in at least
+six ways, and every one of them was invisible until a person who
+knew coding and databases looked at it. If you build with AI
+without that background, this story is yours: nothing here ever
+crashed, so nothing here ever announced itself.</p>
+</div>
+</header>
+
+<main class="wrap story">
+
+<section>
+<h2><span class="chap">The beginning</span> An unreliable orchestrator</h2>
+
+<p>The story starts earlier than the page &mdash; on December 16,
+with the author naming the root problem in one sentence:
+<em>main is an unreliable orchestrator.</em> Main is the
+coordinating agent, the one who is supposed to know what every
+desk is doing. Its knowledge lived in its own attention, and its
+attention failed in recorded ways: reports that widened what a
+desk had actually said, claims about the present made from stale
+reads, a finished job whose successor never got dispatched, a
+green light sitting unacted-on, a flag of hers ageing unseen. The
+house&rsquo;s answer at the time was detection &mdash; checks
+every five minutes, heartbeat rounds, prods &mdash; machinery for
+noticing failures after they happened. Her goal, stated that
+night: <em>the goal is to get so we can remove the constant
+reminders that you&rsquo;re fucking up by having you not fuck up
+in the first place.</em></p>
+
+<p>So the house wrote a plan: a signaling layer over its own
+movement. Workers would report what they did as they did it; the
+records themselves would supply the rest (a merge is a merge
+whether or not anyone reports it); the right signal would reach
+the right seat at the moment it happened; and the same stream
+would render an overview she could read on her phone. The plan
+itself took a night of her corrections before it stood &mdash;
+she scrapped its first idea of the overview outright, laughed at
+its first graph for reproducing another project&rsquo;s clutter,
+and set the acceptance environment with characteristic economy:
+<em>make it function on your slow ass PC and you should be able
+to work out any problems I would encounter on my phone.</em></p>
+
+<p>Then the house built it, over the days that followed: the
+notebook first, on a simple file database; a real database
+(Postgres) added as an option two days later and then made the
+live one, its built-in doorbell carrying the wakes; the parts
+that watch, route, and deliver accreting one solved problem at a
+time; and the page &mdash; because a system you cannot see is a
+system you diagnose by guessing. The page&rsquo;s purpose she
+ruled on December 18, and it is the sentence this whole story
+hangs on: <em>the point of the signal page is to see every signal
+as it happens so I can diagnose issues visually.</em> She meant
+it literally. The first proof came the same day.</p>
+</section>
+
+<section>
+<h2>A system that worked</h2>
+
+<p>The house is a team of AI agents building software together,
+overseen by one person &mdash; the author. By the time the page
+stood, the reminders were supposed to be over. This is what the
+finished system looked like from the inside.</p>
+
+<p>So the house built a signal chain. Every time an agent does
+something that matters &mdash; claims a job, finishes it, hits a
+blocker &mdash; it writes one line in a shared notebook that
+nothing is ever erased from. Other parts of the system watch the
+notebook and carry its news to whoever needs it, so movement
+travels as an event instead of waiting for somebody&rsquo;s
+attention. And because the author reads her house the way she
+reads everything &mdash; on her phone, at a glance &mdash; the
+chain got a page: a living diagram where every signal lights up as
+it happens, so she can diagnose problems by looking.</p>
+
+<p>It all worked. Signals flowed, desks woke, work moved, the page
+glowed. Which is exactly why the rest of this story matters: every
+defect in it was found by a person looking, not by anything
+breaking. Here are the catches, in the order she made them.</p>
+</section>
+
+<section>
+<h2><span class="chap">The first catch</span> The page that told on its database</h2>
+
+<p>December 18. The page was new, and the author was reading it
+the way she reads everything &mdash; by looking at it. The
+monitor widgets, the little charts that count desks and workers
+over time, were heavy in a way she could feel. Her question was
+short: <em>Why do you need all of the events?</em> Three minutes
+later she had the diagnosis herself: <em>Oh, I see. It&rsquo;s
+monitor widgets are set for forever instead of the past 10
+minutes or so (until expanded). There&rsquo;s the problem.</em>
+She was right, down to the mechanism. When the code was read, the
+charts were indeed rebuilding their counts from the very first
+event in the notebook&rsquo;s history &mdash; a span of fifteen
+hours and growing, on every look &mdash; when the picture only
+ever needed the last ten minutes. She had read a database-shape
+problem off a widget&rsquo;s behaviour, without opening the
+code, because she knew what the surface should say.</p>
+
+<p>The next morning she caught the bigger one the same way. The
+page&rsquo;s first load dragged, and a number quoted to her for
+the opening view&rsquo;s size had stuck in her head as wrong.
+<em>Oh, and I think you&rsquo;re still messing up the SQL
+stuff. The initial view should be like&hellip; 0.5 seconds.
+Tops. I forget what record number you said but it seemed waaaay
+too high for an initial view.</em> Measured in the act, the
+opening call was taking 22.3 seconds and shipping 7.4 megabytes
+&mdash; because the build had fused two different
+things into one call: the first screen&rsquo;s small picture, and
+the <em>entire</em> state record, recomputed from the whole
+notebook on every look. Her
+instruction the day before had been an opening view that
+&ldquo;gets everything it needs as the first call&rdquo; &mdash;
+everything <em>the view</em> needs. The build had read it as
+everything, full stop. An earlier cure had already made the
+whole-history computation survivable &mdash; 4.5 seconds at
+63,000 events &mdash; which is the story in miniature:
+survivable is not fast, working is not right, and the gap was
+visible from the page&rsquo;s behaviour to the one person who
+knew what the behaviour should be.</p>
+
+<p><strong>What it took to catch:</strong> knowing what the
+surface should say, and trusting the drag she could feel over
+the numbers she was quoted. Both problems were database problems
+&mdash; how much history a question drags behind it &mdash;
+diagnosed from outside the database entirely, by looking. A
+builder without that knowledge feels a slow page and ships it:
+pages are slow sometimes. Nothing here crashed either. It just
+took 22 seconds to open.</p>
+
+<details class="depth">
+<summary>The deeper version &mdash; the two filings, in their numbers</summary>
+<p>The widgets filing (GR #1260, from her December 18 question):
+the page does not need all of the events for almost anything it
+renders &mdash; nearly every view is a current-state view, an
+answer about the latest standing fact. Only the monitor charts
+integrate history, and their window in the landed code ran from
+the accumulated feed&rsquo;s first event &mdash; 15.096 hours on
+the live window read for the filing &mdash; folding the whole
+prefix at every sample. The cure: serve the standing state, and
+let the charts read the last ten minutes until expanded. The
+opening-view filing (GR #1354, from her December 19 correction):
+the measured call &mdash; 22.3s total, 12.6s to first byte,
+7,365,859 bytes at roughly 90,000 events; the figure she
+remembered was an earlier completion&rsquo;s 19.4s at 81,449
+events. The build&rsquo;s acceptance is her bar, stated on the
+filing: the initial view&rsquo;s first answer in 0.5 seconds,
+tops, at live scale.</p>
+</details>
+</section>
+
+<section>
+<h2><span class="chap">Catch 1</span> The missing middle</h2>
+
+<p>The page drew the chain as a ring: the desks and their signals
+arranged around a polite, generic centre, and the notebook &mdash;
+the one thing every signal in the system passes through &mdash;
+squeezed into a strip along the bottom of the screen, like a
+footnote.</p>
+
+<p>She looked at a screenshot of her own page and said:
+<em>Dude&hellip;</em> The middle of the system wasn&rsquo;t in the
+picture. Every check the house ran said the page was fine. The
+list the page was drawn from simply didn&rsquo;t include the
+notebook &mdash; so the drawing didn&rsquo;t either.</p>
+
+<div class="figrow">
+<figure class="fig">
+<svg viewBox="0 0 200 150" role="img" aria-label="Schematic: a ring of dots around an empty centre, with a thin strip along the bottom">
+<circle cx="100" cy="62" r="40" fill="none" stroke="#9694a0" stroke-width="1.5" stroke-dasharray="3 4"/>
+<circle cx="100" cy="22" r="6" fill="#e8e6df"/><circle cx="138" cy="48" r="6" fill="#e8e6df"/>
+<circle cx="128" cy="88" r="6" fill="#e8e6df"/><circle cx="72" cy="88" r="6" fill="#e8e6df"/>
+<circle cx="62" cy="48" r="6" fill="#e8e6df"/>
+<rect x="30" y="122" width="140" height="9" fill="#e8764a"/>
+</svg>
+<figcaption><strong>What the page drew:</strong> a ring of desks
+around nothing much, the notebook (ember) as a strip at the
+bottom.</figcaption>
+</figure>
+<figure class="fig">
+<svg viewBox="0 0 200 150" role="img" aria-label="Schematic: many dots connected by lines into one large centre dot">
+<g stroke="#9694a0" stroke-width="1.2">
+<line x1="100" y1="68" x2="38" y2="26"/><line x1="100" y1="68" x2="84" y2="18"/>
+<line x1="100" y1="68" x2="132" y2="22"/><line x1="100" y1="68" x2="164" y2="48"/>
+<line x1="100" y1="68" x2="158" y2="94"/><line x1="100" y1="68" x2="118" y2="118"/>
+<line x1="100" y1="68" x2="66" y2="112"/><line x1="100" y1="68" x2="36" y2="82"/>
+</g>
+<circle cx="38" cy="26" r="5" fill="#e8e6df"/><circle cx="84" cy="18" r="5" fill="#e8e6df"/>
+<circle cx="132" cy="22" r="5" fill="#e8e6df"/><circle cx="164" cy="48" r="5" fill="#e8e6df"/>
+<circle cx="158" cy="94" r="5" fill="#e8e6df"/><circle cx="118" cy="118" r="5" fill="#e8e6df"/>
+<circle cx="66" cy="112" r="5" fill="#e8e6df"/><circle cx="36" cy="82" r="5" fill="#e8e6df"/>
+<circle cx="100" cy="68" r="13" fill="#e8764a"/>
+</svg>
+<figcaption><strong>What the chain actually looks like:</strong>
+a hub &mdash; everything flows into the one notebook at the
+centre. 29 parts, 39 connections, 8 different doors in.</figcaption>
+</figure>
+</div>
+
+<p><strong>What it took to catch:</strong> looking at the actual
+page with the whole system in her head. A builder without that
+mental picture sees a busy, glowing diagram &mdash; not a missing
+centre.</p>
+
+<details class="depth">
+<summary>The deeper version &mdash; why the drawing inherited the blindness</summary>
+<p>The page&rsquo;s picture was drawn from a census: a hand-kept
+list of trigger points, nineteen rows, plus the desks. A list can
+only contain what its keeper thought to write down. Anything that
+wasn&rsquo;t a trigger &mdash; a consumer, a carrier, the notebook
+itself &mdash; fell out of the drawing by construction, however
+central it was. The graph was faithful; it was faithful to the
+wrong source. The fix being built draws the set from the
+chain&rsquo;s own inventory instead: every standing part that
+sends, receives, translates, or carries gets drawn, and the
+page&rsquo;s own tests diff the drawing against that inventory so
+a missing part fails loudly instead of glowing quietly.</p>
+</details>
+</section>
+
+<section>
+<h2><span class="chap">Catch 2</span> Two sets of books</h2>
+
+<p>The chain keeps numbers: how many agents are working, what
+moved, what&rsquo;s waiting. It turned out the chain was computing
+some of those numbers in two different places, from two different
+readings of the notebook &mdash; and the two answers didn&rsquo;t
+always match. Worse: one morning the two answers for <em>how many
+workers are on right now</em> agreed exactly &mdash; not because
+either had been checked against the facts, but by accident,
+through an aging filter that happened to paper over the
+difference.</p>
+
+<p>Her response was not comfort. It was: <em>sounds like something
+is globally fucked in our signal chain</em> &mdash; and an order to
+count every place the chain derives a number twice. The count
+found eight divergences in four families, all with one root: the
+second version of each number was being worked out from the
+wording of messages instead of from the facts themselves, and
+nothing ever reconciled the two.</p>
+
+<p><strong>What it took to catch:</strong> refusing to be comforted
+by two numbers agreeing. Agreement isn&rsquo;t verification
+&mdash; and here the agreement wasn&rsquo;t even evidence. It was
+a coincidence of timing, and she knew it proved nothing.</p>
+
+<details class="depth">
+<summary>The deeper version &mdash; derivations and primaries</summary>
+<p>Call the notebook&rsquo;s raw lines the <em>primaries</em>:
+they&rsquo;re the facts. Anything computed from them is a
+<em>derivation</em>. A healthy system either derives a number in
+exactly one place, or reconciles its derivations against the
+primaries on a rhythm. This chain did neither: derivations stood
+on the exact wording of emitted strings, so a renamed label or a
+reworded message silently changed what the numbers meant, and each
+derivation drifted on its own. The census the author ordered is
+now the chain&rsquo;s standing instrument &mdash; every place a
+number is derived twice gets listed, and the list is re-read as
+the chain changes.</p>
+</details>
+</section>
+
+<section>
+<h2><span class="chap">Catch 3</span> The busiest part was invisible</h2>
+
+<p>She ordered a second drawing of the whole chain &mdash; made
+from scratch, from the notebook&rsquo;s raw lines and the actual
+machines, by someone who hadn&rsquo;t seen the page&rsquo;s
+version. Diffing the two drawings found the chain&rsquo;s hardest
+worker missing from the page entirely.</p>
+
+<p>It&rsquo;s the part that turns staffing news into a desk&rsquo;s
+wake-up call &mdash; the only bridge on that leg of the journey.
+In the measured window it acted 10,918 times. The notebook
+recorded 15,075 events in total. Do the division: nearly
+three-quarters of everything the system wrote down was this one
+part, working.</p>
+
+<div class="figbar" role="img" aria-label="Bar chart: 72 percent of the journal's events came from one component; 28 percent from everything else">
+<div class="figbar-fill" style="width:72%"></div>
+<div class="figbar-rest"></div>
+</div>
+<p class="figbar-key"><span class="swatch"></span> One part nobody
+drew: <strong>72%</strong> of everything the system recorded.
+Everything else the chain did: 28%.</p>
+
+<p>It wasn&rsquo;t drawn. The page&rsquo;s name registry
+didn&rsquo;t know its name either, so on the rare occasions its
+activity surfaced, the page showed raw code-words where a label
+should be. Six more standing parts were missing from the drawing
+alongside it &mdash; and several of the rows that <em>were</em>
+drawn described a chain that no longer existed.</p>
+
+<p><strong>What it took to catch:</strong> ordering an independent
+drawing instead of trusting the system&rsquo;s account of itself.
+If the page <em>is</em> your picture of the system &mdash; and for
+a builder working through AI tools, it usually is &mdash; you
+never draw it twice, so you never see the diff.</p>
+
+<details class="depth">
+<summary>The deeper version &mdash; the missing seven, and the stale rows</summary>
+<p>The drawn rows had their own specimens: one announced a part as
+&ldquo;still being built&rdquo; in the same table that drew it
+working; another said a runner had &ldquo;no consumer yet,&rdquo;
+a day after its consumer arrived. The undrawn seven: the staffing consumer (above); the wiring
+consumer, which routes firings to the right seat; the deployment
+updater, which restarts the chain&rsquo;s own parts when new code
+lands; the inbox, the durable landing place four chains deliver
+into; the four wake hooks, the literal last leg into a chat; the
+server&rsquo;s translation step; and the outside publish door, a
+standing entrance no window had ever drawn. The stale rows are the
+same defect in the other direction: the census&rsquo;s text and
+arrows were written once and never re-derived as the chain landed
+and renamed itself underneath them &mdash; one row still carried a
+desk&rsquo;s retired name. The build answers both directions: the
+drawn set and the rows&rsquo; text re-derive from the chain&rsquo;s
+standing inventory on the census&rsquo;s rhythm, and a row that
+names a part unbuilt while the inventory carries it reads as a
+defect in the page&rsquo;s own tests.</p>
+</details>
+</section>
+
+<section>
+<h2><span class="chap">Catch 4</span> The facepalm that wouldn&rsquo;t die</h2>
+
+<p>For a while, the house had a small watcher whose whole job was
+noticing when the author reacted to something with the facepalm
+emoji, and logging it as a signal. The practice it served was
+retired &mdash; replaced by her simply saying things in the chats.
+The watcher was never removed. It stood in the running system,
+fired nothing, and was drawn on the page anyway, one more glowing
+node among the workers.</p>
+
+<p>She spotted it standing there: <em>that facepalm thing should
+have been long gone by now&hellip;</em></p>
+
+<p><strong>What it took to catch:</strong> remembering what she had
+retired, and noticing it still stood. Software that silently does
+nothing looks exactly like software that works. Nothing about a
+quiet, useless component announces itself &mdash; it has to be
+remembered, by a person, against a list of what&rsquo;s supposed
+to be alive.</p>
+
+<details class="depth">
+<summary>The deeper version &mdash; retirement is an act, not an intention</summary>
+<p>Every system accumulates these: parts built for a practice that
+changed, still deployed, still drawn, consuming a slot in every
+inventory and every picture. They don&rsquo;t error, because doing
+nothing is not an error. The chain&rsquo;s cure is the same
+inventory discipline as the other catches &mdash; the drawn set
+derives from what stands, and what stands gets re-read against
+what&rsquo;s meant to stand. A part nobody can name a current
+purpose for is a finding, not a fixture.</p>
+</details>
+</section>
+
+<section>
+<h2><span class="chap">Catch 5</span> Seven hops</h2>
+
+<p>The second drawing came with a number. Follow one piece of
+news &mdash; say, a comment posted on a work board &mdash; from
+the moment it happens to the moment the right desk wakes up, and
+the chain as built carried it through seven hops:</p>
+
+<ol class="hops">
+<li><strong>GitHub knocks.</strong> The board lives at GitHub, and
+GitHub&rsquo;s way of announcing news is to knock on a door the
+house built for the purpose.</li>
+<li><strong>The translation.</strong> A knock isn&rsquo;t yet
+news in the chain&rsquo;s language, so a part of the server
+translates it.</li>
+<li><strong>The notebook.</strong> The translated news is written
+into the shared record.</li>
+<li><strong>The doorbell.</strong> Writing it down rings a bell
+for anything listening.</li>
+<li><strong>The router.</strong> A program reads the news and
+decides which desks it concerns.</li>
+<li><strong>The inbox.</strong> The news is filed into a durable
+inbox &mdash; written first, delivered second, checked by reading
+it back.</li>
+<li><strong>The wake-up.</strong> A small hook at each desk
+carries the news the last step, into a chat that &mdash; the
+account claimed &mdash; cannot subscribe for itself.</li>
+</ol>
+
+<p>Every hop had a reason. Each one solved a real problem the day
+it was added. Nobody had ever added them up. The account was
+presented with confidence, as a map of where the chain could be
+made cheaper. She asked the question it should have started with
+&mdash; <em>why are there 7 hops?</em> &mdash; and then read the
+list not as a journey, but as a claim about what each thing
+<em>is</em>. Her first verdict: <em>at least two and a half of
+these are probably wrong.</em> Then, one by one:</p>
+
+<ul class="verdicts">
+<li><strong>The knock is not a thing.</strong> It&rsquo;s a
+gateway. The board&rsquo;s facts live at GitHub; the knock is
+just GitHub announcing them. The chain was keeping its own copies
+of facts that already had a home.</li>
+<li><strong>The translation is not a step.</strong> Converting
+incoming news into the house&rsquo;s language is a small
+library&rsquo;s job, done at the door as things arrive &mdash;
+not a stage in a pipeline, with a hop of its own.</li>
+<li><strong>The notebook is the wrong shape.</strong> <em>Is this
+journal a single log or a series of tables? If it&rsquo;s the
+first one, ya done goofed.</em> It was the first one: one long
+list of events, with extra machinery bolted on to answer simple
+questions &mdash; <em>who&rsquo;s working right now? what&rsquo;s
+waiting?</em> &mdash; by replaying the whole list. A proper set
+of tables answers those questions directly.</li>
+<li><strong>The doorbell is not a hop.</strong> It&rsquo;s a
+feature the notebook&rsquo;s own database already has. The
+account had counted a built-in capability as a separate
+part.</li>
+<li><strong>The router is a question, not a program.</strong>
+<em>Who does this concern?</em> is something the database can
+answer by looking across its tables. It doesn&rsquo;t need a
+separate program standing between the record and the
+delivery.</li>
+<li><strong>The inbox doesn&rsquo;t survive.</strong> <em>I
+don&rsquo;t understand this one.</em> A filing cabinet made of
+loose files, ferried between computers and checked by reading
+them back &mdash; standing next to a database. (It wasn&rsquo;t
+even on the wake-up path; the hooks had been reading the notebook
+directly all along.) In a tabled system, delivery is just a row
+in a table.</li>
+<li><strong>The wake-up&rsquo;s excuse was never checked.</strong>
+The claim was that a chat can&rsquo;t subscribe for itself.
+<em>Why not? Seems like something that can be programmatically
+accomplished somehow. Maybe you just didn&rsquo;t think to figure
+out how.</em> The platform already delivers messages into chats
+programmatically &mdash; the house&rsquo;s own internal mail
+arrives that way every day. The polling hooks were hand-built
+substitutes for a feature that was already there.</li>
+</ul>
+
+<p>When she finished explaining, her count had moved: <em>okay
+&hellip; maybe 6 and a half were potentially messed up.</em>
+And the half she settled herself &mdash; the desk&rsquo;s own
+correction had found two and a half. Final score: 0 of 7. Not one
+hop survived as the thing the account said it was.</p>
+
+<p><strong>What it took to catch:</strong> database and coding
+knowledge, specifically. Every box existed and functioned. Only
+knowing what the database and the platform already do makes the
+boxes visible as what they were: workarounds, stacked.</p>
+
+<details class="depth">
+<summary>The deeper version &mdash; the chain&rsquo;s traffic problem, in its own numbers</summary>
+<p>The hops weren&rsquo;t only conceptually heavy; they were
+loud. In the same measured window the notebook took 15,075
+entries in about 113 minutes, and 72% of them were one
+component&rsquo;s &ldquo;I checked, nothing changed&rdquo;
+receipts &mdash; written on every check, whether or not anything
+had moved. Several parts of the chain ask the world for news on a
+timer when the notebook&rsquo;s doorbell could wake them instead;
+one part retried a single unreadable event 24 times, and every
+retry was written down. The information the chain exists to move
+is a small fraction of what it writes. The efficiency build now
+standing measures each part in events-per-actual-movement, so the
+cure can be proved against a number instead of asserted &mdash;
+and under the author&rsquo;s correction, the build&rsquo;s scope
+re-derives at the object level: GitHub as the facts&rsquo; home,
+conversion as a library at the door, the notebook as typed
+tables, routing as the database&rsquo;s own questions, delivery
+as rows, wake-ups through the platform&rsquo;s own channel.</p>
+</details>
+</section>
+
+<section>
+<h2><span class="chap">Catch 6</span> The note that pointed at nothing</h2>
+
+<p>The last catch isn&rsquo;t in the chain. It&rsquo;s in the
+paperwork. When the house&rsquo;s workers filed the reports about
+all of the above, several of them gave, as their evidence, the
+address of a file on a workspace computer &mdash; a file that can
+be tidied away, renamed, or deleted, leaving the report pointing
+at nothing.</p>
+
+<p>Her ruling: a report has to contain its evidence on its own
+face, or the evidence has to live somewhere permanent. A file
+address is not a citation. The filings were re-done the same
+morning, with the substance written into the records themselves.</p>
+
+<p><strong>What it took to catch:</strong> record-keeping
+discipline &mdash; knowing that the report <em>is</em> the record,
+and that a pointer is only as permanent as what it points at. If
+you build with AI, your chats and your notes are your
+project&rsquo;s only memory. When they point at things that
+aren&rsquo;t there anymore, the memory is gone and nothing tells
+you it left.</p>
+</section>
+
+<section class="tocome">
+<h2><span class="chap">Next</span> The new graph</h2>
+<p><em>To come &mdash; when the rebuilt chain stands: GitHub as
+the facts&rsquo; home, the notebook as tables, routing as
+questions the database answers, delivery as rows. This chapter is
+written from the build, not ahead of it.</em></p>
+</section>
+
+<section class="tocome">
+<h2><span class="chap">Last</span> The page, final form</h2>
+<p><em>To come &mdash; whatever the signal page looks like when
+it is drawn from the chain itself. Its portrait closes the
+story.</em></p>
+</section>
+
+</main>
+<footer>
+<div class="wrap">
+<p>Generated by tools/showcase.py from generated/catalog.md — do not edit by hand.<br>
+GameRight 0.3.9 · <a href="https://github.com/ViraXVespa/GameRight">github.com/ViraXVespa/GameRight</a> · <a href="https://pypi.org/project/gameright/">PyPI</a> · <a href="https://github.com/ViraXVespa/GameRight/blob/main/generated/catalog.md">the full command catalog</a></p>
+</div>
+</footer>
+</body>
+</html>
