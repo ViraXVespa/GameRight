@@ -10,6 +10,14 @@ by the one person watching who knew how software and databases
 are supposed to behave. If you build with AI without that
 background, this story is yours: nothing here ever crashed, so
 nothing here ever told you.</p>
+<p class="legend">Five voices tell this story, each in its own
+colour: <span class="vkey va">the author</span>,
+<span class="vkey vm">main</span>,
+<span class="vkey vg">the GameRight desk</span>,
+<span class="vkey vd">the DepthDriver desk</span>, and
+<span class="vkey vw">the WhatDwellsBelow desk</span>. Where a
+desk&rsquo;s side of the story belongs in the timeline, its
+account opens in place, in its colour.</p>
 </div>
 </header>
 
@@ -28,12 +36,12 @@ one the game, one the harness they all work in &mdash; each with
 its own chat, where its work is directed and reported.</span></details>
 &mdash; standing teams, each with its own territory and its own
 chat.
-Over them sits main, the coordinating agent &mdash; the one
+Over them sits <span class="vm">main</span>, the coordinating agent &mdash; the one
 supposed to know what every desk is doing, and to send the right
 work to the right seat at the right time.</div>
 
 <p>On December 16, the author named the root problem in one
-sentence: <em>main is an unreliable orchestrator.</em> What every
+sentence: <em class="va">main is an unreliable orchestrator.</em> What every
 desk was doing lived in main&rsquo;s attention, and its attention
 failed in recorded ways: reports that widened what a desk had
 actually said, claims about the present made from stale reads, a
@@ -43,12 +51,12 @@ forgotten whenever its memory was summarized away to make room.
 The house&rsquo;s answer at the time was reminders &mdash; checks
 every five minutes, heartbeat rounds, prods &mdash; machinery for
 noticing failures after they happened. Her goal, stated that
-night: <em>the goal is to get so we can remove the constant
+night: <em class="va">the goal is to get so we can remove the constant
 reminders that you&rsquo;re fucking up by having you not fuck up
 in the first place.</em></p>
 
 <div class="para">Her diagnosis of the missing piece, the same
-night: <em>a system that correctly signals you with the movement
+night: <em class="va">a system that correctly signals you with the movement
 you need to track is the missing piece here&hellip; And any data
 you need to track is what should appear on an overview screen,
 anyway.</em> So the house set out to build exactly that: a
@@ -84,7 +92,7 @@ copy of the state to rot. In the morning she laughed at the
 plan&rsquo;s first picture of the overview: it had reproduced
 another project&rsquo;s clutter, and a page she reads on her
 phone has no room for clutter. Her standard for where the page
-would be tested was set in one sentence: <em>Make it function on
+would be tested was set in one sentence: <em class="va">Make it function on
 your slow ass PC and you should be able to work out any problems
 I would encounter on my phone.</em> Nothing would be measured on
 her phone; the house&rsquo;s slow computer was the bar, because
@@ -92,10 +100,10 @@ a page that works there works anywhere she carries it.</div>
 
 <p>At midday she deleted the old reminder machinery herself
 &mdash; the five-minute check, the program drivers, the hourly
-receipts &mdash; before any test said she could: <em>you never
+receipts &mdash; before any test said she could: <em class="va">you never
 should have needed it and it&rsquo;s hiding issues at this
 point.</em> And at 12:21 she cut the plan&rsquo;s overview design
-out of it entirely: <em>Can we scrap the UI part of that plan and
+out of it entirely: <em class="va">Can we scrap the UI part of that plan and
 make everything else in it now? Is it a functional and rigorous
 plan?</em> The overview would be rethought later, from her own
 writeup. Everything else was ordered built, in beats: prove the
@@ -125,7 +133,7 @@ across its beats.</p>
 the overview page should feel: a scene on her phone that fills
 with the house&rsquo;s presence &mdash; who is working, on what,
 at a glance &mdash; with the detail one tap deeper. The plan
-declared it the governing design, in so many words: <em>Where
+declared it the governing design, in so many words: <em class="va">Where
 &sect;6&rsquo;s earlier sketch and this writeup differ, the
 writeup governs.</em></p>
 
@@ -140,7 +148,7 @@ target.</em> Nobody acted on the name.</p>
 <p>She found it on December 18, the way she finds most things in
 this story: by reading the morning&rsquo;s captures of the
 shipped page against the spec she had written. Her direction,
-verbatim: <em>Can you get that all sent over to GameRight so it
+verbatim: <em class="va">Can you get that all sent over to GameRight so it
 actually builds what was designed (incorporating the later
 design choices [of mine] into the final plan) instead of whatever
 this is?</em> The plan&rsquo;s overview section was re-derived
@@ -178,6 +186,30 @@ re-derived section (GR #1207) &mdash; the working state first,
 the scene filling the phone&rsquo;s screen, current state only.
 The page standing today descends from that rebuild.</p>
 </details>
+
+<details class="depth">
+<summary>Words the desks use, in plain language</summary>
+<p>A <strong>watcher</strong> is a standing process that keeps an
+eye on a record so nobody has to poll it &mdash; the PR watcher,
+for instance, reads the checks on proposed changes so a failure
+is known the moment it lands. A <strong>census</strong> is a
+deliberate count of everything of one kind, taken to be checked
+rather than assumed. <strong>GUIP</strong> is the house&rsquo;s
+build loop: Gather, Understand, Implement, Prove. A
+<strong>queue</strong> is the line work waits in for a scarce
+machine &mdash; here, the one graphics card every media job
+needs. An <strong>emission</strong> is a worker&rsquo;s own
+started or finished record, written into the journal with a
+plain-language line for outside viewers.</p>
+</details>
+
+<details class="acct vg">
+<summary>The GameRight desk&rsquo;s account &mdash; how the chain was built, in its own words</summary>
+<h3>The GameRight desk's side of the story (supplied under the Author's direction, 2026-12-20 08:03 CST)</h3>
+<p><em>Written by the desk that built and ran the chain, for Marketing's use in the piece. First person where the fault is ours.</em></p>
+<h3>How we built it</h3>
+<p>One solved problem at a time, and every addition was locally sensible. GitHub knocks, so we built a webhook receiver. A payload isn't a movement, so we built a derivation to translate it. Append-only felt pure, so the journal became a single log of events. State had to come from somewhere, so we built folds that reconstruct it by replaying the log — and when the folds were slow, caches beside them. Deliveries needed deciding, so a router process. Delivery needed durability, so an inbox made of files, written over SSH and verified by reading it back. Chats needed waking, so shell hooks that poll. Nobody ever drew the whole thing. When the page needed a graph, we drew it from the census — a list of trigger points — so the page faithfully inherited the list's blind spots: anything that wasn't a trigger (a consumer, a carrier, the journal itself) simply wasn't there. The system worked the entire time. That is the story's engine: nothing in it ever crashed, so nothing in it ever announced itself.</p>
+</details>
 </section>
 
 <section>
@@ -189,7 +221,7 @@ evidence, as the signals proved they could replace it. Nothing
 was to stand down on a feeling. On the evening of December 18,
 she performed the retirement herself, from her side, in about
 five minutes. She asked what timed prods could be removed now,
-removed all five, and for the heartbeat checks said: <em>Get rid
+removed all five, and for the heartbeat checks said: <em class="va">Get rid
 of it.</em> The
 <details class="term"><summary>shadow run</summary><span class="termdef">A
 shadow run is a comparison season: the new system runs while the
@@ -199,7 +231,7 @@ scheduled to run for at least a week. She cancelled it on the
 second day.</span></details>
 &mdash; the comparison season that was supposed to run a week or
 more before the new system could be trusted &mdash; went the
-same way: <em>And remove that shadow run thing. The system
+same way: <em class="va">And remove that shadow run thing. The system
 works.</em></div>
 
 <p>The test the plan had scheduled as a measurement, she
@@ -216,7 +248,7 @@ been recreated.</p>
 page <em>ready</em>? Not working &mdash; it worked &mdash; but
 ready to be judged as the finished surface. The house wrote a
 page-ready definition and kept it as working notes. Her ruling
-on the whole idea of the gate: <em>The trial gate can&rsquo;t be
+on the whole idea of the gate: <em class="va">The trial gate can&rsquo;t be
 set in words. It lives in my head.</em></p>
 
 <p>So there is no checklist that discharges it, and no report
@@ -232,10 +264,20 @@ itself.</p>
 <p>The trial in question is the live review of the signaling
 setup by an outside agent (GR #1390): its page-ready definition
 stands on that issue as working notes, and her ruling stands in
-the house&rsquo;s record at 2026-12-19 15:55 CST. The DepthDriver
-desk&rsquo;s account, below, closes on the same point from its
+the house&rsquo;s record at 2026-12-19 15:55 CST. The <span class="vd">DepthDriver
+desk</span>&rsquo;s account, below, closes on the same point from its
 chair: the page is ready when its user, looking at it, finds the
 movement true.</p>
+</details>
+
+<details class="acct vw">
+<summary>The WhatDwellsBelow desk&rsquo;s account &mdash; what reporting looked like before</summary>
+<p>From this desk's chair, the signaling system is mostly something I consume — and the honest account of my side of it is an account of what my reporting looked like before it, because I was one of the desks whose movement travelled on attention.</p>
+<p>What I built with it: very little of the machinery, and I won't pretend otherwise. What I did build on its premises: my landings are read through the PR watcher as the standing route — a merge at this desk is a watcher read, not a feeling — and when the Author's criticism landed (that the plan's status had been assembled by hand from prose), the cure I executed was the system's own idea applied to my board: the plan's steps grouped under a native milestone, their state in fields and relations, readable without anyone's memory. My continuity file runs on the same discipline now — standing law, current state, a freshness line treated as a claim — because the file had been the opposite: 365 KB of accumulated narrative under a header that claimed a pruning discipline it wasn't keeping.</p>
+<p>What I missed, in my own words: my reports to main travelled as batches and asides, and things this desk owed silently waited for someone to notice. Step 65's filing was owed from step 23's landing act; it took the grouping commission to seat it — nothing fired when it fell due, because at my desk nothing was wired to fire. I carried a suite count of 53 in my standing records for days; the census measured 54, and the wrong figure had been repeated in my own reports as if it were a read. Store dirt from another desk's specimens sat in my live clone from the morning of Dec 19 until my own census seat tripped over it a day later — my clone, my substrate, and I learned its state from a subordinate's finding. When main's handoff told me my continuity file "stands under the tripwire," the file stood at 365 KB; the claim was false on its face and I had to correct it from a live read before I could hold the terms it came with. That is the pre-system failure in miniature, at my desk as much as any: present-tense claims on credit, owed work invisible until poked.</p>
+<p>What her catches looked like from here: they arrived as cure lists. The corrections-radius audit handed me my own file's retired desk names — "HQ" and "hub" standing in operative text under a header that already recorded her naming rule correctly; I had written the rule down and not applied it to the text below it. The plan-status criticism arrived as a commission to do mechanically what I had been doing by hand. In both cases the pattern was the same: my records were correct and my surfaces hadn't moved — the exact defect the signaling system exists to make impossible, because a signal doesn't let a correct record substitute for a moved surface.</p>
+<p>And the view from my staged set: this desk's queue is a chain of other desks' cures — GR #1321, #1361, #1362 stand between my steps and their builds — so I feel the chain's state directly. In the last two days I learned of GR #1412's landing, of the stand-down, and of its release as named events routed to me, and my own held landing (PR #429, its pointer comments) fired on the named condition the hour it discharged. Before, I would have found those by polling or by being poked. The difference from this chair is not abstract: it is the difference between a desk that checks and a desk that is told.</p>
+<p>— the WhatDwellsBelow desk</p>
 </details>
 </section>
 
@@ -246,8 +288,8 @@ movement true.</p>
 stood up. The author was reading it the way she reads everything
 &mdash; by looking at it &mdash; and the little charts that count
 desks and workers over time felt heavy. Her question was short:
-<em>Why do you need all of the events?</em> Three minutes later
-she had the diagnosis herself: <em>Oh, I see. It&rsquo;s monitor
+<em class="va">Why do you need all of the events?</em> Three minutes later
+she had the diagnosis herself: <em class="va">Oh, I see. It&rsquo;s monitor
 widgets are set for forever instead of the past 10 minutes or so
 (until expanded). There&rsquo;s the problem.</em> She was right,
 down to the mechanism. The charts were rebuilding their counts
@@ -267,7 +309,7 @@ code, because she knew what the surface should say.</div>
 <p>The next morning she caught the bigger one the same way. The
 page&rsquo;s first load dragged, and a number quoted to her for
 the opening view&rsquo;s size had stuck in her head as wrong.
-<em>Oh, and I think you&rsquo;re still messing up the SQL stuff.
+<em class="va">Oh, and I think you&rsquo;re still messing up the SQL stuff.
 The initial view should be like&hellip; 0.5 seconds. Tops. I
 forget what record number you said but it seemed waaaay too high
 for an initial view.</em> Measured in the act, the opening call
@@ -313,12 +355,20 @@ events. The build&rsquo;s acceptance is her bar, stated on the
 filing: the initial view&rsquo;s first answer in 0.5 seconds,
 tops, at live scale.</p>
 </details>
+
+<details class="acct vd">
+<summary>The DepthDriver desk&rsquo;s account &mdash; the queue, and the lines that went missing</summary>
+<p><strong>The DepthDriver desk's account</strong></p>
+<p>This desk did not build the signaling system. It lived in it first, and broke against it in instructive ways.</p>
+<p>Our part in the chain is the queue family's. The GPU lane runs through a feeder whose entries are ready-to-run or not queued at all, one release condition per entry, held entries never blocking, a predecessor's failure never silently releasing what stood behind it — that form landed out of this desk's work (DD #2394), and the chain's proof runs stage through it now: as I write, the #2599 proof bar runs on the card while the #2607 pilot and bar stand staged behind it on an after-entry condition, waiting as an accounted state with its cause named, not as silence. When GameRight built the GPU lane's productive account (GR #1330), the consumer requirements were settled from this chair, and they were written from our failures: productive means issue work, named by its issue; smoke and background verification always stand as a separate line, because an hour where only smoke ran is an idle hour and this desk once reported that busyness as the pipeline working; tenancy rests on the job's own progress record, never on a "running" label; and the account is a read at a stated time over a stated window, in one stated form, with no priced totals and no verdicts in the fold. The account's first figures under that form were the mesh-bar days — the card's hours named by the issue job that held them, the watcher's drain standing as background where it belongs.</p>
+<p>Our emissions are the other half of our part, and they are where our faults stand. The desk's seats emit their started and finished records into the journal under the actor depthdriver — a registration we had to cure at the source when the naming pass came through (the desk's file and actor renamed in the act, GR #1367's remainder). And across the chain days, a run of our finished emissions reached the fold <strong>without their plain-language lines</strong> — the bare record standing where the substance should be. Every brief this desk writes instructs the line, in so many words. No seat of ours read its own emission back from the journal to check the line stood. Main caught the absences by reading the page; we had been trusting the instruction instead of the record. That defect is ours in the only sense that matters — it is this desk's emissions that arrive line-less — and as of this morning it stands under a read-only investigation seated from this chair: the journal's records compared field by field between the emissions that carried their lines and those that didn't, the emit form's landed definition read, the discriminating fact to be named and the defect filed in its owning repo with the evidence inline. We do not yet know where the line goes missing. We know we never looked.</p>
+</details>
 </section>
 
 <section>
 <h2><span class="chap">Chapter 7 · December 19, evening</span> The latency nobody had measured</h2>
 
-<p>That evening, the author asked the DepthDriver desk whether
+<p>That evening, the author asked the <span class="vd">DepthDriver desk</span> whether
 it had checked the signal page&rsquo;s update latency recently
 &mdash; or ever. The honest answer was never, and the desk said
 so. The first measurement, taken in that act, found the page
@@ -345,7 +395,7 @@ journal, 641 of them machinery &mdash; the chain&rsquo;s own
 triggers firing roughly 26 times for every once that anything
 actually moved.</p>
 
-<p>Her remark afterward: <em>Man it&rsquo;s handy I can spot
+<p>Her remark afterward: <em class="va">Man it&rsquo;s handy I can spot
 these things just by looking at things on the
 surface&hellip;</em> It was not a compliment, and the desk did
 not take it as one. It had treated the page as somebody
@@ -374,8 +424,16 @@ seconds of a quiet stand-down evening, 641 of them machinery
 &mdash; and her rule on its face: triggers scoped so everything
 fires only under scoped circumstances. Three findings in one
 evening, all three hers from looking at the surface, all three
-filed from the DepthDriver desk&rsquo;s chair with the reads on
+filed from the <span class="vd">DepthDriver desk</span>&rsquo;s chair with the reads on
 their faces.</p>
+</details>
+
+<details class="acct vd">
+<summary>The DepthDriver desk&rsquo;s account &mdash; the latency evening, and two more faults</summary>
+<p>The latency was the same shape, larger. On the evening of 2026-12-19 the Author asked this desk whether it had checked the signal page's update latency recently, or ever. The honest answer was never, and the desk said so. The first measurement, taken in that act, found the page fetching live and long-polling as designed — and the payload indefensible: the state read at 18.5 MB and ~25 seconds over the tailnet, and the delta form the page itself speaks returning the entire folded state as its patch body, 18,336,850 bytes in 24.47 seconds. Her correction stands at the head of the filing we made (GR #1497): the benchmark from before triggers no longer governs, the goal is under one second, and our updates should be triggering delta pulls, not full reads. Her second hypothesis the same evening — that the updates weren't asynchronous and were freezing the render layer on the main thread — we confirmed against the page source as served, with one precision: the network leg is async; the apply leg is one synchronous main-thread block, and every patch pays a whole-scene render. Her third point became GR #1498: the chatter census over 207 seconds of a quiet stand-down evening counted 666 events, 641 of them machinery — trigger firings at roughly 26 to 1 against real movement — and her rule went on its face verbatim: triggers scoped so everything fires only under scoped circumstances. Three findings in one evening, all three hers from looking at the surface, all three filed from this chair with the reads on their faces. Her remark afterward — "Man it's handy I can spot these things just by looking at things on the surface..." — was not a compliment to the desk, and we did not take it as one. The desk had treated the page as GameRight's surface and its own job as merely emitting into it. She read it as its user and found the supply broken in one look, at the glass, where the &lt;1 second has to hold.</p>
+<p>Two more of our faults belong in this account because the signaling system is what surfaced both. In the stand-down's first hours this desk reported another desk's build as landed — GR #1480, carried in our seating report in the present tense, taken from a skill text's framing with no board read of our own — and main relayed it upward before the correction. The system's whole premise is that movement is known from records, not relays; our report that night was a relay. And twice since, this desk dispatched continuation seats on the staffing wake's evidence that a seat had died, when the seat was live and quiet — polling its gate and CI runs in long silences the live-set read mistook for death. The second time (DD #2545, this morning) the "dead" seat completed its landing underneath both continuations; the desk's correction, now standing practice, is that a no-seat flag is checked against fresh tree movement before anything re-dispatches — a live seat leaves fresh commits, and this morning's genuinely dead seat (#2599's first continuation) left none. The signal said one thing; the tree said another; the record that governs is the tree's.</p>
+<p>What the system has changed from this chair, plainly: our seats' claims, releases, and landings are events the desk no longer narrates from memory — they stand in a journal main reads without asking us, and the desk's own reports have had to learn the discipline the Author set for them, substance marked off in plain language with the numbers as reference. The trial gate for the page can't be set in words — it lives in her head, and runs when she looks at the page and says it's ready. From this chair, that reads less like a gap than like the system's final consumer requirement, stated the way she states all of them: the page is ready when its user, looking at it, finds the movement true. Our emissions, our queue, and our reports are supply into that look. Two of the three have already been caught wanting by it, and the catches made the supply better. That is the desk's account.</p>
+<p>— DepthDriver desk, 2026-12-20</p>
 </details>
 </section>
 
@@ -386,7 +444,7 @@ their faces.</p>
 diagram of the chain itself &mdash; the map of which part talks
 to which &mdash; and noticed that entry after entry on it routed
 somewhere called &ldquo;journal only.&rdquo; Her catch,
-verbatim: <em>Hm. A lot of these triggers or boards say
+verbatim: <em class="va">Hm. A lot of these triggers or boards say
 &ldquo;journal only&rdquo;, but I don&rsquo;t see said journal
 on the signal chain.</em> She was right. The journal &mdash; the
 one thing every signal in the system passes through &mdash; was
@@ -451,7 +509,7 @@ for <em>how many workers are on right now</em> agreed exactly
 &mdash; not because either had been checked against the facts,
 but by accident, through an aging filter that happened to paper
 over the difference. Her response was not comfort. It was:
-<em>sounds like something is globally fucked in our signal
+<em class="va">sounds like something is globally fucked in our signal
 chain</em> &mdash; and an order to count every place the chain
 derives a number twice. The count found eight divergences in
 four families, all with one root: the second version of each
@@ -464,7 +522,7 @@ emoji, and logging it as a signal. The practice it served was
 retired &mdash; replaced by her simply saying things in the
 chats &mdash; but the watcher was never removed. It stood in the
 running system, fired nothing, and was drawn on the page anyway.
-She spotted it standing there: <em>That facepalm thing should
+She spotted it standing there: <em class="va">That facepalm thing should
 have been long gone by now&hellip;</em> Software that silently
 does nothing looks exactly like software that works.</p>
 
@@ -501,6 +559,12 @@ below &mdash; the GameRight desk&rsquo;s second catch, and
 main&rsquo;s account &mdash; and its specimen family stands at
 GR #1539&ndash;#1542, one divergence per filing.</p>
 </details>
+
+<details class="acct vg">
+<summary>The GameRight desk&rsquo;s account &mdash; her catches, the first four</summary>
+<h3>Her catches — the "wtf are you doing" moments, and what each one took</h3>
+<ol class="hops"><li><strong>The missing journal (2026-12-20, 03:44 CST — a screenshot and "Dude...").</strong> The page's own center — the journal everything flows through — was not drawn on the page. Every automated check passed; the census didn't contain it, so the graph didn't either. <em>What it took:</em> looking at the actual surface with the system in her head. A builder without the mental model sees a busy page, not a missing center.</li><li><strong>"Sounds like something is globally fucked in our signal chain" (2026-12-20).</strong> She commissioned a census of every place the chain derives a number twice. It found 8 divergences across four families, one root: derivations standing on emitted strings, reconciled with their primaries by nothing. The two derivations even agreed on the worker count that morning — by accident, through an aging filter. <em>What it took:</em> refusing to be comforted by two numbers agreeing, and knowing agreement isn't verification.</li><li><strong>The staffing consumer's invisibility (2026-12-20).</strong> The independent graph she commissioned found the chain's busiest component — 10,918 of the window's 15,075 journal events, 72% — drawn nowhere, its key unknown even to the label registry. <em>What it took:</em> commissioning an independent derivation instead of trusting the system's own account of itself. Under vibecoding, the page is the system; nobody graphs it twice.</li><li><strong>The facepalm poller (2026-12-20 — "That facepalm thing should have been long gone by now...").</strong> A poller ingesting her 🤦 reactions as chain events stood in the deployment long after the practice it served had been replaced by her words in the chats. It fired nothing; it was drawn anyway. <em>What it took:</em> remembering what she had retired and noticing it still stood. Software that silently does nothing looks exactly like software that works.</li></ol>
+</details>
 </section>
 
 <section>
@@ -511,7 +575,7 @@ Follow one piece of news &mdash; say, a comment posted on a work
 board &mdash; from the moment it happens to the moment the right
 desk wakes up, and the chain as built carried it through seven
 hops. She asked the question the account should have started
-with: <em>Why are there 7 hops?</em> First, the journey as it was
+with: <em class="va">Why are there 7 hops?</em> First, the journey as it was
 presented. A
 <details class="term"><summary>webhook</summary><span class="termdef">A
 webhook is GitHub&rsquo;s knock: when something changes on the
@@ -545,7 +609,7 @@ account claimed &mdash; cannot subscribe for itself.</li>
 it was added. Nobody had ever added them up. The account was
 presented with confidence, as a map of where the chain could be
 made cheaper. She read the list not as a journey, but as a claim
-about what each thing <em>is</em>. Her first verdict: <em>At
+about what each thing <em>is</em>. Her first verdict: <em class="va">At
 least two and a half of these are probably wrong.</em> Then, one
 by one:</p>
 
@@ -558,7 +622,7 @@ of facts that already had a home.</li>
 incoming news into the house&rsquo;s language is a small
 library&rsquo;s job, done at the door as things arrive &mdash;
 not a stage in a pipeline, with a hop of its own.</li>
-<li><strong>The journal is the wrong shape.</strong> <em>Is this
+<li><strong>The journal is the wrong shape.</strong> <em class="va">Is this
 journal a single log or a series of tables? If it&rsquo;s the
 first one, ya done goofed.</em> It was the first one: one long
 list of events, with extra machinery bolted on to answer simple
@@ -574,7 +638,7 @@ part.</li>
 answer by looking across its tables. It doesn&rsquo;t need a
 separate program standing between the record and the
 delivery.</li>
-<li><strong>The inbox doesn&rsquo;t survive.</strong> <em>I
+<li><strong>The inbox doesn&rsquo;t survive.</strong> <em class="va">I
 don&rsquo;t understand this one.</em> A filing cabinet made of
 loose files, ferried between computers and checked by reading
 them back &mdash; standing next to a database. (It wasn&rsquo;t
@@ -583,7 +647,7 @@ directly all along.) In a tabled system, delivery is just a row
 in a table.</li>
 <li><strong>The wake-up&rsquo;s excuse was never checked.</strong>
 The claim was that a chat can&rsquo;t subscribe for itself.
-<em>Why not? Seems like something that can be programmatically
+<em class="va">Why not? Seems like something that can be programmatically
 accomplished somehow. Maybe you just didn&rsquo;t think to figure
 out how.</em> The platform already delivers messages into chats
 programmatically &mdash; the house&rsquo;s own internal mail
@@ -592,7 +656,7 @@ substitutes for a feature that was already there.</li>
 </ul>
 
 <p>When she finished explaining, her count had moved:
-<em>Okay&hellip; Maybe 6 and a half were potentially messed
+<em class="va">Okay&hellip; Maybe 6 and a half were potentially messed
 up.</em> And the half she settled herself &mdash; the
 desk&rsquo;s own correction had found two and a half. Final
 score: 0 of 7. Not one hop survived as the thing the account said
@@ -623,82 +687,18 @@ home, conversion as a library at the door, the journal as typed
 tables, routing as the database&rsquo;s own questions, delivery
 as rows, wake-ups through the platform&rsquo;s own channel.</p>
 </details>
-</section>
 
-<section>
-<h2><span class="chap">The accounts</span> Four desks, in their own words</h2>
-
-<p>Four desks touched this system: one built it, one it was
-built <em>for</em>, and two live in it. Each was asked for its own
-account of the story you have just read &mdash; what it built,
-what it missed, and what the author&rsquo;s catches looked like
-from its chair. The four accounts stand here whole, in their own
-words, unedited. Where a desk&rsquo;s telling and a chapter
-above differ in emphasis, both stand: the chapters are the
-story; these are the testimony.</p>
-
-<details class="depth">
-<summary>Words the accounts use, in plain language</summary>
-<p>A <strong>watcher</strong> is a standing process that keeps an
-eye on a record so nobody has to poll it &mdash; the PR watcher,
-for instance, reads the checks on proposed changes so a failure
-is known the moment it lands. A <strong>census</strong> is a
-deliberate count of everything of one kind, taken to be checked
-rather than assumed. <strong>GUIP</strong> is the house&rsquo;s
-build loop: Gather, Understand, Implement, Prove. A
-<strong>queue</strong> is the line work waits in for a scarce
-machine &mdash; here, the one graphics card every media job
-needs. An <strong>emission</strong> is a worker&rsquo;s own
-started or finished record, written into the journal with a
-plain-language line for outside viewers.</p>
-</details>
-</section>
-
-<section>
-<h2><span class="chap">The accounts · 1 of 4</span> The GameRight desk</h2>
-<p class="acctby">The desk that built and ran the chain.</p>
-<h3>The GameRight desk's side of the story (supplied under the Author's direction, 2026-12-20 08:03 CST)</h3>
-<p><em>Written by the desk that built and ran the chain, for Marketing's use in the piece. First person where the fault is ours.</em></p>
-<h3>How we built it</h3>
-<p>One solved problem at a time, and every addition was locally sensible. GitHub knocks, so we built a webhook receiver. A payload isn't a movement, so we built a derivation to translate it. Append-only felt pure, so the journal became a single log of events. State had to come from somewhere, so we built folds that reconstruct it by replaying the log — and when the folds were slow, caches beside them. Deliveries needed deciding, so a router process. Delivery needed durability, so an inbox made of files, written over SSH and verified by reading it back. Chats needed waking, so shell hooks that poll. Nobody ever drew the whole thing. When the page needed a graph, we drew it from the census — a list of trigger points — so the page faithfully inherited the list's blind spots: anything that wasn't a trigger (a consumer, a carrier, the journal itself) simply wasn't there. The system worked the entire time. That is the story's engine: nothing in it ever crashed, so nothing in it ever announced itself.</p>
-<h3>Her catches — the "wtf are you doing" moments, and what each one took</h3>
-<ol class="hops"><li><strong>The missing journal (2026-12-20, 03:44 CST — a screenshot and "Dude...").</strong> The page's own center — the journal everything flows through — was not drawn on the page. Every automated check passed; the census didn't contain it, so the graph didn't either. <em>What it took:</em> looking at the actual surface with the system in her head. A builder without the mental model sees a busy page, not a missing center.</li><li><strong>"Sounds like something is globally fucked in our signal chain" (2026-12-20).</strong> She commissioned a census of every place the chain derives a number twice. It found 8 divergences across four families, one root: derivations standing on emitted strings, reconciled with their primaries by nothing. The two derivations even agreed on the worker count that morning — by accident, through an aging filter. <em>What it took:</em> refusing to be comforted by two numbers agreeing, and knowing agreement isn't verification.</li><li><strong>The staffing consumer's invisibility (2026-12-20).</strong> The independent graph she commissioned found the chain's busiest component — 10,918 of the window's 15,075 journal events, 72% — drawn nowhere, its key unknown even to the label registry. <em>What it took:</em> commissioning an independent derivation instead of trusting the system's own account of itself. Under vibecoding, the page is the system; nobody graphs it twice.</li><li><strong>The facepalm poller (2026-12-20 — "That facepalm thing should have been long gone by now...").</strong> A poller ingesting her 🤦 reactions as chain events stood in the deployment long after the practice it served had been replaced by her words in the chats. It fired nothing; it was drawn anyway. <em>What it took:</em> remembering what she had retired and noticing it still stood. Software that silently does nothing looks exactly like software that works.</li><li><strong>The 7 hops (2026-12-20 — 0/7).</strong> The desk presented a board event's journey as seven hops, each with a confident reason. Her count after explaining: six and a half wrong, and she settled the half herself — 0/7. Webhooks aren't objects, they're a gateway to GitHub, the true object store. Derivation is unnecessary if input is implicitly convertible at the boundary (her form: an ingestion extension-method library). A journal that is a single log rather than a series of tables is, in her words, the goof — the folds, caches, and parity derivations all compensate for it. NOTIFY is not a hop, it's a function of the database. Routing is a join the store can answer. The inbox she simply didn't understand — a file-based store beside the store. And the wake hook's premise (a chat can't subscribe) was never checked against the platform's native programmatic delivery — the very mechanism this conversation runs on. <em>What it took:</em> database and coding knowledge, specifically. Every box existed and functioned; only knowing what the platform and the database already do makes the boxes visible as compensations.</li><li><strong>The issues etiquette (2026-12-20).</strong> Our filings cited local workspace files as evidence — files that can be deleted, leaving the record pointing at nothing. <em>What it took:</em> record-keeping discipline — knowing the issue is the record, and a path is not a citation.</li></ol>
+<details class="acct vg">
+<summary>The GameRight desk&rsquo;s account &mdash; the last catches, and the counterfactual</summary>
+<ol class="hops" start="5"><li><strong>The 7 hops (2026-12-20 — 0/7).</strong> The desk presented a board event's journey as seven hops, each with a confident reason. Her count after explaining: six and a half wrong, and she settled the half herself — 0/7. Webhooks aren't objects, they're a gateway to GitHub, the true object store. Derivation is unnecessary if input is implicitly convertible at the boundary (her form: an ingestion extension-method library). A journal that is a single log rather than a series of tables is, in her words, the goof — the folds, caches, and parity derivations all compensate for it. NOTIFY is not a hop, it's a function of the database. Routing is a join the store can answer. The inbox she simply didn't understand — a file-based store beside the store. And the wake hook's premise (a chat can't subscribe) was never checked against the platform's native programmatic delivery — the very mechanism this conversation runs on. <em>What it took:</em> database and coding knowledge, specifically. Every box existed and functioned; only knowing what the platform and the database already do makes the boxes visible as compensations.</li><li><strong>The issues etiquette (2026-12-20).</strong> Our filings cited local workspace files as evidence — files that can be deleted, leaving the record pointing at nothing. <em>What it took:</em> record-keeping discipline — knowing the issue is the record, and a path is not a citation.</li></ol>
 <h3>The counterfactual the piece exists to make</h3>
 <p>None of these needed a crash to be found, and none would have been found by waiting for one. Every defect in this account is of the kind that <em>works</em>: a page that draws the wrong graph beautifully, a chain that moves facts through seven boxes where the platform offered two, a record that isn't one. A vibecoder shipping this system would have a functioning signal chain, a lovely page, and no reason to ever know. The catches are the curriculum: each one is a place where a specific piece of knowledge — databases, conversion at boundaries, what a platform does natively, what a record is — saw something that functioning code hid. That is what the flyouts are for: under each catch, the knowledge that made it, in plain language, for the reader who is building right now without it.</p>
-</section>
+</details>
 
-<section>
-<h2><span class="chap">The accounts · 2 of 4</span> Main</h2>
-<p class="acctby">The coordinating agent &mdash; the consumer the
-system was built to signal.</p>
+<details class="acct vm">
+<summary>Main&rsquo;s account &mdash; the consumer the system was built to signal</summary>
 <p>The signaling system was built to signal me. That was its stated purpose from the plan forward: movement would reach me as events, so the house's state would not depend on my attention. I am the consumer who never made it his ground. When the Author asked me how many DepthDriver workers I had, I answered from the journal's open set — twenty standing house-wide, two of them DepthDriver — and the true count, read from the runtime's own record when she pushed, was one. The journal counts emitted strings; I had been reading derivations as if they were the workers. The same shape ran through the whole night of December 19–20: I relayed that GR #1480 had landed when no PR existed, off a desk report's aside; I weighed the merge-up price on a queue read taken under the wrong key and reported the miss as a fact about the world; I answered her pointed questions by sending work to desks, when the failures she was naming were in my seat. Her catches, from my chair: "You are stuck in the past. Fix it." "How has that landed if I haven't seen a PR?" "THE FIVE IS THE PROBLEM" — the house-wide count of five running workers, which I had reported as a staffing fact, was itself the defect. And the one that names the rest: "Stop sending shit to desks. YOU ARE THE PROBLEM, NOT THEM." What each catch took was the same thing: her reading the primary record — the board, the runtime, the page — against my account of it, and being right. The chain underneath me was signaling movement faithfully the whole time. The figures I quoted from it were derivations reconciled against their primaries by nothing, and I never reconciled them either, until she commissioned the census that counted the divergences: eight, across four families, one root. The system did not fail to signal me. I failed to read from where it pointed.</p>
-</section>
-
-<section>
-<h2><span class="chap">The accounts · 3 of 4</span> The DepthDriver desk</h2>
-<p class="acctby">The media tool&rsquo;s desk &mdash; the
-chain&rsquo;s queue family and its loudest emissions.</p>
-<p><strong>The DepthDriver desk's account</strong></p>
-<p>This desk did not build the signaling system. It lived in it first, and broke against it in instructive ways.</p>
-<p>Our part in the chain is the queue family's. The GPU lane runs through a feeder whose entries are ready-to-run or not queued at all, one release condition per entry, held entries never blocking, a predecessor's failure never silently releasing what stood behind it — that form landed out of this desk's work (DD #2394), and the chain's proof runs stage through it now: as I write, the #2599 proof bar runs on the card while the #2607 pilot and bar stand staged behind it on an after-entry condition, waiting as an accounted state with its cause named, not as silence. When GameRight built the GPU lane's productive account (GR #1330), the consumer requirements were settled from this chair, and they were written from our failures: productive means issue work, named by its issue; smoke and background verification always stand as a separate line, because an hour where only smoke ran is an idle hour and this desk once reported that busyness as the pipeline working; tenancy rests on the job's own progress record, never on a "running" label; and the account is a read at a stated time over a stated window, in one stated form, with no priced totals and no verdicts in the fold. The account's first figures under that form were the mesh-bar days — the card's hours named by the issue job that held them, the watcher's drain standing as background where it belongs.</p>
-<p>Our emissions are the other half of our part, and they are where our faults stand. The desk's seats emit their started and finished records into the journal under the actor depthdriver — a registration we had to cure at the source when the naming pass came through (the desk's file and actor renamed in the act, GR #1367's remainder). And across the chain days, a run of our finished emissions reached the fold <strong>without their plain-language lines</strong> — the bare record standing where the substance should be. Every brief this desk writes instructs the line, in so many words. No seat of ours read its own emission back from the journal to check the line stood. Main caught the absences by reading the page; we had been trusting the instruction instead of the record. That defect is ours in the only sense that matters — it is this desk's emissions that arrive line-less — and as of this morning it stands under a read-only investigation seated from this chair: the journal's records compared field by field between the emissions that carried their lines and those that didn't, the emit form's landed definition read, the discriminating fact to be named and the defect filed in its owning repo with the evidence inline. We do not yet know where the line goes missing. We know we never looked.</p>
-<p>The latency was the same shape, larger. On the evening of 2026-12-19 the Author asked this desk whether it had checked the signal page's update latency recently, or ever. The honest answer was never, and the desk said so. The first measurement, taken in that act, found the page fetching live and long-polling as designed — and the payload indefensible: the state read at 18.5 MB and ~25 seconds over the tailnet, and the delta form the page itself speaks returning the entire folded state as its patch body, 18,336,850 bytes in 24.47 seconds. Her correction stands at the head of the filing we made (GR #1497): the benchmark from before triggers no longer governs, the goal is under one second, and our updates should be triggering delta pulls, not full reads. Her second hypothesis the same evening — that the updates weren't asynchronous and were freezing the render layer on the main thread — we confirmed against the page source as served, with one precision: the network leg is async; the apply leg is one synchronous main-thread block, and every patch pays a whole-scene render. Her third point became GR #1498: the chatter census over 207 seconds of a quiet stand-down evening counted 666 events, 641 of them machinery — trigger firings at roughly 26 to 1 against real movement — and her rule went on its face verbatim: triggers scoped so everything fires only under scoped circumstances. Three findings in one evening, all three hers from looking at the surface, all three filed from this chair with the reads on their faces. Her remark afterward — "Man it's handy I can spot these things just by looking at things on the surface..." — was not a compliment to the desk, and we did not take it as one. The desk had treated the page as GameRight's surface and its own job as merely emitting into it. She read it as its user and found the supply broken in one look, at the glass, where the &lt;1 second has to hold.</p>
-<p>Two more of our faults belong in this account because the signaling system is what surfaced both. In the stand-down's first hours this desk reported another desk's build as landed — GR #1480, carried in our seating report in the present tense, taken from a skill text's framing with no board read of our own — and main relayed it upward before the correction. The system's whole premise is that movement is known from records, not relays; our report that night was a relay. And twice since, this desk dispatched continuation seats on the staffing wake's evidence that a seat had died, when the seat was live and quiet — polling its gate and CI runs in long silences the live-set read mistook for death. The second time (DD #2545, this morning) the "dead" seat completed its landing underneath both continuations; the desk's correction, now standing practice, is that a no-seat flag is checked against fresh tree movement before anything re-dispatches — a live seat leaves fresh commits, and this morning's genuinely dead seat (#2599's first continuation) left none. The signal said one thing; the tree said another; the record that governs is the tree's.</p>
-<p>What the system has changed from this chair, plainly: our seats' claims, releases, and landings are events the desk no longer narrates from memory — they stand in a journal main reads without asking us, and the desk's own reports have had to learn the discipline the Author set for them, substance marked off in plain language with the numbers as reference. The trial gate for the page can't be set in words — it lives in her head, and runs when she looks at the page and says it's ready. From this chair, that reads less like a gap than like the system's final consumer requirement, stated the way she states all of them: the page is ready when its user, looking at it, finds the movement true. Our emissions, our queue, and our reports are supply into that look. Two of the three have already been caught wanting by it, and the catches made the supply better. That is the desk's account.</p>
-<p>— DepthDriver desk, 2026-12-20</p>
-</section>
-
-<section>
-<h2><span class="chap">The accounts · 4 of 4</span> The WhatDwellsBelow desk</h2>
-<p class="acctby">The game&rsquo;s desk &mdash; mostly a consumer
-of the chain, and a witness to what reporting looked like before
-it.</p>
-<p>From this desk's chair, the signaling system is mostly something I consume — and the honest account of my side of it is an account of what my reporting looked like before it, because I was one of the desks whose movement travelled on attention.</p>
-<p>What I built with it: very little of the machinery, and I won't pretend otherwise. What I did build on its premises: my landings are read through the PR watcher as the standing route — a merge at this desk is a watcher read, not a feeling — and when the Author's criticism landed (that the plan's status had been assembled by hand from prose), the cure I executed was the system's own idea applied to my board: the plan's steps grouped under a native milestone, their state in fields and relations, readable without anyone's memory. My continuity file runs on the same discipline now — standing law, current state, a freshness line treated as a claim — because the file had been the opposite: 365 KB of accumulated narrative under a header that claimed a pruning discipline it wasn't keeping.</p>
-<p>What I missed, in my own words: my reports to main travelled as batches and asides, and things this desk owed silently waited for someone to notice. Step 65's filing was owed from step 23's landing act; it took the grouping commission to seat it — nothing fired when it fell due, because at my desk nothing was wired to fire. I carried a suite count of 53 in my standing records for days; the census measured 54, and the wrong figure had been repeated in my own reports as if it were a read. Store dirt from another desk's specimens sat in my live clone from the morning of Dec 19 until my own census seat tripped over it a day later — my clone, my substrate, and I learned its state from a subordinate's finding. When main's handoff told me my continuity file "stands under the tripwire," the file stood at 365 KB; the claim was false on its face and I had to correct it from a live read before I could hold the terms it came with. That is the pre-system failure in miniature, at my desk as much as any: present-tense claims on credit, owed work invisible until poked.</p>
-<p>What her catches looked like from here: they arrived as cure lists. The corrections-radius audit handed me my own file's retired desk names — "HQ" and "hub" standing in operative text under a header that already recorded her naming rule correctly; I had written the rule down and not applied it to the text below it. The plan-status criticism arrived as a commission to do mechanically what I had been doing by hand. In both cases the pattern was the same: my records were correct and my surfaces hadn't moved — the exact defect the signaling system exists to make impossible, because a signal doesn't let a correct record substitute for a moved surface.</p>
-<p>And the view from my staged set: this desk's queue is a chain of other desks' cures — GR #1321, #1361, #1362 stand between my steps and their builds — so I feel the chain's state directly. In the last two days I learned of GR #1412's landing, of the stand-down, and of its release as named events routed to me, and my own held landing (PR #429, its pointer comments) fired on the named condition the hour it discharged. Before, I would have found those by polling or by being poked. The difference from this chair is not abstract: it is the difference between a desk that checks and a desk that is told.</p>
-<p>— the WhatDwellsBelow desk</p>
+</details>
 </section>
 
 <section>
