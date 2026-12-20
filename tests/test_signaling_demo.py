@@ -448,43 +448,47 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("+ Workers", page)
 
     def test_the_monitors_stand_in_the_bar_and_the_panel(self):
-        # The monitors in their cured form (§6.2, #1207, as
-        # corrected by the Author's witness findings,
-        # #1219, and re-derived by Batch B, #1234): the
-        # monitor area is ONE area — Users, Desks, Workers
-        # carried whole on a single surface in ONE widget
-        # in the monitor bar, the three counters standing
-        # in one head, each name and count in its monitor's
-        # colour, over the one combined chart carrying the
-        # three traces together — and the same one area
-        # standing bordered in the panel the widget opens.
-        # The three-box form (three monitors, each a sliver
-        # of trace, the counters housed apart in the panel)
-        # is superseded on the Author's finding: most of
-        # the content the area should carry stood nowhere.
-        # The movement figures stand
-        # housed in the panel under the monitors (#1165's
-        # housing, carried into the derivation), and the
-        # triggers view stands last among the panel's
-        # sections (§6.6; #1173 filled the place its
-        # predecessor carried as a render hook). The empty
-        # state stands as ever.
+        # The monitors in their panel-system form (§6.2,
+        # GR #1351, the Author's correction of 2026-12-19:
+        # the three monitors were merged into one monitor
+        # by #1234 instead of standing as three independent
+        # monitors inside one Agents panel, and the panel
+        # system around them was lost with the merge): the
+        # monitor bar carries several monitor widgets, each
+        # differentiated by its colour styling, and each
+        # opens its own panel — the Agents panel carries
+        # the three monitors standing independent, each
+        # with its own counter and its own chart; the Work
+        # panel carries the work in hand; the Board panel
+        # carries the restored board views; the Triggers
+        # panel carries the trigger detail, last in the
+        # panel family (§6.6). The movement figures stand
+        # housed in the Agents panel under the monitors
+        # (#1165's housing, carried into the derivation).
+        # The empty state stands as ever.
         page = self._page()
         dock = page.split('<div class="stripdock">', 1)[1].split(
             "<script>", 1)[0]
         self.assertIn('<div id="monitorpanel" hidden>', dock)
         panel = dock.split('<div id="monitorpanel" hidden>', 1)[1].split(
             '<div id="settingspanel"', 1)[0]
+        self.assertIn('id="panel-agents"', panel)
+        self.assertIn('id="panel-work"', panel)
+        self.assertIn('id="panel-board"', panel)
+        self.assertIn('id="panel-triggers"', panel)
         self.assertIn('id="monitorsrow"', panel)
         self.assertIn('id="figstrip"', panel)
+        self.assertIn('id="boardrow"', panel)
+        self.assertIn('id="boardslot"', panel)
         self.assertIn('id="triggerslot"', panel)
         # The work-in-hand tiles (item 11 on #1219) stand
-        # as the panel's own section: after the figures,
-        # before the triggers slot, whose last place §6.6
-        # fixes. A tile carries its worker's item and its
-        # head PR's state in the node's own mark class,
-        # and its tap opens the worker's flyout — the
-        # detail reachable without returning to the scene.
+        # in the Work panel, their own surface: after the
+        # Agents panel's figures, before the Triggers
+        # panel, whose last place §6.6 fixes. A tile
+        # carries its worker's item and its head PR's
+        # state in the node's own mark class, and its tap
+        # opens the worker's flyout — the detail reachable
+        # without returning to the scene.
         self.assertIn('id="tilesslot"', panel)
         self.assertLess(panel.index('id="figstrip"'),
                         panel.index('id="tilesslot"'))
@@ -497,26 +501,31 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("prMarkClass(pr)", tiles)
         self.assertIn("showPanel(n, now)", tiles)
         self.assertIn('id="monitorbar"', dock)
-        self.assertIn('id="monitorwidget"', dock)
+        self.assertIn('id="monitorwidgets"', dock)
         self.assertLess(dock.index('id="monitorpanel"'),
                         dock.index('id="settingspanel"'))
         self.assertLess(dock.index('id="settingspanel"'),
                         dock.index('id="monitorbar"'))
-        self.assertLess(dock.index('id="monitorwidget"'),
+        self.assertLess(dock.index('id="monitorwidgets"'),
                         dock.index('id="settingsbtn"'))
         self.assertIn("function renderMonitors(", page)
         self.assertIn("function renderTriggers(", page)
+        self.assertIn("function renderBoard(", page)
         self.assertIn(".mwidget {", page)
-        self.assertIn(".marea {", page)
-        # The bar's one area is built as the counters in
-        # one head over the combined chart — the counts and
-        # the traces on the same surface (#1234).
+        self.assertIn(".mwidgets {", page)
+        # The Agents widget's face is the selected
+        # monitor's widget: its counter in its head over
+        # its own chart, in its colour — and each panel
+        # monitor stands as its own card the same way.
         self.assertIn('stat.appendChild(el("span", "mname", mon.name))',
                       page)
         self.assertIn('stat.appendChild(el("b", "mcount",',
                       page)
-        self.assertIn('mini.appendChild(chartSvgMulti(series))',
+        self.assertIn('mini.appendChild(chartSvg(series,',
                       page)
+        self.assertIn('chart.appendChild(chartSvg(series, mon))',
+                      page)
+        self.assertNotIn("chartSvgMulti", page)
         self.assertNotIn('id="tilepanel"', page)
         self.assertNotIn('id="monitorstoggle"', page)
         self.assertIn("No one&rsquo;s here!", page)
@@ -979,9 +988,9 @@ class SignalingPageTests(unittest.TestCase):
         self.assertLess(dock.index('id="settingspanel"'),
                         dock.index('id="monitorbar"'))
         bar = dock.split('id="monitorbar"', 1)[1]
-        self.assertIn('id="monitorwidget"', bar)
+        self.assertIn('id="monitorwidgets"', bar)
         self.assertIn('id="settingsbtn"', bar)
-        self.assertLess(bar.index('id="monitorwidget"'),
+        self.assertLess(bar.index('id="monitorwidgets"'),
                         bar.index('id="settingsbtn"'))
         settings = dock.split('id="settingspanel"', 1)[1].split(
             'id="monitorbar"', 1)[0]
