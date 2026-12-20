@@ -1252,8 +1252,9 @@ def section_lines_composed(section: dict) -> list[str]:
     text, which the delivered report does not relay). An
     unread board is a live unknown and is named. A board
     declared off is named as the declaration it is. The
-    standing history — lapsed, released and malformed claims —
-    is carried as one counts line, its enumeration's home
+    standing history — lapsed, released, malformed, unrecorded
+    and scan-bounded claims — is carried as one counts line,
+    its enumeration's home
     named: this module's standalone run, whose detailed
     output carries every line. The full enumeration stands
     in :func:`section_lines` for the surfaces that carry it
